@@ -97,9 +97,18 @@ export default async function DeskPage({
         </p>
         <form action={runVerdict} className="mt-4">
           <button className="bg-ocean px-4 py-3 text-paper" type="submit">
-            Run Monday verdict
+            Run the drop now
           </button>
         </form>
+        <p className="mt-3 text-sm">
+          <Link href="/admin/calibration" className="text-ocean">
+            Calibration key
+          </Link>
+          <span className="mx-2 text-ink/30">·</span>
+          <Link href="/verdict" className="text-ocean">
+            Reveal page
+          </Link>
+        </p>
         {desk.runs.length > 0 ? (
           <ul className="mt-4 space-y-1 text-sm text-ink/70">
             {desk.runs.map((run) => (

@@ -2,6 +2,7 @@ import { SEASON_2027 } from "@/lib/catalogue";
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
 import { isoWeek } from "@/lib/iso-week";
+import { PRESEASON, seasonWindow } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
 
@@ -21,12 +22,21 @@ export function circuitClock(now: Date, season = SEASON_2027): CircuitClock {
   const today = now.toISOString().slice(0, 10);
   const week = isoWeek(now);
   const key = weekKey(week.isoYear, week.isoWeek);
+  const window = seasonWindow(today);
+  if (window === "preseason") {
+    return {
+      phase: "preseason",
+      weekKey: key,
+      headline: PRESEASON.name,
+      detail: `Points from ${PRESEASON.name} do not count toward the Founding Season, which starts ${formatDate(season.startsOn)}. Results still publish Monday at noon (Brasília time).`,
+    };
+  }
   if (today < season.startsOn) {
     return {
       phase: "preseason",
       weekKey: key,
       headline: `Founding Season starts ${formatDate(season.startsOn)}`,
-      detail: `This is a preseason week (${key}), before the circuit opens. Results still publish Monday at noon (Brasília time).`,
+      detail: `Preseason 2026–27 opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward the Founding Season. Results still publish Monday at noon (Brasília time).`,
     };
   }
   if (today > season.endsOn) {

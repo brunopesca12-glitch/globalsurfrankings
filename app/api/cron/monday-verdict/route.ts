@@ -1,4 +1,5 @@
-import { isBoardDropOpen, isSaoPauloMonday, cronAuthorized } from "@/lib/board-drop";
+import { cronAuthorized, isBoardDropOpen, isSaoPauloMonday } from "@/lib/board-drop";
+import { notifyMondayVerdict } from "@/lib/monday";
 import { runMondayVerdict } from "@/lib/verdict";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,9 @@ export async function GET(request: Request) {
   }
   try {
     const result = await runMondayVerdict();
-    return Response.json({ ok: true, placed: result.placed, held: result.held });
+    const origin = new URL(request.url).origin;
+    const mail = await notifyMondayVerdict(origin);
+    return Response.json({ ok: true, placed: result.placed, held: result.held, mail });
   } catch {
     return Response.json({ ok: false, reason: "verdict_failed" }, { status: 500 });
   }
