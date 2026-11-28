@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { optInPublicProfile } from "@/app/actions/profile";
 import { CompleteProfileForm, ProfileForm } from "@/components/Forms";
 import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 import { auth } from "@/lib/auth";
@@ -21,7 +22,7 @@ export default async function ProfilePage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, birthDate: true, role: true, bigWave: true },
+    select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
   });
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await getAthleteByUser(session.user.id);
@@ -36,7 +37,14 @@ export default async function ProfilePage() {
             The public name is your nickname.
           </p>
           <div className="mt-8">
-            <CompleteProfileForm allowBigWave={accessForBirth(account.birthDate, "ACTIVE").band === "18+"} />
+            <CompleteProfileForm
+              privateProfile={
+                !accessForBirth(account.birthDate, "ACTIVE", new Date(), {
+                  signedUpMinor: account.signedUpMinor,
+                  publicOptIn: account.publicOptIn,
+                }).publicProfile
+              }
+            />
           </div>
         </div>
       );
@@ -51,7 +59,10 @@ export default async function ProfilePage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE");
+  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
+    signedUpMinor: account?.signedUpMinor,
+    publicOptIn: account?.publicOptIn,
+  });
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
 
@@ -79,6 +90,14 @@ export default async function ProfilePage() {
       <p className="mt-2 text-sm text-ink/60">
         Sex and date of birth stay fixed after signup. You cannot change the date. The desk can correct a mistake. It sets
         the division and it is not published.
+        {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (
+          <form action={optInPublicProfile} className="mt-4">
+            <p>You are 18. Your profile and videos stay private until you opt in.</p>
+            <button className="mt-2 border border-ocean px-3 py-2 text-ocean" type="submit">
+              Make my profile and videos public
+            </button>
+          </form>
+        ) : null}
         {access.visibility === "ranked-private"
           ? " Until you turn 18 your waves are ranked under your nickname, with no public video and no public profile. Search engines are asked not to index those pages. Your guardian can delete the account from the link we emailed."
           : ""}
@@ -94,8 +113,7 @@ export default async function ProfilePage() {
           walletNetwork={athlete.walletNetwork ?? ""}
           walletAddress={athlete.walletAddress ?? ""}
           showWallet={access.wallet}
-          allowBigWave={access.band === "18+"}
-          bigWave={account?.bigWave ?? false}
+          privateProfile={!access.publicProfile}
         />
       </div>
       <section className="mt-10">

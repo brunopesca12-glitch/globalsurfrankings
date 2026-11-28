@@ -194,6 +194,7 @@ describe("vision provider", () => {
       aerial: "yes",
       size: "small",
       paddleIn: "yes",
+      overlay: "unknown",
       confidence: 0.91,
     });
     expect(parseObservation("{")).toBeNull();

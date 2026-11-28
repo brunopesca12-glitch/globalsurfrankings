@@ -1,4 +1,6 @@
 export const DEFAULT_ORIGINAL_RETENTION_DAYS = 90;
+/** Private originals for a surfer under 18. */
+export const MINOR_ORIGINAL_RETENTION_DAYS = 30;
 export const DEFAULT_DEFENSE_DAYS = 7;
 
 /**

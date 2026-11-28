@@ -6,7 +6,6 @@ CREATE TYPE "GuardianTokenPurpose" AS ENUM ('ACCEPT', 'DELETE');
 
 ALTER TABLE "User" ADD COLUMN "accountStatus" "AccountStatus" NOT NULL DEFAULT 'ACTIVE';
 ALTER TABLE "User" ADD COLUMN "birthDate" DATE;
-ALTER TABLE "User" ADD COLUMN "bigWave" BOOLEAN NOT NULL DEFAULT false;
 
 UPDATE "User" AS u
 SET "birthDate" = a."birthDate"

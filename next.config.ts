@@ -6,6 +6,17 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/enter": ["./node_modules/ffmpeg-static/ffmpeg"],
   },
+  async headers() {
+    return [
+      {
+        source: "/guardian/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "64mb",

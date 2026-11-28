@@ -18,10 +18,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const entry = await prisma.entry.findUnique({
     where: { id },
-    select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } },
+    select: {
+      athlete: {
+        select: { birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
+      },
+    },
   });
   const access = entry
-    ? accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus)
+    ? accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus, new Date(), {
+        signedUpMinor: entry.athlete.user.signedUpMinor,
+        publicOptIn: entry.athlete.user.publicOptIn,
+      })
     : null;
   const graph = openGraphForPrivate();
   if (!access?.noindex) return { title: "Watch", robots: pageRobots(false) };
@@ -42,26 +49,13 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
   if (!video) notFound();
   const account = await prisma.user.findUnique({
     where: { id: video.athlete.userId },
-    select: { accountStatus: true },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  const access = accessForBirth(video.athlete.birthDate, account?.accountStatus ?? "ACTIVE");
-  if (!access.publicVideo) {
-    return (
-      <div className="mx-auto max-w-4xl px-5 py-10">
-        <p className="text-xs uppercase tracking-[0.22em] text-gold">Ranked privately</p>
-        <h1 className="mt-2 font-serif text-4xl">{video.athlete.displayName}</h1>
-        <p className="mt-4 text-ink/75">
-          {themeBySlug(video.theme.slug)?.name ?? video.theme.name}
-          {video.placement ? ` · ${ordinal(video.placement.place)}` : ""}. The video is not public.
-        </p>
-        <p className="mt-4">
-          <Link href={worldBoardHref(video.theme.slug, video.category, video.sex)} className="text-ocean">
-            World board
-          </Link>
-        </p>
-      </div>
-    );
-  }
+  const access = accessForBirth(video.athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
+    signedUpMinor: account?.signedUpMinor,
+    publicOptIn: account?.publicOptIn,
+  });
+  if (!access.publicVideo) notFound();
   const session = await auth();
   const status = submissionStatus(video);
   const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";

@@ -115,18 +115,33 @@ export default function PrivacyPage() {
         <p>
           You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 15 and ages 16 to 17 need
           a guardian&apos;s acceptance before the account can enter a wave. Until that acceptance, the account can sign
-          in and cannot be on a board. After acceptance, and until the 18th birthday, the account is ranked under a
-          nickname, with no public video and no public profile. Athlete, video, and card pages send a noindex mark to
-          search engines and are left out of the sitemap. We do not store a wallet for a minor, and a minor cannot
-          follow or be followed. The guardian&apos;s email includes a link to delete the account. We do not ask for an
-          identity document.
+          in and cannot judge, enter a wave, or appear on a board. A pending account whose accept link has expired is
+          deleted by a daily job. The surfer can ask us to send a new link while the account is still pending.
         </p>
         <p>
-          Location and device tags are removed from a video before we store the copy used for playback, for every
-          account. If that clean copy cannot be made, the original stays in private storage and is not published. We
-          do not store coordinates on the entry. Coordinates drawn onto the picture itself are not removed. A file
-          sent straight to file storage is downloaded, cleaned, stored, and then the temporary file is deleted. That
-          storage does not clean the file before the bytes arrive.
+          After acceptance, the account is ranked under a nickname. There is no public video and no public profile.
+          Those pages are not in the sitemap. Search engines are asked not to index the card, the file, and the
+          guardian pages. City, club, a note, and hashtags are not kept for a minor, and the public name is a nickname,
+          not a full legal name. We do not store a wallet, and a minor is not paid and does not sit in a paid judging
+          college. On the 18th birthday the profile and videos stay private until the surfer opts in.
+        </p>
+        <p>
+          The guardian&apos;s acceptance is separate from the Terms of Use. It says that judges see the video, that the
+          public profile stays closed, and that the consent record is kept for five years and then deleted. The record
+          holds the time, the network address, the browser, the guardian&apos;s email, and a keyed hash of the
+          surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
+          including after the one-year delete link has expired. Revocation removes the videos and returns the account
+          to waiting.
+        </p>
+        <p>
+          A large upload first lands in file storage at a URL that can be fetched. If the entry is refused, that file
+          is deleted before the error is shown. If the upload is abandoned, a daily job deletes files in that folder
+          that are older than 24 hours. When the entry is accepted, we remux the file and drop container location,
+          device, and chapter tags. That remux is what we keep. We do not store coordinates on the entry. Coordinates
+          drawn on the picture are not removed; a minor must confirm the picture has none, and a visible overlay is
+          sent to review. If the remux cannot be made, the original stays in private storage with no public URL. A
+          minor&apos;s private original is kept for 30 days. Everyone else&apos;s is kept for 90 days, unless
+          GSR_ORIGINAL_RETENTION_DAYS sets another number.
         </p>
       </section>
 

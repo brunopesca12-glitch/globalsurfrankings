@@ -45,6 +45,10 @@ export default async function PrivacyDeskPage({ searchParams }: { searchParams: 
           Date of birth
           <input className="mt-1 w-full border border-line px-3 py-2" name="birthDate" type="date" required />
         </label>
+        <label className="block">
+          Reason
+          <input className="mt-1 w-full border border-line px-3 py-2" name="reason" required minLength={8} />
+        </label>
         <button className="border border-line px-3 py-2" type="submit">
           Save date
         </button>

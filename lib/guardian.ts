@@ -1,10 +1,34 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { TERMS_VERSION } from "@/lib/legal";
+
+export const CONSENT_RETENTION_MS = 5 * 365.25 * 24 * 60 * 60 * 1000;
+export const MANAGE_TTL_MS = CONSENT_RETENTION_MS;
+
+export const CONSENT_STATEMENTS = {
+  authority: "I am 18 or older and I have legal authority over this surfer.",
+  account: "GSR may store the nickname, email, and date of birth to run the account.",
+  judges: "Judges see the video. The public does not, while the surfer is under 18.",
+  closed: "The profile and videos stay closed after the 18th birthday until the surfer opts in.",
+  record: "This consent record is kept for five years, then deleted.",
+} as const;
+
+export function consentText(): string {
+  return Object.values(CONSENT_STATEMENTS).join("\n");
+}
+
+export function consentSecret(env: NodeJS.ProcessEnv = process.env): string {
+  const secret = (env.GSR_CONSENT_HMAC_SECRET || env.AUTH_SECRET || env.NEXTAUTH_SECRET || "").trim();
+  if (secret) return secret;
+  if (env.VERCEL_ENV === "production" || env.NODE_ENV === "production") {
+    throw new Error("GSR_CONSENT_HMAC_SECRET is required to record guardian consent.");
+  }
+  return "dev-consent-secret";
+}
 
 export const GUARDIAN_ACCEPT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const GUARDIAN_DELETE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 
-export type GuardianPurpose = "ACCEPT" | "DELETE";
+export type GuardianPurpose = "ACCEPT" | "DELETE" | "MANAGE";
 
 export type GuardianPayload = {
   purpose: GuardianPurpose;
@@ -14,11 +38,20 @@ export type GuardianPayload = {
 };
 
 export function hashGuardianToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+  return createHmac("sha256", "gsr-guardian-token").update(token).digest("hex");
 }
 
-export function subjectEmailHash(email: string): string {
-  return createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
+/** Keyed hash. A dictionary of emails does not recover this without the secret. */
+export function subjectEmailHash(email: string, secret = consentSecret()): string {
+  return createHmac("sha256", secret).update(email.trim().toLowerCase()).digest("hex");
+}
+
+export function consentTextHash(text = consentText(), secret = consentSecret()): string {
+  return createHmac("sha256", secret).update(text).digest("hex");
+}
+
+export function consentPurgeAfter(acceptedAt: Date): Date {
+  return new Date(acceptedAt.getTime() + CONSENT_RETENTION_MS);
 }
 
 export function guardianSecret(env: NodeJS.ProcessEnv = process.env): string {
@@ -38,7 +71,9 @@ export function issueGuardianToken(input: {
   ttlMs?: number;
 }): { token: string; tokenHash: string; expiresAt: Date } {
   const now = input.now ?? new Date();
-  const ttl = input.ttlMs ?? (input.purpose === "ACCEPT" ? GUARDIAN_ACCEPT_TTL_MS : GUARDIAN_DELETE_TTL_MS);
+  const ttl =
+    input.ttlMs ??
+    (input.purpose === "ACCEPT" ? GUARDIAN_ACCEPT_TTL_MS : input.purpose === "MANAGE" ? MANAGE_TTL_MS : GUARDIAN_DELETE_TTL_MS);
   const payload: GuardianPayload = {
     purpose: input.purpose,
     userId: input.userId,
@@ -69,7 +104,7 @@ export function verifyGuardianToken(
   } catch {
     return { ok: false, reason: "malformed" };
   }
-  if (!payload || (payload.purpose !== "ACCEPT" && payload.purpose !== "DELETE")) {
+  if (!payload || (payload.purpose !== "ACCEPT" && payload.purpose !== "DELETE" && payload.purpose !== "MANAGE")) {
     return { ok: false, reason: "malformed" };
   }
   if (!payload.userId || !payload.nonce || typeof payload.exp !== "number") return { ok: false, reason: "malformed" };
@@ -83,7 +118,7 @@ export function assessStoredGuardianToken(
   now: Date,
 ): "missing" | "used" | "expired" | "mismatch" | "ok" {
   if (!row || !payload) return "missing";
-  if (row.usedAt) return "used";
+  if (row.usedAt && row.purpose !== "MANAGE") return "used";
   if (row.expiresAt.getTime() <= now.getTime() || payload.exp <= now.getTime()) return "expired";
   if (row.purpose !== payload.purpose || row.userId !== payload.userId) return "mismatch";
   return "ok";
@@ -99,6 +134,7 @@ export function guardianConsentLetter(input: {
   nickname: string;
   acceptUrl: string;
   deleteUrl: string;
+  manageUrl: string;
   termsVersion?: string;
   band: "13-15" | "16-17";
 }): { subject: string; text: string } {
@@ -123,6 +159,12 @@ export function guardianConsentLetter(input: {
       input.deleteUrl,
       "",
       "This delete link expires in 365 days and works once.",
+      "",
+      "To revoke consent or delete the account later, use this link. It works more than once:",
+      input.manageUrl,
+      "",
+      "Judges see the video. The public profile stays closed until the surfer is 18 and opts in.",
+      "The consent record is kept for five years.",
       "",
       "GSR",
     ].join("\n"),

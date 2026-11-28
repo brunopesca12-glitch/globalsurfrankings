@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { acceptGuardianConsent } from "@/app/actions/guardian";
+import { CONSENT_STATEMENTS } from "@/lib/guardian";
 import { TERMS_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Guardian acceptance", robots: { index: false, follow: false } };
@@ -34,16 +35,43 @@ export default async function GuardianAcceptPage({
       {query.error === "invalid" ? (
         <p className="mt-4 text-sm text-stamp">This link is invalid, expired, or already used.</p>
       ) : null}
+      {query.error === "guardian" || query.error === "consent" ? (
+        <p className="mt-4 text-sm text-stamp">Fill your name, your relationship, and every statement.</p>
+      ) : null}
       <form action={acceptGuardianConsent} className="mt-8 space-y-4">
         <input type="hidden" name="token" value={token} />
+        <label className="block text-sm">
+          Your name
+          <input className="mt-1 w-full border border-line bg-white px-3 py-2" name="guardianName" required minLength={2} />
+        </label>
+        <label className="block text-sm">
+          Relationship
+          <select className="mt-1 w-full border border-line bg-white px-3 py-2" name="relationship" required defaultValue="">
+            <option value="" disabled>
+              Choose
+            </option>
+            <option value="parent">Parent</option>
+            <option value="guardian">Legal guardian</option>
+          </select>
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input className="mt-1" type="checkbox" name="adult" value="on" required />
+          <span>{CONSENT_STATEMENTS.authority}</span>
+        </label>
+        {(["account", "judges", "closed", "record"] as const).map((key) => (
+          <label key={key} className="flex items-start gap-2 border border-line bg-white px-3 py-3 text-sm">
+            <input className="mt-1" type="checkbox" name={key} value="on" required />
+            <span>{CONSENT_STATEMENTS[key]}</span>
+          </label>
+        ))}
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" type="checkbox" name="terms" required />
           <span>
-            I am the guardian, and I agree to the{" "}
+            I also agree to the{" "}
             <Link href="/terms" className="text-ocean">
               Terms of Use
             </Link>{" "}
-            for this account.
+            for this account. That tick is separate from the statements above.
           </span>
         </label>
         <button className="bg-ocean px-4 py-2 text-paper" type="submit">

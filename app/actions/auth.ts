@@ -6,13 +6,16 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeCallback } from "@/lib/auth-redirect";
-import { BIRTH_DATE_MESSAGE, decideSignup } from "@/lib/age";
-import { bigWaveEnrollment, isBigWaveModality } from "@/lib/big-wave";
+import { cookies } from "next/headers";
+import { BIRTH_DATE_MESSAGE, decideSignup, saoPauloToday, ageBand } from "@/lib/age";
+import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+
+const UNDERAGE_LOCK = "You must be 13 or older to create an account. Try again in an hour.";
 import { slugify } from "@/lib/slug";
 import { parseWallet } from "@/lib/wallet";
 
@@ -54,13 +57,19 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   if (!parsed.success) return { error: "Invalid email or password." };
 
   const email = parsed.data.email.toLowerCase();
-  const existing = await prisma.user.findUnique({ where: { email }, select: { bannedAt: true, passwordHash: true } });
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { bannedAt: true, passwordHash: true, accountStatus: true },
+  });
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
     if (matches) return { error: "This account is closed." };
   }
 
-  const redirectTo = safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
+  const redirectTo =
+    existing?.accountStatus === "PENDING_GUARDIAN"
+      ? "/guardian"
+      : safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
   return signInAccount(email, parsed.data.password, redirectTo);
 }
 
@@ -99,22 +108,35 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   });
   if (!parsed.success) return { error: "Check the fields. The password needs 8 characters." };
 
+  const jar = await cookies();
+  if (jar.get("gsr-underage")?.value === "1") return { error: UNDERAGE_LOCK };
   const birthDate = parseDateOnly(parsed.data.birthDate);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = saoPauloToday();
   const decision = decideSignup({
     birthIso: parsed.data.birthDate,
     todayIso: today,
     email: parsed.data.email,
     guardianEmail: String(formData.get("guardianEmail") ?? ""),
   });
-  if (!decision.ok) return { error: decision.error };
+  if (!decision.ok) {
+    if (decision.error.includes("13 or older")) {
+      jar.set("gsr-underage", "1", { httpOnly: true, sameSite: "lax", maxAge: 60 * 60, path: "/" });
+    }
+    return { error: decision.error };
+  }
   if (!birthDate) return { error: BIRTH_DATE_MESSAGE };
-  const enrollment = bigWaveEnrollment({
-    birthIso: parsed.data.birthDate,
-    onIso: today,
-    requested: formData.get("bigWave") === "on" || isBigWaveModality(String(formData.get("modality") ?? "")),
-  });
-  if (!enrollment.ok) return { error: enrollment.error };
+  const nickname = decision.pending ? minorNickname(parsed.data.displayName) : parsed.data.displayName;
+  if (!nickname) return { error: NICKNAME_MESSAGE };
+  if (decision.pending) {
+    const guardianUser = await prisma.user.findUnique({
+      where: { email: decision.guardianEmail },
+      select: { birthDate: true },
+    });
+    const guardianBand = guardianUser?.birthDate ? ageBand(guardianUser.birthDate.toISOString().slice(0, 10), today) : null;
+    if (guardianBand && guardianBand !== "18+") {
+      return { error: "That guardian email belongs to an account under 18." };
+    }
+  }
   const country = (parsed.data.country ?? "").toUpperCase();
   if (!decision.pending) {
     if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose an edition." };
@@ -147,7 +169,6 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
-  const nickname = parsed.data.displayName;
   try {
     if (decision.pending) {
       const user = await prisma.user.create({
@@ -158,7 +179,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
           role: "ATHLETE",
           accountStatus: "PENDING_GUARDIAN",
           birthDate,
-          bigWave: false,
+          signedUpMinor: true,
           judgeNamePublic: false,
           termsAcceptedAt: accepted.termsAcceptedAt,
           termsVersion: accepted.termsVersion,
@@ -181,7 +202,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
           role: "ATHLETE",
           accountStatus: "ACTIVE",
           birthDate,
-          bigWave: enrollment.enrolled,
+          signedUpMinor: false,
           termsAcceptedAt: accepted.termsAcceptedAt,
           termsVersion: accepted.termsVersion,
           athlete: {

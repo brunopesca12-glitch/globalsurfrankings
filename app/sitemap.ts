@@ -22,23 +22,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...THEMES.map((theme) => `/board/${theme.slug}`),
   ];
   const athletes = await prisma.athlete.findMany({
-    select: { slug: true, birthDate: true, user: { select: { accountStatus: true } } },
+    select: { slug: true, birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
   });
   const videos = await prisma.entry.findMany({
     where: { status: "PLACED" },
     select: {
       id: true,
-      athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } },
+      athlete: { select: { birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
     },
   });
   const people = [
     ...athletes.map((athlete) => ({
       path: `/athlete/${athlete.slug}`,
-      indexable: accessForBirth(athlete.birthDate, athlete.user.accountStatus).publicProfile,
+      indexable: accessForBirth(athlete.birthDate, athlete.user.accountStatus, new Date(), {
+        signedUpMinor: athlete.user.signedUpMinor,
+        publicOptIn: athlete.user.publicOptIn,
+      }).publicProfile,
     })),
     ...videos.map((video) => ({
       path: `/videos/${video.id}`,
-      indexable: accessForBirth(video.athlete.birthDate, video.athlete.user.accountStatus).publicVideo,
+      indexable: accessForBirth(video.athlete.birthDate, video.athlete.user.accountStatus, new Date(), {
+        signedUpMinor: video.athlete.user.signedUpMinor,
+        publicOptIn: video.athlete.user.publicOptIn,
+      }).publicVideo,
     })),
   ];
   const paths = indexablePaths({ staticPaths, people });

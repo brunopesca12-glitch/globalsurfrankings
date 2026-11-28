@@ -24,7 +24,10 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       status: { in: ["SUBMITTED", "PLACED"] },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
-    include: { athlete: true, placement: true },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      placement: true,
+    },
     orderBy: { createdAt: "asc" },
   });
 
@@ -84,7 +87,11 @@ export async function getSeasonRankings() {
       theme: { slug: { in: [...SEASON_SLUGS] } },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
-    include: { athlete: true, placement: true, theme: { select: { slug: true } } },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      placement: true,
+      theme: { select: { slug: true } },
+    },
   });
 
   const field = new Map<string, number>();
@@ -116,7 +123,10 @@ export async function getSeasonRankings() {
         verification: entry.athlete.verification,
         city: entry.athlete.city,
         hashtags: entry.athlete.hashtags,
-        publicProfile: accessForBirth(entry.athlete.birthDate, "ACTIVE").publicProfile,
+        publicProfile: accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus, new Date(), {
+          signedUpMinor: entry.athlete.user.signedUpMinor,
+          publicOptIn: entry.athlete.user.publicOptIn,
+        }).publicProfile,
       });
     }
   }
@@ -182,10 +192,20 @@ export async function listVideos() {
       ...CURRENT_ENTRY,
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
-    include: { athlete: true, theme: true, placement: true },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      theme: true,
+      placement: true,
+    },
     orderBy: { createdAt: "desc" },
   });
-  return rows.filter((row) => accessForBirth(row.athlete.birthDate, "ACTIVE").publicVideo);
+  return rows.filter((row) => {
+    const access = accessForBirth(row.athlete.birthDate, row.athlete.user.accountStatus, new Date(), {
+      signedUpMinor: row.athlete.user.signedUpMinor,
+      publicOptIn: row.athlete.user.publicOptIn,
+    });
+    return access.publicVideo;
+  });
 }
 
 export async function collegeVerdictMap(entryIds: string[]) {
@@ -211,9 +231,20 @@ export async function getVideo(id: string) {
 }
 
 export async function listHashtags() {
-  const athletes = await prisma.athlete.findMany({ select: { hashtags: true } });
+  const athletes = await prisma.athlete.findMany({
+    select: {
+      hashtags: true,
+      birthDate: true,
+      user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+    },
+  });
   const tags = new Set<string>();
   for (const athlete of athletes) {
+    const access = accessForBirth(athlete.birthDate, athlete.user.accountStatus, new Date(), {
+      signedUpMinor: athlete.user.signedUpMinor,
+      publicOptIn: athlete.user.publicOptIn,
+    });
+    if (!access.publicProfile) continue;
     for (const tag of athlete.hashtags) tags.add(tag);
   }
   return [...tags].sort();

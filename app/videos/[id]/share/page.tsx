@@ -29,15 +29,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   });
   if (!entry?.placement) notFound();
   const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus);
-  if (!access.publicVideo) {
-    return (
-      <div className="mx-auto max-w-sm px-5 py-8">
-        <p className="text-xs uppercase tracking-[0.22em] text-gold">Ranked privately</p>
-        <h1 className="mt-2 font-serif text-4xl">No public card</h1>
-        <p className="mt-4 text-sm text-ink/75">This wave is ranked. The video, the photo, and the card are not public.</p>
-      </div>
-    );
-  }
+  if (!access.publicVideo) notFound();
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
 
   return (

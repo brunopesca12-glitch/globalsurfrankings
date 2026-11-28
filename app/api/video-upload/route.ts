@@ -1,6 +1,7 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { saoPauloToday } from "@/lib/age";
 import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
@@ -33,7 +34,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const modality = modalityFromUpload(pathname, clientPayload);
         const gate = bigWaveDecision({
           birthIso: birth ? isoDate(birth) : "",
-          onIso: isoDate(new Date()),
+          onIso: saoPauloToday(),
           modality,
         });
         if (!gate.ok) throw new Error(gate.error);

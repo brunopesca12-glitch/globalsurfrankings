@@ -17,13 +17,16 @@ import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
-import { originalRetentionDays, retainUntil } from "@/lib/retention";
+import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
+import { saoPauloToday } from "@/lib/age";
+import { accessForBirth } from "@/lib/minor-privacy";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { attestationGiven, decideSubmission } from "@/lib/submission-check";
 import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
+import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
 import {
   acceptedUpload,
@@ -79,28 +82,40 @@ async function discardBlob(url: string | null) {
 }
 
 export async function submitEntry(_prev: EntryState, formData: FormData): Promise<EntryState> {
+  const postedBlob = String(formData.get("blobUrl") ?? "").trim() || null;
+  const stop = async (error: string): Promise<EntryState> => {
+    await discardBlob(postedBlob);
+    return { error };
+  };
   const session = await auth();
-  if (!session?.user) return { error: "Sign in to enter a wave." };
+  if (!session?.user) return stop("Sign in to enter a wave.");
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true, accountStatus: true },
+    select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.bannedAt) return { error: "This account is closed." };
-  if (account?.suspendedAt) return { error: "This account is suspended while a report is reviewed." };
-  if (account?.accountStatus === "PENDING_GUARDIAN") return { error: PENDING_UPLOAD_MESSAGE };
+  if (account?.bannedAt) return stop("This account is closed.");
+  if (account?.suspendedAt) return stop("This account is suspended while a report is reviewed.");
+  if (account?.accountStatus === "PENDING_GUARDIAN") return stop(PENDING_UPLOAD_MESSAGE);
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
-  if (!athlete) return { error: "The house does not compete in its own rankings." };
+  if (!athlete) return stop("The house does not compete in its own rankings.");
 
   const now = new Date();
-  const day = now.toISOString().slice(0, 10);
+  const day = saoPauloToday(now);
+  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", now, {
+    signedUpMinor: account?.signedUpMinor,
+    publicOptIn: account?.publicOptIn,
+  });
+  if (!access.publicProfile && formData.get("clearPicture") !== "on") {
+    return stop("Confirm the video shows no coordinates, address, school, or names.");
+  }
   const bigWave = bigWaveDecision({
     birthIso: athlete.birthDate.toISOString().slice(0, 10),
     onIso: day,
     modality: String(formData.get("theme") ?? ""),
   });
-  if (!bigWave.ok) return { error: bigWave.error };
+  if (!bigWave.ok) return stop(bigWave.error);
   const vintage = entryVintage(day);
   const season = await prisma.season.findUnique({
     where: { vintage },
@@ -114,17 +129,17 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
   const catalogue = theme ? themeBySlug(theme.slug) : undefined;
-  if (!theme || !catalogue) return { error: "Choose an event from the season." };
+  if (!theme || !catalogue) return stop("Choose an event from the season.");
   if (!attestationGiven(formData.get("unpublished"))) {
-    return { error: "Tick the box to confirm this wave has never been posted on any social network or platform." };
+    return stop("Tick the box to confirm this wave has never been posted on any social network or platform.");
   }
-  if (!termsBoxChecked(formData.get("surfer"))) return { error: SURFER_LICENSE };
-  if (!termsBoxChecked(formData.get("filmer"))) return { error: FILMER_LICENSE };
-  if (!termsBoxChecked(formData.get("terms"))) return { error: TERMS_REQUIRED };
+  if (!termsBoxChecked(formData.get("surfer"))) return stop(SURFER_LICENSE);
+  if (!termsBoxChecked(formData.get("filmer"))) return stop(FILMER_LICENSE);
+  if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
   const accepted = termsStamp();
 
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
-  const spot = String(formData.get("spot") ?? "").trim().slice(0, 80);
+  const spot = access.publicProfile ? String(formData.get("spot") ?? "").trim().slice(0, 80) : "";
   const category = categoryFor(athlete.birthDate, season.ageAsOf);
   const week = isoWeek(now);
   const existing = await prisma.entry.findMany({
@@ -151,13 +166,11 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
-    return {
-      error: decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code],
-    };
+    return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code]);
   }
 
   const intake = await readIntake(formData);
-  if ("error" in intake) return intake;
+  if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;
   let jpegs: Buffer[] = [];
@@ -188,7 +201,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const capturedAt = gate.outcome === "inside" ? new Date(`${gate.capturedOn}T00:00:00.000Z`) : null;
 
   const vision = waveVisionFromEnv(process.env);
-  let observation = null;
+  let observation: WaveObservation | null = null;
   if (vision && jpegs.length > 0) {
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
@@ -198,7 +211,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const privateBytes = stripped ?? (intake.readable ? intake.bytes : null);
   const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
   const publicSha256 = stripped ? sha256Hex(stripped) : null;
-  const keepUntil = retainUntil(new Date(), originalRetentionDays());
+  const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
 
   let rejection: string | null = null;
   try {
@@ -225,7 +238,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           visionConfigured: vision != null,
         });
         if (!checked.ok) return checked.error;
-        const reviewStatus = metadataNote && checked.reviewStatus === "CLEAR" ? "PENDING_REVIEW" : checked.reviewStatus;
+        const overlay = observation && "overlay" in observation && observation.overlay === "yes";
+        const reviewStatus =
+          overlay || (metadataNote && checked.reviewStatus === "CLEAR") ? "PENDING_REVIEW" : checked.reviewStatus;
         const modalityNote = metadataNote && checked.reviewStatus === "CLEAR" ? metadataNote : checked.modalityNote;
         const created = await tx.entry.create({
           data: {

@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { resendGuardianLink } from "@/app/actions/guardian";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Waiting for your guardian", robots: { index: false, follow: false } };
 
-export default async function GuardianWaitingPage() {
+export default async function GuardianWaitingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sent?: string }>;
+}) {
+  const query = await searchParams;
   const session = await auth();
   if (!session?.user) redirect("/sign-in?callbackUrl=/guardian");
   const user = await prisma.user.findUnique({
@@ -25,6 +31,12 @@ export default async function GuardianWaitingPage() {
         {user.guardian?.email ?? "your guardian"} accepts. We sent one link to accept and one link to delete the
         account.
       </p>
+      {query.sent === "1" ? <p className="mt-4 text-sm text-ocean">A new link was sent to the guardian.</p> : null}
+      <form action={resendGuardianLink} className="mt-6">
+        <button className="border border-ocean px-4 py-2 text-ocean" type="submit">
+          Send the guardian link again
+        </button>
+      </form>
       <p className="mt-6 text-sm">
         <Link href="/profile" className="text-ocean">
           Check again

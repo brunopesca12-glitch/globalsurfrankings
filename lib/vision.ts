@@ -25,7 +25,7 @@ export function gatewayConfigured(env: { [key: string]: string | undefined }): b
 
 const PROMPT = `You are checking a surf video for Global Surf Rankings. These stills are samples from one clip, in time order.
 Reply with JSON only, no markdown, using exactly these fields:
-{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","confidence":0}
+{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","confidence":0}
 Rules:
 - pool means an artificial wave pool (channel, concrete, a machine wave, no open coastline). ocean means a beach, reef, point, or open water.
 - frontside means the surfer's chest faces the wave face. backside means their back faces the wave face. Use unknown when the stance is not clear.
@@ -33,6 +33,7 @@ Rules:
 - aerial means the surfer and board leave the lip and are in the air above the wave. A floater on the lip is not an aerial.
 - size small is about waist-high or below. medium is chest-high to a little overhead. large is well overhead, a big wave. Use unknown when the scale is unclear.
 - paddleIn yes means the surfer paddles into the wave with their arms. no means a jet ski or other craft is towing them. unknown when the takeoff is not in the frames.
+- overlay yes means the frames show coordinates, a map pin, an address, a school, or a person's name written on the picture. no means none of that is visible. unknown when you cannot tell.
 - confidence is how sure you are of this whole reading, from 0 to 1. Use a value under 0.6 when the frames are dark, blurry, or do not show the maneuver.`;
 
 const SETTINGS = new Set<WaveSetting>(["ocean", "pool", "unknown"]);
@@ -65,6 +66,7 @@ export function parseObservation(raw: unknown): WaveObservation | null {
     aerial: asChoice(record.aerial, ANSWERS, "unknown"),
     size: asChoice(record.size, SIZES, "unknown"),
     paddleIn: asChoice(record.paddleIn, ANSWERS, "unknown"),
+    overlay: asChoice(record.overlay, ANSWERS, "unknown"),
     confidence: Math.min(1, Math.max(0, confidence)),
   };
 }

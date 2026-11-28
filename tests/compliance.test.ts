@@ -1,15 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { GUARDIAN_EMAIL_MESSAGE, MINOR_SIGNUP_FIELDS, UNDERAGE_MESSAGE, ageBand, decideSignup, meetsMinimumAge } from "@/lib/age";
 import { anonymizeCommit, blobUrlsToDelete } from "@/lib/erasure";
+import { abandonedUploadAgeMs } from "@/lib/cleanup";
+import { planDobCorrection } from "@/lib/dob-correction";
 import {
   assessStoredGuardianToken,
   consentProof,
+  consentPurgeAfter,
+  consentText,
   guardianConsentLetter,
   hashGuardianToken,
   issueGuardianToken,
   requestClientIp,
+  subjectEmailHash,
   verifyGuardianToken,
 } from "@/lib/guardian";
+import { minorNickname } from "@/lib/nickname";
+import { resolveCollege } from "@/lib/tribunal";
 import { TERMS_VERSION } from "@/lib/legal";
 import {
   X_ROBOTS_NOINDEX,
@@ -136,6 +143,23 @@ describe("pending and ranked-private accounts", () => {
     expect(birthday.noindex).toBe(false);
     expect(birthday.wallet).toBe(true);
     expect(birthday.judgeNamePublic).toBe(true);
+    const stayed = accountAccess({
+      birthIso: "2008-11-28",
+      todayIso: "2026-11-28",
+      status: "ACTIVE",
+      signedUpMinor: true,
+      publicOptIn: false,
+    });
+    expect(stayed.visibility).toBe("ranked-private");
+    expect(stayed.publicVideo).toBe(false);
+    const opted = accountAccess({
+      birthIso: "2008-11-28",
+      todayIso: "2026-11-28",
+      status: "ACTIVE",
+      signedUpMinor: true,
+      publicOptIn: true,
+    });
+    expect(opted.visibility).toBe("public");
     const stillPending = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-28", status: "PENDING_GUARDIAN" });
     expect(stillPending.onBoard).toBe(false);
     expect(stillPending.upload).toBe(false);
@@ -175,10 +199,13 @@ describe("guardian links", () => {
       band: "13-15",
       acceptUrl: "https://gsr.surf/guardian/accept?token=a",
       deleteUrl: "https://gsr.surf/guardian/delete?token=d",
+      manageUrl: "https://gsr.surf/guardian/manage?token=m",
       termsVersion: TERMS_VERSION,
     });
     expect(letter.text).toContain("https://gsr.surf/guardian/accept?token=a");
     expect(letter.text).toContain("https://gsr.surf/guardian/delete?token=d");
+    expect(letter.text).toContain("https://gsr.surf/guardian/manage?token=m");
+    expect(letter.text).toContain("Judges see the video");
     expect(letter.text).toContain(TERMS_VERSION);
     expect(letter.text.toLowerCase()).not.toContain("discipline");
     const proof = consentProof({
@@ -296,6 +323,84 @@ describe("Biggest Paddle-In Wave is 18+", () => {
         modality: modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: "biggest-paddle-in" })),
       }),
     ).toEqual({ ok: false, error: BIG_WAVE_UNDERAGE_MESSAGE });
+  });
+});
+
+describe("compliance follow-up", () => {
+  it("keeps a former minor private until they opt in, and limits the nickname", () => {
+    expect(minorNickname("Reef")).toBe("Reef");
+    expect(minorNickname("Reef K")).toBe("Reef K.");
+    expect(minorNickname("Reef Costa")).toBeNull();
+    expect(accountAccess({ birthIso: "2010-11-28", todayIso: TODAY, status: "PENDING_GUARDIAN" }).upload).toBe(false);
+  });
+
+  it("re-runs age bands when the desk changes a date of birth", () => {
+    expect(
+      planDobCorrection({
+        previousIso: "2000-01-01",
+        nextIso: "2015-01-01",
+        todayIso: TODAY,
+        hasGuardianConsent: false,
+        reason: "wrong date",
+      }).outcome,
+    ).toBe("erase");
+    expect(
+      planDobCorrection({
+        previousIso: "2000-01-01",
+        nextIso: "2010-11-28",
+        todayIso: TODAY,
+        hasGuardianConsent: false,
+        reason: "desk correction",
+      }).outcome,
+    ).toBe("pending");
+    expect(
+      planDobCorrection({
+        previousIso: "2010-11-28",
+        nextIso: "2008-11-28",
+        todayIso: TODAY,
+        hasGuardianConsent: true,
+        reason: "they turned 18",
+      }),
+    ).toEqual({ outcome: "keep", signedUpMinor: true });
+  });
+
+  it("hashes consent with a key and keeps it for five years", () => {
+    const secret = "pepper";
+    expect(subjectEmailHash("a@gsr.surf", secret)).not.toBe(subjectEmailHash("b@gsr.surf", secret));
+    expect(subjectEmailHash("a@gsr.surf", secret)).not.toBe(subjectEmailHash("a@gsr.surf", "other"));
+    const accepted = new Date("2026-11-28T00:00:00.000Z");
+    expect(consentPurgeAfter(accepted).toISOString().slice(0, 4)).toBe("2031");
+    expect(consentText()).toContain("Judges see the video");
+  });
+
+  it("keeps a minor out of the paid colleges", () => {
+    expect(
+      resolveCollege({
+        role: "ATHLETE",
+        seatedChamber: true,
+        seatedRanked: false,
+        upper: true,
+        enteredThisSeason: true,
+        hasAthlete: true,
+        minor: true,
+      }),
+    ).toBe("ATHLETES");
+    expect(
+      resolveCollege({
+        role: "ATHLETE",
+        seatedChamber: true,
+        seatedRanked: false,
+        upper: true,
+        enteredThisSeason: true,
+        hasAthlete: true,
+      }),
+    ).toBe("CHAMBER");
+  });
+
+  it("treats an upload older than a day as abandoned", () => {
+    const now = new Date("2026-11-28T12:00:00.000Z");
+    expect(abandonedUploadAgeMs(new Date("2026-11-27T12:00:00.000Z"), now)).toBe(true);
+    expect(abandonedUploadAgeMs(new Date("2026-11-28T11:00:00.000Z"), now)).toBe(false);
   });
 });
 

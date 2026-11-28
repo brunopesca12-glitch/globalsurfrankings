@@ -95,7 +95,10 @@ export default async function BoardPage({
               </thead>
               <tbody>
                 {board.placed.map((row) => {
-                    const access = accessForBirth(row.athlete.birthDate, "ACTIVE");
+                    const access = accessForBirth(row.athlete.birthDate, row.athlete.user.accountStatus, new Date(), {
+                      signedUpMinor: row.athlete.user.signedUpMinor,
+                      publicOptIn: row.athlete.user.publicOptIn,
+                    });
                     return (
                     <tr key={row.entryId} className="border-b border-line last:border-b-0">
                       <td className="px-3 py-3 font-serif text-2xl">{row.place}</td>
@@ -138,7 +141,10 @@ export default async function BoardPage({
               <h2 className="font-serif text-2xl">No place yet</h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {board.pending.map((entry) => {
-                  const access = accessForBirth(entry.athlete.birthDate, "ACTIVE");
+                  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus, new Date(), {
+                    signedUpMinor: entry.athlete.user.signedUpMinor,
+                    publicOptIn: entry.athlete.user.publicOptIn,
+                  });
                   return (
                   <li key={entry.id} className="border border-line bg-white px-3 py-2">
                     {entry.athlete.displayName} · {environmentLabel(entry.environment)}

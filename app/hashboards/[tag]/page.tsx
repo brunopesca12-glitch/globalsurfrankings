@@ -86,7 +86,10 @@ export default async function HashboardPage({
               </li>
             ) : (
               board.rows.map((row) => {
-                const access = accessForBirth(row.athlete.birthDate, "ACTIVE");
+                const access = accessForBirth(row.athlete.birthDate, row.athlete.user.accountStatus, new Date(), {
+                  signedUpMinor: row.athlete.user.signedUpMinor,
+                  publicOptIn: row.athlete.user.publicOptIn,
+                });
                 return (
                 <li key={row.athleteId} className="flex items-baseline justify-between gap-4 px-3 py-3 text-sm">
                   <span>

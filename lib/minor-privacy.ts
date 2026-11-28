@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ageBand, type AgeBand } from "@/lib/age";
+import { ageBand, saoPauloToday, type AgeBand } from "@/lib/age";
 
 export type AccountState = "ACTIVE" | "PENDING_GUARDIAN";
 export type Visibility = "pending-guardian" | "ranked-private" | "public";
@@ -68,9 +68,13 @@ export function accountAccess(input: {
   birthIso: string;
   todayIso: string;
   status: AccountState;
+  /** Opened while under 18. Stays private after the 18th birthday until they opt in. */
+  signedUpMinor?: boolean;
+  publicOptIn?: boolean;
 }): AccountAccess {
   const band = ageBand(input.birthIso, input.todayIso);
   if (input.status === "PENDING_GUARDIAN") return { ...PENDING, band };
+  if (band === "18+" && input.signedUpMinor && !input.publicOptIn) return { ...RANKED_PRIVATE, band, upload: true };
   if (band === "18+") return { ...PUBLIC, band };
   if (band === "13-15" || band === "16-17") return { ...RANKED_PRIVATE, band };
   return { ...RANKED_PRIVATE, band, upload: false, onBoard: false };
@@ -84,17 +88,27 @@ export function accessForBirth(
   birth: Date | null | undefined,
   status: AccountState,
   today = new Date(),
+  extras?: { signedUpMinor?: boolean; publicOptIn?: boolean },
 ): AccountAccess {
+  const todayIso = saoPauloToday(today);
   if (status === "PENDING_GUARDIAN") {
     return accountAccess({
       birthIso: birth ? isoDate(birth) : "invalid",
-      todayIso: isoDate(today),
+      todayIso,
       status,
+      signedUpMinor: extras?.signedUpMinor,
+      publicOptIn: extras?.publicOptIn,
     });
   }
   // Desk accounts have no date of birth. An athlete always does.
   if (!birth) return { ...PUBLIC, band: "18+" };
-  return accountAccess({ birthIso: isoDate(birth), todayIso: isoDate(today), status });
+  return accountAccess({
+    birthIso: isoDate(birth),
+    todayIso,
+    status,
+    signedUpMinor: extras?.signedUpMinor,
+    publicOptIn: extras?.publicOptIn,
+  });
 }
 
 export function followAllowed(viewer: AccountAccess, target: AccountAccess): boolean {

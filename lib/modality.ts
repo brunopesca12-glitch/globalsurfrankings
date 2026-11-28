@@ -14,6 +14,8 @@ export type WaveObservation = {
   size: WaveSize;
   paddleIn: WaveAnswer;
   confidence: number;
+  /** Visible coordinates, an address, a school, or a name drawn on the picture. */
+  overlay?: WaveAnswer;
 };
 
 export type ModalityDecision = {

@@ -16,10 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const athlete = await prisma.athlete.findUnique({
     where: { slug },
-    select: { birthDate: true, user: { select: { accountStatus: true } } },
+    select: { birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
   });
   const privateProfile = athlete
-    ? !accessForBirth(athlete.birthDate, athlete.user.accountStatus).publicProfile
+    ? !accessForBirth(athlete.birthDate, athlete.user.accountStatus, new Date(), {
+        signedUpMinor: athlete.user.signedUpMinor,
+        publicOptIn: athlete.user.publicOptIn,
+      }).publicProfile
     : false;
   const graph = openGraphForPrivate();
   return {
@@ -37,20 +40,13 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
   if (!athlete) notFound();
   const account = await prisma.user.findUnique({
     where: { id: athlete.userId },
-    select: { accountStatus: true },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE");
-  if (!access.publicProfile) {
-    return (
-      <div className="mx-auto max-w-3xl px-5 py-12">
-        <p className="text-xs uppercase tracking-[0.22em] text-gold">Ranked privately</p>
-        <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
-        <p className="mt-4 max-w-xl text-ink/75">
-          This nickname is on the boards. There is no public profile and no public video until this surfer turns 18.
-        </p>
-      </div>
-    );
-  }
+  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
+    signedUpMinor: account?.signedUpMinor,
+    publicOptIn: account?.publicOptIn,
+  });
+  if (!access.publicProfile) notFound();
   const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
 

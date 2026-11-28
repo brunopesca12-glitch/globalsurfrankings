@@ -7,8 +7,11 @@ import { auth } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { normalizeHashtag } from "@/lib/leaderboard";
-import { bigWaveEnrollment, isBigWaveModality } from "@/lib/big-wave";
-import { accessForBirth, isoDate, resolveBirthDate } from "@/lib/minor-privacy";
+import { saoPauloToday } from "@/lib/age";
+import { planDobCorrection } from "@/lib/dob-correction";
+import { eraseAccount } from "@/lib/erasure";
+import { accessForBirth } from "@/lib/minor-privacy";
+import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { slugify } from "@/lib/slug";
 import { parseWallet } from "@/lib/wallet";
 
@@ -45,24 +48,17 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { birthDate: true, accountStatus: true },
+    select: { birthDate: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE");
+  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
+    signedUpMinor: account?.signedUpMinor,
+    publicOptIn: account?.publicOptIn,
+  });
   if (account?.accountStatus === "PENDING_GUARDIAN") {
     return { error: "Your guardian has not accepted yet.", saved: false };
   }
-  const enrollment = bigWaveEnrollment({
-    birthIso: athlete.birthDate.toISOString().slice(0, 10),
-    onIso: new Date().toISOString().slice(0, 10),
-    requested: formData.get("bigWave") === "on" || isBigWaveModality(String(formData.get("modality") ?? "")),
-  });
-  if (!enrollment.ok) return { error: enrollment.error, saved: false };
-
-  const keptBirth = resolveBirthDate(
-    athlete.birthDate.toISOString().slice(0, 10),
-    String(formData.get("birthDate") ?? ""),
-    "user",
-  );
+  const displayName = access.publicProfile ? parsed.data.displayName : minorNickname(parsed.data.displayName);
+  if (!displayName) return { error: NICKNAME_MESSAGE, saved: false };
 
   const walletText = access.wallet ? (parsed.data.walletAddress?.trim() ?? "") : "";
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
@@ -70,17 +66,18 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     return { error: "That wallet address does not match the network. Paste the public address only.", saved: false };
   }
 
-  const hashtags = [...new Set(parsed.data.hashtags.split(",").map(normalizeHashtag).filter(Boolean))].slice(0, 8);
+  const hashtags = access.publicProfile
+    ? [...new Set(parsed.data.hashtags.split(",").map(normalizeHashtag).filter(Boolean))].slice(0, 8)
+    : [];
 
   await prisma.athlete.update({
     where: { id: athlete.id },
     data: {
-      displayName: parsed.data.displayName,
-      birthDate: new Date(`${keptBirth.birthDate}T00:00:00.000Z`),
-      city: parsed.data.city || null,
-      club: parsed.data.club || null,
+      displayName,
+      city: access.publicProfile ? parsed.data.city || null : null,
+      club: access.publicProfile ? parsed.data.club || null : null,
       country: parsed.data.country.toUpperCase(),
-      bio: parsed.data.bio || null,
+      bio: access.publicProfile ? parsed.data.bio || null : null,
       hashtags,
       walletNetwork: access.wallet ? (wallet?.network ?? null) : null,
       walletAddress: access.wallet ? (wallet?.address ?? null) : null,
@@ -89,9 +86,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   await prisma.user.update({
     where: { id: session.user.id },
     data: {
-      name: parsed.data.displayName,
-      birthDate: new Date(`${keptBirth.birthDate}T00:00:00.000Z`),
-      bigWave: enrollment.enrolled,
+      name: displayName,
       judgeNamePublic: access.judgeNamePublic ? undefined : false,
     },
   });
@@ -114,18 +109,16 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
   if (!session?.user) return { error: "Sign in to edit your profile.", saved: false };
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, accountStatus: true, birthDate: true, athlete: { select: { id: true } } },
+    select: { id: true, name: true, accountStatus: true, birthDate: true, signedUpMinor: true, publicOptIn: true, athlete: { select: { id: true } } },
   });
   if (!user) return { error: "Sign in to edit your profile.", saved: false };
   if (user.accountStatus === "PENDING_GUARDIAN") return { error: "Your guardian has not accepted yet.", saved: false };
   if (user.athlete) return { error: "Your profile is already open.", saved: false };
   if (!user.birthDate) return { error: "Date of birth is missing. Ask the desk.", saved: false };
-  const enrollment = bigWaveEnrollment({
-    birthIso: isoDate(user.birthDate),
-    onIso: isoDate(new Date()),
-    requested: formData.get("bigWave") === "on" || isBigWaveModality(String(formData.get("modality") ?? "")),
+  const access = accessForBirth(user.birthDate, "ACTIVE", new Date(), {
+    signedUpMinor: user.signedUpMinor,
+    publicOptIn: user.publicOptIn,
   });
-  if (!enrollment.ok) return { error: enrollment.error, saved: false };
 
   const parsed = completeSchema.safeParse({
     sex: formData.get("sex"),
@@ -135,7 +128,6 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
   });
   if (!parsed.success) return { error: "Choose an edition and a two-letter country.", saved: false };
 
-  const access = accessForBirth(user.birthDate, "ACTIVE");
   const base = slugify(user.name);
   const taken = await prisma.athlete.findUnique({ where: { slug: base } });
   const slug = taken ? `${base}-${Math.random().toString(36).slice(2, 6)}` : base;
@@ -147,8 +139,8 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
       sex: parsed.data.sex,
       birthDate: user.birthDate,
       country: parsed.data.country.toUpperCase(),
-      city: parsed.data.city || null,
-      club: parsed.data.club || null,
+      city: access.publicProfile ? parsed.data.city || null : null,
+      club: access.publicProfile ? parsed.data.club || null : null,
       verification: "VERIFIED",
       hashtags: [],
       judgingDutyCurrent: true,
@@ -159,7 +151,6 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
   await prisma.user.update({
     where: { id: user.id },
     data: {
-      bigWave: enrollment.enrolled,
       judgeNamePublic: access.judgeNamePublic ? undefined : false,
     },
   });
@@ -173,30 +164,74 @@ export async function correctBirthDate(formData: FormData) {
   if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const proposed = String(formData.get("birthDate") ?? "");
-  const next = parseDateOnly(proposed);
-  if (!email || !next || proposed >= new Date().toISOString().slice(0, 10)) redirect("/admin/privacy?saved=birth");
+  const reason = String(formData.get("reason") ?? "");
+  const today = saoPauloToday();
+  if (!email || !parseDateOnly(proposed) || proposed >= today) redirect("/admin/privacy?saved=birth");
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, birthDate: true, athlete: { select: { id: true, birthDate: true } } },
+    select: {
+      id: true,
+      birthDate: true,
+      athlete: { select: { id: true, birthDate: true } },
+      guardianConsents: { where: { revokedAt: null }, select: { id: true }, take: 1 },
+    },
   });
   if (!user) redirect("/admin/privacy?saved=birth");
   const current = (user.athlete?.birthDate ?? user.birthDate)?.toISOString().slice(0, 10) ?? proposed;
-  const resolved = resolveBirthDate(current, proposed, "desk");
-  if (!parseDateOnly(resolved.birthDate)) redirect("/admin/privacy?saved=birth");
-  const birthDate = new Date(`${resolved.birthDate}T00:00:00.000Z`);
-  const stillAdult = bigWaveEnrollment({
-    birthIso: resolved.birthDate,
-    onIso: new Date().toISOString().slice(0, 10),
-    requested: true,
-  }).ok;
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { birthDate, bigWave: stillAdult ? undefined : false },
+  const plan = planDobCorrection({
+    previousIso: current,
+    nextIso: proposed,
+    todayIso: today,
+    hasGuardianConsent: user.guardianConsents.length > 0,
+    reason,
   });
+  await prisma.dobAudit.create({
+    data: {
+      userId: user.id,
+      actorId: session.user.id,
+      previousBirth: current,
+      nextBirth: proposed,
+      reason: reason.trim(),
+      outcome: plan.outcome,
+    },
+  });
+  if (plan.outcome === "reject") redirect("/admin/privacy?saved=birth");
+  if (plan.outcome === "erase") {
+    await eraseAccount(user.id);
+    redirect("/admin/privacy?saved=erased");
+  }
+  const birthDate = new Date(`${proposed}T00:00:00.000Z`);
+  if (plan.outcome === "pending") {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { birthDate, accountStatus: "PENDING_GUARDIAN", signedUpMinor: true, publicOptIn: false },
+    });
+  } else {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { birthDate, signedUpMinor: plan.signedUpMinor },
+    });
+  }
   if (user.athlete) {
     await prisma.athlete.update({ where: { id: user.athlete.id }, data: { birthDate } });
   }
   revalidatePath("/admin/privacy");
   revalidatePath("/profile");
   redirect("/admin/privacy?saved=birth");
+}
+
+export async function optInPublicProfile(): Promise<void> {
+  const session = await auth();
+  if (!session?.user) redirect("/sign-in");
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { birthDate: true, signedUpMinor: true, accountStatus: true, athlete: { select: { birthDate: true } } },
+  });
+  if (!user || user.accountStatus !== "ACTIVE") redirect("/profile");
+  const birth = user.athlete?.birthDate ?? user.birthDate;
+  const access = accessForBirth(birth, "ACTIVE", new Date(), { signedUpMinor: user.signedUpMinor, publicOptIn: false });
+  if (access.band !== "18+") redirect("/profile");
+  await prisma.user.update({ where: { id: session.user.id }, data: { publicOptIn: true } });
+  revalidatePath("/profile");
+  redirect("/profile");
 }

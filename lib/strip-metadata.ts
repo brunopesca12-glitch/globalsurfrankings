@@ -47,6 +47,14 @@ export async function stripContainerMetadata(bytes: Uint8Array): Promise<Uint8Ar
       "copy",
       "-map_metadata",
       "-1",
+      "-map_metadata:s:v",
+      "-1",
+      "-map_metadata:s:a",
+      "-1",
+      "-map_chapters",
+      "-1",
+      "-fflags",
+      "+bitexact",
       output,
     ]);
     if (code !== 0) return null;

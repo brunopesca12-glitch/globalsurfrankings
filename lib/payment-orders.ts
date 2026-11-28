@@ -155,6 +155,8 @@ export type OrderPlacement = {
   isoWeek: number;
   walletNetwork: string | null;
   walletAddress: string | null;
+  /** Under 18. Left out of every payment order. */
+  minor?: boolean;
 };
 
 export type BoardField = {
@@ -172,6 +174,7 @@ export type OrderBallot = {
   isoWeek: number;
   walletNetwork: string | null;
   walletAddress: string | null;
+  minor?: boolean;
 };
 
 export type PublicationInput = {
@@ -437,7 +440,7 @@ function weeklyAthleteOrders(
       for (let placeIndex = 0; placeIndex < paid; placeIndex += 1) {
         const row = ranked[placeIndex];
         const amount = amounts[placeIndex];
-        if (!row || amount == null || amount <= 0) continue;
+        if (!row || amount == null || amount <= 0 || row.minor) continue;
         orders.push(
           athleteOrder({
             id: `${RULES_VERSION}:${week.period}:weekly_race:${row.entryId}`,
@@ -504,7 +507,7 @@ function judgePanelOrders(
   judges.forEach((judge, index) => {
     const equal = shares[index] ?? 0;
     const capped = college === "RANKED" ? Math.min(equal, RANKED_BALLOT_CAP_CENTS * judge.ballots) : equal;
-    if (capped <= 0) return;
+    if (capped <= 0 || judge.row.minor) return;
     orders.push(
       athleteOrder({
         id: `${RULES_VERSION}:${week.period}:${splitBasis}:${judge.row.userId}`,
@@ -551,7 +554,7 @@ function seasonTableOrders(
       for (const row of rows) {
         if (row.place < 1 || row.place > paid) continue;
         const amount = amounts[row.place - 1];
-        if (amount == null || amount <= 0) continue;
+        if (amount == null || amount <= 0 || row.minor) continue;
         orders.push(
           athleteOrder({
             id: `${RULES_VERSION}:${period}:season_table:${row.entryId}`,
@@ -594,6 +597,7 @@ function championOrders(
   const identity = new Map<string, Omit<Score, "points">>();
   const scored: SeasonScoreInput[] = [];
   for (const row of placements) {
+    if (row.minor) continue;
     const entrants = fieldEntrants(fields, row.themeSlug, row.category, row.sex, 1);
     const points = placementPoints(row.place, entrants);
     const key = `${row.category}:${row.sex}:${row.athleteId}`;

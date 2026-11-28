@@ -52,7 +52,8 @@ export default function TermsPage() {
           After they accept, and while you are under 18, your waves can be judged and your nickname can appear on a
           board. There is no public video and no public profile. Those pages ask search engines not to index them.
           You cannot follow or be followed, your judging name stays hidden, and we do not store a wallet. On your 18th
-          birthday those limits end. No new acceptance is required. The guardian&apos;s deletion link uses the same
+          birthday the age limits can end only after you opt in yourself. Nothing from the minor years is published
+          on its own. The guardian&apos;s deletion link uses the same
           deletion as any other account. We keep the acceptance record — the time, the network address, the browser,
           the guardian&apos;s email, and the terms version — even if the account is later deleted.
         </p>

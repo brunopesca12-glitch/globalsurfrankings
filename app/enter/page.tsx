@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
+import { accessForBirth } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
@@ -21,11 +22,15 @@ export default async function EnterPage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
+  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
+    signedUpMinor: account?.signedUpMinor,
+    publicOptIn: account?.publicOptIn,
+  });
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
@@ -67,6 +72,7 @@ export default async function EnterPage() {
           usedSlugs={usedSlugs}
           poolChoiceLabel={fee > 0 ? `Pool · ${formatUsd(fee)}` : "Pool · free"}
           blobUpload={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+          privateUpload={!access.publicProfile}
         />
       </div>
     </div>

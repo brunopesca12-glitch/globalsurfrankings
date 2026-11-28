@@ -6,8 +6,8 @@ import { login, register, type FormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
-import { ageBand } from "@/lib/age";
-import { BIG_WAVE_NAME, BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
+import { ageBand, saoPauloToday } from "@/lib/age";
+import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
@@ -36,37 +36,31 @@ function useSubmitLock(state: { error: string | null }) {
 
 export function BirthDateField() {
   const [birth, setBirth] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
   return (
-    <>
-      <label className="block text-sm">
-        Date of birth
-        <input
-          className={field}
-          name="birthDate"
-          type="date"
-          required
-          value={birth}
-          onChange={(event) => setBirth(event.target.value)}
-        />
-        <span className="mt-1 block text-xs text-ink/60">
-          13 or older. You cannot change this date later. Ages 13 to 17 need the guardian email below.
-        </span>
-      </label>
-      {band === "18+" ? (
-        <label className="flex items-start gap-2 text-sm">
-          <input className="mt-1" type="checkbox" name="bigWave" value="on" />
-          <span>
-            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
-          </span>
-        </label>
-      ) : null}
-    </>
+    <label className="block text-sm">
+      Date of birth
+      <input
+        className={field}
+        name="birthDate"
+        type="date"
+        required
+        value={birth}
+        onChange={(event) => setBirth(event.target.value)}
+      />
+      <span className="mt-1 block text-xs text-ink/60">
+        {band === "13-15" || band === "16-17"
+          ? "Ages 13 to 17 need a guardian's email. You cannot change this date later."
+          : band === "under-13"
+            ? "You must be 13 or older to create an account."
+            : "We use this date to place the account. You cannot change it later."}
+      </span>
+    </label>
   );
 }
 
-export function CompleteProfileForm({ allowBigWave = false }: { allowBigWave?: boolean }) {
+export function CompleteProfileForm({ privateProfile = false }: { privateProfile?: boolean }) {
   const [state, action, pending] = useActionState(completeAthleteProfile, { error: null, saved: false } satisfies ProfileState);
   return (
     <form action={action} className="space-y-4">
@@ -79,28 +73,22 @@ export function CompleteProfileForm({ allowBigWave = false }: { allowBigWave?: b
           <option value="W">Women</option>
         </select>
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          Country
-          <input className={field} name="country" defaultValue="BR" maxLength={2} required />
-        </label>
-        <label className="block text-sm">
-          City
-          <input className={field} name="city" maxLength={80} />
-        </label>
-      </div>
       <label className="block text-sm">
-        Club
-        <input className={field} name="club" maxLength={80} />
+        Country
+        <input className={field} name="country" defaultValue="BR" maxLength={2} required />
       </label>
-      {allowBigWave ? (
-        <label className="flex items-start gap-2 text-sm">
-          <input className="mt-1" type="checkbox" name="bigWave" value="on" />
-          <span>
-            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
-          </span>
-        </label>
-      ) : null}
+      {privateProfile ? null : (
+        <>
+          <label className="block text-sm">
+            City
+            <input className={field} name="city" maxLength={80} />
+          </label>
+          <label className="block text-sm">
+            Club
+            <input className={field} name="club" maxLength={80} />
+          </label>
+        </>
+      )}
       <button className={button} type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save profile"}
       </button>
@@ -139,7 +127,7 @@ export function RegisterForm() {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
   const minor = band === "13-15" || band === "16-17";
   return (
@@ -171,22 +159,15 @@ export function RegisterForm() {
           onChange={(event) => setBirth(event.target.value)}
         />
         <span className="mt-1 block text-xs text-ink/60">
-          You must be 13 or older. Ages 13 to 17 need a guardian&apos;s email. We store the date to check your age and
-          your division. You cannot change it later.
+          {band
+            ? "You cannot change this date later."
+            : "We use this date to place the account. You cannot change it later."}
         </span>
       </label>
       {band === "under-13" ? (
         <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">
           You must be 13 or older to create an account.
         </p>
-      ) : null}
-      {band === "18+" ? (
-        <label className="flex items-start gap-2 text-sm">
-          <input className="mt-1" type="checkbox" name="bigWave" value="on" />
-          <span>
-            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
-          </span>
-        </label>
       ) : null}
       {minor ? (
         <label className="block text-sm">
@@ -279,8 +260,7 @@ export function ProfileForm({
   walletNetwork,
   walletAddress,
   showWallet = true,
-  allowBigWave = false,
-  bigWave = false,
+  privateProfile = false,
 }: {
   displayName: string;
   city: string;
@@ -291,8 +271,7 @@ export function ProfileForm({
   walletNetwork: string;
   walletAddress: string;
   showWallet?: boolean;
-  allowBigWave?: boolean;
-  bigWave?: boolean;
+  privateProfile?: boolean;
 }) {
   const [state, action, pending] = useActionState(updateProfile, { error: null, saved: false } satisfies ProfileState);
   return (
@@ -303,31 +282,32 @@ export function ProfileForm({
         Nickname
         <input className={field} name="displayName" defaultValue={displayName} required />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          City
-          <input className={field} name="city" defaultValue={city} />
-        </label>
-        <label className="block text-sm">
-          Club
-          <input className={field} name="club" defaultValue={club} />
-        </label>
-      </div>
+      {privateProfile ? null : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              City
+              <input className={field} name="city" defaultValue={city} />
+            </label>
+            <label className="block text-sm">
+              Club
+              <input className={field} name="club" defaultValue={club} />
+            </label>
+          </div>
+          <label className="block text-sm">
+            Hashtags
+            <input className={field} name="hashtags" defaultValue={hashtags} placeholder="ipanema, brazil" />
+          </label>
+        </>
+      )}
       <label className="block text-sm">
         Country
         <input className={field} name="country" defaultValue={country} maxLength={2} required />
       </label>
-      <label className="block text-sm">
-        Hashtags
-        <input className={field} name="hashtags" defaultValue={hashtags} placeholder="ipanema, brazil" />
-      </label>
-      {allowBigWave ? (
-        <label className="flex items-start gap-2 text-sm">
-          <input className="mt-1" type="checkbox" name="bigWave" value="on" defaultChecked={bigWave} />
-          <span>
-            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
-          </span>
-        </label>
+      {privateProfile ? (
+        <p className="text-xs text-ink/60">
+          City, club, a note, and hashtags stay off a private profile. They are cleared until you opt in after you turn 18.
+        </p>
       ) : null}
       {showWallet ? (
         <fieldset className="space-y-3 border border-line px-3 py-3">
@@ -350,10 +330,12 @@ export function ProfileForm({
           </label>
         </fieldset>
       ) : null}
-      <label className="block text-sm">
-        Note
-        <textarea className={field} name="bio" defaultValue={bio} rows={3} maxLength={280} />
-      </label>
+      {privateProfile ? null : (
+        <label className="block text-sm">
+          Note
+          <textarea className={field} name="bio" defaultValue={bio} rows={3} maxLength={280} />
+        </label>
+      )}
       <button className={button} type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save profile"}
       </button>
@@ -374,6 +356,7 @@ export function EntryForm({
   usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
+  privateUpload = false,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -381,6 +364,7 @@ export function EntryForm({
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
+  privateUpload?: boolean;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -457,6 +441,12 @@ export function EntryForm({
           ))}
         </select>
         {theme === BIG_WAVE_SLUG ? <span className="mt-1 block text-xs text-ink/60">{BIG_WAVE_NOTE}</span> : null}
+        {privateUpload ? (
+          <label className="mt-3 flex items-start gap-2 text-sm">
+            <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
+            <span>This video shows no coordinates, address, school, or names.</span>
+          </label>
+        ) : null}
       </label>
       <fieldset className="text-sm">
         <legend className="mb-2">Environment</legend>
