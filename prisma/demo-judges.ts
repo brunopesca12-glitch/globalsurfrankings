@@ -7,9 +7,9 @@
 import { hashSync } from "bcryptjs";
 import { CategoryCode, College, PrismaClient, Sex } from "@prisma/client";
 import { isoWeek } from "../lib/iso-week";
+import { readSeedDemoPassword } from "./demo-password";
 
 const prisma = new PrismaClient();
-const PASSWORD = "wave-2027";
 
 type DemoAthlete = {
   email: string;
@@ -100,7 +100,7 @@ async function ensureAthlete(input: DemoAthlete): Promise<{ id: string; userId: 
     data: {
       email: input.email,
       name: input.displayName,
-      passwordHash: hashSync(PASSWORD, 10),
+      passwordHash: hashSync(readSeedDemoPassword(), 10),
       role: "ATHLETE",
       athlete: {
         create: {
@@ -130,6 +130,7 @@ async function ensureSeat(userId: string, college: Extract<College, "CHAMBER" | 
 }
 
 async function main() {
+  readSeedDemoPassword();
   const season = await prisma.season.findUnique({ where: { vintage: 2027 } });
   if (!season) {
     throw new Error("Season 2027 is not in the database. This script does not seed the season and does not delete anything.");
@@ -175,7 +176,9 @@ async function main() {
 
   await ensureAthlete(ACCOUNTS.public);
 
-  console.log("Demo judges are in place. Nothing was deleted. Password for each new account: wave-2027");
+  console.log(
+    "Demo judges are in place. Nothing was deleted. Demo credentials are provided privately; never commit passwords.",
+  );
   console.log("chamber@gsr.surf   Chamber of Champions");
   console.log("ranked@gsr.surf    The Ranked");
   console.log("athletes@gsr.surf  Athletes' College");
