@@ -143,9 +143,9 @@ The calendar follows Section 3 of v10.1: the Founding Season is 1 Mar → 30 Sep
 
 ## License
 
-The source code is licensed under the GNU Affero General Public License v3.0 only (SPDX `AGPL-3.0-only`). Copyright (C) 2026 Bruno Amaral / Global Surf Rankings. The full license is in [LICENSE](LICENSE).
+The source code is licensed under the GNU Affero General Public License v3.0 only (SPDX `AGPL-3.0-only`). Copyright (C) 2026 Bruno Amaral De Oliveira E Silva. The full license is in [LICENSE](LICENSE).
 
-The names "GSR" and "Global Surf Rankings", and the GSR logos, are reserved trademarks. They are not covered by the AGPL license. See [TRADEMARK.md](TRADEMARK.md).
+The names "GSR"™ and "Global Surf Rankings"™, and the GSR™ logos, are trademarks subject to a pending registration application at INPI (process no. 944920403). They are not covered by the AGPL license. See [TRADEMARK.md](TRADEMARK.md).
 
 ## Not in v0.1
 
