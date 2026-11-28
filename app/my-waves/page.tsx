@@ -11,6 +11,7 @@ import { poolFeeCents } from "@/lib/pool-fee";
 import { MONEY_BLANK } from "@/lib/prize";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
+import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
@@ -47,6 +48,7 @@ export default async function MyEntriesPage() {
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       <p className="mt-3">
         <Link href="/enter" className="text-ocean">
           Enter a wave

@@ -1,6 +1,6 @@
 # Global Surf Rankings
 
-MVP v0.1 of the athlete and ranking product described in the Founding Edition white paper (v10.1, 6 October 2026). The circuit is asynchronous: an athlete enters one ocean wave a week into a themed event, the wave receives an ordinal place, and event places mint season points. The public competition rules are `/rules`. The white paper PDF is not published.
+MVP v0.1 of the athlete and ranking product described in the Founding Edition white paper (v10.1, 6 October 2026). The circuit is asynchronous: an athlete enters one wave per week in each modality, the wave receives an ordinal place inside that modality, and those places mint season points. The public competition rules are `/rules`. The white paper PDF is not published.
 
 The interface is in English. The site publishes payment orders from the rules. Nothing is charged, nothing is held, and nothing is paid through the platform.
 
@@ -103,13 +103,13 @@ Demo cleanup is `npm run db:remove-demo`. It refuses to run without `--dry-run` 
 
 ## Submission checks
 
-An entry stores a required attestation that the wave has never been posted on any social network or platform. The file is hashed (SHA-256) and sampled frames get a perceptual hash, so an exact copy or a re-saved, trimmed, or cropped copy of a wave already in GSR is refused. Frames are also sent to a vision model, which checks the clip against the chosen title. A clear miss is refused. An unsure read, a link we cannot open (YouTube, Vimeo), or a missing vision key is accepted and marked pending review at `/my-waves` and `/admin/review`. Signed-in surfers and judges can report that a wave was already published. The desk clears it or removes it there. There is no automatic social-network search.
+An entry stores a required attestation that the wave has never been posted on any social network or platform. The original file is hashed (SHA-256 of the uploaded bytes) and the remuxed public file is hashed the same way. Sampled frames get a perceptual hash, so an exact copy or a re-saved, trimmed, or cropped copy of a wave already in GSR is refused, including the same file entered in a second modality. Both hashes stay on the entry after the private original is deleted. Frames are also sent to a vision model, which checks the clip against the chosen modality. A clear miss is refused. An unsure read, a link we cannot open (YouTube, Vimeo), or a missing vision key is accepted and marked pending review at `/my-waves` and `/admin/review`. Signed-in surfers and judges can report that a wave was already published. The desk clears it or removes it there. There is no automatic social-network search.
 
 A direct key is used first: `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GOOGLE_GENERATIVE_AI_API_KEY`), or `ANTHROPIC_API_KEY`. Optional model names: `OPENAI_VISION_MODEL`, `GEMINI_VISION_MODEL`, `ANTHROPIC_VISION_MODEL`. If none of those keys is set, the title check uses the Vercel AI Gateway (`google/gemini-2.5-flash`, override with `AI_GATEWAY_MODEL`). On Vercel that signs in with `VERCEL_OIDC_TOKEN`. Locally set `AI_GATEWAY_API_KEY`. A gateway error accepts the wave and marks it pending review. Frame sampling uses the `ffmpeg-static` binary. `BLOB_READ_WRITE_TOKEN` lets a phone video upload directly on Vercel. Do not run `db:seed` again on a database that already has real accounts. The validation migration only adds columns and tables.
 
 ## What the seed contains
 
-Season vintage 2027, Season One, 1 Jan 2027 → 31 Oct 2027, champions crowned after 31 October 2027. From 1 Nov 2027 every season runs 1 November through 31 October. Seven titles: Best Tube, Best Aerial, Biggest Paddle-In Wave (big wave), Best Small-Wave Performance, Frontside, Backside, Wave Pool. Four divisions per title: Open and Masters 40+, men's and women's (28 weekly champions). Junior and Masters 50+ are retired; the enum values stay in the database so older rows still read. A season ranking is the sum of an athlete's best ten weekly scores in that division.
+Season vintage 2027, Season One, 1 Jan 2027 → 31 Oct 2027, champions crowned after 31 October 2027. From 1 Nov 2027 every season runs 1 November through 31 October. Seven modalities: Best Tube, Best Aerial, Biggest Paddle-In Wave (big wave), Best Small-Wave Performance, Frontside, Backside, Wave Pool. Four divisions per modality: Open and Masters 40+, men's and women's (28 weekly champions). Junior and Masters 50+ are retired; the enum values stay in the database so older rows still read. A season ranking is the sum of an athlete's best ten weekly scores in that modality and division. A weekly score does not add results from another modality.
 
 One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few other entries sit unplaced. Pool entry is free unless `GSR_POOL_FEE_CENTS` is set.
 
@@ -117,14 +117,14 @@ One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few o
 
 Constitutional constants live in `lib/constitution.ts`.
 
-- Ocean entry is free. One ocean wave per ISO week, no banking. Pool submissions are not part of that quota.
+- Ocean entry is free. One wave per week in each modality, no banking. Wave Pool is a modality and uses the same cap. The ISO week is UTC (`weekKey` in `lib/iso-week.ts`). São Paulo local time is a pending product decision and does not move the week.
 - Pool toll is off (`GSR_POOL_FEE_CENTS` unset or 0). Set that variable to a positive number of cents to record a toll again. The app stores the toll in cents and does not collect it. Ocean entry stays free. COMPLIANCE: must not be enabled in production without prior written OK from GSR Compliance (conflicts with Constitution Art. 8, free entry; changes legal classification).
 - `GSR_PRIZE_MONEY` defaults off. Unset or off keeps every prize-money figure blank. Turning it on does not publish payment orders. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
 - `GSR_PAYOUTS_ENABLED` defaults off. Payment orders are not built or published unless it is on. `GSR_PRIZE_MONEY=on` does not open them. The order builder still divides a later file by Season One's 43 Mondays. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
 - The League purse in the printed book is US$ 5,000,000, split 78 / 6 / 16: US$ 3,900,000 competitors' prize money, US$ 300,000 judges (half Chamber, half Ranked), US$ 800,000 platform. The prize money splits 53% season tables (US$ 2,067,000), 36% weekly race (US$ 1,404,000, about US$ 27,000 on the printed 52 Mondays) and 11% world champions' fund (US$ 429,000), equally across the seven titles. Season One publishes none of that. The purse page says the purse starts at zero. The site mirrors the escrow and does not move the money.
 - Division shares: pro-rata to each division's field; until a field exists the four divisions are weighted equally (25% each).
 - Paid places are the top 20% of an edition (`floor(0.2 × S)`, at least the winner). On a large field the podium six take 80% of the table on the curve 35 / 20 / 14 / 12 / 10 / 9, which is 28 / 16 / 11.2 / 9.6 / 8 / 7.2% of the table. Places 7 through the cutoff split the other 20% equally, and none is paid more than sixth; a short tail returns the excess to the podium. Six or fewer paid places receive the whole table on that curve. That law stays in the order builder. The Season One purse page does not show it. The white paper rounds a few of those cents to the dollar. The printed champion campaign in Annex B.2 is shown beside the law, labeled as printed.
-- Event points: podium 100 / 60 / 45 / 35 / 28 / 22 percent of the event base, then 12% through the rest of the top fifth (`floor(S/5)`), then 4% to every other entrant. The winner's base is `100 × √(S/100)`. A field of 400 pays twice a field of 100. A weekly score is the points from that ISO week. The season ranking is the sum of the best ten weekly scores (Constitution Art. 20). Points stay provisional until a finale because S is the current entry count.
+- Event points: podium 100 / 60 / 45 / 35 / 28 / 22 percent of the event base, then 12% through the rest of the top fifth (`floor(S/5)`), then 4% to every other entrant. The winner's base is `100 × √(S/100)`. A field of 400 pays twice a field of 100. A weekly score is that modality's points for the ISO week. The season ranking for a modality is the sum of its best ten weekly scores (Constitution Art. 20). Monday's verdict is inserted on that modality's board. Points stay provisional until a finale because S is the current entry count.
 - Ordinal placement is binary insertion (index 0 is best). A judge's ballot is sealed. Each college's public place is the median of its ballots, and the college abstains below three. The wave's place is the median of the colleges that voted; an even split resolves toward the Chamber of Champions. The desk runs that Monday verdict. It does not type a place.
 - One person sits in one college: a desk override, then Chamber, then Ranked, then the Upper Chamber (top 10 of a category ranking), then Athletes (anyone who entered that season), then the Public. A verified athlete with no higher claim is the Public. The desk, and an account with no athlete profile, do not judge unless invited. The rules live in `lib/eligibility.ts`. A judge never draws a wave in their own category or a declared clubmate's, and the ballot does not show the athlete.
 - An entry is refused while this ISO week's ballot queue is still open. Monday holds a wave when the week it was entered still has open ballots, so the new week does not pull last week's wave back out. The queue is at most 8 ballots (the paper's "about fifteen minutes"). The old duty checkbox is unused. Waves judged in the same week are compared with the board already published, not with each other.
@@ -143,7 +143,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 - `/calendar` the seven Season One titles
 - `/board/best-tube` demo world board; other event slugs work the same way
 - `/escrow` no published payment orders in Season One. `/api/payment-orders` returns an empty unpublished body while `GSR_PAYOUTS_ENABLED` is off.
-- `/ranking` eight world rankings
+- `/ranking` 28 rankings: four divisions in each of the seven modalities
 - `/purse` Season One: no prize money and no sponsor. The purse starts at zero and only grows (Art. 27).
 - `/hashboards` an athlete's hashtag rankings; `/hashboards/[tag]` is one tag. `/t/[tag]` redirects there
 - `/sign-up`, `/sign-in`, `/profile`, `/enter`, `/my-waves`
@@ -160,7 +160,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 
 ## Tests
 
-`npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the six-event catalogue, the weekly ocean quota and the judging-duty gate.
+`npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the seven-modality catalogue, one wave per modality per ISO week (including Wave Pool), the content-hash block, and the judging-duty gate.
 
 ## Not in v0.1
 

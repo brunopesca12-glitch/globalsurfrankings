@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ageOn, categoryForAge, parseDateOnly } from "@/lib/category";
 import { THEMES, themesFor } from "@/lib/catalogue";
-import { decideEntry, themeIsOpen } from "@/lib/entry-rules";
+import { decideEntry, quotaMessage, themeIsOpen } from "@/lib/entry-rules";
 import { isoWeek } from "@/lib/iso-week";
 import { SEASON_ONE } from "@/lib/seasons";
 
@@ -15,7 +15,7 @@ const base = {
   environment: "OCEAN" as const,
   theme: tube,
   category: "OPEN" as const,
-  existingOceanWeeks: [] as { isoYear: number; isoWeek: number }[],
+  existingWeeks: [] as { themeSlug: string; isoYear: number; isoWeek: number }[],
   isoYear: 2026,
   isoWeek: 39,
   today: "2026-09-22",
@@ -70,28 +70,34 @@ describe("entry gate", () => {
     expect(decideEntry({ ...base, dutyCurrent: false })).toEqual({ ok: false, code: "DUTY" });
   });
 
-  it("allows one free ocean wave per ISO week and leaves the pool free until the fee is set", () => {
+  it("allows one wave per modality per ISO week, and Wave Pool uses the same cap", () => {
     expect(decideEntry(base)).toEqual({ ok: true, tollCents: 0 });
+    const tubeWeek = [{ themeSlug: tube.slug, isoYear: 2026, isoWeek: 39 }];
+    expect(decideEntry({ ...base, existingWeeks: tubeWeek })).toEqual({
+      ok: false,
+      code: "QUOTA",
+      modalityName: "Best Tube",
+    });
+    expect(decideEntry({ ...base, theme: air, existingWeeks: tubeWeek })).toEqual({ ok: true, tollCents: 0 });
+    expect(decideEntry({ ...base, environment: "POOL", existingWeeks: tubeWeek })).toEqual({
+      ok: false,
+      code: "QUOTA",
+      modalityName: "Best Tube",
+    });
+    expect(decideEntry({ ...base, theme: pool, environment: "POOL", existingWeeks: tubeWeek })).toEqual({
+      ok: true,
+      tollCents: 0,
+    });
     expect(
       decideEntry({
         ...base,
-        existingOceanWeeks: [{ isoYear: 2026, isoWeek: 39 }],
-      }),
-    ).toEqual({ ok: false, code: "QUOTA" });
-    expect(
-      decideEntry({
-        ...base,
+        theme: pool,
         environment: "POOL",
-        existingOceanWeeks: [{ isoYear: 2026, isoWeek: 39 }],
+        existingWeeks: [{ themeSlug: pool.slug, isoYear: 2026, isoWeek: 39 }],
       }),
-    ).toEqual({ ok: true, tollCents: 0 });
-    expect(
-      decideEntry({
-        ...base,
-        environment: "POOL",
-        poolTollCents: 2_000,
-      }),
-    ).toEqual({ ok: true, tollCents: 2_000 });
+    ).toEqual({ ok: false, code: "QUOTA", modalityName: "Wave Pool" });
+    expect(quotaMessage("Best Tube")).toBe("You already entered a wave in Best Tube this week.");
+    expect(decideEntry({ ...base, environment: "POOL", poolTollCents: 2_000 })).toEqual({ ok: true, tollCents: 2_000 });
   });
 
   it("refuses the wrong category, environment, closed theme, or video", () => {

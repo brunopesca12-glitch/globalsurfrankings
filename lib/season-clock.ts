@@ -1,6 +1,6 @@
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
-import { isoWeek } from "@/lib/iso-week";
+import { isoWeek, weekKey } from "@/lib/iso-week";
 import { PRESEASON, SEASON_ONE, seasonOn, seasonWindow, type SeasonSpan } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
@@ -11,10 +11,6 @@ export type CircuitClock = {
   headline: string;
   detail: string;
 };
-
-function weekKey(isoYear: number, isoWeekNumber: number): string {
-  return `${isoYear}-W${String(isoWeekNumber).padStart(2, "0")}`;
-}
 
 /** The public clock. Before opening day the calendar week is a demo week, not the circuit. */
 export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {

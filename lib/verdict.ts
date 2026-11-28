@@ -2,6 +2,7 @@ import type { CategoryCode, College, Prisma, Sex } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { isoWeek } from "@/lib/iso-week";
 import { calibrationMinimum, merkleRoot, mondayGate, verdictQuorum, type QuorumJudge } from "@/lib/receipt";
+import { groupByModalityContest } from "@/lib/leaderboard";
 import {
   collegeVerdictsFromBallots,
   finalPlaceFromCollegeVerdicts,
@@ -117,13 +118,9 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
         });
       }
 
-      const groups = new Map<string, Ready[]>();
-      for (const wave of ready) {
-        const key = `${wave.themeId}:${wave.category}:${wave.sex}`;
-        const list = groups.get(key) ?? [];
-        list.push(wave);
-        groups.set(key, list);
-      }
+      const groups = groupByModalityContest(
+        ready.map((wave) => ({ ...wave, modalityKey: wave.themeId })),
+      );
 
       let placed = 0;
       for (const waves of groups.values()) {

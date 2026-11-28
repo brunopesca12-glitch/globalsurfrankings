@@ -24,3 +24,16 @@ export function defenseWindowDays(env: NodeJS.ProcessEnv = process.env): number 
 export function retainUntil(storedAt: Date, days: number): Date {
   return new Date(storedAt.getTime() + days * 86_400_000);
 }
+
+export type StoredWaveHashes = {
+  contentSha256: string | null;
+  publicSha256: string | null;
+};
+
+/**
+ * Deleting the private original leaves both content hashes on the entry.
+ * A later upload of the original, or of the remuxed public file, still matches.
+ */
+export function hashesAfterOriginalPurge(hashes: StoredWaveHashes): StoredWaveHashes {
+  return { contentSha256: hashes.contentSha256, publicSha256: hashes.publicSha256 };
+}

@@ -8,6 +8,7 @@ import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
 import { MONEY_BLANK } from "@/lib/prize";
+import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
 export const metadata: Metadata = { title: "Athlete" };
 
@@ -40,6 +41,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       {athlete.bio ? <p className="mt-4 max-w-xl">{athlete.bio}</p> : null}
       {athlete.hashtags.length > 0 ? (
         <p className="mt-4 flex flex-wrap gap-2 text-sm">

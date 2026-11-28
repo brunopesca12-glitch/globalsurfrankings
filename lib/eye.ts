@@ -1,4 +1,4 @@
-import { isoWeekKey } from "@/lib/iso-week";
+import { isoWeek, weekKey } from "@/lib/iso-week";
 
 export const EYE_LEVELS = ["Shorebreak", "Lineup", "Channel", "Tower", "Golden Eye"] as const;
 export type EyeLevel = (typeof EYE_LEVELS)[number];
@@ -82,8 +82,9 @@ export function addDays(day: string, delta: number): string {
   return next.toISOString().slice(0, 10);
 }
 
-function weekKey(day: string): string {
-  return isoWeekKey(new Date(`${day}T12:00:00.000Z`));
+function dayWeek(day: string): string {
+  const week = isoWeek(new Date(`${day}T12:00:00.000Z`));
+  return weekKey(week.isoYear, week.isoWeek);
 }
 
 /**
@@ -102,7 +103,7 @@ export function dailyStreak(days: readonly string[], today: string): { streak: n
       cursor = addDays(cursor, -1);
       continue;
     }
-    const week = weekKey(cursor);
+    const week = dayWeek(cursor);
     const older = addDays(cursor, -1);
     if (!usedWeeks.has(week) && have.has(older)) {
       usedWeeks.add(week);
@@ -118,13 +119,13 @@ export function dailyStreak(days: readonly string[], today: string): { streak: n
 
 /** Consecutive ISO weeks with at least one judgment. The current week may still be open. */
 export function weeklyStreak(days: readonly string[], today: string): number {
-  const weeks = new Set(days.map(weekKey));
+  const weeks = new Set(days.map(dayWeek));
   let cursor = today;
-  if (!weeks.has(weekKey(cursor))) cursor = addDays(cursor, -7);
+  if (!weeks.has(dayWeek(cursor))) cursor = addDays(cursor, -7);
   let streak = 0;
   const seen = new Set<string>();
   for (let i = 0; i < 80; i += 1) {
-    const key = weekKey(cursor);
+    const key = dayWeek(cursor);
     if (seen.has(key)) {
       cursor = addDays(cursor, -7);
       continue;

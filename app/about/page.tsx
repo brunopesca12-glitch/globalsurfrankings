@@ -58,11 +58,11 @@ export default async function AboutPage() {
 
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2">
         <div>
-          <h2 className="font-serif text-4xl">A title is not a beach on a day.</h2>
+          <h2 className="font-serif text-4xl">A modality is its own tournament.</h2>
           <p className="mt-4 leading-relaxed text-ink/80">
-            At GSR, a title is a tournament: one dimension of surfing, with its own world board and its own points, open
-            every week from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Your ten best
-            weekly scores decide the season. The wave may have been ridden
+            At GSR, a modality is a tournament: one dimension of surfing, with its own world board and its own points, open
+            every week from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. One wave per week in
+            each modality. Your ten best weekly scores in that modality decide its season. The wave may have been ridden
             anywhere. What is measured is not who won the heat. It is who rode the best wave of the year.
           </p>
           <p className="mt-4 leading-relaxed text-ink/80">

@@ -18,12 +18,12 @@ export default function CalendarPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{SEASON_ONE.name}</p>
-      <h1 className="mt-2 font-serif text-5xl">Seven titles</h1>
+      <h1 className="mt-2 font-serif text-5xl">Seven modalities</h1>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
         Season One runs from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}:{" "}
-        {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships per title, verdicts every Monday at
-        noon, Brasília time. Every title stays open all season, your ten best weekly scores decide it, and the champions
-        are crowned {SEASON_ONE.galaLabel}.
+        {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships per modality, verdicts every Monday
+        at noon, Brasília time. Every modality stays open all season. One wave per week in each modality. Your ten best
+        weekly scores in that modality decide it, and the champions are crowned {SEASON_ONE.galaLabel}.
       </p>
       <ol className="mt-10 space-y-8">
         {[...groups.entries()].map(([date, themes]) => (

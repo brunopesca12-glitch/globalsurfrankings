@@ -12,7 +12,12 @@ export function isoWeek(date: Date): { isoYear: number; isoWeek: number } {
   return { isoYear, isoWeek: week };
 }
 
+/** The one identity for an ISO week. Quota, rankings, and payment periods share it. */
+export function weekKey(isoYear: number, isoWeek: number): string {
+  return `${isoYear}-W${String(isoWeek).padStart(2, "0")}`;
+}
+
 export function isoWeekKey(date: Date): string {
   const week = isoWeek(date);
-  return `${week.isoYear}-W${String(week.isoWeek).padStart(2, "0")}`;
+  return weekKey(week.isoYear, week.isoWeek);
 }
