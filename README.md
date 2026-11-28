@@ -141,6 +141,12 @@ The calendar follows Section 3 of v10.1: the Founding Season is 1 Mar → 30 Sep
 
 `npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the six-event catalogue, the weekly ocean quota and the judging-duty gate.
 
+## License
+
+The source code is licensed under the GNU Affero General Public License v3.0 only (SPDX `AGPL-3.0-only`). Copyright (C) 2026 Bruno Amaral / Global Surf Rankings. The full license is in [LICENSE](LICENSE).
+
+The names "GSR" and "Global Surf Rankings", and the GSR logos, are reserved trademarks. They are not covered by the AGPL license. See [TRADEMARK.md](TRADEMARK.md).
+
 ## Not in v0.1
 
 On-chain payout execution, Pix, cards, KYC, transcoding, a ride-date field, public accuracy boards, the Golden Eye, accuracy promotion into the Upper Chamber, the media house, sponsor checkout, patron tools, WhatsApp, and any balance the application increments. Video files can be uploaded and are checked for duplicates and title fit. An unpublished-wave attestation is required. Social networks are not searched automatically. The site publishes payment orders. An outside bot pays them. The Ranked cap of US$ 6 is applied when those orders are built. No money moves through the platform. `/rules` states the published competition rules, including the fields the entry form does not collect yet.
