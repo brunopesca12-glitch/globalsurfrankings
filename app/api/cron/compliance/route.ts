@@ -33,6 +33,7 @@ export async function GET(request: Request) {
 
   let blobs = 0;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
+    // Private originals only. The URL was never public. This deletes abandoned files after 24 hours.
     const stored = await list({ prefix: "waves/" });
     for (const blob of stored.blobs) {
       if (!abandonedUploadAgeMs(blob.uploadedAt, now)) continue;

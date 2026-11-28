@@ -134,14 +134,16 @@ export default function PrivacyPage() {
           to waiting.
         </p>
         <p>
-          A large upload first lands in file storage at a URL that can be fetched. If the entry is refused, that file
-          is deleted before the error is shown. If the upload is abandoned, a daily job deletes files in that folder
-          that are older than 24 hours. When the entry is accepted, we remux the file and drop container location,
-          device, and chapter tags. That remux is what we keep. We do not store coordinates on the entry. Coordinates
-          drawn on the picture are not removed; a minor must confirm the picture has none, and a visible overlay is
-          sent to review. If the remux cannot be made, the original stays in private storage with no public URL. A
-          minor&apos;s private original is kept for 30 days. Everyone else&apos;s is kept for 90 days, unless
-          GSR_ORIGINAL_RETENTION_DAYS sets another number.
+          A large upload goes straight into private file storage. That address cannot be fetched without the store
+          token, and it is not a public link. The server reads it with that token, remuxes the file, and deletes it.
+          If the entry is refused, the file is deleted before the error is shown. If the upload is abandoned, a daily
+          job deletes those private files after 24 hours. They are never given a public URL, and there is no public
+          window. The remux is what we keep. It is served only through the site after an access check, or, for a
+          private original that must be handed out, through a signed link that lasts five minutes. We do not store
+          coordinates on the entry. Coordinates drawn on the picture are not removed; a minor must confirm the
+          picture has none, and a visible overlay is sent to review. If the remux cannot be made, the original stays
+          in private storage with no public URL. A minor&apos;s private original is kept for 30 days. Everyone
+          else&apos;s is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number.
         </p>
       </section>
 

@@ -7,6 +7,7 @@ import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
 import { ageBand, saoPauloToday } from "@/lib/age";
+import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 
@@ -393,7 +394,7 @@ export function EntryForm({
       const { upload } = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
       const blob = await upload(`waves/${safeName}`, file, {
-        access: "public",
+        access: ORIGINAL_BLOB_ACCESS,
         handleUploadUrl: "/api/video-upload",
         contentType: file.type || "video/mp4",
         multipart: file.size > 8 * 1024 * 1024,

@@ -19,7 +19,9 @@ import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { saoPauloToday } from "@/lib/age";
+import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
@@ -30,8 +32,6 @@ import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
 import {
   acceptedUpload,
-  fetchVideo,
-  isVercelBlobUrl,
   looksLikeVideoContainer,
   MAX_VIDEO_BYTES,
   mimeForUpload,
@@ -64,8 +64,8 @@ async function readIntake(formData: FormData): Promise<{ error: string } | Intak
   }
 
   if (blobUrl) {
-    if (!isVercelBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
-    const fetched = await fetchVideo(blobUrl);
+    if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
+    const fetched = await fetchPrivateOriginal(blobUrl);
     if (fetched.kind === "too-big") return { error: TOO_BIG };
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
@@ -253,7 +253,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             themeId: theme.id,
             seasonId: season.id,
             environment,
-            videoUrl: intake.sourceUrl ?? PLACEHOLDER_URL,
+            videoUrl: PLACEHOLDER_URL,
             spot: spot || null,
             isoYear: week.isoYear,
             isoWeek: week.isoWeek,

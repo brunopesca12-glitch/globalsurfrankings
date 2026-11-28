@@ -47,6 +47,7 @@ import {
   visibleModalities,
 } from "@/lib/big-wave";
 import { SEASON_ONE } from "@/lib/seasons";
+import { isPrivateBlobUrl, PRIVATE_BLOB_URL_TTL_MS, privateOriginalUrlExpiry } from "@/lib/blob-access";
 import { LOCATION_STRIPPING } from "@/lib/strip-metadata";
 
 const TODAY = "2026-11-28";
@@ -483,6 +484,12 @@ describe("location tags", () => {
     expect(LOCATION_STRIPPING.persistedOnEntry).toEqual({ captureLat: null, captureLng: null, captureDevice: null });
     expect(LOCATION_STRIPPING.strippedWhenRemuxSucceeds).toContain("container GPS");
     expect(LOCATION_STRIPPING.notStripped.join(" ")).toContain("picture");
+    expect(LOCATION_STRIPPING.originalAccess).toBe("private");
+    expect(LOCATION_STRIPPING.publicWindowMs).toBe(0);
+    expect(PRIVATE_BLOB_URL_TTL_MS).toBe(5 * 60 * 1000);
+    expect(privateOriginalUrlExpiry(1_000) - 1_000).toBe(PRIVATE_BLOB_URL_TTL_MS);
+    expect(isPrivateBlobUrl("https://abc.private.blob.vercel-storage.com/waves/a.mp4")).toBe(true);
+    expect(isPrivateBlobUrl("https://abc.public.blob.vercel-storage.com/waves/a.mp4")).toBe(false);
   });
 });
 
@@ -518,10 +525,14 @@ describe("account erasure", () => {
     expect(
       blobUrlsToDelete([
         "https://abc.public.blob.vercel-storage.com/waves/a.mp4",
+        "https://abc.private.blob.vercel-storage.com/waves/b.mp4",
         "/media/entries/local",
         "https://video.gsr.surf/demo/1",
       ]),
-    ).toEqual(["https://abc.public.blob.vercel-storage.com/waves/a.mp4"]);
+    ).toEqual([
+      "https://abc.public.blob.vercel-storage.com/waves/a.mp4",
+      "https://abc.private.blob.vercel-storage.com/waves/b.mp4",
+    ]);
     expect(anonymizeCommit({ id: "c1", payloadHash: "abc", userId: "judge" })).toEqual({
       id: "c1",
       payloadHash: "abc",
