@@ -117,7 +117,7 @@ One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few o
 
 Constitutional constants live in `lib/constitution.ts`.
 
-- Ocean entry is free. One wave per week in each modality, no banking. Wave Pool is a modality and uses the same cap. The ISO week is UTC (`weekKey` in `lib/iso-week.ts`). São Paulo local time is a pending product decision and does not move the week.
+- Ocean entry is free. One wave per week in each modality, no banking. Wave Pool is a modality and uses the same cap. The ISO week is UTC (`weekKey` in `lib/iso-week.ts`). Brasília time does not move the week. The board drop is Monday noon Brasília time.
 - Pool toll is off (`GSR_POOL_FEE_CENTS` unset or 0). Set that variable to a positive number of cents to record a toll again. The app stores the toll in cents and does not collect it. Ocean entry stays free. COMPLIANCE: must not be enabled in production without prior written OK from GSR Compliance (conflicts with Constitution Art. 8, free entry; changes legal classification).
 - `GSR_PRIZE_MONEY` defaults off. Unset or off keeps every prize-money figure blank. Turning it on does not publish payment orders. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
 - `GSR_PAYOUTS_ENABLED` defaults off. Payment orders are not built or published unless it is on. `GSR_PRIZE_MONEY=on` does not open them. The order builder still divides a later file by Season One's 43 Mondays. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
