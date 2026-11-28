@@ -6,7 +6,7 @@ import { RESET_FROM, sendResetEmail } from "@/lib/mailer";
 import { panelHeading } from "@/lib/panel";
 import { assessResetToken, newResetToken } from "@/lib/password-reset";
 import { poolFeeCents } from "@/lib/pool-fee";
-import { MONEY_BLANK, prizeMoneyPublished } from "@/lib/prize";
+import { MONEY_BLANK, payoutsEnabled, prizeMoneyPublished } from "@/lib/prize";
 import { submissionStatus } from "@/lib/submission-check";
 
 describe("assigned ballots", () => {
@@ -51,6 +51,8 @@ describe("pool fee and prize columns", () => {
     expect(poolFeeCents({ ...process.env, GSR_POOL_FEE_CENTS: "2000" })).toBe(2000);
     expect(prizeMoneyPublished({ ...process.env, GSR_PRIZE_MONEY: undefined })).toBe(false);
     expect(prizeMoneyPublished({ ...process.env, GSR_PRIZE_MONEY: "on" })).toBe(true);
+    expect(payoutsEnabled({ ...process.env, GSR_PAYOUTS_ENABLED: undefined, GSR_PRIZE_MONEY: "on" })).toBe(false);
+    expect(payoutsEnabled({ ...process.env, GSR_PAYOUTS_ENABLED: "on" })).toBe(true);
     expect(MONEY_BLANK).toBe("—");
   });
 });

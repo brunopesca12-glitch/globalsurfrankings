@@ -21,11 +21,11 @@ export const CHAMBER_RAIL_BPS = 300;
 export const RANKED_RAIL_BPS = 300;
 export const PLATFORM_RAIL_BPS = 1_600;
 
-/** Founding sponsorship for the whole league. The printed book still uses this figure. */
+/** League purse for the whole league. The printed book still uses this figure. It is not published in Season One. */
 export const SPONSORSHIP_USD = 5_000_000;
 /** Seven titles, judged all season. */
 export const FOUNDING_THEME_COUNT = 7;
-/** One title's equal share of the founding sponsorship, in cents (floor; the 1-cent residue stays in escrow). */
+/** One title's equal share of the League purse, in cents (floor; the 1-cent residue stays in escrow). */
 export const THEME_TICKET_CENTS = Math.floor((SPONSORSHIP_USD * 100) / FOUNDING_THEME_COUNT);
 export const THEME_TICKET_USD = THEME_TICKET_CENTS / 100;
 /**

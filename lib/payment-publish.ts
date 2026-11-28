@@ -1,4 +1,5 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
+import { payoutsEnabled } from "@/lib/prize";
 import { SEASON_ONE } from "@/lib/seasons";
 import type { CategoryCode } from "@/lib/category";
 import { prisma } from "@/lib/db";
@@ -9,11 +10,20 @@ import {
   type Publication,
 } from "@/lib/payment-orders";
 
+export class PayoutsClosedError extends Error {
+  constructor() {
+    super("Season One does not publish payment orders.");
+    this.name = "PayoutsClosedError";
+  }
+}
+
 /**
  * Reads verdicts and registered wallets and publishes payment orders.
  * It does not sign, transfer, or call a payments API.
+ * Season One refuses before any order is built unless GSR_PAYOUTS_ENABLED is on.
  */
 export async function loadPublication(): Promise<Publication> {
+  if (!payoutsEnabled()) throw new PayoutsClosedError();
   const themes = await prisma.theme.findMany({
     where: { season: { vintage: SEASON_ONE.vintage }, slug: { in: [...SEASON_SLUGS] } },
     select: { id: true, slug: true, name: true },

@@ -12,6 +12,22 @@ export function prizeMoneyPublished(env: NodeJS.ProcessEnv = process.env): boole
   return flag === "on" || flag === "1" || flag === "true";
 }
 
+/**
+ * Season One has no prize money. Payment orders are created only when
+ * GSR_PAYOUTS_ENABLED is on. Default is off, including when GSR_PRIZE_MONEY is on.
+ * The Monday split stays in the order builder for a later season.
+ */
+export function payoutsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const flag = env.GSR_PAYOUTS_ENABLED?.trim().toLowerCase() ?? "";
+  return flag === "on" || flag === "1" || flag === "true";
+}
+
+export const PAYOUTS_CLOSED = {
+  published: false,
+  note: "Season One: no prize money and no sponsor. No payment orders are published.",
+  orders: [] as const,
+};
+
 export function formatMoneyColumn(cents: number | null | undefined): string {
   if (cents == null) return MONEY_BLANK;
   return formatUsd(cents);
