@@ -12,8 +12,8 @@ export default function RulesPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        GSR runs the competition and publishes the payment orders. The rules are public. Every Monday the prior
-        week&apos;s file is published. At the end of the season the annual file is published. No one at the desk types
+        GSR runs the competition and publishes the payment orders. The rules are public. Every Monday at noon,
+        Brasília time, the prior week&apos;s file is published. At the end of the season the annual file is published. No one at the desk types
         an amount. Surfers enter waves. Judges place them. A separate bot, outside this site, sends US dollars (stablecoin) on the
         blockchain to the wallet on the profile.
       </p>
@@ -87,7 +87,7 @@ export default function RulesPage() {
           hash anyone can recompute.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Every Monday&apos;s file covers the prior week: weekly race money for that week&apos;s places, and the
+          Every Monday at noon, Brasília time, the file covers the prior week: weekly race money for that week&apos;s places, and the
           judges&apos; share for Champions and pro tour ballots sealed that week. The season file covers the season
           tables and the world champions&apos; fund, and it is meant to be paid at season close. The only destination
           is the US dollar (stablecoin) address on the profile — Ethereum, Solana, or another stablecoin network. A profile without one keeps

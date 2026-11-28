@@ -88,7 +88,7 @@ The bot is operated outside this repository.
 7. Never pay a second content hash for the same period. A later file replaces the previous one; it is not a second bill.
 8. Never pay an order id that is absent from the hash it accepted.
 
-Weekly hashes can change if a later result moves an older board place. Read the weekly file on its `payOn` date, after that Monday's verdict, and pay that hash once. Season hashes are expected to change until season close.
+Weekly hashes can change if a later result moves an older board place. Read the weekly file on its `payOn` date, after that Monday's noon (Brasília) verdict, and pay that hash once. Season hashes are expected to change until season close.
 
 This site does not learn whether the bot paid. `/escrow` shows the published orders beside executed transaction hashes. The executed list is read from public chain data only. `lib/escrow.ts` holds no address and no hashes until a public contract address exists. Empty means not deployed. It does not mean a demo transfer.
 

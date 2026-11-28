@@ -20,7 +20,7 @@ export default function CalendarPage() {
       <h1 className="mt-2 font-serif text-5xl">Seven titles</h1>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
         The Founding Season runs from {formatDate(SEASON_2027.startsOn)} to {formatDate(SEASON_2027.endsOn)}: 52
-        weekly championships per title, verdicts every Monday. Every title stays open all season, your ten best results
+        weekly championships per title, verdicts every Monday at noon, Brasília time. Every title stays open all season, your ten best results
         decide it, and the champions are crowned in {SEASON_2027.galaLabel}.
       </p>
       <ol className="mt-10 space-y-8">

@@ -91,6 +91,7 @@ export default async function DeskPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Monday verdict</h2>
         <p className="mt-2 text-sm text-ink/70">
+          The weekly boards drop every Monday at noon, Brasília time. This button is only a manual rerun.{" "}
           {desk.waiting === 1 ? "1 wave is waiting." : `${desk.waiting} waves are waiting.`} An entry is held when its
           athlete still has open ballots for that week, or when every panel is short of three ballots.
         </p>

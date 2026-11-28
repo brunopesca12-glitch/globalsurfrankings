@@ -1,4 +1,7 @@
-/** ISO-8601 week (Monday-based, week 1 contains the year's first Thursday). */
+/**
+ * ISO-8601 week (Monday-based, week 1 contains the year's first Thursday).
+ * The week boundary stays midnight UTC. The board drop is a separate clock: Monday noon in America/Sao_Paulo.
+ */
 export function isoWeek(date: Date): { isoYear: number; isoWeek: number } {
   const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const weekday = utc.getUTCDay() || 7;

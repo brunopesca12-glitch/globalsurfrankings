@@ -64,7 +64,7 @@ export default async function MyEntriesPage() {
               {status.note ? <span className="ml-2 text-ink/70">{status.note}</span> : null}
             </p>
             <p className="mt-1 text-sm">
-              {entry.placement ? "Placement published." : "Results come out on Monday."}{" "}
+              {entry.placement ? "Placement published." : "Results come out Monday at noon, Brasília time."}{" "}
               <Link className="text-ocean" href={`/videos/${entry.id}`}>
                 Watch
               </Link>

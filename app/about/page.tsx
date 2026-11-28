@@ -19,7 +19,7 @@ export default async function AboutPage() {
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
-            An asynchronous world circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday. You film the wave, you
+            An asynchronous world circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday at noon, Brasília time. You film the wave, you
             enter it, and it receives a place. Ocean entry is free.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -71,7 +71,7 @@ export default async function AboutPage() {
         <blockquote className="border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;A wave does not receive a score. It receives a place.&rdquo;</p>
           <p className="mt-4 text-sm text-ink/70">
-            Judges place each wave into their own list. Monday takes the median and pays in US dollars (stablecoin). Points follow the
+            Judges place each wave into their own list. Monday at noon, Brasília time, takes the median and pays in US dollars (stablecoin). Points follow the
             curve 100 / 60 / 45 / 35 / 28 / 22, base × √(S/100).
           </p>
         </blockquote>

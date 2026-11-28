@@ -1,4 +1,5 @@
 import { SEASON_2027 } from "@/lib/catalogue";
+import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
 import { isoWeek } from "@/lib/iso-week";
 
@@ -25,7 +26,7 @@ export function circuitClock(now: Date, season = SEASON_2027): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: `Founding Season starts ${formatDate(season.startsOn)}`,
-      detail: `This is a preseason week (${key}), before the circuit opens. Results still publish on Monday.`,
+      detail: `This is a preseason week (${key}), before the circuit opens. Results still publish Monday at noon (Brasília time).`,
     };
   }
   if (today > season.endsOn) {
@@ -40,7 +41,7 @@ export function circuitClock(now: Date, season = SEASON_2027): CircuitClock {
     phase: "live",
     weekKey: key,
     headline: `This week ${key}`,
-    detail: "Verdicts publish Monday.",
+    detail: "Verdicts publish Monday at noon (Brasília time).",
   };
 }
 
@@ -59,10 +60,7 @@ export function daysUntilMonday(now: Date): number {
 }
 
 export function mondayCountdown(now: Date): string {
-  const days = daysUntilMonday(now);
-  if (days === 0) return "Monday's verdict publishes today.";
-  if (days === 1) return "Monday's verdict publishes tomorrow.";
-  return `Monday's verdict publishes in ${days} days.`;
+  return boardDropCountdown(now);
 }
 
 export type PurseMirror = {

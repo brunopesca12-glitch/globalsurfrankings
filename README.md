@@ -87,6 +87,8 @@ The password for every demo account, including joao.vasques@gsr.surf and desk@gs
 
 Set `SITE_GATE_USER` and `SITE_GATE_PASSWORD` on Vercel to require HTTP Basic Auth before any page (the user defaults to `gsr`). Remove `SITE_GATE_PASSWORD` to disable the gate. The password is not stored in this repo. Athlete sign-in still happens after the gate.
 
+Weekly boards drop every Monday at noon Brasília time (`America/Sao_Paulo`, UTC−3, no daylight saving). Vercel Cron is UTC, so `/api/cron/monday-verdict` is scheduled `0 15 * * 1`. Set `CRON_SECRET` in the Vercel project. Vercel sends it as `Authorization: Bearer`. If the secret is missing the route returns 401 and does not publish. The desk button remains a manual rerun. The ISO week itself stays midnight UTC and does not move with Brasília time.
+
 ## Submission checks
 
 An entry stores a required attestation that the wave has never been posted on any social network or platform. The file is hashed (SHA-256) and sampled frames get a perceptual hash, so an exact copy or a re-saved, trimmed, or cropped copy of a wave already in GSR is refused. Frames are also sent to a vision model, which checks the clip against the chosen title. A clear miss is refused. An unsure read, a link we cannot open (YouTube, Vimeo), or a missing vision key is accepted and marked pending review at `/my-waves` and `/admin/review`. Signed-in surfers and judges can report that a wave was already published. The desk clears it or removes it there. There is no automatic social-network search.

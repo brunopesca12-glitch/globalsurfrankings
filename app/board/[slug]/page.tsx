@@ -74,7 +74,7 @@ export default async function BoardPage({
         <>
           <p className="mt-8 text-sm text-ink/70">
             N = {board.placedAthletes} athletes placed · {CATEGORY_LABEL[category]} · {sexLabel(sex)}. Points use S ={" "}
-            {board.entrants} waves entered, base × √(S/100), until the season closes. Monday results publish the places.
+            {board.entrants} waves entered, base × √(S/100), until the season closes. Monday at noon, Brasília time, the results publish the places.
           </p>
           <div className="mt-4 overflow-x-auto border border-line bg-white">
             <table className="w-full text-left text-sm">
