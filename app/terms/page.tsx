@@ -32,8 +32,8 @@ export default function TermsPage() {
           one.
         </p>
         <p>
-          If you are under 18 you may use GSR only with a parent or guardian who accepts these terms for you. The
-          service is not directed at children under 13.
+          You must be 18 or older. You give your date of birth at signup. We store that date to check your age and
+          to set your division. We do not publish it. If you are under 18, you cannot create an account.
         </p>
       </section>
 
@@ -56,8 +56,10 @@ export default function TermsPage() {
           report a wave that was already published. The desk reviews that report.
         </p>
         <p>
-          You grant GSR a non-exclusive licence to host, transcode, display, and judge the video for the circuit, the
-          rankings, and the operation of the site. You keep ownership of the footage.
+          When you upload, you tick two statements: that you are the surfer in the wave, and that you filmed it or
+          have the filmer&apos;s permission. Those ticks grant GSR a non-exclusive license to display, rank, and
+          promote the wave. Authorship stays with the surfer and the filmer. Each tick is stored with the time and the
+          terms version, as is your acceptance of these terms at signup and at upload.
         </p>
       </section>
 
@@ -100,9 +102,11 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Suspension</h2>
         <p>
-          We may remove a wave or suspend or close an account for a breach, including a published or out-of-season
-          upload, a duplicate, or judging abuse. Where we can, we will say why. A ban for reposting old or published
-          footage can be permanent.
+          A report that a wave was seen before is a report, not proof. The desk may suspend the account while it is
+          reviewed. Suspension is preventive. We email notice and you have a written defense, seven days unless
+          GSR_DEFENSE_DAYS sets another window. A permanent ban is a later recorded decision with a written reason.
+          That decision is not final in the way a ranking is final. The ranking verdict stays the judges&apos; place
+          and is not reopened by a suspension or a ban.
         </p>
       </section>
 

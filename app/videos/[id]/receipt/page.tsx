@@ -126,22 +126,19 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       </section>
 
       <section className="mt-8">
-        <h2 className="font-serif text-3xl">Judges</h2>
-        <p className="mt-2 text-sm text-ink/70">Codes are stable and are not names. The eye score is the one at the time of the vote.</p>
+        <h2 className="font-serif text-3xl">The panel</h2>
+        <p className="mt-2 text-sm text-ink/70">
+          Codes change with every wave. Eye scores are totals, not a score next to a vote. A single vote is not a public identity.
+        </p>
+        <PanelSummary judges={[...judges.values()]} />
         {judges.size === 0 ? <p className="mt-3 text-sm text-ink/60">No committed votes on this wave yet.</p> : null}
         <ul className="mt-4 space-y-2">
           {[...judges.values()].map((judge) => (
             <li key={judge.pseudonym} className="border border-line bg-white px-3 py-3 text-sm">
-              <p className="flex items-baseline justify-between gap-3">
-                <span className="font-serif text-2xl">{judge.pseudonym}</span>
-                <span>
-                  {judge.eyeLevel} · {judge.eyeScore}
-                </span>
-              </p>
+              <p className="font-serif text-2xl">{judge.pseudonym}</p>
               <p className="mt-1 text-ink/70">
-                Qualified for {title}. {judge.calibrated ? "Calibrated." : "Not calibrated, so this vote does not count toward quorum."}
-                {judge.place != null ? ` Place ${judge.place}.` : ""}
-                {judge.outlier ? " Outlier." : ""}
+                {judge.calibrated && judge.qualified ? "Counted toward the quorum." : "Not counted toward the quorum."}
+                {judge.outlier ? " Outlier on the place." : ""}
               </p>
             </li>
           ))}
@@ -208,6 +205,23 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </ul>
       </section>
     </div>
+  );
+}
+
+function PanelSummary({
+  judges,
+}: {
+  judges: { eyeScore: number; eyeLevel: string }[];
+}) {
+  if (judges.length === 0) return null;
+  const mean = Math.round(judges.reduce((sum, judge) => sum + judge.eyeScore, 0) / judges.length);
+  const levels = new Map<string, number>();
+  for (const judge of judges) levels.set(judge.eyeLevel, (levels.get(judge.eyeLevel) ?? 0) + 1);
+  return (
+    <p className="mt-3 text-sm text-ink/80">
+      {judges.length} judges. Mean eye score {mean}.{" "}
+      {[...levels.entries()].map(([level, count]) => `${level} ${count}`).join(" · ")}.
+    </p>
   );
 }
 

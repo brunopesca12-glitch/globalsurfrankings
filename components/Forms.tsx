@@ -88,6 +88,7 @@ export function RegisterForm() {
         <label className="block text-sm">
           Date of birth
           <input className={field} name="birthDate" type="date" required />
+          <span className="mt-1 block text-xs text-ink/60">You must be 18 or older. We store the date only to check that and your division.</span>
         </label>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -254,6 +255,8 @@ export function EntryForm({
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
   const [spot, setSpot] = useState("");
   const [unpublished, setUnpublished] = useState(false);
+  const [surfer, setSurfer] = useState(false);
+  const [filmer, setFilmer] = useState(false);
   const [terms, setTerms] = useState(false);
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
@@ -366,6 +369,28 @@ export function EntryForm({
       <label className="block text-sm">
         Break
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          className="mt-1"
+          type="checkbox"
+          name="surfer"
+          required
+          checked={surfer}
+          onChange={(event) => setSurfer(event.target.checked)}
+        />
+        <span>I am the surfer in this wave.</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          className="mt-1"
+          type="checkbox"
+          name="filmer"
+          required
+          checked={filmer}
+          onChange={(event) => setFilmer(event.target.checked)}
+        />
+        <span>I filmed it, or I have the filmer&apos;s permission. Authorship stays with the surfer and the filmer.</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input

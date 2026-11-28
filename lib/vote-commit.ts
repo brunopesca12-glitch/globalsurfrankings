@@ -5,7 +5,7 @@ import { meanAbsoluteDeviation } from "@/lib/tribunal";
 import {
   calibrationMinimum,
   canonicalVote,
-  judgePseudonym,
+  waveJudgeCode,
   newNonce,
   receiptPepper,
   voteHash,
@@ -46,7 +46,7 @@ export async function commitLatestComparison(userId: string, ballotId: string): 
   const minimum = calibrationMinimum();
   const week = isoWeek(comparison.createdAt);
   const nonce = newNonce();
-  const pseudonym = judgePseudonym(userId, receiptPepper());
+  const pseudonym = waveJudgeCode(userId, comparison.ballot.entryId, receiptPepper());
   const timestamp = comparison.createdAt.toISOString();
   const choice = comparison.result;
   const hash = voteHash({
@@ -54,7 +54,6 @@ export async function commitLatestComparison(userId: string, ballotId: string): 
     subjectId: comparison.ballot.entryId,
     probeId: comparison.probeEntryId,
     choice,
-    pseudonym,
     timestamp,
     nonce,
   });
@@ -96,7 +95,6 @@ export function canonicalFromCommit(commit: {
     subjectId: commit.entryId,
     probeId: commit.probeEntryId,
     choice: commit.choice,
-    pseudonym: commit.pseudonym,
     timestamp: commit.committedAt.toISOString(),
     nonce: commit.nonce,
   });

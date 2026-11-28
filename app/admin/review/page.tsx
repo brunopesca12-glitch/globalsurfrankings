@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { banFromReport, clearReview, dismissFlag, removeEntry } from "@/app/actions/review";
+import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";
@@ -68,7 +68,9 @@ export default async function ReviewPage({
       {query.saved === "cleared" ? <p className="mt-4 text-sm text-ocean">Wave marked checked.</p> : null}
       {query.saved === "flag" ? <p className="mt-4 text-sm text-ocean">Report closed.</p> : null}
       {query.saved === "removed" ? <p className="mt-4 text-sm text-ocean">Wave removed.</p> : null}
-      {query.saved === "banned" ? <p className="mt-4 text-sm text-ocean">Account closed. The wave was removed if it had no place.</p> : null}
+      {query.saved === "suspended" ? (
+        <p className="mt-4 text-sm text-ocean">Account suspended. Notice is emailed when mail is configured. The ranking stands.</p>
+      ) : null}
       {query.error === "placed" ? (
         <p className="mt-4 text-sm text-stamp">That wave already has a place, so it was left on the board.</p>
       ) : null}
@@ -90,14 +92,8 @@ export default async function ReviewPage({
                 </p>
                 <p className="mt-1 text-sm text-ink/70">{status.note}</p>
                 {entry.metadataNote ? <p className="mt-1 text-sm text-ink/70">{entry.metadataNote}</p> : null}
-                {entry.captureDevice || entry.capturedAt ? (
-                  <p className="mt-1 text-xs text-ink/55">
-                    {entry.captureDevice ? `${entry.captureDevice} · ` : ""}
-                    {entry.capturedAt ? entry.capturedAt.toISOString().slice(0, 10) : "no date"}
-                    {entry.captureLat != null && entry.captureLng != null
-                      ? ` · ${entry.captureLat.toFixed(3)}, ${entry.captureLng.toFixed(3)}`
-                      : ""}
-                  </p>
+                {entry.capturedAt ? (
+                  <p className="mt-1 text-xs text-ink/55">Capture date {entry.capturedAt.toISOString().slice(0, 10)}. Location is not kept on the public file.</p>
                 ) : null}
                 {entry.keyframes.length > 0 ? (
                   <div className="mt-3 flex gap-2 overflow-x-auto">
@@ -134,7 +130,7 @@ export default async function ReviewPage({
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Already posted</h2>
         <p className="mt-2 text-sm text-ink/70">
-          A surfer or a judge reported that this wave was already on a social network or another platform.
+          A report is not proof. Suspending the surfer is preventive. A permanent ban is a later decision with a written reason, after notice and a defense. A published place is not reopened.
         </p>
         {flags.length === 0 ? <p className="mt-3 text-sm text-ink/60">No open reports.</p> : null}
         <ul className="mt-4 space-y-3">
@@ -163,10 +159,10 @@ export default async function ReviewPage({
                     Remove this wave
                   </button>
                 </form>
-                <form action={banFromReport}>
+                <form action={suspendFromReport}>
                   <input type="hidden" name="flagId" value={flag.id} />
                   <button className={button} type="submit">
-                    Ban this surfer
+                    Suspend pending review
                   </button>
                 </form>
               </div>

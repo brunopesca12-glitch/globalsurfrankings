@@ -4,7 +4,7 @@ import {
   duelAgreements,
   finalLine,
   holdCopy,
-  judgePseudonym,
+  waveJudgeCode,
   merkleRoot,
   mondayGate,
   quorumCount,
@@ -20,7 +20,6 @@ const vote = {
   subjectId: "wave_a",
   probeId: "wave_b",
   choice: "BETTER" as const,
-  pseudonym: "J-ABCDEF01",
   timestamp: "2026-11-26T12:00:00.000Z",
   nonce: "abc123",
 };
@@ -82,7 +81,7 @@ describe("a split still ranks", () => {
 
 describe("commit and merkle root", () => {
   it("hashes a canonical vote and rebuilds the weekly root", () => {
-    expect(canonicalVote(vote)).toBe("cmp_1|wave_a|wave_b|BETTER|J-ABCDEF01|2026-11-26T12:00:00.000Z|abc123");
+    expect(canonicalVote(vote)).toBe("cmp_1|wave_a|wave_b|BETTER|2026-11-26T12:00:00.000Z|abc123");
     const hash = voteHash(vote);
     expect(hash).toBe(sha256Hex(canonicalVote(vote)));
     expect(hash).toHaveLength(64);
@@ -97,8 +96,9 @@ describe("commit and merkle root", () => {
 
     const three = merkleRoot([hash, other, sha256Hex("c")]);
     expect(three).toHaveLength(64);
-    expect(judgePseudonym("user_1")).toBe(judgePseudonym("user_1"));
-    expect(judgePseudonym("user_1")).not.toBe(judgePseudonym("user_2"));
-    expect(judgePseudonym("user_1")).toMatch(/^J-[0-9A-F]{8}$/);
+    expect(waveJudgeCode("user_1", "wave_a")).toBe(waveJudgeCode("user_1", "wave_a"));
+    expect(waveJudgeCode("user_1", "wave_a")).not.toBe(waveJudgeCode("user_1", "wave_b"));
+    expect(waveJudgeCode("user_1", "wave_a")).not.toBe(waveJudgeCode("user_2", "wave_a"));
+    expect(waveJudgeCode("user_1", "wave_a")).toMatch(/^J-[0-9A-F]{8}$/);
   });
 });

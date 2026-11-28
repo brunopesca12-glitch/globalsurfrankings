@@ -40,6 +40,62 @@ export async function sendResetEmail(input: {
   }
 }
 
+export async function sendPlainEmail(input: {
+  apiKey: string | undefined;
+  to: string;
+  subject: string;
+  text: string;
+  fetchImpl?: typeof fetch;
+}): Promise<ResetMailResult> {
+  const apiKey = input.apiKey?.trim() ?? "";
+  if (!apiKey) return { sent: false, reason: "not_configured" };
+  try {
+    const response = await (input.fetchImpl ?? fetch)("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: VERDICT_FROM,
+        to: [input.to],
+        subject: input.subject,
+        text: input.text,
+      }),
+    });
+    if (!response.ok) return { sent: false, reason: "rejected" };
+    return { sent: true };
+  } catch {
+    return { sent: false, reason: "rejected" };
+  }
+}
+
+export async function sendConductNotice(input: {
+  apiKey: string | undefined;
+  to: string;
+  name: string;
+  due: Date;
+  fetchImpl?: typeof fetch;
+}): Promise<ResetMailResult> {
+  return sendPlainEmail({
+    apiKey: input.apiKey,
+    to: input.to,
+    fetchImpl: input.fetchImpl,
+    subject: "Your GSR account is suspended while a report is reviewed",
+    text: [
+      `${input.name},`,
+      "",
+      "A report says a wave on your account was seen before. A report is not a finding.",
+      "Your account is suspended while that is reviewed. You can sign in and write a defense.",
+      `The defense window closes ${input.due.toISOString().slice(0, 10)}.`,
+      "",
+      "A published ranking is not changed by this review.",
+      "",
+      "GSR",
+    ].join("\n"),
+  });
+}
+
 export type VerdictLetter = { subject: string; text: string };
 
 export function verdictLetter(input: {

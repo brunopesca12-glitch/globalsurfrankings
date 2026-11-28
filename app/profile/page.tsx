@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/Forms";
+import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 import { auth } from "@/lib/auth";
 import { SEASON_2027 } from "@/lib/catalogue";
-import { CATEGORY_LABEL, categoryFor, formatDateOnly, parseDateOnly } from "@/lib/category";
+import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
-import { formatDate, formatPoints, sexLabel, verificationLabel } from "@/lib/format";
+import { formatPoints, sexLabel, verificationLabel } from "@/lib/format";
 import { MONEY_BLANK } from "@/lib/prize";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { dutyStatusLine } from "@/lib/tribunal";
@@ -36,7 +37,7 @@ export default async function ProfilePage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{verificationLabel(athlete.verification)}</p>
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
-        {CATEGORY_LABEL[category]} · {sexLabel(athlete.sex)} · born {formatDate(formatDateOnly(athlete.birthDate))}
+        {CATEGORY_LABEL[category]} · {sexLabel(athlete.sex)}
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[
@@ -52,7 +53,7 @@ export default async function ProfilePage() {
       </dl>
       <p className="mt-3 text-sm">{dutyStatusLine(queue.pending)}</p>
       <p className="mt-2 text-sm text-ink/60">
-        Sex and date of birth stay fixed after signup. In the real version, both are checked against a document.
+        Sex and date of birth stay fixed after signup. The date is stored to check that you are 18 or older and to set the division. It is not published.
       </p>
       <div className="mt-8">
         <ProfileForm
@@ -66,6 +67,18 @@ export default async function ProfilePage() {
         walletAddress={athlete.walletAddress ?? ""}
         />
       </div>
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl">Your data</h2>
+        <p className="mt-2 text-sm text-ink/70">
+          Ask for a copy, a correction, or deletion. Deletion is a request. The desk carries it out. A published ranking is not reopened.
+        </p>
+        <PrivacyRequestForm />
+        <p className="mt-4 text-sm">
+          <a href="/account/defense" className="text-ocean">
+            Defense, if your account is suspended
+          </a>
+        </p>
+      </section>
     </div>
   );
 }

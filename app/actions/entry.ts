@@ -14,7 +14,9 @@ import { prisma } from "@/lib/db";
 import { decideEntry, ENTRY_REJECTION } from "@/lib/entry-rules";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
-import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+import { originalRetentionDays, retainUntil } from "@/lib/retention";
+import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { attestationGiven, decideSubmission } from "@/lib/submission-check";
 import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
@@ -78,9 +80,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true },
+    select: { bannedAt: true, suspendedAt: true },
   });
   if (account?.bannedAt) return { error: "This account is closed." };
+  if (account?.suspendedAt) return { error: "This account is suspended while a report is reviewed." };
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) return { error: "The house does not compete in its own rankings." };
@@ -104,6 +107,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   if (!attestationGiven(formData.get("unpublished"))) {
     return { error: "Tick the box to confirm this wave has never been posted on any social network or platform." };
   }
+  if (!termsBoxChecked(formData.get("surfer"))) return { error: SURFER_LICENSE };
+  if (!termsBoxChecked(formData.get("filmer"))) return { error: FILMER_LICENSE };
   if (!termsBoxChecked(formData.get("terms"))) return { error: TERMS_REQUIRED };
   const accepted = termsStamp();
 
@@ -169,6 +174,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
 
+  const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
+  const keepUntil = retainUntil(new Date(), originalRetentionDays());
+
   let rejection: string | null = null;
   try {
     rejection = await prisma.$transaction(
@@ -215,20 +223,40 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             termsAcceptedAt: accepted.termsAcceptedAt,
             termsVersion: accepted.termsVersion,
             capturedAt,
-            captureDevice: footage.device,
-            captureLat: footage.lat,
-            captureLng: footage.lng,
             metadataNote,
+            surferLicenseAt: accepted.termsAcceptedAt,
+            surferLicenseVersion: accepted.termsVersion,
+            filmerLicenseAt: accepted.termsAcceptedAt,
+            filmerLicenseVersion: accepted.termsVersion,
           },
         });
-        if (intake.readable && !intake.sourceUrl) {
-          await tx.entryMedia.create({
-            data: { entryId: created.id, mimeType: intake.mime, bytes: Buffer.from(intake.bytes) },
+        if (intake.readable) {
+          await tx.privateFootage.create({
+            data: {
+              entryId: created.id,
+              mimeType: intake.mime,
+              bytes: Buffer.from(intake.bytes),
+              retainUntil: keepUntil,
+            },
           });
-          await tx.entry.update({
-            where: { id: created.id },
-            data: { videoUrl: `/media/entries/${created.id}` },
-          });
+          if (stripped) {
+            await tx.entryMedia.create({
+              data: { entryId: created.id, mimeType: "video/mp4", bytes: Buffer.from(stripped) },
+            });
+            await tx.entry.update({
+              where: { id: created.id },
+              data: { videoUrl: `/media/entries/${created.id}` },
+            });
+          } else if (intake.sourceUrl) {
+            await tx.entry.update({
+              where: { id: created.id },
+              data: {
+                videoUrl: `/media/entries/${created.id}`,
+                reviewStatus: "PENDING_REVIEW",
+                modalityNote: "The public copy could not be stripped of file metadata. The original is private until the desk publishes a clean file.",
+              },
+            });
+          }
         }
         await tx.user.update({
           where: { id: athlete.userId },
@@ -258,6 +286,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     await discardBlob(intake.blobUrl);
     return { error: rejection };
   }
+  await discardBlob(intake.blobUrl);
 
   revalidatePath("/my-waves");
   revalidatePath(`/board/${theme.slug}`);

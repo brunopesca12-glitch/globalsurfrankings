@@ -70,7 +70,10 @@ model User {
   termsAcceptedAt  DateTime?
   /// Version of the terms they accepted. See lib/legal.ts.
   termsVersion     String?
-  /// Set when the desk closes the account for a reposted or already published wave.
+  /// Preventive suspension while a report is reviewed. Not a permanent ban.
+  suspendedAt      DateTime?
+  suspensionReason String    @default("")
+  /// Set only after notice, a defense window, and a recorded decision.
   bannedAt         DateTime?
   banReason        String    @default("")
   /// May lock calibration keys with the desk.
@@ -85,6 +88,8 @@ model User {
   calibrationVotes CalibrationVote[]
   eyeDays          EyeDay[]
   voteCommits      VoteCommit[]
+  conductCases     ConductCase[]
+  dataRequests     DataRequest[]
 }
 
 model Athlete {
@@ -187,6 +192,12 @@ model Entry {
   captureLng          Float?
   /// Why the footage is in review, or empty when the file date sat inside the season.
   metadataNote        String           @default("")
+  /// 'I am the surfer in this wave.'
+  surferLicenseAt       DateTime?
+  surferLicenseVersion  String?
+  /// 'I filmed it or have the filmer's permission.'
+  filmerLicenseAt       DateTime?
+  filmerLicenseVersion  String?
   createdAt   DateTime     @default(now())
   placement   Placement?
   ballots     Ballot[]
@@ -197,6 +208,7 @@ model Entry {
   shakas      Shaka[]
   calibrationLeft  CalibrationDuel[] @relation("CalLeft")
   calibrationRight CalibrationDuel[] @relation("CalRight")
+  privateFootage   PrivateFootage?
   /// Why Monday left this wave unranked. NONE once it has a place, or before the first drop.
   holdReason       HoldReason      @default(NONE)
   /// Mondays on which this wave missed the judge quorum.
@@ -489,6 +501,77 @@ model EyeDay {
   calibrationHits  Int      @default(0)
 
   @@unique([userId, day])
+}
+
+/// Original upload, including location metadata. Not served on any public URL.
+model PrivateFootage {
+  entryId     String   @id
+  entry       Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  mimeType    String
+  bytes       Bytes
+  storedAt    DateTime @default(now())
+  retainUntil DateTime
+
+  @@index([retainUntil])
+}
+
+enum ConductStatus {
+  OPEN
+  DEFENSE
+  DECIDED
+}
+
+enum ConductDecision {
+  RESTORE
+  BAN
+}
+
+/// A report is not proof. Suspension is preventive. A ban is a later recorded decision.
+model ConductCase {
+  id             String           @id @default(cuid())
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId        String?
+  flagId         String?
+  status         ConductStatus    @default(OPEN)
+  noticeSentAt   DateTime?
+  defenseDueAt   DateTime
+  defenseText    String           @default("")
+  defenseAt      DateTime?
+  decision       ConductDecision?
+  decisionReason String           @default("")
+  decidedById    String?
+  decidedAt      DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum DataRequestKind {
+  DELETION
+  ACCESS
+  CORRECTION
+}
+
+enum DataRequestStatus {
+  OPEN
+  DONE
+}
+
+model DataRequest {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       DataRequestKind
+  note       String            @default("")
+  status     DataRequestStatus @default(OPEN)
+  emailSent  Boolean           @default(false)
+  createdAt  DateTime          @default(now())
+  resolvedAt DateTime?
+
+  @@index([status])
+  @@index([userId])
 }
 
 /// SHA-256 commitment of one pairwise vote. The preimage is revealed on the receipt.

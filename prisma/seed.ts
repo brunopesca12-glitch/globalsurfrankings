@@ -190,6 +190,9 @@ function dateOnly(iso: string): Date {
 
 async function main() {
   const passwordHash = hashSync(readSeedDemoPassword(), 10);
+  await prisma.dataRequest.deleteMany();
+  await prisma.conductCase.deleteMany();
+  await prisma.privateFootage.deleteMany();
   await prisma.voteCommit.deleteMany();
   await prisma.weekRoot.deleteMany();
   await prisma.calibrationAnswer.deleteMany();

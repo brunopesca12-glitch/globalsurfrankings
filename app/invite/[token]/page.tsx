@@ -47,6 +47,9 @@ export default async function InvitePage({
       {query.error === "terms" ? (
         <p className="mt-4 text-sm text-stamp">Tick the box to agree to the Terms of Use.</p>
       ) : null}
+      {query.error === "age" ? (
+        <p className="mt-4 text-sm text-stamp">You must be 18 or older to create an account.</p>
+      ) : null}
 
       {session?.user?.role === "ADMIN" ? (
         <p className="mt-8 leading-relaxed text-ink/80">

@@ -6,6 +6,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeCallback } from "@/lib/auth-redirect";
+import { UNDERAGE_MESSAGE, meetsMinimumAge } from "@/lib/age";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
@@ -107,6 +108,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (!birthDate || parsed.data.birthDate >= today) {
     return { error: "Enter a valid date of birth." };
   }
+  if (!meetsMinimumAge(parsed.data.birthDate, today)) return { error: UNDERAGE_MESSAGE };
 
   if (formData.get("rules") !== "on") {
     return { error: "Tick the box to agree to the competition rules." };

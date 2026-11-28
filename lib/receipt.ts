@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { eyeLevel, type EyeLevel } from "@/lib/eye";
 import { ordinalMedian } from "@/lib/median";
 
@@ -94,8 +94,12 @@ export function isOutlier(input: { place: number | null; median: number | null }
   return Math.abs(input.place - input.median) >= 3;
 }
 
-export function judgePseudonym(userId: string, pepper = DEFAULT_RECEIPT_PEPPER): string {
-  return `J-${sha256Hex(`${pepper}:${userId}`).slice(0, 8).toUpperCase()}`;
+/**
+ * A code for one judge on one wave. It changes on the next wave, so votes cannot be
+ * linked across time. The pepper stays on the server and is not part of the public line.
+ */
+export function waveJudgeCode(userId: string, waveId: string, pepper = DEFAULT_RECEIPT_PEPPER): string {
+  return `J-${createHmac("sha256", pepper).update(`${userId}|${waveId}`).digest("hex").slice(0, 8).toUpperCase()}`;
 }
 
 export function newNonce(): string {
@@ -107,14 +111,17 @@ export type CanonicalVote = {
   subjectId: string;
   probeId: string;
   choice: "BETTER" | "WORSE";
-  pseudonym: string;
   timestamp: string;
   nonce: string;
 };
 
-/** One line, field order fixed. This is the string that is hashed. */
+/**
+ * The public line that is hashed. It has the vote, the two waves, the choice, the time,
+ * and a random nonce. It does not contain a judge id or a code, so the hash cannot be
+ * searched for a person. The nonce is revealed with the line so the hash can be checked.
+ */
 export function canonicalVote(vote: CanonicalVote): string {
-  return [vote.voteId, vote.subjectId, vote.probeId, vote.choice, vote.pseudonym, vote.timestamp, vote.nonce].join("|");
+  return [vote.voteId, vote.subjectId, vote.probeId, vote.choice, vote.timestamp, vote.nonce].join("|");
 }
 
 export function sha256Hex(value: string): string {

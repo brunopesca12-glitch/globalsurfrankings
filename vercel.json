@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/monday-verdict",
       "schedule": "0 15 * * 1"
+    },
+    {
+      "path": "/api/cron/purge-footage",
+      "schedule": "0 6 * * *"
     }
   ]
 }

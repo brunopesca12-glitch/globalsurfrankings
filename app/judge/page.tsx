@@ -27,6 +27,19 @@ export default async function JudgeHomePage() {
       </div>
     );
   }
+  if (user.suspendedAt) {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-16">
+        <h1 className="font-serif text-5xl">This account is suspended.</h1>
+        <p className="mt-4 text-lg text-ink/80">
+          A report is being reviewed. You can write a defense. Published rankings are not changed.
+        </p>
+        <a href="/account/defense" className="mt-6 inline-block text-ocean">
+          Write a defense
+        </a>
+      </div>
+    );
+  }
 
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
