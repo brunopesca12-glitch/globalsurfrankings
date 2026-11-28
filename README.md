@@ -91,7 +91,7 @@ Weekly boards drop every Monday at noon Brasília time (`America/Sao_Paulo`, UTC
 
 Password reset uses Resend (`RESEND_API_KEY`, from `GSR <no-reply@gsr.surf>`). If the key is missing, the forgot-password page says so and does not crash. Add the domain in Resend and publish the DKIM, SPF, and DMARC records it shows.
 
-Monday’s verdict runs from Vercel Cron at 09:00 America/Sao_Paulo (`0 12 * * 1` UTC) on `/api/cron/monday-verdict`. Set `CRON_SECRET` in the Vercel project. Vercel sends it as `Authorization: Bearer`. If the secret is missing the route returns 401 and does not publish. If `RESEND_API_KEY` is missing the verdict still publishes and the results email is skipped. The desk button remains a manual rerun. The reveal page is `/verdict`.
+Monday’s verdict runs from Vercel Cron at noon Brasília time, America/Sao_Paulo, UTC-3 with no daylight saving (`0 15 * * 1` UTC) on `/api/cron/monday-verdict`. Set `CRON_SECRET` in the Vercel project. Vercel sends it as `Authorization: Bearer`. If the secret is missing the route returns 401 and does not publish. If `RESEND_API_KEY` is missing the verdict still publishes and the results email is skipped. The desk button remains a manual rerun. The reveal page is `/verdict`.
 
 Preseason 2026–27 is 1 Dec 2026 through 28 Feb 2027. Its points do not count toward the Founding Season, which starts 1 Mar 2027. New entries in that window are filed on the preseason. Entries ask for the original video file only. A capture date outside the season is refused. A file with no capture date is accepted and marked for review. Keyframes are kept for the desk. A judge can report “Seen this wave before”; the desk can ban that account in one click.
 

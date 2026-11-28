@@ -5,6 +5,7 @@ import { FILE_ONLY_MESSAGE, isSocialLink, rejectsPastedLink } from "@/lib/file-o
 import { decideFootage, parseFootageProbe } from "@/lib/footage";
 import { VERDICT_FROM, sendVerdictEmail, verdictLetter } from "@/lib/mailer";
 import { cronAuthorized, isSaoPauloMonday } from "@/lib/monday";
+import { isBoardDropOpen } from "@/lib/season-clock";
 import { captureWindow, countsTowardFounding, entryVintage, PRESEASON, seasonWindow } from "@/lib/seasons";
 import { skipsVisitorGate } from "@/lib/site-gate";
 
@@ -105,7 +106,9 @@ describe("Monday drop", () => {
     expect(cronAuthorized(null, undefined)).toBe(false);
     expect(cronAuthorized("Bearer secret", "secret")).toBe(true);
     expect(cronAuthorized("Bearer other", "secret")).toBe(false);
-    expect(isSaoPauloMonday(new Date("2026-11-23T15:00:00.000Z"))).toBe(true);
+    expect(isSaoPauloMonday(new Date("2026-11-23T12:00:00.000Z"))).toBe(true);
+    expect(isBoardDropOpen(new Date("2026-11-23T12:00:00.000Z"))).toBe(false);
+    expect(isBoardDropOpen(new Date("2026-11-23T15:00:00.000Z"))).toBe(true);
     expect(isSaoPauloMonday(new Date("2026-11-24T15:00:00.000Z"))).toBe(false);
     expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(true);
     const letter = verdictLetter({
@@ -114,6 +117,7 @@ describe("Monday drop", () => {
       revealUrl: "https://gsr.surf/verdict",
     });
     expect(letter.subject).toContain("Monday");
+    expect(letter.text).toContain("noon, Brasília time");
     expect(letter.text).toContain("https://gsr.surf/verdict");
     const sent = await sendVerdictEmail({ apiKey: "", to: "a@gsr.surf", letter });
     expect(sent).toEqual({ sent: false, reason: "not_configured" });

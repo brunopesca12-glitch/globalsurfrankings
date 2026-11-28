@@ -69,6 +69,9 @@ export function daysUntilMonday(now: Date): number {
   return day === 1 ? 0 : (8 - day) % 7;
 }
 
+/** True once Monday noon has arrived in Brasília. */
+export { isBoardDropOpen } from "@/lib/board-drop";
+
 /** Verdict copy in America/Sao_Paulo. After Monday noon the sentence is past tense. */
 export function mondayCountdown(now: Date): string {
   return boardDropCountdown(now);

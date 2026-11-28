@@ -106,7 +106,16 @@ export function verdictLetter(input: {
   const body = input.lines.map((line) => `${line.place}. ${line.title}`).join("\n");
   return {
     subject: "Monday's verdict is in",
-    text: [`${input.name}, Monday's verdict is in.`, "", body, "", `See the drop: ${input.revealUrl}`, "", "GSR"].join("\n"),
+    text: [
+      `${input.name}, Monday's verdict is in.`,
+      "The boards drop at noon, Brasília time.",
+      "",
+      body,
+      "",
+      `See the drop: ${input.revealUrl}`,
+      "",
+      "GSR",
+    ].join("\n"),
   };
 }
 

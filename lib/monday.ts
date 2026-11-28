@@ -8,7 +8,7 @@ export function cronAuthorized(authorization: string | null, secret: string | un
   return header === `Bearer ${key}`;
 }
 
-/** Monday in America/Sao_Paulo. 09:00 there is 12:00 UTC. */
+/** Monday in America/Sao_Paulo. Noon there is 15:00 UTC, and there is no daylight saving. */
 export function isSaoPauloMonday(now: Date): boolean {
   const weekday = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Sao_Paulo",
