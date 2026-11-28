@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GET as periodGet } from "@/app/api/payment-orders/[period]/route";
 import { GET as indexGet } from "@/app/api/payment-orders/route";
 import { PayoutsClosedError, loadPublication } from "@/lib/payment-publish";
-import { PAYOUTS_CLOSED, payoutsEnabled } from "@/lib/prize";
-import { SEASON_ONE_PURSE } from "@/app/purse/page";
+import { PAYOUTS_CLOSED, SEASON_ONE_PURSE, payoutsEnabled } from "@/lib/prize";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 
 const closedEnv = {

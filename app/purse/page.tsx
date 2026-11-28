@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
+import { SEASON_ONE_PURSE } from "@/lib/prize";
 
 export const metadata: Metadata = { title: "Purse" };
-
-export const SEASON_ONE_PURSE =
-  "Season One: no prize money and no sponsor. The purse starts at zero and only grows (Art. 27).";
 
 export default function PursePage() {
   return (
