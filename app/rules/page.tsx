@@ -44,7 +44,8 @@ export default function RulesPage() {
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
           shape: a pool wave belongs in Wave Pool, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
-          needs a tube, a big paddle-in wave has to be a big paddle-in, and a small-wave performance stays small. The
+          needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
+          wave by surfers who are 18 or older, and a small-wave performance stays small. The
           site watches frames from the file. A clear miss is refused. An unsure read is accepted and marked for the
           desk. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
           current-season footage. Reposting an old or already published wave leads to a ban.

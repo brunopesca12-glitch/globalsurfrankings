@@ -38,7 +38,8 @@ export default function TermsPage() {
           the date.
         </p>
         <p>
-          Big Wave is a modality for surfers who are 18 or older. A younger account cannot choose it or enter a wave in it.
+          Biggest Paddle-In Wave is paddle-in only, with no tow-in, and is judged on the biggest paddled wave. It is
+          open from age 18. A younger account cannot choose it or enter a wave in it.
         </p>
         <p>
           If you are 13 to 15, or 16 or 17, you give a parent or guardian&apos;s email. It has to be different from

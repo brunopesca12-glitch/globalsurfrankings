@@ -54,7 +54,8 @@ export default async function EnterPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
       <h1 className="mt-2 font-serif text-5xl">Enter a wave</h1>
       <p className="mt-4 text-ink/75">
-        One wave per week in each modality. Wave Pool counts as its own modality. Entry is free.
+        One wave per week in each modality. Wave Pool counts as its own modality. Biggest Paddle-In Wave is paddle-in
+        only, with no tow-in, judged on the biggest paddled wave, and open from age 18. Entry is free.
         Upload the video file. The same file cannot be entered in two modalities, and the clip has to fit the title.
         If the check is unsure, the wave still goes in and the desk reviews it. Current ISO week: {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.

@@ -27,10 +27,12 @@ import { emailDeliveryPlan } from "@/lib/outbox";
 import { finalLine, receiptHmacSecret, waveJudgeCode } from "@/lib/receipt";
 import { originalRetentionDays, retainUntil } from "@/lib/retention";
 import {
+  BIG_WAVE_NOTE,
   BIG_WAVE_SLUG,
   BIG_WAVE_UNDERAGE_MESSAGE,
   bigWaveDecision,
   bigWaveEnrollment,
+  isBigWaveModality,
   modalityFromUpload,
   visibleModalities,
 } from "@/lib/big-wave";
@@ -232,13 +234,19 @@ describe("date of birth", () => {
   });
 });
 
-describe("Big Wave is 18+", () => {
+describe("Biggest Paddle-In Wave is 18+", () => {
   const themes = [
     { slug: "best-tube" },
     { slug: BIG_WAVE_SLUG },
   ];
 
-  it("hides Big Wave at signup and on the profile until the 18th birthday", () => {
+  it("uses the Season One title and hides it until the 18th birthday", () => {
+    expect(BIG_WAVE_SLUG).toBe("biggest-paddle-in");
+    expect(isBigWaveModality("big-wave")).toBe(false);
+    expect(BIG_WAVE_NOTE).toContain("Paddle-in only");
+    expect(BIG_WAVE_NOTE).toContain("No tow-in");
+    expect(BIG_WAVE_NOTE).toContain("biggest paddled wave");
+    expect(BIG_WAVE_NOTE).toContain("18");
     expect(visibleModalities(themes, "2008-11-29", "2026-11-28").map((theme) => theme.slug)).toEqual(["best-tube"]);
     expect(visibleModalities(themes, "2008-11-28", "2026-11-27").map((theme) => theme.slug)).toEqual(["best-tube"]);
     expect(visibleModalities(themes, "2008-11-28", "2026-11-28").map((theme) => theme.slug)).toEqual([
@@ -279,12 +287,13 @@ describe("Big Wave is 18+", () => {
       ok: true,
     });
     expect(modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: BIG_WAVE_SLUG }))).toBe(BIG_WAVE_SLUG);
-    expect(modalityFromUpload("waves/big-wave.mp4", null)).toBe(BIG_WAVE_SLUG);
+    expect(modalityFromUpload("waves/biggest-paddle-in.mp4", null)).toBe(BIG_WAVE_SLUG);
+    expect(modalityFromUpload("waves/big-wave.mp4", null)).toBeNull();
     expect(
       bigWaveDecision({
         birthIso: "2008-11-29",
         onIso: "2026-11-28",
-        modality: modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: "big-wave" })),
+        modality: modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: "biggest-paddle-in" })),
       }),
     ).toEqual({ ok: false, error: BIG_WAVE_UNDERAGE_MESSAGE });
   });

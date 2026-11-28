@@ -7,7 +7,7 @@ import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
 import { ageBand } from "@/lib/age";
-import { BIG_WAVE_NAME } from "@/lib/big-wave";
+import { BIG_WAVE_NAME, BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
@@ -57,7 +57,9 @@ export function BirthDateField() {
       {band === "18+" ? (
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" type="checkbox" name="bigWave" value="on" />
-          <span>{BIG_WAVE_NAME}. This modality is for surfers who are 18 or older.</span>
+          <span>
+            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
+          </span>
         </label>
       ) : null}
     </>
@@ -94,7 +96,9 @@ export function CompleteProfileForm({ allowBigWave = false }: { allowBigWave?: b
       {allowBigWave ? (
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" type="checkbox" name="bigWave" value="on" />
-          <span>{BIG_WAVE_NAME}. Open from age 18.</span>
+          <span>
+            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
+          </span>
         </label>
       ) : null}
       <button className={button} type="submit" disabled={pending}>
@@ -180,7 +184,7 @@ export function RegisterForm() {
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" type="checkbox" name="bigWave" value="on" />
           <span>
-            {BIG_WAVE_NAME}. This modality is for surfers who are 18 or older.
+            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
           </span>
         </label>
       ) : null}
@@ -320,7 +324,9 @@ export function ProfileForm({
       {allowBigWave ? (
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" type="checkbox" name="bigWave" value="on" defaultChecked={bigWave} />
-          <span>{BIG_WAVE_NAME}. Open from age 18.</span>
+          <span>
+            {BIG_WAVE_NAME}. {BIG_WAVE_NOTE}
+          </span>
         </label>
       ) : null}
       {showWallet ? (
@@ -450,6 +456,7 @@ export function EntryForm({
             </option>
           ))}
         </select>
+        {theme === BIG_WAVE_SLUG ? <span className="mt-1 block text-xs text-ink/60">{BIG_WAVE_NOTE}</span> : null}
       </label>
       <fieldset className="text-sm">
         <legend className="mb-2">Environment</legend>

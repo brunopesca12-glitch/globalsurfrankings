@@ -52,7 +52,7 @@ export default async function InvitePage({
         <p className="mt-4 text-sm text-stamp">You must be 13 or older to create an account.</p>
       ) : null}
       {query.error === "bigwave" ? (
-        <p className="mt-4 text-sm text-stamp">Big Wave is for surfers who are 18 or older.</p>
+        <p className="mt-4 text-sm text-stamp">Biggest Paddle-In Wave is for surfers who are 18 or older.</p>
       ) : null}
       {query.error === "guardian" ? (
         <p className="mt-4 text-sm text-stamp">

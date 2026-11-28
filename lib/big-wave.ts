@@ -1,15 +1,15 @@
-import { ADULT_AGE, ageBand } from "@/lib/age";
+import { ageBand } from "@/lib/age";
 
-/**
- * There is no Big Wave title in the Season One catalogue.
- * The seven titles stay as they are. This slug is the identifier the 18+ gate uses
- * wherever a surfer can choose or enter that modality.
- */
-export const BIG_WAVE_SLUG = "big-wave";
+/** Season One title. One category: the biggest wave the surfer paddled in. */
+export const BIG_WAVE_SLUG = "biggest-paddle-in";
 
-export const BIG_WAVE_NAME = "Big Wave";
+export const BIG_WAVE_NAME = "Biggest Paddle-In Wave";
 
-export const BIG_WAVE_UNDERAGE_MESSAGE = "Big Wave is for surfers who are 18 or older.";
+/** Shown on the title page, the rules, and the entry form. */
+export const BIG_WAVE_NOTE =
+  "Paddle-in only. No tow-in. Judged on the biggest paddled wave. 18 or older.";
+
+export const BIG_WAVE_UNDERAGE_MESSAGE = "Biggest Paddle-In Wave is for surfers who are 18 or older.";
 
 export function isBigWaveModality(slug: string | null | undefined): boolean {
   return (slug ?? "").trim().toLowerCase() === BIG_WAVE_SLUG;
@@ -63,8 +63,4 @@ export function modalityFromUpload(pathname: string, clientPayload: string | nul
   }
   if (pathname.toLowerCase().includes(BIG_WAVE_SLUG)) return BIG_WAVE_SLUG;
   return null;
-}
-
-export function bigWaveAllowed(birthIso: string, onIso: string): boolean {
-  return ageBand(birthIso, onIso) === "18+" && ADULT_AGE === 18;
 }
