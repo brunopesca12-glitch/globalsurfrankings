@@ -5,10 +5,12 @@ import { hash } from "bcryptjs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
-import { meetsMinimumAge } from "@/lib/age";
+import { UNDERAGE_MESSAGE, decideSignup } from "@/lib/age";
+import { bigWaveEnrollment, isBigWaveModality } from "@/lib/big-wave";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
+import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { termsBoxChecked, termsStamp } from "@/lib/legal";
 import { slugify } from "@/lib/slug";
 import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
@@ -101,21 +103,61 @@ export async function registerFromInvite(formData: FormData) {
   const displayName = String(formData.get("displayName") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const sex = String(formData.get("sex") ?? "M");
+  const sex = String(formData.get("sex") ?? "");
   const birthDate = String(formData.get("birthDate") ?? "");
+  const today = new Date().toISOString().slice(0, 10);
   if (displayName.length < 2 || !email.includes("@") || password.length < 8) {
     redirect(`/invite/${token}?error=1`);
   }
   if (invite.email && invite.email !== email) redirect(`/invite/${token}?error=1`);
-  if (sex !== "M" && sex !== "W") redirect(`/invite/${token}?error=1`);
   if (!parseDateOnly(birthDate)) redirect(`/invite/${token}?error=1`);
-  if (!meetsMinimumAge(birthDate, new Date().toISOString().slice(0, 10))) redirect(`/invite/${token}?error=age`);
+  const decision = decideSignup({
+    birthIso: birthDate,
+    todayIso: today,
+    email,
+    guardianEmail: String(formData.get("guardianEmail") ?? ""),
+  });
+  if (!decision.ok) redirect(`/invite/${token}?error=${decision.error === UNDERAGE_MESSAGE ? "age" : "guardian"}`);
+  const enrollment = bigWaveEnrollment({
+    birthIso: birthDate,
+    onIso: today,
+    requested: formData.get("bigWave") === "on" || isBigWaveModality(String(formData.get("modality") ?? "")),
+  });
+  if (!enrollment.ok) redirect(`/invite/${token}?error=bigwave`);
+  if (!decision.pending && sex !== "M" && sex !== "W") redirect(`/invite/${token}?error=1`);
   if (!termsBoxChecked(formData.get("terms"))) redirect(`/invite/${token}?error=terms`);
   const accepted = termsStamp();
   const taken = await prisma.user.findUnique({ where: { email } });
   if (taken) redirect(`/invite/${token}?error=exists`);
 
   const passwordHash = await hash(password, 10);
+  const born = parseDateOnly(birthDate)!;
+  if (decision.pending) {
+    const user = await prisma.user.create({
+      data: {
+        email,
+        name: displayName,
+        passwordHash,
+        role: "ATHLETE",
+        accountStatus: "PENDING_GUARDIAN",
+        birthDate: born,
+        bigWave: false,
+        judgeNamePublic: false,
+        termsAcceptedAt: accepted.termsAcceptedAt,
+        termsVersion: accepted.termsVersion,
+        guardian: { create: { email: decision.guardianEmail, signupBand: decision.band } },
+      },
+    });
+    await sendGuardianConsentEmail({
+      userId: user.id,
+      nickname: displayName,
+      guardianEmail: decision.guardianEmail,
+      band: decision.band,
+    });
+    await signIn("credentials", { email, password, redirectTo: "/guardian" });
+    return;
+  }
+
   const base = slugify(displayName);
   const slugTaken = await prisma.athlete.findUnique({ where: { slug: base } });
   const slug = slugTaken ? `${base}-${Math.random().toString(36).slice(2, 6)}` : base;
@@ -125,14 +167,17 @@ export async function registerFromInvite(formData: FormData) {
       name: displayName,
       passwordHash,
       role: "ATHLETE",
+      accountStatus: "ACTIVE",
+      birthDate: born,
+      bigWave: enrollment.enrolled,
       termsAcceptedAt: accepted.termsAcceptedAt,
       termsVersion: accepted.termsVersion,
       athlete: {
         create: {
           displayName,
           slug,
-          sex,
-          birthDate: parseDateOnly(birthDate)!,
+          sex: sex === "W" ? "W" : "M",
+          birthDate: born,
           country: "BR",
           verification: "VERIFIED",
           hashtags: [],

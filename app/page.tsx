@@ -4,6 +4,7 @@ import { THEMES } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
 import { EDITIONS } from "@/lib/constitution";
 import { getHomeRankings, type RankingRow } from "@/lib/data";
+import { BoardName } from "@/components/BoardName";
 import { formatDate, formatPoints } from "@/lib/format";
 import { GUEST_DUELS } from "@/lib/calibration";
 import { loadGuestDuels } from "@/lib/feed";
@@ -61,9 +62,11 @@ export default async function HomePage() {
                       {leader ? (
                         <>
                           {" · "}
-                          <Link href={`/athlete/${leader.slug}`} className="hover:text-ocean">
-                            {leader.displayName}
-                          </Link>
+                          <BoardName
+                            name={leader.displayName}
+                            slug={leader.slug}
+                            publicProfile={leader.publicProfile}
+                          />
                         </>
                       ) : (
                         <span className="text-ink/45"> · No place yet</span>

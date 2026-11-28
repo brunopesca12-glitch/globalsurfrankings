@@ -7,6 +7,7 @@ import { deriveLeaderboard } from "@/lib/leaderboard";
 import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { accessForBirth } from "@/lib/minor-privacy";
 import { SEASON_ONE } from "@/lib/seasons";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
@@ -21,6 +22,7 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       category,
       sex,
       status: { in: ["SUBMITTED", "PLACED"] },
+      athlete: { user: { accountStatus: "ACTIVE" } },
     },
     include: { athlete: true, placement: true },
     orderBy: { createdAt: "asc" },
@@ -58,6 +60,8 @@ export type RankingRow = {
   hashtags: string[];
   points: number;
   results: number;
+  /** False while the athlete is under 18. The nickname still ranks. */
+  publicProfile: boolean;
 };
 
 export function pointsForAthlete(
@@ -78,6 +82,7 @@ export async function getSeasonRankings() {
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
       status: { in: ["SUBMITTED", "PLACED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
+      athlete: { user: { accountStatus: "ACTIVE" } },
     },
     include: { athlete: true, placement: true, theme: { select: { slug: true } } },
   });
@@ -111,6 +116,7 @@ export async function getSeasonRankings() {
         verification: entry.athlete.verification,
         city: entry.athlete.city,
         hashtags: entry.athlete.hashtags,
+        publicProfile: accessForBirth(entry.athlete.birthDate, "ACTIVE").publicProfile,
       });
     }
   }
@@ -169,11 +175,17 @@ const CURRENT_ENTRY = {
 };
 
 export async function listVideos() {
-  return prisma.entry.findMany({
-    where: { status: "PLACED", season: { vintage: SEASON_ONE.vintage, countsForRanking: true }, ...CURRENT_ENTRY },
+  const rows = await prisma.entry.findMany({
+    where: {
+      status: "PLACED",
+      season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
+      ...CURRENT_ENTRY,
+      athlete: { user: { accountStatus: "ACTIVE" } },
+    },
     include: { athlete: true, theme: true, placement: true },
     orderBy: { createdAt: "desc" },
   });
+  return rows.filter((row) => accessForBirth(row.athlete.birthDate, "ACTIVE").publicVideo);
 }
 
 export async function collegeVerdictMap(entryIds: string[]) {

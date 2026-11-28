@@ -5,17 +5,52 @@ import { worldBoardHref } from "@/lib/board-link";
 import { themeBySlug } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
+import { prisma } from "@/lib/db";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
+import { accessForBirth, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { MONEY_BLANK } from "@/lib/prize";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
-export const metadata: Metadata = { title: "Athlete" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const athlete = await prisma.athlete.findUnique({
+    where: { slug },
+    select: { birthDate: true, user: { select: { accountStatus: true } } },
+  });
+  const privateProfile = athlete
+    ? !accessForBirth(athlete.birthDate, athlete.user.accountStatus).publicProfile
+    : false;
+  const graph = openGraphForPrivate();
+  return {
+    title: privateProfile ? "Ranked privately" : "Athlete",
+    robots: pageRobots(privateProfile),
+    openGraph: privateProfile
+      ? { title: "Global Surf Rankings", images: graph.images }
+      : undefined,
+  };
+}
 
 export default async function AthletePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const athlete = await getPublicAthlete(slug);
   if (!athlete) notFound();
+  const account = await prisma.user.findUnique({
+    where: { id: athlete.userId },
+    select: { accountStatus: true },
+  });
+  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE");
+  if (!access.publicProfile) {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-12">
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">Ranked privately</p>
+        <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
+        <p className="mt-4 max-w-xl text-ink/75">
+          This nickname is on the boards. There is no public profile and no public video until this surfer turns 18.
+        </p>
+      </div>
+    );
+  }
   const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
 

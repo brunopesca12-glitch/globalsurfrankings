@@ -4,16 +4,40 @@ import { notFound } from "next/navigation";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { ordinal } from "@/lib/format";
+import { accessForBirth, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 
-export const metadata: Metadata = { title: "Story" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const entry = await prisma.entry.findUnique({
+    where: { id },
+    select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } },
+  });
+  const access = entry ? accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus) : null;
+  if (!access?.noindex) return { title: "Story", robots: pageRobots(false) };
+  return {
+    title: "Ranked privately",
+    robots: pageRobots(true),
+    openGraph: { title: "Global Surf Rankings", images: openGraphForPrivate().images },
+  };
+}
 
 export default async function SharePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const entry = await prisma.entry.findFirst({
     where: { id, status: "PLACED", placement: { isNot: null } },
-    include: { athlete: true, theme: true, placement: true },
+    include: { athlete: { include: { user: { select: { accountStatus: true } } } }, theme: true, placement: true },
   });
   if (!entry?.placement) notFound();
+  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus);
+  if (!access.publicVideo) {
+    return (
+      <div className="mx-auto max-w-sm px-5 py-8">
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">Ranked privately</p>
+        <h1 className="mt-2 font-serif text-4xl">No public card</h1>
+        <p className="mt-4 text-sm text-ink/75">This wave is ranked. The video, the photo, and the card are not public.</p>
+      </div>
+    );
+  }
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
 
   return (

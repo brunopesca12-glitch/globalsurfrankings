@@ -23,8 +23,9 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">What we collect</h2>
         <p>When you create an account or enter a wave, we collect:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Name, email, and a hashed password. We do not store the password itself.</li>
-          <li>Date of birth and sex, so we can place you in a division.</li>
+          <li>A nickname, email, and a hashed password. We do not store the password itself, and we do not ask for a legal name.</li>
+          <li>Date of birth, so we can check the age bands and place you in a division. You cannot change it. The desk can.</li>
+          <li>For ages 13 to 17, a guardian&apos;s email. After they accept, we store the time, network address, browser, that email, and the terms version. That record stays if the account is deleted.</li>
           <li>Country, and optionally city, club, a short note, and hashtags.</li>
           <li>A public wallet network and address, if you choose to save one. Never a seed phrase or a private key.</li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
@@ -48,8 +49,9 @@ export default function PrivacyPage() {
           where we ask for it, including the terms tick and the unpublished-wave statement.
         </p>
         <p>
-          Date of birth is used for the division. It is not shown as a birth date on the public profile. The public
-          profile shows the division, name, and the fields you choose to display.
+          Date of birth is used for the age check and the division. It is not shown on a public page. From age 18 the
+          public profile shows the division, nickname, and the fields you choose to display. Under 18, after a guardian
+          accepts, the boards show the nickname only.
         </p>
       </section>
 
@@ -79,7 +81,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Vercel, for the application and, when configured, file storage.</li>
           <li>Neon, for the Postgres database.</li>
-          <li>Resend, to send password-reset email from no-reply@gsr.surf, when that mail is configured.</li>
+          <li>Resend, to send password-reset email and guardian email from no-reply@gsr.surf, when that mail is configured. If it is not sent, we keep the message to send later.</li>
           <li>A vision-model provider, only for the title check described above, when a key is set.</li>
         </ul>
         <p>
@@ -111,8 +113,20 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Children</h2>
         <p>
-          You must be 18 or older. We store the date of birth to check that and to set the division. We do not publish
-          the date. We do not open an account for anyone under 18.
+          You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 15 and ages 16 to 17 need
+          a guardian&apos;s acceptance before the account can enter a wave. Until that acceptance, the account can sign
+          in and cannot be on a board. After acceptance, and until the 18th birthday, the account is ranked under a
+          nickname, with no public video and no public profile. Athlete, video, and card pages send a noindex mark to
+          search engines and are left out of the sitemap. We do not store a wallet for a minor, and a minor cannot
+          follow or be followed. The guardian&apos;s email includes a link to delete the account. We do not ask for an
+          identity document.
+        </p>
+        <p>
+          Location and device tags are removed from a video before we store the copy used for playback, for every
+          account. If that clean copy cannot be made, the original stays in private storage and is not published. We
+          do not store coordinates on the entry. Coordinates drawn onto the picture itself are not removed. A file
+          sent straight to file storage is downloaded, cleaned, stored, and then the temporary file is deleted. That
+          storage does not clean the file before the bytes arrive.
         </p>
       </section>
 

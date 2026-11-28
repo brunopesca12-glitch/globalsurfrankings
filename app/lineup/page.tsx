@@ -8,7 +8,9 @@ import { ordinal } from "@/lib/format";
 import { isoWeek } from "@/lib/iso-week";
 import { playbackFor } from "@/lib/playback";
 import { mondayCountdown } from "@/lib/season-clock";
+import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
+import { accessForBirth } from "@/lib/minor-privacy";
 
 function playableSrc(url: string): string | null {
   if (isUnplayableHost(url)) return `/demo-waves/${demoClipFor(url)}`;
@@ -27,9 +29,9 @@ export default async function LineupPage() {
     : [];
   const friendIds = follows.map((row) => row.athleteId);
 
-  const [placed, locked, mine] = await Promise.all([
+  const [placed, locked, mine, viewer] = await Promise.all([
     prisma.entry.findMany({
-      where: { status: "PLACED", placement: { isNot: null } },
+      where: { status: "PLACED", placement: { isNot: null }, athlete: { user: { accountStatus: "ACTIVE" } } },
       include: {
         athlete: true,
         theme: true,
@@ -54,7 +56,16 @@ export default async function LineupPage() {
         })
       : Promise.resolve([]),
     userId ? prisma.athlete.findUnique({ where: { userId }, select: { id: true } }) : null,
+    userId
+      ? prisma.user.findUnique({
+          where: { id: userId },
+          select: { accountStatus: true, birthDate: true, athlete: { select: { birthDate: true } } },
+        })
+      : null,
   ]);
+  const viewerAccess = viewer
+    ? accessForBirth(viewer.athlete?.birthDate ?? viewer.birthDate, viewer.accountStatus)
+    : null;
 
   const following = new Set(friendIds);
 
@@ -87,7 +98,8 @@ export default async function LineupPage() {
       {placed.map((entry) => {
         const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
         const shakaOn = entry.shakas.length > 0;
-        const src = playableSrc(entry.videoUrl);
+        const access = accessForBirth(entry.athlete.birthDate, "ACTIVE");
+        const src = access.publicVideo ? playableSrc(entry.videoUrl) : null;
         return (
           <article key={entry.id} className="relative flex min-h-[100dvh] snap-start flex-col justify-end">
             {src ? (
@@ -101,9 +113,15 @@ export default async function LineupPage() {
                 {entry.placement ? ordinal(entry.placement.place) : ""} · {title}
               </p>
               <h2 className="mt-2 font-serif text-4xl">
-                <Link href={`/athlete/${entry.athlete.slug}`}>{entry.athlete.displayName}</Link>
+                <BoardName
+                  name={entry.athlete.displayName}
+                  slug={entry.athlete.slug}
+                  publicProfile={access.publicProfile}
+                  className="hover:text-[#e6d3b0]"
+                />
               </h2>
-              {entry.spot ? <p className="mt-1 text-sm text-[#f4efe6]/70">{entry.spot}</p> : null}
+              {access.publicProfile && entry.spot ? <p className="mt-1 text-sm text-[#f4efe6]/70">{entry.spot}</p> : null}
+              {!access.publicVideo ? <p className="mt-1 text-sm text-[#f4efe6]/70">No public video.</p> : null}
               <LineupActions
                 entryId={entry.id}
                 athleteId={entry.athlete.id}
@@ -112,7 +130,8 @@ export default async function LineupPage() {
                 following={following.has(entry.athlete.id)}
                 self={mine?.id === entry.athlete.id}
                 signedIn={userId != null}
-                shareHref={`/videos/${entry.id}/share`}
+                allowFollow={Boolean(viewerAccess?.follow && access.follow)}
+                shareHref={access.publicVideo ? `/videos/${entry.id}/share` : ""}
               />
             </div>
           </article>

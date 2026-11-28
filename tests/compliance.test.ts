@@ -1,15 +1,300 @@
 import { describe, expect, it } from "vitest";
-import { UNDERAGE_MESSAGE, meetsMinimumAge } from "@/lib/age";
+import { GUARDIAN_EMAIL_MESSAGE, MINOR_SIGNUP_FIELDS, UNDERAGE_MESSAGE, ageBand, decideSignup, meetsMinimumAge } from "@/lib/age";
 import { anonymizeCommit, blobUrlsToDelete } from "@/lib/erasure";
-import { originalRetentionDays, retainUntil } from "@/lib/retention";
+import {
+  assessStoredGuardianToken,
+  consentProof,
+  guardianConsentLetter,
+  hashGuardianToken,
+  issueGuardianToken,
+  requestClientIp,
+  verifyGuardianToken,
+} from "@/lib/guardian";
+import { TERMS_VERSION } from "@/lib/legal";
+import {
+  X_ROBOTS_NOINDEX,
+  accountAccess,
+  consentRetainedAfterDeletion,
+  directMessageAllowed,
+  followAllowed,
+  indexablePaths,
+  openGraphForPrivate,
+  pageRobots,
+  resolveBirthDate,
+  xRobotsTag,
+} from "@/lib/minor-privacy";
+import { emailDeliveryPlan } from "@/lib/outbox";
 import { finalLine, receiptHmacSecret, waveJudgeCode } from "@/lib/receipt";
+import { originalRetentionDays, retainUntil } from "@/lib/retention";
+import {
+  BIG_WAVE_SLUG,
+  BIG_WAVE_UNDERAGE_MESSAGE,
+  bigWaveDecision,
+  bigWaveEnrollment,
+  modalityFromUpload,
+  visibleModalities,
+} from "@/lib/big-wave";
+import { SEASON_ONE } from "@/lib/seasons";
+import { LOCATION_STRIPPING } from "@/lib/strip-metadata";
 
-describe("18+ gate", () => {
-  it("blocks a minor and accepts an adult", () => {
-    expect(meetsMinimumAge("2010-11-28", "2026-11-28")).toBe(false);
-    expect(meetsMinimumAge("2008-11-28", "2026-11-28")).toBe(true);
-    expect(meetsMinimumAge("2008-11-29", "2026-11-28")).toBe(false);
-    expect(UNDERAGE_MESSAGE).toContain("18");
+const TODAY = "2026-11-28";
+
+describe("age bands", () => {
+  it("keeps the division date and blocks under 13", () => {
+    expect(SEASON_ONE.ageAsOf).toBe("2027-10-31");
+    expect(MINIMUM_SAFE()).toBe(true);
+    expect(ageBand("2014-11-28", TODAY)).toBe("under-13");
+    expect(ageBand("2013-11-29", TODAY)).toBe("under-13");
+    expect(decideSignup({ birthIso: "2013-11-29", todayIso: TODAY, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
+      ok: false,
+      error: UNDERAGE_MESSAGE,
+    });
+    expect(meetsMinimumAge("2013-11-29", TODAY)).toBe(false);
+    expect(UNDERAGE_MESSAGE).toContain("13");
+  });
+
+  it("splits 13, 15, 16, 17, and the 18th birthday", () => {
+    expect(ageBand("2013-11-28", TODAY)).toBe("13-15");
+    expect(ageBand("2011-11-28", TODAY)).toBe("13-15");
+    expect(ageBand("2010-11-29", TODAY)).toBe("13-15");
+    expect(ageBand("2010-11-28", TODAY)).toBe("16-17");
+    expect(ageBand("2009-11-28", TODAY)).toBe("16-17");
+    expect(ageBand("2008-11-29", TODAY)).toBe("16-17");
+    expect(ageBand("2008-11-28", TODAY)).toBe("18+");
+    expect(meetsMinimumAge("2013-11-28", TODAY)).toBe(true);
+    expect(meetsMinimumAge("2008-11-28", TODAY)).toBe(true);
+  });
+
+  it("requires a different guardian email for 13–15 and 16–17", () => {
+    expect(
+      decideSignup({ birthIso: "2013-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "surf@gsr.surf" }),
+    ).toEqual({ ok: false, error: GUARDIAN_EMAIL_MESSAGE });
+    expect(
+      decideSignup({ birthIso: "2010-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "" }),
+    ).toEqual({ ok: false, error: GUARDIAN_EMAIL_MESSAGE });
+    expect(decideSignup({ birthIso: "2013-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "Parent@GSR.surf" })).toEqual({
+      ok: true,
+      band: "13-15",
+      pending: true,
+      guardianEmail: "parent@gsr.surf",
+    });
+    expect(decideSignup({ birthIso: "2009-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
+      ok: true,
+      band: "16-17",
+      pending: true,
+    });
+    expect(decideSignup({ birthIso: "2008-11-28", todayIso: TODAY, email: "surf@gsr.surf" })).toEqual({
+      ok: true,
+      band: "18+",
+      pending: false,
+      guardianEmail: null,
+    });
+    expect(MINOR_SIGNUP_FIELDS).toEqual(["email", "password", "birthDate", "nickname", "guardianEmail"]);
+  });
+});
+
+function MINIMUM_SAFE() {
+  return meetsMinimumAge("2013-11-28", TODAY) && !meetsMinimumAge("2013-11-29", TODAY);
+}
+
+describe("pending and ranked-private accounts", () => {
+  it("blocks upload, profile, and the board until a guardian accepts", () => {
+    const pending = accountAccess({ birthIso: "2010-11-28", todayIso: TODAY, status: "PENDING_GUARDIAN" });
+    expect(pending.band).toBe("16-17");
+    expect(pending.upload).toBe(false);
+    expect(pending.publicProfile).toBe(false);
+    expect(pending.onBoard).toBe(false);
+    expect(pending.publicVideo).toBe(false);
+    expect(pending.noindex).toBe(true);
+    expect(pending.wallet).toBe(false);
+    expect(pending.judgeNamePublic).toBe(false);
+    expect(pending.follow).toBe(false);
+  });
+
+  it("ranks an accepted minor under a nickname without a public video or profile", () => {
+    const ranked = accountAccess({ birthIso: "2011-11-28", todayIso: TODAY, status: "ACTIVE" });
+    expect(ranked.visibility).toBe("ranked-private");
+    expect(ranked.upload).toBe(true);
+    expect(ranked.onBoard).toBe(true);
+    expect(ranked.publicProfile).toBe(false);
+    expect(ranked.publicVideo).toBe(false);
+    expect(ranked.noindex).toBe(true);
+    expect(followAllowed(ranked, accountAccess({ birthIso: "2000-01-01", todayIso: TODAY, status: "ACTIVE" }))).toBe(false);
+  });
+
+  it("lifts the minor rules on the 18th birthday without a new consent", () => {
+    const dayBefore = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-27", status: "ACTIVE" });
+    const birthday = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-28", status: "ACTIVE" });
+    expect(dayBefore.visibility).toBe("ranked-private");
+    expect(dayBefore.publicVideo).toBe(false);
+    expect(birthday.band).toBe("18+");
+    expect(birthday.visibility).toBe("public");
+    expect(birthday.publicProfile).toBe(true);
+    expect(birthday.publicVideo).toBe(true);
+    expect(birthday.noindex).toBe(false);
+    expect(birthday.wallet).toBe(true);
+    expect(birthday.judgeNamePublic).toBe(true);
+    const stillPending = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-28", status: "PENDING_GUARDIAN" });
+    expect(stillPending.onBoard).toBe(false);
+    expect(stillPending.upload).toBe(false);
+  });
+});
+
+describe("guardian links", () => {
+  const secret = "test-guardian-secret";
+
+  it("accepts a signed token once and rejects expiry, reuse, and a bad signature", () => {
+    const now = new Date("2026-11-28T12:00:00.000Z");
+    const issued = issueGuardianToken({ userId: "user-1", purpose: "ACCEPT", secret, now, ttlMs: 1000 });
+    const verified = verifyGuardianToken(issued.token, secret, now);
+    expect(verified.ok).toBe(true);
+    if (!verified.ok) return;
+    expect(verified.payload.userId).toBe("user-1");
+    expect(verified.payload.purpose).toBe("ACCEPT");
+    expect(assessStoredGuardianToken(
+      { expiresAt: issued.expiresAt, usedAt: null, purpose: "ACCEPT", userId: "user-1" },
+      verified.payload,
+      now,
+    )).toBe("ok");
+    expect(assessStoredGuardianToken(
+      { expiresAt: issued.expiresAt, usedAt: new Date(), purpose: "ACCEPT", userId: "user-1" },
+      verified.payload,
+      now,
+    )).toBe("used");
+    expect(verifyGuardianToken(issued.token, secret, new Date(now.getTime() + 1000)).ok).toBe(false);
+    expect(verifyGuardianToken(`${issued.token}x`, secret, now)).toMatchObject({ ok: false, reason: "bad-signature" });
+    expect(hashGuardianToken(issued.token)).toHaveLength(64);
+    expect(requestClientIp("203.0.113.8, 10.0.0.1")).toBe("203.0.113.8");
+  });
+
+  it("puts both links in one letter and keeps the consent proof after deletion", () => {
+    const letter = guardianConsentLetter({
+      nickname: "Reef",
+      band: "13-15",
+      acceptUrl: "https://gsr.surf/guardian/accept?token=a",
+      deleteUrl: "https://gsr.surf/guardian/delete?token=d",
+      termsVersion: TERMS_VERSION,
+    });
+    expect(letter.text).toContain("https://gsr.surf/guardian/accept?token=a");
+    expect(letter.text).toContain("https://gsr.surf/guardian/delete?token=d");
+    expect(letter.text).toContain(TERMS_VERSION);
+    expect(letter.text.toLowerCase()).not.toContain("discipline");
+    const proof = consentProof({
+      guardianEmail: "g@gsr.surf",
+      termsVersion: TERMS_VERSION,
+      acceptedAt: "2026-11-28T12:00:00.000Z",
+      ipAddress: "203.0.113.8",
+      userAgent: "Test",
+      subjectEmailHash: "abc",
+      signupBand: "13-15",
+    });
+    expect(consentRetainedAfterDeletion({ ...proof, userId: null })).toEqual(proof);
+    expect(emailDeliveryPlan({ sent: false, reason: "not_configured" })).toBe("outbox");
+    expect(emailDeliveryPlan({ sent: true })).toBe("sent");
+  });
+});
+
+describe("minor pages stay out of search", () => {
+  it("sends noindex and drops minor paths from the sitemap", () => {
+    expect(xRobotsTag(true)).toEqual({ "X-Robots-Tag": X_ROBOTS_NOINDEX });
+    expect(pageRobots(true)).toEqual({ index: false, follow: false });
+    expect(openGraphForPrivate()).toEqual({
+      images: ["/opengraph-image"],
+      showsVideoFrame: false,
+      showsRealName: false,
+    });
+    expect(
+      indexablePaths({
+        staticPaths: ["/"],
+        people: [
+          { path: "/athlete/adult", indexable: true },
+          { path: "/athlete/minor", indexable: false },
+          { path: "/videos/minor-wave", indexable: false },
+        ],
+      }),
+    ).toEqual(["/", "/athlete/adult"]);
+  });
+
+  it("blocks a direct message between a minor and an adult", () => {
+    expect(directMessageAllowed("16-17", "18+")).toBe(false);
+    expect(directMessageAllowed("18+", "13-15")).toBe(false);
+    expect(directMessageAllowed("13-15", "16-17")).toBe(true);
+    expect(directMessageAllowed("18+", "18+")).toBe(true);
+    expect(directMessageAllowed("under-13", "18+")).toBe(false);
+  });
+});
+
+describe("date of birth", () => {
+  it("stays fixed for the athlete and can be corrected by the desk", () => {
+    expect(resolveBirthDate("2010-11-28", "2000-01-01", "user")).toEqual({ birthDate: "2010-11-28", changed: false });
+    expect(resolveBirthDate("2010-11-28", "2000-01-01", "desk")).toEqual({ birthDate: "2000-01-01", changed: true });
+    expect(resolveBirthDate("2010-11-28", "not-a-date", "desk")).toEqual({ birthDate: "2010-11-28", changed: false });
+  });
+});
+
+describe("Big Wave is 18+", () => {
+  const themes = [
+    { slug: "best-tube" },
+    { slug: BIG_WAVE_SLUG },
+  ];
+
+  it("hides Big Wave at signup and on the profile until the 18th birthday", () => {
+    expect(visibleModalities(themes, "2008-11-29", "2026-11-28").map((theme) => theme.slug)).toEqual(["best-tube"]);
+    expect(visibleModalities(themes, "2008-11-28", "2026-11-27").map((theme) => theme.slug)).toEqual(["best-tube"]);
+    expect(visibleModalities(themes, "2008-11-28", "2026-11-28").map((theme) => theme.slug)).toEqual([
+      "best-tube",
+      BIG_WAVE_SLUG,
+    ]);
+    expect(bigWaveEnrollment({ birthIso: "2010-11-28", onIso: "2026-11-28", requested: true })).toEqual({
+      ok: false,
+      error: BIG_WAVE_UNDERAGE_MESSAGE,
+    });
+    expect(bigWaveEnrollment({ birthIso: "2009-11-28", onIso: "2026-11-28", requested: true })).toEqual({
+      ok: false,
+      error: BIG_WAVE_UNDERAGE_MESSAGE,
+    });
+    expect(bigWaveEnrollment({ birthIso: "2008-11-29", onIso: "2026-11-28", requested: true })).toEqual({
+      ok: false,
+      error: BIG_WAVE_UNDERAGE_MESSAGE,
+    });
+    expect(bigWaveEnrollment({ birthIso: "2008-11-28", onIso: "2026-11-28", requested: true })).toEqual({
+      ok: true,
+      enrolled: true,
+    });
+    expect(bigWaveEnrollment({ birthIso: "2010-11-28", onIso: "2026-11-28", requested: false })).toEqual({
+      ok: true,
+      enrolled: false,
+    });
+  });
+
+  it("rejects a Big Wave entry the day before 18 and accepts it on the birthday", () => {
+    expect(bigWaveDecision({ birthIso: "2008-11-28", onIso: "2026-11-27", modality: BIG_WAVE_SLUG })).toEqual({
+      ok: false,
+      error: BIG_WAVE_UNDERAGE_MESSAGE,
+    });
+    expect(bigWaveDecision({ birthIso: "2008-11-28", onIso: "2026-11-28", modality: BIG_WAVE_SLUG })).toEqual({
+      ok: true,
+    });
+    expect(bigWaveDecision({ birthIso: "2010-11-28", onIso: "2026-11-28", modality: "best-tube" })).toEqual({
+      ok: true,
+    });
+    expect(modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: BIG_WAVE_SLUG }))).toBe(BIG_WAVE_SLUG);
+    expect(modalityFromUpload("waves/big-wave.mp4", null)).toBe(BIG_WAVE_SLUG);
+    expect(
+      bigWaveDecision({
+        birthIso: "2008-11-29",
+        onIso: "2026-11-28",
+        modality: modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: "big-wave" })),
+      }),
+    ).toEqual({ ok: false, error: BIG_WAVE_UNDERAGE_MESSAGE });
+  });
+});
+
+describe("location tags", () => {
+  it("does not keep coordinates on the entry", () => {
+    expect(LOCATION_STRIPPING.persistedOnEntry).toEqual({ captureLat: null, captureLng: null, captureDevice: null });
+    expect(LOCATION_STRIPPING.strippedWhenRemuxSucceeds).toContain("container GPS");
+    expect(LOCATION_STRIPPING.notStripped.join(" ")).toContain("picture");
   });
 });
 

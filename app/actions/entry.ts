@@ -18,6 +18,8 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 import { originalRetentionDays, retainUntil } from "@/lib/retention";
+import { bigWaveDecision } from "@/lib/big-wave";
+import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { attestationGiven, decideSubmission } from "@/lib/submission-check";
 import { dutyIsCurrent } from "@/lib/tribunal";
@@ -82,16 +84,23 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true },
+    select: { bannedAt: true, suspendedAt: true, accountStatus: true },
   });
   if (account?.bannedAt) return { error: "This account is closed." };
   if (account?.suspendedAt) return { error: "This account is suspended while a report is reviewed." };
+  if (account?.accountStatus === "PENDING_GUARDIAN") return { error: PENDING_UPLOAD_MESSAGE };
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) return { error: "The house does not compete in its own rankings." };
 
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
+  const bigWave = bigWaveDecision({
+    birthIso: athlete.birthDate.toISOString().slice(0, 10),
+    onIso: day,
+    modality: String(formData.get("theme") ?? ""),
+  });
+  if (!bigWave.ok) return { error: bigWave.error };
   const vintage = entryVintage(day);
   const season = await prisma.season.findUnique({
     where: { vintage },
@@ -185,6 +194,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   }
 
   const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
+  // Hash the upload for duplicate checks. Store the remux, which has no container GPS, when it exists.
+  const privateBytes = stripped ?? (intake.readable ? intake.bytes : null);
   const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
   const publicSha256 = stripped ? sha256Hex(stripped) : null;
   const keepUntil = retainUntil(new Date(), originalRetentionDays());
@@ -241,6 +252,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             termsAcceptedAt: accepted.termsAcceptedAt,
             termsVersion: accepted.termsVersion,
             capturedAt,
+            captureDevice: null,
+            captureLat: null,
+            captureLng: null,
             metadataNote,
             surferLicenseAt: accepted.termsAcceptedAt,
             surferLicenseVersion: accepted.termsVersion,
@@ -253,7 +267,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             data: {
               entryId: created.id,
               mimeType: intake.mime,
-              bytes: Buffer.from(intake.bytes),
+              bytes: Buffer.from(privateBytes ?? intake.bytes),
               retainUntil: keepUntil,
             },
           });

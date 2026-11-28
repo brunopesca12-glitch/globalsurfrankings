@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RegisterForm } from "@/components/Forms";
+import { longDate, SEASON_ONE } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Sign up" };
 
@@ -9,8 +10,9 @@ export default function RegisterPage() {
     <div className="mx-auto max-w-lg px-5 py-12">
       <h1 className="font-serif text-5xl">Sign up</h1>
       <p className="mt-3 text-ink/75">
-        One person, one account. Your division comes from your age on February 29, 2028: Open, or Masters 40+ from age
-        40, men&apos;s and women&apos;s.
+        One person, one account. You must be 13 or older. Ages 13 to 17 need a guardian&apos;s email before the account
+        can enter. Your division comes from your age on {longDate(SEASON_ONE.ageAsOf)}: Open, or Masters 40+ from age
+        40, men&apos;s and women&apos;s. The public name is a nickname.
       </p>
       <div className="mt-8">
         <RegisterForm />

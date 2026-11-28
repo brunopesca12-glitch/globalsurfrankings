@@ -10,14 +10,58 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { collegeVerdictMap, getVideo } from "@/lib/data";
 import { environmentLabel, ordinal, verificationLabel } from "@/lib/format";
 import { worldBoardHref } from "@/lib/board-link";
+import { accessForBirth, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
+import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";
 
-export const metadata: Metadata = { title: "Watch" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const entry = await prisma.entry.findUnique({
+    where: { id },
+    select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } },
+  });
+  const access = entry
+    ? accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus)
+    : null;
+  const graph = openGraphForPrivate();
+  if (!access?.noindex) return { title: "Watch", robots: pageRobots(false) };
+  return {
+    title: "Ranked privately",
+    robots: pageRobots(true),
+    openGraph: {
+      title: "Global Surf Rankings",
+      description: "This result is ranked privately.",
+      images: graph.images,
+    },
+  };
+}
 
 export default async function WatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const video = await getVideo(id);
   if (!video) notFound();
+  const account = await prisma.user.findUnique({
+    where: { id: video.athlete.userId },
+    select: { accountStatus: true },
+  });
+  const access = accessForBirth(video.athlete.birthDate, account?.accountStatus ?? "ACTIVE");
+  if (!access.publicVideo) {
+    return (
+      <div className="mx-auto max-w-4xl px-5 py-10">
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">Ranked privately</p>
+        <h1 className="mt-2 font-serif text-4xl">{video.athlete.displayName}</h1>
+        <p className="mt-4 text-ink/75">
+          {themeBySlug(video.theme.slug)?.name ?? video.theme.name}
+          {video.placement ? ` · ${ordinal(video.placement.place)}` : ""}. The video is not public.
+        </p>
+        <p className="mt-4">
+          <Link href={worldBoardHref(video.theme.slug, video.category, video.sex)} className="text-ocean">
+            World board
+          </Link>
+        </p>
+      </div>
+    );
+  }
   const session = await auth();
   const status = submissionStatus(video);
   const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";

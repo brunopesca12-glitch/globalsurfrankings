@@ -2,6 +2,12 @@ import { probeInsertion } from "@/lib/binary-insertion";
 import { isCalibrationSlot } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { accessForBirth } from "@/lib/minor-privacy";
+import type { AccountStatus } from "@prisma/client";
+
+function clipIsPublic(entry: { athlete: { birthDate: Date; user: { accountStatus: AccountStatus } } }): boolean {
+  return accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus).publicVideo;
+}
 
 export type FeedCard =
   | { kind: "calibration"; duelId: string; leftSrc: string; rightSrc: string; pending: number }
@@ -28,10 +34,14 @@ async function nextKeyedDuel(userId: string | null, guestKey: string | null) {
   const duels = await prisma.calibrationDuel.findMany({
     where: { higher: { not: null } },
     orderBy: { createdAt: "asc" },
-    select: { id: true },
+    select: {
+      id: true,
+      leftEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
+      rightEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
+    },
     take: 40,
   });
-  return duels.find((duel) => !seen.has(duel.id)) ?? null;
+  return duels.find((duel) => !seen.has(duel.id) && clipIsPublic(duel.leftEntry) && clipIsPublic(duel.rightEntry)) ?? null;
 }
 
 /** The next card in the judge's deck. Every fourth card is a calibration duel when a key exists. */
@@ -94,10 +104,14 @@ export async function loadGuestDuels(limit: number): Promise<GuestDuel[]> {
   const duels = await prisma.calibrationDuel.findMany({
     where: { higher: { not: null } },
     orderBy: { createdAt: "asc" },
-    select: { id: true },
-    take: limit,
+    select: {
+      id: true,
+      leftEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
+      rightEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
+    },
+    take: 40,
   });
-  return duels.map((duel) => ({
+  return duels.filter((duel) => clipIsPublic(duel.leftEntry) && clipIsPublic(duel.rightEntry)).slice(0, limit).map((duel) => ({
     id: duel.id,
     leftSrc: eyeSrc(duel.id, "left"),
     rightSrc: eyeSrc(duel.id, "right"),

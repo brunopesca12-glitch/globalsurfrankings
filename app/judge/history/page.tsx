@@ -7,6 +7,7 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
+import { accessForBirth } from "@/lib/minor-privacy";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Judging history" };
@@ -17,7 +18,7 @@ export default async function JudgeHistoryPage() {
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
 
-  const [mine, shared] = await Promise.all([
+  const [mine, shared, viewer] = await Promise.all([
     prisma.ballot.findMany({
       where: { userId: session.user.id, status: "SEALED" },
       orderBy: { sealedAt: "desc" },
@@ -42,15 +43,32 @@ export default async function JudgeHistoryPage() {
       select: {
         userId: true,
         place: true,
-        user: { select: { name: true } },
+        user: {
+          select: {
+            name: true,
+            birthDate: true,
+            judgeNamePublic: true,
+            accountStatus: true,
+            athlete: { select: { birthDate: true } },
+          },
+        },
         entry: { select: { placement: { select: { place: true } } } },
       },
     }),
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { birthDate: true, accountStatus: true, athlete: { select: { birthDate: true } } },
+    }),
   ]);
+  const canPublishName = viewer
+    ? accessForBirth(viewer.athlete?.birthDate ?? viewer.birthDate, viewer.accountStatus).judgeNamePublic
+    : false;
 
   const board = new Map<string, { name: string; pairs: { ballotPlace: number; finalPlace: number }[] }>();
   for (const row of shared) {
     if (row.place == null || !row.entry.placement) continue;
+    const named = accessForBirth(row.user.athlete?.birthDate ?? row.user.birthDate, row.user.accountStatus);
+    if (!row.user.judgeNamePublic || !named.judgeNamePublic) continue;
     const current = board.get(row.userId) ?? { name: row.user.name, pairs: [] };
     current.pairs.push({ ballotPlace: row.place, finalPlace: row.entry.placement.place });
     board.set(row.userId, current);
@@ -93,14 +111,17 @@ export default async function JudgeHistoryPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Your panel</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Names are opt-in. Lower deviation is closer to Monday. {queue.namePublic ? "Your name is on this list." : "Your name is hidden."}
+          Names are opt-in. Lower deviation is closer to Monday.{" "}
+          {queue.namePublic ? "Your name is on this list." : "Your name is hidden. A surfer under 18 stays hidden."}
         </p>
+        {canPublishName ? (
         <form action={setJudgeNamePublic} className="mt-3">
           <input type="hidden" name="public" value={queue.namePublic ? "no" : "yes"} />
           <button className="min-h-11 border border-ocean px-4 py-2 text-sm text-ocean" type="submit">
             {queue.namePublic ? "Hide my name" : "Show my name"}
           </button>
         </form>
+        ) : null}
         <ol className="mt-4 divide-y divide-line border border-line bg-white">
           {leaders.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No one on your panel has shown their name yet.</li> : null}
           {leaders.map((row, index) => (

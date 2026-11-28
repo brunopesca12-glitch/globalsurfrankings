@@ -3,6 +3,7 @@ import Link from "next/link";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings } from "@/lib/data";
+import { BoardName } from "@/components/BoardName";
 import { formatPoints, verificationLabel } from "@/lib/format";
 import { MONEY_BLANK } from "@/lib/prize";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
@@ -48,13 +49,17 @@ export default async function RankingPage() {
                           <li key={row.athleteId} className="flex items-baseline justify-between gap-4 px-3 py-2 text-sm">
                             <span>
                               <span className="mr-3 font-serif text-xl">{index + 1}</span>
-                              <Link href={`/athlete/${row.slug}`} className="hover:text-ocean">
-                                {row.displayName}
-                              </Link>
+                              <BoardName name={row.displayName} slug={row.slug} publicProfile={row.publicProfile} />
                               <span className="ml-2 text-xs uppercase tracking-wider text-ink/50">
-                                {verificationLabel(row.verification)}
-                                {row.city ? ` · ${row.city}` : ""} · {row.results}{" "}
-                                {row.results === 1 ? "result" : "results"}
+                                {row.publicProfile ? (
+                                  <>
+                                    {verificationLabel(row.verification)}
+                                    {row.city ? ` · ${row.city}` : ""} ·{" "}
+                                  </>
+                                ) : (
+                                  "Ranked privately · "
+                                )}
+                                {row.results} {row.results === 1 ? "result" : "results"}
                               </span>
                             </span>
                             <span className="shrink-0 text-right">

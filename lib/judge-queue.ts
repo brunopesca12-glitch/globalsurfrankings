@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
+import { accessForBirth } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { isoWeek } from "@/lib/iso-week";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
@@ -220,7 +221,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
 async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: number): Promise<JudgeSession> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { seats: true, athlete: { select: { id: true } } },
+    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
   if (!user) return EMPTY;
   const ctx = await loadJudgeContext();
@@ -308,7 +309,9 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     rankedSealed,
     streak: judgingStreak(sealedWeeks, new Date()),
     onboarded: user.judgeOnboardedAt != null,
-    namePublic: user.judgeNamePublic,
+    namePublic:
+      accessForBirth(user.athlete?.birthDate ?? user.birthDate, user.accountStatus).judgeNamePublic &&
+      user.judgeNamePublic,
     panel: college ? panelName(college) : null,
     destination: shown.destination,
   };

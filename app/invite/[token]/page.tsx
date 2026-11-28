@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { acceptInvite, registerFromInvite } from "@/app/actions/invite";
+import { BirthDateField } from "@/components/Forms";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { panelName } from "@/lib/panel";
@@ -48,7 +49,15 @@ export default async function InvitePage({
         <p className="mt-4 text-sm text-stamp">Tick the box to agree to the Terms of Use.</p>
       ) : null}
       {query.error === "age" ? (
-        <p className="mt-4 text-sm text-stamp">You must be 18 or older to create an account.</p>
+        <p className="mt-4 text-sm text-stamp">You must be 13 or older to create an account.</p>
+      ) : null}
+      {query.error === "bigwave" ? (
+        <p className="mt-4 text-sm text-stamp">Big Wave is for surfers who are 18 or older.</p>
+      ) : null}
+      {query.error === "guardian" ? (
+        <p className="mt-4 text-sm text-stamp">
+          Ages 13 to 17 need a guardian&apos;s email, and it has to be different from yours.
+        </p>
       ) : null}
 
       {session?.user?.role === "ADMIN" ? (
@@ -67,8 +76,9 @@ export default async function InvitePage({
         <form action={registerFromInvite} className="mt-8 space-y-4">
           <input type="hidden" name="token" value={token} />
           <label className="block text-sm">
-            Name
-            <input className={field} name="displayName" required minLength={2} />
+            Nickname
+            <input className={field} name="displayName" required minLength={2} autoComplete="nickname" />
+            <span className="mt-1 block text-xs text-ink/60">This is the public name. A pseudonym is allowed.</span>
           </label>
           <label className="block text-sm">
             Email
@@ -86,11 +96,15 @@ export default async function InvitePage({
                 <option value="W">Women</option>
               </select>
             </label>
-            <label className="block text-sm">
-              Date of birth
-              <input className={field} name="birthDate" type="date" required />
-            </label>
+            <BirthDateField />
           </div>
+          <label className="block text-sm">
+            Guardian&apos;s email
+            <input className={field} name="guardianEmail" type="email" autoComplete="off" />
+            <span className="mt-1 block text-xs text-ink/60">
+              Required if you are 13 to 17. It must be different from your email. Edition is chosen after they accept.
+            </span>
+          </label>
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="terms" required />
             <span>

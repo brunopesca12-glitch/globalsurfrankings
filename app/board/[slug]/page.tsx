@@ -6,8 +6,10 @@ import { MONEY_BLANK } from "@/lib/prize";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_CODES, CATEGORY_LABEL } from "@/lib/category";
 import { getEditionBoard } from "@/lib/data";
+import { BoardName } from "@/components/BoardName";
 import { CollegeVerdictLine } from "@/components/CollegeVerdict";
 import { environmentLabel, formatDate, formatPoints, sexLabel, verificationLabel } from "@/lib/format";
+import { accessForBirth } from "@/lib/minor-privacy";
 
 export const metadata: Metadata = { title: "Board" };
 
@@ -92,16 +94,22 @@ export default async function BoardPage({
                 </tr>
               </thead>
               <tbody>
-                {board.placed.map((row) => (
+                {board.placed.map((row) => {
+                    const access = accessForBirth(row.athlete.birthDate, "ACTIVE");
+                    return (
                     <tr key={row.entryId} className="border-b border-line last:border-b-0">
                       <td className="px-3 py-3 font-serif text-2xl">{row.place}</td>
                       <td className="px-3 py-3">
-                        <Link href={`/athlete/${row.athlete.slug}`} className="hover:text-ocean">
-                          {row.athlete.displayName}
-                        </Link>
+                        <BoardName name={row.athlete.displayName} slug={row.athlete.slug} publicProfile={access.publicProfile} />
                         <span className="mt-1 block text-xs uppercase tracking-wider text-ink/55">
-                          {verificationLabel(row.athlete.verification)}
-                          {row.athlete.city ? ` · ${row.athlete.city}` : ""}
+                          {access.publicProfile ? (
+                            <>
+                              {verificationLabel(row.athlete.verification)}
+                              {row.athlete.city ? ` · ${row.athlete.city}` : ""}
+                            </>
+                          ) : (
+                            "Ranked privately"
+                          )}
                         </span>
                         <CollegeVerdictLine verdicts={row.verdicts} finalPlace={row.place} />
                       </td>
@@ -109,13 +117,18 @@ export default async function BoardPage({
                       <td className="px-3 py-3">{MONEY_BLANK}</td>
                       <td className="px-3 py-3">
                         <span className="block">{environmentLabel(row.environment)}</span>
-                        <span className="text-ink/60">{row.spot}</span>
-                        <Link href={`/videos/${row.entryId}`} className="mt-1 block text-ocean">
-                          Watch
-                        </Link>
+                        {access.publicProfile ? <span className="text-ink/60">{row.spot}</span> : null}
+                        {access.publicVideo ? (
+                          <Link href={`/videos/${row.entryId}`} className="mt-1 block text-ocean">
+                            Watch
+                          </Link>
+                        ) : (
+                          <span className="mt-1 block text-ink/60">No public video</span>
+                        )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
               </tbody>
             </table>
           </div>
@@ -124,15 +137,25 @@ export default async function BoardPage({
             <div className="mt-8">
               <h2 className="font-serif text-2xl">No place yet</h2>
               <ul className="mt-3 space-y-2 text-sm">
-                {board.pending.map((entry) => (
+                {board.pending.map((entry) => {
+                  const access = accessForBirth(entry.athlete.birthDate, "ACTIVE");
+                  return (
                   <li key={entry.id} className="border border-line bg-white px-3 py-2">
                     {entry.athlete.displayName} · {environmentLabel(entry.environment)}
-                    {entry.spot ? ` · ${entry.spot}` : ""} ·{" "}
-                    <Link href={`/videos/${entry.id}`} className="text-ocean">
-                      Watch
-                    </Link>
+                    {access.publicProfile && entry.spot ? ` · ${entry.spot}` : ""}
+                    {access.publicVideo ? (
+                      <>
+                        {" · "}
+                        <Link href={`/videos/${entry.id}`} className="text-ocean">
+                          Watch
+                        </Link>
+                      </>
+                    ) : (
+                      " · No public video"
+                    )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           ) : null}

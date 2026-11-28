@@ -12,6 +12,7 @@ export function LineupActions({
   following,
   self,
   signedIn,
+  allowFollow,
   shareHref,
 }: {
   entryId: string;
@@ -21,6 +22,7 @@ export function LineupActions({
   following: boolean;
   self: boolean;
   signedIn: boolean;
+  allowFollow: boolean;
   shareHref: string;
 }) {
   const [shaka, setShaka] = useState({ on: shakaOn, count: shakaCount });
@@ -33,9 +35,11 @@ export function LineupActions({
         <Link href="/sign-in" className="min-h-11 border border-[#f4efe6]/40 px-4 py-2">
           Shaka
         </Link>
-        <Link href={shareHref} className="min-h-11 px-2 py-2 text-[#e6d3b0]">
-          Story
-        </Link>
+        {shareHref ? (
+          <Link href={shareHref} className="min-h-11 px-2 py-2 text-[#e6d3b0]">
+            Story
+          </Link>
+        ) : null}
       </div>
     );
   }
@@ -57,7 +61,7 @@ export function LineupActions({
       >
         Shaka {shaka.count > 0 ? shaka.count : ""}
       </button>
-      {self ? null : (
+      {self || !allowFollow ? null : (
         <button
           type="button"
           disabled={busy}
@@ -74,9 +78,11 @@ export function LineupActions({
           {follow ? "Following" : "Follow"}
         </button>
       )}
-      <Link href={shareHref} className="min-h-11 px-3 py-2 text-[#e6d3b0]">
-        Story
-      </Link>
+      {shareHref ? (
+        <Link href={shareHref} className="min-h-11 px-3 py-2 text-[#e6d3b0]">
+          Story
+        </Link>
+      ) : null}
     </div>
   );
 }
