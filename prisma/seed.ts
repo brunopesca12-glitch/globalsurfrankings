@@ -1,7 +1,7 @@
 import { hashSync } from "bcryptjs";
 import { CategoryCode, Environment, PrismaClient, Sex, VerificationTier } from "@prisma/client";
-import { SEASON_2027, THEMES } from "../lib/catalogue";
-import { PRESEASON } from "../lib/seasons";
+import { THEMES } from "../lib/catalogue";
+import { PRESEASON, SEASON_ONE } from "../lib/seasons";
 import { isoWeek } from "../lib/iso-week";
 import { readSeedDemoPassword } from "./demo-password";
 
@@ -228,11 +228,11 @@ async function main() {
 
   const season = await prisma.season.create({
     data: {
-      vintage: SEASON_2027.vintage,
-      name: SEASON_2027.name,
-      startsOn: dateOnly(SEASON_2027.startsOn),
-      endsOn: dateOnly(SEASON_2027.endsOn),
-      ageAsOf: dateOnly(SEASON_2027.ageAsOf),
+      vintage: SEASON_ONE.vintage,
+      name: SEASON_ONE.name,
+      startsOn: dateOnly(SEASON_ONE.startsOn),
+      endsOn: dateOnly(SEASON_ONE.endsOn),
+      ageAsOf: dateOnly(SEASON_ONE.ageAsOf),
       countsForRanking: true,
     },
   });
@@ -263,7 +263,7 @@ async function main() {
         oceanOnly: theme.oceanOnly,
         poolOnly: theme.poolOnly,
         proposed: theme.proposedDate,
-        note: "Preseason. Points do not count toward the Founding Season.",
+        note: "Preseason. Points do not count toward Season One.",
       },
     });
   }
@@ -421,7 +421,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded Season ${SEASON_2027.vintage}. Demo credentials are provided privately; never commit passwords.`,
+    `Seeded Season ${SEASON_ONE.vintage}. Demo credentials are provided privately; never commit passwords.`,
   );
 }
 

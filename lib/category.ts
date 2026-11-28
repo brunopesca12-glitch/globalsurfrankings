@@ -1,10 +1,10 @@
-/** Founding Season divisions: Open and Masters 40+, men's and women's. */
+/** Season One divisions: Open and Masters 40+, men's and women's. */
 export const CATEGORY_CODES = ["OPEN", "MASTERS_40"] as const;
 export type CategoryCode = (typeof CATEGORY_CODES)[number];
 
 /**
  * Labels for every code the database enum still holds. JUNIOR and MASTERS_50
- * are retired for the Founding Season; they stay in the enum only so older rows
+ * are retired for Season One; they stay in the enum only so older rows
  * keep reading.
  */
 export const CATEGORY_LABEL: Record<string, string> = {

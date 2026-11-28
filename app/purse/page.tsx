@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SEASON_2027, THEMES } from "@/lib/catalogue";
+import { THEMES } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { formatDate } from "@/lib/format";
 import { MONEY_BLANK } from "@/lib/prize";
 
@@ -47,7 +48,7 @@ export default function PursePage() {
         </table>
       </div>
       <p className="mt-4 text-sm text-ink/60">
-        {SEASON_2027.name}. Entry is free.{" "}
+        {SEASON_ONE.name}. Entry is free.{" "}
         <Link href="/ranking" className="text-ocean">
           Season points
         </Link>

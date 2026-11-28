@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { SEASON_2027, SEASON_SLUGS } from "@/lib/catalogue";
+import { SEASON_SLUGS } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
+import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import type { CategoryCode } from "@/lib/category";
 import {
   EDITIONS,
@@ -226,7 +228,7 @@ export function periodKey(isoYear: number, week: number): string {
 }
 
 export function buildPublication(input: PublicationInput, options?: { nestDemo?: boolean }): Publication {
-  const season = input.season ?? SEASON_2027;
+  const season = input.season ?? SEASON_ONE;
   const weeks = seasonWeeks(season.startsOn, season.endsOn);
   const weekSet = new Set(weeks.map((week) => week.period));
   const weeklyRace = allocateByWeights(
@@ -313,7 +315,7 @@ const DEMO_ETH = "0x1111111111111111111111111111111111111111";
 
 /** A stable sample. It is not part of a payable week file. */
 export function buildDemoSample(): DemoFile {
-  const weeks = seasonWeeks(SEASON_2027.startsOn, SEASON_2027.endsOn);
+  const weeks = seasonWeeks(SEASON_ONE.startsOn, SEASON_ONE.endsOn);
   const first = weeks[0]!;
   const year = Number(first.period.slice(0, 4));
   const week = Number(first.period.slice(6));
@@ -589,31 +591,32 @@ function championOrders(
     walletAddress: string | null;
     points: number;
   };
-  const scores = new Map<string, Score>();
+  const identity = new Map<string, Omit<Score, "points">>();
+  const scored: SeasonScoreInput[] = [];
   for (const row of placements) {
     const entrants = fieldEntrants(fields, row.themeSlug, row.category, row.sex, 1);
     const points = placementPoints(row.place, entrants);
     const key = `${row.category}:${row.sex}:${row.athleteId}`;
-    const current = scores.get(key);
-    if (!current) {
-      scores.set(key, {
+    scored.push({ athleteId: key, isoYear: row.isoYear, isoWeek: row.isoWeek, points });
+    if (!identity.has(key)) {
+      identity.set(key, {
         athleteId: row.athleteId,
         displayName: row.displayName,
         walletNetwork: row.walletNetwork,
         walletAddress: row.walletAddress,
-        points,
       });
-    } else {
-      current.points = Math.round((current.points + points) * 100) / 100;
     }
   }
 
+  const totals = seasonRankingTotals(scored);
   const byEdition = new Map<string, Score[]>();
-  for (const [key, score] of scores) {
-    if (score.points <= 0) continue;
+  for (const [key, total] of totals) {
+    if (total.points <= 0) continue;
+    const who = identity.get(key);
+    if (!who) continue;
     const editionKey = key.split(":").slice(0, 2).join(":");
     const list = byEdition.get(editionKey) ?? [];
-    list.push(score);
+    list.push({ ...who, points: total.points });
     byEdition.set(editionKey, list);
   }
 

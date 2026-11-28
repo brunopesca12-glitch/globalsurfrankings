@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/Forms";
 import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 import { auth } from "@/lib/auth";
-import { SEASON_2027 } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, sexLabel, verificationLabel } from "@/lib/format";
@@ -27,7 +27,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const asOf = parseDateOnly(SEASON_2027.ageAsOf)!;
+  const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);

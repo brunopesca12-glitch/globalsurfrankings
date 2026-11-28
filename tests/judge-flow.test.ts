@@ -16,16 +16,16 @@ async function ensureSeason() {
   return prisma.season.create({
     data: {
       vintage: 2027,
-      name: "Founding Season 2027–28",
-      startsOn: new Date("2027-03-01"),
-      endsOn: new Date("2028-02-29"),
-      ageAsOf: new Date("2028-02-29"),
+      name: "Season One",
+      startsOn: new Date("2027-01-01"),
+      endsOn: new Date("2027-10-31"),
+      ageAsOf: new Date("2027-10-31"),
       themes: {
         create: {
           slug: "best-tube",
           name: "Best Tube",
           namePt: "Best Tube",
-          finaleOn: new Date("2028-02-29"),
+          finaleOn: new Date("2027-10-31"),
           sortOrder: 1,
           open: true,
           junior: false,

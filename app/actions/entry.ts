@@ -97,7 +97,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   });
   if (!season) {
     return {
-      error: vintage === 2026 ? "Preseason is not in the database yet." : "Season 2027 is not in the database yet. Run the seed.",
+      error: vintage === 2026 ? "Preseason is not in the database yet." : "Season One is not in the database yet. Run the seed.",
     };
   }
 

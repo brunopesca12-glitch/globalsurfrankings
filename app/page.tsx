@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GuestEye } from "@/components/DuelStage";
-import { SEASON_2027, THEMES } from "@/lib/catalogue";
+import { THEMES } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { EDITIONS } from "@/lib/constitution";
 import { getHomeRankings, type RankingRow } from "@/lib/data";
 import { formatDate, formatPoints } from "@/lib/format";
@@ -23,7 +24,7 @@ export default async function HomePage() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-gold">
-            Founding Season · {formatDate(SEASON_2027.startsOn)} – {formatDate(SEASON_2027.endsOn)}
+            Season One · {formatDate(SEASON_ONE.startsOn)} – {formatDate(SEASON_ONE.endsOn)}
           </p>
           <h1 className="mt-3 font-serif text-5xl leading-none md:text-7xl">World rankings</h1>
         </div>
@@ -108,7 +109,7 @@ export default async function HomePage() {
           </table>
         </div>
         <p className="mt-3 text-sm text-ink/60">
-          Seven titles, four divisions, 28 weekly champions. Your ten best results decide the season.
+          Seven titles, four divisions, 28 weekly champions. Your ten best weekly scores decide the season.
         </p>
       </section>
       </div>

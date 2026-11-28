@@ -6,7 +6,16 @@ import { decideFootage, parseFootageProbe } from "@/lib/footage";
 import { VERDICT_FROM, sendVerdictEmail, verdictLetter } from "@/lib/mailer";
 import { cronAuthorized, isSaoPauloMonday } from "@/lib/monday";
 import { isBoardDropOpen } from "@/lib/season-clock";
-import { captureWindow, countsTowardFounding, entryVintage, PRESEASON, seasonWindow } from "@/lib/seasons";
+import {
+  captureWindow,
+  countsTowardFounding,
+  entryVintage,
+  mondayCount,
+  officialSeason,
+  PRESEASON,
+  SEASON_ONE,
+  seasonWindow,
+} from "@/lib/seasons";
 import { skipsVisitorGate } from "@/lib/site-gate";
 
 const PROBE = `
@@ -16,18 +25,38 @@ const PROBE = `
 `;
 
 describe("preseason", () => {
-  it("keeps preseason points off the Founding Season", () => {
+  it("keeps preseason points off Season One", () => {
     expect(PRESEASON.startsOn).toBe("2026-12-01");
-    expect(PRESEASON.endsOn).toBe("2027-02-28");
+    expect(PRESEASON.endsOn).toBe("2026-12-31");
+    expect(PRESEASON.ageAsOf).toBe("2026-12-31");
+    expect(PRESEASON.countsForRanking).toBe(false);
     expect(countsTowardFounding({ vintage: 2026, countsForRanking: false })).toBe(false);
     expect(countsTowardFounding({ vintage: 2027, countsForRanking: true })).toBe(true);
+    expect(countsTowardFounding({ vintage: 2028 })).toBe(true);
     expect(seasonWindow("2026-11-26")).toBe("before");
     expect(seasonWindow("2026-12-15")).toBe("preseason");
-    expect(seasonWindow("2027-03-02")).toBe("founding");
+    expect(seasonWindow("2026-12-31")).toBe("preseason");
+    expect(seasonWindow("2027-01-01")).toBe("season");
+    expect(seasonWindow("2027-10-31")).toBe("season");
+    expect(seasonWindow("2027-11-01")).toBe("season");
     expect(entryVintage("2026-12-15")).toBe(2026);
     expect(entryVintage("2026-11-26")).toBe(2027);
-    expect(captureWindow("2026-12-15")).toEqual({ startsOn: "2026-12-01", endsOn: "2027-02-28" });
-    expect(captureWindow("2027-06-01").startsOn).toBe("2027-03-01");
+    expect(entryVintage("2027-06-01")).toBe(2027);
+    expect(entryVintage("2027-11-15")).toBe(2028);
+    expect(captureWindow("2026-12-15")).toEqual({ startsOn: "2026-12-01", endsOn: "2026-12-31" });
+    expect(captureWindow("2026-11-26")).toEqual({ startsOn: "2026-11-01", endsOn: "2026-12-31" });
+    expect(captureWindow("2027-06-01")).toEqual({ startsOn: SEASON_ONE.startsOn, endsOn: SEASON_ONE.endsOn });
+    expect(captureWindow("2028-01-01")).toEqual({ startsOn: "2027-11-01", endsOn: "2028-10-31" });
+    expect(officialSeason(2)).toMatchObject({
+      name: "Season Two",
+      vintage: 2028,
+      startsOn: "2027-11-01",
+      endsOn: "2028-10-31",
+      ageAsOf: "2028-10-31",
+    });
+    expect(officialSeason(3).startsOn).toBe("2028-11-01");
+    expect(mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)).toBe(43);
+    expect(SEASON_ONE.galaLabel).toBe("after 31 October 2027");
   });
 });
 
@@ -84,12 +113,12 @@ describe("footage and links", () => {
     expect(facts.device).toBe("iPhone 15");
     expect(facts.lat).toBeCloseTo(23.55);
     expect(facts.lng).toBeCloseTo(-46.6333);
-    expect(decideFootage(facts, { startsOn: "2026-12-01", endsOn: "2027-02-28" })).toEqual({
+    expect(decideFootage(facts, { startsOn: "2026-12-01", endsOn: "2026-12-31" })).toEqual({
       outcome: "inside",
       capturedOn: "2026-12-15",
     });
-    expect(decideFootage(facts, { startsOn: "2027-03-01", endsOn: "2028-02-29" }).outcome).toBe("outside");
-    expect(decideFootage({ dates: [] }, { startsOn: "2026-12-01", endsOn: "2027-02-28" }).outcome).toBe("missing");
+    expect(decideFootage(facts, { startsOn: "2027-01-01", endsOn: "2027-10-31" }).outcome).toBe("outside");
+    expect(decideFootage({ dates: [] }, { startsOn: "2026-12-01", endsOn: "2026-12-31" }).outcome).toBe("missing");
   });
 
   it("refuses pasted links, including YouTube and Instagram", () => {

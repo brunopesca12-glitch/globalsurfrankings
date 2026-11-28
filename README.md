@@ -57,7 +57,7 @@ DATABASE_URL='postgresql://…' SEED_DEMO_PASSWORD='…' npx prisma db seed
 
 `SEED_DEMO_PASSWORD` is required by `prisma/seed.ts`, `prisma/demo-judges.ts`, and `prisma/demo-experience.ts`. There is no default, including in production. Demo credentials are provided privately; never commit passwords.
 
-Judge accounts are a separate insert-only script. It never deletes and never updates an existing user. Run it only when you want those five logins in a database that already has Season 2027:
+Judge accounts are a separate insert-only script. It never deletes and never updates an existing user. Run it only when you want those five logins in a database that already has Season One:
 
 ```bash
 npm run db:demo-judges
@@ -93,7 +93,7 @@ Password reset uses Resend (`RESEND_API_KEY`, from `GSR <no-reply@gsr.surf>`). I
 
 Monday’s verdict runs from Vercel Cron at noon Brasília time, America/Sao_Paulo, UTC-3 with no daylight saving (`0 15 * * 1` UTC) on `/api/cron/monday-verdict`. Set `CRON_SECRET` in the Vercel project. Vercel sends it as `Authorization: Bearer`. If the secret is missing the route returns 401 and does not publish. If `RESEND_API_KEY` is missing the verdict still publishes and the results email is skipped. The desk button remains a manual rerun. The reveal page is `/verdict`.
 
-Preseason 2026–27 is 1 Dec 2026 through 28 Feb 2027. Its points do not count toward the Founding Season, which starts 1 Mar 2027. New entries in that window are filed on the preseason. Entries ask for the original video file only. A capture date outside the season is refused. A file with no capture date is accepted and marked for review. Keyframes are kept for the desk. A judge can report “Seen this wave before”; the desk can ban that account in one click.
+Preseason 2026 is 1 Dec 2026 through 31 Dec 2026. Its points do not count toward Season One, which runs 1 Jan 2027 through 31 Oct 2027. New entries in that window are filed on the preseason. Entries ask for the original video file only. A capture date outside the season is refused. A file with no capture date is accepted and marked for review. Keyframes are kept for the desk. A judge can report “Seen this wave before”; the desk can ban that account in one click.
 
 The calibration key is at `/admin/calibration`. The desk and accounts marked as pros vote. Two agreeing votes lock a pair. About one card in four of the judge deck is one of those pairs.
 
@@ -109,7 +109,7 @@ A direct key is used first: `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GOOGLE_GENER
 
 ## What the seed contains
 
-Season vintage 2027, Founding Season, 1 Mar 2027 → 29 Feb 2028, champions crowned March 2028. Seven titles: Best Tube, Best Aerial, Biggest Paddle-In Wave (big wave), Best Small-Wave Performance, Frontside, Backside, Wave Pool. Four divisions per title: Open and Masters 40+, men's and women's (28 weekly champions). Junior and Masters 50+ are retired; the enum values stay in the database so older rows still read.
+Season vintage 2027, Season One, 1 Jan 2027 → 31 Oct 2027, champions crowned after 31 October 2027. From 1 Nov 2027 every season runs 1 November through 31 October. Seven titles: Best Tube, Best Aerial, Biggest Paddle-In Wave (big wave), Best Small-Wave Performance, Frontside, Backside, Wave Pool. Four divisions per title: Open and Masters 40+, men's and women's (28 weekly champions). Junior and Masters 50+ are retired; the enum values stay in the database so older rows still read. A season ranking is the sum of an athlete's best ten weekly scores in that division.
 
 One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few other entries sit unplaced. Pool entry is free unless `GSR_POOL_FEE_CENTS` is set.
 
@@ -119,10 +119,10 @@ Constitutional constants live in `lib/constitution.ts`.
 
 - Ocean entry is free. One ocean wave per ISO week, no banking. Pool submissions are not part of that quota.
 - Pool toll is off (`GSR_POOL_FEE_CENTS` unset or 0). Set that variable to a positive number of cents to record a toll again. The app stores the toll in cents and does not collect it. Ocean entry stays free. COMPLIANCE: must not be enabled in production without prior written OK from GSR Compliance (conflicts with Constitution Art. 8, free entry; changes legal classification).
-- The founding sponsorship is US$ 5,000,000, split 78 / 6 / 16: US$ 3,900,000 competitors' prize money, US$ 300,000 judges (half Chamber, half Ranked), US$ 800,000 platform. The prize money splits 53% season tables (US$ 2,067,000), 36% weekly race (US$ 1,404,000, about US$ 27,000 every Monday over 52 weeks) and 11% world champions' fund (US$ 429,000), equally across the seven titles. The site mirrors the escrow and does not move the money.
+- The founding sponsorship is US$ 5,000,000, split 78 / 6 / 16: US$ 3,900,000 competitors' prize money, US$ 300,000 judges (half Chamber, half Ranked), US$ 800,000 platform. The prize money splits 53% season tables (US$ 2,067,000), 36% weekly race (US$ 1,404,000, about US$ 27,000 on the printed 52 Mondays) and 11% world champions' fund (US$ 429,000), equally across the seven titles. Season One has 43 Mondays; the order file divides the weekly race by those 43. The site mirrors the escrow and does not move the money.
 - Division shares: pro-rata to each division's field; until a field exists the four divisions are weighted equally (25% each).
 - Paid places are the top 20% of an edition (`floor(0.2 × S)`, at least the winner). On a large field the podium six take 80% of the table on the curve 35 / 20 / 14 / 12 / 10 / 9, which is 28 / 16 / 11.2 / 9.6 / 8 / 7.2% of the table. Places 7 through the cutoff split the other 20% equally, and none is paid more than sixth; a short tail returns the excess to the podium. Six or fewer paid places receive the whole table on that curve. The purse page shows this law. The white paper rounds a few of those cents to the dollar. The printed champion campaign in Annex B.2 is shown beside the law, labeled as printed.
-- Event points: podium 100 / 60 / 45 / 35 / 28 / 22 percent of the event base, then 12% through the rest of the top fifth (`floor(S/5)`), then 4% to every other entrant. The winner's base is `100 × √(S/100)`. A field of 400 pays twice a field of 100. The world ranking is the sum of those event points. Points stay provisional until a finale because S is the current entry count.
+- Event points: podium 100 / 60 / 45 / 35 / 28 / 22 percent of the event base, then 12% through the rest of the top fifth (`floor(S/5)`), then 4% to every other entrant. The winner's base is `100 × √(S/100)`. A field of 400 pays twice a field of 100. A weekly score is the points from that ISO week. The season ranking is the sum of the best ten weekly scores (Constitution Art. 20). Points stay provisional until a finale because S is the current entry count.
 - Ordinal placement is binary insertion (index 0 is best). A judge's ballot is sealed. Each college's public place is the median of its ballots, and the college abstains below three. The wave's place is the median of the colleges that voted; an even split resolves toward the Chamber of Champions. The desk runs that Monday verdict. It does not type a place.
 - One person sits in one college: a desk override, then Chamber, then Ranked, then the Upper Chamber (top 10 of a category ranking), then Athletes (anyone who entered that season), then the Public. A verified athlete with no higher claim is the Public. The desk, and an account with no athlete profile, do not judge unless invited. The rules live in `lib/eligibility.ts`. A judge never draws a wave in their own category or a declared clubmate's, and the ballot does not show the athlete.
 - An entry is refused while this ISO week's ballot queue is still open. Monday holds a wave when the week it was entered still has open ballots, so the new week does not pull last week's wave back out. The queue is at most 8 ballots (the paper's "about fifteen minutes"). The old duty checkbox is unused. Waves judged in the same week are compared with the board already published, not with each other.
@@ -130,7 +130,7 @@ Constitutional constants live in `lib/constitution.ts`.
 - Hashboards filter a world board by hashtag and renumber. They do not judge or pay.
 - Verification is Verified or Verified Pro. Pro is a checkbox with no credential check. Tiers gate nothing at the door. Age bands are exclusive.
 
-The calendar follows Section 3 of v10.1: the Founding Season is 1 Mar 2027 → 29 Feb 2028. Themes close on their finale date. A video file whose capture date falls outside the season it is entered in is refused. A file with no capture date is kept and marked for review.
+Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A video file whose capture date falls outside the season it is entered in is refused. A file with no capture date is kept and marked for review. Division age is age on 31 October 2027. An account still has to be 18 on the day it is created.
 
 ## Routes
 
@@ -138,7 +138,7 @@ The calendar follows Section 3 of v10.1: the Founding Season is 1 Mar 2027 → 2
 - `/about` the circuit thesis
 - `/rules` the public competition rules. The PDF is not served.
 - `/videos` verdicted waves only; `/videos/[id]` plays one. Unjudged waves stay off this page
-- `/calendar` the six Season 1 events
+- `/calendar` the seven Season One titles
 - `/board/best-tube` demo world board; other event slugs work the same way
 - `/escrow` published payment orders, and an empty list of on-chain executions until a contract address exists. `/api/payment-orders` is the machine-readable file.
 - `/ranking` eight world rankings

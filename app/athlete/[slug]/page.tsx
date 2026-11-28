@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { worldBoardHref } from "@/lib/board-link";
-import { SEASON_2027, themeBySlug } from "@/lib/catalogue";
+import { themeBySlug } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
@@ -14,7 +15,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const athlete = await getPublicAthlete(slug);
   if (!athlete) notFound();
-  const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_2027.ageAsOf)!);
+  const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
 
   return (

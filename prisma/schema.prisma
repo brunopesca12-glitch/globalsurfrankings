@@ -124,7 +124,7 @@ model Season {
   startsOn DateTime @db.Date
   endsOn   DateTime @db.Date
   ageAsOf  DateTime @db.Date
-  /// Preseason points stay off the Founding Season tables.
+  /// Preseason points stay off Season One and every later season table.
   countsForRanking Boolean @default(true)
   themes   Theme[]
   entries  Entry[]

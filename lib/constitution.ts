@@ -1,5 +1,6 @@
 /**
- * Constitutional constants from the GSR white paper v11.9 and term sheet (Founding Season 2027–28).
+ * Constitutional constants from the GSR white paper v11.9 and term sheet.
+ * Season One is 1 January 2027 – 31 October 2027. The points curve is unchanged.
  * Changing these is a governance act, not a product tweak.
  * The house never competes. Ocean athletes are never charged.
  * The platform mirrors the escrow. It does not hold or pay the purse.
@@ -20,14 +21,17 @@ export const CHAMBER_RAIL_BPS = 300;
 export const RANKED_RAIL_BPS = 300;
 export const PLATFORM_RAIL_BPS = 1_600;
 
-/** Founding sponsorship for the whole league, Founding Season 2027–28. */
+/** Founding sponsorship for the whole league. The printed book still uses this figure. */
 export const SPONSORSHIP_USD = 5_000_000;
 /** Seven titles, judged all season. */
 export const FOUNDING_THEME_COUNT = 7;
 /** One title's equal share of the founding sponsorship, in cents (floor; the 1-cent residue stays in escrow). */
 export const THEME_TICKET_CENTS = Math.floor((SPONSORSHIP_USD * 100) / FOUNDING_THEME_COUNT);
 export const THEME_TICKET_USD = THEME_TICKET_CENTS / 100;
-/** Founding Season Mondays, 1 Mar 2027 – 29 Feb 2028. */
+/**
+ * Printed purse divides the weekly race by 52 (about US$ 27,000 a Monday).
+ * Season One's own Mondays are counted from the calendar, not from this constant.
+ */
 export const FOUNDING_WEEKS = 52;
 
 /** Of the 78% prize money: 53% season tables, 36% weekly race, 11% world champions' fund. */
