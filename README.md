@@ -27,7 +27,7 @@ Tests, without a database:
 npm test
 ```
 
-`npm run db:seed` wipes users, entries and the season, then loads the 2027 demo. Every demo password is `wave-2027`.
+`npm run db:seed` wipes users, entries and the season, then loads the 2027 demo. Set `SEED_DEMO_PASSWORD` before seeding. Demo credentials are provided privately; never commit passwords.
 
 | Account | Who |
 | --- | --- |
@@ -52,10 +52,10 @@ npx vercel env run -e production -- npx prisma db seed
 The same command with the URL only in the shell, copied from Vercel or Neon and never committed:
 
 ```bash
-DATABASE_URL='postgresql://…' npx prisma db seed
+DATABASE_URL='postgresql://…' SEED_DEMO_PASSWORD='…' npx prisma db seed
 ```
 
-Demo passwords stay `wave-2027`, as in `prisma/seed.ts`.
+`SEED_DEMO_PASSWORD` is required by `prisma/seed.ts`, `prisma/demo-judges.ts`, and `prisma/demo-experience.ts`. There is no default, including in production. Demo credentials are provided privately; never commit passwords.
 
 Judge accounts are a separate insert-only script. It never deletes and never updates an existing user. Run it only when you want those five logins in a database that already has Season 2027:
 
@@ -81,9 +81,9 @@ npm run db:demo-experience
 | --- | --- |
 | legend@gsr.surf | Chamber of Champions, by override and seat |
 | gallery@gsr.surf | The Public, a verified athlete with no entry |
-| chamber.guest@gsr.surf | Chamber of Champions on production, created from a desk invite. The password is `wave-2027`. Joao Vasques (joao.vasques@gsr.surf, same password) sits in the Upper Chamber. |
+| chamber.guest@gsr.surf | Chamber of Champions on production, created from a desk invite. Joao Vasques (joao.vasques@gsr.surf) sits in the Upper Chamber. Demo credentials are provided privately; never commit passwords. |
 
-The password for every demo account, including joao.vasques@gsr.surf and desk@gsr.surf, is `wave-2027`. It is not printed on the sign-in page. On production, a Chamber judge can also be created from the desk with an invite link, without running a script.
+Demo credentials are provided privately; never commit passwords. That includes joao.vasques@gsr.surf and desk@gsr.surf. The password is not printed on the sign-in page. On production, a Chamber judge can also be created from the desk with an invite link, without running a script.
 
 Set `SITE_GATE_USER` and `SITE_GATE_PASSWORD` on Vercel to require HTTP Basic Auth before any page (the user defaults to `gsr`). Remove `SITE_GATE_PASSWORD` to disable the gate. The password is not stored in this repo. Athlete sign-in still happens after the gate.
 

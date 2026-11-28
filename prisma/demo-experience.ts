@@ -4,9 +4,9 @@
  */
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { readSeedDemoPassword } from "./demo-password";
 
 const prisma = new PrismaClient();
-const PASSWORD = "wave-2027";
 
 async function ensureAthlete(input: {
   email: string;
@@ -24,7 +24,7 @@ async function ensureAthlete(input: {
     data: {
       email: input.email,
       name: input.displayName,
-      passwordHash: hashSync(PASSWORD, 10),
+      passwordHash: hashSync(readSeedDemoPassword(), 10),
       role: "ATHLETE",
       collegeOverride: input.college,
       athlete: {
@@ -47,6 +47,7 @@ async function ensureAthlete(input: {
 }
 
 async function main() {
+  readSeedDemoPassword();
   await ensureAthlete({
     email: "legend@gsr.surf",
     displayName: "Legend Costa",

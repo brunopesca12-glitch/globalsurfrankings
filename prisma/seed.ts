@@ -2,9 +2,9 @@ import { hashSync } from "bcryptjs";
 import { CategoryCode, Environment, PrismaClient, Sex, VerificationTier } from "@prisma/client";
 import { SEASON_2027, THEMES } from "../lib/catalogue";
 import { isoWeek } from "../lib/iso-week";
+import { readSeedDemoPassword } from "./demo-password";
 
 const prisma = new PrismaClient();
-const PASSWORD = "wave-2027";
 
 type SeedAthlete = {
   email: string;
@@ -188,6 +188,7 @@ function dateOnly(iso: string): Date {
 }
 
 async function main() {
+  const passwordHash = hashSync(readSeedDemoPassword(), 10);
   await prisma.ballotComparison.deleteMany();
   await prisma.collegeVerdict.deleteMany();
   await prisma.ballot.deleteMany();
@@ -201,7 +202,6 @@ async function main() {
   await prisma.athlete.deleteMany();
   await prisma.user.deleteMany();
 
-  const passwordHash = hashSync(PASSWORD, 10);
   const week = isoWeek(dateOnly("2027-03-02"));
 
   await prisma.user.create({
@@ -346,7 +346,9 @@ async function main() {
     });
   }
 
-  console.log(`Seeded Season ${SEASON_2027.vintage}. Password for every demo account: ${PASSWORD}`);
+  console.log(
+    `Seeded Season ${SEASON_2027.vintage}. Demo credentials are provided privately; never commit passwords.`,
+  );
 }
 
 main()
