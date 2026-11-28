@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { accessForBirth, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
+import { athleteAccess, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { serveStoredVideo } from "@/lib/serve-video";
 
 export const runtime = "nodejs";
@@ -11,11 +11,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     where: { id },
     select: {
       id: true,
-      athlete: { select: { userId: true, birthDate: true, user: { select: { accountStatus: true } } } },
+      athlete: {
+        select: {
+          userId: true,
+          birthDate: true,
+          user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+        },
+      },
     },
   });
   if (!entry) return new Response("Not found", { status: 404 });
-  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus);
+  const access = athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  });
   if (!access.publicVideo) {
     const session = await auth();
     const owner = session?.user?.id === entry.athlete.userId || session?.user?.role === "ADMIN";

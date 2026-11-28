@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { correctBirthDate } from "@/app/actions/profile";
+import { qaOverrideBirthDate } from "@/app/actions/qa-harness";
 import { resolveDataRequest } from "@/app/actions/privacy-request";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { harnessAllowed } from "@/lib/qa-clock";
 
 export const metadata: Metadata = { title: "Privacy requests" };
 
@@ -53,6 +55,26 @@ export default async function PrivacyDeskPage({ searchParams }: { searchParams: 
           Save date
         </button>
       </form>
+      {harnessAllowed() ? (
+        <form action={qaOverrideBirthDate} className="mt-8 space-y-3 border border-line bg-white px-4 py-4 text-sm">
+          <h2 className="font-serif text-2xl">QA clock</h2>
+          <p className="text-ink/70">
+            Preview and local only. Sets the date of birth and skips the desk age plan. Refused when VERCEL_ENV is
+            production.
+          </p>
+          <label className="block">
+            Email
+            <input className="mt-1 w-full border border-line px-3 py-2" name="email" type="email" required />
+          </label>
+          <label className="block">
+            Date of birth
+            <input className="mt-1 w-full border border-line px-3 py-2" name="birthDate" type="date" required />
+          </label>
+          <button className="border border-line px-3 py-2" type="submit">
+            Override date
+          </button>
+        </form>
+      ) : null}
       <ul className="mt-8 space-y-3">
         {rows.length === 0 ? <li className="text-sm text-ink/60">No requests.</li> : null}
         {rows.map((row) => (

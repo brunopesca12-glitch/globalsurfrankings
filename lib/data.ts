@@ -7,7 +7,7 @@ import { deriveLeaderboard } from "@/lib/leaderboard";
 import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { SEASON_ONE } from "@/lib/seasons";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
@@ -123,7 +123,9 @@ export async function getSeasonRankings() {
         verification: entry.athlete.verification,
         city: entry.athlete.city,
         hashtags: entry.athlete.hashtags,
-        publicProfile: accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus, new Date(), {
+        publicProfile: athleteAccess({
+          birthDate: entry.athlete.birthDate,
+          accountStatus: entry.athlete.user.accountStatus,
           signedUpMinor: entry.athlete.user.signedUpMinor,
           publicOptIn: entry.athlete.user.publicOptIn,
         }).publicProfile,
@@ -200,7 +202,9 @@ export async function listVideos() {
     orderBy: { createdAt: "desc" },
   });
   return rows.filter((row) => {
-    const access = accessForBirth(row.athlete.birthDate, row.athlete.user.accountStatus, new Date(), {
+    const access = athleteAccess({
+      birthDate: row.athlete.birthDate,
+      accountStatus: row.athlete.user.accountStatus,
       signedUpMinor: row.athlete.user.signedUpMinor,
       publicOptIn: row.athlete.user.publicOptIn,
     });
@@ -240,7 +244,9 @@ export async function listHashtags() {
   });
   const tags = new Set<string>();
   for (const athlete of athletes) {
-    const access = accessForBirth(athlete.birthDate, athlete.user.accountStatus, new Date(), {
+    const access = athleteAccess({
+      birthDate: athlete.birthDate,
+      accountStatus: athlete.user.accountStatus,
       signedUpMinor: athlete.user.signedUpMinor,
       publicOptIn: athlete.user.publicOptIn,
     });

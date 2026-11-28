@@ -2,11 +2,18 @@ import { probeInsertion } from "@/lib/binary-insertion";
 import { isCalibrationSlot } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import type { AccountStatus } from "@prisma/client";
 
-function clipIsPublic(entry: { athlete: { birthDate: Date; user: { accountStatus: AccountStatus } } }): boolean {
-  return accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus).publicVideo;
+function clipIsPublic(entry: {
+  athlete: { birthDate: Date; user: { accountStatus: AccountStatus; signedUpMinor: boolean; publicOptIn: boolean } };
+}): boolean {
+  return athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  }).publicVideo;
 }
 
 export type FeedCard =
@@ -36,8 +43,26 @@ async function nextKeyedDuel(userId: string | null, guestKey: string | null) {
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
-      leftEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
-      rightEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
+      leftEntry: {
+        select: {
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
+        },
+      },
+      rightEntry: {
+        select: {
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
+        },
+      },
     },
     take: 40,
   });
@@ -106,8 +131,26 @@ export async function loadGuestDuels(limit: number): Promise<GuestDuel[]> {
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
-      leftEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
-      rightEntry: { select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } } },
+      leftEntry: {
+        select: {
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
+        },
+      },
+      rightEntry: {
+        select: {
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
+        },
+      },
     },
     take: 40,
   });

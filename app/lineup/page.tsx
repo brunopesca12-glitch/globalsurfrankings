@@ -10,7 +10,7 @@ import { playbackFor } from "@/lib/playback";
 import { mondayCountdown } from "@/lib/season-clock";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 
 function playableSrc(url: string): string | null {
   if (isUnplayableHost(url)) return `/demo-waves/${demoClipFor(url)}`;
@@ -33,7 +33,7 @@ export default async function LineupPage() {
     prisma.entry.findMany({
       where: { status: "PLACED", placement: { isNot: null }, athlete: { user: { accountStatus: "ACTIVE" } } },
       include: {
-        athlete: true,
+        athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
         theme: true,
         placement: true,
         _count: { select: { shakas: true } },
@@ -59,12 +59,23 @@ export default async function LineupPage() {
     userId
       ? prisma.user.findUnique({
           where: { id: userId },
-          select: { accountStatus: true, birthDate: true, athlete: { select: { birthDate: true } } },
+          select: {
+            accountStatus: true,
+            birthDate: true,
+            signedUpMinor: true,
+            publicOptIn: true,
+            athlete: { select: { birthDate: true } },
+          },
         })
       : null,
   ]);
   const viewerAccess = viewer
-    ? accessForBirth(viewer.athlete?.birthDate ?? viewer.birthDate, viewer.accountStatus)
+    ? athleteAccess({
+        birthDate: viewer.athlete?.birthDate ?? viewer.birthDate,
+        accountStatus: viewer.accountStatus,
+        signedUpMinor: viewer.signedUpMinor,
+        publicOptIn: viewer.publicOptIn,
+      })
     : null;
 
   const following = new Set(friendIds);
@@ -98,7 +109,12 @@ export default async function LineupPage() {
       {placed.map((entry) => {
         const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
         const shakaOn = entry.shakas.length > 0;
-        const access = accessForBirth(entry.athlete.birthDate, "ACTIVE");
+        const access = athleteAccess({
+          birthDate: entry.athlete.birthDate,
+          accountStatus: entry.athlete.user.accountStatus,
+          signedUpMinor: entry.athlete.user.signedUpMinor,
+          publicOptIn: entry.athlete.user.publicOptIn,
+        });
         const src = access.publicVideo ? playableSrc(entry.videoUrl) : null;
         return (
           <article key={entry.id} className="relative flex min-h-[100dvh] snap-start flex-col justify-end">

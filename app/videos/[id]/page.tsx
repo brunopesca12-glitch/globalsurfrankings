@@ -10,7 +10,7 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { collegeVerdictMap, getVideo } from "@/lib/data";
 import { environmentLabel, ordinal, verificationLabel } from "@/lib/format";
 import { worldBoardHref } from "@/lib/board-link";
-import { accessForBirth, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
+import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";
 
@@ -25,7 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     },
   });
   const access = entry
-    ? accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus, new Date(), {
+    ? athleteAccess({
+        birthDate: entry.athlete.birthDate,
+        accountStatus: entry.athlete.user.accountStatus,
         signedUpMinor: entry.athlete.user.signedUpMinor,
         publicOptIn: entry.athlete.user.publicOptIn,
       })
@@ -51,9 +53,11 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
     where: { id: video.athlete.userId },
     select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  const access = accessForBirth(video.athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
-    signedUpMinor: account?.signedUpMinor,
-    publicOptIn: account?.publicOptIn,
+  const access = athleteAccess({
+    birthDate: video.athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
   });
   if (!access.publicVideo) notFound();
   const session = await auth();

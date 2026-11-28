@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { respondWithVideo } from "@/lib/judge-media";
-import { accessForBirth, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
+import { athleteAccess, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -18,21 +18,36 @@ export async function GET(
         select: {
           id: true,
           videoUrl: true,
-          athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } },
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
         },
       },
       rightEntry: {
         select: {
           id: true,
           videoUrl: true,
-          athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } },
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
         },
       },
     },
   });
   if (!duel) return new Response("Not found", { status: 404 });
   const entry = side === "left" ? duel.leftEntry : duel.rightEntry;
-  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus);
+  const access = athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  });
   if (!access.publicVideo) {
     return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": X_ROBOTS_NOINDEX } });
   }

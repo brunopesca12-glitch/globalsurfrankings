@@ -19,7 +19,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { saoPauloToday } from "@/lib/age";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
@@ -103,10 +103,15 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const now = new Date();
   const day = saoPauloToday(now);
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", now, {
-    signedUpMinor: account?.signedUpMinor,
-    publicOptIn: account?.publicOptIn,
-  });
+  const access = athleteAccess(
+    {
+      birthDate: athlete.birthDate,
+      accountStatus: account?.accountStatus ?? "ACTIVE",
+      signedUpMinor: account?.signedUpMinor ?? false,
+      publicOptIn: account?.publicOptIn ?? false,
+    },
+    now,
+  );
   if (!access.publicProfile && formData.get("clearPicture") !== "on") {
     return stop("Confirm the video shows no coordinates, address, school, or names.");
   }

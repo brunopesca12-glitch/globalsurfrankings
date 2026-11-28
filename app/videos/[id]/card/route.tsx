@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { ordinal } from "@/lib/format";
-import { accessForBirth, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
+import { athleteAccess, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +10,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const entry = await prisma.entry.findFirst({
     where: { id, status: "PLACED", placement: { isNot: null } },
-    include: { athlete: { include: { user: { select: { accountStatus: true } } } }, theme: true, placement: true },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      theme: true,
+      placement: true,
+    },
   });
   if (!entry?.placement) return new Response("Not found", { status: 404 });
-  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus);
+  const access = athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  });
   if (!access.publicVideo) {
     return new ImageResponse(
       (

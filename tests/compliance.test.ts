@@ -20,7 +20,9 @@ import { resolveCollege } from "@/lib/tribunal";
 import { TERMS_VERSION } from "@/lib/legal";
 import {
   X_ROBOTS_NOINDEX,
+  VISIBILITY_SURFACES,
   accountAccess,
+  athleteAccess,
   consentRetainedAfterDeletion,
   directMessageAllowed,
   followAllowed,
@@ -28,6 +30,7 @@ import {
   openGraphForPrivate,
   pageRobots,
   resolveBirthDate,
+  surfaceIsOpen,
   xRobotsTag,
 } from "@/lib/minor-privacy";
 import { emailDeliveryPlan } from "@/lib/outbox";
@@ -108,7 +111,13 @@ function MINIMUM_SAFE() {
 
 describe("pending and ranked-private accounts", () => {
   it("blocks upload, profile, and the board until a guardian accepts", () => {
-    const pending = accountAccess({ birthIso: "2010-11-28", todayIso: TODAY, status: "PENDING_GUARDIAN" });
+    const pending = accountAccess({
+      birthIso: "2010-11-28",
+      todayIso: TODAY,
+      status: "PENDING_GUARDIAN",
+      signedUpMinor: true,
+      publicOptIn: false,
+    });
     expect(pending.band).toBe("16-17");
     expect(pending.upload).toBe(false);
     expect(pending.publicProfile).toBe(false);
@@ -121,37 +130,57 @@ describe("pending and ranked-private accounts", () => {
   });
 
   it("ranks an accepted minor under a nickname without a public video or profile", () => {
-    const ranked = accountAccess({ birthIso: "2011-11-28", todayIso: TODAY, status: "ACTIVE" });
+    const ranked = accountAccess({
+      birthIso: "2011-11-28",
+      todayIso: TODAY,
+      status: "ACTIVE",
+      signedUpMinor: true,
+      publicOptIn: false,
+    });
     expect(ranked.visibility).toBe("ranked-private");
     expect(ranked.upload).toBe(true);
     expect(ranked.onBoard).toBe(true);
     expect(ranked.publicProfile).toBe(false);
     expect(ranked.publicVideo).toBe(false);
     expect(ranked.noindex).toBe(true);
-    expect(followAllowed(ranked, accountAccess({ birthIso: "2000-01-01", todayIso: TODAY, status: "ACTIVE" }))).toBe(false);
+    expect(
+      followAllowed(
+        ranked,
+        accountAccess({
+          birthIso: "2000-01-01",
+          todayIso: TODAY,
+          status: "ACTIVE",
+          signedUpMinor: false,
+          publicOptIn: false,
+        }),
+      ),
+    ).toBe(false);
   });
 
-  it("lifts the minor rules on the 18th birthday without a new consent", () => {
-    const dayBefore = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-27", status: "ACTIVE" });
-    const birthday = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-28", status: "ACTIVE" });
-    expect(dayBefore.visibility).toBe("ranked-private");
-    expect(dayBefore.publicVideo).toBe(false);
-    expect(birthday.band).toBe("18+");
-    expect(birthday.visibility).toBe("public");
-    expect(birthday.publicProfile).toBe(true);
-    expect(birthday.publicVideo).toBe(true);
-    expect(birthday.noindex).toBe(false);
-    expect(birthday.wallet).toBe(true);
-    expect(birthday.judgeNamePublic).toBe(true);
-    const stayed = accountAccess({
+  it("keeps a former minor private on the 18th birthday until they opt in", () => {
+    const dayBefore = accountAccess({
+      birthIso: "2008-11-28",
+      todayIso: "2026-11-27",
+      status: "ACTIVE",
+      signedUpMinor: true,
+      publicOptIn: false,
+    });
+    const birthday = accountAccess({
       birthIso: "2008-11-28",
       todayIso: "2026-11-28",
       status: "ACTIVE",
       signedUpMinor: true,
       publicOptIn: false,
     });
-    expect(stayed.visibility).toBe("ranked-private");
-    expect(stayed.publicVideo).toBe(false);
+    expect(dayBefore.visibility).toBe("ranked-private");
+    expect(dayBefore.publicVideo).toBe(false);
+    expect(birthday.band).toBe("18+");
+    expect(birthday.visibility).toBe("ranked-private");
+    expect(birthday.publicProfile).toBe(false);
+    expect(birthday.publicVideo).toBe(false);
+    expect(birthday.follow).toBe(false);
+    expect(birthday.judgeNamePublic).toBe(false);
+    expect(birthday.noindex).toBe(true);
     const opted = accountAccess({
       birthIso: "2008-11-28",
       todayIso: "2026-11-28",
@@ -160,9 +189,46 @@ describe("pending and ranked-private accounts", () => {
       publicOptIn: true,
     });
     expect(opted.visibility).toBe("public");
-    const stillPending = accountAccess({ birthIso: "2008-11-28", todayIso: "2026-11-28", status: "PENDING_GUARDIAN" });
+    expect(opted.publicVideo).toBe(true);
+    const adult = accountAccess({
+      birthIso: "2008-11-28",
+      todayIso: "2026-11-28",
+      status: "ACTIVE",
+      signedUpMinor: false,
+      publicOptIn: false,
+    });
+    expect(adult.visibility).toBe("public");
+    const stillPending = accountAccess({
+      birthIso: "2008-11-28",
+      todayIso: "2026-11-28",
+      status: "PENDING_GUARDIAN",
+      signedUpMinor: true,
+      publicOptIn: false,
+    });
     expect(stillPending.onBoard).toBe(false);
     expect(stillPending.upload).toBe(false);
+  });
+});
+
+describe("18th birthday on every public surface", () => {
+  const today = new Date("2026-11-28T15:00:00.000Z");
+  const turned18 = {
+    birthDate: new Date("2008-11-28T00:00:00.000Z"),
+    accountStatus: "ACTIVE" as const,
+    signedUpMinor: true,
+    publicOptIn: false,
+  };
+
+  it("stays closed without an opt-in and opens after one", () => {
+    const closed = athleteAccess(turned18, today);
+    const open = athleteAccess({ ...turned18, publicOptIn: true }, today);
+    expect(closed.onBoard).toBe(true);
+    expect(closed.publicProfile).toBe(false);
+    expect(closed.publicVideo).toBe(false);
+    for (const surface of VISIBILITY_SURFACES) {
+      expect(surfaceIsOpen(closed, surface)).toBe(false);
+      expect(surfaceIsOpen(open, surface)).toBe(true);
+    }
   });
 });
 
@@ -331,7 +397,15 @@ describe("compliance follow-up", () => {
     expect(minorNickname("Reef")).toBe("Reef");
     expect(minorNickname("Reef K")).toBe("Reef K.");
     expect(minorNickname("Reef Costa")).toBeNull();
-    expect(accountAccess({ birthIso: "2010-11-28", todayIso: TODAY, status: "PENDING_GUARDIAN" }).upload).toBe(false);
+    expect(
+      accountAccess({
+        birthIso: "2010-11-28",
+        todayIso: TODAY,
+        status: "PENDING_GUARDIAN",
+        signedUpMinor: true,
+        publicOptIn: false,
+      }).upload,
+    ).toBe(false);
   });
 
   it("re-runs age bands when the desk changes a date of birth", () => {

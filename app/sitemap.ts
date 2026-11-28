@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { THEMES } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { accessForBirth, indexablePaths } from "@/lib/minor-privacy";
+import { athleteAccess, indexablePaths } from "@/lib/minor-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -34,14 +34,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const people = [
     ...athletes.map((athlete) => ({
       path: `/athlete/${athlete.slug}`,
-      indexable: accessForBirth(athlete.birthDate, athlete.user.accountStatus, new Date(), {
+      indexable: athleteAccess({
+        birthDate: athlete.birthDate,
+        accountStatus: athlete.user.accountStatus,
         signedUpMinor: athlete.user.signedUpMinor,
         publicOptIn: athlete.user.publicOptIn,
       }).publicProfile,
     })),
     ...videos.map((video) => ({
       path: `/videos/${video.id}`,
-      indexable: accessForBirth(video.athlete.birthDate, video.athlete.user.accountStatus, new Date(), {
+      indexable: athleteAccess({
+        birthDate: video.athlete.birthDate,
+        accountStatus: video.athlete.user.accountStatus,
         signedUpMinor: video.athlete.user.signedUpMinor,
         publicOptIn: video.athlete.user.publicOptIn,
       }).publicVideo,

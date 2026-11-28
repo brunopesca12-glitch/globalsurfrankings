@@ -7,7 +7,7 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Judging history" };
@@ -49,6 +49,8 @@ export default async function JudgeHistoryPage() {
             birthDate: true,
             judgeNamePublic: true,
             accountStatus: true,
+            signedUpMinor: true,
+            publicOptIn: true,
             athlete: { select: { birthDate: true } },
           },
         },
@@ -57,17 +59,33 @@ export default async function JudgeHistoryPage() {
     }),
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { birthDate: true, accountStatus: true, athlete: { select: { birthDate: true } } },
+      select: {
+        birthDate: true,
+        accountStatus: true,
+        signedUpMinor: true,
+        publicOptIn: true,
+        athlete: { select: { birthDate: true } },
+      },
     }),
   ]);
   const canPublishName = viewer
-    ? accessForBirth(viewer.athlete?.birthDate ?? viewer.birthDate, viewer.accountStatus).judgeNamePublic
+    ? athleteAccess({
+        birthDate: viewer.athlete?.birthDate ?? viewer.birthDate,
+        accountStatus: viewer.accountStatus,
+        signedUpMinor: viewer.signedUpMinor,
+        publicOptIn: viewer.publicOptIn,
+      }).judgeNamePublic
     : false;
 
   const board = new Map<string, { name: string; pairs: { ballotPlace: number; finalPlace: number }[] }>();
   for (const row of shared) {
     if (row.place == null || !row.entry.placement) continue;
-    const named = accessForBirth(row.user.athlete?.birthDate ?? row.user.birthDate, row.user.accountStatus);
+    const named = athleteAccess({
+      birthDate: row.user.athlete?.birthDate ?? row.user.birthDate,
+      accountStatus: row.user.accountStatus,
+      signedUpMinor: row.user.signedUpMinor,
+      publicOptIn: row.user.publicOptIn,
+    });
     if (!row.user.judgeNamePublic || !named.judgeNamePublic) continue;
     const current = board.get(row.userId) ?? { name: row.user.name, pairs: [] };
     current.pairs.push({ ballotPlace: row.place, finalPlace: row.entry.placement.place });

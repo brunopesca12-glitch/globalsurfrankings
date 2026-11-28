@@ -1,13 +1,22 @@
 import { ageOn, parseDateOnly } from "@/lib/category";
+import { appNow } from "@/lib/qa-clock";
 
 /** Calendar day in Brasília. Brazil has no daylight saving, so this is UTC−3. */
-export function saoPauloToday(now = new Date()): string {
+export function saoPauloToday(now = appNow()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
+}
+
+/** Birth date that is exactly `years` old on `todayIso`, including that birthday. */
+export function birthIsoForAge(years: number, todayIso: string): string {
+  const year = Number(todayIso.slice(0, 4)) - years;
+  const iso = `${year}${todayIso.slice(4)}`;
+  if (parseDateOnly(iso)) return iso;
+  return `${year}-02-28`;
 }
 
 export const MINIMUM_AGE = 13;

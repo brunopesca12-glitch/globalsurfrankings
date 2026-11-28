@@ -7,7 +7,7 @@ import { EDITIONS } from "@/lib/constitution";
 import { getHashtagBoard, listHashtags } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { normalizeHashtag } from "@/lib/leaderboard";
 
 export const metadata: Metadata = { title: "Hashboard" };
@@ -86,7 +86,9 @@ export default async function HashboardPage({
               </li>
             ) : (
               board.rows.map((row) => {
-                const access = accessForBirth(row.athlete.birthDate, row.athlete.user.accountStatus, new Date(), {
+                const access = athleteAccess({
+                  birthDate: row.athlete.birthDate,
+                  accountStatus: row.athlete.user.accountStatus,
                   signedUpMinor: row.athlete.user.signedUpMinor,
                   publicOptIn: row.athlete.user.publicOptIn,
                 });

@@ -10,7 +10,7 @@ import { normalizeHashtag } from "@/lib/leaderboard";
 import { saoPauloToday } from "@/lib/age";
 import { planDobCorrection } from "@/lib/dob-correction";
 import { eraseAccount } from "@/lib/erasure";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { slugify } from "@/lib/slug";
 import { parseWallet } from "@/lib/wallet";
@@ -50,9 +50,11 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     where: { id: session.user.id },
     select: { birthDate: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
-    signedUpMinor: account?.signedUpMinor,
-    publicOptIn: account?.publicOptIn,
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
   });
   if (account?.accountStatus === "PENDING_GUARDIAN") {
     return { error: "Your guardian has not accepted yet.", saved: false };
@@ -115,7 +117,9 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
   if (user.accountStatus === "PENDING_GUARDIAN") return { error: "Your guardian has not accepted yet.", saved: false };
   if (user.athlete) return { error: "Your profile is already open.", saved: false };
   if (!user.birthDate) return { error: "Date of birth is missing. Ask the desk.", saved: false };
-  const access = accessForBirth(user.birthDate, "ACTIVE", new Date(), {
+  const access = athleteAccess({
+    birthDate: user.birthDate,
+    accountStatus: "ACTIVE",
     signedUpMinor: user.signedUpMinor,
     publicOptIn: user.publicOptIn,
   });
@@ -229,7 +233,12 @@ export async function optInPublicProfile(): Promise<void> {
   });
   if (!user || user.accountStatus !== "ACTIVE") redirect("/profile");
   const birth = user.athlete?.birthDate ?? user.birthDate;
-  const access = accessForBirth(birth, "ACTIVE", new Date(), { signedUpMinor: user.signedUpMinor, publicOptIn: false });
+  const access = athleteAccess({
+    birthDate: birth,
+    accountStatus: "ACTIVE",
+    signedUpMinor: user.signedUpMinor,
+    publicOptIn: false,
+  });
   if (access.band !== "18+") redirect("/profile");
   await prisma.user.update({ where: { id: session.user.id }, data: { publicOptIn: true } });
   revalidatePath("/profile");

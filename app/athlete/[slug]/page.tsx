@@ -8,7 +8,7 @@ import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
-import { accessForBirth, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
+import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { MONEY_BLANK } from "@/lib/prize";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     select: { birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
   });
   const privateProfile = athlete
-    ? !accessForBirth(athlete.birthDate, athlete.user.accountStatus, new Date(), {
+    ? !athleteAccess({
+        birthDate: athlete.birthDate,
+        accountStatus: athlete.user.accountStatus,
         signedUpMinor: athlete.user.signedUpMinor,
         publicOptIn: athlete.user.publicOptIn,
       }).publicProfile
@@ -42,9 +44,11 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
     where: { id: athlete.userId },
     select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
-    signedUpMinor: account?.signedUpMinor,
-    publicOptIn: account?.publicOptIn,
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
   });
   if (!access.publicProfile) notFound();
   const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);

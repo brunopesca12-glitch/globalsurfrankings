@@ -9,7 +9,7 @@ import { getEditionBoard } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
 import { CollegeVerdictLine } from "@/components/CollegeVerdict";
 import { environmentLabel, formatDate, formatPoints, sexLabel, verificationLabel } from "@/lib/format";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 
 export const metadata: Metadata = { title: "Board" };
 
@@ -95,7 +95,9 @@ export default async function BoardPage({
               </thead>
               <tbody>
                 {board.placed.map((row) => {
-                    const access = accessForBirth(row.athlete.birthDate, row.athlete.user.accountStatus, new Date(), {
+                    const access = athleteAccess({
+                      birthDate: row.athlete.birthDate,
+                      accountStatus: row.athlete.user.accountStatus,
                       signedUpMinor: row.athlete.user.signedUpMinor,
                       publicOptIn: row.athlete.user.publicOptIn,
                     });
@@ -141,7 +143,9 @@ export default async function BoardPage({
               <h2 className="font-serif text-2xl">No place yet</h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {board.pending.map((entry) => {
-                  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus, new Date(), {
+                  const access = athleteAccess({
+                    birthDate: entry.athlete.birthDate,
+                    accountStatus: entry.athlete.user.accountStatus,
                     signedUpMinor: entry.athlete.user.signedUpMinor,
                     publicOptIn: entry.athlete.user.publicOptIn,
                   });

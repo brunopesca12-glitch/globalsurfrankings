@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
@@ -27,9 +27,11 @@ export default async function EnterPage() {
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
-    signedUpMinor: account?.signedUpMinor,
-    publicOptIn: account?.publicOptIn,
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
   });
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;

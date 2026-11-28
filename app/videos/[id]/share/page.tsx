@@ -4,15 +4,29 @@ import { notFound } from "next/navigation";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { ordinal } from "@/lib/format";
-import { accessForBirth, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
+import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const entry = await prisma.entry.findUnique({
     where: { id },
-    select: { athlete: { select: { birthDate: true, user: { select: { accountStatus: true } } } } },
+    select: {
+      athlete: {
+        select: {
+          birthDate: true,
+          user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+        },
+      },
+    },
   });
-  const access = entry ? accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus) : null;
+  const access = entry
+    ? athleteAccess({
+        birthDate: entry.athlete.birthDate,
+        accountStatus: entry.athlete.user.accountStatus,
+        signedUpMinor: entry.athlete.user.signedUpMinor,
+        publicOptIn: entry.athlete.user.publicOptIn,
+      })
+    : null;
   if (!access?.noindex) return { title: "Story", robots: pageRobots(false) };
   return {
     title: "Ranked privately",
@@ -25,10 +39,19 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const entry = await prisma.entry.findFirst({
     where: { id, status: "PLACED", placement: { isNot: null } },
-    include: { athlete: { include: { user: { select: { accountStatus: true } } } }, theme: true, placement: true },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      theme: true,
+      placement: true,
+    },
   });
   if (!entry?.placement) notFound();
-  const access = accessForBirth(entry.athlete.birthDate, entry.athlete.user.accountStatus);
+  const access = athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  });
   if (!access.publicVideo) notFound();
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
 

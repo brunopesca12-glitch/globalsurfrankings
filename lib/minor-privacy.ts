@@ -61,16 +61,16 @@ const PUBLIC: Omit<AccountAccess, "band"> = {
 };
 
 /**
- * Restrictions in the public-minor rules use age on `todayIso`.
- * They lift on the 18th birthday. A pending guardian decision stays closed until acceptance.
+ * Band-level check. Pages and routes use `athleteAccess`, which requires the whole record.
+ * A pending guardian decision stays closed. Turning 18 does not publish a former minor.
  */
 export function accountAccess(input: {
   birthIso: string;
   todayIso: string;
   status: AccountState;
   /** Opened while under 18. Stays private after the 18th birthday until they opt in. */
-  signedUpMinor?: boolean;
-  publicOptIn?: boolean;
+  signedUpMinor: boolean;
+  publicOptIn: boolean;
 }): AccountAccess {
   const band = ageBand(input.birthIso, input.todayIso);
   if (input.status === "PENDING_GUARDIAN") return { ...PENDING, band };
@@ -84,31 +84,65 @@ export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function accessForBirth(
-  birth: Date | null | undefined,
-  status: AccountState,
-  today = new Date(),
-  extras?: { signedUpMinor?: boolean; publicOptIn?: boolean },
-): AccountAccess {
+/** Every public surface must pass this whole record. The flags are not optional. */
+export type VisibilitySubject = {
+  birthDate: Date | null;
+  accountStatus: AccountState;
+  signedUpMinor: boolean;
+  publicOptIn: boolean;
+};
+
+export function athleteAccess(subject: VisibilitySubject, today = new Date()): AccountAccess {
   const todayIso = saoPauloToday(today);
-  if (status === "PENDING_GUARDIAN") {
-    return accountAccess({
-      birthIso: birth ? isoDate(birth) : "invalid",
-      todayIso,
-      status,
-      signedUpMinor: extras?.signedUpMinor,
-      publicOptIn: extras?.publicOptIn,
-    });
+  if (!subject.birthDate) {
+    if (subject.accountStatus === "PENDING_GUARDIAN") {
+      return accountAccess({ birthIso: "invalid", todayIso, status: subject.accountStatus, signedUpMinor: true, publicOptIn: false });
+    }
+    if (subject.signedUpMinor && !subject.publicOptIn) return { ...RANKED_PRIVATE, band: "18+", upload: true };
+    return { ...PUBLIC, band: "18+" };
   }
-  // Desk accounts have no date of birth. An athlete always does.
-  if (!birth) return { ...PUBLIC, band: "18+" };
   return accountAccess({
-    birthIso: isoDate(birth),
+    birthIso: isoDate(subject.birthDate),
     todayIso,
-    status,
-    signedUpMinor: extras?.signedUpMinor,
-    publicOptIn: extras?.publicOptIn,
+    status: subject.accountStatus,
+    signedUpMinor: subject.signedUpMinor,
+    publicOptIn: subject.publicOptIn,
   });
+}
+
+export const VISIBILITY_SURFACES = [
+  "profile",
+  "video",
+  "media",
+  "lineup",
+  "share",
+  "card",
+  "feed",
+  "follow",
+  "judgeName",
+  "sitemap",
+] as const;
+
+export type VisibilitySurface = (typeof VISIBILITY_SURFACES)[number];
+
+/** What each public surface is allowed to show. All of them use `athleteAccess`. */
+export function surfaceIsOpen(access: AccountAccess, surface: VisibilitySurface): boolean {
+  switch (surface) {
+    case "profile":
+    case "sitemap":
+      return access.publicProfile;
+    case "video":
+    case "media":
+    case "lineup":
+    case "share":
+    case "card":
+    case "feed":
+      return access.publicVideo;
+    case "follow":
+      return access.follow;
+    case "judgeName":
+      return access.judgeNamePublic;
+  }
 }
 
 export function followAllowed(viewer: AccountAccess, target: AccountAccess): boolean {

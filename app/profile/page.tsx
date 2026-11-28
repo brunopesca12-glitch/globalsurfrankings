@@ -8,7 +8,7 @@ import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, sexLabel, verificationLabel } from "@/lib/format";
-import { accessForBirth } from "@/lib/minor-privacy";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { MONEY_BLANK } from "@/lib/prize";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
@@ -39,7 +39,9 @@ export default async function ProfilePage() {
           <div className="mt-8">
             <CompleteProfileForm
               privateProfile={
-                !accessForBirth(account.birthDate, "ACTIVE", new Date(), {
+                !athleteAccess({
+                  birthDate: account.birthDate,
+                  accountStatus: "ACTIVE",
                   signedUpMinor: account.signedUpMinor,
                   publicOptIn: account.publicOptIn,
                 }).publicProfile
@@ -59,9 +61,11 @@ export default async function ProfilePage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
-  const access = accessForBirth(athlete.birthDate, account?.accountStatus ?? "ACTIVE", new Date(), {
-    signedUpMinor: account?.signedUpMinor,
-    publicOptIn: account?.publicOptIn,
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
   });
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
