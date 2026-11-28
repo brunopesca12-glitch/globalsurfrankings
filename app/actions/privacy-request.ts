@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { eraseAccount } from "@/lib/erasure";
 import { sendPlainEmail } from "@/lib/mailer";
 
 export type RequestState = { error: string | null; sent: boolean };
@@ -47,7 +48,30 @@ export async function resolveDataRequest(formData: FormData) {
   const session = await auth();
   if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
   const id = String(formData.get("id") ?? "");
-  await prisma.dataRequest.update({ where: { id }, data: { status: "DONE", resolvedAt: new Date() } }).catch(() => undefined);
+  const request = await prisma.dataRequest.findUnique({
+    where: { id },
+    include: { user: { select: { id: true, email: true, name: true } } },
+  });
+  if (!request || request.status === "DONE") redirect("/admin/privacy?saved=1");
+  if (request.kind === "DELETION") {
+    await sendPlainEmail({
+      apiKey: process.env.RESEND_API_KEY,
+      to: request.user.email,
+      subject: "Your GSR account has been deleted",
+      text: [
+        `${request.user.name},`,
+        "",
+        "Your deletion request was carried out. Your videos, profile, email, and personal details are removed.",
+        "Sealed vote hashes stay, without your name or id.",
+        "",
+        "GSR",
+      ].join("\n"),
+    });
+    await eraseAccount(request.user.id);
+    revalidatePath("/admin/privacy");
+    redirect("/admin/privacy?saved=deleted");
+  }
+  await prisma.dataRequest.update({ where: { id }, data: { status: "DONE", resolvedAt: new Date() } });
   revalidatePath("/admin/privacy");
   redirect("/admin/privacy?saved=1");
 }

@@ -576,15 +576,17 @@ model DataRequest {
 
 /// SHA-256 commitment of one pairwise vote. The preimage is revealed on the receipt.
 model VoteCommit {
-  id            String           @id @default(cuid())
-  comparisonId  String           @unique
-  comparison    BallotComparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+  id            String            @id @default(cuid())
+  /// Cleared when the judge's account is deleted, so the hash remains and the ballot can go.
+  comparisonId  String?           @unique
+  comparison    BallotComparison? @relation(fields: [comparisonId], references: [id], onDelete: SetNull)
   entryId       String
-  entry         Entry            @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entry         Entry             @relation(fields: [entryId], references: [id], onDelete: Cascade)
   probeEntryId  String
-  userId        String
-  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Stable public code. Not a name.
+  /// Null after the judge's account is erased. The hash does not contain this id.
+  userId        String?
+  user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Code for this judge on this wave only. Not a name, and not stable across waves.
   pseudonym     String
   choice        ComparisonResult
   nonce         String

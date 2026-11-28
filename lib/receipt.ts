@@ -4,7 +4,6 @@ import { ordinalMedian } from "@/lib/median";
 
 export const DEFAULT_VERDICT_QUORUM = 7;
 export const DEFAULT_CALIBRATION_MINIMUM = 1;
-export const DEFAULT_RECEIPT_PEPPER = "gsr-receipt-v1";
 
 export type HoldDecision = "rank" | "quorum";
 
@@ -20,9 +19,18 @@ export function calibrationMinimum(env: NodeJS.ProcessEnv = process.env): number
   return value;
 }
 
-export function receiptPepper(env: NodeJS.ProcessEnv = process.env): string {
-  const raw = env.GSR_RECEIPT_PEPPER?.trim();
-  return raw && raw.length > 0 ? raw : DEFAULT_RECEIPT_PEPPER;
+/**
+ * Server-only. Never send this to the browser, never log it, never print it.
+ * Production fails closed when it is missing. Other environments return "" so a
+ * published fallback secret is never used.
+ */
+export function receiptHmacSecret(env: NodeJS.ProcessEnv = process.env): string {
+  const raw = env.GSR_RECEIPT_HMAC_SECRET?.trim() ?? "";
+  if (raw.length > 0) return raw;
+  if (env.VERCEL_ENV === "production") {
+    throw new Error("GSR_RECEIPT_HMAC_SECRET is not set");
+  }
+  return "";
 }
 
 function positiveInt(raw: string | undefined, fallback: number): number {
@@ -98,8 +106,9 @@ export function isOutlier(input: { place: number | null; median: number | null }
  * A code for one judge on one wave. It changes on the next wave, so votes cannot be
  * linked across time. The pepper stays on the server and is not part of the public line.
  */
-export function waveJudgeCode(userId: string, waveId: string, pepper = DEFAULT_RECEIPT_PEPPER): string {
-  return `J-${createHmac("sha256", pepper).update(`${userId}|${waveId}`).digest("hex").slice(0, 8).toUpperCase()}`;
+export function waveJudgeCode(userId: string, waveId: string, secret: string): string {
+  if (!secret) throw new Error("GSR_RECEIPT_HMAC_SECRET is not set");
+  return `J-${createHmac("sha256", secret).update(`${userId}|${waveId}`).digest("hex").slice(0, 8).toUpperCase()}`;
 }
 
 export function newNonce(): string {

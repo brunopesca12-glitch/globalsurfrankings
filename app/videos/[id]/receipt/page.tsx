@@ -60,7 +60,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   >();
   for (const commit of entry.voteCommits) {
     if (judges.has(commit.pseudonym)) continue;
-    const place = placeByUser.get(commit.userId) ?? null;
+    const place = commit.userId ? (placeByUser.get(commit.userId) ?? null) : null;
     judges.set(commit.pseudonym, {
       pseudonym: commit.pseudonym,
       eyeScore: commit.eyeScore,

@@ -96,9 +96,11 @@ describe("commit and merkle root", () => {
 
     const three = merkleRoot([hash, other, sha256Hex("c")]);
     expect(three).toHaveLength(64);
-    expect(waveJudgeCode("user_1", "wave_a")).toBe(waveJudgeCode("user_1", "wave_a"));
-    expect(waveJudgeCode("user_1", "wave_a")).not.toBe(waveJudgeCode("user_1", "wave_b"));
-    expect(waveJudgeCode("user_1", "wave_a")).not.toBe(waveJudgeCode("user_2", "wave_a"));
-    expect(waveJudgeCode("user_1", "wave_a")).toMatch(/^J-[0-9A-F]{8}$/);
+    const secret = "test-hmac-secret";
+    expect(waveJudgeCode("user_1", "wave_a", secret)).toBe(waveJudgeCode("user_1", "wave_a", secret));
+    expect(waveJudgeCode("user_1", "wave_a", secret)).not.toBe(waveJudgeCode("user_1", "wave_b", secret));
+    expect(waveJudgeCode("user_1", "wave_a", secret)).not.toBe(waveJudgeCode("user_2", "wave_a", secret));
+    expect(waveJudgeCode("user_1", "wave_a", secret)).toMatch(/^J-[0-9A-F]{8}$/);
+    expect(() => waveJudgeCode("user_1", "wave_a", "")).toThrow(/GSR_RECEIPT_HMAC_SECRET/);
   });
 });

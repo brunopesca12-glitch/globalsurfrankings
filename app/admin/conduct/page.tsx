@@ -49,10 +49,12 @@ export default async function ConductPage({
             <p>
               {row.user.name} <span className="text-ink/50">{row.user.email}</span>
             </p>
-            <p className="mt-1 text-sm text-ink/70">
-              {row.status}. Defense due {row.defenseDueAt.toISOString().slice(0, 10)}.
-              {row.noticeSentAt ? " Notice emailed." : " Notice email was not sent (mail is not configured)."}
-            </p>
+            <dl className="mt-2 grid gap-1 text-sm text-ink/75">
+              <div>Notice sent: {row.noticeSentAt ? row.noticeSentAt.toISOString() : "Not sent"}</div>
+              <div>Defense received: {row.defenseAt ? row.defenseAt.toISOString() : "Not received"}</div>
+              <div>Decision: {row.decidedAt ? row.decidedAt.toISOString() : "Not decided"}</div>
+              <div>Defense due {row.defenseDueAt.toISOString().slice(0, 10)}.</div>
+            </dl>
             {row.defenseText ? <p className="mt-2 text-sm">{row.defenseText}</p> : <p className="mt-2 text-sm text-ink/50">No defense yet.</p>}
             {row.status === "DECIDED" ? (
               <p className="mt-2 text-sm">

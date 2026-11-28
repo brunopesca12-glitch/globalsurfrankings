@@ -7,7 +7,7 @@ import {
   canonicalVote,
   waveJudgeCode,
   newNonce,
-  receiptPepper,
+  receiptHmacSecret,
   voteHash,
 } from "@/lib/receipt";
 
@@ -46,7 +46,10 @@ export async function commitLatestComparison(userId: string, ballotId: string): 
   const minimum = calibrationMinimum();
   const week = isoWeek(comparison.createdAt);
   const nonce = newNonce();
-  const pseudonym = waveJudgeCode(userId, comparison.ballot.entryId, receiptPepper());
+  const secret = receiptHmacSecret();
+  const pseudonym = secret
+    ? waveJudgeCode(userId, comparison.ballot.entryId, secret)
+    : `J-${nonce.slice(0, 8).toUpperCase()}`;
   const timestamp = comparison.createdAt.toISOString();
   const choice = comparison.result;
   const hash = voteHash({
@@ -82,16 +85,16 @@ export async function commitLatestComparison(userId: string, ballotId: string): 
 }
 
 export function canonicalFromCommit(commit: {
-  comparisonId: string;
+  id: string;
+  comparisonId: string | null;
   entryId: string;
   probeEntryId: string;
   choice: "BETTER" | "WORSE";
-  pseudonym: string;
   committedAt: Date;
   nonce: string;
 }): string {
   return canonicalVote({
-    voteId: commit.comparisonId,
+    voteId: commit.comparisonId ?? commit.id,
     subjectId: commit.entryId,
     probeId: commit.probeEntryId,
     choice: commit.choice,
