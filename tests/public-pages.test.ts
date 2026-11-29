@@ -195,7 +195,15 @@ describe("public audience pages", () => {
     expect(privacy).not.toMatch(/standard contractual clauses/i);
     expect(judges).not.toMatch(/13 to 17/);
     expect(home).toContain("Best Tube");
-    expect(home).not.toMatch(/six modalities|ridden in that week|only age division/);
+    expect(home).not.toMatch(/ridden in that week|only age division/);
+    const rendered = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer];
+    for (const page of rendered) {
+      expect(page).not.toMatch(/six modalities|six of the seven/i);
+    }
+    expect(privacy).toContain("Safeguards will be named before launch (see International transfer).");
+    expect(privacy).not.toContain("under their own terms and safeguards");
+    expect(readFileSync("content/pt/home_PT.md", "utf8")).not.toMatch(/seis modalidades/);
+    expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
     const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
     for (const file of ["app/athlete/[slug]/page.tsx", "app/videos/[id]/page.tsx", "app/videos/[id]/receipt/page.tsx", "app/videos/page.tsx"]) {

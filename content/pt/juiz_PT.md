@@ -100,9 +100,7 @@ conta de atleta e cai no duelo).
 
 ## Quem pode se candidatar
 
-A porta não é só para quem compete. A idade mínima é 13 anos. Menores de 13 anos não abrem conta na Season One. Se você julga surfe com independência e pode cumprir a fila da semana, pode se candidatar.
-
-De 13 a 17, só se julga com o aceite do responsável para essa finalidade, e com perfil protegido e privado por padrão. A regra de quem julga onda de menor ainda pode ser afinada antes da abertura; o fluxo deve seguir o que o Compliance publicar nos Termos.
+A porta não é só para quem compete. Menores de 13 anos não abrem conta na Season One. Se você julga surfe com independência e pode cumprir a fila da semana, pode se candidatar.
 
 ## Rodapé desta página
 

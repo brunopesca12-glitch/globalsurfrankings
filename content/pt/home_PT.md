@@ -117,7 +117,7 @@ Há quatro divisões em cada modalidade, inclusive na Onda Grande: Open masculin
 
 **Founding Season:** Quem cria perfil na Season One recebe o selo Founding Season. O selo é da temporada de fundação: não se transfere e não se emite depois que a temporada fecha.
 
-**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18: quem tem de 13 a 17 entra em até seis modalidades, não sete.
+**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18.
 
 ## [POSICAO_DO_DUELO]
 

@@ -182,8 +182,8 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Transfers and changes</h2>
         <p>
-          Hosts may process data outside your country, including in the United States, under their own terms and
-          safeguards. We will update this policy when the practice changes, and we will change the version date at
+          Hosts may process data outside your country, including in the United States. Safeguards will be named
+          before launch (see International transfer). We will update this policy when the practice changes, and we will change the version date at
           the top. The session cookie is essential for sign-in. We do not use it for advertising.
         </p>
       </section>
