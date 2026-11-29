@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { judgeVideoDecision, PRIVATE_NO_STORE, type OpenPairBallot } from "@/lib/judge-video";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
@@ -64,5 +65,8 @@ describe("upload limit", () => {
     expect(SERVER_INTAKE_MAX_BYTES).toBe(LOCAL_INTAKE_BYTES);
     expect(uploadTooLargeMessage(LOCAL_INTAKE_BYTES, "en")).toBe("That video is too large. Keep it under 10 MB.");
     expect(uploadTooLargeMessage(LOCAL_INTAKE_BYTES, "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 10 MB.");
+    const form = readFileSync("components/Forms.tsx", "utf8");
+    expect(form).toContain("disabled={busy || fileBlocked || themes.length === 0}");
+    expect(form).toContain("uploadTooLargeMessage(uploadLimit, locale)");
   });
 });

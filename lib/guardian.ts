@@ -10,6 +10,9 @@ export const GUARDIAN_VIDEO_LICENSE_VERSION = "2026-11-29";
 export const GUARDIAN_VIDEO_LICENSE =
   "I grant GSR a license to use this surfer's videos only for judging and ranking. The license does not include public display or promotion.";
 
+export const GUARDIAN_VIDEO_LICENSE_PT =
+  "Concedo à GSR uma licença para usar os vídeos deste surfista só no julgamento e no ranking. A licença não inclui exibição pública nem promoção.";
+
 export const CONSENT_STATEMENTS = {
   authority: "I am 18 or older and I have legal authority over this surfer.",
   account: "GSR may store the nickname, email, and date of birth to run the account.",
@@ -19,8 +22,38 @@ export const CONSENT_STATEMENTS = {
   record: "This consent record is kept for five years, then deleted.",
 } as const;
 
-export function consentText(): string {
-  return Object.values(CONSENT_STATEMENTS).join("\n");
+export const CONSENT_STATEMENTS_PT = {
+  authority: "Tenho 18 anos ou mais e tenho autoridade legal sobre este surfista.",
+  account: "A GSR pode guardar o apelido, o e-mail e a data de nascimento para operar a conta.",
+  judges: "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos.",
+  license: GUARDIAN_VIDEO_LICENSE_PT,
+  closed: "O perfil e os vídeos permanecem fechados depois dos 18 anos até o surfista optar.",
+  record: "Este registro de consentimento é guardado por cinco anos e depois apagado.",
+} as const;
+
+export type ConsentLocale = "en" | "pt";
+
+export function consentStatements(locale: ConsentLocale) {
+  return locale === "pt" ? CONSENT_STATEMENTS_PT : CONSENT_STATEMENTS;
+}
+
+export function licenseTextFor(locale: ConsentLocale): string {
+  return locale === "pt" ? GUARDIAN_VIDEO_LICENSE_PT : GUARDIAN_VIDEO_LICENSE;
+}
+
+export function termsAcceptanceLine(locale: ConsentLocale): string {
+  return locale === "pt"
+    ? "Sou o responsável e aceito os Termos de uso por esta conta. Essa marcação é separada das declarações acima."
+    : "I am the guardian, and I accept the Terms of Use for this account. That tick is separate from the statements above.";
+}
+
+/** The exact text shown on the acceptance form. */
+export function shownConsentText(locale: ConsentLocale): string {
+  return [...Object.values(consentStatements(locale)), termsAcceptanceLine(locale)].join("\n");
+}
+
+export function consentText(locale: ConsentLocale = "en"): string {
+  return Object.values(consentStatements(locale)).join("\n");
 }
 
 export function consentSecret(env: NodeJS.ProcessEnv = process.env): string {

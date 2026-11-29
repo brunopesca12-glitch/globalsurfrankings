@@ -319,7 +319,7 @@ export function PtPrivacy() {
           os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
           está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
-          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o apagamos depois de cinco anos, inclusive a linha minimizada que resta se a conta ou o envio for apagado.
+          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o apagamos depois de 5 anos, inclusive depois que a conta do menor, o envio ou a conta do juiz for apagada.
         </p>
       </section>
 
@@ -351,9 +351,7 @@ export function PtPrivacy() {
               termos, o texto da licença do vídeo, a versão 2026-11-29 dessa licença e um hash com chave do e-mail do
               surfista. Quando um juiz abre o vídeo de um menor, o registro guarda a conta do juiz, o envio e a hora.
               A finalidade é auditar o acesso à imagem do menor e proteger o menor, com base no art. 7º, VI e IX, e no
-              art. 14 da LGPD. Guardamos esse registro por cinco anos e depois o apagamos. Se a conta ou o envio for
-              apagado antes, a linha permanece minimizada: um identificador pseudônimo do juiz, um identificador
-              pseudônimo do envio e a hora. Essa linha minimizada também é apagada depois de cinco anos. O responsável pode revogar esse aceite
+              art. 14 da LGPD. Se a conta do menor ou o envio for apagado primeiro, o vínculo com o menor é removido. O que resta é um identificador pseudônimo do envio, o juiz e a hora. Se a conta do juiz for apagada, o juiz permanece só como um identificador pseudônimo. Nos dois casos o registro é apagado depois de 5 anos. O responsável pode revogar esse aceite
               ou apagar a conta pelo link no e-mail, inclusive depois que o link de exclusão de um ano tiver expirado.
               A revogação remove os vídeos e devolve a conta à espera.
             </p>

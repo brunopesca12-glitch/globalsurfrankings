@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { GET } from "@/app/api/cron/purge-judge-access/route";
 import { prisma } from "@/lib/db";
+import { eraseAccount } from "@/lib/erasure";
 import { hashBackfillPatch, judgeAccessPseudonyms, judgeAccessPurgeAfter } from "@/lib/judge-access-log";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
@@ -109,6 +110,88 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
     expect(afterEntry?.userId).toBeNull();
     expect(afterEntry?.judgeHash).toBe(hashes.judgeHash);
     expect(afterEntry?.entryHash).toBe(hashes.entryHash);
+  });
+
+  it("removes the entry link when the minor's account is deleted and keeps the judge and the time", async () => {
+    const judge = await prisma.user.create({
+      data: { email: `minor-del-judge-${stamp}@test.local`, passwordHash: "x", name: "Judge" },
+    });
+    const surfer = await prisma.user.create({
+      data: {
+        email: `minor-del-surfer-${stamp}@test.local`,
+        passwordHash: "x",
+        name: "Minor",
+        athlete: {
+          create: { displayName: "Minor", slug: `minor-del-${stamp}`, sex: "M", birthDate: new Date("2012-06-01") },
+        },
+      },
+      include: { athlete: true },
+    });
+    const season = await prisma.season.create({
+      data: {
+        vintage: 600000 + (Number(stamp) % 100000),
+        name: "minor-delete-test",
+        startsOn: new Date("2027-01-01"),
+        endsOn: new Date("2027-10-31"),
+        ageAsOf: new Date("2027-10-31"),
+        themes: {
+          create: {
+            slug: "best-air",
+            name: "Best Air",
+            namePt: "Melhor Aéreo",
+            finaleOn: new Date("2027-10-31"),
+            sortOrder: 1,
+            open: true,
+            junior: true,
+            masters40: false,
+            masters50: false,
+            oceanOnly: false,
+            poolOnly: false,
+          },
+        },
+      },
+      include: { themes: true },
+    });
+    const createdAt = new Date("2026-11-29T12:00:00.000Z");
+    const entry = await prisma.entry.create({
+      data: {
+        athleteId: surfer.athlete!.id,
+        themeId: season.themes[0]!.id,
+        seasonId: season.id,
+        environment: "OCEAN",
+        videoUrl: "https://example.test/wave.mp4",
+        isoYear: 2027,
+        isoWeek: 3,
+        tollCents: 0,
+        category: "OPEN",
+        sex: "M",
+      },
+    });
+    const hashes = judgeAccessPseudonyms(judge.id, entry.id, "integration-secret");
+    const log = await prisma.judgeMinorVideoAccess.create({
+      data: {
+        userId: judge.id,
+        entryId: entry.id,
+        judgeHash: hashes.judgeHash,
+        entryHash: hashes.entryHash,
+        createdAt,
+        purgeAfter: judgeAccessPurgeAfter(createdAt),
+      },
+    });
+    ids.logIds.push(log.id);
+
+    await eraseAccount(surfer.id);
+    const kept = await prisma.judgeMinorVideoAccess.findUnique({ where: { id: log.id } });
+    expect(kept?.entryId).toBeNull();
+    expect(kept?.userId).toBe(judge.id);
+    expect(kept?.entryHash).toBe(hashes.entryHash);
+    expect(kept?.judgeHash).toBe(hashes.judgeHash);
+    expect(kept?.createdAt.toISOString()).toBe(createdAt.toISOString());
+
+    await prisma.judgeMinorVideoAccess.delete({ where: { id: log.id } });
+    ids.logIds = ids.logIds.filter((id) => id !== log.id);
+    await prisma.season.delete({ where: { id: season.id } });
+    await prisma.user.delete({ where: { id: judge.id } });
   });
 
   it("refuses the cron without CRON_SECRET and purges only expired rows with it", async () => {

@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  JUDGE_ACCESS_DEDUP_MS,
   judgeAccessDueForDeletion,
   judgeAccessLogData,
   judgeAccessPurgeAfter,
+  judgeAccessSecret,
   minimizeJudgeAccess,
+  minorVideoMayBeServed,
+  shouldRecordJudgeAccess,
   type JudgeAccessRow,
 } from "@/lib/judge-access-log";
 
@@ -55,11 +59,36 @@ describe("judge access log retention", () => {
     expect(en).toContain("the entry, and the time");
     expect(en).toContain("judge&apos;s account");
     expect(en).toContain("LGPD art. 7, VI and IX, and art. 14");
-    expect(en).toContain("five years and then delete it");
+    expect(en).toContain("the link to the minor is removed");
+    expect(en).toContain("pseudonymous identifier of the entry, the judge and the time");
+    expect(en).toContain("the judge remains only as a pseudonymous identifier");
+    expect(en).toContain("deleted after 5 years");
     expect(pt).toContain("a conta do juiz, o envio e a hora");
     expect(pt).toContain("art. 7º, VI e IX");
     expect(pt).toContain("art. 14 da LGPD");
-    expect(pt).toContain("cinco anos e depois o apagamos");
+    expect(pt).toContain("cinco anos e depois apagado");
+    expect(pt).toContain("o vínculo com o menor é removido");
+    expect(pt).toContain("identificador pseudônimo do envio, o juiz e a hora");
+    expect(pt).toContain("o juiz permanece só como um identificador pseudônimo");
+    expect(pt).toContain("apagado depois de 5 anos");
+  });
+
+  it("logs one row per judge and entry inside 30 minutes", () => {
+    expect(JUDGE_ACCESS_DEDUP_MS).toBe(30 * 60 * 1000);
+    const latest = new Date("2026-11-29T15:00:00.000Z");
+    expect(shouldRecordJudgeAccess(null, latest)).toBe(true);
+    expect(shouldRecordJudgeAccess(new Date(latest.getTime() - 29 * 60 * 1000), latest)).toBe(false);
+    expect(shouldRecordJudgeAccess(new Date(latest.getTime() - 30 * 60 * 1000), latest)).toBe(true);
+  });
+
+  it("fails closed in production without the dedicated HMAC secret", () => {
+    expect(
+      judgeAccessSecret({ NODE_ENV: "production", VERCEL_ENV: "production", AUTH_SECRET: "fallback", NEXTAUTH_SECRET: "other" }),
+    ).toBeNull();
+    expect(minorVideoMayBeServed(null)).toBe(false);
+    expect(judgeAccessSecret({ NODE_ENV: "production", GSR_JUDGE_ACCESS_HMAC_SECRET: "dedicated" })).toBe("dedicated");
+    expect(judgeAccessSecret({ NODE_ENV: "test", AUTH_SECRET: "dev-secret" })).toBe("dev-secret");
+    expect(judgeAccessSecret({ NODE_ENV: "development" })).toBe("dev-judge-access-secret");
   });
 
   it("stores the foreign keys with ON DELETE SET NULL", () => {

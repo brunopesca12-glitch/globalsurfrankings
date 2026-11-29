@@ -1,7 +1,8 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { judgeAccessLogData } from "@/lib/judge-access-log";
+import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-log";
 import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
+import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
 import { athleteAccess } from "@/lib/minor-privacy";
 
@@ -42,10 +43,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
     minor: access.band === "13-15" || access.band === "16-17",
     ballots: [ballot],
   });
-  if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
-  if (decision.log) {
-    await prisma.judgeMinorVideoAccess.create({ data: judgeAccessLogData(session.user.id, entryId) });
+  if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) {
+    return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
   }
+  if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
+  if (decision.log) await recordJudgeMinorAccess(session.user.id, entryId);
   const served = await respondWithVideo(ballot.entry.videoUrl, request, entryId);
   const headers = new Headers(served.headers);
   for (const [key, value] of Object.entries(decision.headers)) headers.set(key, value);

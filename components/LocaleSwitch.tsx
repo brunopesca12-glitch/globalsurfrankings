@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { isPtPath, localeHref, toLocale } from "@/lib/locale-path";
+import { useEffect, useState, type ReactNode } from "react";
+import { localeHref, pathLocale } from "@/lib/locale-path";
 
 export { isPtPath, barePath, toLocale } from "@/lib/locale-path";
 
@@ -27,16 +27,37 @@ export function LocaleHref({
 
 export function LocaleSwitch() {
   const path = usePathname() || "/";
-  const pt = isPtPath(path);
+  const [next, setNext] = useState(path);
+  const [cookie, setCookie] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setNext(`${window.location.pathname}${window.location.search}`);
+    const match = document.cookie.match(/(?:^|; )gsr-locale=([^;]*)/);
+    setCookie(match?.[1] ? decodeURIComponent(match[1]) : undefined);
+  }, [path]);
+  const locale = pathLocale(path, cookie);
+  const pt = locale === "pt";
   return (
-    <p className="flex items-center gap-1 text-sm">
-      <Link href={toLocale(path, "en")} className={pt ? "text-ink/50 hover:text-ocean" : "text-ocean"} aria-current={pt ? undefined : "page"}>
+    <form action="/api/locale" method="post" className="flex items-center gap-1 text-sm">
+      <input type="hidden" name="next" value={next} />
+      <button
+        type="submit"
+        name="locale"
+        value="en"
+        className={pt ? "text-ink/50 hover:text-ocean" : "text-ocean"}
+        aria-current={pt ? undefined : "page"}
+      >
         EN
-      </Link>
+      </button>
       <span aria-hidden="true">/</span>
-      <Link href={toLocale(path, "pt")} className={pt ? "text-ocean" : "text-ink/50 hover:text-ocean"} aria-current={pt ? "page" : undefined}>
+      <button
+        type="submit"
+        name="locale"
+        value="pt"
+        className={pt ? "text-ocean" : "text-ink/50 hover:text-ocean"}
+        aria-current={pt ? "page" : undefined}
+      >
         PT
-      </Link>
-    </p>
+      </button>
+    </form>
   );
 }

@@ -13,23 +13,34 @@ export type JudgeAccessRow = {
   purgeAfter: Date | null;
 };
 
+/** One row per judge and entry inside this window. Range requests must not multiply the log. */
+export const JUDGE_ACCESS_DEDUP_MS = 30 * 60 * 1000;
+
+export function shouldRecordJudgeAccess(latest: Date | null, now = new Date()): boolean {
+  if (!latest) return true;
+  return now.getTime() - latest.getTime() >= JUDGE_ACCESS_DEDUP_MS;
+}
+
 /**
- * Server secret for the pseudonymous ids. GSR_JUDGE_ACCESS_HMAC_SECRET is optional;
- * AUTH_SECRET is the fallback. Production refuses to hash without one of them.
- * Do not put a real value in the repo.
+ * Production requires GSR_JUDGE_ACCESS_HMAC_SECRET and never falls back to AUTH_SECRET.
+ * Dev and test may use AUTH_SECRET, then a local placeholder.
+ * Null means do not log and do not serve the minor's video.
  */
-export function judgeAccessSecret(env: NodeJS.ProcessEnv = process.env): string {
+export function judgeAccessSecret(env: NodeJS.ProcessEnv = process.env): string | null {
   const dedicated = (env.GSR_JUDGE_ACCESS_HMAC_SECRET ?? "").trim();
   if (dedicated) return dedicated;
+  const production = env.VERCEL_ENV === "production" || env.NODE_ENV === "production";
+  if (production) return null;
   const fallback = (env.AUTH_SECRET || env.NEXTAUTH_SECRET || "").trim();
   if (fallback) return fallback;
-  if (env.VERCEL_ENV === "production" || env.NODE_ENV === "production") {
-    throw new Error("GSR_JUDGE_ACCESS_HMAC_SECRET or AUTH_SECRET is required for the judge-access log.");
-  }
   return "dev-judge-access-secret";
 }
 
-export function judgeAccessPseudonyms(judgeId: string, entryId: string, secret = judgeAccessSecret()): { judgeHash: string; entryHash: string } {
+export function minorVideoMayBeServed(secret: string | null): boolean {
+  return secret !== null;
+}
+
+export function judgeAccessPseudonyms(judgeId: string, entryId: string, secret: string): { judgeHash: string; entryHash: string } {
   return {
     judgeHash: createHmac("sha256", secret).update(`judge:${judgeId}`).digest("hex"),
     entryHash: createHmac("sha256", secret).update(`entry:${entryId}`).digest("hex"),
@@ -40,7 +51,7 @@ export function judgeAccessPurgeAfter(createdAt: Date): Date {
   return new Date(createdAt.getTime() + JUDGE_ACCESS_RETENTION_MS);
 }
 
-export function judgeAccessLogData(judgeId: string, entryId: string, now = new Date(), secret = judgeAccessSecret()) {
+export function judgeAccessLogData(judgeId: string, entryId: string, now = new Date(), secret = judgeAccessSecret() ?? "") {
   const ids = judgeAccessPseudonyms(judgeId, entryId, secret);
   return {
     userId: judgeId,

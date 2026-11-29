@@ -148,7 +148,7 @@ export default function PrivacyPage() {
           the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
           email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
-          through that request. You can ask about the judge-access log; we delete it after five years, including the minimized row kept if the account or the entry is deleted.
+          through that request. You can ask about the judge-access log; we delete it after 5 years, including after the minor&apos;s account, the entry, or the judge&apos;s account is deleted.
         </p>
       </section>
 
@@ -179,10 +179,7 @@ export default function PrivacyPage() {
               terms version, the video-license text, the video-license version 2026-11-29, and a keyed hash of the
               surfer&apos;s email. When a judge opens a minor&apos;s video, the log keeps the judge&apos;s account, the
               entry, and the time. The purpose is to audit access to a minor&apos;s image and to protect the minor,
-              under LGPD art. 7, VI and IX, and art. 14. We keep that log for five years and then delete it. If the
-              account or the entry is deleted sooner, the row stays minimized: a pseudonymous identifier for the judge,
-              a pseudonymous identifier for the entry, and the time. That minimized row is deleted after the same five
-              years. The guardian can revoke that acceptance or delete the account from the link in the email,
+              under LGPD art. 7, VI and IX, and art. 14. If the minor&apos;s account or the entry is deleted first, the link to the minor is removed. What remains is a pseudonymous identifier of the entry, the judge and the time. If the judge&apos;s account is deleted, the judge remains only as a pseudonymous identifier. In both cases the record is deleted after 5 years. The guardian can revoke that acceptance or delete the account from the link in the email,
               including after the one-year delete link has expired. Revocation removes the videos and returns the account
               to waiting.
             </p>

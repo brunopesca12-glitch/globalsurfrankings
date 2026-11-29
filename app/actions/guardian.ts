@@ -8,9 +8,11 @@ import { publicOrigin } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
 import {
-  CONSENT_STATEMENTS,
-  GUARDIAN_VIDEO_LICENSE,
   GUARDIAN_VIDEO_LICENSE_VERSION,
+  consentStatements,
+  licenseTextFor,
+  shownConsentText,
+  type ConsentLocale,
   assessStoredGuardianToken,
   guardianLicenseCoversEntry,
   consentText,
@@ -131,7 +133,9 @@ export async function acceptGuardianConsent(formData: FormData) {
   const ipAddress = requestClientIp(headerList.get("x-forwarded-for"));
   const userAgent = (headerList.get("user-agent") ?? "unknown").slice(0, 300);
   const acceptedAt = new Date();
-  const choices = statements.map((key) => CONSENT_STATEMENTS[key]).join("\n");
+  const locale: ConsentLocale = formData.get("locale") === "pt" ? "pt" : "en";
+  const shown = consentStatements(locale);
+  const choices = statements.map((key) => shown[key]).join("\n");
   const acceptance = guardianConsentFields({
     guardianEmail: user.guardian.email,
     guardianName,
@@ -147,8 +151,11 @@ export async function acceptGuardianConsent(formData: FormData) {
     ...acceptance,
     subjectEmailHash: subjectEmailHash(user.email),
     signupBand: user.guardian.signupBand,
-    consentTextHash: consentTextHash(consentText()),
+    consentTextHash: consentTextHash(consentText(locale)),
     choices,
+    licenseText: licenseTextFor(locale),
+    consentLocale: locale,
+    shownText: shownConsentText(locale),
     purgeAfter: consentPurgeAfter(acceptedAt),
   };
 
@@ -219,6 +226,17 @@ async function manageUser(token: string) {
   });
 }
 
+export async function guardianLicenseIsCurrent(token: string): Promise<boolean> {
+  const user = await manageUser(token);
+  if (!user) return false;
+  const latest = await prisma.guardianConsent.findFirst({
+    where: { userId: user.id, revokedAt: null },
+    orderBy: { acceptedAt: "desc" },
+    select: { licenseVersion: true },
+  });
+  return guardianLicenseCoversEntry(latest?.licenseVersion);
+}
+
 export async function renewGuardianVideoLicense(formData: FormData) {
   requireGuardianFlow();
   const token = String(formData.get("token") ?? "");
@@ -233,6 +251,7 @@ export async function renewGuardianVideoLicense(formData: FormData) {
   if (!previous) redirect(`${back}&error=invalid`);
   if (guardianLicenseCoversEntry(previous.licenseVersion)) redirect(`${back}&done=licensed`);
   const headerList = await headers();
+  const locale: ConsentLocale = formData.get("locale") === "pt" ? "pt" : "en";
   await prisma.guardianConsent.create({
     data: {
       userId: user.id,
@@ -248,8 +267,10 @@ export async function renewGuardianVideoLicense(formData: FormData) {
       choices: previous.choices,
       guardianName: previous.guardianName,
       relationship: previous.relationship,
-      licenseText: GUARDIAN_VIDEO_LICENSE,
+      licenseText: licenseTextFor(locale),
       licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
+      consentLocale: locale,
+      shownText: licenseTextFor(locale),
       purgeAfter: consentPurgeAfter(new Date()),
     },
   });

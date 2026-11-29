@@ -341,7 +341,8 @@ model CollegeSeat {
 }
 
 /// A judge opened a minor's video while that wave was in an open pair on their queue.
-/// Deleting the judge or the entry nulls the link and leaves the pseudonymous hashes.
+/// Deleting the minor's account or the entry nulls entryId and leaves entryHash, the judge, and the time.
+/// Deleting the judge's account nulls userId and leaves judgeHash. The daily cron deletes the row after five years.
 model JudgeMinorVideoAccess {
   id         String    @id @default(cuid())
   userId     String?
@@ -457,6 +458,10 @@ model GuardianConsent {
   /// License the guardian granted for the minor's videos. Judging and ranking only.
   licenseText      String?
   licenseVersion   String?
+  /// en or pt. The locale of the text the guardian actually saw.
+  consentLocale    String?
+  /// The exact statements shown on the acceptance form.
+  shownText        String?
   /// Five years after acceptance. A cron deletes the row after this.
   purgeAfter       DateTime  @default(now())
   revokedAt        DateTime?

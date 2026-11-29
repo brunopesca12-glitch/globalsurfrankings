@@ -349,6 +349,7 @@ export function EntryForm({
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [fileBlocked, setFileBlocked] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -371,8 +372,9 @@ export function EntryForm({
     setLocalError(null);
     const form = event.currentTarget;
     const file = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
-    if (file && file.size > uploadLimit) {
+    if (fileBlocked || (file && file.size > uploadLimit)) {
       event.preventDefault();
+      setFileBlocked(true);
       setLocalError(uploadTooLargeMessage(uploadLimit, locale));
       return;
     }
@@ -497,10 +499,12 @@ export function EntryForm({
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file && file.size > uploadLimit) {
+              setFileBlocked(true);
               setLocalError(uploadTooLargeMessage(uploadLimit, locale));
               event.target.value = "";
               return;
             }
+            setFileBlocked(false);
             setLocalError(null);
           }}
         />
@@ -581,7 +585,7 @@ export function EntryForm({
           </div>
         </div>
       ) : null}
-      <button className={button} type="submit" disabled={busy || themes.length === 0}>
+      <button className={button} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
         {busy ? t.checking : t.enterWave}
       </button>
     </form>
