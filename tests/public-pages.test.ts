@@ -175,6 +175,16 @@ describe("public audience pages", () => {
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-11-29");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
+    const notice = "Draft — under legal review; final version before launch";
+    for (const page of [terms, privacy]) {
+      expect(page.startsWith(`<div`)).toBe(true);
+      expect(page.indexOf(notice)).toBeLessThan(page.indexOf("<h1"));
+      expect(page.split(notice).length - 1).toBe(1);
+      expect(page).not.toContain("<div hidden");
+      expect(page).not.toMatch(/<!--[\s\S]*DRAFT/i);
+    }
+    expect(privacy).toContain("Version 2026-11-29");
+    expect(privacy).not.toContain("2026-11-26");
     expect(home).toContain(WHAT_IS_GSR.title);
     expect(readFileSync("app/page.tsx", "utf8")).toContain("WHAT_IS_GSR");
     expect(readFileSync("app/regulamento/page.tsx", "utf8")).toContain("notFound()");

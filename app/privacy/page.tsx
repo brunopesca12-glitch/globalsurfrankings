@@ -7,9 +7,10 @@ export default function PrivacyPage() {
   const adultsOnly = readMinimumAge() === 18;
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
+      <p>Draft — under legal review; final version before launch</p>
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Privacy Policy</h1>
-      <p className="mt-4 text-sm text-ink/60">Version 2026-11-26. This policy describes gsr.surf and globalsurfrankings.com.</p>
+      <p className="mt-4 text-sm text-ink/60">Version 2026-11-29. This policy describes gsr.surf and globalsurfrankings.com.</p>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Who we are</h2>

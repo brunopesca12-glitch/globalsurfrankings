@@ -9,6 +9,7 @@ export default function TermsPage() {
   const adultsOnly = readMinimumAge() === 18;
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
+      <p>Draft — under legal review; final version before launch</p>
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Terms of Use</h1>
       <p className="mt-4 text-sm text-ink/60">Version {TERMS_VERSION}. These terms govern gsr.surf and globalsurfrankings.com.</p>
