@@ -9,7 +9,10 @@ import { prisma } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
 import {
   CONSENT_STATEMENTS,
+  GUARDIAN_VIDEO_LICENSE,
+  GUARDIAN_VIDEO_LICENSE_VERSION,
   assessStoredGuardianToken,
+  guardianLicenseCoversEntry,
   consentText,
   consentTextHash,
   consentPurgeAfter,
@@ -214,6 +217,43 @@ async function manageUser(token: string) {
     where: { id: consumed.row.userId },
     select: { id: true, athlete: { select: { id: true } } },
   });
+}
+
+export async function renewGuardianVideoLicense(formData: FormData) {
+  requireGuardianFlow();
+  const token = String(formData.get("token") ?? "");
+  const back = `/guardian/manage?token=${encodeURIComponent(token)}`;
+  if (formData.get("license") !== "on") redirect(`${back}&error=license`);
+  const user = await manageUser(token);
+  if (!user) redirect(`${back}&error=invalid`);
+  const previous = await prisma.guardianConsent.findFirst({
+    where: { userId: user.id, revokedAt: null },
+    orderBy: { acceptedAt: "desc" },
+  });
+  if (!previous) redirect(`${back}&error=invalid`);
+  if (guardianLicenseCoversEntry(previous.licenseVersion)) redirect(`${back}&done=licensed`);
+  const headerList = await headers();
+  await prisma.guardianConsent.create({
+    data: {
+      userId: user.id,
+      guardianId: previous.guardianId,
+      guardianEmail: previous.guardianEmail,
+      termsVersion: previous.termsVersion,
+      acceptedAt: new Date(),
+      ipAddress: requestClientIp(headerList.get("x-forwarded-for")),
+      userAgent: (headerList.get("user-agent") ?? "unknown").slice(0, 300),
+      subjectEmailHash: previous.subjectEmailHash,
+      signupBand: previous.signupBand,
+      consentTextHash: previous.consentTextHash,
+      choices: previous.choices,
+      guardianName: previous.guardianName,
+      relationship: previous.relationship,
+      licenseText: GUARDIAN_VIDEO_LICENSE,
+      licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
+      purgeAfter: consentPurgeAfter(new Date()),
+    },
+  });
+  redirect(`${back}&done=licensed`);
 }
 
 export async function revokeGuardianConsent(formData: FormData) {

@@ -207,6 +207,11 @@ export function guardianConsentLetter(input: {
 }
 
 /** Terms acceptance stored on the guardian's consent record, not on the minor's account. */
+/** True only when the stored license is the current judging-and-ranking version. */
+export function guardianLicenseCoversEntry(licenseVersion: string | null | undefined): boolean {
+  return licenseVersion === GUARDIAN_VIDEO_LICENSE_VERSION;
+}
+
 export function guardianConsentFields(input: {
   guardianEmail: string;
   guardianName: string;

@@ -16,7 +16,10 @@ import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
-import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
+import { guardianLicenseCoversEntry } from "@/lib/guardian";
+import { copy } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale-path";
+import { SURFER_LICENSE, TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -30,7 +33,7 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
-import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
@@ -40,8 +43,13 @@ import {
 
 export type EntryState = { error: string | null };
 
-const TOO_BIG = uploadTooLargeMessage(ORIGINAL_UPLOAD_MAX_BYTES);
-const TOO_BIG_PAGE = uploadTooLargeMessage(SERVER_INTAKE_MAX_BYTES);
+function formLocale(formData: FormData): Locale {
+  return formData.get("locale") === "pt" ? "pt" : "en";
+}
+
+function tooLarge(locale: Locale, bytes: number): string {
+  return `${copy(locale).tooLarge} ${uploadLimitLabel(bytes)}.`;
+}
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
 const NEED_VIDEO = "Add the video file. Links are not accepted.";
@@ -51,13 +59,13 @@ type Intake =
   | { readable: true; bytes: Uint8Array; mime: string; sourceUrl: string | null; blobUrl: string | null }
   | { readable: false; bytes: null; mime: null; sourceUrl: string; blobUrl: null };
 
-async function readIntake(formData: FormData): Promise<{ error: string } | Intake> {
+async function readIntake(formData: FormData, locale: Locale): Promise<{ error: string } | Intake> {
   const file = formData.get("video");
   const blobUrl = String(formData.get("blobUrl") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
 
   if (file instanceof File && file.size > 0) {
-    if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: TOO_BIG_PAGE };
+    if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: tooLarge(locale, SERVER_INTAKE_MAX_BYTES) };
     if (!acceptedUpload(file.type, file.name)) return { error: BAD_TYPE };
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLikeVideoContainer(bytes)) return { error: UNREADABLE };
@@ -67,7 +75,7 @@ async function readIntake(formData: FormData): Promise<{ error: string } | Intak
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
     const fetched = await fetchPrivateOriginal(blobUrl);
-    if (fetched.kind === "too-big") return { error: TOO_BIG };
+    if (fetched.kind === "too-big") return { error: tooLarge(locale, ORIGINAL_UPLOAD_MAX_BYTES) };
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
@@ -88,6 +96,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     await discardBlob(postedBlob);
     return { error };
   };
+  const locale = formLocale(formData);
   const session = await auth();
   if (!session?.user) return stop("Sign in to enter a wave.");
 
@@ -142,10 +151,19 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   if (!attestationGiven(formData.get("unpublished"))) {
     return stop("Tick the box to confirm this wave has never been posted on any social network or platform.");
   }
-  if (!termsBoxChecked(formData.get("surfer"))) return stop(SURFER_LICENSE);
-  if (!termsBoxChecked(formData.get("filmer"))) return stop(FILMER_LICENSE);
-  if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
   const minorEntrant = access.band === "13-15" || access.band === "16-17";
+  if (!termsBoxChecked(formData.get("surfer")) || !termsBoxChecked(formData.get("filmer"))) {
+    return stop(minorEntrant ? copy(locale).minorFactsRequired : SURFER_LICENSE);
+  }
+  if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
+  if (minorEntrant) {
+    const consent = await prisma.guardianConsent.findFirst({
+      where: { userId: session.user.id, revokedAt: null },
+      orderBy: { acceptedAt: "desc" },
+      select: { licenseVersion: true },
+    });
+    if (!guardianLicenseCoversEntry(consent?.licenseVersion)) return stop(copy(locale).licenseReaccept);
+  }
   const legal = entryLegalStamp(minorEntrant, now);
   const facts = entryFactStamp(minorEntrant, now);
 
@@ -180,7 +198,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code]);
   }
 
-  const intake = await readIntake(formData);
+  const intake = await readIntake(formData, locale);
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;

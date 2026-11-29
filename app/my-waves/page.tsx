@@ -11,6 +11,8 @@ import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from 
 import { entryWeekLabel } from "@/lib/season-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
@@ -28,19 +30,20 @@ export default async function MyEntriesPage() {
 
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
+  const t = copy(await getLocale());
   const count =
     athlete.entries.length === 0
-      ? "No waves yet."
+      ? t.noWavesYet
       : athlete.entries.length === 1
-        ? "One entry."
-        : `${athlete.entries.length} entries.`;
+        ? t.oneEntry
+        : `${athlete.entries.length} ${t.entries}`;
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <h1 className="font-serif text-5xl">My waves</h1>
+      <h1 className="font-serif text-5xl">{t.myWaves}</h1>
       <p className="mt-3 text-sm text-ink/70">{count}</p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-        {[["Season points", formatPoints(points)]].map(([label, value]) => (
+        {[[t.seasonPoints, formatPoints(points)]].map(([label, value]) => (
           <div key={label} className="border border-line bg-white px-3 py-3">
             <dt className="text-xs uppercase tracking-wider text-ink/55">{label}</dt>
             <dd className="mt-1 font-serif text-2xl">{value}</dd>
@@ -86,9 +89,9 @@ export default async function MyEntriesPage() {
               {status.note ? <span className="ml-2 text-ink/70">{status.note}</span> : null}
             </p>
             <p className="mt-1 text-sm">
-              {publishedWavePoints(entry) > 0 ? "Placement published." : "Results come out Monday at 12:00 São Paulo time."}{" "}
+              {publishedWavePoints(entry) > 0 ? t.placementPublished : t.resultsMonday}{" "}
               <Link className="text-ocean" href={`/videos/${entry.id}/receipt`}>
-                Receipt
+                {t.receipt}
               </Link>
             </p>
             {holdCopy(entry.holdReason, quorum) ? (

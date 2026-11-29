@@ -175,7 +175,8 @@ export default function PrivacyPage() {
               the minor&apos;s acknowledgement. It says that judges see the video, that the public profile stays closed,
               and that the consent record is kept for five years and then deleted. The record holds the time, the
               network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship, the
-              terms version, and a keyed hash of the surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
+              terms version, the video-license text, the video-license version 2026-11-29, and a keyed hash of the
+              surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
               including after the one-year delete link has expired. Revocation removes the videos and returns the account
               to waiting.
             </p>

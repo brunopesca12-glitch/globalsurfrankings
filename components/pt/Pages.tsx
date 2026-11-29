@@ -347,7 +347,8 @@ export function PtPrivacy() {
               reconhecimento do menor. Ele diz que os juízes veem o vídeo, que o perfil público permanece fechado, e
               que o registro de consentimento é guardado por cinco anos e depois apagado. O registro contém a hora, o
               endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o vínculo, a versão dos
-              termos e um hash com chave do e-mail do surfista. O responsável pode revogar esse aceite
+              termos, o texto da licença do vídeo, a versão 2026-11-29 dessa licença e um hash com chave do e-mail do
+              surfista. O responsável pode revogar esse aceite
               ou apagar a conta pelo link no e-mail, inclusive depois que o link de exclusão de um ano tiver expirado.
               A revogação remove os vídeos e devolve a conta à espera.
             </p>

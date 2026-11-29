@@ -13,7 +13,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
+import { UPLOAD_MAX_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -58,7 +58,7 @@ export default async function EnterPage() {
   const locale = await getLocale();
   const t = copy(locale);
   const blobUpload = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-  const uploadLimit = blobUpload ? ORIGINAL_UPLOAD_MAX_BYTES : SERVER_INTAKE_MAX_BYTES;
+  const uploadLimit = UPLOAD_MAX_BYTES;
   const themeOptions = themes.map((theme) => ({
     ...theme,
     name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,

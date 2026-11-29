@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { acceptGuardianConsent } from "@/app/actions/guardian";
 import { CONSENT_STATEMENTS } from "@/lib/guardian";
+import { copy } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/legal";
+import { getLocale } from "@/lib/locale";
 
 export const metadata: Metadata = { title: "Guardian acceptance", robots: { index: false, follow: false } };
 
@@ -12,14 +14,12 @@ export default async function GuardianAcceptPage({
   searchParams: Promise<{ token?: string; error?: string; done?: string }>;
 }) {
   const query = await searchParams;
+  const t = copy(await getLocale());
   if (query.done === "1") {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="font-serif text-5xl">Accepted</h1>
-        <p className="mt-4 text-ink/80">
-          The account can enter waves. Until the surfer turns 18, the ranking shows a nickname only. There is no public
-          video and no public profile.
-        </p>
+        <h1 className="font-serif text-5xl">{t.guardianAcceptedTitle}</h1>
+        <p className="mt-4 text-ink/80">{t.guardianAcceptedBody}</p>
       </div>
     );
   }
@@ -27,9 +27,9 @@ export default async function GuardianAcceptPage({
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Guardian</p>
-      <h1 className="mt-2 font-serif text-5xl">Accept this account</h1>
+      <h1 className="mt-2 font-serif text-5xl">{t.guardianAcceptTitle}</h1>
       <p className="mt-4 text-ink/80">
-        You are accepting the Terms of Use, version {TERMS_VERSION}, for a surfer aged 13 to 17. The link works once.
+        {t.guardianAcceptBody} {TERMS_VERSION}.
       </p>
       {query.error === "terms" ? <p className="mt-4 text-sm text-stamp">Tick the box to agree to the Terms of Use.</p> : null}
       {query.error === "invalid" ? (
@@ -41,17 +41,17 @@ export default async function GuardianAcceptPage({
       <form action={acceptGuardianConsent} className="mt-8 space-y-4">
         <input type="hidden" name="token" value={token} />
         <label className="block text-sm">
-          Your name
+          {t.yourName}
           <input className="mt-1 w-full border border-line bg-white px-3 py-2" name="guardianName" required minLength={2} />
         </label>
         <label className="block text-sm">
-          Relationship
+          {t.relationship}
           <select className="mt-1 w-full border border-line bg-white px-3 py-2" name="relationship" required defaultValue="">
             <option value="" disabled>
-              Choose
+              {t.choose}
             </option>
-            <option value="parent">Parent</option>
-            <option value="guardian">Legal guardian</option>
+            <option value="parent">{t.parent}</option>
+            <option value="guardian">{t.legalGuardian}</option>
           </select>
         </label>
         <label className="flex items-start gap-2 text-sm">
@@ -75,7 +75,7 @@ export default async function GuardianAcceptPage({
           </span>
         </label>
         <button className="bg-ocean px-4 py-2 text-paper" type="submit">
-          Accept
+          {t.accept}
         </button>
       </form>
     </div>

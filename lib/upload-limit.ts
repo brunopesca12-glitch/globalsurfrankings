@@ -7,8 +7,15 @@
  */
 export const ORIGINAL_UPLOAD_MAX_BYTES = 2 * 1024 * 1024 * 1024;
 
+/**
+ * One limit for the page and the server. A larger file is refused with a message
+ * before the request is dropped. The server-action body limit stays higher so this
+ * check can answer.
+ */
+export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+
 /** Fallback when the file is posted through the page instead of the private store. */
-export const SERVER_INTAKE_MAX_BYTES = 64 * 1024 * 1024;
+export const SERVER_INTAKE_MAX_BYTES = UPLOAD_MAX_BYTES;
 
 export function uploadLimitLabel(bytes: number): string {
   const gb = bytes / (1024 * 1024 * 1024);

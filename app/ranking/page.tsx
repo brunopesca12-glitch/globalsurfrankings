@@ -7,7 +7,6 @@ import { BoardName } from "@/components/BoardName";
 import { formatPoints, verificationBadge } from "@/lib/format";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
 export const metadata: Metadata = { title: "Rankings" };
 
@@ -21,10 +20,7 @@ export default async function RankingPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.rankingKicker}</p>
       <h1 className="mt-2 font-serif text-5xl">{t.rankingTitle}</h1>
       <p className="mt-4 max-w-2xl text-ink/80">
-        Each modality is its own contest. A division ranking is the sum of an athlete&apos;s best ten weekly scores in
-        that modality. A weekly score is that modality&apos;s points for the week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time). The curve is 100 / 60 / 45 / 35 /
-        28 / 22 percent of the base, and the winner&apos;s base is 100 × √(S/100). {SEASON_POINTS_NOTE} N is the number
-        of athletes already placed in the division. Points stay provisional until the season closes.
+        {t.rankingBody}
       </p>
       <div className="mt-10 space-y-14">
         {THEMES.map((theme) => (
@@ -44,7 +40,7 @@ export default async function RankingPage() {
                     <h3 className="font-serif text-2xl">{edition.label}</h3>
                     <p className="text-sm text-ink/60">N = {rows.length}</p>
                     {rows.length === 0 ? (
-                      <p className="mt-3 text-sm text-ink/60">No judged results in this modality.</p>
+                      <p className="mt-3 text-sm text-ink/60">{t.noResults}</p>
                     ) : (
                       <ol className="mt-3 divide-y divide-line border border-line bg-white">
                         {rows.map((row, index) => (
@@ -61,9 +57,9 @@ export default async function RankingPage() {
                                     {row.city ? `${row.city} · ` : ""}
                                   </>
                                 ) : (
-                                  "Ranked privately · "
+                                  `${t.rankedPrivately} · `
                                 )}
-                                {row.results} {row.results === 1 ? "result" : "results"}
+                                {row.results} {row.results === 1 ? t.result : t.results}
                               </span>
                             </span>
                             <span className="shrink-0 text-right">{formatPoints(row.points)}</span>

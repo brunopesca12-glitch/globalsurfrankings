@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { athleteAccess, entryMediaAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { serveStoredVideo } from "@/lib/serve-video";
 
@@ -34,7 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     ownerId: entry.athlete.userId,
     viewerRole: session?.user?.role,
   });
-  if (audience === "hidden") return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": X_ROBOTS_NOINDEX } });
+  if (audience === "hidden") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
   const served = await serveStoredVideo(`/media/entries/${id}`, request.headers.get("range"));
   if (!served) return new Response("Not found", { status: 404 });
   if (access.publicVideo) return served;

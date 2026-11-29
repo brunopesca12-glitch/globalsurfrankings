@@ -47,15 +47,6 @@ Julgar sabendo do conflito é irregular. Se a tela não mostrar o vínculo e voc
 
 A candidatura a juiz será anunciada nesta página.
 
-<!--
-Fluxo previsto, só depois de (i)–(iii) acima:
-1. Crie um perfil na GSR, se ainda não tiver.
-2. Candidate-se pelo fluxo desta página.
-3. A mesa avalia a candidatura e responde por e-mail.
-CTA previsto: Candidatar-se. Não reutilizar `/judge` (hoje exige
-conta de atleta e cai no duelo).
--->
-
 ## Quem pode se candidatar
 
 A porta não é só para quem compete. Menores de 13 anos não abrem conta na Season One. Se você julga surfe com independência e pode cumprir a fila da semana, pode se candidatar.

@@ -9,7 +9,7 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
-import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { UPLOAD_MAX_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
@@ -352,7 +352,7 @@ export function EntryForm({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const uploadLimit = blobUpload ? ORIGINAL_UPLOAD_MAX_BYTES : SERVER_INTAKE_MAX_BYTES;
+  const uploadLimit = UPLOAD_MAX_BYTES;
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -416,6 +416,7 @@ export function EntryForm({
   return (
     <form action={action} className="space-y-4" onSubmit={handleSubmit}>
       <ErrorNote message={localError ?? state.error} />
+      <input type="hidden" name="locale" value={locale} />
       {localError || state.error ? null : pendingBallots > 0 ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
           {dutyStatusLine(pendingBallots)}{" "}
@@ -484,7 +485,7 @@ export function EntryForm({
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file && file.size > uploadLimit) {
-              setLocalError(uploadTooLargeMessage(uploadLimit));
+              setLocalError(`${t.tooLarge} ${uploadLimitLabel(uploadLimit)}.`);
               event.target.value = "";
               return;
             }

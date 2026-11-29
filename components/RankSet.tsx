@@ -4,12 +4,15 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveRanking } from "@/app/actions/ballot";
 import type { RankCard } from "@/lib/comparison";
+import { copy } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale-path";
 
-function SaveButton() {
+function SaveButton({ locale }: { locale: Locale }) {
   const { pending } = useFormStatus();
+  const t = copy(locale);
   return (
     <button className="mt-6 min-h-14 w-full bg-ocean px-4 py-3 text-paper disabled:opacity-60 sm:w-auto" type="submit" disabled={pending}>
-      {pending ? "Saving…" : "Save this ranking"}
+      {pending ? t.saving : t.saveRanking}
     </button>
   );
 }
@@ -21,6 +24,7 @@ export function RankSet({
   fresh,
   already,
   compared,
+  locale = "en",
 }: {
   ballotId: string;
   eventLine: string;
@@ -28,7 +32,9 @@ export function RankSet({
   fresh: number;
   already: number;
   compared: number;
+  locale?: Locale;
 }) {
+  const t = copy(locale);
   const [order, setOrder] = useState(cards.map((card) => card.key));
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const byKey = new Map(cards.map((card) => [card.key, card]));
@@ -47,9 +53,9 @@ export function RankSet({
   return (
     <form action={saveRanking}>
       <p className="text-sm text-ink/70">{eventLine}</p>
-      <h1 className="mt-1 font-serif text-4xl">Rank these waves</h1>
+      <h1 className="mt-1 font-serif text-4xl">{t.rankWaves}</h1>
       <p className="mt-3 max-w-2xl text-ink/75">
-        Put the better wave higher. Names stay hidden.
+        {t.rankHelp}
         {fresh === 1 ? " 1 new wave." : ` ${fresh} new waves.`}
         {already > 0 ? ` ${already} you already ranked ${already === 1 ? "is" : "are"} in the list.` : ""}
         {compared > 0 ? " The other waves are here so you can compare. They are not yours to keep." : ""}
@@ -73,7 +79,7 @@ export function RankSet({
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
                   >
-                    Better
+                    {t.better}
                   </button>
                   <button
                     className="min-h-11 border border-line px-3 text-sm disabled:opacity-40"
@@ -81,7 +87,7 @@ export function RankSet({
                     disabled={index === order.length - 1}
                     onClick={() => move(index, 1)}
                   >
-                    Worse
+                    {t.worse}
                   </button>
                 </div>
               </div>
@@ -103,7 +109,7 @@ export function RankSet({
           );
         })}
       </ol>
-      <SaveButton />
+      <SaveButton locale={locale} />
     </form>
   );
 }

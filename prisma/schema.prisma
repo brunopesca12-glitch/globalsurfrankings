@@ -115,6 +115,7 @@ model User {
   guardian         Guardian?
   guardianConsents GuardianConsent[]
   guardianTokens   GuardianToken[]
+  minorVideoAccess JudgeMinorVideoAccess[]
 }
 
 model Athlete {
@@ -233,6 +234,7 @@ model Entry {
   surferAcknowledgedAt  DateTime?
   /// The minor said they filmed it or have permission. A fact, not a license.
   filmerAcknowledgedAt  DateTime?
+  minorVideoAccess JudgeMinorVideoAccess[]
   createdAt   DateTime     @default(now())
   placement   Placement?
   ballots     Ballot[]
@@ -336,6 +338,18 @@ model CollegeSeat {
   createdAt DateTime @default(now())
 
   @@unique([userId, college])
+}
+
+/// A judge opened a minor's video while that wave was in an open pair on their queue.
+model JudgeMinorVideoAccess {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId   String
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, entryId])
 }
 
 /** One drawn wave. The place stays on this row and is never selected for a public page. */
