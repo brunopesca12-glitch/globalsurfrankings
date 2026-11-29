@@ -66,7 +66,12 @@ export default function PrivacyPage() {
             whose public profile is open. A 13-to-17 signup does not store city, club, a note, or hashtags.
           </li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
-          <li>The unpublished-wave statement you tick, and the terms version and timestamp of your acceptance, on the account and on the entry.</li>
+          <li>
+            The unpublished-wave statement you tick. If you are 18 or older, the terms version and the time of your
+            acceptance, on the account and on the entry, at signup and at each entry. If you are 13 to 17, acceptance
+            belongs to the guardian. The entry box is an acknowledgement, and we store only its time on the entry. We
+            do not store a terms acceptance or a terms version on your account.
+          </li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
           <li>Reports that a wave was already published, and notes on that review.</li>
         </ul>

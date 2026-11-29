@@ -1,3 +1,4 @@
+import { MINOR_ENTRY_ACK_EN, MINOR_ENTRY_ACK_PT } from "@/lib/legal";
 import type { Locale } from "@/lib/locale-path";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
@@ -81,6 +82,7 @@ const en = {
   filmerBox: "I filmed it, or I have the filmer's permission. Authorship stays with the surfer and the filmer.",
   unpublishedBox: "This wave has never been posted on any social network or platform.",
   agreeTerms: "I agree to the Terms.",
+  minorEntryAck: MINOR_ENTRY_ACK_EN,
   enterWave: "Enter wave",
   checking: "Checking the video…",
   watchA: "Watch A through.",
@@ -214,6 +216,7 @@ const pt: typeof en = {
   filmerBox: "Eu filmei, ou tenho a permissão de quem filmou. A autoria fica com o surfista e com quem filmou.",
   unpublishedBox: "Esta onda nunca foi publicada em rede social ou outra plataforma.",
   agreeTerms: "Concordo com os Termos.",
+  minorEntryAck: MINOR_ENTRY_ACK_PT,
   enterWave: "Inscrever onda",
   checking: "Verificando o vídeo…",
   watchA: "Assista A até o fim.",

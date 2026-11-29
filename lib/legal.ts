@@ -29,3 +29,18 @@ export function adultTermsAcceptance(now = new Date()): { termsAcceptedAt: Date;
 export function minorAcknowledgement(now = new Date()): { minorAcknowledgedAt: Date } {
   return { minorAcknowledgedAt: now };
 }
+
+export const MINOR_ENTRY_ACK_EN = "I have read the Rules; my guardian accepted the Terms";
+export const MINOR_ENTRY_ACK_PT = "Li as Regras; meu responsável aceitou os Termos";
+
+/**
+ * Adult entry: terms acceptance on the entry and on the account.
+ * Minor entry: acknowledgement on the entry only. The account is not updated.
+ */
+export function entryLegalStamp(minor: boolean, now = new Date()) {
+  if (minor) {
+    return { entry: minorAcknowledgement(now), user: null };
+  }
+  const accepted = adultTermsAcceptance(now);
+  return { entry: accepted, user: accepted };
+}

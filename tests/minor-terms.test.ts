@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { guardianConsentFields } from "@/lib/guardian";
-import { TERMS_VERSION, adultTermsAcceptance, minorAcknowledgement } from "@/lib/legal";
+import { copy } from "@/lib/i18n";
+import { MINOR_ENTRY_ACK_EN, MINOR_ENTRY_ACK_PT, TERMS_VERSION, adultTermsAcceptance, entryLegalStamp, minorAcknowledgement } from "@/lib/legal";
 
 describe("minor acknowledgement and guardian acceptance", () => {
   const now = new Date("2026-11-29T15:00:00.000Z");
@@ -47,5 +48,31 @@ describe("minor acknowledgement and guardian acceptance", () => {
     const guardian = readFileSync("app/actions/guardian.ts", "utf8");
     expect(guardian).toContain("guardianConsentFields(");
     expect(guardian).not.toContain("termsAcceptedAt:");
+  });
+
+  it("records an adult submission as acceptance on the entry and the account", () => {
+    const stamp = entryLegalStamp(false, now);
+    expect(stamp.entry).toEqual({ termsAcceptedAt: now, termsVersion: TERMS_VERSION });
+    expect(stamp.user).toEqual({ termsAcceptedAt: now, termsVersion: TERMS_VERSION });
+  });
+
+  it("records a minor submission as an acknowledgement on the entry only", () => {
+    const stamp = entryLegalStamp(true, now);
+    expect(stamp.entry).toEqual({ minorAcknowledgedAt: now });
+    expect(stamp.entry).not.toHaveProperty("termsAcceptedAt");
+    expect(stamp.entry).not.toHaveProperty("termsVersion");
+    expect(stamp.user).toBeNull();
+  });
+
+  it("keeps entry.ts from writing terms acceptance onto a minor account", () => {
+    const source = readFileSync("app/actions/entry.ts", "utf8");
+    expect(source).toContain("entryLegalStamp(minorEntrant, now)");
+    expect(source).toContain("if (legal.user)");
+    expect(source).not.toContain("termsStamp(");
+    expect(source).not.toMatch(/termsAcceptedAt:\s*accepted/);
+    const form = readFileSync("components/Forms.tsx", "utf8");
+    expect(form).toContain("t.minorEntryAck");
+    expect(copy("en").minorEntryAck).toBe(MINOR_ENTRY_ACK_EN);
+    expect(copy("pt").minorEntryAck).toBe(MINOR_ENTRY_ACK_PT);
   });
 });

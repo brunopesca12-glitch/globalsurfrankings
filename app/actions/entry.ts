@@ -16,7 +16,7 @@ import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
-import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, TERMS_VERSION, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -145,7 +145,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   if (!termsBoxChecked(formData.get("surfer"))) return stop(SURFER_LICENSE);
   if (!termsBoxChecked(formData.get("filmer"))) return stop(FILMER_LICENSE);
   if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
-  const accepted = termsStamp();
+  const minorEntrant = access.band === "13-15" || access.band === "16-17";
+  const legal = entryLegalStamp(minorEntrant, now);
 
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
   const spot = access.publicProfile ? String(formData.get("spot") ?? "").trim().slice(0, 80) : "";
@@ -273,17 +274,16 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             reviewStatus,
             modalityCheck: checked.modalityCheck,
             modalityNote,
-            termsAcceptedAt: accepted.termsAcceptedAt,
-            termsVersion: accepted.termsVersion,
+            ...legal.entry,
             capturedAt,
             captureDevice: null,
             captureLat: null,
             captureLng: null,
             metadataNote,
-            surferLicenseAt: accepted.termsAcceptedAt,
-            surferLicenseVersion: accepted.termsVersion,
-            filmerLicenseAt: accepted.termsAcceptedAt,
-            filmerLicenseVersion: accepted.termsVersion,
+            surferLicenseAt: now,
+            surferLicenseVersion: TERMS_VERSION,
+            filmerLicenseAt: now,
+            filmerLicenseVersion: TERMS_VERSION,
           },
         });
         if (intake.readable) {
@@ -314,10 +314,12 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             });
           }
         }
-        await tx.user.update({
-          where: { id: athlete.userId },
-          data: { termsAcceptedAt: accepted.termsAcceptedAt, termsVersion: accepted.termsVersion },
-        });
+        if (legal.user) {
+          await tx.user.update({
+            where: { id: athlete.userId },
+            data: legal.user,
+          });
+        }
         if (jpegs.length > 0) {
           await tx.entryKeyframe.createMany({
             data: jpegs.slice(0, 6).map((frame, position) => ({

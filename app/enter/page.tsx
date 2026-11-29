@@ -81,6 +81,7 @@ export default async function EnterPage() {
           blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
           locale={locale}
+          minor={access.band === "13-15" || access.band === "16-17"}
         />
       </div>
     </div>

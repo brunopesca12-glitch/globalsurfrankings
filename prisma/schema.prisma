@@ -210,10 +210,12 @@ model Entry {
   reviewStatus        ReviewStatus     @default(CLEAR)
   modalityCheck       ModalityCheck?
   modalityNote        String           @default("")
-  /// When the athlete agreed to the Terms of Use for this upload.
+  /// When an adult agreed to the Terms of Use for this upload. Empty for a minor.
   termsAcceptedAt     DateTime?
-  /// Version of the terms accepted for this upload.
+  /// Version of the terms an adult accepted for this upload. Empty for a minor.
   termsVersion        String?
+  /// When a minor ticked the entry box. An acknowledgement, not acceptance of the Terms.
+  minorAcknowledgedAt DateTime?
   /// Capture time read from the file, when the container had one.
   capturedAt          DateTime?
   captureDevice       String?

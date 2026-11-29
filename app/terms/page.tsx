@@ -89,8 +89,12 @@ export default function TermsPage() {
         <p>
           When you upload, you tick two statements: that you are the surfer in the wave, and that you filmed it or
           have the filmer&apos;s permission. Those ticks grant GSR a non-exclusive license to display, rank, and
-          promote the wave. Authorship stays with the surfer and the filmer. Each tick is stored with the time and the
-          terms version, as is your acceptance of these terms at signup and at upload.
+          promote the wave. Authorship stays with the surfer and the filmer. Each of those ticks is stored with the
+          time and the version of that statement. If you are 18 or older, your acceptance of these terms is recorded
+          at signup and again at each entry, on your account and on the entry. If you are 13 to 17, you do not accept
+          these terms. Your guardian accepted them. The box you tick at entry is an acknowledgement that you have read
+          the Rules and that your guardian accepted the Terms. We store the time of that acknowledgement on the entry.
+          We do not store a terms acceptance or a terms version on your account.
         </p>
       </section>
 

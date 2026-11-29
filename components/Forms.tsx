@@ -334,6 +334,7 @@ export function EntryForm({
   blobUpload = false,
   privateUpload = false,
   locale = "en",
+  minor = false,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -343,6 +344,8 @@ export function EntryForm({
   blobUpload?: boolean;
   privateUpload?: boolean;
   locale?: Locale;
+  /** Under 18. The terms box is an acknowledgement, not acceptance. */
+  minor?: boolean;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -539,9 +542,13 @@ export function EntryForm({
           onChange={(event) => setTerms(event.target.checked)}
         />
         <span>
-          <Link href={href("/terms")} className="text-ocean">
-            {t.agreeTerms}
-          </Link>
+          {minor ? (
+            t.minorEntryAck
+          ) : (
+            <Link href={href("/terms")} className="text-ocean">
+              {t.agreeTerms}
+            </Link>
+          )}
         </span>
       </label>
       {uploading ? (

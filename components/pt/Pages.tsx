@@ -90,8 +90,12 @@ export function PtTerms() {
         <p>
           Ao enviar, você marca duas declarações: que você é o surfista na onda, e que você a filmou ou tem a permissão
           de quem filmou. Essas marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a
-          onda. A autoria permanece com o surfista e com quem filmou. Cada marca é guardada com a hora e a versão dos
-          termos, assim como o seu aceite destes termos no cadastro e no envio.
+          onda. A autoria permanece com o surfista e com quem filmou. Cada uma dessas marcas é guardada com a hora e a
+          versão dessa declaração. Se você tem 18 anos ou mais, o seu aceite destes termos é registrado no cadastro e
+          de novo em cada envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos. O
+          responsável os aceitou. A caixa que você marca no envio é um reconhecimento de que você leu as Regras e de
+          que o responsável aceitou os Termos. Guardamos a hora desse reconhecimento no envio. Não guardamos um aceite
+          dos termos nem uma versão dos termos na sua conta.
         </p>
       </section>
 
@@ -228,7 +232,12 @@ export function PtPrivacy() {
             clube, nota nem hashtags.
           </li>
           <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de quadros amostrados.</li>
-          <li>A declaração de onda não publicada que você marca, e a versão dos termos e o horário do seu aceite, na conta e no envio.</li>
+          <li>
+            A declaração de onda não publicada que você marca. Se você tem 18 anos ou mais, a versão dos termos e a
+            hora do seu aceite, na conta e no envio, no cadastro e em cada envio. Se você tem de 13 a 17, o aceite
+            pertence ao responsável. A caixa do envio é um reconhecimento, e guardamos só a hora dele no envio. Não
+            guardamos um aceite dos termos nem uma versão dos termos na sua conta.
+          </li>
           <li>Cédulas de julgamento: quais ondas você comparou e a ordem que guardou. Cédulas individuais não são publicadas.</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
         </ul>
