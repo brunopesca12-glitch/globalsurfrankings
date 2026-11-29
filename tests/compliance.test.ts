@@ -270,6 +270,7 @@ describe("guardian links", () => {
       termsVersion: TERMS_VERSION,
     });
     expect(letter.text).toContain("https://gsr.surf/guardian/accept?token=a");
+    expect(letter.text).toContain("I don't authorize this, delete the account");
     expect(letter.text).toContain("https://gsr.surf/guardian/delete?token=d");
     expect(letter.text).toContain("https://gsr.surf/guardian/manage?token=m");
     expect(letter.text).toContain("Judges see the video");
