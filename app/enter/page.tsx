@@ -69,7 +69,7 @@ export default async function EnterPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
       <h1 className="mt-2 font-serif text-5xl">{t.enterTitle}</h1>
       <p className="mt-4 text-ink/75">
-        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
+        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. {t.weekNow}: {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.
       </p>
       <div className="mt-8">

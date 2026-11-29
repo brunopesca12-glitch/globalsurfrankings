@@ -25,7 +25,7 @@ export async function Footer() {
       <div className="mx-auto max-w-6xl px-5 py-8 text-sm text-ink/70">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
           {FOOTER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="hover:text-ocean">
+            <LocaleHref key={link.href} href={link.href} locale={locale} className="hover:text-ocean">
               {t[FOOTER_KEY[link.href]]}
             </LocaleHref>
           ))}

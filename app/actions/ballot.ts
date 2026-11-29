@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
+import { minorVideoSaveRefused } from "@/lib/minor-hold";
 
 export async function castComparison(formData: FormData) {
   const session = await auth();
@@ -49,6 +50,7 @@ export async function saveRanking(formData: FormData) {
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
   const order = String(formData.get("order") ?? "");
+  if (await minorVideoSaveRefused(ballotId)) redirect("/judge/ballot?error=held");
   const outcome = await saveRankingOrder(session.user.id, ballotId, order);
   if (outcome === "saved") redirect("/judge/ballot?sealed=1");
   redirect("/judge/ballot?error=1");

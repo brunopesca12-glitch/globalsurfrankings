@@ -10,6 +10,7 @@ import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { hrefForLocale } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Place the wave" };
 
@@ -52,11 +53,11 @@ export default async function BallotPage({
             </form>
           ) : null}
           {queue.pending > 0 ? (
-            <Link href="/judge/ballot" className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+            <Link href={hrefForLocale("/judge/ballot", locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
               {t.nextWave}
             </Link>
           ) : (
-            <Link href="/judge" className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+            <Link href={hrefForLocale("/judge", locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
               {t.doneWeek}
             </Link>
           )}
@@ -70,7 +71,7 @@ export default async function BallotPage({
       <div className="mx-auto max-w-xl px-5 py-16">
         <h1 className="font-serif text-5xl">{t.nothing}</h1>
         <p className="mt-4 text-lg text-ink/75">{t.nothingBody}</p>
-        <Link href="/judge" className="mt-6 inline-block text-ocean">
+        <Link href={hrefForLocale("/judge", locale)} className="mt-6 inline-block text-ocean">
           {t.back}
         </Link>
       </div>
@@ -89,7 +90,7 @@ export default async function BallotPage({
           </p>
         ) : null}
         <p className="mt-4 text-lg text-ink/75">{only ? t.onlyBody : t.nothingBody}</p>
-        {only ? (
+        {only && !minorQueueNotice(judgeAccessSecret(), ranking?.minorCount ?? 0) ? (
           <form action={saveRanking} className="mt-8">
             <input type="hidden" name="ballotId" value={queue.ballot.id} />
             <input type="hidden" name="order" value={only.key} />
@@ -98,7 +99,7 @@ export default async function BallotPage({
             </button>
           </form>
         ) : (
-          <Link href="/judge" className="mt-6 inline-block text-ocean">
+          <Link href={hrefForLocale("/judge", locale)} className="mt-6 inline-block text-ocean">
             {t.back}
           </Link>
         )}
@@ -125,6 +126,7 @@ export default async function BallotPage({
         already={ranking.already}
         compared={ranking.compared}
         locale={locale}
+        videosHeld={minorQueueNotice(judgeAccessSecret(), ranking.minorCount)}
       />
       <div className="mt-8 max-w-md border border-line bg-white px-4 py-4">
         <p className="mb-3 text-sm text-ink/70">

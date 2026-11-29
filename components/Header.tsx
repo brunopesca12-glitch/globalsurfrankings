@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
+import { hrefForLocale } from "@/lib/locale-path";
 import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -63,17 +64,18 @@ export async function Header() {
   const locale = await getLocale();
   const t = copy(locale);
   const viewer = await loadViewer();
+  const go = (path: string) => hrefForLocale(path, locale);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
-        <LocaleHref href="/" className="mr-auto flex items-baseline gap-2">
+        <LocaleHref href="/" locale={locale} className="mr-auto flex items-baseline gap-2">
           <span className="font-serif text-2xl tracking-tight">GSR</span>
           <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 sm:inline">Global Surf Rankings</span>
         </LocaleHref>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {HEADER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
+            <LocaleHref key={link.href} href={link.href} locale={locale} className="text-ink/80 hover:text-ocean">
               {t[NAV_KEY[link.href]]}
             </LocaleHref>
           ))}
@@ -82,27 +84,27 @@ export async function Header() {
         <div className="flex items-center gap-3 text-sm">
           {viewer.signedIn ? (
             <>
-              <LocaleHref href="/enter" className="hover:text-ocean">
+              <LocaleHref href="/enter" locale={locale} className="hover:text-ocean">
                 {t.enter}
               </LocaleHref>
-              <Link href="/my-waves" className="hover:text-ocean">
+              <Link href={go("/my-waves")} className="hover:text-ocean">
                 {t.myWaves}
               </Link>
               {viewer.judge?.college ? (
-                <Link href="/judge" className="hover:text-ocean">
+                <Link href={go("/judge")} className="hover:text-ocean">
                   {t.judge}
                   {viewer.judge.pending > 0 ? ` (${viewer.judge.pending})` : ""}
                 </Link>
               ) : null}
-              <Link href="/profile" className="hover:text-ocean">
+              <Link href={go("/profile")} className="hover:text-ocean">
                 {t.profile}
               </Link>
               {viewer.role === "ADMIN" ? (
                 <>
-                  <Link href="/admin/judge" className="hover:text-ocean">
+                  <Link href={go("/admin/judge")} className="hover:text-ocean">
                     {t.admin}
                   </Link>
-                  <Link href="/admin/review" className="hover:text-ocean">
+                  <Link href={go("/admin/review")} className="hover:text-ocean">
                     {t.review}
                   </Link>
                 </>
@@ -111,10 +113,10 @@ export async function Header() {
             </>
           ) : (
             <>
-              <LocaleHref href="/sign-in" className="hover:text-ocean">
+              <LocaleHref href="/sign-in" locale={locale} className="hover:text-ocean">
                 {t.signIn}
               </LocaleHref>
-              <LocaleHref href="/sign-up" className="bg-ocean px-3 py-1.5 text-paper">
+              <LocaleHref href="/sign-up" locale={locale} className="bg-ocean px-3 py-1.5 text-paper">
                 {t.signUp}
               </LocaleHref>
             </>

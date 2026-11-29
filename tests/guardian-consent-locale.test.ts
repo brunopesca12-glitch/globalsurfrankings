@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { guardianConsentBundle, validateGuardianConsentSubmission } from "@/lib/guardian";
-import { minorQueueNotice } from "@/lib/judge-access-policy";
+import { minorHoldBlocksSave, minorQueueNotice } from "@/lib/judge-access-policy";
 import { guardianLinkLocale } from "@/lib/locale-path";
 
 describe("guardian consent locale follows the link, not the cookie", () => {
@@ -44,6 +44,29 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     ).toBe(false);
   });
 
+  it("rejects a tampered hash, text, or version", () => {
+    const shown = guardianConsentBundle("en");
+    expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", hash: `${shown.hash}ff` }).ok).toBe(false);
+    expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", text: `${shown.text}\nextra` }).ok).toBe(false);
+    expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", version: "1999-01-01" }).ok).toBe(false);
+    const portuguese = guardianConsentBundle("pt");
+    expect(validateGuardianConsentSubmission({ ...portuguese, pathname: "/pt/guardian/accept" }).ok).toBe(true);
+    expect(validateGuardianConsentSubmission({ ...portuguese, pathname: "/pt/guardian/accept", hash: "0".repeat(64) }).ok).toBe(false);
+  });
+
+  it("renew, revoke, and delete follow the link locale", () => {
+    const action = readFileSync("app/actions/guardian.ts", "utf8");
+    for (const name of ["renewGuardianVideoLicense", "revokeGuardianConsent", "deleteMinorByGuardian", "deleteByGuardianManage"]) {
+      const start = action.indexOf(`export async function ${name}`);
+      const next = action.indexOf("export async function", start + 10);
+      const body = action.slice(start, next === -1 ? undefined : next);
+      expect(body).toContain("guardianPageLocale()");
+      expect(body).toContain("keepPtPath");
+    }
+    const manage = readFileSync("app/guardian/manage/page.tsx", "utf8");
+    expect(manage).toContain('licenseState === "revoked" || query.done === "revoked" ? null');
+  });
+
   it("renders and stores from the same bundle", () => {
     const page = readFileSync("app/guardian/accept/page.tsx", "utf8");
     expect(page).toContain("guardianPageLocale()");
@@ -64,5 +87,16 @@ describe("minor video notice", () => {
     expect(minorQueueNotice("secret", 2)).toBe(false);
     expect(readFileSync("components/RankSet.tsx", "utf8")).toContain("t.wavePrivate");
     expect(readFileSync("components/RankSet.tsx", "utf8")).not.toContain("A private link cannot be watched");
+    expect(readFileSync("components/RankSet.tsx", "utf8")).not.toContain("fetch(card.src)");
+    expect(readFileSync("components/RankSet.tsx", "utf8")).toContain("t.tryAgain");
+    expect(minorHoldBlocksSave(null, true)).toBe(true);
+    expect(minorHoldBlocksSave(null, false)).toBe(false);
+    expect(minorHoldBlocksSave("secret", true)).toBe(false);
+    const save = readFileSync("app/actions/ballot.ts", "utf8");
+    const seat = readFileSync("app/actions/feed.ts", "utf8");
+    expect(save).toContain("minorVideoSaveRefused");
+    expect(seat).toContain("minorVideoSaveRefused");
+    expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("t.videoUnavailable");
+    expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("if (videoHeld)");
   });
 });

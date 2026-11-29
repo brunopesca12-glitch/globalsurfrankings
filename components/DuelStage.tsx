@@ -123,11 +123,14 @@ export function JudgeFeed({
   eye,
   quorum: _quorum = 7,
   locale = "en",
+  videoHeld = false,
 }: {
   initial: FeedCard;
   eye: EyeSnapshot | null;
   quorum?: number;
   locale?: Locale;
+  /** The secret is missing and this pair includes a minor. Do not play or save. */
+  videoHeld?: boolean;
 }) {
   const t = copy(locale);
   const [card, setCard] = useState(initial);
@@ -207,6 +210,19 @@ export function JudgeFeed({
           <Link href="/lineup" className="mt-8 inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
             {t.openLineup}
           </Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (videoHeld) {
+    return (
+      <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
+        <Chrome eye={score} label={card.kind === "calibration" ? "Eye check" : "Blind"} />
+        <div className="flex flex-1 flex-col justify-center px-6">
+          <p className="max-w-md font-serif text-4xl leading-tight" role="status">
+            {t.videoUnavailable}
+          </p>
         </div>
       </section>
     );

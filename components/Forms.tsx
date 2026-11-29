@@ -11,9 +11,8 @@ import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
-import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
-import type { Locale } from "@/lib/locale-path";
+import { hrefForLocale, type Locale } from "@/lib/locale-path";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
 const button = "bg-ocean px-4 py-2 text-paper disabled:opacity-60";
@@ -140,7 +139,7 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
   const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
   const minor = minAge === 13 && (band === "13-15" || band === "16-17");
   const t = copy(locale);
-  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
+  const href = (path: string) => hrefForLocale(path, locale);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
@@ -366,7 +365,7 @@ export function EntryForm({
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
   const t = copy(locale);
-  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
+  const href = (path: string) => hrefForLocale(path, locale);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     setLocalError(null);
@@ -433,26 +432,26 @@ export function EntryForm({
       <input type="hidden" name="locale" value={locale} />
       {localError || state.error ? null : pendingBallots > 0 ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
-          {dutyStatusLine(pendingBallots)}{" "}
-          <Link href="/judge" className="text-ocean">
-            Open the queue
+          {pendingBallots <= 0 ? t.dutyCurrent : pendingBallots === 1 ? t.dutyPendingOne : t.dutyPending.replace("{count}", String(pendingBallots))}{" "}
+          <Link href={href("/judge")} className="text-ocean">
+            {t.openQueue}
           </Link>
         </p>
       ) : null}
       {localError || state.error ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
-          You already entered a wave in {selected.name} this week.
+          {t.alreadyEntered.replace("{name}", selected.name)}
         </p>
       ) : null}
       <label className="block text-sm">
-        Title in your division
+        {t.divisionTitle}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>
               {theme.name}
-              {theme.poolOnly ? " · pool" : ""}
-              {theme.oceanOnly ? " · ocean only" : ""}
-              {usedSlugs.includes(theme.slug) ? " · entered this week" : ""}
+              {theme.poolOnly ? ` · ${t.poolTag}` : ""}
+              {theme.oceanOnly ? ` · ${t.oceanOnlyTag}` : ""}
+              {usedSlugs.includes(theme.slug) ? ` · ${t.enteredWeekTag}` : ""}
             </option>
           ))}
         </select>
@@ -460,7 +459,7 @@ export function EntryForm({
         {privateUpload ? (
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
-            <span>This video shows no coordinates, address, school, or names.</span>
+            <span>{t.clearPicture}</span>
           </label>
         ) : null}
       </label>
@@ -513,7 +512,7 @@ export function EntryForm({
         {t.fileHelp} MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
-        Break
+        {t.breakName}
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
       <label className="flex items-start gap-2 text-sm">
@@ -571,8 +570,9 @@ export function EntryForm({
       {uploading ? (
         <div>
           <p className="text-sm" role="status">
-            Uploading{progress == null ? "" : ` ${progress}%`}
-            {attempt > 1 ? " · trying again" : ""}. Keep this page open. If the connection drops, the upload starts again.
+            {t.uploadingStatus}
+            {progress == null ? "" : ` ${progress}%`}
+            {attempt > 1 ? ` · ${t.tryAgain}` : ""}. {t.keepPageOpen}
           </p>
           <div
             className="mt-2 h-1 bg-line"
