@@ -71,7 +71,7 @@ export default async function BoardPage({
       ) : (
         <>
           <p className="mt-8 text-sm text-ink/70">
-            This modality is its own contest. Monday at noon, Brasília time, publishes its places on this board. N ={" "}
+            This modality is its own contest. Monday at 12:00, Brasília time, publishes its places on this board. N ={" "}
             {board.placedAthletes} athletes placed · age division {CATEGORY_LABEL[category]} · gender division {sexLabel(sex)}. Points use S ={" "}
             {board.entrants} waves entered, base × √(S/100), until the season closes.
           </p>

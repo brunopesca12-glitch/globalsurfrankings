@@ -7,16 +7,7 @@ const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none fo
 export function SponsorContact() {
   const operator = operatorName();
   if (!sponsorFormEnabled()) {
-    return (
-      <div className="mt-4 border border-line bg-white px-4 py-4">
-        <p>This is an expression of interest only. The form is not open yet.</p>
-        <p className="mt-3 select-all break-all text-base font-medium text-ink">{PARTNER_EMAIL}</p>
-        <p className="mt-3 text-sm text-ink/75">
-          We are not selling a sponsorship, a seat, or a slice, and we do not list a price.
-        </p>
-        <p className="mt-3 text-sm text-ink/75">Privacy requests stay at privacy@gsr.surf.</p>
-      </div>
-    );
+    return <p>The partnerships channel will be announced on this page.</p>;
   }
 
   return (

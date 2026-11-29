@@ -2,7 +2,7 @@
 export const BOARD_DROP_ZONE = "America/Sao_Paulo";
 export const BOARD_DROP_HOUR = 12;
 export const BOARD_DROP_CRON = "0 15 * * 1";
-export const BOARD_DROP_LABEL = "noon (Brasília time)";
+export const BOARD_DROP_LABEL = "12:00 (Brasília time)";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

@@ -75,8 +75,8 @@ export default function SponsorsPage() {
         <p>
           This site does not sell a sponsorship, and it does not list a price, a logo placement, exclusivity, or a
           package. Nothing here is an offer. A conversation starts as an expression of interest only. Seats and
-          slices, if ever offered, would be sold by a competitive bidding process, never an auction, and only when
-          formal invoicing exists. None is for sale on this page.
+          slices, if ever offered, would be sold by a competitive bidding process, and only when formal invoicing
+          exists. None is for sale on this page.
         </p>
       </GuideSection>
 

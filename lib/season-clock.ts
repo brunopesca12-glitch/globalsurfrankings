@@ -23,7 +23,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: PRESEASON.name,
-      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at noon (Brasília time).`,
+      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 (Brasília time).`,
     };
   }
   if (window === "before") {
@@ -31,7 +31,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
-      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at noon (Brasília time).`,
+      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 (Brasília time).`,
     };
   }
   const active = season ?? seasonOn(today);
@@ -48,7 +48,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
     phase: "live",
     weekKey: key,
     headline: `This week ${key}`,
-    detail: "Verdicts publish Monday at noon (Brasília time).",
+    detail: "Verdicts publish Monday at 12:00 (Brasília time).",
   };
 }
 

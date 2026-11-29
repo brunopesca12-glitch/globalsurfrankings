@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GuidePage } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
-import { PARTNER_EMAIL, sponsorFormEnabled } from "@/lib/public-site";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
 
@@ -35,9 +34,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How do I get in touch?",
-        a: sponsorFormEnabled()
-          ? `The form on the sponsors page is an expression of interest. It is not a sale. The address is ${PARTNER_EMAIL}. Privacy requests go to privacy@gsr.surf.`
-          : `This is an expression of interest only. The form is not open yet. Write to ${PARTNER_EMAIL}. We are not selling a sponsorship, a seat, or a slice, and we do not list a price. Privacy requests go to privacy@gsr.surf.`,
+        a: "The partnerships channel will be announced on this page.",
       },
     ],
   },
@@ -76,7 +73,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is the verdict?",
-        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the published quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have recorded a place. Short of that quorum, it waits until the next Monday. The panel rules are published in the Regulation.",
+        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the published quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have recorded a place. Short of that quorum, it waits until the next Monday. The Regulation will be published before the season opens.",
       },
       {
         q: "What is a receipt?",
@@ -91,7 +88,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Sign up. Comparing waves on the home page before you have an account is only a trial. How a seat is earned is on the judges page. The judging model that turns those seats into a Monday place follows the Rules. The panel rules are published in the Regulation.",
+        a: "Sign up. Comparing waves on the home page before you have an account is only a trial. How a seat is earned is on the judges page. The judging model that turns those seats into a Monday place follows the Rules. The Regulation will be published before the season opens.",
       },
       {
         q: "What is a check comparison?",
@@ -103,7 +100,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What is the quorum?",
-        a: "The published quorum of judges who have completed a check comparison and are allowed to judge that modality. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next Monday. The panel rules are published in the Regulation.",
+        a: "The published quorum of judges who have completed a check comparison and are allowed to judge that modality. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next Monday. The Regulation will be published before the season opens.",
       },
       {
         q: "Who hosts Monday?",

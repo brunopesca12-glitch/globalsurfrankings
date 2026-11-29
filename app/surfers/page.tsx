@@ -139,7 +139,7 @@ export default function SurfersPage() {
           The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked only when the published
           quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have
           recorded a place. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next
-          Monday. The panel rules are published in the Regulation.
+          Monday. The Regulation will be published before the season opens.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.

@@ -7,7 +7,7 @@ import { COLLEGE_SEAT_LABEL } from "@/lib/tribunal";
 
 export const metadata: Metadata = {
   title: "Judges",
-  description: "How judging works on Global Surf Rankings: comparative duels, anonymous judges, and panel rules in the Regulation.",
+  description: "How judging works on Global Surf Rankings: comparative duels and anonymous judges. The Regulation will be published before the season opens.",
 };
 
 export default function JudgesPage() {
@@ -17,7 +17,7 @@ export default function JudgesPage() {
     <GuidePage
       eyebrow="Compare the waves"
       title="Judges"
-      lede="A judge watches two waves and says which one goes higher. The surfer is not shown. The panel rules are published in the Regulation."
+      lede="A judge watches two waves and says which one goes higher. The surfer is not shown. The Regulation will be published before the season opens."
     >
       <GuideSection title="How a seat is earned">
         <p>How a seat is earned is described here. The judging model that turns those seats into a Monday place follows the Rules.</p>
@@ -60,8 +60,8 @@ export default function JudgesPage() {
           already known. It tests whether the judge sees the same difference. It does not change a surfer&apos;s place.
         </p>
         <p>
-          To be judged, you judge. Your entry joins Monday when this week&apos;s queue is complete. The panel rules are
-          published in the Regulation. The rules that are already public are on the{" "}
+          To be judged, you judge. Your entry joins Monday when this week&apos;s queue is complete. The Regulation
+          will be published before the season opens. The rules that are already public are on the{" "}
           <Link href="/rules" className="text-ocean hover:underline">rules</Link> page.
         </p>
       </GuideSection>
@@ -88,7 +88,7 @@ export default function JudgesPage() {
           A wave is ranked only when the published quorum of judges who have completed a check comparison, and who are
           allowed to judge that modality, have recorded a place. A judge counts once. Short of that quorum, the wave
           is not ranked and waits until the next Monday. The verdict is published every Monday at 12:00 São Paulo time.
-          The panel rules are published in the Regulation.
+          The Regulation will be published before the season opens.
         </p>
       </GuideSection>
 

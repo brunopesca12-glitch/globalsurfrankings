@@ -88,7 +88,7 @@ export default async function MyEntriesPage() {
               {status.note ? <span className="ml-2 text-ink/70">{status.note}</span> : null}
             </p>
             <p className="mt-1 text-sm">
-              {wavePoints(entry) > 0 ? "Placement published." : "Awaiting verdict."}{" "}
+              {wavePoints(entry) > 0 ? "Placement published." : "Results come out Monday at 12:00, Brasília time."}{" "}
               <Link className="text-ocean" href={`/videos/${entry.id}/receipt`}>
                 Receipt
               </Link>

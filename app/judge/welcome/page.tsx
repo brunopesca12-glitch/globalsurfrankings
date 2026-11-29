@@ -42,7 +42,7 @@ export default async function WelcomePage() {
         {queue.destination
           ? `You're judging: ${queue.destination.event} · ${queue.destination.edition}.`
           : "When waves are waiting, you rank them against each other."}{" "}
-        Best at the top. Names stay hidden. Monday at noon, Brasília time, publishes the week&apos;s results.
+        Best at the top. Names stay hidden. Monday at 12:00, Brasília time, publishes the week&apos;s results.
       </p>
       <form action={finishOnboarding} className="mt-8">
         <input type="hidden" name="next" value="/judge/ballot" />
