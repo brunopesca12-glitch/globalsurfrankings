@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import PrivacyPage from "@/app/privacy/page";
+import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";
 
 vi.mock("next/link", () => ({
@@ -42,11 +44,26 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).not.toMatch(/seis modalidades/);
     expect(pages[2]).toContain("As candidaturas de juiz serão anunciadas nesta página.");
     expect(pages[2]).not.toMatch(/13 a 17/);
-    const notice = "Rascunho — em revisão jurídica; versão final antes do lançamento.";
-    expect(pages[7]).toContain(notice);
-    expect(pages[8]).toContain(notice);
-    expect(pages[8]).toContain("{{CONTROLADOR_NOME}}");
-    expect(pages[8]).toContain("art. 33");
+    const notice = "Minuta — em revisão jurídica; versão final antes do lançamento";
+    const terms = pages[7];
+    const privacy = pages[8];
+    expect(terms.indexOf(notice)).toBeGreaterThanOrEqual(0);
+    expect(terms.indexOf(notice)).toBeLessThan(terms.indexOf("<h1"));
+    expect(privacy.indexOf(notice)).toBeLessThan(privacy.indexOf("<h1"));
+    expect(privacy).toContain("{{CONTROLADOR_NOME}}");
+    expect(privacy).toContain("art. 33");
+    expect(privacy).toContain("nome do responsável");
+    expect(privacy).toContain("vínculo");
+    expect(privacy).toContain("Divisão de gênero e país");
+    expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
+    expect(pages[4]).toContain("arquivo original da câmera, inteiro, sem cortes");
+    const enTerms = html(createElement(TermsPage));
+    const enPrivacy = html(createElement(PrivacyPage));
+    const headings = (markup: string) => markup.match(/<h2\b/g)?.length ?? 0;
+    expect(headings(terms)).toBe(headings(enTerms));
+    expect(headings(privacy)).toBe(headings(enPrivacy));
+    expect(enPrivacy.indexOf("Draft — under legal review; final version before launch")).toBeLessThan(enPrivacy.indexOf("<h1"));
+    expect(enPrivacy).toContain("the relationship");
   });
 
   it("stores the Portuguese source without DEV notes", () => {

@@ -38,7 +38,7 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Enter a wave that has never been posted on any social network or platform. One wave per week in each
+          The original camera file is required, whole and uncut. Enter a wave that has never been posted on any social network or platform. One wave per week in each
           modality, including Wave Pool. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
           shape: a Wave Pool entry belongs in Wave Pool, an ocean wave does not, a frontside line

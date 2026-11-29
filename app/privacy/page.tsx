@@ -158,8 +158,8 @@ export default function PrivacyPage() {
             <p>
               The guardian&apos;s acceptance is separate from the Terms of Use. It says that judges see the video, that the
               public profile stays closed, and that the consent record is kept for five years and then deleted. The record
-              holds the time, the network address, the browser, the guardian&apos;s email, and a keyed hash of the
-              surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
+              holds the time, the network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the
+              relationship, and a keyed hash of the surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
               including after the one-year delete link has expired. Revocation removes the videos and returns the account
               to waiting.
             </p>
