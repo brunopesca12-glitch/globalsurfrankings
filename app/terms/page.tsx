@@ -18,8 +18,7 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">The service</h2>
         <p>
           Global Surf Rankings (&ldquo;GSR&rdquo;) is an asynchronous surf circuit. You enter a wave, peers place it,
-          and Monday publishes an ordinal place. Season points and ranking status are published. Taking part does not
-          create a right to a prize, a payment, or remuneration.
+          and Monday publishes an ordinal place. Season points and ranking status are published.
         </p>
       </section>
 

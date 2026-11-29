@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
 import { readMinimumAge } from "@/lib/min-age";
-import { NO_PAYMENT_RIGHT } from "@/lib/prize";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Rules" };
@@ -15,8 +14,7 @@ export default function RulesPage() {
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
         GSR runs the competition in public. Surfers enter waves. Judges place them. Every Monday at noon,
-        Brasília time, the places are published. Season points and ranking status are published. Entry is free.{" "}
-        {NO_PAYMENT_RIGHT}
+        Brasília time, the places are published. Season points and ranking status are published. Entry is free.
       </p>
 
       <section className="mt-12">
