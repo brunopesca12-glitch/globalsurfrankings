@@ -68,9 +68,12 @@ export default function PrivacyPage() {
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>
             The unpublished-wave statement you tick. If you are 18 or older, the terms version and the time of your
-            acceptance, on the account and on the entry, at signup and at each entry. If you are 13 to 17, acceptance
-            belongs to the guardian. The entry box is an acknowledgement, and we store only its time on the entry. We
-            do not store a terms acceptance or a terms version on your account.
+            acceptance, on the account and on the entry, at signup and at each entry, and the time and version of the
+            license your two video ticks grant. If you are 13 to 17, acceptance and the video license belong to the
+            guardian. That license covers judging and ranking only, not public display or promotion. The guardian
+            consent record stores the license text and its version. Your entry ticks only declare that you are the
+            surfer and that you filmed the wave or have permission. We store the time of those acknowledgements on the
+            entry. We do not store a license, a terms acceptance, or a terms version on your account.
           </li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
           <li>Reports that a wave was already published, and notes on that review.</li>

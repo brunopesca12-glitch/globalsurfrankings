@@ -58,7 +58,7 @@ export default async function GuardianAcceptPage({
           <input className="mt-1" type="checkbox" name="adult" value="on" required />
           <span>{CONSENT_STATEMENTS.authority}</span>
         </label>
-        {(["account", "judges", "closed", "record"] as const).map((key) => (
+        {(["account", "judges", "license", "closed", "record"] as const).map((key) => (
           <label key={key} className="flex items-start gap-2 border border-line bg-white px-3 py-3 text-sm">
             <input className="mt-1" type="checkbox" name={key} value="on" required />
             <span>{CONSENT_STATEMENTS[key]}</span>

@@ -1,4 +1,11 @@
-import { MINOR_ENTRY_ACK_EN, MINOR_ENTRY_ACK_PT } from "@/lib/legal";
+import {
+  MINOR_ENTRY_ACK_EN,
+  MINOR_ENTRY_ACK_PT,
+  MINOR_FILMER_FACT_EN,
+  MINOR_FILMER_FACT_PT,
+  MINOR_SURFER_FACT_EN,
+  MINOR_SURFER_FACT_PT,
+} from "@/lib/legal";
 import type { Locale } from "@/lib/locale-path";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
@@ -78,8 +85,10 @@ const en = {
   ocean: "Ocean",
   environment: "Environment",
   breakName: "Break",
-  surferBox: "I am the surfer in this wave.",
-  filmerBox: "I filmed it, or I have the filmer's permission. Authorship stays with the surfer and the filmer.",
+  surferBox: "I am the surfer in this wave. I grant GSR a non-exclusive license to display, rank, and promote it.",
+  filmerBox: "I filmed this wave, or I have the filmer's permission. I grant GSR a non-exclusive license to display, rank, and promote it.",
+  minorSurferFact: MINOR_SURFER_FACT_EN,
+  minorFilmerFact: MINOR_FILMER_FACT_EN,
   unpublishedBox: "This wave has never been posted on any social network or platform.",
   agreeTerms: "I agree to the Terms.",
   minorEntryAck: MINOR_ENTRY_ACK_EN,
@@ -212,8 +221,10 @@ const pt: typeof en = {
   ocean: "Oceano",
   environment: "Ambiente",
   breakName: "Pico",
-  surferBox: "Eu sou o surfista nesta onda.",
-  filmerBox: "Eu filmei, ou tenho a permissão de quem filmou. A autoria fica com o surfista e com quem filmou.",
+  surferBox: "Eu sou o surfista nesta onda. Concedo à GSR uma licença não exclusiva para exibir, classificar e promover.",
+  filmerBox: "Eu filmei, ou tenho a permissão de quem filmou. Concedo à GSR uma licença não exclusiva para exibir, classificar e promover.",
+  minorSurferFact: MINOR_SURFER_FACT_PT,
+  minorFilmerFact: MINOR_FILMER_FACT_PT,
   unpublishedBox: "Esta onda nunca foi publicada em rede social ou outra plataforma.",
   agreeTerms: "Concordo com os Termos.",
   minorEntryAck: MINOR_ENTRY_ACK_PT,

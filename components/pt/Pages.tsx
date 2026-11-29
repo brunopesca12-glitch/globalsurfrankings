@@ -89,13 +89,14 @@ export function PtTerms() {
         </p>
         <p>
           Ao enviar, você marca duas declarações: que você é o surfista na onda, e que você a filmou ou tem a permissão
-          de quem filmou. Essas marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a
-          onda. A autoria permanece com o surfista e com quem filmou. Cada uma dessas marcas é guardada com a hora e a
-          versão dessa declaração. Se você tem 18 anos ou mais, o seu aceite destes termos é registrado no cadastro e
-          de novo em cada envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos. O
-          responsável os aceitou. A caixa que você marca no envio é um reconhecimento de que você leu as Regras e de
-          que o responsável aceitou os Termos. Guardamos a hora desse reconhecimento no envio. Não guardamos um aceite
-          dos termos nem uma versão dos termos na sua conta.
+          de quem filmou. A autoria permanece com o surfista e com quem filmou. Se você tem 18 anos ou mais, essas
+          marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a onda, e guardamos a
+          hora e a versão dessa licença no envio. O seu aceite destes termos é registrado no cadastro e de novo em cada
+          envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos e não concede essa
+          licença. O responsável aceitou os termos e concedeu uma licença limitada ao julgamento e ao ranking, sem
+          exibição pública nem promoção. As caixas que você marca no envio só declaram os fatos. Guardamos a hora
+          desses reconhecimentos no envio. Os campos de licença ficam vazios. Não guardamos um aceite dos termos nem
+          uma versão dos termos na sua conta.
         </p>
       </section>
 
@@ -234,9 +235,13 @@ export function PtPrivacy() {
           <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de quadros amostrados.</li>
           <li>
             A declaração de onda não publicada que você marca. Se você tem 18 anos ou mais, a versão dos termos e a
-            hora do seu aceite, na conta e no envio, no cadastro e em cada envio. Se você tem de 13 a 17, o aceite
-            pertence ao responsável. A caixa do envio é um reconhecimento, e guardamos só a hora dele no envio. Não
-            guardamos um aceite dos termos nem uma versão dos termos na sua conta.
+            hora do seu aceite, na conta e no envio, no cadastro e em cada envio, e a hora e a versão da licença que as
+            duas marcas do vídeo concedem. Se você tem de 13 a 17, o aceite e a licença do vídeo pertencem ao
+            responsável. Essa licença cobre só o julgamento e o ranking, não a exibição pública nem a promoção. O
+            registro de consentimento do responsável guarda o texto da licença e a versão. Suas marcas no envio só
+            declaram que você é o surfista e que filmou a onda ou tem permissão. Guardamos a hora desses
+            reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua
+            conta.
           </li>
           <li>Cédulas de julgamento: quais ondas você comparou e a ordem que guardou. Cédulas individuais não são publicadas.</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>

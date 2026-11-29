@@ -32,6 +32,33 @@ export function minorAcknowledgement(now = new Date()): { minorAcknowledgedAt: D
 
 export const MINOR_ENTRY_ACK_EN = "I have read the Rules; my guardian accepted the Terms";
 export const MINOR_ENTRY_ACK_PT = "Li as Regras; meu responsável aceitou os Termos";
+export const MINOR_SURFER_FACT_EN = "I am the surfer in this wave";
+export const MINOR_FILMER_FACT_EN = "I filmed this, or I have permission from whoever filmed it";
+export const MINOR_SURFER_FACT_PT = "Sou o surfista desta onda";
+export const MINOR_FILMER_FACT_PT = "Filmei ou tenho permissão de quem filmou";
+
+/**
+ * Adults grant the display license with the two ticks.
+ * Minors only acknowledge the facts. The license stays on the guardian's consent.
+ */
+export function entryFactStamp(minor: boolean, now = new Date()) {
+  if (minor) {
+    return {
+      surferAcknowledgedAt: now,
+      filmerAcknowledgedAt: now,
+      surferLicenseAt: null,
+      surferLicenseVersion: null,
+      filmerLicenseAt: null,
+      filmerLicenseVersion: null,
+    };
+  }
+  return {
+    surferLicenseAt: now,
+    surferLicenseVersion: TERMS_VERSION,
+    filmerLicenseAt: now,
+    filmerLicenseVersion: TERMS_VERSION,
+  };
+}
 
 /**
  * Adult entry: terms acceptance on the entry and on the account.

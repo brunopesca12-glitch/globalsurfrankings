@@ -508,7 +508,7 @@ export function EntryForm({
           checked={surfer}
           onChange={(event) => setSurfer(event.target.checked)}
         />
-        <span>{t.surferBox}</span>
+        <span>{minor ? t.minorSurferFact : t.surferBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -519,7 +519,7 @@ export function EntryForm({
           checked={filmer}
           onChange={(event) => setFilmer(event.target.checked)}
         />
-        <span>{t.filmerBox}</span>
+        <span>{minor ? t.minorFilmerFact : t.filmerBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input

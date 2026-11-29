@@ -4,10 +4,17 @@ import { TERMS_VERSION } from "@/lib/legal";
 export const CONSENT_RETENTION_MS = 5 * 365.25 * 24 * 60 * 60 * 1000;
 export const MANAGE_TTL_MS = CONSENT_RETENTION_MS;
 
+export const GUARDIAN_VIDEO_LICENSE_VERSION = "2026-11-29";
+
+/** Judging and ranking only. No public display and no promotion. */
+export const GUARDIAN_VIDEO_LICENSE =
+  "I grant GSR a license to use this surfer's videos only for judging and ranking. The license does not include public display or promotion.";
+
 export const CONSENT_STATEMENTS = {
   authority: "I am 18 or older and I have legal authority over this surfer.",
   account: "GSR may store the nickname, email, and date of birth to run the account.",
   judges: "Judges see the video. The public does not, while the surfer is under 18.",
+  license: GUARDIAN_VIDEO_LICENSE,
   closed: "The profile and videos stay closed after the 18th birthday until the surfer opts in.",
   record: "This consent record is kept for five years, then deleted.",
 } as const;
@@ -167,6 +174,7 @@ export function guardianConsentLetter(input: {
       input.manageUrl,
       "",
       "Judges see the video. The public profile stays closed until the surfer is 18 and opts in.",
+      `You grant a license, version ${GUARDIAN_VIDEO_LICENSE_VERSION}, to use the videos only for judging and ranking. That license does not include public display or promotion.`,
       "The consent record is kept for five years.",
       "",
       "Português",
@@ -190,6 +198,7 @@ export function guardianConsentLetter(input: {
       input.manageUrl,
       "",
       "Os juízes veem o vídeo. O perfil público fica fechado até o surfista completar 18 anos e optar por abrir.",
+      `Você concede uma licença, versão ${GUARDIAN_VIDEO_LICENSE_VERSION}, para usar os vídeos só no julgamento e no ranking. Essa licença não inclui exibição pública nem promoção.`,
       "O registro do consentimento é guardado por cinco anos.",
       "",
       "GSR",
@@ -207,7 +216,11 @@ export function guardianConsentFields(input: {
   ipAddress: string;
   userAgent: string;
 }) {
-  return { ...input };
+  return {
+    ...input,
+    licenseText: GUARDIAN_VIDEO_LICENSE,
+    licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
+  };
 }
 
 /** Proof stored on GuardianConsent. These fields stay after the user row is gone. */

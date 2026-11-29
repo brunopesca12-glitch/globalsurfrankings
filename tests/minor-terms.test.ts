@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { guardianConsentFields } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
-import { MINOR_ENTRY_ACK_EN, MINOR_ENTRY_ACK_PT, TERMS_VERSION, adultTermsAcceptance, entryLegalStamp, minorAcknowledgement } from "@/lib/legal";
+import { GUARDIAN_VIDEO_LICENSE, GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
+import { MINOR_ENTRY_ACK_EN, MINOR_ENTRY_ACK_PT, MINOR_FILMER_FACT_EN, MINOR_FILMER_FACT_PT, MINOR_SURFER_FACT_EN, MINOR_SURFER_FACT_PT, TERMS_VERSION, adultTermsAcceptance, entryFactStamp, entryLegalStamp, minorAcknowledgement } from "@/lib/legal";
+import { athleteAccess, entryMediaAudience, openGraphForPrivate, surfaceIsOpen } from "@/lib/minor-privacy";
 
 describe("minor acknowledgement and guardian acceptance", () => {
   const now = new Date("2026-11-29T15:00:00.000Z");
@@ -36,7 +38,12 @@ describe("minor acknowledgement and guardian acceptance", () => {
       acceptedAt: now,
       ipAddress: "203.0.113.8",
       userAgent: "Browser",
+      licenseText: GUARDIAN_VIDEO_LICENSE,
+      licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
     });
+    expect(row.licenseText).not.toMatch(/display, rank, and promote/i);
+    expect(row.licenseText.toLowerCase()).toContain("judging and ranking");
+    expect(row.licenseText.toLowerCase()).toContain("does not include public display");
   });
 
   it("uses the acknowledgement on both minor signup paths", () => {
@@ -74,5 +81,52 @@ describe("minor acknowledgement and guardian acceptance", () => {
     expect(form).toContain("t.minorEntryAck");
     expect(copy("en").minorEntryAck).toBe(MINOR_ENTRY_ACK_EN);
     expect(copy("pt").minorEntryAck).toBe(MINOR_ENTRY_ACK_PT);
+  });
+
+  it("stores an adult's video ticks as a license and a minor's ticks as facts", () => {
+    const adult = entryFactStamp(false, now);
+    expect(adult.surferLicenseAt).toEqual(now);
+    expect(adult.surferLicenseVersion).toBe(TERMS_VERSION);
+    expect(adult.filmerLicenseVersion).toBe(TERMS_VERSION);
+    expect(adult).not.toHaveProperty("surferAcknowledgedAt");
+
+    const minor = entryFactStamp(true, now);
+    expect(minor).toEqual({
+      surferAcknowledgedAt: now,
+      filmerAcknowledgedAt: now,
+      surferLicenseAt: null,
+      surferLicenseVersion: null,
+      filmerLicenseAt: null,
+      filmerLicenseVersion: null,
+    });
+    const source = readFileSync("app/actions/entry.ts", "utf8");
+    expect(source).toContain("entryFactStamp(minorEntrant, now)");
+    expect(source).not.toContain("surferLicenseAt: now");
+    expect(readFileSync("app/actions/guardian.ts", "utf8")).toContain('"license"');
+    expect(copy("en").minorSurferFact).toBe(MINOR_SURFER_FACT_EN);
+    expect(copy("en").minorFilmerFact).toBe(MINOR_FILMER_FACT_EN);
+    expect(copy("pt").minorSurferFact).toBe(MINOR_SURFER_FACT_PT);
+    expect(copy("pt").minorFilmerFact).toBe(MINOR_FILMER_FACT_PT);
+  });
+
+  it("does not make a minor's video publicly reachable", () => {
+    const access = athleteAccess(
+      {
+        birthDate: new Date("2011-06-01T00:00:00.000Z"),
+        accountStatus: "ACTIVE",
+        signedUpMinor: true,
+        publicOptIn: false,
+      },
+      new Date("2026-11-29T15:00:00.000Z"),
+    );
+    expect(access.publicVideo).toBe(false);
+    for (const surface of ["video", "media", "lineup", "share", "card", "feed", "receipt"] as const) {
+      expect(surfaceIsOpen(access, surface), surface).toBe(false);
+    }
+    expect(entryMediaAudience({ publicVideo: false, ownerId: "minor", viewerId: null })).toBe("hidden");
+    expect(entryMediaAudience({ publicVideo: false, ownerId: "minor", viewerId: "judge", viewerRole: "ATHLETE" })).toBe("hidden");
+    expect(entryMediaAudience({ publicVideo: false, ownerId: "minor", viewerId: "minor", viewerRole: "ATHLETE" })).toBe("private");
+    expect(entryMediaAudience({ publicVideo: false, ownerId: "minor", viewerId: "desk", viewerRole: "ADMIN" })).toBe("private");
+    expect(openGraphForPrivate().showsVideoFrame).toBe(false);
   });
 });

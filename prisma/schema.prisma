@@ -223,12 +223,16 @@ model Entry {
   captureLng          Float?
   /// Why the footage is in review, or empty when the file date sat inside the season.
   metadataNote        String           @default("")
-  /// 'I am the surfer in this wave.'
+  /// 'I am the surfer in this wave.' An adult's license. Empty for a minor.
   surferLicenseAt       DateTime?
   surferLicenseVersion  String?
-  /// 'I filmed it or have the filmer's permission.'
+  /// 'I filmed it or have the filmer's permission.' An adult's license. Empty for a minor.
   filmerLicenseAt       DateTime?
   filmerLicenseVersion  String?
+  /// The minor said they are the surfer. A fact, not a license.
+  surferAcknowledgedAt  DateTime?
+  /// The minor said they filmed it or have permission. A fact, not a license.
+  filmerAcknowledgedAt  DateTime?
   createdAt   DateTime     @default(now())
   placement   Placement?
   ballots     Ballot[]
@@ -428,6 +432,9 @@ model GuardianConsent {
   choices          String    @default("")
   guardianName     String    @default("")
   relationship     String    @default("")
+  /// License the guardian granted for the minor's videos. Judging and ranking only.
+  licenseText      String?
+  licenseVersion   String?
   /// Five years after acceptance. A cron deletes the row after this.
   purgeAfter       DateTime  @default(now())
   revokedAt        DateTime?

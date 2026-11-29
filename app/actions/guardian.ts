@@ -107,7 +107,7 @@ export async function acceptGuardianConsent(formData: FormData) {
   if (!termsBoxChecked(formData.get("terms"))) redirect(`${back}&error=terms`);
   const guardianName = String(formData.get("guardianName") ?? "").trim();
   const relationship = String(formData.get("relationship") ?? "");
-  const statements = ["authority", "account", "judges", "closed", "record"] as const;
+  const statements = ["account", "judges", "license", "closed", "record"] as const;
   if (guardianName.length < 2 || (relationship !== "parent" && relationship !== "guardian")) {
     redirect(`${back}&error=guardian`);
   }

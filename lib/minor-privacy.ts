@@ -127,6 +127,19 @@ export const VISIBILITY_SURFACES = [
 export type VisibilitySurface = (typeof VISIBILITY_SURFACES)[number];
 
 /** What each public surface is allowed to show. All of them use `athleteAccess`. */
+/** Anonymous visitors never receive a minor's file. The owner and an admin may. Judges use the judge route. */
+export function entryMediaAudience(input: {
+  publicVideo: boolean;
+  viewerId?: string | null;
+  ownerId: string;
+  viewerRole?: string | null;
+}): "public" | "private" | "hidden" {
+  if (input.publicVideo) return "public";
+  if (input.viewerRole === "ADMIN") return "private";
+  if (input.viewerId && input.viewerId === input.ownerId) return "private";
+  return "hidden";
+}
+
 export function surfaceIsOpen(access: AccountAccess, surface: VisibilitySurface): boolean {
   switch (surface) {
     case "profile":
