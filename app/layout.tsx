@@ -10,13 +10,13 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", dis
 export const metadata: Metadata = {
   metadataBase: new URL("https://gsr.surf"),
   title: {
-    default: "GSR — Global Surf Rankings",
-    template: "%s · GSR",
+    default: "GSR™ — Global Surf Rankings™",
+    template: "%s · GSR™",
   },
-  description: "The best wave wins. An asynchronous world circuit. Entry is free. Rankings are season points.",
+  description: "The best wave wins. An independent surf circuit. Entry is free. Rankings are season points.",
   openGraph: {
-    title: "GSR — Global Surf Rankings",
-    description: "The best wave wins. An asynchronous world circuit. Entry is free. Rankings are season points.",
+    title: "GSR™ — Global Surf Rankings™",
+    description: "The best wave wins. An independent surf circuit. Entry is free. Rankings are season points.",
     url: "https://gsr.surf",
     siteName: "Global Surf Rankings",
     locale: "en_US",

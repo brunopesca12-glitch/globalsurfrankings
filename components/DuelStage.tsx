@@ -299,7 +299,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (duels.length === 0) {
     return (
-      <section className="fixed inset-0 z-50 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
+      <section className="fixed inset-0 z-30 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Try your eye</p>
         <h1 className="mt-3 font-serif text-5xl leading-none">The key is still being set.</h1>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.</p>
@@ -312,7 +312,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (result?.done) {
     return (
-      <section className="fixed inset-0 z-50 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
+      <section className="fixed inset-0 z-30 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Your eye</p>
         <h1 className="mt-3 font-serif text-6xl leading-none">{result.score}</h1>
         <p className="mt-2 font-serif text-3xl text-[#e6d3b0]">{result.level}</p>
@@ -357,7 +357,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
   }
 
   return (
-    <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
+    <section className="fixed inset-0 z-30 flex flex-col bg-[#07161c] text-[#f4efe6]">
       <div className="flex items-center justify-between px-4 pt-4 text-xs uppercase tracking-[0.18em]">
         <button type="button" className="text-[#e6d3b0]" onClick={() => setDismissed(true)}>
           Rankings

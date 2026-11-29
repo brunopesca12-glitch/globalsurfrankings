@@ -5,7 +5,6 @@ import { BIG_WAVE_NAME, BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { THEMES } from "@/lib/catalogue";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
-import { DEFAULT_VERDICT_QUORUM } from "@/lib/receipt";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
@@ -24,7 +23,7 @@ export default function SurfersPage() {
     <GuidePage
       eyebrow="How to enter"
       title="Surfers"
-      lede={`Create an account, then enter one raw unpublished wave from the current season, per week, per modality. Your best ${SEASON_COUNTING_WEEKS} weeks count. Prize money is to be announced.`}
+      lede={`Create an account, then enter one raw unpublished wave from the current season, per week, per modality. Your best ${SEASON_COUNTING_WEEKS} weeks count.`}
     >
       <GuideSection title="How to enter">
         <ol className="list-decimal space-y-2 pl-5">
@@ -47,7 +46,7 @@ export default function SurfersPage() {
         <p>
           One raw, unpublished wave from the current season, per week, per modality. The cap is{" "}
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in an ISO week. The week is UTC. São Paulo time does not
-          move the week boundary.
+          move the week boundary. In Brazil, that week runs from Sunday 21:00 to the next Sunday 20:59.
         </p>
         <p>
           Upload the original file from the camera. MP4, WebM, or MOV, up to {maxMb} MB. The same file cannot be
@@ -60,7 +59,8 @@ export default function SurfersPage() {
           wave, or a wave that was already published, can close the account.
         </p>
         <p>
-          The clip has to fit the modality. The site checks frames from the file. A clear miss is refused. An unsure
+          The clip has to fit the modality. The site may send frames from the file to a vision model to check the
+          modality. A clear miss is refused. An unsure
           read is accepted and marked for review. A file whose capture date falls outside the season is refused. A
           file with no capture date is accepted and marked for review.
         </p>
@@ -80,7 +80,7 @@ export default function SurfersPage() {
         </p>
         <p>
           The points curve is on the <Link href="/rules" className="text-ocean hover:underline">rules</Link>. Points can
-          move until the season closes, because the field size moves. A published place is not corrected.
+          move until the season closes, because the field size moves.
         </p>
       </GuideSection>
 
@@ -101,10 +101,16 @@ export default function SurfersPage() {
           have no public profile, and you are not on a board.
         </p>
         <p>
-          After they accept, and while you are under 18, your waves can be judged and your nickname can appear on a
-          board. There is no public video and no public profile. You cannot follow or be followed. On your 18th
-          birthday the profile and videos stay private until you opt in yourself. The guardian can revoke the
-          acceptance or delete the account from the link in the email.
+          After they accept, and while you are under 18, your waves can be judged. The name on a board is the nickname,
+          never a legal name. There is no public video and no public image by default, and no public profile. You
+          cannot follow or be followed. On your 18th birthday the profile and videos stay private until you opt in
+          yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
+        </p>
+        <p>
+          To have a wave judged, the surfer also judges. After the guardian accepts, a 13-to-17 account may be asked
+          to place waves. The comparison does not show who rode them. The site may send frames from an uploaded file
+          to a vision model to check the modality. Details are in the{" "}
+          <Link href="/privacy" className="text-ocean hover:underline">Privacy Policy</Link>.
         </p>
         <p>
           Surfers under 18 enter {otherModalities.length} of the {THEMES.length} modalities. {BIG_WAVE_NAME} stays
@@ -130,14 +136,10 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked only when {DEFAULT_VERDICT_QUORUM}{" "}
-          distinct calibrated judges, qualified for that modality, have sealed a place. Short of {DEFAULT_VERDICT_QUORUM},
-          the wave is not ranked and rolls to the next Monday.
-        </p>
-        <p>
-          Once those judges have placed it, the verdict is final. There is no second judgment, no appeal, and no
-          reopening. GSR records that the judges judged. GSR does not replace the place. Your own entry joins that
-          Monday only when your ballot queue for the week is complete. You do not place your own division.
+          The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked only when the published
+          quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have
+          recorded a place. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next
+          Monday. The panel rules are published in the Regulation.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.
@@ -154,12 +156,6 @@ export default function SurfersPage() {
         <p>The surfer&apos;s name stays off the receipt until the wave is ranked. A minor&apos;s video is not public.</p>
       </GuideSection>
 
-      <GuideSection title="Prize money">
-        <p>
-          Prize money is to be announced. The column stays on the profile and stays blank. Entry does not create a
-          balance, and a place does not create one.
-        </p>
-      </GuideSection>
     </GuidePage>
   );
 }

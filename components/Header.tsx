@@ -47,7 +47,7 @@ export async function Header() {
   const viewer = await loadViewer();
 
   return (
-    <header className="border-b border-line bg-paper/90">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
         <Link href="/" className="mr-auto flex items-baseline gap-2">
           <span className="font-serif text-2xl tracking-tight">GSR</span>

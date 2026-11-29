@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GuidePage } from "@/components/Guide";
-import { COLLEGE_QUORUM, UPPER_CHAMBER_SIZE } from "@/lib/constitution";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
-import { SPONSOR_EMAIL } from "@/lib/public-site";
-import { DEFAULT_VERDICT_QUORUM } from "@/lib/receipt";
+import { PARTNER_EMAIL, sponsorFormEnabled } from "@/lib/public-site";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
 
@@ -21,11 +19,11 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "What is GSR?",
-        a: "Global Surf Rankings is an asynchronous surf circuit. Surfers enter a wave. Judges place it. The site publishes the place every Monday. Season points and ranking status are what is live today.",
+        a: "Global Surf Rankings is an asynchronous surf circuit. Surfers enter a wave. Judges compare waves. The site publishes the result every Monday. Season points and ranking status are what is live today.",
       },
       {
         q: "Who is the audience?",
-        a: "Surfers who enter, judges who place waves, and anyone who reads the public rankings. We do not publish visitor counts, follower counts, or a demographic breakdown.",
+        a: "Surfers who enter, judges who compare waves, and anyone who reads the public rankings. We do not publish visitor counts, follower counts, or a demographic breakdown.",
       },
       {
         q: "When is Season One?",
@@ -33,11 +31,13 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What does a sponsor get?",
-        a: "Season One has no sponsor. Prize money is to be announced. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer.",
+        a: "Season One has no sponsor. This is an expression of interest only. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer. No seat or slice is for sale.",
       },
       {
         q: "How do I get in touch?",
-        a: `Email ${SPONSOR_EMAIL}. The sponsors page has a form that opens your email app. Privacy requests go to privacy@gsr.surf.`,
+        a: sponsorFormEnabled()
+          ? `The form on the sponsors page is an expression of interest. It is not a sale. The address is ${PARTNER_EMAIL}. Privacy requests go to privacy@gsr.surf.`
+          : `This is an expression of interest only. The form is not open yet. Write to ${PARTNER_EMAIL}. We are not selling a sponsorship, a seat, or a slice, and we do not list a price. Privacy requests go to privacy@gsr.surf.`,
       },
     ],
   },
@@ -75,12 +75,12 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
         a: "It is paddle-in only, with no tow-in, judged on the biggest paddled wave. It is open from age 18. There is no second big-wave modality.",
       },
       {
-        q: "When is the verdict, and can I appeal?",
-        a: `Every Monday at 12:00 São Paulo time. A wave is ranked when ${DEFAULT_VERDICT_QUORUM} calibrated judges qualified for that modality have sealed a place. Short of ${DEFAULT_VERDICT_QUORUM}, it rolls to the next Monday. Once it is ranked, the verdict is final. There is no appeal.`,
+        q: "When is the verdict?",
+        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the published quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have recorded a place. Short of that quorum, it waits until the next Monday. The panel rules are published in the Regulation.",
       },
       {
         q: "What is a receipt?",
-        a: "A ranked wave has a public receipt: the place, the quorum, a code for each judge, the eye level, the duel tallies, and hashes you can recompute. The code is not the judge's name. Check a weekly root on the verify page.",
+        a: "A ranked wave has a public receipt: the place, the quorum, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a weekly root on the verify page.",
       },
     ],
   },
@@ -91,35 +91,31 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: `Sign up and open an athlete profile. That seats the Public. Enter a wave this season and you join the Athletes' College. The Upper Chamber is the top ${UPPER_CHAMBER_SIZE} of a category ranking. The Ranked and the Chamber of Champions are seated by the desk or by an invite. One person, one seat. Under 18 you are not seated in those three.`,
+        a: "Sign up. Comparing waves on the home page before you have an account is only a trial. How a seat is earned is on the judges page. The judging model that turns those seats into a Monday place follows the Rules. The panel rules are published in the Regulation.",
       },
       {
-        q: "What is calibration?",
-        a: "Every fourth card in the judge deck is a keyed pair. Two agreeing votes lock the key. Your hits feed the eye score. A judge counts toward the quorum after at least one calibration. The home page offers three comparisons with no account. That trial is not a seat.",
+        q: "What is a check comparison?",
+        a: "A check comparison is a pair of waves whose answer is already known. A judge answers one before counting toward a verdict. It does not change a surfer's place. The home page offers three comparisons with no account. That trial is not a place on a panel.",
       },
       {
         q: "What are the Eye levels?",
-        a: `The score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and calibration weighs 40%. The eye score does not mint season points.`,
+        a: `The score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the check comparisons weigh 40%. The eye score does not change the season ranking.`,
       },
       {
         q: "What is the quorum?",
-        a: `${DEFAULT_VERDICT_QUORUM} distinct calibrated judges, qualified for that modality. A judge counts once. Short of ${DEFAULT_VERDICT_QUORUM}, the wave is not ranked and rolls to the next Monday. A panel abstains below ${COLLEGE_QUORUM} sealed places.`,
+        a: "The published quorum of judges who have completed a check comparison and are allowed to judge that modality. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next Monday. The panel rules are published in the Regulation.",
       },
       {
-        q: "Is a verdict final?",
-        a: "Yes. There is no second judgment, no appeal, and no reopening. A suspension or a ban does not change a published place.",
+        q: "Who hosts Monday?",
+        a: "Judges place the wave. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not sit on a panel, does not place a wave, and does not change a verdict. No sponsorship seat has been sold.",
       },
       {
         q: "Are judges anonymous?",
-        a: "The receipt uses a code that changes with every wave. The ballot does not show the surfer. A name on your own panel is opt-in, and a surfer under 18 stays hidden.",
+        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. A surfer under 18 is not named as a judge.",
       },
       {
         q: "What conduct is expected?",
-        a: "Place the wave you are shown. Do not judge your own division or a declared clubmate. Do not share an account. A report that a wave was already published is not proof. The surfer has a written defense. The ranking is not reopened.",
-      },
-      {
-        q: "Who is a Presenter?",
-        a: "Judges place the wave. They do not present the result. If a person introduces the Monday publication, the role is Presenter. A Presenter does not sit on a panel and does not change a verdict.",
+        a: "Compare the waves you are shown. Do not use the card to find out who rode them. Do not share an account. A report that a wave was already published is not proof. The surfer can write a defense.",
       },
     ],
   },
@@ -130,7 +126,7 @@ export default function FaqPage() {
     <GuidePage
       eyebrow="Questions"
       title="FAQ"
-      lede="Plain answers for a sponsor, a surfer, and a judge. The longer pages are linked under each group. Prize money is to be announced."
+      lede="Plain answers for a sponsor, a surfer, and a judge. The longer pages are linked under each group."
     >
       {GROUPS.map((group) => (
         <section key={group.id} id={group.id} className="mt-12">
@@ -157,10 +153,8 @@ export default function FaqPage() {
           The <Link href="/terms" className="text-ocean hover:underline">Terms of Use</Link> govern the account, the
           entry, and the judging. The{" "}
           <Link href="/privacy" className="text-ocean hover:underline">Privacy Policy</Link> says what we collect and
-          how to ask for access, correction, or deletion. Both are drafts pending legal review. Privacy requests:
-          privacy@gsr.surf.
+          how to ask for access, correction, or deletion. Privacy requests: privacy@gsr.surf.
         </p>
-        <p className="mt-3 leading-relaxed text-ink/80">Prize money is to be announced on every one of these pages.</p>
       </section>
     </GuidePage>
   );

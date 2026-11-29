@@ -1,6 +1,18 @@
 /** Public paths a visitor can open without an account. */
 
-export const SPONSOR_EMAIL = "sponsors@gsr.surf";
+/** English contact. The mailbox has to exist before launch. Portuguese later: parcerias@gsr.surf. */
+export const PARTNER_EMAIL = "partners@gsr.surf";
+
+/** Empty means the footer prints no operator line. Never a placeholder token. */
+export function operatorName(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.GSR_OPERATOR_NAME ?? "").trim();
+}
+
+/** Off until partners@gsr.surf exists and the privacy notice can go out with the form. */
+export function sponsorFormEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const flag = (env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED ?? "").trim().toLowerCase();
+  return flag === "1" || flag === "true" || flag === "on";
+}
 
 export const AUDIENCE_LINKS = [
   { href: "/sponsors", label: "Sponsors" },

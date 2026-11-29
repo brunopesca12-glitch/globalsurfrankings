@@ -8,7 +8,7 @@ import { longDate, mondayCount, PRESEASON, SEASON_ONE } from "@/lib/seasons";
 
 export const metadata: Metadata = {
   title: "Sponsors",
-  description: "What Global Surf Rankings is, who it is for, the Season One calendar, and how to write to us. Prize money is to be announced.",
+  description: "What Global Surf Rankings is, who it is for, the Season One calendar, and how to write to us.",
 };
 
 export default function SponsorsPage() {
@@ -19,7 +19,7 @@ export default function SponsorsPage() {
     <GuidePage
       eyebrow="Global Surf Rankings"
       title="Sponsors"
-      lede="GSR is an asynchronous surf circuit. Surfers enter waves. Judges place them. The site publishes the result. Season One has no sponsor, and prize money is to be announced."
+      lede="GSR is an asynchronous surf circuit. Surfers enter waves. Judges place them. The site publishes the result. Season One has no sponsor."
     >
       <GuideSection title="What GSR is">
         <p>
@@ -70,14 +70,13 @@ export default function SponsorsPage() {
         </p>
       </GuideSection>
 
-      <GuideSection title="What a sponsor gets">
-        <p>
-          Season One has no sponsor. Prize money is to be announced. The prize-money columns stay on the athlete and
-          stay blank. A blank is not an amount anyone is owed, and it is not a promise.
-        </p>
+      <GuideSection title="Interest, not a sale">
+        <p>Season One has no sponsor.</p>
         <p>
           This site does not sell a sponsorship, and it does not list a price, a logo placement, exclusivity, or a
-          package. Nothing here is an offer. A conversation starts by writing to us.
+          package. Nothing here is an offer. A conversation starts as an expression of interest only. Seats and
+          slices, if ever offered, would be sold by a competitive bidding process, never an auction, and only when
+          formal invoicing exists. None is for sale on this page.
         </p>
       </GuideSection>
 
