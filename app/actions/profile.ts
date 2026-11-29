@@ -135,7 +135,7 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     city: String(formData.get("city") ?? ""),
     club: String(formData.get("club") ?? ""),
   });
-  if (!parsed.success) return { error: "Choose a division (Men / Women) and a two-letter country.", saved: false };
+  if (!parsed.success) return { error: "Choose a gender division (Men / Women) and a two-letter country.", saved: false };
 
   const base = slugify(user.name);
   const taken = await prisma.athlete.findUnique({ where: { slug: base } });

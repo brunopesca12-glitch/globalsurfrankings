@@ -99,7 +99,7 @@ export default function TermsPage() {
           that wave&apos;s title, have sealed a place. That number is seven. A wave that is short of the quorum is not
           ranked. It rolls to the next Monday and stays in
           the queue. Once the quorum is in, that panel&apos;s verdict is final. It is the judges&apos; sole
-          prerogative. There is no second judgment, no appeal, and no reopening of the queue after the verdict. GSR
+          prerogative. GSR
           guarantees the process: that the quorum of qualified judges actually judged, and that the votes stay sealed
           and can be checked. GSR does not judge the merit and does not replace the panel&apos;s place. Places become
           season points on the published curve. Judges are not named. Each judged wave has a public receipt: a stable
@@ -111,7 +111,7 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">Points</h2>
         <p>
           Season points are calculated from published places and can change until the season closes, because the
-          field size changes. A published place is not corrected, re-judged, or replaced.
+          field size changes.
         </p>
       </section>
 
@@ -130,8 +130,6 @@ export default function TermsPage() {
           A report that a wave was seen before is a report, not proof. The desk may suspend the account while it is
           reviewed. Suspension is preventive. We email notice and you have a written defense of seven days. A
           permanent ban is a later recorded decision with a written reason.
-          That decision is not final in the way a ranking is final. The ranking verdict stays the judges&apos; place
-          and is not reopened by a suspension or a ban.
         </p>
       </section>
 

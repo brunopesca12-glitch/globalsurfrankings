@@ -36,6 +36,11 @@ export const PAYOUTS_CLOSED = {
   orders: [] as const,
 };
 
+/** Sent while payouts are off. The note stays on PAYOUTS_CLOSED so it can be restored. */
+export function payoutsClosedBody(): Pick<typeof PAYOUTS_CLOSED, "published" | "orders"> {
+  return { published: PAYOUTS_CLOSED.published, orders: PAYOUTS_CLOSED.orders };
+}
+
 export function formatMoneyColumn(cents: number | null | undefined): string {
   if (cents == null) return MONEY_BLANK;
   return formatUsd(cents);

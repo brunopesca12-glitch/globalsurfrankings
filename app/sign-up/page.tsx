@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sign up" };
 
 export default function RegisterPage() {
   const minAge = readMinimumAge();
-  const division = `Your division comes from your age on ${longDate(SEASON_ONE.ageAsOf)}: Open, or Masters 40+ from age 40, men's and women's. The public name is a nickname.`;
+  const division = `Your age division comes from your age on ${longDate(SEASON_ONE.ageAsOf)}: Open, or Masters 40+ from age 40. Men and women are a gender division. The public name is a nickname.`;
   return (
     <div className="mx-auto max-w-lg px-5 py-12">
       <h1 className="font-serif text-5xl">Sign up</h1>

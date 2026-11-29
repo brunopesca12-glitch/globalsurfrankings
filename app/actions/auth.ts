@@ -141,7 +141,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
   const country = (parsed.data.country ?? "").toUpperCase();
   if (!decision.pending) {
-    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose a division (Men / Women)." };
+    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose a gender division (Men / Women)." };
     if (!/^[A-Z]{2}$/.test(country)) return { error: "Enter a two-letter country code." };
   }
 

@@ -58,6 +58,12 @@ export function environmentLabel(environment: "OCEAN" | "POOL"): string {
   return environment === "OCEAN" ? "Ocean" : "Pool";
 }
 
+/** A place number is shown only after the wave has points. Zero points, or no place yet, is still waiting. */
+export function shownPlace(input: { place: number | null; points: number }): string {
+  if (input.place == null || input.points <= 0) return "Awaiting verdict";
+  return ordinal(input.place);
+}
+
 export function ordinal(place: number): string {
   const mod100 = place % 100;
   const suffix =

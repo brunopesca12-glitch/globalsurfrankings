@@ -62,7 +62,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
       ) : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-ink/75">
-        {CATEGORY_LABEL[category]} · {sexLabel(athlete.sex)}
+        Age division {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
         {athlete.city ? ` · ${athlete.city}` : ""}
         {athlete.country ? ` · ${athlete.country}` : ""}
         {athlete.club ? ` · ${athlete.club}` : ""}

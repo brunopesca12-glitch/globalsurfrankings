@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { payoutsEnabled } from "@/lib/prize";
 
 export const metadata: Metadata = {
   title: "Escrow",
@@ -7,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function EscrowPage() {
+  if (!payoutsEnabled()) notFound();
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Reserved</p>

@@ -92,7 +92,7 @@ export default async function InvitePage({
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
-              Division (Men / Women)
+              Gender division
               <select className={field} name="sex" defaultValue="M">
                 <option value="M">Men</option>
                 <option value="W">Women</option>
@@ -105,7 +105,7 @@ export default async function InvitePage({
               Guardian&apos;s email
               <input className={field} name="guardianEmail" type="email" autoComplete="off" />
               <span className="mt-1 block text-xs text-ink/60">
-                Required if you are 13 to 17. It must be different from your email. Division is chosen after they accept.
+                Required if you are 13 to 17. It must be different from your email. Gender division is chosen after they accept.
               </span>
             </label>
           ) : null}

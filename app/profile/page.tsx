@@ -33,7 +33,7 @@ export default async function ProfilePage() {
         <div className="mx-auto max-w-xl px-5 py-12">
           <h1 className="font-serif text-5xl">Finish your profile</h1>
           <p className="mt-4 text-ink/75">
-            Your guardian has accepted. Choose a division to enter a wave. The date of birth from signup stays as it is.
+            Your guardian has accepted. Choose a gender division to enter a wave. The date of birth from signup stays as it is.
             The public name is your nickname.
           </p>
           <div className="mt-8">
@@ -76,7 +76,7 @@ export default async function ProfilePage() {
       {badge ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{badge}</p> : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
-        {CATEGORY_LABEL[category]} · {sexLabel(athlete.sex)}
+        Age division {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[["Season points", formatPoints(points)]].map(([label, value]) => (

@@ -72,7 +72,7 @@ export function CompleteProfileForm({ privateProfile = false }: { privateProfile
       <ErrorNote message={state.error} />
       {state.saved ? <p className="text-sm text-ocean">Profile saved. You can enter a wave.</p> : null}
       <label className="block text-sm">
-        Division (Men / Women)
+        Gender division
         <select className={field} name="sex" defaultValue="M">
           <option value="M">Men</option>
           <option value="W">Women</option>
@@ -187,7 +187,7 @@ export function RegisterForm({ minAge, showWallet = false }: { minAge: MinimumAg
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
-              Division (Men / Women)
+              Gender division
               <select className={field} name="sex" defaultValue="M">
                 <option value="M">Men</option>
                 <option value="W">Women</option>
@@ -204,21 +204,19 @@ export function RegisterForm({ minAge, showWallet = false }: { minAge: MinimumAg
           </label>
           {showWallet ? (
             <fieldset className="space-y-3 border border-line px-3 py-3">
-              <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
-              <p className="text-xs text-ink/60">
-Public address only. Never paste a seed phrase or a private key.
-              </p>
+              <legend className="px-1 text-sm">Wallet</legend>
+              <p className="text-xs text-ink/60">Public address only. Never paste a seed phrase or a private key.</p>
               <label className="block text-sm">
                 Network
                 <select className={field} name="walletNetwork" defaultValue="ethereum">
                   <option value="ethereum">Ethereum</option>
                   <option value="solana">Solana</option>
-                  <option value="other">Other stablecoin network</option>
+                  <option value="other">Other network</option>
                 </select>
               </label>
               <label className="block text-sm">
                 Address
-                <input className={field} name="walletAddress" autoComplete="off" placeholder="Optional until a payout" />
+                <input className={field} name="walletAddress" autoComplete="off" />
               </label>
             </fieldset>
           ) : null}
@@ -264,7 +262,7 @@ export function ProfileForm({
   hashtags,
   walletNetwork,
   walletAddress,
-  showWallet = true,
+  showWallet = false,
   privateProfile = false,
 }: {
   displayName: string;
@@ -316,16 +314,14 @@ export function ProfileForm({
       ) : null}
       {showWallet ? (
         <fieldset className="space-y-3 border border-line px-3 py-3">
-          <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
-          <p className="text-xs text-ink/60">
-Public address only. Never paste a seed phrase or a private key.
-          </p>
+          <legend className="px-1 text-sm">Wallet</legend>
+          <p className="text-xs text-ink/60">Public address only. Never paste a seed phrase or a private key.</p>
           <label className="block text-sm">
             Network
             <select className={field} name="walletNetwork" defaultValue={walletNetwork || "ethereum"}>
               <option value="ethereum">Ethereum</option>
               <option value="solana">Solana</option>
-              <option value="other">Other stablecoin network</option>
+              <option value="other">Other network</option>
             </select>
           </label>
           <label className="block text-sm">

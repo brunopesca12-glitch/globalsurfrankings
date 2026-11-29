@@ -53,7 +53,8 @@ export default async function HashboardPage({
         ))}
         {tags.length === 0 ? <span className="text-ink/60">No hashtags on the circuit yet.</span> : null}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      <p className="mt-4 text-xs uppercase tracking-wider text-ink/55">Age division · gender division</p>
+      <div className="mt-2 flex flex-wrap gap-2 text-sm">
         {EDITIONS.filter((edition) => theme.categories.includes(edition.category)).map((edition) => (
           <Link
             key={edition.id}

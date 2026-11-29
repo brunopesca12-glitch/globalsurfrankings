@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { eyeBadges, streakView, streaksOpenForBand } from "@/lib/eye";
 import { falseFinalVerdict, unverifiedBadge } from "@/lib/demo-verdicts";
-import { verificationBadge } from "@/lib/format";
+import { shownPlace, verificationBadge } from "@/lib/format";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { ORIGINAL_UPLOAD_MAX_BYTES, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { walletFieldEnabled } from "@/lib/wallet";
@@ -57,6 +57,12 @@ describe("qa audit guards", () => {
     expect(unverifiedBadge(new Date("2027-01-02T00:00:00.000Z"))).toBe(false);
   });
 
+  it("hides a place when the wave has no points", () => {
+    expect(shownPlace({ place: 1, points: 0 })).toBe("Awaiting verdict");
+    expect(shownPlace({ place: null, points: 12 })).toBe("Awaiting verdict");
+    expect(shownPlace({ place: 1, points: 28.28 })).toBe("1st");
+  });
+
   it("keeps the home explanation in one placeholder constant", () => {
     expect(WHAT_IS_GSR.kicker).toBe("PLACEHOLDER");
     expect(WHAT_IS_GSR.body.startsWith("PLACEHOLDER.")).toBe(true);
@@ -73,7 +79,10 @@ describe("qa audit guards", () => {
       path.join(root, "components/LegalSlotPage.tsx"),
       path.join(root, "lib/home-copy.ts"),
     ];
-    const hits = pages.flatMap((file) => (/\bprize\b/i.test(readFileSync(file, "utf8")) ? [path.relative(root, file)] : []));
+    const hits = pages.flatMap((file) => {
+      const text = readFileSync(file, "utf8").replace(/^import .*$/gm, "");
+      return /\bprize\b/i.test(text) ? [path.relative(root, file)] : [];
+    });
     expect(hits).toEqual([]);
   });
 });

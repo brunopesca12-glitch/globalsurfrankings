@@ -105,7 +105,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            The place is the panel&apos;s decision, and it is final. GSR records that these judges judged, and that the votes are sealed and can be checked. GSR does not review the merit.
+            The place is the panel&apos;s decision. GSR records that these judges judged, and that the votes are sealed and can be checked. GSR does not review the merit.
           </p>
         </>
       ) : null}
