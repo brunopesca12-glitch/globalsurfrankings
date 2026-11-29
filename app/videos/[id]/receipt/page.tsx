@@ -6,6 +6,7 @@ import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { ordinal } from "@/lib/format";
 import { ordinalMedian } from "@/lib/median";
+import { athleteAccess, pageRobots, surfaceIsOpen } from "@/lib/minor-privacy";
 import {
   duelAgreements,
   finalLine,
@@ -16,20 +17,16 @@ import {
 } from "@/lib/receipt";
 import { canonicalFromCommit } from "@/lib/vote-commit";
 
-export const metadata: Metadata = { title: "Verdict receipt" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const entry = await loadReceipt((await params).id);
+  const hidden = !entry || !surfaceIsOpen(receiptAccess(entry), "receipt");
+  return { title: hidden ? "Ranked privately" : "Verdict receipt", robots: pageRobots(hidden) };
+}
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const entry = await prisma.entry.findUnique({
-    where: { id },
-    include: {
-      athlete: { select: { displayName: true, slug: true, userId: true } },
-      theme: { select: { name: true, slug: true } },
-      placement: { select: { place: true } },
-      voteCommits: { orderBy: { committedAt: "asc" } },
-    },
-  });
-  if (!entry) notFound();
+  const entry = await loadReceipt(id);
+  if (!entry || !surfaceIsOpen(receiptAccess(entry), "receipt")) notFound();
 
   const session = await auth();
   const owner = session?.user?.id === entry.athlete.userId || session?.user?.role === "ADMIN";
@@ -223,6 +220,40 @@ function PanelSummary({
       {[...levels.entries()].map(([level, count]) => `${level} ${count}`).join(" · ")}.
     </p>
   );
+}
+
+function receiptAccess(entry: {
+  athlete: {
+    birthDate: Date;
+    user: { accountStatus: "ACTIVE" | "PENDING_GUARDIAN"; signedUpMinor: boolean; publicOptIn: boolean };
+  };
+}) {
+  return athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  });
+}
+
+function loadReceipt(id: string) {
+  return prisma.entry.findUnique({
+    where: { id },
+    include: {
+      athlete: {
+        select: {
+          displayName: true,
+          slug: true,
+          userId: true,
+          birthDate: true,
+          user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+        },
+      },
+      theme: { select: { name: true, slug: true } },
+      placement: { select: { place: true } },
+      voteCommits: { orderBy: { committedAt: "asc" } },
+    },
+  });
 }
 
 function uniqueWeeks(commits: { isoYear: number; isoWeek: number }[]): { isoYear: number; isoWeek: number }[] {

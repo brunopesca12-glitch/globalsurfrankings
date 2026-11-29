@@ -143,8 +143,10 @@ export function guardianConsentLetter(input: {
     input.band === "13-15"
       ? "They are 13, 14, or 15."
       : "They are 16 or 17.";
+  const bandLinePt =
+    input.band === "13-15" ? "Essa pessoa tem 13, 14 ou 15 anos." : "Essa pessoa tem 16 ou 17 anos.";
   return {
-    subject: "A guardian's acceptance is needed for a GSR account",
+    subject: "A guardian's acceptance is needed for a GSR account / Aceite de um responsável para uma conta GSR",
     text: [
       `${input.nickname} asked to join Global Surf Rankings.`,
       bandLine,
@@ -166,6 +168,29 @@ export function guardianConsentLetter(input: {
       "",
       "Judges see the video. The public profile stays closed until the surfer is 18 and opts in.",
       "The consent record is kept for five years.",
+      "",
+      "Português",
+      "",
+      `${input.nickname} pediu para entrar no Global Surf Rankings.`,
+      bandLinePt,
+      "A conta fica privada até você aceitar. O nome público é um apelido.",
+      "",
+      `Aceite os Termos de Uso (versão ${version}) por essa pessoa:`,
+      input.acceptUrl,
+      "",
+      "Este link de aceite expira em 7 dias e funciona uma vez.",
+      "",
+      "Não autorizo, apagar a conta:",
+      input.deleteUrl,
+      "A exclusão remove a conta e mantém o registro do consentimento.",
+      "",
+      "Este link de exclusão expira em 365 dias e funciona uma vez.",
+      "",
+      "Para revogar o consentimento ou apagar a conta depois, use este link. Ele funciona mais de uma vez:",
+      input.manageUrl,
+      "",
+      "Os juízes veem o vídeo. O perfil público fica fechado até o surfista completar 18 anos e optar por abrir.",
+      "O registro do consentimento é guardado por cinco anos.",
       "",
       "GSR",
     ].join("\n"),

@@ -1,7 +1,8 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { saoPauloToday } from "@/lib/age";
+import { meetsMinimumAge, saoPauloToday } from "@/lib/age";
+import { readMinimumAge, underageMessage } from "@/lib/min-age";
 import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
@@ -31,10 +32,13 @@ export async function POST(request: Request): Promise<NextResponse> {
         if (account?.accountStatus === "PENDING_GUARDIAN") throw new Error(PENDING_UPLOAD_MESSAGE);
         if (!account?.athlete) throw new Error("Finish your profile before you enter a wave.");
         const birth = account.athlete.birthDate ?? account.birthDate;
+        const minAge = readMinimumAge();
+        const today = saoPauloToday();
+        if (!birth || !meetsMinimumAge(isoDate(birth), today, minAge)) throw new Error(underageMessage(minAge));
         const modality = modalityFromUpload(pathname, clientPayload);
         const gate = bigWaveDecision({
           birthIso: birth ? isoDate(birth) : "",
-          onIso: saoPauloToday(),
+          onIso: today,
           modality,
         });
         if (!gate.ok) throw new Error(gate.error);

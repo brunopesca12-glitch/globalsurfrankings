@@ -1,7 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { guardiansOpen, readMinimumAge } from "@/lib/min-age";
 import { auth } from "@/lib/auth";
 import { publicOrigin } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/db";
@@ -35,6 +36,10 @@ async function siteOrigin(): Promise<string> {
   });
 }
 
+function requireGuardianFlow() {
+  if (!guardiansOpen(readMinimumAge())) notFound();
+}
+
 /** One email, two single-use links. A missed send is kept in the outbox. */
 export async function sendGuardianConsentEmail(input: {
   userId: string;
@@ -42,6 +47,7 @@ export async function sendGuardianConsentEmail(input: {
   guardianEmail: string;
   band: "13-15" | "16-17";
 }): Promise<"sent" | "outbox"> {
+  if (!guardiansOpen(readMinimumAge())) return "outbox";
   const secret = guardianSecret();
   const accept = issueGuardianToken({ userId: input.userId, purpose: "ACCEPT", secret });
   const deletion = issueGuardianToken({ userId: input.userId, purpose: "DELETE", secret });
@@ -94,6 +100,7 @@ async function consumeGuardianToken(token: string, purpose: GuardianPurpose) {
 }
 
 export async function acceptGuardianConsent(formData: FormData) {
+  requireGuardianFlow();
   const token = String(formData.get("token") ?? "");
   const back = `/guardian/accept?token=${encodeURIComponent(token)}`;
   if (!termsBoxChecked(formData.get("terms"))) redirect(`${back}&error=terms`);
@@ -159,6 +166,7 @@ export async function acceptGuardianConsent(formData: FormData) {
 }
 
 export async function deleteMinorByGuardian(formData: FormData) {
+  requireGuardianFlow();
   const token = String(formData.get("token") ?? "");
   const back = `/guardian/delete?token=${encodeURIComponent(token)}`;
   if (formData.get("confirm") !== "yes") redirect(`${back}&error=confirm`);
@@ -177,6 +185,7 @@ export async function deleteMinorByGuardian(formData: FormData) {
 }
 
 export async function resendGuardianLink(): Promise<void> {
+  requireGuardianFlow();
   const session = await auth();
   if (!session?.user) redirect("/sign-in?callbackUrl=/guardian");
   const user = await prisma.user.findUnique({
@@ -204,6 +213,7 @@ async function manageUser(token: string) {
 }
 
 export async function revokeGuardianConsent(formData: FormData) {
+  requireGuardianFlow();
   const token = String(formData.get("token") ?? "");
   const back = `/guardian/manage?token=${encodeURIComponent(token)}`;
   const user = await manageUser(token);
@@ -218,6 +228,7 @@ export async function revokeGuardianConsent(formData: FormData) {
 }
 
 export async function deleteByGuardianManage(formData: FormData) {
+  requireGuardianFlow();
   const token = String(formData.get("token") ?? "");
   const back = `/guardian/manage?token=${encodeURIComponent(token)}`;
   if (formData.get("confirm") !== "yes") redirect(`${back}&error=confirm`);

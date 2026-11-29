@@ -7,6 +7,7 @@ import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
 import { ageBand, saoPauloToday } from "@/lib/age";
+import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
@@ -35,10 +36,12 @@ function useSubmitLock(state: { error: string | null }) {
   return { locked, guard };
 }
 
-export function BirthDateField() {
+export function BirthDateField({ minAge = 13 }: { minAge?: MinimumAge }) {
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
+  const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const needsGuardian = minAge === 13 && (band === "13-15" || band === "16-17");
   return (
     <label className="block text-sm">
       Date of birth
@@ -51,10 +54,10 @@ export function BirthDateField() {
         onChange={(event) => setBirth(event.target.value)}
       />
       <span className="mt-1 block text-xs text-ink/60">
-        {band === "13-15" || band === "16-17"
+        {needsGuardian
           ? "Ages 13 to 17 need a guardian's email. You cannot change this date later."
-          : band === "under-13"
-            ? "You must be 13 or older to create an account."
+          : blocked
+            ? underageMessage(minAge)
             : "We use this date to place the account. You cannot change it later."}
       </span>
     </label>
@@ -124,13 +127,14 @@ export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ minAge = 13 }: { minAge?: MinimumAge }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
-  const minor = band === "13-15" || band === "16-17";
+  const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const minor = minAge === 13 && (band === "13-15" || band === "16-17");
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
@@ -165,10 +169,8 @@ export function RegisterForm() {
             : "We use this date to place the account. You cannot change it later."}
         </span>
       </label>
-      {band === "under-13" ? (
-        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">
-          You must be 13 or older to create an account.
-        </p>
+      {blocked ? (
+        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{underageMessage(minAge)}</p>
       ) : null}
       {minor ? (
         <label className="block text-sm">
@@ -180,7 +182,7 @@ export function RegisterForm() {
           </span>
         </label>
       ) : null}
-      {minor || band === "under-13" ? null : (
+      {minor || blocked ? null : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">

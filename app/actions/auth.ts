@@ -8,6 +8,7 @@ import { z } from "zod";
 import { safeCallback } from "@/lib/auth-redirect";
 import { cookies } from "next/headers";
 import { BIRTH_DATE_MESSAGE, decideSignup, saoPauloToday, ageBand } from "@/lib/age";
+import { readMinimumAge, underageLock, underageMessage } from "@/lib/min-age";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
@@ -15,7 +16,6 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 
-const UNDERAGE_LOCK = "You must be 13 or older to create an account. Try again in an hour.";
 import { slugify } from "@/lib/slug";
 import { parseWallet } from "@/lib/wallet";
 
@@ -109,7 +109,8 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { error: "Check the fields. The password needs 8 characters." };
 
   const jar = await cookies();
-  if (jar.get("gsr-underage")?.value === "1") return { error: UNDERAGE_LOCK };
+  const minAge = readMinimumAge();
+  if (jar.get("gsr-underage")?.value === "1") return { error: underageLock(minAge) };
   const birthDate = parseDateOnly(parsed.data.birthDate);
   const today = saoPauloToday();
   const decision = decideSignup({
@@ -117,9 +118,10 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     todayIso: today,
     email: parsed.data.email,
     guardianEmail: String(formData.get("guardianEmail") ?? ""),
+    minAge,
   });
   if (!decision.ok) {
-    if (decision.error.includes("13 or older")) {
+    if (decision.error === underageMessage(minAge)) {
       jar.set("gsr-underage", "1", { httpOnly: true, sameSite: "lax", maxAge: 60 * 60, path: "/" });
     }
     return { error: decision.error };

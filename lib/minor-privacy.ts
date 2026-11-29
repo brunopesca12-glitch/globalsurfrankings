@@ -121,6 +121,7 @@ export const VISIBILITY_SURFACES = [
   "follow",
   "judgeName",
   "sitemap",
+  "receipt",
 ] as const;
 
 export type VisibilitySurface = (typeof VISIBILITY_SURFACES)[number];
@@ -137,6 +138,7 @@ export function surfaceIsOpen(access: AccountAccess, surface: VisibilitySurface)
     case "share":
     case "card":
     case "feed":
+    case "receipt":
       return access.publicVideo;
     case "follow":
       return access.follow;

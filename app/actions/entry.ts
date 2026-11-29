@@ -18,7 +18,8 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
-import { saoPauloToday } from "@/lib/age";
+import { meetsMinimumAge, saoPauloToday } from "@/lib/age";
+import { readMinimumAge, underageMessage } from "@/lib/min-age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
@@ -112,6 +113,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     },
     now,
   );
+  const minAge = readMinimumAge();
+  if (!meetsMinimumAge(athlete.birthDate.toISOString().slice(0, 10), day, minAge)) {
+    return stop(underageMessage(minAge));
+  }
   if (!access.publicProfile && formData.get("clearPicture") !== "on") {
     return stop("Confirm the video shows no coordinates, address, school, or names.");
   }
