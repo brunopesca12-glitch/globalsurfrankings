@@ -4,8 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { shownPlace } from "@/lib/format";
-import { placementPoints } from "@/lib/points";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { ordinalMedian } from "@/lib/median";
 import { athleteAccess, pageRobots, surfaceIsOpen } from "@/lib/minor-privacy";
 import {
@@ -86,19 +85,10 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const marked = confident + unsure;
   const hold = holdCopy(entry.holdReason, quorum);
   const verdictLine = finalLine(distinct, quorum);
-  const field = await prisma.entry.count({
-    where: {
-      status: "PLACED",
-      themeId: entry.themeId,
-      category: entry.category,
-      sex: entry.sex,
-      isoYear: entry.isoYear,
-      isoWeek: entry.isoWeek,
-      seasonId: entry.seasonId,
-    },
+  const placeLabel = shownPlace({
+    place: entry.placement?.place ?? null,
+    points: publishedWavePoints(entry),
   });
-  const placePoints = entry.placement ? placementPoints(entry.placement.place, field) : 0;
-  const placeLabel = shownPlace({ place: entry.placement?.place ?? null, points: placePoints });
   const rootByWeek = new Map(roots.map((root) => [`${root.isoYear}-${root.isoWeek}`, root]));
 
   return (
@@ -119,7 +109,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            Judges compare the waves. The verdict is published on Monday at 12:00 (São Paulo). GSR records that these judges judged, and that the votes are sealed and can be checked.
+            Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time. GSR records that these judges judged, and that the votes are sealed and can be checked.
           </p>
         </>
       ) : null}
@@ -132,7 +122,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </p>
         <p className="mt-2 text-sm text-ink/70">
           Judges compare the waves. A judge counts once. Short of that, the wave is not ranked and rolls to the next
-          Monday. The verdict is published on Monday at 12:00 (São Paulo).
+          Monday. The verdict is published on Monday at 12:00 São Paulo time.
         </p>
       </section>
 
@@ -168,7 +158,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                 {duel.agree}/{duel.total} agreed
               </p>
               <p className="mt-1 text-ink/70">
-                The new wave {duel.majority === "BETTER" ? "goes higher" : "sits lower"} than the wave it was compared with.
+                Judges compare the waves.
                 {duel.total >= 2 && duel.agree / duel.total < 0.6 ? " Split." : ""}
               </p>
             </li>
@@ -181,7 +171,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <p className="mt-2 text-sm leading-relaxed text-ink/75">
           Each vote is SHA-256 of one line: vote id, the subject wave, the other wave, the choice, the time, and a
           nonce, separated by <span className="font-mono">|</span>. The line has no judge id and no judge code. The
-          weekly root is a Merkle tree of those hashes, sorted,
+          published hash is a Merkle tree of those hashes, sorted,
           parent <span className="font-mono">SHA-256(left|right)</span>, odd leaf paired with itself.{" "}
           <Link href="/verify" className="text-ocean">
             Verify a line
@@ -210,7 +200,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                 </p>
                 <p className="mt-2 break-all font-mono text-ink/80">{commit.payloadHash}</p>
                 <p className="mt-2 break-all font-mono text-ink/55">{line}</p>
-                <p className="mt-2 text-ink/60">{root ? "Inside the weekly root." : "Waiting for the weekly root."}</p>
+                <p className="mt-2 text-ink/60">{root ? "Inside the published hash." : "Waiting for the published hash."}</p>
               </li>
             );
           })}

@@ -49,7 +49,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How many waves?",
-        a: "One raw, unpublished wave from the current season, per week, per modality. You cannot bank a week you skip. The same file cannot be entered in two modalities.",
+        a: "Submit your best wave each week, one per modality. A week is a week (Monday to Sunday, UTC). You cannot bank a week you skip. The same file cannot be entered in two modalities.",
       },
       {
         q: "Which weeks count?",
@@ -77,7 +77,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What is a receipt?",
-        a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a weekly root on the verify page.",
+        a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a published hash on the verify page.",
       },
     ],
   },
@@ -100,7 +100,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Who hosts Monday?",
-        a: "Judges compare the waves. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not compare the waves and does not change a verdict. The verdict is published on Monday at 12:00 (São Paulo).",
+        a: "Judges compare the waves. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not compare the waves and does not change a verdict. The verdict is published on Monday at 12:00 São Paulo time.",
       },
       {
         q: "Are judges anonymous?",

@@ -13,8 +13,8 @@ export default function RulesPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        GSR runs the competition in public. Surfers enter waves. Judges place them. Every Monday at 12:00,
-        Brasília time, the places are published. The ranking is season points and ranking status. Entry is free.
+        GSR runs the competition in public. Surfers enter waves. Judges compare the waves. Every Monday at 12:00 São
+        Paulo time, the places are published. The ranking is season points and ranking status. Entry is free.
       </p>
 
       <section className="mt-12">
@@ -60,7 +60,7 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Place, then points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 (São Paulo).
+          A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time.
           How a result stands will be published here before the season opens.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
@@ -73,7 +73,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
           other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is that modality&apos;s points for
-          the ISO week. Your ten best weekly scores in that modality decide its season. Monday&apos;s verdict is
+          the week (Monday to Sunday, UTC). Your ten best weekly scores in that modality decide its season. Monday&apos;s verdict is
           computed inside the modality.
         </p>
       </section>

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { eyeBadges, streakView, streaksOpenForBand } from "@/lib/eye";
 import { falseFinalVerdict, unverifiedBadge } from "@/lib/demo-verdicts";
-import { shownPlace, verificationBadge } from "@/lib/format";
+import { publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { ORIGINAL_UPLOAD_MAX_BYTES, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { walletFieldEnabled } from "@/lib/wallet";
@@ -59,6 +59,25 @@ describe("qa audit guards", () => {
 
   it("hides a place when the wave has no points", () => {
     expect(shownPlace({ place: 1, points: 0 })).toBe("Awaiting verdict");
+    expect(
+      publishedWavePoints({
+        createdAt: new Date("2026-06-01T00:00:00.000Z"),
+        status: "PLACED",
+        holdReason: "NONE",
+        placement: { place: 1 },
+      }),
+    ).toBe(0);
+    expect(
+      shownPlace({
+        place: 1,
+        points: publishedWavePoints({
+          createdAt: new Date("2026-06-01T00:00:00.000Z"),
+          status: "PLACED",
+          holdReason: "NONE",
+          placement: { place: 1 },
+        }),
+      }),
+    ).not.toBe("1st");
     expect(shownPlace({ place: null, points: 12 })).toBe("Awaiting verdict");
     expect(shownPlace({ place: 1, points: 28.28 })).toBe("1st");
   });

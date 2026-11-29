@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ordinal } from "@/lib/format";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { athleteAccess, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     );
   }
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
-  const place = ordinal(entry.placement.place);
+  const place = shownPlace({ place: entry.placement.place, points: publishedWavePoints(entry) });
 
   return new ImageResponse(
     (

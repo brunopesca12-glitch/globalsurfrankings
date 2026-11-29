@@ -20,7 +20,7 @@ export default async function AboutPage() {
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
-            An asynchronous independent surf circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday at 12:00, Brasília time. You film the wave, you
+            An asynchronous independent surf circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday at 12:00 São Paulo time. You film the wave, you
             enter it, and it receives a place. Entry is free.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -60,12 +60,11 @@ export default async function AboutPage() {
           <p className="mt-4 leading-relaxed text-ink/80">
             At GSR, a modality is a tournament: one dimension of surfing, with its own board and its own points, open
             every week from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. One wave per week in
-            each modality. Your ten best weekly scores in that modality decide its season. The wave may have been ridden
-            anywhere. What is measured is not who won the heat. It is who rode the best wave of the year.
+            each modality. Submit your best wave each week, one per modality. Your ten best weekly scores in that
+            modality decide its season. The wave may have been ridden anywhere.
           </p>
           <p className="mt-4 leading-relaxed text-ink/80">
-            To be judged, you judge. An entry joins Monday&apos;s verdict only when this week&apos;s ballot queue is
-            complete.
+            Judges compare the waves.
           </p>
         </div>
         <blockquote className="border-l-2 border-gold pl-6">

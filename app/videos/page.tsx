@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CATEGORY_LABEL } from "@/lib/category";
 import { THEMES, themeBySlug } from "@/lib/catalogue";
 import { listVideos } from "@/lib/data";
-import { environmentLabel, ordinal } from "@/lib/format";
+import { environmentLabel, publishedWavePoints, shownPlace } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Videos" };
 
@@ -67,9 +67,9 @@ export default async function VideosPage({
                   <span className="flex h-14 w-14 items-center justify-center rounded-full border border-paper/50 text-xl">
                     ▶
                   </span>
-                  {video.placement ? (
+                  {publishedWavePoints(video) > 0 ? (
                     <span className="absolute left-3 top-3 bg-paper px-2 py-0.5 text-xs uppercase tracking-wider text-ocean">
-                      {ordinal(video.placement.place)}
+                      {shownPlace({ place: video.placement?.place ?? null, points: publishedWavePoints(video) })}
                     </span>
                   ) : null}
                 </div>

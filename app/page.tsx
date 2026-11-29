@@ -23,8 +23,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-3xl px-5 pt-10">
             <h2 className="font-serif text-3xl">Meanwhile, compare two waves.</h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-ink/80">
-              Two waves in the same modality. Which one places higher? You can compare even before you create a
-              profile.
+              Judges compare the waves. You can compare even before you create a profile.
             </p>
           </div>
           <GuestEye duels={guest} />

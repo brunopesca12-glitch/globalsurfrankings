@@ -15,8 +15,32 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Who we are</h2>
         <p>
-          Global Surf Rankings operates the circuit at gsr.surf. For privacy requests, email privacy@gsr.surf. We are
-          the controller of the account and entry data described here.
+          Global Surf Rankings operates the circuit at gsr.surf. For privacy requests, email privacy@gsr.surf.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
+        <h2 className="font-serif text-3xl text-ink">Controller</h2>
+        <p>
+          GSR — Global Surf Rankings (gsr.surf, globalsurfrankings.com and related domains) is operated in his own name
+          by the individual {"{{CONTROLADOR_NOME}}"}, resident in Brazil. He is the controller of the personal data
+          described here (LGPD, art. 5, VI). There is no company yet. &ldquo;GSR&rdquo; and &ldquo;Global Surf
+          Rankings&rdquo; are not a company.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
+        <h2 className="font-serif text-3xl text-ink">Encarregado (DPO)</h2>
+        <p>
+          The operator himself, {"{{CONTROLADOR_NOME}}"}, acts as encarregado. Channel: privacy@gsr.surf.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
+        <h2 className="font-serif text-3xl text-ink">International transfer</h2>
+        <p>
+          Our processors handle data in the United States and possibly elsewhere. Transfers rely on LGPD art. 33. The
+          lawful basis and safeguards will be named here before launch.
         </p>
       </section>
 

@@ -76,7 +76,7 @@ export default async function ProfilePage() {
       {badge ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{badge}</p> : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
-        Age division {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
+        {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[["Season points", formatPoints(points)]].map(([label, value]) => (

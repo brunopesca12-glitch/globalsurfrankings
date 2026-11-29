@@ -41,7 +41,7 @@ export default async function BoardPage({
       {catalogue.note ? <p className="mt-3 max-w-2xl text-sm text-ink/75">{catalogue.note}</p> : null}
 
       <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-ink/60">Age division</span>
+        <span className="text-ink/60">Division</span>
         {catalogue.categories.map((item) => (
           <Link
             key={item}
@@ -70,8 +70,8 @@ export default async function BoardPage({
       ) : (
         <>
           <p className="mt-8 text-sm text-ink/70">
-            This modality is its own contest. Monday at 12:00, Brasília time, publishes its places on this board. N ={" "}
-            {board.placedAthletes} athletes placed · age division {CATEGORY_LABEL[category]} · gender division {sexLabel(sex)}. Points use S ={" "}
+            This modality is its own contest. Monday at 12:00 São Paulo time publishes its places on this board. N ={" "}
+            {board.placedAthletes} athletes placed · {CATEGORY_LABEL[category]} · {sexLabel(sex)}. Points use S ={" "}
             {board.entrants} waves entered, base × √(S/100), until the season closes.
           </p>
           {board.placed.length === 0 && board.pending.length === 0 ? (

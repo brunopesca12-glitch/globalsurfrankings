@@ -18,7 +18,7 @@ export default async function RankingPage() {
       <h1 className="mt-2 font-serif text-5xl">Season championship</h1>
       <p className="mt-4 max-w-2xl text-ink/80">
         Each modality is its own contest. A division ranking is the sum of an athlete&apos;s best ten weekly scores in
-        that modality. A weekly score is that modality&apos;s points for the ISO week. The curve is 100 / 60 / 45 / 35 /
+        that modality. A weekly score is that modality&apos;s points for the week (Monday to Sunday, UTC). The curve is 100 / 60 / 45 / 35 /
         28 / 22 percent of the base, and the winner&apos;s base is 100 × √(S/100). {SEASON_POINTS_NOTE} N is the number
         of athletes already placed in the division. Points stay provisional until the season closes.
       </p>

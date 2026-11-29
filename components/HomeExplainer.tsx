@@ -1,18 +1,9 @@
 import Link from "next/link";
+import { THEMES } from "@/lib/catalogue";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
 const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}`;
-
-const modalities = [
-  { href: "/board/best-tube", name: "Tube" },
-  { href: "/board/best-aerial", name: "Aerial" },
-  { href: "/board/biggest-paddle-in", name: "Big wave" },
-  { href: "/board/best-small-wave", name: "Small wave" },
-  { href: "/board/frontside", name: "Frontside" },
-  { href: "/board/backside", name: "Backside" },
-  { href: "/board/wave-pool", name: "Wave pool" },
-] as const;
 
 /** Approved home copy. The duel is rendered by the page after this block. */
 export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
@@ -30,7 +21,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Surfer</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Film the wave from your week and enter the world ranking. One wave per week, in each modality.
+              Submit your best wave each week, one per modality.
             </p>
             <Link href={signedIn ? "/enter" : "/sign-up"} className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Submit your wave
@@ -39,16 +30,16 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Judge</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Judges compare the waves, blind. If you want to judge, apply.
+              Judges compare the waves. Judge applications will be announced on the judges page.
             </p>
             <Link href="/judges" className="mt-4 inline-flex min-h-11 items-center text-ocean">
-              Apply
+              Judges
             </Link>
           </article>
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Sponsor</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Season One opens without a sponsor. The league&apos;s presentation seat is called Founding Presenter.
+              Season One opens without a sponsor. The presentation is called Founding Presenter.
             </p>
             <Link href="/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Learn about the Founding Presenter
@@ -61,19 +52,16 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         <h2 className="font-serif text-3xl">How it works</h2>
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
-            <span className="font-medium text-ink">You submit a wave.</span> One per week, in each modality. The file
-            is what the camera saw — no cuts, no music, no on-screen lettering. The same wave cannot be entered in two
-            modalities, and the wave has to have been ridden in that week. The competition week runs in UTC: in Brazil,
-            from Sunday at 21:00 to the following Sunday at 20:59.
+            <span className="font-medium text-ink">You submit a wave.</span> Submit your best wave each week, one per
+            modality. The week is a week (Monday to Sunday, UTC). The file is what the camera saw — no cuts, no music,
+            no on-screen lettering. The same wave cannot be entered in two modalities.
           </li>
           <li>
-            <span className="font-medium text-ink">Judges compare the waves, blind.</span> A wave does not receive a
-            score: it receives a place. The judge does not see the surfer&apos;s name and does not judge their own wave.
-            Anyone who submits a wave in the week also compares other waves from that week. The entry joins the board
-            when that week&apos;s queue is complete.
+            <span className="font-medium text-ink">Judges compare the waves.</span> The judge does not see the
+            surfer&apos;s name and does not judge their own wave.
           </li>
           <li>
-            <span className="font-medium text-ink">Every Monday at 12:00, Brasília time, the board is published.</span>{" "}
+            <span className="font-medium text-ink">Every Monday at 12:00 São Paulo time, the board is published.</span>{" "}
             That is the week&apos;s verdict, in each modality and each division.
           </li>
           <li>
@@ -85,8 +73,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
       </section>
 
       <p className="mt-12 border border-line bg-foam px-4 py-4 text-lg leading-relaxed">
-        The competition week runs in UTC: in Brazil, from Sunday at 21:00 to the following Sunday at 20:59. Boards drop
-        every Monday at 12:00, Brasília time.
+        A week is a week (Monday to Sunday, UTC). Boards drop every Monday at 12:00 São Paulo time.
       </p>
 
       <section className="mt-12">
@@ -95,25 +82,24 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           Season One has seven modalities. Each one is its own championship, every week:
         </p>
         <ul className="mt-4 space-y-3 leading-relaxed text-ink/80">
-          {modalities.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} className="text-ocean hover:underline">
-                {item.name}
+          {THEMES.map((theme) => (
+            <li key={theme.slug}>
+              <Link href={`/board/${theme.slug}`} className="text-ocean hover:underline">
+                {theme.name}
               </Link>
-              {item.name === "Big wave" ? (
+              {theme.slug === "biggest-paddle-in" ? (
                 <span>
-                  {" "}
-                  — <em>Biggest Paddle-In Wave</em>: a single category (the biggest paddled wave), paddle-in only, no
-                  tow-in; contested in all four divisions, only for surfers 18 or older.
+                  : a single category (the biggest paddled wave), paddle-in only, no tow-in; contested in all four
+                  divisions, only for surfers 18 or older.
                 </span>
               ) : null}
             </li>
           ))}
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
-          There are four divisions in each modality, including Big Wave: Men&apos;s Open, Women&apos;s Open, Men&apos;s
-          Masters 40+, and Women&apos;s Masters 40+. Open is open from age 13 — that minimum is an access rule, not a
-          division — except Big Wave, which is 18+ only. Masters 40+ is the only age division.
+          There are four divisions in each modality, including Biggest Paddle-In Wave: Men&apos;s Open, Women&apos;s
+          Open, Men&apos;s Masters 40+, and Women&apos;s Masters 40+. Open is open from age 13 — that minimum is an
+          access rule, not a division — except Biggest Paddle-In Wave, which is 18+ only.
         </p>
       </section>
 
@@ -126,8 +112,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         <p className="mt-3 leading-relaxed text-ink/80">
           The minimum age on the platform is 13. From 13 to 17, entry is only with a guardian&apos;s acceptance, and
           the profile is protected and private by default. Under-13s cannot open an account in Season One. Biggest
-          Paddle-In Wave is open only to surfers 18 or older: surfers aged 13 to 17 enter up to six modalities, not
-          seven.
+          Paddle-In Wave is open only to surfers 18 or older.
         </p>
       </section>
     </article>

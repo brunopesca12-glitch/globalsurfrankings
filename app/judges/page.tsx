@@ -21,8 +21,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            At GSR, a wave does not receive a score: it receives a place. The judge compares waves in the same modality
-            and the same division and puts them in order, from the best on down.
+            Judges compare the waves in the same modality. The judge does not see the surfer&apos;s name.
           </p>
           <p>
             Judging is blind: the screen does not show the surfer&apos;s name. A judge never judges their own wave, or
@@ -30,8 +29,7 @@ export default function JudgesPage() {
             not attributed in public.
           </p>
           <p>
-            The competition week runs in UTC: in Brazil, from Sunday at 21:00 to the following Sunday at 20:59. Boards
-            drop every Monday at 12:00, Brasília time, from those comparisons.
+            A week is a week (Monday to Sunday, UTC). Boards drop every Monday at 12:00 São Paulo time.
           </p>
         </div>
       </section>
@@ -57,9 +55,9 @@ export default function JudgesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">What is expected</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
-          <li>Compare, don&apos;t score. Place the wave in your order; do not give it a number.</li>
+          <li>Judges compare the waves. Do not give a wave a number.</li>
           <li>Judge blind and independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
-          <li>Work through the week&apos;s comparisons, so the verdict can be published on Monday at 12:00 (São Paulo).</li>
+          <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
           <li>Accept the Judge Terms when they are presented in the application flow.</li>
           <li>
             Declare ties you know about, and recuse yourself from a comparison if you recognise a conflict. Recusal is
@@ -94,26 +92,6 @@ export default function JudgesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">Judge applications will be announced on this page.</p>
       </section>
 
-      <section className="mt-12">
-        <h2 className="font-serif text-3xl">Who can apply</h2>
-        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>
-            The door is not only for people who compete. The minimum age is 13. Under-13s cannot open an account in
-            Season One. If you can judge surfing independently and can work through the week&apos;s queue, you can
-            apply.
-          </p>
-          <p>
-            From 13 to 17, judging is only with a guardian&apos;s acceptance for that purpose, and with a profile that
-            is protected and private by default. The rule on who judges a minor&apos;s wave may still be tightened
-            before opening; the flow should follow what is published in the{" "}
-            <Link href="/terms" className="text-ocean hover:underline">
-              Terms
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
       <nav aria-label="Also on GSR" className="mt-12 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-6 text-sm">
         <Link href="/sponsors" className="text-ocean hover:underline">
           Sponsors
@@ -123,6 +101,9 @@ export default function JudgesPage() {
         </Link>
         <Link href="/rules" className="text-ocean hover:underline">
           Rules
+        </Link>
+        <Link href="/terms" className="text-ocean hover:underline">
+          Terms
         </Link>
         <Link href="/privacy" className="text-ocean hover:underline">
           Privacy

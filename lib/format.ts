@@ -1,3 +1,6 @@
+import { placementPoints } from "@/lib/points";
+import { scoresOnOfficialTable, SEASON_ONE } from "@/lib/seasons";
+
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -62,6 +65,20 @@ export function environmentLabel(environment: "OCEAN" | "POOL"): string {
 export function shownPlace(input: { place: number | null; points: number }): string {
   if (input.place == null || input.points <= 0) return "Awaiting verdict";
   return ordinal(input.place);
+}
+
+/** Demo and preseason rows can be marked placed and still score 0. Those show no position. */
+export function publishedWavePoints(entry: {
+  createdAt: Date;
+  status: string;
+  holdReason?: string | null;
+  placement: { place: number } | null;
+}): number {
+  if (!entry.placement || entry.status !== "PLACED" || entry.holdReason === "QUORUM") return 0;
+  if (!scoresOnOfficialTable({ vintage: SEASON_ONE.vintage, countsForRanking: true, createdAt: entry.createdAt })) {
+    return 0;
+  }
+  return placementPoints(entry.placement.place, entry.placement.place);
 }
 
 export function ordinal(place: number): string {

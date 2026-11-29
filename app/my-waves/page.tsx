@@ -7,9 +7,7 @@ import { worldBoardHref } from "@/lib/board-link";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
-import { environmentLabel, formatPoints, shownPlace } from "@/lib/format";
-import { placementPoints } from "@/lib/points";
-import { SEASON_ONE, scoresOnOfficialTable } from "@/lib/seasons";
+import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
@@ -69,10 +67,10 @@ export default async function MyEntriesPage() {
                   {themeBySlug(entry.theme.slug)?.name ?? entry.theme.name}
                 </Link>
               </h2>
-              <p className={wavePoints(entry) > 0 ? "font-serif text-3xl" : "text-sm text-ink/60"}>
+              <p className={publishedWavePoints(entry) > 0 ? "font-serif text-3xl" : "text-sm text-ink/60"}>
                 {shownPlace({
                   place: entry.placement?.place ?? null,
-                  points: wavePoints(entry),
+                  points: publishedWavePoints(entry),
                 })}
               </p>
             </div>
@@ -88,7 +86,7 @@ export default async function MyEntriesPage() {
               {status.note ? <span className="ml-2 text-ink/70">{status.note}</span> : null}
             </p>
             <p className="mt-1 text-sm">
-              {wavePoints(entry) > 0 ? "Placement published." : "Results come out Monday at 12:00, Brasília time."}{" "}
+              {publishedWavePoints(entry) > 0 ? "Placement published." : "Results come out Monday at 12:00 São Paulo time."}{" "}
               <Link className="text-ocean" href={`/videos/${entry.id}/receipt`}>
                 Receipt
               </Link>
@@ -104,14 +102,3 @@ export default async function MyEntriesPage() {
   );
 }
 
-/**
- * Demo seed rows are filed as placed before Season One opens, so they score 0.
- * A place number is shown only once the wave has points.
- */
-function wavePoints(entry: { createdAt: Date; status: string; holdReason: string; placement: { place: number } | null }): number {
-  if (!entry.placement || entry.status !== "PLACED" || entry.holdReason === "QUORUM") return 0;
-  if (!scoresOnOfficialTable({ vintage: SEASON_ONE.vintage, countsForRanking: true, createdAt: entry.createdAt })) {
-    return 0;
-  }
-  return placementPoints(entry.placement.place, entry.placement.place);
-}

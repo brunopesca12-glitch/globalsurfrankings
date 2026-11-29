@@ -7,7 +7,7 @@ const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to 
 
 export const metadata: Metadata = {
   title: { absolute: "Founding Presenter — presenting Global Surf Rankings" },
-  description: "What the Founding Presenter seat is, and how to talk to GSR about it.",
+  description: "What the Founding Presenter is, and how to talk to GSR about it.",
 };
 
 export default function SponsorsPage() {
@@ -23,9 +23,8 @@ export default function SponsorsPage() {
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
             film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
             private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Masters 40+ is the only age division. Waves in the same modality are judged by
-            comparison, blind. The competition week runs in UTC: in Brazil, from Sunday at 21:00 to the following
-            Sunday at 20:59. Boards drop every Monday at 12:00, Brasília time.
+            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A week is a week (Monday to Sunday, UTC). Boards drop
+            every Monday at 12:00 São Paulo time.
           </p>
           <p>
             Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free, with no sponsor
@@ -38,14 +37,10 @@ export default function SponsorsPage() {
         <h2 className="font-serif text-3xl">What the Founding Presenter is</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            Founding Presenter is the league&apos;s presentation seat. Whoever holds it presents Global Surf Rankings —
-            they do not own the league, the name, the platform, or the intellectual property.
+            Founding Presenter presents Global Surf Rankings. Whoever holds it does not own the league, the name, the
+            platform, or the intellectual property.
           </p>
-          <p>
-            No seat has been sold. This page describes what the seat is, in showcase mode, for anyone who wants to
-            talk. There is no price list. The sale of seats or recortes to sponsors starts only once there is formal
-            invoicing (faturamento formal), not on day 1.
-          </p>
+          <p>This page describes the Founding Presenter. There is no price list.</p>
         </div>
       </section>
 
@@ -53,7 +48,7 @@ export default function SponsorsPage() {
         <h2 className="font-serif text-3xl">What a Founding Presenter gets</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            <span className="font-medium text-ink">The seal.</span> The presentation lock-up:{" "}
+            <span className="font-medium text-ink">The seal.</span>{" "}
             <em>Global Surf Rankings presented by [Founding Presenter]</em>.
           </p>
           <p>
@@ -63,7 +58,7 @@ export default function SponsorsPage() {
             presenter appears that night as well.
           </p>
           <p>
-            The seat does not include registration or athlete data. That data is not a commercial benefit for any
+            A sponsor does not receive registration or athlete data. That data is not a commercial benefit for any
             sponsor. The wave footage remains the athlete&apos;s and the filmer&apos;s; the league does not grant a
             sponsor a stand-alone advertising licence over an athlete&apos;s image.
           </p>

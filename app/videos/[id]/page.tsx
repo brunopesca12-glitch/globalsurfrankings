@@ -7,8 +7,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
 import { getVideo } from "@/lib/data";
-import { environmentLabel, shownPlace, verificationBadge } from "@/lib/format";
-import { placementPoints } from "@/lib/points";
+import { environmentLabel, publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
 import { worldBoardHref } from "@/lib/board-link";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
@@ -63,19 +62,10 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
   const session = await auth();
   const status = submissionStatus(video);
   const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";
-  const field = await prisma.entry.count({
-    where: {
-      status: "PLACED",
-      themeId: video.themeId,
-      category: video.category,
-      sex: video.sex,
-      isoYear: video.isoYear,
-      isoWeek: video.isoWeek,
-      seasonId: video.seasonId,
-    },
+  const placeLabel = shownPlace({
+    place: video.placement?.place ?? null,
+    points: publishedWavePoints(video),
   });
-  const placePoints = video.placement ? placementPoints(video.placement.place, field) : 0;
-  const placeLabel = shownPlace({ place: video.placement?.place ?? null, points: placePoints });
   const titleName = themeBySlug(video.theme.slug)?.name ?? video.theme.name;
   const title = `${video.athlete.displayName} · ${titleName}`;
 

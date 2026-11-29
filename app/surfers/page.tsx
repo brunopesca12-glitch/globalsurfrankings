@@ -3,7 +3,6 @@ import Link from "next/link";
 import { GuidePage, GuideSection } from "@/components/Guide";
 import { BIG_WAVE_NAME, BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
-import { THEMES } from "@/lib/catalogue";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
@@ -17,13 +16,11 @@ export const metadata: Metadata = {
 export default function SurfersPage() {
   const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
   const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
-  const otherModalities = THEMES.filter((theme) => theme.slug !== "biggest-paddle-in");
-
   return (
     <GuidePage
       eyebrow="How to enter"
       title="Surfers"
-      lede={`Create an account, then enter one raw unpublished wave from the current season, per week, per modality. Your best ${SEASON_COUNTING_WEEKS} weeks count.`}
+      lede={`Create an account, then submit your best wave each week, one per modality. Your best ${SEASON_COUNTING_WEEKS} weeks count.`}
     >
       <GuideSection title="How to enter">
         <ol className="list-decimal space-y-2 pl-5">
@@ -44,9 +41,8 @@ export default function SurfersPage() {
 
       <GuideSection title="The wave">
         <p>
-          One raw, unpublished wave from the current season, per week, per modality. The cap is{" "}
-          {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in an ISO week. The week is UTC. São Paulo time does not
-          move the week boundary. In Brazil, that week runs from Sunday 21:00 to the next Sunday 20:59.
+          One raw, unpublished wave. Submit your best wave each week, one per modality. The week is a week (Monday to Sunday, UTC). The cap is{" "}
+          {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
           Upload the original file from the camera. MP4, WebM, or MOV, up to {maxMb} MB. The same file cannot be
@@ -60,21 +56,17 @@ export default function SurfersPage() {
         </p>
         <p>
           The clip has to fit the modality. The site may send frames from the file to a vision model to check the
-          modality. A clear miss is refused. An unsure
-          read is accepted and marked for review. A file whose capture date falls outside the season is refused. A
-          file with no capture date is accepted and marked for review.
+          modality. A clear miss is refused. An unsure read is accepted and marked for review.
         </p>
         <p>
-          Preseason footage is {longDate(PRESEASON.startsOn)} through {longDate(PRESEASON.endsOn)}. Those points do not
-          count toward Season One. Season One footage is {longDate(SEASON_ONE.startsOn)} through{" "}
-          {longDate(SEASON_ONE.endsOn)}. Before preseason opens, a file filmed from 1 November 2026 can be entered for
-          preseason.
+          Preseason points, {longDate(PRESEASON.startsOn)} through {longDate(PRESEASON.endsOn)}, do not count toward
+          Season One.
         </p>
       </GuideSection>
 
       <GuideSection title="What counts">
         <p>
-          A weekly score is that modality&apos;s points for that ISO week. The season ranking is the sum of your best{" "}
+          A weekly score is that modality&apos;s points for that week (Monday to Sunday, UTC). The season ranking is the sum of your best{" "}
           {SEASON_COUNTING_WEEKS} weekly scores in that modality and division. A week from another modality is not
           added in. Preseason points are not added in.
         </p>
@@ -107,15 +99,7 @@ export default function SurfersPage() {
           yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
         </p>
         <p>
-          To have a wave judged, the surfer also judges. After the guardian accepts, a 13-to-17 account may be asked
-          to place waves. The comparison does not show who rode them. The site may send frames from an uploaded file
-          to a vision model to check the modality. Details are in the{" "}
-          <Link href="/privacy" className="text-ocean hover:underline">Privacy Policy</Link>.
-        </p>
-        <p>
-          Surfers under 18 enter {otherModalities.length} of the {THEMES.length} modalities. {BIG_WAVE_NAME} stays
-          closed. The full account rules are in the{" "}
-          <Link href="/terms" className="text-ocean hover:underline">Terms</Link> and the{" "}
+          The site may send frames from an uploaded file to a vision model to check the modality. Details are in the{" "}
           <Link href="/privacy" className="text-ocean hover:underline">Privacy Policy</Link>.
         </p>
       </GuideSection>
@@ -136,7 +120,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that
+          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. A wave is ranked when the judges for that
           modality have compared it. A judge counts once. Short of that, the wave is not ranked and waits until the next
           Monday. How a result stands will be set out in{" "}
           <Link href="/rules" className="text-ocean hover:underline">the Rules</Link> before the season opens.
@@ -150,7 +134,7 @@ export default function SurfersPage() {
         <p>
           A ranked wave has a public receipt. It shows the place, a code for each judge, the eye level at
           the time of the vote, the duel tallies, and hashes anyone can recompute. The code changes with every wave.
-          It is not the judge&apos;s name. You can check a weekly root at{" "}
+          It is not the judge&apos;s name. You can check a published hash at{" "}
           <Link href="/verify" className="text-ocean hover:underline">verify</Link>.
         </p>
         <p>The surfer&apos;s name stays off the receipt until the wave is ranked. A minor&apos;s video is not public.</p>

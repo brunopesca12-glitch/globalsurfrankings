@@ -19,7 +19,7 @@ export function Footer() {
         <p className="mt-4">
           GSR · Global Surf Rankings · {SEASON_ONE.name} · {seasonRange}
         </p>
-        <p className="mt-2">Boards drop every Monday at 12:00, Brasília time.</p>
+        <p className="mt-2">Boards drop every Monday at 12:00 São Paulo time.</p>
         <p className="mt-2">
           GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.
         </p>

@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { shownPlace } from "@/lib/format";
-import { placementPoints } from "@/lib/points";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -55,20 +54,9 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   });
   if (!access.publicVideo) notFound();
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
-  const field = await prisma.entry.count({
-    where: {
-      status: "PLACED",
-      themeId: entry.themeId,
-      category: entry.category,
-      sex: entry.sex,
-      isoYear: entry.isoYear,
-      isoWeek: entry.isoWeek,
-      seasonId: entry.seasonId,
-    },
-  });
   const placeLabel = shownPlace({
     place: entry.placement.place,
-    points: placementPoints(entry.placement.place, field),
+    points: publishedWavePoints(entry),
   });
 
   return (

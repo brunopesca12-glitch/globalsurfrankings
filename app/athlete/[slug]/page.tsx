@@ -7,8 +7,7 @@ import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
-import { formatPoints, shownPlace, sexLabel, verificationBadge } from "@/lib/format";
-import { placementPoints } from "@/lib/points";
+import { formatPoints, publishedWavePoints, shownPlace, sexLabel, verificationBadge } from "@/lib/format";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
@@ -53,22 +52,8 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
   if (!access.publicProfile) notFound();
   const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
-  const places = await Promise.all(
-    athlete.entries.map(async (entry) => {
-      if (!entry.placement) return "Awaiting verdict";
-      const field = await prisma.entry.count({
-        where: {
-          status: "PLACED",
-          themeId: entry.themeId,
-          category: entry.category,
-          sex: athlete.sex,
-          isoYear: entry.isoYear,
-          isoWeek: entry.isoWeek,
-          seasonId: entry.seasonId,
-        },
-      });
-      return shownPlace({ place: entry.placement.place, points: placementPoints(entry.placement.place, field) });
-    }),
+  const places = athlete.entries.map((entry) =>
+    shownPlace({ place: entry.placement?.place ?? null, points: publishedWavePoints(entry) }),
   );
 
   return (
@@ -80,7 +65,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
       ) : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-ink/75">
-        Age division {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
+        {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
         {athlete.city ? ` · ${athlete.city}` : ""}
         {athlete.country ? ` · ${athlete.country}` : ""}
         {athlete.club ? ` · ${athlete.club}` : ""}

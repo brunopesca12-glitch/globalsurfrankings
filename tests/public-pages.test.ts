@@ -67,7 +67,7 @@ describe("public audience pages", () => {
     expect(faq).toContain("do not count");
     expect(sponsors).toContain(longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, ""));
     expect(sponsors).toContain(longDate(SEASON_ONE.endsOn));
-    expect(sponsors).toContain("12:00, Brasília time");
+    expect(sponsors).toContain("12:00 São Paulo time");
   });
 
   it("does not show a partnerships address while the form flag is off", () => {
@@ -95,8 +95,10 @@ describe("public audience pages", () => {
     expect(surfers).toContain('href="/rules"');
     expect(surfers).toContain("the Rules");
     expect(surfers).toContain("vision model");
-    expect(surfers).toContain("may be asked to place waves");
-    expect(surfers).toContain("Sunday 21:00");
+    expect(surfers).not.toContain("may be asked to place waves");
+    expect(surfers).not.toMatch(/enter \d+ of the \d+ modalities/);
+    expect(surfers).toContain("week (Monday to Sunday, UTC)");
+    expect(surfers).not.toContain("Sunday 21:00");
     expect(surfers).toContain("receipt");
     expect(surfers).toContain('href="/verify"');
     expect(faq).toContain("no KYC");
@@ -134,7 +136,7 @@ describe("public audience pages", () => {
     expect(footer).toContain("GSR · Global Surf Rankings");
     expect(footer).toContain("gsr.surf");
     expect(footer).toContain("GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.");
-    expect(footer).toContain("12:00, Brasília time");
+    expect(footer).toContain("12:00 São Paulo time");
     expect(footer).not.toContain("GlobalSurfRankings.com");
     expect(footer).not.toContain("{{OPERADOR}}");
     expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
@@ -148,7 +150,8 @@ describe("public audience pages", () => {
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
     expect(page.indexOf("<HomeExplainer")).toBeLessThan(page.indexOf("<GuestEye"));
     expect(page).toContain("Meanwhile, compare two waves.");
-    expect(page).toContain("Which one places higher?");
+    expect(page).toContain("Judges compare the waves.");
+    expect(page).not.toContain("Which one places higher?");
     expect(header).toContain("sticky top-0 z-40");
     const guest = duel.slice(duel.indexOf("export function GuestEye"));
     expect(guest).toContain("relative flex min-h-[70vh]");
@@ -171,7 +174,7 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).toContain("the Rules");
     expect(rules).toContain("Judges compare the waves.");
-    expect(rules).toContain("12:00 (São Paulo)");
+    expect(rules).toContain("12:00 São Paulo time");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-11-29");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
@@ -185,6 +188,19 @@ describe("public audience pages", () => {
     }
     expect(privacy).toContain("Version 2026-11-29");
     expect(privacy).not.toContain("2026-11-26");
+    expect(privacy).toContain("{{CONTROLADOR_NOME}}");
+    expect(privacy).toContain("acts as encarregado");
+    expect(privacy).toContain("LGPD art. 33");
+    expect(privacy).toContain("The lawful basis and safeguards will be named here before launch.");
+    expect(privacy).not.toMatch(/standard contractual clauses/i);
+    expect(judges).not.toMatch(/13 to 17/);
+    expect(home).toContain("Best Tube");
+    expect(home).not.toMatch(/six modalities|ridden in that week|only age division/);
+    const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
+    expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
+    for (const file of ["app/athlete/[slug]/page.tsx", "app/videos/[id]/page.tsx", "app/videos/[id]/receipt/page.tsx", "app/videos/page.tsx"]) {
+      expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");
+    }
     expect(home).toContain(WHAT_IS_GSR.title);
     expect(readFileSync("app/page.tsx", "utf8")).toContain("WHAT_IS_GSR");
     expect(readFileSync("app/regulamento/page.tsx", "utf8")).toContain("notFound()");

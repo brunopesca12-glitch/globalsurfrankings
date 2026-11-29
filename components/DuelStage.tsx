@@ -63,7 +63,7 @@ function VoteButtons({
   onPick: (side: Side) => void;
   places?: boolean;
 }) {
-  const higher = places ? "places higher" : "goes higher";
+  const higher = places ? "Wave" : "Wave";
   return (
     <div className="grid grid-cols-2 gap-2">
       {(["LEFT", "RIGHT"] as const).map((side) => (
@@ -74,7 +74,7 @@ function VoteButtons({
           onClick={() => onPick(side)}
           className="min-h-14 bg-[#f4efe6] text-lg text-[#07161c] disabled:bg-[#f4efe6]/25 disabled:text-[#f4efe6]/70"
         >
-          {side === "LEFT" ? `A ${higher}` : `B ${higher}`}
+          {side === "LEFT" ? `${higher} A` : `${higher} B`}
         </button>
       ))}
     </div>
@@ -233,7 +233,7 @@ export function JudgeFeed({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07161c]/80 to-transparent" />
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
         <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs uppercase tracking-[0.22em] text-[#f4efe6]/80">
-          {card.kind === "calibration" ? "Which wave goes higher?" : "Which wave goes higher?"}
+          Judges compare the waves.
         </p>
       </div>
       <div className="space-y-2 px-3 pb-5 pt-3">
@@ -274,7 +274,7 @@ export function JudgeFeed({
           </div>
         ) : null}
         <p className="text-center text-[11px] text-[#f4efe6]/45">
-          {card.pending} still waiting. Judges compare the waves. The verdict is published on Monday at 12:00 (São Paulo).
+          {card.pending} still waiting. Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time.
         </p>
       </div>
     </section>
@@ -379,7 +379,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
       </div>
       <div className="space-y-2 px-3 pb-6 pt-3">
-        <p className="text-center font-serif text-2xl">Which one places higher?</p>
+        <p className="text-center font-serif text-2xl">Judges compare the waves.</p>
         {note ? <p className="text-center text-sm text-[#e6d3b0]">{note}</p> : null}
         {!unlocked ? <p className="text-center text-xs text-[#f4efe6]/60">{showing === "A" ? "Watch A through." : "Watch B through."}</p> : null}
         <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} places />

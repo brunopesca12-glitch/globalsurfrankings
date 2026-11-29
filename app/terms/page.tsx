@@ -71,7 +71,7 @@ export default function TermsPage() {
           no banking of unused weeks.
         </p>
         <p>
-          Every upload must be your original footage of a wave ridden in the current season, and it must never have
+          Every upload must be your original footage. Submit your best wave each week, one per modality. It must never have
           been posted on any social network or other platform. You confirm that when you enter. The same wave cannot
           be entered twice, and it cannot be entered in a second modality, including a copy that was saved again,
           trimmed, or cropped. The clip has to fit the modality you chose.
