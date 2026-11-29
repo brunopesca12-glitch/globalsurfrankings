@@ -39,7 +39,7 @@ Open http://localhost:3000. Landing, the video gallery (`/videos`), the calendar
 
 ## Production (Vercel)
 
-The production build script is `prisma generate && node scripts/migrate-if-safe.mjs && next build`. `postinstall` also runs `prisma generate`. A Production deploy (`VERCEL_ENV=production`) applies committed migrations to `DATABASE_URL` before `next build`. A Preview deploy does not migrate `DATABASE_URL`. It migrates only when `PREVIEW_DATABASE_URL` is set and different from `DATABASE_URL`. `DATABASE_URL` must already be set in the Vercel Production environment (Neon). It is not stored in this repo. The Preview environment needs its own `DATABASE_URL` (a separate Neon branch). Sharing the production URL with Preview lets preview code read and write production even when migrate is skipped.
+The production build script is `prisma generate && node scripts/migrate-if-safe.mjs && next build`. `postinstall` also runs `prisma generate`. A Production deploy (`VERCEL_ENV=production`) applies committed migrations to `DATABASE_URL` before `next build`. A Preview deploy does not migrate `DATABASE_URL`. It migrates only when `PREVIEW_DATABASE_URL` is set, different from `DATABASE_URL`, and not the `database.invalid` placeholder. `DATABASE_URL` must already be set in the Vercel Production environment (Neon). It is not stored in this repo. The Preview environment needs its own `DATABASE_URL` (a separate Neon branch). Sharing the production URL with Preview lets preview code read and write production even when migrate is skipped.
 
 Seed does not run on deploy. `npm run db:seed` deletes users, entries, and the season, then loads the 2027 demo, so it must be run once against the empty production database and not again after real signups.
 
