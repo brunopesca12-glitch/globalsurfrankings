@@ -44,7 +44,7 @@ export default async function AboutPage() {
         <div className="mx-auto grid max-w-6xl md:grid-cols-3">
           {[
             ["Free", "Entry is free. No membership and no banked waves."],
-            ["Points", "Season points and ranking status. Your ten best weekly scores decide the season."],
+            ["Points", "Season points and ranking status are what a surfer can see today. Your ten best weekly scores decide the season."],
           ].map(([title, body]) => (
             <div key={title} className="border-line px-5 py-10 md:border-r md:last:border-r-0">
               <p className="font-serif text-5xl text-ocean">{title}</p>

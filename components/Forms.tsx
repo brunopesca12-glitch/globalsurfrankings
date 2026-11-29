@@ -206,8 +206,7 @@ export function RegisterForm({ minAge, showWallet = false }: { minAge: MinimumAg
             <fieldset className="space-y-3 border border-line px-3 py-3">
               <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
               <p className="text-xs text-ink/60">
-                Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
-                is blank.
+Public address only. Never paste a seed phrase or a private key.
               </p>
               <label className="block text-sm">
                 Network
@@ -319,8 +318,7 @@ export function ProfileForm({
         <fieldset className="space-y-3 border border-line px-3 py-3">
           <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
           <p className="text-xs text-ink/60">
-            Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
-            is blank.
+Public address only. Never paste a seed phrase or a private key.
           </p>
           <label className="block text-sm">
             Network

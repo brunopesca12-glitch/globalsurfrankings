@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { eyeBadges, streakView, streaksOpenForBand } from "@/lib/eye";
 import { falseFinalVerdict, unverifiedBadge } from "@/lib/demo-verdicts";
@@ -58,4 +61,30 @@ describe("qa audit guards", () => {
     expect(WHAT_IS_GSR.kicker).toBe("PLACEHOLDER");
     expect(WHAT_IS_GSR.body.startsWith("PLACEHOLDER.")).toBe(true);
   });
+
+  it("does not use the word prize on public pages", () => {
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const pages = [
+      ...pageFiles(path.join(root, "app")),
+      path.join(root, "app/layout.tsx"),
+      path.join(root, "components/Header.tsx"),
+      path.join(root, "components/Footer.tsx"),
+      path.join(root, "components/Forms.tsx"),
+      path.join(root, "components/LegalSlotPage.tsx"),
+      path.join(root, "lib/home-copy.ts"),
+    ];
+    const hits = pages.flatMap((file) => (/\bprize\b/i.test(readFileSync(file, "utf8")) ? [path.relative(root, file)] : []));
+    expect(hits).toEqual([]);
+  });
 });
+
+function pageFiles(dir: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "admin" || entry.name === "api") continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...pageFiles(full));
+    else if (entry.name === "page.tsx") found.push(full);
+  }
+  return found;
+}

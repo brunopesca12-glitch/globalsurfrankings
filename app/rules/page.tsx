@@ -14,7 +14,7 @@ export default function RulesPage() {
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
         GSR runs the competition in public. Surfers enter waves. Judges place them. Every Monday at noon,
-        Brasília time, the places are published. Season points and ranking status are published. Entry is free.
+        Brasília time, the places are published. The ranking is season points and ranking status. Entry is free.
       </p>
 
       <section className="mt-12">
