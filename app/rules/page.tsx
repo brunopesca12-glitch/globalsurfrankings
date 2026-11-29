@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import { THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 
-export const metadata: Metadata = { title: "Rules" };
+export const metadata: Metadata = { title: "Rules", alternates: languageAlternates("/rules") };
 
 export default function RulesPage() {
   return (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
+import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import "./globals.css";
@@ -26,9 +27,10 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = (await headers()).get("x-gsr-locale") === "pt" ? "pt-BR" : "en";
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>
         <Header />
         <main>{children}</main>

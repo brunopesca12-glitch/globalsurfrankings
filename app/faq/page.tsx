@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { GuidePage } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
@@ -8,6 +9,7 @@ import { longDate, SEASON_ONE } from "@/lib/seasons";
 export const metadata: Metadata = {
   title: "FAQ",
   description: "Short answers for sponsors, surfers, and judges on Global Surf Rankings, with links to the Terms and the Privacy Policy.",
+  alternates: languageAlternates("/faq"),
 };
 
 const GROUPS: { id: string; title: string; more: string; items: { q: string; a: string }[] }[] = [

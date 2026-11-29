@@ -13,7 +13,7 @@ import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
-import { termsBoxChecked, termsStamp } from "@/lib/legal";
+import { adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { slugify } from "@/lib/slug";
 import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
@@ -153,7 +153,7 @@ export async function registerFromInvite(formData: FormData) {
   }
   if (!decision.pending && sex !== "M" && sex !== "W") redirect(`/invite/${token}?error=1`);
   if (!termsBoxChecked(formData.get("terms"))) redirect(`/invite/${token}?error=terms`);
-  const accepted = termsStamp();
+  const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
   const taken = await prisma.user.findUnique({ where: { email } });
   if (taken) redirect(`/invite/${token}?error=exists`);
 
@@ -170,8 +170,7 @@ export async function registerFromInvite(formData: FormData) {
         birthDate: born,
         signedUpMinor: true,
         judgeNamePublic: false,
-        termsAcceptedAt: accepted.termsAcceptedAt,
-        termsVersion: accepted.termsVersion,
+        ...record,
         guardian: { create: { email: decision.guardianEmail, signupBand: decision.band } },
       },
     });
@@ -197,8 +196,7 @@ export async function registerFromInvite(formData: FormData) {
       accountStatus: "ACTIVE",
       birthDate: born,
       signedUpMinor: false,
-      termsAcceptedAt: accepted.termsAcceptedAt,
-      termsVersion: accepted.termsVersion,
+      ...record,
       athlete: {
         create: {
           displayName: nickname,

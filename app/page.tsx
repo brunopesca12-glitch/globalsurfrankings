@@ -4,11 +4,13 @@ import { HomeExplainer } from "@/components/HomeExplainer";
 import { auth } from "@/lib/auth";
 import { GUEST_DUELS } from "@/lib/calibration";
 import { loadGuestDuels } from "@/lib/feed";
+import { languageAlternates } from "@/lib/alternates";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 
 export const metadata: Metadata = {
   title: { absolute: "Global Surf Rankings — the weekly global surf ranking" },
   description: WHAT_IS_GSR.title,
+  alternates: languageAlternates("/"),
 };
 
 export default async function HomePage() {
@@ -26,7 +28,7 @@ export default async function HomePage() {
               Judges compare the waves. You can compare even before you create a profile.
             </p>
           </div>
-          <GuestEye duels={guest} />
+          <GuestEye duels={guest} locale="en" />
         </section>
       ) : null}
     </>

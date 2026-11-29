@@ -9,6 +9,8 @@ import { loadJudgeCard } from "@/lib/feed";
 import { verdictQuorum } from "@/lib/receipt";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 
 export const metadata: Metadata = { title: "Judge" };
 
@@ -20,22 +22,22 @@ export default async function JudgeHomePage() {
     include: { seats: true, athlete: { select: { id: true } } },
   });
   if (!user) redirect("/sign-in");
+  const locale = await getLocale();
+  const t = copy(locale);
   if (user.bannedAt) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="font-serif text-5xl">This account is closed.</h1>
+        <h1 className="font-serif text-5xl">{t.closed}</h1>
       </div>
     );
   }
   if (user.suspendedAt) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="font-serif text-5xl">This account is suspended.</h1>
-        <p className="mt-4 text-lg text-ink/80">
-          A report is being reviewed. You can write a defense. Published rankings are not changed.
-        </p>
+        <h1 className="font-serif text-5xl">{t.suspended}</h1>
+        <p className="mt-4 text-lg text-ink/80">{t.defense}</p>
         <a href="/account/defense" className="mt-6 inline-block text-ocean">
-          Write a defense
+          {t.writeDefense}
         </a>
       </div>
     );
@@ -56,11 +58,9 @@ export default async function JudgeHomePage() {
   if (!seat.college) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="font-serif text-5xl">You&apos;re not judging yet.</h1>
+        <h1 className="font-serif text-5xl">{t.notJudging}</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink/80">
-          {user.role === "ADMIN"
-            ? "This account runs Monday. It does not compare waves."
-            : "Create an athlete profile. Then you can place waves with everyone else."}
+          {user.role === "ADMIN" ? t.adminJudge : t.notJudgingBody}
         </p>
         <Link href="/lineup" className="mt-6 inline-block text-ocean">
           The Lineup
@@ -71,5 +71,5 @@ export default async function JudgeHomePage() {
 
   const [card, eye] = await Promise.all([loadJudgeCard(session.user.id), currentEye()]);
 
-  return <JudgeFeed initial={card} eye={eye} quorum={verdictQuorum()} />;
+  return <JudgeFeed initial={card} eye={eye} quorum={verdictQuorum()} locale={locale} />;
 }

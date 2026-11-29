@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SponsorContact } from "@/components/SponsorContact";
+import { languageAlternates } from "@/lib/alternates";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
 const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}`;
@@ -8,6 +9,7 @@ const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to 
 export const metadata: Metadata = {
   title: { absolute: "Founding Presenter — presenting Global Surf Rankings" },
   description: "What the Founding Presenter is, and how to talk to GSR about it.",
+  alternates: languageAlternates("/sponsors"),
 };
 
 export default function SponsorsPage() {

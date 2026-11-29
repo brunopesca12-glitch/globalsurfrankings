@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AUDIENCE_LINKS, FOOTER_LINKS, HEADER_LINKS, staticSitemapPaths } from "@/lib/public-site";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 import FaqPage from "@/app/faq/page";
@@ -52,7 +52,10 @@ describe("public audience pages", () => {
   const surfers = html(createElement(SurfersPage));
   const judges = html(createElement(JudgesPage));
   const faq = html(createElement(FaqPage));
-  const footer = html(createElement(Footer));
+  let footer = "";
+  beforeAll(async () => {
+    footer = html(await Footer());
+  });
 
   it("renders sponsors, surfers, judges, and the FAQ", () => {
     expect(sponsors).toContain("Sponsors");

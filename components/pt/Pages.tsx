@@ -1,180 +1,10 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { THEMES } from "@/lib/catalogue";
 import { readMinimumAge } from "@/lib/min-age";
-import { SEASON_ONE } from "@/lib/seasons";
 
-const MONTHS_PT = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-] as const;
+export { PtAbout, PtFaq, PtHome, PtJudges, PtRules, PtSponsors, PtSurfers } from "@/components/pt/audience";
 
-function longDatePt(iso: string): string {
-  const month = MONTHS_PT[Number(iso.slice(5, 7)) - 1];
-  const day = Number(iso.slice(8, 10));
-  const year = iso.slice(0, 4);
-  const dayLabel = day === 1 ? "1º" : String(day);
-  return `${dayLabel} de ${month} de ${year}`;
-}
-
-const seasonRange = `${longDatePt(SEASON_ONE.startsOn).replace(/ de \d{4}$/, "")} a ${longDatePt(SEASON_ONE.endsOn)}`;
-const week = "segunda a domingo, UTC (domingo 21:00 a domingo 20:59, horário de São Paulo)";
 const draft = "Minuta — em revisão jurídica; versão final antes do lançamento";
-const clock = "12:00, horário de São Paulo";
 const camera = "Exigimos o arquivo original da câmera, inteiro, sem cortes.";
-
-function Shell({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <article className="mx-auto max-w-3xl px-5 py-10">
-      <h1 className="font-serif text-4xl">{title}</h1>
-      {children}
-      <nav className="mt-12 flex flex-wrap gap-4 text-sm">
-        <Link href="/pt/terms">Termos</Link>
-        <Link href="/pt/privacy">Privacidade</Link>
-        <Link href="/pt/rules">Regras</Link>
-      </nav>
-    </article>
-  );
-}
-
-export function PtHome() {
-  return (
-    <article className="mx-auto max-w-3xl px-5 py-10">
-      <h1 className="font-serif text-4xl">A GSR é o ranking mundial semanal do surfe por envio de vídeo.</h1>
-      <p className="mt-4">
-        Para surfistas a partir de 13 anos. A Season One vai de {seasonRange}. Envie sua melhor onda a cada semana, uma
-        por modalidade.
-      </p>
-      <p className="mt-4">
-        Founding Presenter é o nome de quem apresenta a GSR. A Season One abre sem patrocinador.
-      </p>
-      <p className="mt-4">Juízes comparam as ondas. O quadro sai toda segunda às {clock}.</p>
-      <p className="mt-4">A semana vai de {week}.</p>
-      <ul className="mt-4">
-        {THEMES.map((theme) => (
-          <li key={theme.slug}>
-            <Link href={`/board/${theme.slug}`}>{theme.name}</Link>
-            {theme.slug === "biggest-paddle-in" ? " — a maior onda remada, só por remada, nas quatro divisões, só para 18 anos ou mais." : null}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4">
-        De 13 a 17, a entrada pede o aceite do responsável. Menores de 13 não abrem conta. Biggest Paddle-In Wave é só
-        para 18 anos ou mais.
-      </p>
-    </article>
-  );
-}
-
-export function PtSponsors() {
-  return (
-    <Shell title="Founding Presenter">
-      <p className="mt-4">
-        A GSR é o ranking mundial semanal do surfe por envio de vídeo. Envie sua melhor onda a cada semana, uma por
-        modalidade. Juízes comparam as ondas. A semana vai de {week}. Os quadros saem toda segunda às {clock}.
-      </p>
-      <p className="mt-4">
-        Founding Presenter é o nome de quem apresenta a GSR. Quem apresenta não é dono da liga, do nome nem da
-        plataforma. Não há lista de preço.
-      </p>
-      <p className="mt-4">O canal de parcerias será anunciado nesta página.</p>
-    </Shell>
-  );
-}
-
-export function PtJudges() {
-  return (
-    <Shell title="Julgamento na GSR">
-      <p className="mt-4">Juízes comparam as ondas na mesma modalidade. O juiz não vê o nome do surfista.</p>
-      <p className="mt-4">A semana vai de {week}. Os quadros saem toda segunda às {clock}.</p>
-      <p className="mt-4">
-        Como um resultado se confirma será publicado nas <Link href="/pt/rules">Regras</Link> antes da abertura.
-      </p>
-      <p className="mt-4">As candidaturas de juiz serão anunciadas nesta página.</p>
-    </Shell>
-  );
-}
-
-export function PtSurfers() {
-  return (
-    <Shell title="Surfistas">
-      <p className="mt-4">
-        Envie sua melhor onda a cada semana, uma por modalidade. Uma onda crua, não publicada. A semana vai de {week}.
-      </p>
-      <p className="mt-4">Pontos de antes da Season One não entram na Season One.</p>
-      <p className="mt-4">
-        A idade da divisão é a idade em {longDatePt(SEASON_ONE.ageAsOf)}. Abaixo de 40 é Open. 40 ou mais é Masters 40+.
-        {camera}
-      </p>
-      <p className="mt-4">Um pseudônimo é permitido. Não há KYC.</p>
-      <p className="mt-4">Biggest Paddle-In Wave é só por remada, sem reboque, só para 18 anos ou mais.</p>
-      <p className="mt-4">O veredito sai toda segunda às {clock}. Juízes comparam as ondas.</p>
-    </Shell>
-  );
-}
-
-export function PtRules() {
-  return (
-    <Shell title="As regras">
-      <p className="mt-4">
-        Surfistas enviam ondas. Juízes comparam as ondas. Toda segunda às {clock} os lugares são publicados. A Season
-        One vai de {seasonRange}. Biggest Paddle-In Wave é só para 18 anos ou mais. {camera}
-      </p>
-      <p className="mt-4">A semana vai de {week}. A classificação atualiza toda segunda.</p>
-      <ul className="mt-4">
-        {THEMES.map((theme) => (
-          <li key={theme.slug}>{theme.name}</li>
-        ))}
-      </ul>
-    </Shell>
-  );
-}
-
-export function PtFaq() {
-  return (
-    <Shell title="Perguntas">
-      <p className="mt-4">
-        A Season One vai de {seasonRange}. Pontos de antes da Season
-        One não entram. O veredito sai toda segunda às {clock}.
-      </p>
-      <p className="mt-4">
-        Envie sua melhor onda a cada semana, uma por modalidade. A semana vai de {week}. O canal de parcerias será
-        anunciado nesta página.
-      </p>
-      <p className="mt-4">Não há KYC. Os dez melhores resultados da modalidade entram no ranking.</p>
-      <p className="mt-4">Biggest Paddle-In Wave é só para 18 anos ou mais. Não há uma segunda modalidade de onda grande.</p>
-      <p className="mt-4">
-        Como um resultado se confirma será publicado nas <Link href="/pt/rules">Regras</Link> antes da abertura.
-      </p>
-    </Shell>
-  );
-}
-
-export function PtAbout() {
-  return (
-    <Shell title="Sobre">
-      <p className="mt-4">
-        A GSR é um circuito independente. Envie sua melhor onda a cada semana, uma por modalidade. Juízes comparam as
-        ondas. O veredito sai toda segunda às {clock}.
-      </p>
-      <ul className="mt-4">
-        {THEMES.map((theme) => (
-          <li key={theme.slug}>{theme.name}</li>
-        ))}
-      </ul>
-    </Shell>
-  );
-}
 
 export function PtTerms() {
   const adultsOnly = readMinimumAge() === 18;
@@ -219,9 +49,11 @@ export function PtTerms() {
             <p>
               Se você tem de 13 a 15, ou 16 ou 17, informa o e-mail de um pai, mãe ou responsável. Tem de ser diferente
               do seu. Enviamos a esse responsável um link para aceitar estes termos por você, e um link para apagar a
-              conta. O link de aceite expira em 7 dias e funciona uma vez. Até o aceite, você pode entrar e vê uma
+              conta. O link de aceite expira em 7 dias e funciona uma vez. Até o aceite, você pode entrar e ver uma
               página de espera. Não pode inscrever uma onda, não tem perfil público e não está em um quadro. Não
-              guardamos divisão, país nem cidade até o aceite.
+              guardamos divisão, país nem cidade até o aceite. A caixa que você marca no cadastro é um reconhecimento
+              de que o responsável vai aceitar estes termos. Não é o seu aceite. Guardamos a hora desse reconhecimento.
+              Não guardamos um aceite dos termos nem uma versão dos termos na sua conta no cadastro.
             </p>
             <p>
               Depois do aceite, e enquanto você tiver menos de 18 anos, suas ondas podem ser julgadas e seu apelido
@@ -229,8 +61,10 @@ export function PtTerms() {
               de busca que não as indexem. Você não pode seguir nem ser seguido, e seu nome de julgamento permanece
               oculto. No seu 18º aniversário os limites de idade só podem terminar depois que você mesmo optar. Nada
               dos anos de menor é publicado por si. O link de exclusão do responsável usa a mesma exclusão de qualquer
-              outra conta. Guardamos o registro do aceite — a hora, o endereço de rede, o navegador, o e-mail do
-              responsável e a versão dos termos — mesmo se a conta for apagada depois.
+              outra conta. O responsável aceita estes termos. Esse aceite fica no registro de consentimento do
+              responsável — a hora, o endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o
+              vínculo e a versão dos termos — mesmo se a conta for apagada depois. Não copiamos esse aceite para a sua
+              conta.
             </p>
           </>
         )}
@@ -379,7 +213,13 @@ export function PtPrivacy() {
           <li>Um apelido, e-mail e uma senha com hash. Não guardamos a senha em si, e não pedimos nome civil.</li>
           <li>Data de nascimento, para verificar as faixas de idade e colocar você em uma divisão. Você não pode alterá-la. Um erro pode ser corrigido.</li>
           {adultsOnly ? null : (
-            <li>Para idades de 13 a 17, o e-mail de um responsável. Depois do aceite, guardamos a hora, o endereço de rede, o navegador, esse e-mail e a versão dos termos. Esse registro permanece se a conta for apagada.</li>
+            <li>
+              Para idades de 13 a 17, o e-mail de um responsável e a hora em que você reconheceu que o responsável vai
+              aceitar os termos. Essa marcação é um reconhecimento, não o seu aceite. Não guardamos um aceite dos
+              termos nem uma versão dos termos na sua conta no cadastro. Quando o responsável aceita, o registro de
+              consentimento guarda a hora, o endereço de rede, o navegador, o e-mail do responsável, o nome do
+              responsável, o vínculo e a versão dos termos. Esse registro permanece se a conta for apagada.
+            </li>
           )}
           <li>
             Divisão de gênero e país, quando um registro de atleta é aberto. Para idades de 13 a 17 esse registro só é
@@ -489,10 +329,11 @@ export function PtPrivacy() {
               perfil e os vídeos permanecem privados até o surfista optar.
             </p>
             <p>
-              O aceite do responsável é separado dos Termos de uso. Ele diz que os juízes veem o vídeo, que o perfil
-              público permanece fechado, e que o registro de consentimento é guardado por cinco anos e depois apagado.
-              O registro contém a hora, o endereço de rede, o navegador, o e-mail do responsável, o nome do
-              responsável, o vínculo e um hash com chave do e-mail do surfista. O responsável pode revogar esse aceite
+              O menor reconhece o cadastro. O responsável aceita os Termos de uso. Esse aceite é separado do
+              reconhecimento do menor. Ele diz que os juízes veem o vídeo, que o perfil público permanece fechado, e
+              que o registro de consentimento é guardado por cinco anos e depois apagado. O registro contém a hora, o
+              endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o vínculo, a versão dos
+              termos e um hash com chave do e-mail do surfista. O responsável pode revogar esse aceite
               ou apagar a conta pelo link no e-mail, inclusive depois que o link de exclusão de um ano tiver expirado.
               A revogação remove os vídeos e devolve a conta à espera.
             </p>

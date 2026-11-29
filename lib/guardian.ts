@@ -197,6 +197,19 @@ export function guardianConsentLetter(input: {
   };
 }
 
+/** Terms acceptance stored on the guardian's consent record, not on the minor's account. */
+export function guardianConsentFields(input: {
+  guardianEmail: string;
+  guardianName: string;
+  relationship: string;
+  termsVersion: string;
+  acceptedAt: Date;
+  ipAddress: string;
+  userAgent: string;
+}) {
+  return { ...input };
+}
+
 /** Proof stored on GuardianConsent. These fields stay after the user row is gone. */
 export type ConsentProof = {
   guardianEmail: string;

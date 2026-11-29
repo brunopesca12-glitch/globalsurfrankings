@@ -16,3 +16,16 @@ export function termsBoxChecked(value: FormDataEntryValue | string | null | unde
 export function termsStamp(now = new Date()): { termsAcceptedAt: Date; termsVersion: string } {
   return { termsAcceptedAt: now, termsVersion: TERMS_VERSION };
 }
+
+/** Adult signup. The account itself accepts the Terms. */
+export function adultTermsAcceptance(now = new Date()): { termsAcceptedAt: Date; termsVersion: string } {
+  return termsStamp(now);
+}
+
+/**
+ * Minor signup. The checkbox is an acknowledgement only.
+ * Terms acceptance is stored later on GuardianConsent, not on this account.
+ */
+export function minorAcknowledgement(now = new Date()): { minorAcknowledgedAt: Date } {
+  return { minorAcknowledgedAt: now };
+}

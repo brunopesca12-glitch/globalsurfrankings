@@ -14,7 +14,7 @@ import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
-import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 
 import { slugify } from "@/lib/slug";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
@@ -155,7 +155,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Tick the box to agree to the competition rules." };
   }
   if (!termsBoxChecked(formData.get("terms"))) return { error: TERMS_REQUIRED };
-  const accepted = termsStamp();
+  const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
 
   const email = parsed.data.email.toLowerCase();
   const taken = await prisma.user.findUnique({ where: { email } });
@@ -183,8 +183,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
           birthDate,
           signedUpMinor: true,
           judgeNamePublic: false,
-          termsAcceptedAt: accepted.termsAcceptedAt,
-          termsVersion: accepted.termsVersion,
+          ...record,
           guardian: { create: { email: decision.guardianEmail, signupBand: decision.band } },
         },
       });
@@ -205,8 +204,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
           accountStatus: "ACTIVE",
           birthDate,
           signedUpMinor: false,
-          termsAcceptedAt: accepted.termsAcceptedAt,
-          termsVersion: accepted.termsVersion,
+          ...record,
           athlete: {
             create: {
               displayName: nickname,

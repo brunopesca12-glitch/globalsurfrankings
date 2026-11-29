@@ -12,6 +12,8 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
+import { copy } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale-path";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
 const button = "bg-ocean px-4 py-2 text-paper disabled:opacity-60";
@@ -101,34 +103,35 @@ export function CompleteProfileForm({ privateProfile = false }: { privateProfile
   );
 }
 
-export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
+export function LoginForm({ callbackUrl = "", locale = "en" }: { callbackUrl?: string; locale?: Locale }) {
   const [state, action, pending] = useActionState(login, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
+  const t = copy(locale);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
       {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
       <label className="block text-sm">
-        Email
+        {t.email}
         <input className={field} name="email" type="email" autoComplete="email" required />
       </label>
       <label className="block text-sm">
-        Password
+        {t.password}
         <input className={field} name="password" type="password" autoComplete="current-password" required />
       </label>
       <p className="text-sm">
         <Link href="/forgot-password" className="text-ocean">
-          Forgot password
+          {t.forgot}
         </Link>
       </p>
       <button className={button} type="submit" disabled={pending || locked}>
-        {pending || locked ? "Signing in…" : "Sign in"}
+        {pending || locked ? t.signingIn : t.signIn}
       </button>
     </form>
   );
 }
 
-export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
+export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; locale?: Locale }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
@@ -136,26 +139,26 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
   const band = birth ? ageBand(birth, today) : null;
   const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
   const minor = minAge === 13 && (band === "13-15" || band === "16-17");
+  const t = copy(locale);
+  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
       <label className="block text-sm">
-        Nickname
+        {t.nickname}
         <input className={field} name="displayName" required minLength={2} maxLength={80} autoComplete="nickname" />
-        <span className="mt-1 block text-xs text-ink/60">
-          This is the name on the boards. A pseudonym is allowed. We do not ask for a legal name.
-        </span>
+        <span className="mt-1 block text-xs text-ink/60">{t.nicknameHelp}</span>
       </label>
       <label className="block text-sm">
-        Email
+        {t.email}
         <input className={field} name="email" type="email" autoComplete="email" required />
       </label>
       <label className="block text-sm">
-        Password
+        {t.password}
         <input className={field} name="password" type="password" autoComplete="new-password" minLength={8} required />
       </label>
       <label className="block text-sm">
-        Date of birth
+        {t.birth}
         <input
           className={field}
           name="birthDate"
@@ -165,9 +168,7 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
           onChange={(event) => setBirth(event.target.value)}
         />
         <span className="mt-1 block text-xs text-ink/60">
-          {band
-            ? "You cannot change this date later."
-            : "We use this date to place the account. You cannot change it later."}
+          {band ? t.birthLocked : t.birthHelp}
         </span>
       </label>
       {blocked ? (
@@ -175,25 +176,22 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
       ) : null}
       {minor ? (
         <label className="block text-sm">
-          Guardian&apos;s email
+          {t.guardianEmail}
           <input className={field} name="guardianEmail" type="email" autoComplete="off" required />
-          <span className="mt-1 block text-xs text-ink/60">
-            A parent or guardian. It has to be different from your email. We send them one link to accept and one link
-            to delete the account. Until they accept, you can sign in and you cannot enter a wave.
-          </span>
+          <span className="mt-1 block text-xs text-ink/60">{t.guardianHelp}</span>
         </label>
       ) : null}
       {band === "18+" && !blocked ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">
-            Gender division
+            {t.gender}
             <select className={field} name="sex" defaultValue="M">
-              <option value="M">Men</option>
-              <option value="W">Women</option>
+              <option value="M">{t.men}</option>
+              <option value="W">{t.women}</option>
             </select>
           </label>
           <label className="block text-sm">
-            Country
+            {t.country}
             <input className={field} name="country" defaultValue="BR" maxLength={2} required />
           </label>
         </div>
@@ -201,11 +199,9 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
       <label className="flex items-start gap-2 text-sm">
         <input className="mt-1" type="checkbox" name="rules" required />
         <span>
-          I agree to the{" "}
-          <Link href="/rules" className="text-ocean">
-            competition rules
+          <Link href={href("/rules")} className="text-ocean">
+            {t.rulesBox}
           </Link>
-          .
         </span>
       </label>
       <label className="flex items-start gap-2 text-sm">
@@ -213,33 +209,21 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
         <span>
           {minor ? (
             <>
-              A parent or guardian is the one who accepts the{" "}
-              <Link href="/terms" className="text-ocean">
-                Terms of Use
-              </Link>{" "}
-              and the{" "}
-              <Link href="/privacy" className="text-ocean">
-                Privacy Policy
-              </Link>{" "}
-              for this account.
+              <Link href={href("/terms")} className="text-ocean">
+                {t.termsMinor}
+              </Link>
             </>
           ) : (
             <>
-              I agree to the{" "}
-              <Link href="/terms" className="text-ocean">
-                Terms of Use
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="text-ocean">
-                Privacy Policy
+              <Link href={href("/terms")} className="text-ocean">
+                {t.termsAdult}
               </Link>
-              .
             </>
           )}
         </span>
       </label>
       <button className={button} type="submit" disabled={pending || locked}>
-        {pending || locked ? "Creating…" : "Create account"}
+        {pending || locked ? t.creating : t.create}
       </button>
     </form>
   );
@@ -349,6 +333,7 @@ export function EntryForm({
   poolChoiceLabel,
   blobUpload = false,
   privateUpload = false,
+  locale = "en",
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -357,6 +342,7 @@ export function EntryForm({
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
   privateUpload?: boolean;
+  locale?: Locale;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -375,6 +361,8 @@ export function EntryForm({
   const [terms, setTerms] = useState(false);
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
+  const t = copy(locale);
+  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     setLocalError(null);
@@ -459,7 +447,7 @@ export function EntryForm({
         ) : null}
       </label>
       <fieldset className="text-sm">
-        <legend className="mb-2">Environment</legend>
+        <legend className="mb-2">{t.environment}</legend>
         <label className="mr-4">
           <input
             className="mr-2"
@@ -469,7 +457,7 @@ export function EntryForm({
             checked={environment === "OCEAN"}
             onChange={() => setEnvironment("OCEAN")}
           />
-          Ocean
+          {t.ocean}
         </label>
         <label>
           <input
@@ -484,7 +472,7 @@ export function EntryForm({
         </label>
       </fieldset>
       <label className="block text-sm">
-        Video file
+        {t.videoFile}
         <input
           className={field}
           name="video"
@@ -502,8 +490,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        The original camera file is required, whole and uncut. MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. Links are not accepted. Record in 1080p: 64 MB is under about 30 seconds of 4K.
-        The wave has to be unpublished and filmed this season. A copy of a wave already in GSR is refused.
+        {t.fileHelp} MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
         Break
@@ -518,7 +505,7 @@ export function EntryForm({
           checked={surfer}
           onChange={(event) => setSurfer(event.target.checked)}
         />
-        <span>I am the surfer in this wave.</span>
+        <span>{t.surferBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -529,7 +516,7 @@ export function EntryForm({
           checked={filmer}
           onChange={(event) => setFilmer(event.target.checked)}
         />
-        <span>I filmed it, or I have the filmer&apos;s permission. Authorship stays with the surfer and the filmer.</span>
+        <span>{t.filmerBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -540,7 +527,7 @@ export function EntryForm({
           checked={unpublished}
           onChange={(event) => setUnpublished(event.target.checked)}
         />
-        <span>This wave has never been posted on any social network or platform.</span>
+        <span>{t.unpublishedBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -552,11 +539,9 @@ export function EntryForm({
           onChange={(event) => setTerms(event.target.checked)}
         />
         <span>
-          I agree to the{" "}
-          <Link href="/terms" className="text-ocean">
-            Terms
+          <Link href={href("/terms")} className="text-ocean">
+            {t.agreeTerms}
           </Link>
-          .
         </span>
       </label>
       {uploading ? (
@@ -577,7 +562,7 @@ export function EntryForm({
         </div>
       ) : null}
       <button className={button} type="submit" disabled={busy || themes.length === 0}>
-        {busy ? "Checking the video…" : "Enter wave"}
+        {busy ? t.checking : t.enterWave}
       </button>
     </form>
   );

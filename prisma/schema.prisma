@@ -78,10 +78,12 @@ model User {
   judgeOnboardedAt DateTime?
   /// Opt in to appear by name on the college judge list.
   judgeNamePublic  Boolean   @default(false)
-  /// When this account accepted the Terms of Use.
+  /// When this account accepted the Terms of Use. Empty for a minor at signup.
   termsAcceptedAt  DateTime?
-  /// Version of the terms they accepted. See lib/legal.ts.
+  /// Version of the terms they accepted. See lib/legal.ts. Empty for a minor at signup.
   termsVersion     String?
+  /// When a minor ticked the signup box. An acknowledgement, not acceptance of the Terms.
+  minorAcknowledgedAt DateTime?
   /// PENDING_GUARDIAN until a parent accepts. Existing rows stay ACTIVE.
   accountStatus    AccountStatus @default(ACTIVE)
   /// Signup date of birth. The athlete cannot change it. The desk can.

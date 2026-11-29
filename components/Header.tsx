@@ -3,7 +3,9 @@ import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
 import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
+import { getLocale } from "@/lib/locale";
 import { HEADER_LINKS } from "@/lib/public-site";
 
 type HeaderViewer =
@@ -44,7 +46,22 @@ async function loadViewer(): Promise<HeaderViewer> {
   }
 }
 
+const NAV_KEY = {
+  "/lineup": "lineup",
+  "/videos": "videos",
+  "/calendar": "calendar",
+  "/ranking": "rankings",
+  "/hashboards": "hashboards",
+  "/about": "about",
+  "/sponsors": "sponsors",
+  "/surfers": "surfers",
+  "/judges": "judges",
+  "/faq": "faq",
+} as const;
+
 export async function Header() {
+  const locale = await getLocale();
+  const t = copy(locale);
   const viewer = await loadViewer();
 
   return (
@@ -57,7 +74,7 @@ export async function Header() {
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {HEADER_LINKS.map((link) => (
             <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
-              {link.label}
+              {t[NAV_KEY[link.href]]}
             </LocaleHref>
           ))}
         </nav>
@@ -65,40 +82,41 @@ export async function Header() {
         <div className="flex items-center gap-3 text-sm">
           {viewer.signedIn ? (
             <>
-              <Link href="/enter" className="hover:text-ocean">
-                Enter a wave
-              </Link>
+              <LocaleHref href="/enter" className="hover:text-ocean">
+                {t.enter}
+              </LocaleHref>
               <Link href="/my-waves" className="hover:text-ocean">
-                My waves
+                {t.myWaves}
               </Link>
               {viewer.judge?.college ? (
                 <Link href="/judge" className="hover:text-ocean">
-                  Judge{viewer.judge.pending > 0 ? ` (${viewer.judge.pending})` : ""}
+                  {t.judge}
+                  {viewer.judge.pending > 0 ? ` (${viewer.judge.pending})` : ""}
                 </Link>
               ) : null}
               <Link href="/profile" className="hover:text-ocean">
-                Profile
+                {t.profile}
               </Link>
               {viewer.role === "ADMIN" ? (
                 <>
                   <Link href="/admin/judge" className="hover:text-ocean">
-                    Admin
+                    {t.admin}
                   </Link>
                   <Link href="/admin/review" className="hover:text-ocean">
-                    Review
+                    {t.review}
                   </Link>
                 </>
               ) : null}
-              <SignOutButton />
+              <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} />
             </>
           ) : (
             <>
-              <Link href="/sign-in" className="hover:text-ocean">
-                Sign in
-              </Link>
-              <Link href="/sign-up" className="bg-ocean px-3 py-1.5 text-paper">
-                Sign up
-              </Link>
+              <LocaleHref href="/sign-in" className="hover:text-ocean">
+                {t.signIn}
+              </LocaleHref>
+              <LocaleHref href="/sign-up" className="bg-ocean px-3 py-1.5 text-paper">
+                {t.signUp}
+              </LocaleHref>
             </>
           )}
         </div>

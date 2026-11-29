@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 
 /**
@@ -9,6 +10,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: { absolute: "Judging at GSR" },
   description: "What a GSR judge does, and how applications will open.",
+  alternates: languageAlternates("/judges"),
 };
 
 export default function JudgesPage() {

@@ -3,35 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { isPtPath, localeHref, toLocale } from "@/lib/locale-path";
 
-const PUBLIC = new Set([
-  "/",
-  "/about",
-  "/rules",
-  "/terms",
-  "/privacy",
-  "/sponsors",
-  "/surfers",
-  "/judges",
-  "/faq",
-]);
-
-export function isPtPath(path: string): boolean {
-  return path === "/pt" || path.startsWith("/pt/");
-}
-
-export function barePath(path: string): string {
-  if (path === "/pt") return "/";
-  if (path.startsWith("/pt/")) return path.slice(3) || "/";
-  return path;
-}
-
-export function toLocale(path: string, locale: "en" | "pt"): string {
-  const bare = barePath(path);
-  const target = PUBLIC.has(bare) ? bare : "/";
-  if (locale === "en") return target;
-  return target === "/" ? "/pt" : `/pt${target}`;
-}
+export { isPtPath, barePath, toLocale } from "@/lib/locale-path";
 
 export function LocaleHref({
   href,
@@ -43,7 +17,7 @@ export function LocaleHref({
   children: ReactNode;
 }) {
   const path = usePathname() || "/";
-  const dest = isPtPath(path) && PUBLIC.has(href) ? toLocale(href, "pt") : href;
+  const dest = localeHref(href, path);
   return (
     <Link href={dest} className={className}>
       {children}

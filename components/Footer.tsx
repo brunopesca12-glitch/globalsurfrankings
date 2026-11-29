@@ -1,10 +1,24 @@
 import { LocaleHref } from "@/components/LocaleSwitch";
+import { copy, seasonRangeLabel } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
-import { longDate, SEASON_ONE } from "@/lib/seasons";
+import { SEASON_ONE } from "@/lib/seasons";
 
-const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}`;
+const FOOTER_KEY = {
+  "/sponsors": "sponsors",
+  "/surfers": "surfers",
+  "/judges": "judges",
+  "/faq": "faq",
+  "/about": "about",
+  "/rules": "rules",
+  "/terms": "terms",
+  "/privacy": "privacy",
+} as const;
 
-export function Footer() {
+export async function Footer() {
+  const locale = await getLocale();
+  const t = copy(locale);
+  const seasonRange = seasonRangeLabel(locale);
   const operator = operatorName();
   return (
     <footer className="mt-20 border-t border-line">
@@ -12,17 +26,15 @@ export function Footer() {
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
           {FOOTER_LINKS.map((link) => (
             <LocaleHref key={link.href} href={link.href} className="hover:text-ocean">
-              {link.label}
+              {t[FOOTER_KEY[link.href]]}
             </LocaleHref>
           ))}
         </nav>
         <p className="mt-4">
           GSR · Global Surf Rankings · {SEASON_ONE.name} · {seasonRange}
         </p>
-        <p className="mt-2">Boards drop every Monday at 12:00 São Paulo time.</p>
-        <p className="mt-2">
-          GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.
-        </p>
+        <p className="mt-2">{t.boards}</p>
+        <p className="mt-2">{t.unaffiliated}</p>
         <p className="mt-2">gsr.surf</p>
         {operator ? <p className="mt-3">{operator}</p> : null}
       </div>

@@ -69,6 +69,10 @@ export const SITEMAP_PATHS = [
   "/pt/surfers",
   "/pt/judges",
   "/pt/faq",
+  "/pt/sign-in",
+  "/pt/sign-up",
+  "/pt/ranking",
+  "/pt/enter",
 ] as const;
 
 export function staticSitemapPaths(boardPaths: readonly string[]): string[] {

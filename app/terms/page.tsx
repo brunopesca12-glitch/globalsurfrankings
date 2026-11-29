@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
 import Link from "next/link";
 import { TERMS_VERSION } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of Use" };
+export const metadata: Metadata = { title: "Terms of Use", alternates: languageAlternates("/terms") };
 
 export default function TermsPage() {
   const adultsOnly = readMinimumAge() === 18;
@@ -49,7 +50,9 @@ export default function TermsPage() {
               yours. We email that guardian one link to accept these terms for you, and one link to delete the account.
               The accept link expires in 7 days and works once. Until they accept, you can sign in and see a waiting page.
               You cannot enter a wave, you have no public profile, and you are not on a board. We do not keep edition,
-              country, or city until they accept.
+              country, or city until they accept. The box you tick at signup is an acknowledgement that the guardian
+              will accept these terms. It is not your acceptance. We store the time of that acknowledgement. We do not
+              store a terms acceptance or a terms version on your account at signup.
             </p>
             <p>
               After they accept, and while you are under 18, your waves can be judged and your nickname can appear on a
@@ -57,8 +60,10 @@ export default function TermsPage() {
               You cannot follow or be followed, and your judging name stays hidden. On your 18th
               birthday the age limits can end only after you opt in yourself. Nothing from the minor years is published
               on its own. The guardian&apos;s deletion link uses the same
-              deletion as any other account. We keep the acceptance record — the time, the network address, the browser,
-              the guardian&apos;s email, and the terms version — even if the account is later deleted.
+              deletion as any other account. The guardian accepts these terms. That acceptance is stored on the
+              guardian&apos;s consent record — the time, the network address, the browser, the guardian&apos;s email,
+              the guardian&apos;s name, the relationship, and the terms version — even if the account is later deleted.
+              We do not copy that acceptance onto your account.
             </p>
           </>
         )}

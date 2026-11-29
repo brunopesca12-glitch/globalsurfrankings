@@ -13,6 +13,7 @@ import {
   consentText,
   consentTextHash,
   consentPurgeAfter,
+  guardianConsentFields,
   guardianConsentLetter,
   guardianSecret,
   hashGuardianToken,
@@ -128,20 +129,23 @@ export async function acceptGuardianConsent(formData: FormData) {
   const userAgent = (headerList.get("user-agent") ?? "unknown").slice(0, 300);
   const acceptedAt = new Date();
   const choices = statements.map((key) => CONSENT_STATEMENTS[key]).join("\n");
-  const proof = {
-    userId: user.id,
-    guardianId: user.guardian.id,
+  const acceptance = guardianConsentFields({
     guardianEmail: user.guardian.email,
+    guardianName,
+    relationship,
     termsVersion: TERMS_VERSION,
     acceptedAt,
     ipAddress,
     userAgent,
+  });
+  const proof = {
+    userId: user.id,
+    guardianId: user.guardian.id,
+    ...acceptance,
     subjectEmailHash: subjectEmailHash(user.email),
     signupBand: user.guardian.signupBand,
     consentTextHash: consentTextHash(consentText()),
     choices,
-    guardianName,
-    relationship,
     purgeAfter: consentPurgeAfter(acceptedAt),
   };
 

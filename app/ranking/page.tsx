@@ -5,17 +5,21 @@ import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
 import { formatPoints, verificationBadge } from "@/lib/format";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
 export const metadata: Metadata = { title: "Rankings" };
 
 export default async function RankingPage() {
   const editions = await getSeasonRankings();
+  const locale = await getLocale();
+  const t = copy(locale);
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Four world rankings per modality</p>
-      <h1 className="mt-2 font-serif text-5xl">Season championship</h1>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.rankingKicker}</p>
+      <h1 className="mt-2 font-serif text-5xl">{t.rankingTitle}</h1>
       <p className="mt-4 max-w-2xl text-ink/80">
         Each modality is its own contest. A division ranking is the sum of an athlete&apos;s best ten weekly scores in
         that modality. A weekly score is that modality&apos;s points for the week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time). The curve is 100 / 60 / 45 / 35 /
@@ -27,7 +31,7 @@ export default async function RankingPage() {
           <section key={theme.slug}>
             <h2 className="font-serif text-4xl">
               <Link href={`/board/${theme.slug}`} className="hover:text-ocean">
-                {theme.name}
+                {locale === "pt" ? theme.namePt : theme.name}
               </Link>
             </h2>
             <div className="mt-6 space-y-8">

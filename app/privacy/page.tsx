@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = { title: "Privacy Policy", alternates: languageAlternates("/privacy") };
 
 export default function PrivacyPage() {
   const adultsOnly = readMinimumAge() === 18;
@@ -51,7 +52,13 @@ export default function PrivacyPage() {
           <li>A nickname, email, and a hashed password. We do not store the password itself, and we do not ask for a legal name.</li>
           <li>Date of birth, so we can check the age bands and place you in a division. You cannot change it. A mistake can be corrected.</li>
           {adultsOnly ? null : (
-            <li>For ages 13 to 17, a guardian&apos;s email. After they accept, we store the time, network address, browser, that email, and the terms version. That record stays if the account is deleted.</li>
+            <li>
+              For ages 13 to 17, a guardian&apos;s email, and the time you acknowledged that the guardian will accept
+              the terms. That tick is an acknowledgement, not your acceptance. We do not store a terms acceptance or a
+              terms version on your account at signup. When the guardian accepts, the consent record stores the time,
+              the network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship,
+              and the terms version. That record stays if the account is deleted.
+            </li>
           )}
           <li>
             Gender division and country, when an athlete record is opened. For ages 13 to 17 that record is opened only
@@ -156,10 +163,11 @@ export default function PrivacyPage() {
               and videos stay private until the surfer opts in.
             </p>
             <p>
-              The guardian&apos;s acceptance is separate from the Terms of Use. It says that judges see the video, that the
-              public profile stays closed, and that the consent record is kept for five years and then deleted. The record
-              holds the time, the network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the
-              relationship, and a keyed hash of the surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
+              The minor acknowledges the signup. The guardian accepts the Terms of Use. That acceptance is separate from
+              the minor&apos;s acknowledgement. It says that judges see the video, that the public profile stays closed,
+              and that the consent record is kept for five years and then deleted. The record holds the time, the
+              network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship, the
+              terms version, and a keyed hash of the surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
               including after the one-year delete link has expired. Revocation removes the videos and returns the account
               to waiting.
             </p>

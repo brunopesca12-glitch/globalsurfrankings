@@ -6,11 +6,13 @@ import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
+import { languageAlternates } from "@/lib/alternates";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 export const metadata: Metadata = {
   title: "Surfers",
   description: "How to enter Global Surf Rankings: one raw unpublished wave per week per modality, divisions, guardians, verdicts, and receipts.",
+  alternates: languageAlternates("/surfers"),
 };
 
 export default function SurfersPage() {

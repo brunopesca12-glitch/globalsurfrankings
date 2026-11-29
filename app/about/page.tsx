@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { THEMES } from "@/lib/catalogue";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
@@ -6,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { EDITIONS } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { title: "About", alternates: languageAlternates("/about") };
 
 export default async function AboutPage() {
   const session = await auth().catch(() => null);

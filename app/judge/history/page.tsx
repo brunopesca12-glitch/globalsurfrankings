@@ -8,6 +8,8 @@ import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Judging history" };
@@ -15,6 +17,8 @@ export const metadata: Metadata = { title: "Judging history" };
 export default async function JudgeHistoryPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  const locale = await getLocale();
+  const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
 
@@ -98,16 +102,16 @@ export default async function JudgeHistoryPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 md:py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Your record</p>
-      <h1 className="mt-2 font-serif text-5xl">Your comparisons</h1>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.yourRecord}</p>
+      <h1 className="mt-2 font-serif text-5xl">{t.yourComparisons}</h1>
       <p className="mt-3 text-sm text-ink/70">
         <Link href="/judge" className="text-ocean">
-          Back to this week
+          {t.backWeek}
         </Link>
       </p>
 
       <ul className="mt-8 divide-y divide-line border border-line bg-white">
-        {mine.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No comparisons saved yet.</li> : null}
+        {mine.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">{t.noneSaved}</li> : null}
         {mine.map((ballot) => {
           const monday = ballot.entry.placement?.place ?? null;
           const delta = ballot.place != null && monday != null ? Math.abs(ballot.place - monday) : null;
@@ -118,8 +122,8 @@ export default async function JudgeHistoryPage() {
                 {ballot.sealedAt ? ` · ${formatDate(ballot.sealedAt.toISOString().slice(0, 10))}` : ""}
               </p>
               <p className="text-ink/70">
-                Your place {ballot.place ?? "—"}. Monday {monday ?? "not published"}.
-                {delta != null ? ` Off by ${delta}.` : ""}
+                {t.yourPlace} {ballot.place ?? "—"}. {t.monday} {monday ?? t.notPublished}.
+                {delta != null ? ` ${t.offBy} ${delta}.` : ""}
               </p>
             </li>
           );
@@ -127,21 +131,20 @@ export default async function JudgeHistoryPage() {
       </ul>
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Judges</h2>
+        <h2 className="font-serif text-3xl">{t.judges}</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Names are opt-in. A smaller number means the comparisons were closer to Monday&apos;s result.{" "}
-          {queue.namePublic ? "Your name is on this list." : "Your name is hidden. A surfer under 18 stays hidden."}
+          {t.namesOpt} {queue.namePublic ? t.nameOn : t.nameHidden}
         </p>
         {canPublishName ? (
         <form action={setJudgeNamePublic} className="mt-3">
           <input type="hidden" name="public" value={queue.namePublic ? "no" : "yes"} />
           <button className="min-h-11 border border-ocean px-4 py-2 text-sm text-ocean" type="submit">
-            {queue.namePublic ? "Hide my name" : "Show my name"}
+            {queue.namePublic ? t.hideName : t.showName}
           </button>
         </form>
         ) : null}
         <ol className="mt-4 divide-y divide-line border border-line bg-white">
-          {leaders.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No one has shown their name yet.</li> : null}
+          {leaders.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">{t.noNames}</li> : null}
           {leaders.map((row, index) => (
             <li key={row.id} className="flex items-baseline justify-between gap-3 px-4 py-3 text-sm">
               <span>
