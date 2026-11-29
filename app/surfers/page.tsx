@@ -89,7 +89,7 @@ export default function SurfersPage() {
           Division age is your age on {longDate(SEASON_ONE.ageAsOf)}. Under 40 on that day is Open. 40 or older is
           Masters 40+. Each of those is men&apos;s and women&apos;s. There is no Junior division in Season One.
         </p>
-        <p>You cannot change the date of birth. The desk can correct a mistake. The date is not published.</p>
+        <p>You cannot change the date of birth. A mistake can be corrected. The date is not published.</p>
       </GuideSection>
 
       <GuideSection title="Age and a guardian">
@@ -138,7 +138,7 @@ export default function SurfersPage() {
         <p>
           The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that
           modality have compared it. A judge counts once. Short of that, the wave is not ranked and waits until the next
-          Monday. How a result stands will be set out in the{" "}
+          Monday. How a result stands will be set out in{" "}
           <Link href="/rules" className="text-ocean hover:underline">the Rules</Link> before the season opens.
         </p>
         <p>
@@ -148,7 +148,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Receipts">
         <p>
-          A ranked wave has a public receipt. It shows the place, the quorum, a code for each judge, the eye level at
+          A ranked wave has a public receipt. It shows the place, a code for each judge, the eye level at
           the time of the vote, the duel tallies, and hashes anyone can recompute. The code changes with every wave.
           It is not the judge&apos;s name. You can check a weekly root at{" "}
           <Link href="/verify" className="text-ocean hover:underline">verify</Link>.

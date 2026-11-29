@@ -1,5 +1,5 @@
 /** Bump this when the published Terms of Use change in a way that needs a new acceptance. */
-export const TERMS_VERSION = "2026-11-28";
+export const TERMS_VERSION = "2026-11-29";
 
 export const SURFER_LICENSE =
   "I am the surfer in this wave. I grant GSR a non-exclusive license to display, rank, and promote it. Authorship stays with me and with the filmer.";

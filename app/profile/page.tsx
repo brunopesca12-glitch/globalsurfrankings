@@ -54,7 +54,7 @@ export default async function ProfilePage() {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">The house does not compete</h1>
-        <p className="mt-4 text-ink/75">This account belongs to the desk. It has no athlete profile and does not enter the rankings.</p>
+        <p className="mt-4 text-ink/75">This account is an operator account. It has no athlete profile and does not enter the rankings.</p>
       </div>
     );
   }
@@ -89,7 +89,7 @@ export default async function ProfilePage() {
       <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       <p className="mt-3 text-sm">{dutyStatusLine(queue.pending)}</p>
       <p className="mt-2 text-sm text-ink/60">
-        Sex and date of birth stay fixed after signup. You cannot change the date. The desk can correct a mistake. It sets
+        Sex and date of birth stay fixed after signup. You cannot change the date. A mistake can be corrected. It sets
         the division and it is not published.
         {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (
           <form action={optInPublicProfile} className="mt-4">

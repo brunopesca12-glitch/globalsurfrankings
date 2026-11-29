@@ -7,7 +7,8 @@ import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
-import { formatPoints, ordinal, sexLabel, verificationBadge } from "@/lib/format";
+import { formatPoints, shownPlace, sexLabel, verificationBadge } from "@/lib/format";
+import { placementPoints } from "@/lib/points";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
@@ -52,6 +53,23 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
   if (!access.publicProfile) notFound();
   const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
+  const places = await Promise.all(
+    athlete.entries.map(async (entry) => {
+      if (!entry.placement) return "Awaiting verdict";
+      const field = await prisma.entry.count({
+        where: {
+          status: "PLACED",
+          themeId: entry.themeId,
+          category: entry.category,
+          sex: athlete.sex,
+          isoYear: entry.isoYear,
+          isoWeek: entry.isoWeek,
+          seasonId: entry.seasonId,
+        },
+      });
+      return shownPlace({ place: entry.placement.place, points: placementPoints(entry.placement.place, field) });
+    }),
+  );
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
@@ -91,13 +109,13 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
         {athlete.entries.length === 0 ? (
           <li className="text-sm text-ink/60">No published place yet.</li>
         ) : (
-          athlete.entries.map((entry) => (
+          athlete.entries.map((entry, index) => (
             <li key={entry.id} className="border border-line bg-white px-3 py-3 text-sm">
               <Link
                 href={worldBoardHref(entry.theme.slug, entry.category, athlete.sex)}
                 className="hover:text-ocean"
               >
-                {entry.placement ? `${ordinal(entry.placement.place)} · ` : ""}
+                {places[index] && places[index] !== "Awaiting verdict" ? `${places[index]} · ` : ""}
                 {themeBySlug(entry.theme.slug)?.name ?? entry.theme.name}
               </Link>
               <span className="text-ink/60"> · {CATEGORY_LABEL[entry.category]}</span>

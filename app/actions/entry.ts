@@ -309,7 +309,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
               data: {
                 videoUrl: `/media/entries/${created.id}`,
                 reviewStatus: "PENDING_REVIEW",
-                modalityNote: "The public copy could not be stripped of file metadata. The original is private until the desk publishes a clean file.",
+                modalityNote: "The public copy could not be stripped of file metadata. The original stays private until a clean file is published.",
               },
             });
           }

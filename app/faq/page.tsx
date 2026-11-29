@@ -30,7 +30,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What does a sponsor get?",
-        a: "Season One has no sponsor. This is an expression of interest only. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer. No seat or slice is for sale.",
+        a: "Season One has no sponsor. This is an expression of interest only. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer.",
       },
       {
         q: "How do I get in touch?",
@@ -77,7 +77,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What is a receipt?",
-        a: "A ranked wave has a public receipt: the place, the quorum, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a weekly root on the verify page.",
+        a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a weekly root on the verify page.",
       },
     ],
   },
@@ -92,19 +92,15 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What is a check comparison?",
-        a: "A check comparison is a pair of waves whose answer is already known. A judge answers one before counting toward a verdict. It does not change a surfer's place. The home page offers three comparisons with no account. That trial is not a place on a panel.",
+        a: "A check comparison is a pair of waves whose answer is already known. A judge answers one before counting toward a verdict. It does not change a surfer's place. The home page offers three comparisons with no account. That trial is not a published place.",
       },
       {
         q: "What are the Eye levels?",
         a: `The score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the check comparisons weigh 40%. The eye score does not change the season ranking.`,
       },
       {
-        q: "What is the quorum?",
-        a: "A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, the wave is not ranked and waits until the next Monday. How a result stands will be set out in the Rules before the season opens.",
-      },
-      {
         q: "Who hosts Monday?",
-        a: "Judges place the wave. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not sit on a panel, does not place a wave, and does not change a verdict. No sponsorship seat has been sold.",
+        a: "Judges compare the waves. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not compare the waves and does not change a verdict. The verdict is published on Monday at 12:00 (São Paulo).",
       },
       {
         q: "Are judges anonymous?",

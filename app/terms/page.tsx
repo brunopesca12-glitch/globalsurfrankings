@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { readMinimumAge } from "@/lib/min-age";
-import { LegalDraft } from "@/components/LegalDraft";
+import Link from "next/link";
 import { TERMS_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of Use" };
@@ -9,7 +9,6 @@ export default function TermsPage() {
   const adultsOnly = readMinimumAge() === 18;
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <LegalDraft />
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Terms of Use</h1>
       <p className="mt-4 text-sm text-ink/60">Version {TERMS_VERSION}. These terms govern gsr.surf and globalsurfrankings.com.</p>
@@ -35,8 +34,8 @@ export default function TermsPage() {
             ? "You must be 18 or older. If you are under 18, you cannot create an account."
             : "You must be 13 or older. If you are under 13, you cannot create an account."}{" "}
           We store the date of birth to check your age and to set your division (Open, or Masters 40+ from age 40,
-          men&apos;s and women&apos;s, on the last day of the season). You cannot change that date. The desk can
-          correct a mistake. We do not publish the date.
+          men&apos;s and women&apos;s, on the last day of the season). You cannot change that date. A mistake can
+          be corrected. We do not publish the date.
         </p>
         <p>
           Biggest Paddle-In Wave is paddle-in only, with no tow-in, and is judged on the biggest paddled wave. It is
@@ -79,7 +78,7 @@ export default function TermsPage() {
         <p>
           Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms and leads
           to a ban. GSR may refuse the entry, remove it, and close the account. A signed-in surfer or judge may
-          report a wave that was already published. The desk reviews that report.
+          report a wave that was already published. We review that report.
         </p>
         <p>
           When you upload, you tick two statements: that you are the surfer in the wave, and that you filmed it or
@@ -95,8 +94,11 @@ export default function TermsPage() {
           To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s queue is complete. You
           compare waves. You do not compare your own division or a declared clubmate&apos;s. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
-          not ranked and waits until the next Monday. How a result stands will be set out in the Rules before the
-          season opens. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
+          not ranked and waits until the next Monday. How a result stands will be set out in the{" "}
+          <Link href="/rules" className="text-ocean hover:underline">
+            Rules
+          </Link>{" "}
+          before the season opens. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
           are not named. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
           vote, the duel tallies, and the hashes anyone can recompute.
         </p>
@@ -122,7 +124,7 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Suspension</h2>
         <p>
-          A report that a wave was seen before is a report, not proof. The desk may suspend the account while it is
+          A report that a wave was seen before is a report, not proof. We may suspend the account while it is
           reviewed. Suspension is preventive. We email notice and you have a written defense of seven days. A
           permanent ban is a later recorded decision with a written reason.
         </p>

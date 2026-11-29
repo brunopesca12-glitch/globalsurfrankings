@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { LegalSlotPage } from "@/components/LegalSlotPage";
+import { notFound } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Documentos",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function DocumentosPage() {
-  return <LegalSlotPage slot="documentos" title="Documentos" />;
+  notFound();
 }

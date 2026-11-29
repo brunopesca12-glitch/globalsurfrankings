@@ -93,7 +93,7 @@ export function purseMirror(input: {
   if (input.college === "CHAMBER" || input.college === "RANKED") {
     return {
       tone: "pending",
-      text: "Champions and the pro tour. Rankings are season points.",
+      text: "Rankings are season points.",
     };
   }
   return {

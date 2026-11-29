@@ -63,9 +63,10 @@ describe("qa audit guards", () => {
     expect(shownPlace({ place: 1, points: 28.28 })).toBe("1st");
   });
 
-  it("keeps the home explanation in one placeholder constant", () => {
-    expect(WHAT_IS_GSR.kicker).toBe("PLACEHOLDER");
-    expect(WHAT_IS_GSR.body.startsWith("PLACEHOLDER.")).toBe(true);
+  it("states the approved home definition", () => {
+    expect(WHAT_IS_GSR.title).toBe("GSR is the weekly global surf ranking by video submission.");
+    expect(WHAT_IS_GSR.body).toBe("GSR is the weekly global surf ranking by video submission.");
+    expect(WHAT_IS_GSR.body).not.toMatch(/\bprize\b/i);
   });
 
   it("does not use the word prize on public pages", () => {

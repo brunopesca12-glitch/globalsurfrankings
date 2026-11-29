@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LegalDraft } from "@/components/LegalDraft";
 import { readMinimumAge } from "@/lib/min-age";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
@@ -8,7 +7,6 @@ export default function PrivacyPage() {
   const adultsOnly = readMinimumAge() === 18;
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <LegalDraft />
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Privacy Policy</h1>
       <p className="mt-4 text-sm text-ink/60">Version 2026-11-26. This policy describes gsr.surf and globalsurfrankings.com.</p>
@@ -26,7 +24,7 @@ export default function PrivacyPage() {
         <p>When you create an account or enter a wave, we collect:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>A nickname, email, and a hashed password. We do not store the password itself, and we do not ask for a legal name.</li>
-          <li>Date of birth, so we can check the age bands and place you in a division. You cannot change it. The desk can.</li>
+          <li>Date of birth, so we can check the age bands and place you in a division. You cannot change it. A mistake can be corrected.</li>
           {adultsOnly ? null : (
             <li>For ages 13 to 17, a guardian&apos;s email. After they accept, we store the time, network address, browser, that email, and the terms version. That record stays if the account is deleted.</li>
           )}
@@ -34,7 +32,7 @@ export default function PrivacyPage() {
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>The unpublished-wave statement you tick, and the terms version and timestamp of your acceptance, on the account and on the entry.</li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
-          <li>Reports that a wave was already published, and desk notes on review.</li>
+          <li>Reports that a wave was already published, and notes on that review.</li>
         </ul>
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
@@ -103,7 +101,7 @@ export default function PrivacyPage() {
           You can ask for access, correction, or deletion from your profile. We answer within 15 days. Deletion
           removes or anonymizes the account. A published ranking is not reopened. We may keep a record of a ban, and
           the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
-          email when mail is configured. The desk works the list. Email privacy@gsr.surf as well. Sex and date of
+          email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
           through that request.
         </p>
@@ -125,7 +123,7 @@ export default function PrivacyPage() {
               After acceptance, the account is ranked under a nickname. There is no public video and no public profile.
               Those pages are not in the sitemap. Search engines are asked not to index the card, the file, and the
               guardian pages. City, club, a note, and hashtags are not kept for a minor, and the public name is a nickname,
-              not a full legal name. A minor is not seated in the Chamber or the Ranked. On the 18th birthday the profile
+              not a full legal name. A minor is not named as a judge. On the 18th birthday the profile
               and videos stay private until the surfer opts in.
             </p>
             <p>
@@ -165,35 +163,6 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section className="mt-10 space-y-3 border border-stamp px-4 py-4 leading-relaxed text-ink/85">
-        <p className="text-xs uppercase tracking-[0.22em] text-stamp">Draft</p>
-        <h2 className="font-serif text-3xl text-ink">Controller</h2>
-        <p>
-          DRAFT. The controller&apos;s legal name, registration, and address will be written here before launch. Until
-          that text is approved, privacy@gsr.surf is the contact.
-        </p>
-        <h2 className="font-serif text-3xl text-ink">Encarregado (DPO)</h2>
-        <p>DRAFT. The encarregado&apos;s name and a dedicated contact will be published here. Interim contact: privacy@gsr.surf.</p>
-        <h2 className="font-serif text-3xl text-ink">Retention</h2>
-        <p>
-          DRAFT. Account data is kept while the account is open and for the period a deletion request needs. A private
-          original video, which may contain location, is kept for 90 days and is not on a
-          public URL. The public copy has no location metadata. Published places and the receipt hashes are kept as the
-          ranking record.
-        </p>
-        <h2 className="font-serif text-3xl text-ink">International transfer</h2>
-        <p>
-          DRAFT. The application and the database are hosted in the United States. That is an
-          international transfer under LGPD article 33. The lawful basis and the safeguards will be named here before
-          launch.
-        </p>
-        <h2 className="font-serif text-3xl text-ink">How to ask</h2>
-        <p>
-          DRAFT. Access, correction, and deletion start on your profile. You can also email privacy@gsr.surf. We answer
-          within 15 days. Deletion removes or anonymizes the account. A published ranking is not reopened. The desk
-          list is the queue that carries the request out.
-        </p>
-      </section>
     </div>
   );
 }

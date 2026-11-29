@@ -5,8 +5,6 @@ import { BirthDateField } from "@/components/Forms";
 import { readMinimumAge, underageMessage } from "@/lib/min-age";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { panelName } from "@/lib/panel";
-import type { College } from "@/lib/median";
 
 export const metadata: Metadata = { title: "Judge invite" };
 
@@ -27,19 +25,17 @@ export default async function InvitePage({
     return (
       <div className="mx-auto max-w-md px-5 py-16">
         <h1 className="font-serif text-5xl">This invite is closed</h1>
-        <p className="mt-4 text-ink/75">Ask the desk for a new link.</p>
+        <p className="mt-4 text-ink/75">Ask for a new link.</p>
       </div>
     );
   }
 
   const session = await auth();
   const minAge = readMinimumAge();
-  const label = panelName(invite.college as College);
-
   return (
     <div className="mx-auto max-w-md px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Invitation</p>
-      <h1 className="mt-3 font-serif text-5xl">Your panel: {label}</h1>
+      <h1 className="mt-3 font-serif text-5xl">Compare the waves.</h1>
       <p className="mt-4 leading-relaxed text-ink/80">
         You&apos;ll place waves the same way everyone else does. Names stay hidden.
       </p>
@@ -64,14 +60,13 @@ export default async function InvitePage({
 
       {session?.user?.role === "ADMIN" ? (
         <p className="mt-8 leading-relaxed text-ink/80">
-          You are signed in as the desk. Sign out, then open this link again, so the invite seats the guest and not the
-          desk.
+          You are signed in as an operator. Sign out, then open this link again, so the invite is for the guest.
         </p>
       ) : session?.user ? (
         <form action={acceptInvite} className="mt-8">
           <input type="hidden" name="token" value={token} />
           <button className="min-h-12 w-full bg-ocean px-4 py-3 text-paper" type="submit">
-            Join this panel
+            Accept the invite
           </button>
         </form>
       ) : (

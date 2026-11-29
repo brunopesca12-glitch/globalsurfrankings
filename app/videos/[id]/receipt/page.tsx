@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ordinal } from "@/lib/format";
+import { shownPlace } from "@/lib/format";
+import { placementPoints } from "@/lib/points";
 import { ordinalMedian } from "@/lib/median";
 import { athleteAccess, pageRobots, surfaceIsOpen } from "@/lib/minor-privacy";
 import {
@@ -85,6 +86,19 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const marked = confident + unsure;
   const hold = holdCopy(entry.holdReason, quorum);
   const verdictLine = finalLine(distinct, quorum);
+  const field = await prisma.entry.count({
+    where: {
+      status: "PLACED",
+      themeId: entry.themeId,
+      category: entry.category,
+      sex: entry.sex,
+      isoYear: entry.isoYear,
+      isoWeek: entry.isoWeek,
+      seasonId: entry.seasonId,
+    },
+  });
+  const placePoints = entry.placement ? placementPoints(entry.placement.place, field) : 0;
+  const placeLabel = shownPlace({ place: entry.placement?.place ?? null, points: placePoints });
   const rootByWeek = new Map(roots.map((root) => [`${root.isoYear}-${root.isoWeek}`, root]));
 
   return (
@@ -99,31 +113,31 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         ) : (
           "The surfer stays unnamed until Monday ranks the wave."
         )}
-        {ranked && entry.placement ? ` · ${ordinal(entry.placement.place)}` : " · not ranked"}
+        {ranked && placeLabel !== "Awaiting verdict" ? ` · ${placeLabel}` : " · not ranked"}
       </p>
       {ranked && verdictLine ? (
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            The place is the panel&apos;s decision. GSR records that these judges judged, and that the votes are sealed and can be checked.
+            Judges compare the waves. The verdict is published on Monday at 12:00 (São Paulo). GSR records that these judges judged, and that the votes are sealed and can be checked.
           </p>
         </>
       ) : null}
       {hold && !ranked ? <p className="mt-4 border border-line bg-white px-4 py-3 text-sm leading-relaxed">{hold}</p> : null}
 
       <section className="mt-8 border border-line bg-white px-4 py-4">
-        <h2 className="font-serif text-3xl">Quorum</h2>
+        <h2 className="font-serif text-3xl">Judges who compared this wave</h2>
         <p className="mt-2 text-3xl font-serif">
           {distinct}
         </p>
         <p className="mt-2 text-sm text-ink/70">
-          Judges who compared this wave. A judge counts once. Short of the panel, the wave is not ranked and rolls to
-          the next Monday.
+          Judges compare the waves. A judge counts once. Short of that, the wave is not ranked and rolls to the next
+          Monday. The verdict is published on Monday at 12:00 (São Paulo).
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="font-serif text-3xl">The panel</h2>
+        <h2 className="font-serif text-3xl">Who compared it</h2>
         <p className="mt-2 text-sm text-ink/70">
           Codes change with every wave. Eye scores are totals, not a score next to a vote. A single vote is not a public identity.
         </p>
@@ -134,7 +148,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             <li key={judge.pseudonym} className="border border-line bg-white px-3 py-3 text-sm">
               <p className="font-serif text-2xl">{judge.pseudonym}</p>
               <p className="mt-1 text-ink/70">
-                {judge.calibrated && judge.qualified ? "Counted toward the quorum." : "Not counted toward the quorum."}
+                {judge.calibrated && judge.qualified ? "Counted." : "Not counted."}
                 {judge.outlier ? " Outlier on the place." : ""}
               </p>
             </li>

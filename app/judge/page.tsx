@@ -59,7 +59,7 @@ export default async function JudgeHomePage() {
         <h1 className="font-serif text-5xl">You&apos;re not judging yet.</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink/80">
           {user.role === "ADMIN"
-            ? "This is the desk. It runs Monday. It does not place waves."
+            ? "This account runs Monday. It does not compare waves."
             : "Create an athlete profile. Then you can place waves with everyone else."}
         </p>
         <Link href="/lineup" className="mt-6 inline-block text-ocean">

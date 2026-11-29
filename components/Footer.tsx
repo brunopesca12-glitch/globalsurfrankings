@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
-import { SEASON_ONE } from "@/lib/seasons";
+import { longDate, SEASON_ONE } from "@/lib/seasons";
+
+const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}`;
 
 export function Footer() {
   const operator = operatorName();
@@ -14,16 +16,15 @@ export function Footer() {
             </Link>
           ))}
         </nav>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p>
-            GSR™ · {SEASON_ONE.name} · crowned {SEASON_ONE.galaLabel}
-          </p>
-          <p>gsr.surf</p>
-        </div>
-        {operator ? <p className="mt-3">{operator}</p> : null}
-        <p className="mt-3">
-          GSR™ / Global Surf Rankings™. Independent surf circuit, not affiliated with any league or governing body.
+        <p className="mt-4">
+          GSR · Global Surf Rankings · {SEASON_ONE.name} · {seasonRange}
         </p>
+        <p className="mt-2">Boards drop every Monday at 12:00, Brasília time.</p>
+        <p className="mt-2">
+          GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.
+        </p>
+        <p className="mt-2">gsr.surf</p>
+        {operator ? <p className="mt-3">{operator}</p> : null}
       </div>
     </footer>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat, type GuestAnswer } from "@/app/actions/feed";
 import { flagPublished, type FlagState } from "@/app/actions/review";
@@ -56,11 +56,14 @@ function VoteButtons({
   unlocked,
   busy,
   onPick,
+  places = false,
 }: {
   unlocked: boolean;
   busy: boolean;
   onPick: (side: Side) => void;
+  places?: boolean;
 }) {
+  const higher = places ? "places higher" : "goes higher";
   return (
     <div className="grid grid-cols-2 gap-2">
       {(["LEFT", "RIGHT"] as const).map((side) => (
@@ -71,7 +74,7 @@ function VoteButtons({
           onClick={() => onPick(side)}
           className="min-h-14 bg-[#f4efe6] text-lg text-[#07161c] disabled:bg-[#f4efe6]/25 disabled:text-[#f4efe6]/70"
         >
-          {side === "LEFT" ? "A goes higher" : "B goes higher"}
+          {side === "LEFT" ? `A ${higher}` : `B ${higher}`}
         </button>
       ))}
     </div>
@@ -80,7 +83,7 @@ function VoteButtons({
 
 function ReportWave({ ballotId }: { ballotId: string }) {
   const [state, action, pending] = useActionState(flagPublished, { error: null, sent: false } satisfies FlagState);
-  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">Sent to the desk.</p>;
+  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">Sent for review.</p>;
   return (
     <form action={action} className="text-center">
       <input type="hidden" name="ballotId" value={ballotId} />
@@ -195,7 +198,7 @@ export function JudgeFeed({
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Nothing assigned</p>
           <h1 className="mt-3 font-serif text-5xl leading-none">The water is quiet.</h1>
-          <p className="mt-4 max-w-sm text-[#f4efe6]/75">No unjudged wave is on your desk. Come back when the next one lands, or watch the waves that already have a verdict.</p>
+          <p className="mt-4 max-w-sm text-[#f4efe6]/75">No unjudged wave is waiting. Come back when the next one lands, or watch the waves that already have a verdict.</p>
           <Link href="/lineup" className="mt-8 inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
             Open The Lineup
           </Link>
@@ -271,30 +274,15 @@ export function JudgeFeed({
           </div>
         ) : null}
         <p className="text-center text-[11px] text-[#f4efe6]/45">
-          {card.pending} still on your desk. Monday ranks a wave after the panel for its title has compared it.
+          {card.pending} still waiting. Judges compare the waves. The verdict is published on Monday at 12:00 (São Paulo).
         </p>
       </div>
     </section>
   );
 }
 
-function useBelowHeader() {
-  const [top, setTop] = useState(0);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const header = document.querySelector("header");
-      setTop(header ? Math.ceil(header.getBoundingClientRect().height) : 0);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-  return top;
-}
-
 export function GuestEye({ duels }: { duels: GuestDuel[] }) {
-  const headerTop = useBelowHeader();
-  const guestShell = "fixed inset-x-0 bottom-0 z-30 flex flex-col bg-[#07161c] text-[#f4efe6]";
+  const guestShell = "relative flex min-h-[70vh] flex-col bg-[#07161c] text-[#f4efe6]";
   const [index, setIndex] = useState(0);
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
@@ -315,9 +303,9 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (duels.length === 0) {
     return (
-      <section className={`${guestShell} justify-end px-6 pb-16`} style={{ top: headerTop }}>
+      <section className={`${guestShell} justify-end px-6 pb-16`}>
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Try your eye</p>
-        <h1 className="mt-3 font-serif text-5xl leading-none">The key is still being set.</h1>
+        <p className="mt-3 font-serif text-5xl leading-none">The key is still being set.</p>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.</p>
         <Link href="/sign-up" className="mt-8 inline-flex min-h-12 w-fit items-center bg-[#f4efe6] px-5 text-[#07161c]">
           Sign up
@@ -328,9 +316,9 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (result?.done) {
     return (
-      <section className={`${guestShell} justify-end px-6 pb-16`} style={{ top: headerTop }}>
+      <section className={`${guestShell} justify-end px-6 pb-16`}>
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Your eye</p>
-        <h1 className="mt-3 font-serif text-6xl leading-none">{result.score}</h1>
+        <p className="mt-3 font-serif text-6xl leading-none">{result.score}</p>
         <p className="mt-2 font-serif text-3xl text-[#e6d3b0]">{result.level}</p>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">
           {result.answered} duels. {result.score >= 70 ? "You can see the difference." : "The water will teach the rest."} Sign up and the unjudged waves are waiting.
@@ -373,7 +361,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
   }
 
   return (
-    <section className={guestShell} style={{ top: headerTop }}>
+    <section className={guestShell}>
       <div className="flex items-center justify-between px-4 pt-4 text-xs uppercase tracking-[0.18em]">
         <button type="button" className="text-[#e6d3b0]" onClick={() => setDismissed(true)}>
           Rankings
@@ -391,10 +379,10 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
       </div>
       <div className="space-y-2 px-3 pb-6 pt-3">
-        <p className="text-center font-serif text-2xl">Which wave goes higher?</p>
+        <p className="text-center font-serif text-2xl">Which one places higher?</p>
         {note ? <p className="text-center text-sm text-[#e6d3b0]">{note}</p> : null}
         {!unlocked ? <p className="text-center text-xs text-[#f4efe6]/60">{showing === "A" ? "Watch A through." : "Watch B through."}</p> : null}
-        <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} />
+        <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} places />
       </div>
     </section>
   );

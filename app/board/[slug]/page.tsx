@@ -6,8 +6,7 @@ import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_CODES, CATEGORY_LABEL } from "@/lib/category";
 import { getEditionBoard } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
-import { CollegeVerdictLine } from "@/components/CollegeVerdict";
-import { environmentLabel, formatDate, formatPoints, sexLabel, verificationBadge } from "@/lib/format";
+import { environmentLabel, formatDate, formatPoints, sexLabel, shownPlace, verificationBadge } from "@/lib/format";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 export const metadata: Metadata = { title: "Board" };
@@ -103,7 +102,7 @@ export default async function BoardPage({
                     });
                     return (
                     <tr key={row.entryId} className="border-b border-line last:border-b-0">
-                      <td className="px-3 py-3 font-serif text-2xl">{row.place}</td>
+                      <td className="px-3 py-3 font-serif text-2xl">{shownPlace({ place: row.place, points: row.points })}</td>
                       <td className="px-3 py-3">
                         <BoardName name={row.athlete.displayName} slug={row.athlete.slug} publicProfile={access.publicProfile} />
                         <span className="mt-1 block text-xs uppercase tracking-wider text-ink/55">
@@ -119,7 +118,6 @@ export default async function BoardPage({
                             "Ranked privately"
                           )}
                         </span>
-                        <CollegeVerdictLine verdicts={row.verdicts} finalPlace={row.place} />
                       </td>
                       <td className="px-3 py-3">{formatPoints(row.points)}</td>
                       <td className="px-3 py-3">

@@ -2,14 +2,19 @@ import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { AUDIENCE_LINKS, FOOTER_LINKS, HEADER_LINKS, staticSitemapPaths } from "@/lib/public-site";
 import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
 import FaqPage from "@/app/faq/page";
 import JudgesPage from "@/app/judges/page";
+import PrivacyPage from "@/app/privacy/page";
+import RulesPage from "@/app/rules/page";
 import SponsorsPage from "@/app/sponsors/page";
 import SurfersPage from "@/app/surfers/page";
+import TermsPage from "@/app/terms/page";
 import { Footer } from "@/components/Footer";
+import { HomeExplainer } from "@/components/HomeExplainer";
+import { WHAT_IS_GSR } from "@/lib/home-copy";
+import { TERMS_VERSION } from "@/lib/legal";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) =>
@@ -21,8 +26,9 @@ function html(node: ReactNode): string {
 }
 
 const COMPANY = /youtube|instagram|tiktok|facebook|vimeo|vercel|neon|resend|whatsapp|solana|ethereum|stripe/i;
-const ABSENT = /prize money|purse|judge fee|judge pay|to be announced|no appeal|the verdict is final|a published place is not corrected|presenter|keyed pair|category ranking|mint season|until a sponsor is affixed|\b7[\s-]*judges?\b|quorum of 7|7 distinct|7-judge|partners@|sponsors@/i;
+const ABSENT = /prize money|purse|judge fee|judge pay|to be announced|no appeal|the verdict is final|a published place is not corrected|keyed pair|category ranking|mint season|until a sponsor is affixed|\b7[\s-]*judges?\b|quorum of 7|7 distinct|7-judge|partners@|sponsors@/i;
 const PRIZE_WORD = /\bprize\b/i;
+const JUDGING_MODEL = /\b(chamber|quorum|colleges|median|desk|panel)\b|champions panel|the ranked/i;
 
 function expectPublic(page: string) {
   expect(page.toLowerCase()).not.toContain("discipline");
@@ -53,15 +59,15 @@ describe("public audience pages", () => {
   });
 
   it("states the season, the preseason, and Monday at 12:00 São Paulo time", () => {
-    for (const page of [sponsors, faq]) {
-      expect(page).toContain(longDate(PRESEASON.startsOn));
-      expect(page).toContain(longDate(PRESEASON.endsOn));
-      expect(page).toContain(longDate(SEASON_ONE.startsOn));
-      expect(page).toContain(longDate(SEASON_ONE.endsOn));
-      expect(page).toContain("12:00 São Paulo time");
-    }
-    expect(sponsors).toContain("do not count");
+    expect(faq).toContain(longDate(PRESEASON.startsOn));
+    expect(faq).toContain(longDate(PRESEASON.endsOn));
+    expect(faq).toContain(longDate(SEASON_ONE.startsOn));
+    expect(faq).toContain(longDate(SEASON_ONE.endsOn));
+    expect(faq).toContain("12:00 São Paulo time");
     expect(faq).toContain("do not count");
+    expect(sponsors).toContain(longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, ""));
+    expect(sponsors).toContain(longDate(SEASON_ONE.endsOn));
+    expect(sponsors).toContain("12:00, Brasília time");
   });
 
   it("does not show a partnerships address while the form flag is off", () => {
@@ -72,6 +78,7 @@ describe("public audience pages", () => {
     expect(sponsors).not.toContain("<form");
     expect(sponsors).not.toContain("mailto:");
     expect(sponsors).not.toContain("never an auction");
+    expect(sponsors).not.toMatch(/@gsr\.surf/i);
   });
 
   it("tells a surfer how entry, age, identity, verdicts, and receipts work", () => {
@@ -99,17 +106,15 @@ describe("public audience pages", () => {
   });
 
   it("points judges at the Rules and does not name a panel model", () => {
-    expect(judges).toContain("which one goes higher");
+    expect(judges).toContain("Judge applications will be announced on this page.");
+    expect(judges).toContain("Judges compare the waves, blind.");
+    expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
+    expect(judges).toContain("before opening");
     expect(judges).not.toMatch(/Chamber of Champions|Upper Chamber|Athletes' College|the published quorum|reconsideration/i);
-    expect(judges).toContain("Monday host");
+    expect(judges).not.toMatch(/\b7\b/);
     expect(judges).not.toContain("streak");
     expect(judges).not.toContain("8 ballots");
-    expect(judges).not.toContain("weekly queue");
-    for (const level of EYE_LEVEL_FLOORS) {
-      expect(judges).toContain(level.name);
-      expect(judges).toContain(String(level.min));
-    }
     expect(faq).toContain("before the season opens");
     expect(faq).toContain("Monday host");
     expect(faq).toContain("Shorebreak");
@@ -126,21 +131,63 @@ describe("public audience pages", () => {
     }
     expect(footer).toContain('href="/terms"');
     expect(footer).toContain('href="/privacy"');
-    expect(footer).toContain("GSR™");
-    expect(footer).toContain("Global Surf Rankings™");
-    expect(footer).toContain("Independent surf circuit, not affiliated with any league or governing body.");
+    expect(footer).toContain("GSR · Global Surf Rankings");
+    expect(footer).toContain("gsr.surf");
+    expect(footer).toContain("GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.");
+    expect(footer).toContain("12:00, Brasília time");
+    expect(footer).not.toContain("GlobalSurfRankings.com");
     expect(footer).not.toContain("{{OPERADOR}}");
     expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
   });
 
-  it("keeps the site header above the home duel", () => {
+  it("puts the home definition first and the duel below it", () => {
+    const home = html(createElement(HomeExplainer, { signedIn: false }));
+    const page = readFileSync("app/page.tsx", "utf8");
     const header = readFileSync("components/Header.tsx", "utf8");
     const duel = readFileSync("components/DuelStage.tsx", "utf8");
+    expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
+    expect(page.indexOf("<HomeExplainer")).toBeLessThan(page.indexOf("<GuestEye"));
+    expect(page).toContain("Meanwhile, compare two waves.");
+    expect(page).toContain("Which one places higher?");
     expect(header).toContain("sticky top-0 z-40");
     const guest = duel.slice(duel.indexOf("export function GuestEye"));
-    expect(guest).toContain("useBelowHeader");
-    expect(guest).toContain("style={{ top: headerTop }}");
+    expect(guest).toContain("relative flex min-h-[70vh]");
     expect(guest).not.toContain("fixed inset-0");
+    expect(guest).not.toContain("fixed inset-x-0");
+  });
+
+  it("does not state a judging model on the public pages", () => {
+    const rules = html(createElement(RulesPage));
+    const terms = html(createElement(TermsPage));
+    const privacy = html(createElement(PrivacyPage));
+    const home = html(createElement(HomeExplainer, { signedIn: false }));
+    for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
+      expect(page).not.toMatch(JUDGING_MODEL);
+      expect(page).not.toMatch(/<div hidden>[\s\S]*DRAFT|pending legal review/i);
+      expect(page).not.toContain("{{OPERADOR}}");
+    }
+    expect(faq).not.toContain("What is the quorum?");
+    expect(faq).not.toMatch(/seat|slice/i);
+    expect(surfers).not.toContain("in the the Rules");
+    expect(surfers).toContain("the Rules");
+    expect(rules).toContain("Judges compare the waves.");
+    expect(rules).toContain("12:00 (São Paulo)");
+    expect(terms).toContain(TERMS_VERSION);
+    expect(TERMS_VERSION).toBe("2026-11-29");
+    expect(privacy).not.toMatch(/\bDRAFT\b/);
+    expect(home).toContain(WHAT_IS_GSR.title);
+    expect(readFileSync("app/page.tsx", "utf8")).toContain("WHAT_IS_GSR");
+    expect(readFileSync("app/regulamento/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/constitution/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/documentos/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/robots.ts", "utf8")).toContain('"/regulamento"');
+    expect(readFileSync("app/escrow/page.tsx", "utf8")).toContain(
+      "if (!payoutsEnabled()) return { robots: { index: false, follow: false } };",
+    );
+    const receipt = readFileSync("app/videos/[id]/receipt/page.tsx", "utf8");
+    expect(receipt).not.toContain(">Quorum<");
+    expect(receipt).not.toContain("toward the quorum");
+    expect(receipt).not.toContain("the panel");
   });
 
   it("does not use the word prize on the public pages", () => {

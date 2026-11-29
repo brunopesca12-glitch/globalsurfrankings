@@ -40,8 +40,8 @@ export default async function VerdictPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Monday drop</p>
       <h1 className="mt-3 font-serif text-5xl leading-none">The verdict.</h1>
       <p className="mt-4 text-ink/75">
-        {mondayCountdown(new Date())} Each modality is its own contest. Places are the median of the colleges inside
-        that modality.
+        {mondayCountdown(new Date())} Each modality is its own contest. Judges compare the waves. The verdict is
+        published on Monday at 12:00 (São Paulo).
       </p>
       {rows.length === 0 ? (
         <p className="mt-10 text-ink/60">Nothing has been published yet.</p>

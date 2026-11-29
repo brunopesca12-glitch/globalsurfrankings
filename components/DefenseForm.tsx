@@ -5,7 +5,7 @@ import { submitDefense } from "@/app/actions/conduct";
 
 export function DefenseForm() {
   const [state, action, pending] = useActionState(submitDefense, { error: null, sent: false });
-  if (state.sent) return <p className="mt-6 text-sm text-ocean">Defense sent. The desk will record a decision.</p>;
+  if (state.sent) return <p className="mt-6 text-sm text-ocean">Defense sent. We will record a decision.</p>;
   return (
     <form action={action} className="mt-6 space-y-3">
       {state.error ? <p className="text-sm text-stamp">{state.error}</p> : null}

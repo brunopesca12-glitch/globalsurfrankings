@@ -80,7 +80,7 @@ export async function Header() {
               {viewer.role === "ADMIN" ? (
                 <>
                   <Link href="/admin/judge" className="hover:text-ocean">
-                    Desk
+                    Admin
                   </Link>
                   <Link href="/admin/review" className="hover:text-ocean">
                     Review

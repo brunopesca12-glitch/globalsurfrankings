@@ -6,7 +6,7 @@ import { flagPublished, type FlagState } from "@/app/actions/review";
 export function FlagWave({ entryId, ballotId }: { entryId?: string; ballotId?: string }) {
   const [state, action, pending] = useActionState(flagPublished, { error: null, sent: false } satisfies FlagState);
   if (state.sent) {
-    return <p className="text-sm text-ocean">Report sent. The desk will look at whether this wave was already posted.</p>;
+    return <p className="text-sm text-ocean">Report sent. We will look at whether this wave was already posted.</p>;
   }
   return (
     <form action={action} className="space-y-2">

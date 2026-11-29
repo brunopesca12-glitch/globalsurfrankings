@@ -121,7 +121,7 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
   if (!user) return { error: "Sign in to edit your profile.", saved: false };
   if (user.accountStatus === "PENDING_GUARDIAN") return { error: "Your guardian has not accepted yet.", saved: false };
   if (user.athlete) return { error: "Your profile is already open.", saved: false };
-  if (!user.birthDate) return { error: "Date of birth is missing. Ask the desk.", saved: false };
+  if (!user.birthDate) return { error: "Date of birth is missing.", saved: false };
   const access = athleteAccess({
     birthDate: user.birthDate,
     accountStatus: "ACTIVE",

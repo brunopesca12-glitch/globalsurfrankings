@@ -127,7 +127,7 @@ export default async function JudgeHistoryPage() {
       </ul>
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Your panel</h2>
+        <h2 className="font-serif text-3xl">Judges</h2>
         <p className="mt-2 text-sm text-ink/70">
           Names are opt-in. Lower deviation is closer to Monday.{" "}
           {queue.namePublic ? "Your name is on this list." : "Your name is hidden. A surfer under 18 stays hidden."}
@@ -141,7 +141,7 @@ export default async function JudgeHistoryPage() {
         </form>
         ) : null}
         <ol className="mt-4 divide-y divide-line border border-line bg-white">
-          {leaders.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No one on your panel has shown their name yet.</li> : null}
+          {leaders.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No one has shown their name yet.</li> : null}
           {leaders.map((row, index) => (
             <li key={row.id} className="flex items-baseline justify-between gap-3 px-4 py-3 text-sm">
               <span>

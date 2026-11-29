@@ -61,7 +61,7 @@ export default async function EnterPage() {
         One wave per week in each modality. Wave Pool counts as its own modality. Biggest Paddle-In Wave is paddle-in
         only, with no tow-in, judged on the biggest paddled wave, and open from age 18. Entry is free.
         Upload the video file. The same file cannot be entered in two modalities, and the clip has to fit the title.
-        If the check is unsure, the wave still goes in and the desk reviews it. Current ISO week: {week.isoYear}-W
+        If the check is unsure, the wave still goes in and we review it. Current ISO week: {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.
       </p>
       <div className="mt-8">

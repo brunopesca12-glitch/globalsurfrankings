@@ -51,8 +51,8 @@ export default function RulesPage() {
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
           wave by surfers who are 18 or older, and a small-wave performance stays small. The
-          site watches frames from the file. A clear miss is refused. An unsure read is accepted and marked for the
-          desk. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
+          site watches frames from the file. A clear miss is refused. An unsure read is accepted and marked for
+          review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
           current-season footage. Reposting an old or already published wave leads to a ban.
         </p>
       </section>
@@ -60,9 +60,8 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Place, then points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A wave does not get a score. A judge drops it into their own list, best at #1. Three sealed places from a
-          panel make that panel&apos;s place: the middle one. The wave&apos;s place is the middle of the panels that
-          reached three. An even split resolves toward the Champions panel. Below three, a panel abstains.
+          A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 (São Paulo).
+          How a result stands will be published here before the season opens.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           You never place your own event, or a declared clubmate&apos;s. The screen does not show the surfer.

@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { payoutsEnabled } from "@/lib/prize";
 
-export const metadata: Metadata = {
-  title: "Escrow",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  if (!payoutsEnabled()) return { robots: { index: false, follow: false } };
+  return { title: "Escrow", robots: { index: false, follow: false } };
+}
 
 export default function EscrowPage() {
   if (!payoutsEnabled()) notFound();
