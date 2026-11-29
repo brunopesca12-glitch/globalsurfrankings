@@ -2,7 +2,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { GET } from "@/app/api/cron/purge-judge-access/route";
 import { prisma } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
-import { hashBackfillPatch, judgeAccessPseudonyms, judgeAccessPurgeAfter } from "@/lib/judge-access-log";
+import { hashBackfillPatch, judgeAccessPseudonyms } from "@/lib/judge-access-hmac";
+import { judgeAccessPurgeAfter } from "@/lib/judge-access-policy";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";

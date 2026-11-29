@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { JUDGE_ACCESS_RETENTION_MS } from "@/lib/judge-access-log";
+import { JUDGE_ACCESS_RETENTION_MS } from "@/lib/judge-access-policy";
 import { cronAuthorized } from "@/lib/monday";
 
 export const dynamic = "force-dynamic";

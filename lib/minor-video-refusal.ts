@@ -1,5 +1,7 @@
+import "server-only";
+import { minorVideoRefusalLog } from "@/lib/judge-access-hmac";
+import { minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { PRIVATE_NO_STORE } from "@/lib/judge-video";
-import { minorVideoRefusalLog, minorVideoUnavailableMessage } from "@/lib/judge-access-log";
 
 export function localeOfMediaRequest(request: Request): "en" | "pt" {
   if (request.headers.get("x-gsr-locale") === "pt") return "pt";

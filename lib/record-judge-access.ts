@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { judgeAccessLogData, judgeAccessSecret, judgeAccessWindowStart } from "@/lib/judge-access-log";
+import { judgeAccessLogData } from "@/lib/judge-access-hmac";
+import { judgeAccessSecret, judgeAccessWindowStart } from "@/lib/judge-access-policy";
 
 /** At most one row per judge and entry inside a 30-minute bucket. The unique key closes the race. */
 export async function recordJudgeMinorAccess(userId: string, entryId: string, now = new Date()): Promise<"logged" | "deduped" | "refused"> {

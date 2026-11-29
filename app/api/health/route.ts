@@ -1,4 +1,4 @@
-import { judgeAccessStartupWarning } from "@/lib/judge-access-log";
+import { judgeAccessStartupWarning } from "@/lib/judge-access-policy";
 
 /** Production without the judge-access secret reports unavailable. Preview stays healthy. */
 export function GET() {

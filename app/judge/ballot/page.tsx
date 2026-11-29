@@ -7,7 +7,7 @@ import { RankSet } from "@/components/RankSet";
 import { auth } from "@/lib/auth";
 import { ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
-import { judgeAccessSecret, minorVideoUnavailableMessage } from "@/lib/judge-access-log";
+import { judgeAccessSecret, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 

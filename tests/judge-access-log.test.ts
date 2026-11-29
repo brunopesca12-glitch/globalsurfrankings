@@ -1,20 +1,19 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { judgeAccessLogData, minorVideoRefusalLog } from "@/lib/judge-access-hmac";
 import {
   JUDGE_ACCESS_DEDUP_MS,
   judgeAccessDueForDeletion,
-  judgeAccessLogData,
   judgeAccessPurgeAfter,
   judgeAccessSecret,
   judgeAccessStartupWarning,
   judgeAccessWindowStart,
   minimizeJudgeAccess,
   minorVideoMayBeServed,
-  minorVideoRefusalLog,
   minorVideoUnavailableMessage,
   shouldRecordJudgeAccess,
   type JudgeAccessRow,
-} from "@/lib/judge-access-log";
+} from "@/lib/judge-access-policy";
 import { guardianManageNotice, renewalConsentFields } from "@/lib/guardian";
 
 const now = new Date("2026-11-29T15:00:00.000Z");
@@ -95,6 +94,12 @@ describe("judge access log retention", () => {
     const sql = readFileSync("prisma/migrations/20261130060000_judge_access_window/migration.sql", "utf8");
     expect(sql).toContain("CREATE UNIQUE INDEX");
     expect(sql).not.toMatch(/UPDATE\s+"JudgeMinorVideoAccess"/i);
+    expect(readFileSync("lib/judge-access-policy.ts", "utf8")).not.toContain("node:crypto");
+    expect(readFileSync("lib/judge-access-log.ts", "utf8")).toContain('import "server-only"');
+    expect(readFileSync("instrumentation.ts", "utf8")).not.toContain("judge-access-hmac");
+    expect(readFileSync("middleware.ts", "utf8")).not.toContain("judge-access");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).not.toContain("judge-access-hmac");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).not.toContain("judge-access-log");
   });
 
   it("warns in production and refuses a minor video without minor data in the log", () => {

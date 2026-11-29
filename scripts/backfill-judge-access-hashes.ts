@@ -4,7 +4,7 @@
  * unless that secret is the one the app uses, and do not commit the secret.
  */
 import { prisma } from "@/lib/db";
-import { hashBackfillPatch } from "@/lib/judge-access-log";
+import { hashBackfillPatch } from "@/lib/judge-access-hmac";
 
 async function main() {
   const secret = (process.env.GSR_JUDGE_ACCESS_HMAC_SECRET ?? "").trim();

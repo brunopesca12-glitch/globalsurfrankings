@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-log";
+import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
 import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
