@@ -348,7 +348,11 @@ export function PtPrivacy() {
               que o registro de consentimento é guardado por cinco anos e depois apagado. O registro contém a hora, o
               endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o vínculo, a versão dos
               termos, o texto da licença do vídeo, a versão 2026-11-29 dessa licença e um hash com chave do e-mail do
-              surfista. O responsável pode revogar esse aceite
+              surfista. Quando um juiz abre o vídeo de um menor, o registro guarda a conta do juiz, o envio e a hora.
+              A finalidade é auditar o acesso à imagem do menor e proteger o menor, com base no art. 7º, VI e IX, e no
+              art. 14 da LGPD. Guardamos esse registro por cinco anos e depois o apagamos. Se a conta ou o envio for
+              apagado antes, a linha permanece minimizada: um identificador pseudônimo do juiz, um identificador
+              pseudônimo do envio e a hora. Essa linha minimizada também é apagada depois de cinco anos. O responsável pode revogar esse aceite
               ou apagar a conta pelo link no e-mail, inclusive depois que o link de exclusão de um ano tiver expirado.
               A revogação remove os vídeos e devolve a conta à espera.
             </p>

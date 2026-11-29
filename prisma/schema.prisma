@@ -341,15 +341,23 @@ model CollegeSeat {
 }
 
 /// A judge opened a minor's video while that wave was in an open pair on their queue.
+/// Deleting the judge or the entry nulls the link and leaves the pseudonymous hashes.
 model JudgeMinorVideoAccess {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  entryId   String
-  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  entryId    String?
+  entry      Entry?    @relation(fields: [entryId], references: [id], onDelete: SetNull)
+  /// HMAC of the judge id. Stays after the account is deleted.
+  judgeHash  String?
+  /// HMAC of the entry id. Stays after the entry is deleted.
+  entryHash  String?
+  createdAt  DateTime  @default(now())
+  /// Five years after the view. The daily cron deletes the row after this.
+  purgeAfter DateTime?
 
   @@index([userId, entryId])
+  @@index([purgeAfter])
 }
 
 /** One drawn wave. The place stays on this row and is never selected for a public page. */

@@ -176,7 +176,12 @@ export default function PrivacyPage() {
               and that the consent record is kept for five years and then deleted. The record holds the time, the
               network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship, the
               terms version, the video-license text, the video-license version 2026-11-29, and a keyed hash of the
-              surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
+              surfer&apos;s email. When a judge opens a minor&apos;s video, the log keeps the judge&apos;s account, the
+              entry, and the time. The purpose is to audit access to a minor&apos;s image and to protect the minor,
+              under LGPD art. 7, VI and IX, and art. 14. We keep that log for five years and then delete it. If the
+              account or the entry is deleted sooner, the row stays minimized: a pseudonymous identifier for the judge,
+              a pseudonymous identifier for the entry, and the time. That minimized row is deleted after the same five
+              years. The guardian can revoke that acceptance or delete the account from the link in the email,
               including after the one-year delete link has expired. Revocation removes the videos and returns the account
               to waiting.
             </p>

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
+import { judgeAccessLogData } from "@/lib/judge-access-log";
 import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { respondWithVideo } from "@/lib/judge-media";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -71,7 +72,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
   });
   if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
   if (decision.log) {
-    await prisma.judgeMinorVideoAccess.create({ data: { userId: session.user.id, entryId: watchedId } });
+    await prisma.judgeMinorVideoAccess.create({ data: judgeAccessLogData(session.user.id, watchedId) });
   }
   const served = await respondWithVideo(videoUrl, request, `${ballotId}:${side}`);
   const headers = new Headers(served.headers);
