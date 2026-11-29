@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
 import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -49,17 +50,18 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
-        <Link href="/" className="mr-auto flex items-baseline gap-2">
+        <LocaleHref href="/" className="mr-auto flex items-baseline gap-2">
           <span className="font-serif text-2xl tracking-tight">GSR</span>
           <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 sm:inline">Global Surf Rankings</span>
-        </Link>
+        </LocaleHref>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {HEADER_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
+            <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
               {link.label}
-            </Link>
+            </LocaleHref>
           ))}
         </nav>
+        <LocaleSwitch />
         <div className="flex items-center gap-3 text-sm">
           {viewer.signedIn ? (
             <>

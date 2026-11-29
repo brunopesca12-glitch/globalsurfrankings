@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LocaleHref } from "@/components/LocaleSwitch";
 import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
@@ -11,9 +11,9 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5 py-8 text-sm text-ink/70">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
           {FOOTER_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-ocean">
+            <LocaleHref key={link.href} href={link.href} className="hover:text-ocean">
               {link.label}
-            </Link>
+            </LocaleHref>
           ))}
         </nav>
         <p className="mt-4">

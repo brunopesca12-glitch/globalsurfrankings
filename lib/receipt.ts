@@ -86,6 +86,12 @@ export function duelAgreements(pairs: readonly PairTally[]): DuelAgreement[] {
  * Lowest agreement among duels seen by two or more judges.
  * With no shared duel, the share of judges who landed on the median place.
  */
+/** Zero votes must not read as full agreement. */
+export function agreementCopy(voteCount: number, agreement: number): string {
+  if (!Number.isFinite(voteCount) || voteCount <= 0) return "Agreement —.";
+  return `Agreement ${Math.round(agreement * 100)}%.`;
+}
+
 export function waveAgreement(duels: readonly DuelAgreement[], places: readonly number[]): number {
   const shared = duels.filter((duel) => duel.total >= 2);
   if (shared.length > 0) {

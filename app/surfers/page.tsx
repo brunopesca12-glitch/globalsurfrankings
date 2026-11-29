@@ -5,7 +5,7 @@ import { BIG_WAVE_NAME, BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
-import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
+import { longDate, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export default function SurfersPage() {
 
       <GuideSection title="The wave">
         <p>
-          One raw, unpublished wave. Submit your best wave each week, one per modality. The week is a week (Monday to Sunday, UTC). The cap is{" "}
+          One raw, unpublished wave. Submit your best wave each week, one per modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). The cap is{" "}
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
@@ -58,21 +58,18 @@ export default function SurfersPage() {
           The clip has to fit the modality. The site may send frames from the file to a vision model to check the
           modality. A clear miss is refused. An unsure read is accepted and marked for review.
         </p>
-        <p>
-          Preseason points, {longDate(PRESEASON.startsOn)} through {longDate(PRESEASON.endsOn)}, do not count toward
-          Season One.
-        </p>
+        <p>Points from before Season One do not count toward Season One.</p>
       </GuideSection>
 
       <GuideSection title="What counts">
         <p>
-          A weekly score is that modality&apos;s points for that week (Monday to Sunday, UTC). The season ranking is the sum of your best{" "}
+          A weekly score is that modality&apos;s points for that week (Monday to Sunday, UTC, which is Sunday 21:00 to
+          Sunday 20:59, São Paulo time). The season ranking is the sum of your best{" "}
           {SEASON_COUNTING_WEEKS} weekly scores in that modality and division. A week from another modality is not
-          added in. Preseason points are not added in.
+          added in. Points from before Season One are not added in.
         </p>
         <p>
-          The points curve is on the <Link href="/rules" className="text-ocean hover:underline">rules</Link>. Points can
-          move until the season closes, because the field size moves.
+          Standings update every Monday.
         </p>
       </GuideSection>
 

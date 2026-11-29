@@ -99,7 +99,7 @@ export default async function JudgeHistoryPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 md:py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Your record</p>
-      <h1 className="mt-2 font-serif text-5xl">Your places</h1>
+      <h1 className="mt-2 font-serif text-5xl">Your comparisons</h1>
       <p className="mt-3 text-sm text-ink/70">
         <Link href="/judge" className="text-ocean">
           Back to this week
@@ -107,7 +107,7 @@ export default async function JudgeHistoryPage() {
       </p>
 
       <ul className="mt-8 divide-y divide-line border border-line bg-white">
-        {mine.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No sealed ballots yet.</li> : null}
+        {mine.length === 0 ? <li className="px-4 py-4 text-sm text-ink/70">No comparisons saved yet.</li> : null}
         {mine.map((ballot) => {
           const monday = ballot.entry.placement?.place ?? null;
           const delta = ballot.place != null && monday != null ? Math.abs(ballot.place - monday) : null;
@@ -129,7 +129,7 @@ export default async function JudgeHistoryPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Judges</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Names are opt-in. Lower deviation is closer to Monday.{" "}
+          Names are opt-in. A smaller number means the comparisons were closer to Monday&apos;s result.{" "}
           {queue.namePublic ? "Your name is on this list." : "Your name is hidden. A surfer under 18 stays hidden."}
         </p>
         {canPublishName ? (

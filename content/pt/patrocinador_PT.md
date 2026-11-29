@@ -4,31 +4,6 @@
 **Rota sugerida:** `/sponsors` ou `/patrocinador` (slug PT vs EN ainda pendente do Bruno).
 **Voz:** direta, sem hype, sem número de audiência inventado.
 
-<!--
-DEV — NOTAS DE IMPLEMENTAÇÃO
-
-1. [INTERNO] Esta página é vitrine, não checkout. Não exiba preço, fração,
-   tabela, "a partir de", conta de recebimento, nem botão de compra.
-   Em texto público, não falar de prêmio, purse ou pagamento — nem
-   “não há prêmio”, nem “to be announced”.
-
-2. CONTATO (proposta do COO; confirmar antes de ir ao ar):
-   Endereço a exibir nesta página PT: parcerias@gsr.surf
-   Alias em inglês (página EN): partners@gsr.surf
-   Os dois devem ser o mesmo destino (alias / encaminhamento).
-   NÃO use privacy@gsr.surf como contato comercial (achado P-04
-   da auditoria de 29/11/2026).
-   O Dev precisa confirmar que a caixa existe e encaminha, antes
-   do texto ir ao ar. Se a caixa ainda não existir, não publique
-   o endereço: troque a linha de contato por "o canal de parcerias
-   será anunciado nesta página" até a caixa estar no ar.
-
-3. Não usar: o sinônimo banido de modalidade; nomes comerciais de terceiros; estatística
-   sem fonte (inscritos, visitas, alcance, "milhões de surfistas");
-   leilão; valores da Lei Única (78/6/16) como se já houvesse
-   dinheiro nesta temporada.
--->
-
 ## Título da página
 
 Founding Presenter — apresentar a Global Surf Rankings
@@ -63,27 +38,6 @@ Quem entra na Season One recebe o selo Founding Season. É a temporada de funda�
 
 O canal de parcerias será anunciado nesta página.
 
-<!--
-DEV: as caixas parcerias@gsr.surf e partners@gsr.surf (alias do mesmo
-destino) ainda NÃO existem. Não publique endereço, rótulo com e-mail
-nem mailto até o Dev confirmar que a caixa existe e encaminha.
-NÃO use privacy@gsr.surf como contato comercial (é só para pedidos
-de dados pessoais). NÃO use privacidade@.
-
-Quando a caixa estiver confirmada, o parágrafo público (e só então
-o mailto) fica assim:
-
-«Se você quer conhecer o assento de Founding Presenter, escreva para
-**parcerias@gsr.surf**. Diga quem você é e o que quer conversar. Ao
-escrever, você nos envia nome, e-mail e a mensagem; usamos esses
-dados só para responder sobre esse assento, nos termos da
-[Política de Privacidade](/privacy). Não repassamos isso a terceiros
-para fins comerciais.»
-
-CTA, só então: rótulo «Escrever para parcerias@gsr.surf»;
-ação mailto:parcerias@gsr.surf; assunto «Founding Presenter — GSR».
--->
-
 ## CTA
 
 Enquanto a caixa não estiver confirmada, não há botão, rótulo com e-mail nem `mailto`. O texto visível é o mesmo da seção acima.
@@ -96,10 +50,3 @@ A GSR não é afiliada, endossada nem patrocinada por nenhum outro circuito, lig
 
 **Operador (placeholder):** {{OPERADOR}}
 
-<!--
-DEV: não substitua {{OPERADOR}} por um nome de pessoa nesta página.
-A linha pública do operador está pendente (nome público ainda não
-aprovado; linha final do Compliance até 18:45 de 29/11). A redação
-provisória vive só no README.md. Sem identificador fiscal e sem
-endereço na copy pública.
--->

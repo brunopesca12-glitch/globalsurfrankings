@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  agreementCopy,
   canonicalVote,
   duelAgreements,
   finalLine,
@@ -55,6 +56,9 @@ describe("verdict quorum", () => {
     expect(finalLine(0)).toBeNull();
     expect(finalLine(6)).toBeNull();
     expect(finalLine(7)).toBe("Judged by 7 qualified judges.");
+    expect(agreementCopy(0, 1)).toBe("Agreement —.");
+    expect(agreementCopy(0, 1)).not.toContain("100%");
+    expect(agreementCopy(3, 1)).toBe("Agreement 100%.");
   });
 });
 

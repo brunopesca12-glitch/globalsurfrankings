@@ -4,43 +4,6 @@
 **Idioma:** português do Brasil.
 **Fonte:** Season One, 1º de janeiro a 31 de outubro de 2027. Voz direta, sem hype.
 
-<!--
-DEV — NOTAS DE IMPLEMENTAÇÃO
-
-1. Ordem da página (obrigatória):
-   a) hero (frase do que é a GSR)
-   b) sublinha (para quem é)
-   c) três caminhos de entrada com CTA
-   d) como funciona (passos)
-   e) linha da segunda ao meio-dia
-   f) modalidades e categorias (bloco curto)
-   g) selo Founding Season e linha de menores
-   h) SÓ ENTÃO o duelo de ondas (A/B)
-   i) rodapé
-
-   O duelo NÃO pode ser o primeiro viewport. A auditoria de 29/11/2026
-   (S-01) mostrou que o visitante não entende o que é a GSR quando a
-   home abre direto no duelo.
-
-2. Marcador do duelo: procure a âncora [POSICAO_DO_DUELO] abaixo.
-
-3. Rotas sugeridas dos CTA (slugs PT vs EN ainda pendentes do Bruno):
-   - Surfista → cadastro / envio de onda (hoje /sign-up e /enter)
-   - Juiz → página de juiz (hoje /judges; copy em juiz_PT.md)
-   - Patrocinador → página de patrocinador (hoje /sponsors; copy em patrocinador_PT.md)
-
-4. [INTERNO] Não usar: o sinônimo banido de modalidade; nomes comerciais de terceiros; preços;
-   qualquer menção a prêmio, purse ou pagamento (nem “não há prêmio”, nem “to be announced”);
-   esquerda/direita; estatística sem fonte; "Best Big-Wave
-   Surfer" (o nome público é Biggest Paddle-In Wave); "juízes podem
-   reclassificar uma onda"; GlobalSurfRankings.com como domínio
-   principal do rodapé (o endereço é gsr.surf).
-
-5. Não fixar no texto o número de semanas da temporada (43 vs. 43 +
-   semana parcial de 1 a 3/01 está pendente). Não fixar o painel de
-   7 juízes nesta página; isso está só em juiz_PT.md, ainda pendente.
--->
-
 ## Título da página
 
 Global Surf Rankings — o ranking mundial semanal do surfe
@@ -121,19 +84,6 @@ Há quatro divisões em cada modalidade, inclusive na Onda Grande: Open masculin
 
 ## [POSICAO_DO_DUELO]
 
-<!--
-DEV: o duelo de ondas (comparação A/B, "qual onda vai mais longe / fica acima")
-entra AQUI, abaixo de todo o bloco explicativo (hero, para quem é, caminhos,
-como funciona, linha da segunda, modalidades, selo e menores).
-
-Sugestão de título acima do duelo, se o layout pedir um:
-"Enquanto isso, compare duas ondas."
-Não use o duelo como abertura da página.
-O critério do duelo deve ser o da modalidade em tela, em linguagem
-simples — não "goes higher" genérico, que a auditoria apontou como
-ambíguo (melhor onda ou maior onda?).
--->
-
 **Título opcional acima do duelo:** Enquanto isso, compare duas ondas.
 
 **Microcopy opcional, se o duelo estiver visível para visitante deslogado:**
@@ -156,10 +106,3 @@ Duas ondas da mesma modalidade. Qual fica acima? Você pode comparar mesmo antes
 
 **Operador (placeholder):** {{OPERADOR}}
 
-<!--
-DEV: não substitua {{OPERADOR}} por um nome de pessoa nesta página.
-A linha pública do operador está pendente (nome público ainda não
-aprovado; linha final do Compliance até 18:45 de 29/11). A redação
-provisória vive só no README.md. Sem identificador fiscal e sem
-endereço na copy pública.
--->

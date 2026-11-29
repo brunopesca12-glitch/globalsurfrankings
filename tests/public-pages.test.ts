@@ -3,7 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AUDIENCE_LINKS, FOOTER_LINKS, HEADER_LINKS, staticSitemapPaths } from "@/lib/public-site";
-import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
+import { longDate, SEASON_ONE } from "@/lib/seasons";
 import FaqPage from "@/app/faq/page";
 import JudgesPage from "@/app/judges/page";
 import PrivacyPage from "@/app/privacy/page";
@@ -15,6 +15,10 @@ import { Footer } from "@/components/Footer";
 import { HomeExplainer } from "@/components/HomeExplainer";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { TERMS_VERSION } from "@/lib/legal";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+}));
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) =>
@@ -58,11 +62,9 @@ describe("public audience pages", () => {
     for (const page of [sponsors, surfers, judges, faq]) expectPublic(page);
   });
 
-  it("states the season, the preseason, and Monday at 12:00 São Paulo time", () => {
-    expect(faq).toContain(longDate(PRESEASON.startsOn));
-    expect(faq).toContain(longDate(PRESEASON.endsOn));
-    expect(faq).toContain(longDate(SEASON_ONE.startsOn));
-    expect(faq).toContain(longDate(SEASON_ONE.endsOn));
+  it("states the season and Monday at 12:00 São Paulo time", () => {
+    expect(faq).not.toMatch(/Preseason|1 December 2026/);
+    expect(faq).toContain("Season One runs from 1 January to 31 October 2027");
     expect(faq).toContain("12:00 São Paulo time");
     expect(faq).toContain("do not count");
     expect(sponsors).toContain(longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, ""));
@@ -97,8 +99,9 @@ describe("public audience pages", () => {
     expect(surfers).toContain("vision model");
     expect(surfers).not.toContain("may be asked to place waves");
     expect(surfers).not.toMatch(/enter \d+ of the \d+ modalities/);
-    expect(surfers).toContain("week (Monday to Sunday, UTC)");
-    expect(surfers).not.toContain("Sunday 21:00");
+    expect(surfers).toContain("Monday to Sunday, UTC");
+    expect(surfers).toContain("Sunday 21:00 to Sunday 20:59, São Paulo time");
+    expect(surfers).not.toMatch(/Preseason|1 December 2026/);
     expect(surfers).toContain("receipt");
     expect(surfers).toContain('href="/verify"');
     expect(faq).toContain("no KYC");

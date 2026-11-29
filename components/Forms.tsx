@@ -183,27 +183,21 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
           </span>
         </label>
       ) : null}
-      {minor || blocked ? null : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm">
-              Gender division
-              <select className={field} name="sex" defaultValue="M">
-                <option value="M">Men</option>
-                <option value="W">Women</option>
-              </select>
-            </label>
-            <label className="block text-sm">
-              Country
-              <input className={field} name="country" defaultValue="BR" maxLength={2} required />
-            </label>
-          </div>
+      {band === "18+" && !blocked ? (
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">
-            City
-            <input className={field} name="city" maxLength={80} />
+            Gender division
+            <select className={field} name="sex" defaultValue="M">
+              <option value="M">Men</option>
+              <option value="W">Women</option>
+            </select>
           </label>
-        </>
-      )}
+          <label className="block text-sm">
+            Country
+            <input className={field} name="country" defaultValue="BR" maxLength={2} required />
+          </label>
+        </div>
+      ) : null}
       <label className="flex items-start gap-2 text-sm">
         <input className="mt-1" type="checkbox" name="rules" required />
         <span>
@@ -217,15 +211,31 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
       <label className="flex items-start gap-2 text-sm">
         <input className="mt-1" type="checkbox" name="terms" required />
         <span>
-          I agree to the{" "}
-          <Link href="/terms" className="text-ocean">
-            Terms of Use
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-ocean">
-            Privacy Policy
-          </Link>
-          .
+          {minor ? (
+            <>
+              A parent or guardian is the one who accepts the{" "}
+              <Link href="/terms" className="text-ocean">
+                Terms of Use
+              </Link>{" "}
+              and the{" "}
+              <Link href="/privacy" className="text-ocean">
+                Privacy Policy
+              </Link>{" "}
+              for this account.
+            </>
+          ) : (
+            <>
+              I agree to the{" "}
+              <Link href="/terms" className="text-ocean">
+                Terms of Use
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="text-ocean">
+                Privacy Policy
+              </Link>
+              .
+            </>
+          )}
         </span>
       </label>
       <button className={button} type="submit" disabled={pending || locked}>
@@ -492,7 +502,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        The original file. MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. Links are not accepted.
+        The original camera file is required, whole and uncut. MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. Links are not accepted. Record in 1080p: 64 MB is under about 30 seconds of 4K.
         The wave has to be unpublished and filmed this season. A copy of a wave already in GSR is refused.
       </p>
       <label className="block text-sm">

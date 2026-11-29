@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
+import { THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 
@@ -67,21 +67,11 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
           other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is that modality&apos;s points for
-          the week (Monday to Sunday, UTC). Your ten best weekly scores in that modality decide its season. Monday&apos;s verdict is
+          the week (Monday to Sunday, UTC, which is Sunday 21:00 to Sunday 20:59, São Paulo time). Your ten best weekly scores in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
       </section>
 
-      <section className="mt-12">
-        <h2 className="font-serif text-3xl">Coming in future seasons</h2>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {FUTURE_THEMES.map((name) => (
-            <li key={name} className="border border-line px-3 py-2 text-ink/70">
-              {name}
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

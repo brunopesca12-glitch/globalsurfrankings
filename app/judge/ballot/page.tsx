@@ -82,15 +82,15 @@ export default async function BallotPage({
         <h1 className="font-serif text-5xl">{only ? "Only one wave." : "Nothing to compare."}</h1>
         <p className="mt-4 text-lg text-ink/75">
           {only
-            ? "This division has no other wave yet, so there is nothing to rank it against."
-            : "There is no set of waves to rank right now."}
+            ? "This division has no other wave yet, so there is nothing to compare it with."
+            : "There is nothing to compare right now."}
         </p>
         {only ? (
           <form action={saveRanking} className="mt-8">
             <input type="hidden" name="ballotId" value={queue.ballot.id} />
             <input type="hidden" name="order" value={only.key} />
             <button className="min-h-12 bg-ocean px-5 py-3 text-paper" type="submit">
-              Place it first
+              Save this comparison
             </button>
           </form>
         ) : (
@@ -106,7 +106,7 @@ export default async function BallotPage({
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
       {query.error === "1" ? <p className="mb-4 text-sm text-stamp">That ranking was not saved. Try again.</p> : null}
       <p className="mb-4 text-sm text-ink/60">
-        {queue.pending === 1 ? "1 wave left to place." : `${queue.pending} waves left to place.`}
+        {queue.pending === 1 ? "1 wave left to compare." : `${queue.pending} waves left to compare.`}
       </p>
       <RankSet
         ballotId={queue.ballot.id}

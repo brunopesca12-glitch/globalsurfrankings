@@ -53,7 +53,11 @@ export default function PrivacyPage() {
           {adultsOnly ? null : (
             <li>For ages 13 to 17, a guardian&apos;s email. After they accept, we store the time, network address, browser, that email, and the terms version. That record stays if the account is deleted.</li>
           )}
-          <li>Country, and optionally city, club, a short note, and hashtags.</li>
+          <li>
+            Gender division and country, when an athlete record is opened. For ages 13 to 17 that record is opened only
+            after a guardian accepts. City, club, a short note, and hashtags are stored only for a user aged 18 or over
+            whose public profile is open. A 13-to-17 signup does not store city, club, a note, or hashtags.
+          </li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>The unpublished-wave statement you tick, and the terms version and timestamp of your acceptance, on the account and on the entry.</li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>

@@ -39,7 +39,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Sponsor</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Season One opens without a sponsor. The presentation is called Founding Presenter.
+              Season One opens without a sponsor. Founding Presenter is the name for whoever presents GSR.
             </p>
             <Link href="/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Learn about the Founding Presenter
@@ -53,7 +53,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
             <span className="font-medium text-ink">You submit a wave.</span> Submit your best wave each week, one per
-            modality. The week is a week (Monday to Sunday, UTC). The file is what the camera saw — no cuts, no music,
+            modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). The file is what the camera saw — no cuts, no music,
             no on-screen lettering. The same wave cannot be entered in two modalities.
           </li>
           <li>
@@ -73,7 +73,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
       </section>
 
       <p className="mt-12 border border-line bg-foam px-4 py-4 text-lg leading-relaxed">
-        A week is a week (Monday to Sunday, UTC). Boards drop every Monday at 12:00 São Paulo time.
+        A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00 São Paulo time.
       </p>
 
       <section className="mt-12">
@@ -89,7 +89,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
               </Link>
               {theme.slug === "biggest-paddle-in" ? (
                 <span>
-                  : a single category (the biggest paddled wave), paddle-in only, no tow-in; contested in all four
+                  : the biggest paddled wave, paddle-in only, no tow-in, in all four
                   divisions, only for surfers 18 or older.
                 </span>
               ) : null}

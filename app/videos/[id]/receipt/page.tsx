@@ -13,6 +13,7 @@ import {
   holdCopy,
   isOutlier,
   verdictQuorum,
+  agreementCopy,
   waveAgreement,
 } from "@/lib/receipt";
 import { canonicalFromCommit } from "@/lib/vote-commit";
@@ -149,7 +150,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <section className="mt-8">
         <h2 className="font-serif text-3xl">Deciding duels</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Agreement {Math.round(agreement * 100)}%. {marked === 0 ? "No confidence marks yet." : `${confident} confident, ${unsure} unsure, of ${marked} marks.`}
+          {agreementCopy(places.length, agreement)} {marked === 0 ? "No confidence marks yet." : `${confident} confident, ${unsure} unsure, of ${marked} marks.`}
         </p>
         <ul className="mt-4 space-y-2">
           {duels.map((duel) => (

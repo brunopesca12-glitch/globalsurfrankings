@@ -257,7 +257,7 @@ export function JudgeFeed({
           </>
         ) : card.kind === "seat" ? (
           <button type="button" disabled={!unlocked || busy} onClick={seat} className="min-h-14 w-full bg-[#f4efe6] text-[#07161c] disabled:opacity-40">
-            Place it first
+            Save this comparison
           </button>
         ) : (
           <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} />

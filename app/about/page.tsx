@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
+import { THEMES } from "@/lib/catalogue";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
 import { EDITIONS } from "@/lib/constitution";
@@ -152,18 +152,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-serif text-4xl">Coming in future seasons</h2>
-          <ul className="mt-6 grid gap-2 sm:grid-cols-2">
-            {FUTURE_THEMES.map((name) => (
-              <li key={name} className="border border-line px-4 py-3 text-ink/70">
-                {name}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </>
   );
 }

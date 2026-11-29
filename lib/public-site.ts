@@ -41,6 +41,9 @@ export const FOOTER_LINKS = [
 ] as const;
 
 /** Paths that do not depend on the database. Board paths are added beside these. */
+/** Public week line. UTC week, with the São Paulo clock beside it. */
+export const WEEK_PUBLIC = "Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time)";
+
 export const SITEMAP_PATHS = [
   "/",
   "/about",
@@ -57,6 +60,15 @@ export const SITEMAP_PATHS = [
   "/surfers",
   "/judges",
   "/faq",
+  "/pt",
+  "/pt/about",
+  "/pt/rules",
+  "/pt/terms",
+  "/pt/privacy",
+  "/pt/sponsors",
+  "/pt/surfers",
+  "/pt/judges",
+  "/pt/faq",
 ] as const;
 
 export function staticSitemapPaths(boardPaths: readonly string[]): string[] {

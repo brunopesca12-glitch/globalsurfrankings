@@ -67,7 +67,7 @@ export default async function GuardianAcceptPage({
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" type="checkbox" name="terms" required />
           <span>
-            I also agree to the{" "}
+            I am the guardian, and I accept the{" "}
             <Link href="/terms" className="text-ocean">
               Terms of Use
             </Link>{" "}

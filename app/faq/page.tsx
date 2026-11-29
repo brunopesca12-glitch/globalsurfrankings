@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GuidePage } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
-import { longDate, PRESEASON, SEASON_ONE } from "@/lib/seasons";
+import { longDate, SEASON_ONE } from "@/lib/seasons";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -26,7 +26,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is Season One?",
-        a: `Preseason is ${longDate(PRESEASON.startsOn)} through ${longDate(PRESEASON.endsOn)}. Those points do not count. Season One is ${longDate(SEASON_ONE.startsOn)} through ${longDate(SEASON_ONE.endsOn)}. The verdict is published every Monday at 12:00 São Paulo time.`,
+        a: `Season One runs from ${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}. Points from before Season One do not count. The verdict is published every Monday at 12:00 São Paulo time.`,
       },
       {
         q: "What does a sponsor get?",
@@ -49,11 +49,11 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How many waves?",
-        a: "Submit your best wave each week, one per modality. A week is a week (Monday to Sunday, UTC). You cannot bank a week you skip. The same file cannot be entered in two modalities.",
+        a: "Submit your best wave each week, one per modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). You cannot bank a week you skip. The same file cannot be entered in two modalities.",
       },
       {
         q: "Which weeks count?",
-        a: `Your best ${SEASON_COUNTING_WEEKS} weekly scores in that modality and division. Preseason points do not count toward Season One. A week from another modality is not added in.`,
+        a: `Your best ${SEASON_COUNTING_WEEKS} weekly scores in that modality and division. Points from before Season One do not count. A week from another modality is not added in.`,
       },
       {
         q: "How is my division chosen?",
