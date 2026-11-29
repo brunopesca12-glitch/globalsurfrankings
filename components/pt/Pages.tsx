@@ -41,7 +41,7 @@ export function PtTerms() {
           corrigido. Não publicamos a data.
         </p>
         <p>
-          Biggest Paddle-In Wave é só por remada, sem reboque, e é julgada pela maior onda remada. É aberta a partir
+          Maior Onda Remada é só por remada, sem reboque, e é julgada pela maior onda remada. É aberta a partir
           dos 18 anos. Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela.
         </p>
         {adultsOnly ? null : (
@@ -315,8 +315,8 @@ export function PtPrivacy() {
         <p>
           Você pode pedir acesso, correção ou exclusão a partir do seu perfil. Respondemos em 15 dias. A exclusão
           remove ou anonimiza a conta. Um ranking publicado não é reaberto. Podemos guardar um registro de banimento, e
-          os hashes que impedem que uma onda banida seja inscrita de novo. Isso registra um pedido e envia um e-mail de
-          confirmação quando o correio está configurado. Nós tocamos a lista. Escreva também para privacy@gsr.surf. Sexo
+          os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
+          está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
           continua disponível por esse pedido.
         </p>

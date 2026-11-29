@@ -51,7 +51,8 @@ describe("Portuguese public pages", () => {
   it("opens with the definition, the language stays switchable, and the legal pages show the draft notice", () => {
     expect(pages[0]).toContain("A GSR é o ranking mundial semanal do surfe por envio de vídeo.");
     expect(pages[0]).toContain("Melhor Tubo");
-    expect(pages[0]).toContain("A inscrição é gratuita.");
+    expect(pages[0]).toContain("entrar e enviar a onda é gratuito.");
+    expect(pages[0]).not.toContain("A inscrição é gratuita.");
     expect(pages[0]).toContain("Uma modalidade é");
     expect(pages[0]).not.toMatch(/seis modalidades/);
     expect(pages[2]).toContain("As candidaturas de juiz serão anunciadas nesta página.");

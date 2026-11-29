@@ -40,7 +40,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
       <h1 className="font-serif text-4xl leading-tight md:text-6xl">A GSR é o ranking mundial semanal do surfe por envio de vídeo.</h1>
       <p className="mt-6 text-lg leading-relaxed text-ink/80">
         Para surfistas a partir de 13 anos, em qualquer praia ou piscina de ondas. A Season One vai de {seasonRange}:
-        entrar e enviar a onda é gratuito. {free}
+        entrar e enviar a onda é gratuito.
       </p>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Três portas</h2>
@@ -64,7 +64,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Patrocinador</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              A Season One abre sem patrocinador. Founding Presenter é o nome de quem apresenta a GSR.
+              A Season One abre sem patrocinador. Founding Presenter é o nome da apresentação da GSR.
             </p>
             <Link href="/pt/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Conhecer o Founding Presenter
@@ -312,7 +312,7 @@ export function PtSurfers() {
           <li>Entre e abra Inscrever uma onda. Envie o arquivo original de vídeo. Um link não é uma inscrição.</li>
         </ol>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A inscrição no oceano é gratuita. A inscrição na piscina é gratuita. Não se acumula uma semana que você pula.
+          A inscrição no oceano e na piscina é gratuita. Não se acumula uma semana que você pula.
         </p>
       </section>
       <section className="mt-10">
@@ -487,8 +487,8 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Surfistas</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano é
-          gratuita. A inscrição na piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. A
+          Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
+          piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. A
           semana vai de {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores resultados semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há

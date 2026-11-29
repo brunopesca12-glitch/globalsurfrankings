@@ -270,7 +270,7 @@ const pt: typeof en = {
   already: "Já tem conta?",
   signInLead: "Use o e-mail e a senha da sua conta de atleta.",
   signUpLead18: "Uma pessoa, uma conta. Você precisa ter 18 anos ou mais.",
-  signUpLead13: "Uma pessoa, uma conta. Você precisa ter 13 anos ou mais. De 13 a 17, é preciso o e-mail de um responsável antes que a conta possa inscrever.",
+  signUpLead13: "Uma pessoa, uma conta. Você precisa ter 13 anos ou mais. De 13 a 17, é preciso o e-mail de um responsável antes que a conta possa inscrever uma onda.",
   division: "Sua divisão de idade vem da sua idade em",
   divisionRest: "Open, ou Masters 40+ a partir dos 40. Masculino e feminino são uma divisão de gênero. O nome público é um apelido.",
   enterTitle: "Inscrever uma onda",

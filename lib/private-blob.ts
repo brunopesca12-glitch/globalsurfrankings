@@ -1,6 +1,6 @@
 import { get, issueSignedToken, presignUrl } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS, isPrivateBlobUrl, privateOriginalUrlExpiry } from "@/lib/blob-access";
-import { ORIGINAL_UPLOAD_MAX_BYTES } from "@/lib/upload-limit";
+import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
 import { looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
 
 async function readStream(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array | "too-big" | "empty"> {
@@ -29,7 +29,7 @@ async function readStream(stream: ReadableStream<Uint8Array>, max: number): Prom
 }
 
 /** Server read of a private original. A public Blob URL is refused. */
-export async function fetchPrivateOriginal(raw: string, maxBytes = ORIGINAL_UPLOAD_MAX_BYTES): Promise<FetchedVideo> {
+export async function fetchPrivateOriginal(raw: string, maxBytes = MAX_UPLOAD_BYTES): Promise<FetchedVideo> {
   if (!isPrivateBlobUrl(raw)) return { kind: "blocked" };
   try {
     const result = await get(raw, { access: ORIGINAL_BLOB_ACCESS });

@@ -9,7 +9,7 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
-import { UPLOAD_MAX_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
+import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
@@ -352,7 +352,7 @@ export function EntryForm({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const uploadLimit = UPLOAD_MAX_BYTES;
+  const uploadLimit = uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -371,6 +371,11 @@ export function EntryForm({
     setLocalError(null);
     const form = event.currentTarget;
     const file = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
+    if (file && file.size > uploadLimit) {
+      event.preventDefault();
+      setLocalError(uploadTooLargeMessage(uploadLimit, locale));
+      return;
+    }
     if (!blobUpload || !file || file.size === 0) return;
     event.preventDefault();
     setLocalError(null);
@@ -405,7 +410,14 @@ export function EntryForm({
         action(data);
       });
     } catch {
-      setLocalError("The upload did not finish. Try the file again.");
+      const fileNow = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
+      setLocalError(
+        fileNow && fileNow.size > uploadLimit
+          ? uploadTooLargeMessage(uploadLimit, locale)
+          : locale === "pt"
+            ? "O envio não terminou. Tente o arquivo de novo."
+            : "The upload did not finish. Try the file again.",
+      );
     } finally {
       setUploading(false);
       setProgress(null);
@@ -485,7 +497,7 @@ export function EntryForm({
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file && file.size > uploadLimit) {
-              setLocalError(`${t.tooLarge} ${uploadLimitLabel(uploadLimit)}.`);
+              setLocalError(uploadTooLargeMessage(uploadLimit, locale));
               event.target.value = "";
               return;
             }

@@ -1,21 +1,26 @@
 /**
- * Original camera files go from the browser straight to the private store, in parts.
- * The server then reads the bytes to strip container location tags and to check originality.
- * A file near this cap needs more function memory and time than a short request has,
- * and it cannot be stored as a database bytea. The private object is still deleted after
- * the check, or after 24 hours if the upload is abandoned.
+ * Product cap. A 1080p clip of about 30–60 seconds fits. The browser uploads
+ * straight to private Blob storage with a token that uses this size, so the
+ * file does not pass through the function body.
  */
-export const ORIGINAL_UPLOAD_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+export const MAX_UPLOAD_MB = 64;
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 /**
- * One limit for the page and the server. A larger file is refused with a message
- * before the request is dropped. The server-action body limit stays higher so this
- * check can answer.
+ * Local fallback when Blob is not configured. The file is posted to the app,
+ * and that body is smaller than the product cap. The page must show this size.
  */
-export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+export const LOCAL_INTAKE_BYTES = 10 * 1024 * 1024;
 
-/** Fallback when the file is posted through the page instead of the private store. */
-export const SERVER_INTAKE_MAX_BYTES = UPLOAD_MAX_BYTES;
+/** @deprecated Use MAX_UPLOAD_BYTES. Kept so older imports still name the product cap. */
+export const ORIGINAL_UPLOAD_MAX_BYTES = MAX_UPLOAD_BYTES;
+
+/** Server-action intake when the file is posted through the page. */
+export const SERVER_INTAKE_MAX_BYTES = LOCAL_INTAKE_BYTES;
+
+export function uploadCeiling(blobConfigured: boolean): number {
+  return blobConfigured ? MAX_UPLOAD_BYTES : LOCAL_INTAKE_BYTES;
+}
 
 export function uploadLimitLabel(bytes: number): string {
   const gb = bytes / (1024 * 1024 * 1024);
@@ -25,6 +30,8 @@ export function uploadLimitLabel(bytes: number): string {
   return `${Math.round(mb)} MB`;
 }
 
-export function uploadTooLargeMessage(bytes: number): string {
-  return `That video is too large. Keep it under ${uploadLimitLabel(bytes)}.`;
+export function uploadTooLargeMessage(bytes: number, locale: "en" | "pt" = "en"): string {
+  const label = uploadLimitLabel(bytes);
+  if (locale === "pt") return `Esse vídeo é grande demais. Mantenha abaixo de ${label}.`;
+  return `That video is too large. Keep it under ${label}.`;
 }

@@ -33,7 +33,7 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
-import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
+import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
@@ -48,7 +48,7 @@ function formLocale(formData: FormData): Locale {
 }
 
 function tooLarge(locale: Locale, bytes: number): string {
-  return `${copy(locale).tooLarge} ${uploadLimitLabel(bytes)}.`;
+  return uploadTooLargeMessage(bytes, locale);
 }
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
@@ -75,7 +75,7 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
     const fetched = await fetchPrivateOriginal(blobUrl);
-    if (fetched.kind === "too-big") return { error: tooLarge(locale, ORIGINAL_UPLOAD_MAX_BYTES) };
+    if (fetched.kind === "too-big") return { error: tooLarge(locale, MAX_UPLOAD_BYTES) };
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
