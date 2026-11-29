@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat, type GuestAnswer } from "@/app/actions/feed";
 import { flagPublished, type FlagState } from "@/app/actions/review";
@@ -116,7 +116,7 @@ function Chrome({
 export function JudgeFeed({
   initial,
   eye,
-  quorum = 7,
+  quorum: _quorum = 7,
 }: {
   initial: FeedCard;
   eye: EyeSnapshot | null;
@@ -271,14 +271,30 @@ export function JudgeFeed({
           </div>
         ) : null}
         <p className="text-center text-[11px] text-[#f4efe6]/45">
-          {card.pending} still on your desk. Monday ranks a wave after {quorum} calibrated judges in its title.
+          {card.pending} still on your desk. Monday ranks a wave after the panel for its title has compared it.
         </p>
       </div>
     </section>
   );
 }
 
+function useBelowHeader() {
+  const [top, setTop] = useState(0);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const header = document.querySelector("header");
+      setTop(header ? Math.ceil(header.getBoundingClientRect().height) : 0);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  return top;
+}
+
 export function GuestEye({ duels }: { duels: GuestDuel[] }) {
+  const headerTop = useBelowHeader();
+  const guestShell = "fixed inset-x-0 bottom-0 z-30 flex flex-col bg-[#07161c] text-[#f4efe6]";
   const [index, setIndex] = useState(0);
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
@@ -299,7 +315,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (duels.length === 0) {
     return (
-      <section className="fixed inset-0 z-30 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
+      <section className={`${guestShell} justify-end px-6 pb-16`} style={{ top: headerTop }}>
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Try your eye</p>
         <h1 className="mt-3 font-serif text-5xl leading-none">The key is still being set.</h1>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.</p>
@@ -312,7 +328,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (result?.done) {
     return (
-      <section className="fixed inset-0 z-30 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
+      <section className={`${guestShell} justify-end px-6 pb-16`} style={{ top: headerTop }}>
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Your eye</p>
         <h1 className="mt-3 font-serif text-6xl leading-none">{result.score}</h1>
         <p className="mt-2 font-serif text-3xl text-[#e6d3b0]">{result.level}</p>
@@ -357,7 +373,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
   }
 
   return (
-    <section className="fixed inset-0 z-30 flex flex-col bg-[#07161c] text-[#f4efe6]">
+    <section className={guestShell} style={{ top: headerTop }}>
       <div className="flex items-center justify-between px-4 pt-4 text-xs uppercase tracking-[0.18em]">
         <button type="button" className="text-[#e6d3b0]" onClick={() => setDismissed(true)}>
           Rankings

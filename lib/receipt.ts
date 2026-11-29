@@ -162,9 +162,9 @@ export function merkleRoot(leaves: readonly string[]): string {
   return layer[0]!;
 }
 
-export function holdCopy(reason: "NONE" | "QUORUM", quorum: number): string | null {
+export function holdCopy(reason: "NONE" | "QUORUM", _quorum: number): string | null {
   if (reason === "QUORUM") {
-    return `This wave did not reach ${quorum} calibrated judges for its title. It is not ranked and rolls to next Monday.`;
+    return "This wave is not ranked yet. It rolls to next Monday.";
   }
   return null;
 }
@@ -173,7 +173,7 @@ export function holdCopy(reason: "NONE" | "QUORUM", quorum: number): string | nu
 export function finalLine(judges: number, quorum = DEFAULT_VERDICT_QUORUM): string | null {
   if (!Number.isInteger(judges) || judges < quorum) return null;
   const noun = judges === 1 ? "judge" : "judges";
-  return `Judged by ${judges} qualified ${noun}. Verdict final.`;
+  return `Judged by ${judges} qualified ${noun}.`;
 }
 
 export function levelName(score: number): EyeLevel {

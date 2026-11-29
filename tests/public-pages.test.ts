@@ -85,7 +85,8 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Biggest Paddle-In Wave");
     expect(surfers).toContain("Paddle-in only");
     expect(surfers).toContain("18");
-    expect(surfers).toContain("The Regulation will be published before the season opens.");
+    expect(surfers).toContain('href="/rules"');
+    expect(surfers).toContain("the Rules");
     expect(surfers).toContain("vision model");
     expect(surfers).toContain("may be asked to place waves");
     expect(surfers).toContain("Sunday 21:00");
@@ -93,12 +94,14 @@ describe("public audience pages", () => {
     expect(surfers).toContain('href="/verify"');
     expect(faq).toContain("no KYC");
     expect(faq).toContain("best 10");
-    expect(faq).toContain("The Regulation will be published before the season opens.");
+    expect(faq).toContain('href="/rules"');
+    expect(faq).toContain("the Rules");
   });
 
-  it("tells a judge the panel rules live in the Regulation", () => {
+  it("points judges at the Rules and does not name a panel model", () => {
     expect(judges).toContain("which one goes higher");
-    expect(judges).toContain("The Regulation will be published before the season opens.");
+    expect(judges).toContain('href="/rules"');
+    expect(judges).not.toMatch(/Chamber of Champions|Upper Chamber|Athletes' College|the published quorum|reconsideration/i);
     expect(judges).toContain("Monday host");
     expect(judges).not.toContain("streak");
     expect(judges).not.toContain("8 ballots");
@@ -107,7 +110,7 @@ describe("public audience pages", () => {
       expect(judges).toContain(level.name);
       expect(judges).toContain(String(level.min));
     }
-    expect(faq).toContain("will be published before the season opens");
+    expect(faq).toContain("before the season opens");
     expect(faq).toContain("Monday host");
     expect(faq).toContain("Shorebreak");
     expect(faq).toContain("Golden Eye");
@@ -134,9 +137,10 @@ describe("public audience pages", () => {
     const header = readFileSync("components/Header.tsx", "utf8");
     const duel = readFileSync("components/DuelStage.tsx", "utf8");
     expect(header).toContain("sticky top-0 z-40");
-    expect(duel).toContain("fixed inset-0 z-30 flex flex-col bg-[#07161c]");
     const guest = duel.slice(duel.indexOf("export function GuestEye"));
-    expect(guest).not.toContain("z-50");
+    expect(guest).toContain("useBelowHeader");
+    expect(guest).toContain("style={{ top: headerTop }}");
+    expect(guest).not.toContain("fixed inset-0");
   });
 
   it("does not use the word prize on the public pages", () => {

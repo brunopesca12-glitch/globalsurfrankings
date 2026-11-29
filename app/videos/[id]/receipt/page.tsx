@@ -101,11 +101,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         )}
         {ranked && entry.placement ? ` · ${ordinal(entry.placement.place)}` : " · not ranked"}
       </p>
-      {verdictLine ? (
+      {ranked && verdictLine ? (
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            The place is the panel&apos;s decision. GSR records that these judges judged, and that the votes are sealed and can be checked. GSR does not review the merit.
+            The place is the panel&apos;s decision. GSR records that these judges judged, and that the votes are sealed and can be checked.
           </p>
         </>
       ) : null}
@@ -115,11 +115,10 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <h2 className="font-serif text-3xl">Quorum</h2>
         <p className="mt-2 text-3xl font-serif">
           {distinct}
-          <span className="text-lg text-ink/50"> / {quorum}</span>
         </p>
         <p className="mt-2 text-sm text-ink/70">
-          Calibrated judges qualified for {title}. A judge counts once. The quorum is {quorum}. Short of that, the wave
-          is not ranked and rolls to the next Monday.
+          Judges who compared this wave. A judge counts once. Short of the panel, the wave is not ranked and rolls to
+          the next Monday.
         </p>
       </section>
 

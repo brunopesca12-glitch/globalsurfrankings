@@ -128,7 +128,7 @@ export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
   );
 }
 
-export function RegisterForm({ minAge, showWallet = false }: { minAge: MinimumAge; showWallet?: boolean }) {
+export function RegisterForm({ minAge, showWallet: _showWallet = false }: { minAge: MinimumAge; showWallet?: boolean }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
@@ -202,24 +202,6 @@ export function RegisterForm({ minAge, showWallet = false }: { minAge: MinimumAg
             City
             <input className={field} name="city" maxLength={80} />
           </label>
-          {showWallet ? (
-            <fieldset className="space-y-3 border border-line px-3 py-3">
-              <legend className="px-1 text-sm">Wallet</legend>
-              <p className="text-xs text-ink/60">Public address only. Never paste a seed phrase or a private key.</p>
-              <label className="block text-sm">
-                Network
-                <select className={field} name="walletNetwork" defaultValue="ethereum">
-                  <option value="ethereum">Ethereum</option>
-                  <option value="solana">Solana</option>
-                  <option value="other">Other network</option>
-                </select>
-              </label>
-              <label className="block text-sm">
-                Address
-                <input className={field} name="walletAddress" autoComplete="off" />
-              </label>
-            </fieldset>
-          ) : null}
         </>
       )}
       <label className="flex items-start gap-2 text-sm">

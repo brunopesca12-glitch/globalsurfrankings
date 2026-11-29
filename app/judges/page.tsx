@@ -3,11 +3,10 @@ import Link from "next/link";
 import { GuidePage, GuideSection } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { defenseWindowDays } from "@/lib/retention";
-import { COLLEGE_SEAT_LABEL } from "@/lib/tribunal";
 
 export const metadata: Metadata = {
   title: "Judges",
-  description: "How judging works on Global Surf Rankings: comparative duels and anonymous judges. The Regulation will be published before the season opens.",
+  description: "How judging works on Global Surf Rankings: comparative duels and anonymous judges.",
 };
 
 export default function JudgesPage() {
@@ -17,33 +16,14 @@ export default function JudgesPage() {
     <GuidePage
       eyebrow="Compare the waves"
       title="Judges"
-      lede="A judge watches two waves and says which one goes higher. The surfer is not shown. The Regulation will be published before the season opens."
+      lede="A judge watches two waves and says which one goes higher. The surfer is not shown."
     >
-      <GuideSection title="How a seat is earned">
-        <p>How a seat is earned is described here. The judging model that turns those seats into a Monday place follows the Rules.</p>
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>
-            {COLLEGE_SEAT_LABEL.CHAMBER}. By invitation, for a former professional-tour title holder after they have
-            left that tour. GSR is not affiliated with that tour.
-          </li>
-          <li>
-            {COLLEGE_SEAT_LABEL.RANKED}. A current professional-circuit ranking, confirmed by the desk. GSR is not
-            affiliated with that circuit.
-          </li>
-          <li>
-            {COLLEGE_SEAT_LABEL.UPPER}. Earned on the board, from the top of a modality ranking. It is not assigned.
-          </li>
-          <li>
-            {COLLEGE_SEAT_LABEL.ATHLETES}. Enter a wave this season and you join. You judge divisions other than your
-            own.
-          </li>
-          <li>{COLLEGE_SEAT_LABEL.PUBLIC}. A verified athlete profile opens it.</li>
-        </ol>
+      <GuideSection title="How to take part">
         <p>
-          One person holds one seat. Under 18, after a guardian has accepted, you can be asked to judge. You are not
-          seated in the Chamber of Champions, the Ranked, or the Upper Chamber, and you are not named as a judge. With
-          no account, the home page asks you to compare three pairs. That is a trial. It does not put you on a panel.
-          A seat starts at <Link href="/sign-up" className="text-ocean hover:underline">sign up</Link>.
+          Create an account at <Link href="/sign-up" className="text-ocean hover:underline">sign up</Link>. With no
+          account, the home page asks you to compare three pairs. That is a trial. Under 18, after a guardian has
+          accepted, you can be asked to judge, and you are not named as a judge. Who may judge will be set out in the{" "}
+          <Link href="/rules" className="text-ocean hover:underline">Rules</Link> before the season opens.
         </p>
       </GuideSection>
 
@@ -60,9 +40,9 @@ export default function JudgesPage() {
           already known. It tests whether the judge sees the same difference. It does not change a surfer&apos;s place.
         </p>
         <p>
-          To be judged, you judge. Your entry joins Monday when this week&apos;s queue is complete. The Regulation
-          will be published before the season opens. The rules that are already public are on the{" "}
-          <Link href="/rules" className="text-ocean hover:underline">rules</Link> page.
+          To be judged, you judge. Your entry joins Monday when this week&apos;s queue is complete. Who sits on a
+          panel, and how those comparisons become one result, will be set out in the{" "}
+          <Link href="/rules" className="text-ocean hover:underline">Rules</Link> before the season opens.
         </p>
       </GuideSection>
 
@@ -85,10 +65,10 @@ export default function JudgesPage() {
 
       <GuideSection title="The verdict">
         <p>
-          A wave is ranked only when the published quorum of judges who have completed a check comparison, and who are
-          allowed to judge that modality, have recorded a place. A judge counts once. Short of that quorum, the wave
-          is not ranked and waits until the next Monday. The verdict is published every Monday at 12:00 São Paulo time.
-          The Regulation will be published before the season opens.
+          A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, the
+          wave is not ranked and waits until the next Monday. The verdict is published every Monday at 12:00 São Paulo
+          time. How a result stands will be set out in the{" "}
+          <Link href="/rules" className="text-ocean hover:underline">Rules</Link> before the season opens.
         </p>
       </GuideSection>
 
@@ -115,8 +95,7 @@ export default function JudgesPage() {
         </p>
         <p>
           A signed-in judge can report a wave that was already published. A report is not proof. The account may be
-          paused while the report is read. The surfer has a written defense, {defenseDays} days. A request for
-          reconsideration may follow, as described in the Terms.
+          paused while the report is read. The surfer has a written defense, {defenseDays} days.
         </p>
       </GuideSection>
     </GuidePage>

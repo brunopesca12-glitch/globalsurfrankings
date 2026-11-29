@@ -92,18 +92,13 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
-          To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s ballot queue is
-          complete. You place waves into your own list. You do not place your own division or a declared
-          clubmate&apos;s. The screen does not show the surfer. Monday takes the median of the panels that reached
-          three sealed places. A wave is ranked only when at least seven distinct calibrated judges, qualified for
-          that wave&apos;s title, have sealed a place. That number is seven. A wave that is short of the quorum is not
-          ranked. It rolls to the next Monday and stays in
-          the queue. Once the quorum is in, that panel&apos;s verdict is final. It is the judges&apos; sole
-          prerogative. GSR
-          guarantees the process: that the quorum of qualified judges actually judged, and that the votes stay sealed
-          and can be checked. GSR does not judge the merit and does not replace the panel&apos;s place. Places become
-          season points on the published curve. Judges are not named. Each judged wave has a public receipt: a stable
-          pseudonym, the eye score at the time of the vote, the duel tallies, and the hashes anyone can recompute.
+          To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s queue is complete. You
+          compare waves. You do not compare your own division or a declared clubmate&apos;s. The screen does not show
+          the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
+          not ranked and waits until the next Monday. How a result stands will be set out in the Rules before the
+          season opens. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
+          are not named. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
+          vote, the duel tallies, and the hashes anyone can recompute.
         </p>
       </section>
 

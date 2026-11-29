@@ -71,7 +71,7 @@ export default async function AboutPage() {
         <blockquote className="border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;A wave does not receive a score. It receives a place.&rdquo;</p>
           <p className="mt-4 text-sm text-ink/70">
-            Judges compare waves. The Regulation will be published before the season opens.
+            Judges compare waves. How a result stands will be set out in the Rules before the season opens.
           </p>
         </blockquote>
       </section>

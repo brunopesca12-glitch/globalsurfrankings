@@ -37,11 +37,11 @@ export default async function WelcomePage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">
         {panelHeading(queue.panel, queue.destination?.edition ?? null)}
       </p>
-      <h1 className="mt-3 font-serif text-5xl leading-none">Rank the waves.</h1>
+      <h1 className="mt-3 font-serif text-5xl leading-none">Compare the waves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
         {queue.destination
           ? `You're judging: ${queue.destination.event} · ${queue.destination.edition}.`
-          : "When waves are waiting, you rank them against each other."}{" "}
+          : "When waves are waiting, you compare them."}{" "}
         Best at the top. Names stay hidden. Monday at 12:00, Brasília time, publishes the week&apos;s results.
       </p>
       <form action={finishOnboarding} className="mt-8">

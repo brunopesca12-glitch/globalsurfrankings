@@ -54,7 +54,7 @@ describe("verdict quorum", () => {
     expect(holdCopy("QUORUM", 7)).toContain("not ranked");
     expect(finalLine(0)).toBeNull();
     expect(finalLine(6)).toBeNull();
-    expect(finalLine(7)).toBe("Judged by 7 qualified judges. Verdict final.");
+    expect(finalLine(7)).toBe("Judged by 7 qualified judges.");
   });
 });
 

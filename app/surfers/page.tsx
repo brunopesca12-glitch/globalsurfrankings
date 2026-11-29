@@ -136,10 +136,10 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked only when the published
-          quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have
-          recorded a place. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next
-          Monday. The Regulation will be published before the season opens.
+          The verdict is published every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that
+          modality have compared it. A judge counts once. Short of that, the wave is not ranked and waits until the next
+          Monday. How a result stands will be set out in the{" "}
+          <Link href="/rules" className="text-ocean hover:underline">the Rules</Link> before the season opens.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.

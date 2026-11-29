@@ -73,7 +73,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is the verdict?",
-        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the published quorum of judges who have completed a check comparison, and who are allowed to judge that modality, have recorded a place. Short of that quorum, it waits until the next Monday. The Regulation will be published before the season opens.",
+        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday. How a result stands will be set out in the Rules before the season opens.",
       },
       {
         q: "What is a receipt?",
@@ -88,7 +88,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Sign up. Comparing waves on the home page before you have an account is only a trial. How a seat is earned is on the judges page. The judging model that turns those seats into a Monday place follows the Rules. The Regulation will be published before the season opens.",
+        a: "Sign up. Comparing waves on the home page before you have an account is only a trial. Who may judge will be set out in the Rules before the season opens.",
       },
       {
         q: "What is a check comparison?",
@@ -100,7 +100,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What is the quorum?",
-        a: "The published quorum of judges who have completed a check comparison and are allowed to judge that modality. A judge counts once. Short of that quorum, the wave is not ranked and waits until the next Monday. The Regulation will be published before the season opens.",
+        a: "A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, the wave is not ranked and waits until the next Monday. How a result stands will be set out in the Rules before the season opens.",
       },
       {
         q: "Who hosts Monday?",
@@ -137,7 +137,19 @@ export default function FaqPage() {
             {group.items.map((item) => (
               <details key={item.q} className="border border-line bg-white px-4 py-3">
                 <summary className="min-h-11 cursor-pointer py-2 font-medium">{item.q}</summary>
-                <p className="pb-2 leading-relaxed text-ink/80">{item.a}</p>
+                <p className="pb-2 leading-relaxed text-ink/80">
+                  {item.a.includes("the Rules") ? (
+                    <>
+                      {item.a.split("the Rules")[0]}
+                      <Link href="/rules" className="text-ocean hover:underline">
+                        the Rules
+                      </Link>
+                      {item.a.split("the Rules")[1]}
+                    </>
+                  ) : (
+                    item.a
+                  )}
+                </p>
               </details>
             ))}
           </div>
