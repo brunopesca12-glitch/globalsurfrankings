@@ -128,7 +128,7 @@ export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
   );
 }
 
-export function RegisterForm({ minAge, showWallet: _showWallet = false }: { minAge: MinimumAge; showWallet?: boolean }) {
+export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
