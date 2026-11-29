@@ -3,6 +3,7 @@ import { GET } from "@/app/api/cron/purge-judge-access/route";
 import { prisma } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
 import { hashBackfillPatch, judgeAccessPseudonyms, judgeAccessPurgeAfter } from "@/lib/judge-access-log";
+import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const useDatabase = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -192,6 +193,74 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
     ids.logIds = ids.logIds.filter((id) => id !== log.id);
     await prisma.season.delete({ where: { id: season.id } });
     await prisma.user.delete({ where: { id: judge.id } });
+  });
+
+  it("writes one row when twenty requests arrive together", async () => {
+    const judge = await prisma.user.create({
+      data: { email: `dedup-judge-${stamp}@test.local`, passwordHash: "x", name: "Dedup Judge" },
+    });
+    const surfer = await prisma.user.create({
+      data: {
+        email: `dedup-surfer-${stamp}@test.local`,
+        passwordHash: "x",
+        name: "Dedup Surfer",
+        athlete: {
+          create: { displayName: "Dedup", slug: `dedup-${stamp}`, sex: "M", birthDate: new Date("2012-01-01") },
+        },
+      },
+      include: { athlete: true },
+    });
+    const season = await prisma.season.create({
+      data: {
+        vintage: 500000 + (Number(stamp) % 100000),
+        name: "dedup-test",
+        startsOn: new Date("2027-01-01"),
+        endsOn: new Date("2027-10-31"),
+        ageAsOf: new Date("2027-10-31"),
+        themes: {
+          create: {
+            slug: "frontside",
+            name: "Frontside",
+            namePt: "Linhas de Frontside",
+            finaleOn: new Date("2027-10-31"),
+            sortOrder: 1,
+            open: true,
+            junior: false,
+            masters40: true,
+            masters50: false,
+            oceanOnly: false,
+            poolOnly: false,
+          },
+        },
+      },
+      include: { themes: true },
+    });
+    const entry = await prisma.entry.create({
+      data: {
+        athleteId: surfer.athlete!.id,
+        themeId: season.themes[0]!.id,
+        seasonId: season.id,
+        environment: "OCEAN",
+        videoUrl: "https://example.test/dedup.mp4",
+        isoYear: 2027,
+        isoWeek: 4,
+        tollCents: 0,
+        category: "OPEN",
+        sex: "M",
+      },
+    });
+    const now = new Date("2026-11-29T16:10:00.000Z");
+    const results = await Promise.all(
+      Array.from({ length: 20 }, () => recordJudgeMinorAccess(judge.id, entry.id, now)),
+    );
+    const rows = await prisma.judgeMinorVideoAccess.findMany({ where: { userId: judge.id, entryId: entry.id } });
+    expect(rows).toHaveLength(1);
+    expect(results.filter((result) => result === "logged")).toHaveLength(1);
+    expect(results.every((result) => result === "logged" || result === "deduped")).toBe(true);
+    await prisma.judgeMinorVideoAccess.deleteMany({ where: { id: rows[0]!.id } });
+    await prisma.entry.delete({ where: { id: entry.id } });
+    await prisma.season.delete({ where: { id: season.id } });
+    await prisma.user.deleteMany({ where: { id: { in: [judge.id, surfer.id] } } });
   });
 
   it("refuses the cron without CRON_SECRET and purges only expired rows with it", async () => {

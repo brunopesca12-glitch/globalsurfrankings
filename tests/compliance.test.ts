@@ -275,6 +275,11 @@ describe("guardian links", () => {
     expect(letter.text).toContain("Português");
     expect(letter.text).toContain("https://gsr.surf/guardian/delete?token=d");
     expect(letter.text).toContain("https://gsr.surf/guardian/manage?token=m");
+    const portuguese = letter.text.split("Português")[1] ?? "";
+    expect(portuguese).toContain("https://gsr.surf/pt/guardian/accept?token=a");
+    expect(portuguese).toContain("https://gsr.surf/pt/guardian/delete?token=d");
+    expect(portuguese).toContain("https://gsr.surf/pt/guardian/manage?token=m");
+    expect(portuguese).not.toContain("https://gsr.surf/guardian/accept?token=a");
     expect(letter.text).toContain("Judges see the video");
     expect(letter.text).toContain(TERMS_VERSION);
     expect(letter.text.toLowerCase()).not.toContain("discipline");

@@ -356,7 +356,10 @@ model JudgeMinorVideoAccess {
   createdAt  DateTime  @default(now())
   /// Five years after the view. The daily cron deletes the row after this.
   purgeAfter DateTime?
+  /// Start of the 30-minute bucket. One row per judge and entry inside it.
+  windowStart DateTime?
 
+  @@unique([userId, entryId, windowStart])
   @@index([userId, entryId])
   @@index([purgeAfter])
 }

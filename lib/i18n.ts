@@ -234,6 +234,7 @@ const en = {
   guardianRevoked: "Consent revoked. The videos are removed.",
   guardianManageInvalid: "This link is invalid or has expired.",
   revokeConsent: "Revoke consent",
+  videoUnavailable: "This video is temporarily unavailable.",
   homeSignIn: "Sign in",
 };
 
@@ -449,6 +450,7 @@ const pt: typeof en = {
   guardianRevoked: "Consentimento revogado. Os vídeos foram removidos.",
   guardianManageInvalid: "Este link é inválido ou expirou.",
   revokeConsent: "Revogar o consentimento",
+  videoUnavailable: "Este vídeo está temporariamente indisponível.",
   homeSignIn: "Entrar",
 };
 

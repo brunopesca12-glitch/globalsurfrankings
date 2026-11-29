@@ -170,6 +170,34 @@ export function requestClientIp(forwardedFor: string | null | undefined): string
   return first;
 }
 
+/** English links stay on /guardian. The Portuguese block uses /pt/guardian. */
+export function guardianLocaleUrl(url: string, locale: "en" | "pt"): string {
+  const parsed = new URL(url);
+  const bare = parsed.pathname === "/pt" ? "/" : parsed.pathname.startsWith("/pt/") ? parsed.pathname.slice(3) : parsed.pathname;
+  parsed.pathname = locale === "pt" ? (bare === "/" ? "/pt" : `/pt${bare}`) : bare || "/";
+  return parsed.toString();
+}
+
+export function renewalConsentFields(locale: ConsentLocale) {
+  const text = licenseTextFor(locale);
+  return {
+    choices: text,
+    licenseText: text,
+    licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
+    consentTextHash: consentTextHash(text),
+    consentLocale: locale,
+    shownText: text,
+  };
+}
+
+/** A revoked consent is not an old license waiting to be renewed. */
+export function guardianManageNotice(
+  row: { revokedAt: Date | null; licenseVersion: string | null } | null,
+): "current" | "renew" | "revoked" {
+  if (!row || row.revokedAt) return "revoked";
+  return guardianLicenseCoversEntry(row.licenseVersion) ? "current" : "renew";
+}
+
 export function guardianConsentLetter(input: {
   nickname: string;
   acceptUrl: string;
@@ -193,18 +221,18 @@ export function guardianConsentLetter(input: {
       "The account stays private until you accept. Their public name is a nickname.",
       "",
       `Accept the Terms of Use (version ${version}) for them:`,
-      input.acceptUrl,
+      guardianLocaleUrl(input.acceptUrl, "en"),
       "",
       "This accept link expires in 7 days and works once.",
       "",
       "I don't authorize this, delete the account:",
-      input.deleteUrl,
+      guardianLocaleUrl(input.deleteUrl, "en"),
       "Deletion removes the account and keeps the consent record.",
       "",
       "This delete link expires in 365 days and works once.",
       "",
       "To revoke consent or delete the account later, use this link. It works more than once:",
-      input.manageUrl,
+      guardianLocaleUrl(input.manageUrl, "en"),
       "",
       "Judges see the video. The public profile stays closed until the surfer is 18 and opts in.",
       `You grant a license, version ${GUARDIAN_VIDEO_LICENSE_VERSION}, to use the videos only for judging and ranking. That license does not include public display or promotion.`,
@@ -217,18 +245,18 @@ export function guardianConsentLetter(input: {
       "A conta fica privada até você aceitar. O nome público é um apelido.",
       "",
       `Aceite os Termos de Uso (versão ${version}) por essa pessoa:`,
-      input.acceptUrl,
+      guardianLocaleUrl(input.acceptUrl, "pt"),
       "",
       "Este link de aceite expira em 7 dias e funciona uma vez.",
       "",
       "Não autorizo, apagar a conta:",
-      input.deleteUrl,
+      guardianLocaleUrl(input.deleteUrl, "pt"),
       "A exclusão remove a conta e mantém o registro do consentimento.",
       "",
       "Este link de exclusão expira em 365 dias e funciona uma vez.",
       "",
       "Para revogar o consentimento ou apagar a conta depois, use este link. Ele funciona mais de uma vez:",
-      input.manageUrl,
+      guardianLocaleUrl(input.manageUrl, "pt"),
       "",
       "Os juízes veem o vídeo. O perfil público fica fechado até o surfista completar 18 anos e optar por abrir.",
       `Você concede uma licença, versão ${GUARDIAN_VIDEO_LICENSE_VERSION}, para usar os vídeos só no julgamento e no ranking. Essa licença não inclui exibição pública nem promoção.`,

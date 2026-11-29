@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 
 /** Five years, then the audit row is deleted. Matches the guardian consent period. */
 export const JUDGE_ACCESS_RETENTION_MS = 5 * 365.25 * 24 * 60 * 60 * 1000;
@@ -19,6 +19,31 @@ export const JUDGE_ACCESS_DEDUP_MS = 30 * 60 * 1000;
 export function shouldRecordJudgeAccess(latest: Date | null, now = new Date()): boolean {
   if (!latest) return true;
   return now.getTime() - latest.getTime() >= JUDGE_ACCESS_DEDUP_MS;
+}
+
+/** Epoch-aligned bucket. The unique key is judge + entry + this instant. */
+export function judgeAccessWindowStart(now: Date, windowMs = JUDGE_ACCESS_DEDUP_MS): Date {
+  return new Date(Math.floor(now.getTime() / windowMs) * windowMs);
+}
+
+/**
+ * Loud only for a production deployment. Preview and local builds leave the variable unset
+ * and must still build. The video route stays closed either way.
+ */
+export function judgeAccessStartupWarning(env: NodeJS.ProcessEnv = process.env): string | null {
+  if (env.VERCEL_ENV !== "production") return null;
+  if ((env.GSR_JUDGE_ACCESS_HMAC_SECRET ?? "").trim()) return null;
+  return "GSR_JUDGE_ACCESS_HMAC_SECRET is missing in production. Minor videos are not served.";
+}
+
+export function minorVideoUnavailableMessage(locale: "en" | "pt"): string {
+  return locale === "pt" ? "Este vídeo está temporariamente indisponível." : "This video is temporarily unavailable.";
+}
+
+/** One opaque ref. No name, email, or raw entry id. */
+export function minorVideoRefusalLog(entryId: string): string {
+  const ref = createHash("sha256").update(`minor-video:${entryId}`).digest("hex").slice(0, 16);
+  return `GSR_JUDGE_ACCESS_HMAC_SECRET is missing. Minor video refused. ref=${ref}`;
 }
 
 /**
@@ -51,8 +76,10 @@ export function judgeAccessPurgeAfter(createdAt: Date): Date {
   return new Date(createdAt.getTime() + JUDGE_ACCESS_RETENTION_MS);
 }
 
-export function judgeAccessLogData(judgeId: string, entryId: string, now = new Date(), secret = judgeAccessSecret() ?? "") {
-  const ids = judgeAccessPseudonyms(judgeId, entryId, secret);
+export function judgeAccessLogData(judgeId: string, entryId: string, now: Date, secret: string) {
+  const key = secret.trim();
+  if (!key) throw new Error("GSR_JUDGE_ACCESS_HMAC_SECRET is required to write the judge-access log.");
+  const ids = judgeAccessPseudonyms(judgeId, entryId, key);
   return {
     userId: judgeId,
     entryId,
@@ -60,6 +87,7 @@ export function judgeAccessLogData(judgeId: string, entryId: string, now = new D
     entryHash: ids.entryHash,
     createdAt: now,
     purgeAfter: judgeAccessPurgeAfter(now),
+    windowStart: judgeAccessWindowStart(now),
   };
 }
 

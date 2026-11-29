@@ -6,11 +6,16 @@ import {
   judgeAccessLogData,
   judgeAccessPurgeAfter,
   judgeAccessSecret,
+  judgeAccessStartupWarning,
+  judgeAccessWindowStart,
   minimizeJudgeAccess,
   minorVideoMayBeServed,
+  minorVideoRefusalLog,
+  minorVideoUnavailableMessage,
   shouldRecordJudgeAccess,
   type JudgeAccessRow,
 } from "@/lib/judge-access-log";
+import { guardianManageNotice, renewalConsentFields } from "@/lib/guardian";
 
 const now = new Date("2026-11-29T15:00:00.000Z");
 const secret = "test-judge-access-secret";
@@ -79,6 +84,38 @@ describe("judge access log retention", () => {
     expect(shouldRecordJudgeAccess(null, latest)).toBe(true);
     expect(shouldRecordJudgeAccess(new Date(latest.getTime() - 29 * 60 * 1000), latest)).toBe(false);
     expect(shouldRecordJudgeAccess(new Date(latest.getTime() - 30 * 60 * 1000), latest)).toBe(true);
+  });
+
+  it("requires the HMAC key and buckets the row", () => {
+    expect(() => judgeAccessLogData("judge-1", "entry-1", now, "")).toThrow(/GSR_JUDGE_ACCESS_HMAC_SECRET/);
+    expect(() => judgeAccessLogData("judge-1", "entry-1", now, "   ")).toThrow(/GSR_JUDGE_ACCESS_HMAC_SECRET/);
+    const start = judgeAccessWindowStart(new Date("2026-11-29T15:17:00.000Z"));
+    expect(start.toISOString()).toBe("2026-11-29T15:00:00.000Z");
+    expect(judgeAccessLogData("judge-1", "entry-1", now, secret).windowStart.toISOString()).toBe(judgeAccessWindowStart(now).toISOString());
+    const sql = readFileSync("prisma/migrations/20261130060000_judge_access_window/migration.sql", "utf8");
+    expect(sql).toContain("CREATE UNIQUE INDEX");
+    expect(sql).not.toMatch(/UPDATE\s+"JudgeMinorVideoAccess"/i);
+  });
+
+  it("warns in production and refuses a minor video without minor data in the log", () => {
+    expect(judgeAccessStartupWarning({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBeNull();
+    expect(judgeAccessStartupWarning({ NODE_ENV: "production", VERCEL_ENV: "production", GSR_JUDGE_ACCESS_HMAC_SECRET: "set" })).toBeNull();
+    expect(judgeAccessStartupWarning({ NODE_ENV: "production", VERCEL_ENV: "production" })).toContain("GSR_JUDGE_ACCESS_HMAC_SECRET is missing");
+    const entryId = "entry-cuid-that-must-stay-out-of-the-log";
+    const line = minorVideoRefusalLog(entryId);
+    expect(line).not.toContain(entryId);
+    expect(line).not.toContain("@");
+    expect(line).toContain("ref=");
+    expect(minorVideoUnavailableMessage("en")).toBe("This video is temporarily unavailable.");
+    expect(minorVideoUnavailableMessage("pt")).toBe("Este vídeo está temporariamente indisponível.");
+    expect(guardianManageNotice({ revokedAt: new Date(), licenseVersion: "2026-11-29" })).toBe("revoked");
+    expect(guardianManageNotice({ revokedAt: null, licenseVersion: "2026-11-29" })).toBe("current");
+    expect(guardianManageNotice({ revokedAt: null, licenseVersion: "old" })).toBe("renew");
+    const renewed = renewalConsentFields("pt");
+    expect(renewed.licenseText).toContain("só no julgamento");
+    expect(renewed.choices).toBe(renewed.licenseText);
+    expect(renewed.licenseVersion).toBe("2026-11-29");
+    expect(renewed.consentLocale).toBe("pt");
   });
 
   it("fails closed in production without the dedicated HMAC secret", () => {

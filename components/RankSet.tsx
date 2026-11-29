@@ -36,7 +36,7 @@ export function RankSet({
 }) {
   const t = copy(locale);
   const [order, setOrder] = useState(cards.map((card) => card.key));
-  const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const [failed, setFailed] = useState<Record<string, "unavailable" | "private">>({});
   const byKey = new Map(cards.map((card) => [card.key, card]));
 
   function move(index: number, direction: -1 | 1) {
@@ -93,7 +93,7 @@ export function RankSet({
               </div>
               {failed[key] ? (
                 <p className="mx-3 mb-3 border border-line bg-paper px-3 py-6 text-sm text-ink/70">
-                  This wave did not play here. A private link cannot be watched inside the site.
+                  {failed[key] === "unavailable" ? t.videoUnavailable : "This wave did not play here. A private link cannot be watched inside the site."}
                 </p>
               ) : (
                 <video
@@ -102,7 +102,13 @@ export function RankSet({
                   playsInline
                   preload="metadata"
                   src={card.src}
-                  onError={() => setFailed((current) => ({ ...current, [key]: true }))}
+                  onError={() => {
+                    void fetch(card.src)
+                      .then((response) => {
+                        setFailed((current) => ({ ...current, [key]: response.status === 503 ? "unavailable" : "private" }));
+                      })
+                      .catch(() => setFailed((current) => ({ ...current, [key]: "private" })));
+                  }}
                 />
               )}
             </li>

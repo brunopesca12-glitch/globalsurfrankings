@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/locale/route";
-import { isPrefetchRequest, localeSwitchTarget, shouldSetLocaleCookie } from "@/lib/locale-path";
+import {
+  isPrefetchRequest,
+  keepPtPath,
+  localeFromRoute,
+  localeSwitchTarget,
+  shouldSetAuthLocaleCookie,
+  shouldSetLocaleCookie,
+} from "@/lib/locale-path";
 import { GUARDIAN_VIDEO_LICENSE_PT, shownConsentText } from "@/lib/guardian";
 
 describe("locale cookie", () => {
@@ -44,6 +51,27 @@ describe("locale cookie", () => {
     );
     expect(prefetched.status).toBe(405);
     expect(prefetched.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("sign-in locale", () => {
+  it("sets the cookie from a /pt sign-up post and never from a prefetch", () => {
+    expect(shouldSetAuthLocaleCookie(new Headers({ "next-url": "/pt/sign-up" }))).toBe(true);
+    expect(shouldSetAuthLocaleCookie(new Headers({ referer: "https://gsr.surf/pt/sign-in" }))).toBe(true);
+    expect(shouldSetAuthLocaleCookie(new Headers({ "next-url": "/sign-in" }))).toBe(false);
+    expect(shouldSetAuthLocaleCookie(new Headers({ "x-gsr-locale": "pt" }))).toBe(true);
+    expect(shouldSetAuthLocaleCookie(new Headers({ "next-url": "/pt/sign-up", "next-router-prefetch": "1" }))).toBe(false);
+    expect(shouldSetAuthLocaleCookie(new Headers({ "x-gsr-locale": "pt", purpose: "prefetch" }))).toBe(false);
+    expect(localeFromRoute(new Headers({ "next-url": "/pt/guardian/accept?token=abc" }))).toBe("pt");
+    expect(localeFromRoute(new Headers({ "next-url": "/guardian/accept?token=abc" }))).toBe("en");
+    expect(keepPtPath("/guardian/accept?done=1", "pt")).toBe("/pt/guardian/accept?done=1");
+    expect(keepPtPath("/guardian/delete?done=1", "pt")).toBe("/pt/guardian/delete?done=1");
+    expect(keepPtPath("/guardian/manage?token=abc&done=revoked", "pt")).toBe("/pt/guardian/manage?token=abc&done=revoked");
+    expect(keepPtPath("/judge", "pt")).toBe("/judge");
+    expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("rememberAuthLocale");
+    expect(readFileSync("app/actions/guardian.ts", "utf8")).not.toContain('formData.get("locale")');
+    expect(readFileSync("app/guardian/manage/page.tsx", "utf8")).toContain("guardianDeleteConfirm");
+    expect(readFileSync("app/guardian/accept/page.tsx", "utf8")).not.toContain('name="locale"');
   });
 });
 

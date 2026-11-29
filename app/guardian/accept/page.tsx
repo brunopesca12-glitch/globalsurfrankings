@@ -41,7 +41,6 @@ export default async function GuardianAcceptPage({
       ) : null}
       <form action={acceptGuardianConsent} className="mt-8 space-y-4">
         <input type="hidden" name="token" value={token} />
-        <input type="hidden" name="locale" value={locale} />
         <label className="block text-sm">
           {t.yourName}
           <input className="mt-1 w-full border border-line bg-white px-3 py-2" name="guardianName" required minLength={2} />

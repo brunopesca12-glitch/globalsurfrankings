@@ -15,6 +15,8 @@ import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
+import { rememberAuthLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 
 import { slugify } from "@/lib/slug";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
@@ -32,12 +34,14 @@ async function signInAccount(
   redirectTo: string,
   failure = "Invalid email or password.",
 ): Promise<FormState> {
+  const locale = await rememberAuthLocale();
+  const next = keepPtPath(redirectTo, locale);
   try {
     const destination = await signIn("credentials", {
       email,
       password,
       redirect: false,
-      redirectTo,
+      redirectTo: next,
     });
     if (typeof destination !== "string" || /[?&]error=/.test(destination)) {
       return { error: failure };
@@ -46,7 +50,7 @@ async function signInAccount(
     if (error instanceof AuthError) return { error: failure };
     throw error;
   }
-  redirect(redirectTo);
+  redirect(next);
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {

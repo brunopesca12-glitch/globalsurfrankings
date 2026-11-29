@@ -3,6 +3,7 @@ import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-log";
 import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
+import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -71,9 +72,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
     minor: access.band === "13-15" || access.band === "16-17",
     ballots: [ballot],
   });
-  if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) {
-    return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
-  }
+  if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, watchedId);
   if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
   if (decision.log) await recordJudgeMinorAccess(session.user.id, watchedId);
   const served = await respondWithVideo(videoUrl, request, `${ballotId}:${side}`);

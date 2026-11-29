@@ -54,6 +54,49 @@ export function shouldSetLocaleCookie(input: { method: string; prefetch: boolean
   return input.method.toUpperCase() === "POST" && !input.prefetch;
 }
 
+/** Path of a server action: Next-Url, then the referer. */
+export function actionPath(headerList: { get(name: string): string | null }): string {
+  const nextUrl = headerList.get("next-url");
+  if (nextUrl?.startsWith("/") && !nextUrl.startsWith("//")) return nextUrl;
+  const referer = headerList.get("referer");
+  if (!referer) return "";
+  try {
+    const url = new URL(referer);
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return "";
+  }
+}
+
+/** Locale of the route that submitted the action. /pt wins. A hidden field does not. */
+export function localeFromRoute(headerList: { get(name: string): string | null }): Locale {
+  const path = actionPath(headerList).split("?")[0] ?? "";
+  if (path) return isPtPath(path) ? "pt" : "en";
+  return headerList.get("x-gsr-locale") === "pt" ? "pt" : "en";
+}
+
+/** Sign-in and sign-up from a /pt page. Prefetch never qualifies. */
+export function shouldSetAuthLocaleCookie(headerList: { get(name: string): string | null }): boolean {
+  if (isPrefetchRequest(headerList)) return false;
+  const path = actionPath(headerList).split("?")[0] ?? "";
+  if (isPtPath(path)) return true;
+  return path === "" && headerList.get("x-gsr-locale") === "pt";
+}
+
+/** Guardian confirmations stay on /pt. Other signed-in paths keep their URL and use the cookie. */
+export function keepPtPath(path: string, locale: Locale): string {
+  if (locale !== "pt") return path;
+  const query = path.indexOf("?");
+  const pathname = query === -1 ? path : path.slice(0, query);
+  const search = query === -1 ? "" : path.slice(query);
+  const bare = barePath(pathname);
+  const moves =
+    bare === "/guardian" || bare.startsWith("/guardian/") || (LOCALE_PATHS as readonly string[]).includes(bare);
+  if (!moves) return path;
+  const next = bare === "/" ? "/pt" : `/pt${bare}`;
+  return `${next}${search}`;
+}
+
 /** Stay on the same screen, including the query string. Public pages move between / and /pt. */
 export function localeSwitchTarget(current: string, locale: Locale): string {
   const url = new URL(current, "https://gsr.surf");
