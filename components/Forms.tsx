@@ -9,6 +9,7 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
+import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 
@@ -71,7 +72,7 @@ export function CompleteProfileForm({ privateProfile = false }: { privateProfile
       <ErrorNote message={state.error} />
       {state.saved ? <p className="text-sm text-ocean">Profile saved. You can enter a wave.</p> : null}
       <label className="block text-sm">
-        Edition
+        Division (Men / Women)
         <select className={field} name="sex" defaultValue="M">
           <option value="M">Men</option>
           <option value="W">Women</option>
@@ -127,7 +128,7 @@ export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
   );
 }
 
-export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
+export function RegisterForm({ minAge, showWallet = false }: { minAge: MinimumAge; showWallet?: boolean }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
@@ -186,7 +187,7 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
-              Edition
+              Division (Men / Women)
               <select className={field} name="sex" defaultValue="M">
                 <option value="M">Men</option>
                 <option value="W">Women</option>
@@ -201,25 +202,27 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
             City
             <input className={field} name="city" maxLength={80} />
           </label>
-          <fieldset className="space-y-3 border border-line px-3 py-3">
-            <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
-            <p className="text-xs text-ink/60">
-              Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
-              is blank.
-            </p>
-            <label className="block text-sm">
-              Network
-              <select className={field} name="walletNetwork" defaultValue="ethereum">
-                <option value="ethereum">Ethereum</option>
-                <option value="solana">Solana</option>
-                <option value="other">Other stablecoin network</option>
-              </select>
-            </label>
-            <label className="block text-sm">
-              Address
-              <input className={field} name="walletAddress" autoComplete="off" placeholder="Optional until a payout" />
-            </label>
-          </fieldset>
+          {showWallet ? (
+            <fieldset className="space-y-3 border border-line px-3 py-3">
+              <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
+              <p className="text-xs text-ink/60">
+                Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
+                is blank.
+              </p>
+              <label className="block text-sm">
+                Network
+                <select className={field} name="walletNetwork" defaultValue="ethereum">
+                  <option value="ethereum">Ethereum</option>
+                  <option value="solana">Solana</option>
+                  <option value="other">Other stablecoin network</option>
+                </select>
+              </label>
+              <label className="block text-sm">
+                Address
+                <input className={field} name="walletAddress" autoComplete="off" placeholder="Optional until a payout" />
+              </label>
+            </fieldset>
+          ) : null}
         </>
       )}
       <label className="flex items-start gap-2 text-sm">
@@ -372,6 +375,9 @@ export function EntryForm({
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const uploadLimit = blobUpload ? ORIGINAL_UPLOAD_MAX_BYTES : SERVER_INTAKE_MAX_BYTES;
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -395,13 +401,26 @@ export function EntryForm({
     try {
       const { upload } = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
-      const blob = await upload(`waves/${safeName}`, file, {
-        access: ORIGINAL_BLOB_ACCESS,
-        handleUploadUrl: "/api/video-upload",
-        contentType: file.type || "video/mp4",
-        multipart: file.size > 8 * 1024 * 1024,
-        clientPayload: JSON.stringify({ theme }),
-      });
+      let blob: { url: string } | null = null;
+      let lastError: unknown;
+      for (let tryNumber = 1; tryNumber <= 3 && !blob; tryNumber += 1) {
+        setAttempt(tryNumber);
+        setProgress(0);
+        try {
+          blob = await upload(`waves/${safeName}`, file, {
+            access: ORIGINAL_BLOB_ACCESS,
+            handleUploadUrl: "/api/video-upload",
+            contentType: file.type || "video/mp4",
+            multipart: true,
+            clientPayload: JSON.stringify({ theme }),
+            onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
+          });
+        } catch (error) {
+          lastError = error;
+          setProgress(null);
+        }
+      }
+      if (!blob) throw lastError;
       const data = new FormData(form);
       data.delete("video");
       data.set("blobUrl", blob.url);
@@ -412,6 +431,8 @@ export function EntryForm({
       setLocalError("The upload did not finish. Try the file again.");
     } finally {
       setUploading(false);
+      setProgress(null);
+      setAttempt(0);
     }
   }
 
@@ -462,7 +483,7 @@ export function EntryForm({
             checked={environment === "OCEAN"}
             onChange={() => setEnvironment("OCEAN")}
           />
-          Ocean · free
+          Ocean
         </label>
         <label>
           <input
@@ -485,8 +506,8 @@ export function EntryForm({
           accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file && file.size > 64 * 1024 * 1024) {
-              setLocalError("That video is too large. Keep it under 64 MB.");
+            if (file && file.size > uploadLimit) {
+              setLocalError(uploadTooLargeMessage(uploadLimit));
               event.target.value = "";
               return;
             }
@@ -495,7 +516,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        The original file only. MP4, WebM, or MOV, up to 64 MB. YouTube, Instagram, and other links are not accepted.
+        The original file. MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. Links are not accepted.
         The wave has to be unpublished and filmed this season. A copy of a wave already in GSR is refused.
       </p>
       <label className="block text-sm">
@@ -552,6 +573,23 @@ export function EntryForm({
           .
         </span>
       </label>
+      {uploading ? (
+        <div>
+          <p className="text-sm" role="status">
+            Uploading{progress == null ? "" : ` ${progress}%`}
+            {attempt > 1 ? " · trying again" : ""}. Keep this page open. If the connection drops, the upload starts again.
+          </p>
+          <div
+            className="mt-2 h-1 bg-line"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress ?? 0}
+          >
+            <div className="h-1 bg-ocean" style={{ width: `${progress ?? 0}%` }} />
+          </div>
+        </div>
+      ) : null}
       <button className={button} type="submit" disabled={busy || themes.length === 0}>
         {busy ? "Checking the video…" : "Enter wave"}
       </button>

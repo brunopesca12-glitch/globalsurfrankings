@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
 import { collegeVerdictMap, getVideo } from "@/lib/data";
-import { environmentLabel, ordinal, verificationLabel } from "@/lib/format";
+import { environmentLabel, ordinal, verificationBadge } from "@/lib/format";
 import { worldBoardHref } from "@/lib/board-link";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
@@ -95,9 +95,15 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
         <Link href={`/athlete/${video.athlete.slug}`} className="text-ocean">
           {video.athlete.displayName}
         </Link>
-        <span className="mx-2 text-ink/40">·</span>
-        {verificationLabel(video.athlete.verification)}
-        <span className="mx-2 text-ink/40">·</span>
+        {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt }) ? (
+          <>
+            <span className="mx-2 text-ink/40">·</span>
+            {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt })}
+            <span className="mx-2 text-ink/40">·</span>
+          </>
+        ) : (
+          <span className="mx-2 text-ink/40">·</span>
+        )}
         <Link href={worldBoardHref(video.theme.slug, video.category, video.sex)} className="text-ocean">
           World board
         </Link>

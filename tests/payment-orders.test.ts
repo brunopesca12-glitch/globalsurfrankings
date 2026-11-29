@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FOUNDING_WEEKS, allocateByWeights } from "@/lib/constitution";
+import { FOUNDING_WEEKS } from "@/lib/constitution";
 import { SEASON_ONE } from "@/lib/seasons";
-import { payoutCents } from "@/lib/payout";
 import {
-  RULES_VERSION,
   SEASON_CHAMPIONS_CENTS,
   SEASON_JUDGE_CENTS,
   SEASON_WEEKLY_RACE_CENTS,
@@ -98,13 +96,13 @@ describe("payment orders", () => {
     const week = once.files.find((file) => file.period === first.period)!;
     const forged = {
       ...week,
-      orders: week.orders.map((order) => ({ ...order, amountCents: order.amountCents + 1 })),
+      weeklyRaceCents: week.weeklyRaceCents + 1,
     };
     expect(verifyContentHash(forged)).toBe(false);
     expect(contentHashOf({ b: 1, a: 2 })).toBe(contentHashOf({ a: 2, b: 1 }));
   });
 
-  it("pays the weekly curve, and withholds the share of an edition that had no waves", () => {
+  it("does not invent a weekly amount while no purse total is loaded", () => {
     const rows = Array.from({ length: 30 }, (_, index) => {
       const place = index + 1;
       return placed({
@@ -120,23 +118,9 @@ describe("payment orders", () => {
       ballots: [],
     });
     const week = publication.files.find((file) => file.period === first.period)!;
-    const weekly = week.orders.filter((order) => order.splitBasis === "weekly_race");
-    const editionCents = allocateByWeights(week.weeklyRaceCents, [2_500, 2_500, 2_500, 2_500])[0]!;
-    const expected = payoutCents(editionCents, 6);
-    expect(weekly.map((order) => order.amountCents)).toEqual(expected);
-    expect(weekly.reduce((sum, order) => sum + order.amountCents, 0)).toBe(editionCents);
-    expect(week.orders.every((order) => order.board === "Men's Open")).toBe(true);
-    expect(weekly[0]).toMatchObject({
-      id: `${RULES_VERSION}:${first.period}:weekly_race:entry-1`,
-      event: "Best Tube",
-      board: "Men's Open",
-      placement: 1,
-      amountUsdc: (expected[0]! / 100).toFixed(6),
-      amountBaseUnits: String(expected[0]! * 10_000),
-      ruleRef: `${RULES_VERSION}#weekly-race`,
-      status: "published",
-      walletNetwork: "ethereum",
-    });
+    expect(week.weeklyRaceCents).toBe(0);
+    expect(week.orders.filter((order) => order.splitBasis === "weekly_race")).toEqual([]);
+    expect(week.orders.every((order) => order.amountCents === 0)).toBe(true);
   });
 
   it("pays the season table on board place and the champions' fund to the points leader", () => {
@@ -159,20 +143,10 @@ describe("payment orders", () => {
       ballots: [],
     });
     const season = publication.files.find((file) => file.period === "2027-season")!;
-    const tables = season.orders.filter((order) => order.splitBasis === "season_table");
-    expect(tables.map((order) => order.amountCents)).toEqual([7_382_143, 7_382_143]);
-    expect(tables.every((order) => order.clock === "season_close")).toBe(true);
-    const champion = season.orders.find((order) => order.splitBasis === "champions_fund");
-    expect(champion).toMatchObject({
-      id: `${RULES_VERSION}:2027-season:champions_fund:OPEN:M`,
-      recipientId: "athlete-a",
-      placement: 1,
-      event: "Season ranking",
-      amountCents: 10_725_000,
-      ruleRef: `${RULES_VERSION}#champions-fund`,
-    });
-    expect(SEASON_CHAMPIONS_CENTS).toBe(42_900_000);
-    expect(THEME_SEASON_TABLE_CENTS).toBe(29_528_572);
+    expect(season.orders.filter((order) => order.splitBasis === "season_table")).toEqual([]);
+    expect(season.orders.find((order) => order.splitBasis === "champions_fund")).toBeUndefined();
+    expect(SEASON_CHAMPIONS_CENTS).toBe(0);
+    expect(THEME_SEASON_TABLE_CENTS).toBe(0);
   });
 
   it("publishes a missing or invalid wallet as waiting, and keeps the order id", () => {
@@ -191,18 +165,12 @@ describe("payment orders", () => {
     const readyWeek = ready.files.find((file) => file.period === first.period)!;
     const waitingWeek = waiting.files.find((file) => file.period === first.period)!;
     const invalidWeek = invalid.files.find((file) => file.period === first.period)!;
-    expect(waitingWeek.orders[0]).toMatchObject({
-      id: readyWeek.orders[0]!.id,
-      status: "awaiting_wallet",
-      walletNetwork: null,
-      walletAddress: null,
-      amountCents: readyWeek.orders[0]!.amountCents,
-    });
-    expect(invalidWeek.orders[0]?.status).toBe("awaiting_wallet");
-    expect(waitingWeek.contentHash).not.toBe(readyWeek.contentHash);
+    expect(readyWeek.orders).toEqual([]);
+    expect(waitingWeek.orders).toEqual([]);
+    expect(invalidWeek.orders).toEqual([]);
   });
 
-  it("caps the pro tour at US$ 6 a ballot and does not hand the remainder to anyone", () => {
+  it("does not invent a judge payment while no purse total is loaded", () => {
     const publication = buildPublication({
       placements: [],
       fields: [],
@@ -215,17 +183,9 @@ describe("payment orders", () => {
       ],
     });
     const week = publication.files.find((file) => file.period === first.period)!;
-    const [chamberBudget, rankedBudget] = allocateByWeights(week.judgeCents, [1, 1]);
-    const ranked = week.orders.filter((order) => order.splitBasis === "judges_pro_tour");
-    const chamber = week.orders.filter((order) => order.splitBasis === "judges_champions");
-    expect(ranked.map((order) => [order.recipientId, order.amountCents, order.ballots])).toEqual([
-      ["pro-1", 1_200, 2],
-      ["pro-2", 600, 1],
-    ]);
-    expect(ranked.reduce((sum, order) => sum + order.amountCents, 0)).toBeLessThan(rankedBudget!);
-    expect(chamber.map((order) => order.amountCents).reduce((sum, cents) => sum + cents, 0)).toBe(chamberBudget);
-    expect(ranked[0]?.ruleRef).toBe(`${RULES_VERSION}#judges-pro-tour`);
-    expect(chamber[0]?.ruleRef).toBe(`${RULES_VERSION}#judges-champions`);
+    expect(week.judgeCents).toBe(0);
+    expect(week.orders.filter((order) => order.splitBasis === "judges_pro_tour")).toEqual([]);
+    expect(week.orders.filter((order) => order.splitBasis === "judges_champions")).toEqual([]);
     expect(week.orders.some((order) => order.ruleRef.includes("platform"))).toBe(false);
     expect(publication.files.some((file) => file.period === "2026-W42")).toBe(false);
   });
@@ -235,7 +195,7 @@ describe("payment orders", () => {
     expect(demo.demo).toBe(true);
     expect(demo.payable).toBe(false);
     expect(demo.period).toBe("demo");
-    expect(demo.orders.length).toBeGreaterThan(0);
+    expect(demo.orders).toEqual([]);
     expect(demo.orders.every((order) => order.demo)).toBe(true);
     expect(verifyContentHash(demo)).toBe(true);
     const publication = buildPublication({ placements: [], fields: [], ballots: [] });

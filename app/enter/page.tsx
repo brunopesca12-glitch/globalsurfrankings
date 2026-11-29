@@ -5,14 +5,12 @@ import { auth } from "@/lib/auth";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
-import { SEASON_ONE } from "@/lib/seasons";
+import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
-import { formatUsd } from "@/lib/format";
-import { poolFeeCents } from "@/lib/pool-fee";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -36,7 +34,7 @@ export default async function EnterPage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = utcCalendarDay(new Date());
   const themes = visibleModalities(
     themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
@@ -47,7 +45,6 @@ export default async function EnterPage() {
       poolOnly: theme.poolOnly,
       oceanOnly: theme.oceanOnly,
     }));
-  const fee = poolFeeCents();
   const queue = await ensureWeeklyQueue(session.user.id);
   const week = isoWeek(new Date());
   const used = await prisma.entry.findMany({
@@ -72,7 +69,7 @@ export default async function EnterPage() {
           themes={themes}
           pendingBallots={queue.pending}
           usedSlugs={usedSlugs}
-          poolChoiceLabel={fee > 0 ? `Pool · ${formatUsd(fee)}` : "Pool · free"}
+          poolChoiceLabel="Pool"
           blobUpload={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
           privateUpload={!access.publicProfile}
         />

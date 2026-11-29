@@ -8,8 +8,8 @@ import { BoardName } from "@/components/BoardName";
 import { formatDate, formatPoints } from "@/lib/format";
 import { GUEST_DUELS } from "@/lib/calibration";
 import { loadGuestDuels } from "@/lib/feed";
-import { MONEY_BLANK } from "@/lib/prize";
 import { circuitClock } from "@/lib/season-clock";
+import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { auth } from "@/lib/auth";
 
 export default async function HomePage() {
@@ -20,6 +20,13 @@ export default async function HomePage() {
 
   return (
     <div>
+      <section className="border-b border-line bg-paper">
+        <div className="mx-auto max-w-6xl px-5 py-8">
+          <p className="text-xs uppercase tracking-[0.22em] text-gold">{WHAT_IS_GSR.kicker}</p>
+          <h2 className="mt-2 font-serif text-4xl">{WHAT_IS_GSR.title}</h2>
+          <p className="mt-3 max-w-2xl leading-relaxed text-ink/80">{WHAT_IS_GSR.body}</p>
+        </div>
+      </section>
       {guest ? <GuestEye duels={guest} /> : null}
       <div className="mx-auto max-w-6xl px-5 py-10 md:py-14">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -88,17 +95,13 @@ export default async function HomePage() {
             Season points
           </Link>
         </div>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/75">
-          The ranking is season points. Prize money stays on the table and stays blank until a sponsor is affixed.
-          Nothing here is a cash prize.
-        </p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/75">The ranking is season points.</p>
         <div className="mt-6 overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wider text-ink/55">
               <tr>
                 <th className="px-3 py-2">Title</th>
                 <th className="px-3 py-2">Season closes</th>
-                <th className="px-3 py-2">Prize money</th>
               </tr>
             </thead>
             <tbody>
@@ -110,7 +113,6 @@ export default async function HomePage() {
                     </Link>
                   </td>
                   <td className="px-3 py-2 text-ink/70">{formatDate(theme.finaleOn)}</td>
-                  <td className="px-3 py-2">{MONEY_BLANK}</td>
                 </tr>
               ))}
             </tbody>

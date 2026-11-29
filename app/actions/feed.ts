@@ -28,6 +28,7 @@ const EMPTY_EYE: EyeSnapshot = {
   badges: [],
   calibrations: 0,
   calibrationHits: 0,
+  streaksOpen: false,
 };
 
 async function signedEye(userId: string): Promise<EyeSnapshot> {

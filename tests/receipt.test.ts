@@ -52,6 +52,8 @@ describe("verdict quorum", () => {
     expect(mondayGate({ judges, quorum: 7 })).toBe("rank");
     expect(holdCopy("QUORUM", 7)).toContain("rolls to next Monday");
     expect(holdCopy("QUORUM", 7)).toContain("not ranked");
+    expect(finalLine(0)).toBeNull();
+    expect(finalLine(6)).toBeNull();
     expect(finalLine(7)).toBe("Judged by 7 qualified judges. Verdict final.");
   });
 });

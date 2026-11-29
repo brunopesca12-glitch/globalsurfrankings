@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RegisterForm } from "@/components/Forms";
 import { readMinimumAge } from "@/lib/min-age";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
+import { walletFieldEnabled } from "@/lib/wallet";
 
 export const metadata: Metadata = { title: "Sign up" };
 
@@ -18,7 +19,7 @@ export default function RegisterPage() {
           : `One person, one account. You must be 13 or older. Ages 13 to 17 need a guardian's email before the account can enter. ${division}`}
       </p>
       <div className="mt-8">
-        <RegisterForm minAge={minAge} />
+        <RegisterForm minAge={minAge} showWallet={walletFieldEnabled()} />
       </div>
       <p className="mt-6 text-sm">
         Already registered?{" "}

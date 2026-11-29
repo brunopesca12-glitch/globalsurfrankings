@@ -122,6 +122,8 @@ model Athlete {
   displayName        String
   slug               String           @unique
   verification       VerificationTier @default(VERIFIED)
+  /// Set only when a real verification check is recorded. The tier alone does not show a badge.
+  verifiedAt         DateTime?
   sex                Sex
   birthDate          DateTime         @db.Date
   country            String           @default("BR")

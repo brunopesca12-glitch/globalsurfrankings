@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
-import { captureWindow, entryVintage } from "@/lib/seasons";
+import { captureWindow, entryVintage, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
@@ -30,17 +30,18 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
+import { ORIGINAL_UPLOAD_MAX_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
-  MAX_VIDEO_BYTES,
   mimeForUpload,
   sha256Hex,
 } from "@/lib/video-bytes";
 
 export type EntryState = { error: string | null };
 
-const TOO_BIG = "That video is too large. Keep it under 64 MB.";
+const TOO_BIG = uploadTooLargeMessage(ORIGINAL_UPLOAD_MAX_BYTES);
+const TOO_BIG_PAGE = uploadTooLargeMessage(SERVER_INTAKE_MAX_BYTES);
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
 const NEED_VIDEO = "Add the video file. Links are not accepted.";
@@ -56,7 +57,7 @@ async function readIntake(formData: FormData): Promise<{ error: string } | Intak
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
 
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_VIDEO_BYTES) return { error: TOO_BIG };
+    if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: TOO_BIG_PAGE };
     if (!acceptedUpload(file.type, file.name)) return { error: BAD_TYPE };
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLikeVideoContainer(bytes)) return { error: UNREADABLE };
@@ -103,6 +104,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const now = new Date();
   const day = saoPauloToday(now);
+  const seasonDay = utcCalendarDay(now);
   const access = athleteAccess(
     {
       birthDate: athlete.birthDate,
@@ -123,14 +125,14 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     modality: String(formData.get("theme") ?? ""),
   });
   if (!bigWave.ok) return stop(bigWave.error);
-  const vintage = entryVintage(day);
+  const vintage = entryVintage(seasonDay);
   const season = await prisma.season.findUnique({
     where: { vintage },
     include: { themes: true },
   });
   if (!season) {
     return {
-      error: vintage === 2026 ? "Preseason is not in the database yet." : "Season One is not in the database yet. Run the seed.",
+      error: vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.",
     };
   }
 
@@ -169,7 +171,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     })),
     isoYear: week.isoYear,
     isoWeek: week.isoWeek,
-    today: now.toISOString().slice(0, 10),
+    today: seasonDay,
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
@@ -199,7 +201,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   }
 
   const footage = parseFootageProbe(probeText);
-  const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(day)) : { outcome: "missing" as const };
+  const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(seasonDay)) : { outcome: "missing" as const };
   if (gate.outcome === "outside") {
     await discardBlob(intake.blobUrl);
     return { error: OUTSIDE_SEASON_MESSAGE };

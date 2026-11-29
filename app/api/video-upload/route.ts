@@ -5,7 +5,7 @@ import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
-import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
+import { ORIGINAL_UPLOAD_MAX_BYTES } from "@/lib/upload-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -50,7 +50,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             "video/ogg",
             "application/octet-stream",
           ],
-          maximumSizeInBytes: MAX_VIDEO_BYTES,
+          maximumSizeInBytes: ORIGINAL_UPLOAD_MAX_BYTES,
           addRandomSuffix: true,
           tokenPayload: session.user.id,
         };

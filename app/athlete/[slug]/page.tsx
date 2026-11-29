@@ -7,9 +7,8 @@ import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
-import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
+import { formatPoints, ordinal, sexLabel, verificationBadge } from "@/lib/format";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
-import { MONEY_BLANK } from "@/lib/prize";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -56,7 +55,11 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">{verificationLabel(athlete.verification)}</p>
+      {verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt }) ? (
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">
+          {verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt })}
+        </p>
+      ) : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-ink/75">
         {CATEGORY_LABEL[category]} · {sexLabel(athlete.sex)}
@@ -65,11 +68,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
         {athlete.club ? ` · ${athlete.club}` : ""}
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-        {[
-          ["Season points", formatPoints(points)],
-          ["Season prize money", MONEY_BLANK],
-          ["Career earnings", MONEY_BLANK],
-        ].map(([label, value]) => (
+        {[["Season points", formatPoints(points)]].map(([label, value]) => (
           <div key={label} className="border border-line bg-white px-3 py-3">
             <dt className="text-xs uppercase tracking-wider text-ink/55">{label}</dt>
             <dd className="mt-1 font-serif text-2xl">{value}</dd>

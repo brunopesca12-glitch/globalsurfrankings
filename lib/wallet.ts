@@ -1,3 +1,12 @@
+/**
+ * Signup and profile wallet field. Off unless GSR_WALLET_FIELD is on.
+ * Payments are off. The column stays. Awaiting a product decision before it is shown.
+ */
+export function walletFieldEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const flag = env.GSR_WALLET_FIELD?.trim().toLowerCase() ?? "";
+  return flag === "on" || flag === "1" || flag === "true";
+}
+
 export const WALLET_NETWORKS = ["ethereum", "solana", "other"] as const;
 export type WalletNetwork = (typeof WALLET_NETWORKS)[number];
 

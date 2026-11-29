@@ -31,7 +31,6 @@ export default function PrivacyPage() {
             <li>For ages 13 to 17, a guardian&apos;s email. After they accept, we store the time, network address, browser, that email, and the terms version. That record stays if the account is deleted.</li>
           )}
           <li>Country, and optionally city, club, a short note, and hashtags.</li>
-          <li>A public wallet network and address, if you choose to save one. Never a seed phrase or a private key.</li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>The unpublished-wave statement you tick, and the terms version and timestamp of your acceptance, on the account and on the entry.</li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
@@ -47,8 +46,7 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">Why</h2>
         <p>
           We use this data to run the account, assign the division, accept or refuse an entry, detect duplicate or
-          already published footage, run peer judging, publish places and season points, keep the prize-money columns
-          ready for a later sponsor, and secure the site. The legal bases are the contract (providing the circuit you
+          already published footage, run peer judging, publish places and season points, and secure the site. The legal bases are the contract (providing the circuit you
           signed up for), legitimate interests (integrity of the rankings, security, and abuse reports), and consent
           where we ask for it, including the terms tick and the unpublished-wave statement.
         </p>
@@ -71,23 +69,13 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
-        <h2 className="font-serif text-3xl text-ink">Wallets and prize money</h2>
-        <p>
-          A wallet address is a public payment destination you type in. We store it so a future prize payment could
-          be addressed to you. While prize money is unpublished we do not send funds and we do not show an invented
-          balance. Wallet addresses you save can appear on a later payment instruction. Do not save an address you do
-          not control.
-        </p>
-      </section>
-
-      <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Who we share with</h2>
         <p>We use processors to host the product:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Vercel, for the application and, when configured, file storage.</li>
-          <li>Neon, for the Postgres database.</li>
+          <li>The host of the application and, when configured, file storage.</li>
+          <li>The host of the database.</li>
           <li>
-            Resend, to send password-reset email
+            The service that sends password-reset email
             {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf, when that mail is configured. If it is
             not sent, we keep the message to send later.
           </li>
@@ -112,10 +100,12 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Your rights</h2>
         <p>
-          You can ask for access, correction, or deletion from your profile. That files a request and sends a
-          confirmation email when mail is configured. The desk works the list. Email privacy@gsr.surf as well. Sex
-          and date of birth stay fixed after signup because they define the division; a correction of a mistake is
-          still available through that request.
+          You can ask for access, correction, or deletion from your profile. We answer within 15 days. Deletion
+          removes or anonymizes the account. A published ranking is not reopened. We may keep a record of a ban, and
+          the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
+          email when mail is configured. The desk works the list. Email privacy@gsr.surf as well. Sex and date of
+          birth stay fixed after signup because they define the division; a correction of a mistake is still available
+          through that request.
         </p>
       </section>
 
@@ -135,8 +125,8 @@ export default function PrivacyPage() {
               After acceptance, the account is ranked under a nickname. There is no public video and no public profile.
               Those pages are not in the sitemap. Search engines are asked not to index the card, the file, and the
               guardian pages. City, club, a note, and hashtags are not kept for a minor, and the public name is a nickname,
-              not a full legal name. We do not store a wallet, and a minor is not paid and does not sit in a paid judging
-              college. On the 18th birthday the profile and videos stay private until the surfer opts in.
+              not a full legal name. A minor is not seated in the Chamber or the Ranked. On the 18th birthday the profile
+              and videos stay private until the surfer opts in.
             </p>
             <p>
               The guardian&apos;s acceptance is separate from the Terms of Use. It says that judges see the video, that the
@@ -159,11 +149,10 @@ export default function PrivacyPage() {
           {adultsOnly
             ? "Coordinates drawn on the picture are not removed, and a visible overlay is sent to review."
             : "Coordinates drawn on the picture are not removed; a minor must confirm the picture has none, and a visible overlay is sent to review."}{" "}
-          If the remux cannot be made, the original stays
-          in private storage with no public URL.{" "}
+          If the remux cannot be made, the original stays in private storage with no public URL.{" "}
           {adultsOnly
-            ? "A private original is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number."
-            : "A minor's private original is kept for 30 days. Everyone else's is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number."}
+            ? "A private original is kept for 90 days."
+            : "A minor's private original is kept for 30 days. Everyone else's is kept for 90 days."}
         </p>
       </section>
 
@@ -188,19 +177,20 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">Retention</h2>
         <p>
           DRAFT. Account data is kept while the account is open and for the period a deletion request needs. A private
-          original video, which may contain location, is kept for 90 days (GSR_ORIGINAL_RETENTION_DAYS) and is not on a
+          original video, which may contain location, is kept for 90 days and is not on a
           public URL. The public copy has no location metadata. Published places and the receipt hashes are kept as the
           ranking record.
         </p>
         <h2 className="font-serif text-3xl text-ink">International transfer</h2>
         <p>
-          DRAFT. The application is hosted on Vercel and the database on Neon, in the United States. That is an
+          DRAFT. The application and the database are hosted in the United States. That is an
           international transfer under LGPD article 33. The lawful basis and the safeguards will be named here before
           launch.
         </p>
         <h2 className="font-serif text-3xl text-ink">How to ask</h2>
         <p>
-          DRAFT. Access, correction, and deletion start on your profile. You can also email privacy@gsr.surf. The desk
+          DRAFT. Access, correction, and deletion start on your profile. You can also email privacy@gsr.surf. We answer
+          within 15 days. Deletion removes or anonymizes the account. A published ranking is not reopened. The desk
           list is the queue that carries the request out.
         </p>
       </section>

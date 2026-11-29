@@ -17,7 +17,7 @@ import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 
 import { slugify } from "@/lib/slug";
-import { parseWallet } from "@/lib/wallet";
+import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type FormState = { error: string | null };
 
@@ -141,11 +141,11 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
   const country = (parsed.data.country ?? "").toUpperCase();
   if (!decision.pending) {
-    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose an edition." };
+    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose a division (Men / Women)." };
     if (!/^[A-Z]{2}$/.test(country)) return { error: "Enter a two-letter country code." };
   }
 
-  const walletText = decision.pending ? "" : (parsed.data.walletAddress?.trim() ?? "");
+  const walletText = decision.pending || !walletFieldEnabled() ? "" : (parsed.data.walletAddress?.trim() ?? "");
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
     return { error: "That wallet address does not match the network. Paste the public address only." };

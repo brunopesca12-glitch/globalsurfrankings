@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
 import { readMinimumAge } from "@/lib/min-age";
-import { MONEY_BLANK } from "@/lib/prize";
+import { NO_PAYMENT_RIGHT } from "@/lib/prize";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Rules" };
@@ -15,8 +15,8 @@ export default function RulesPage() {
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
         GSR runs the competition in public. Surfers enter waves. Judges place them. Every Monday at noon,
-        Brasília time, the places are published. The prize is season points and ranking status. Prize-money columns
-        stay on the athlete and read {MONEY_BLANK} until a sponsor is affixed. No cash prize is offered.
+        Brasília time, the places are published. Season points and ranking status are published. Entry is free.{" "}
+        {NO_PAYMENT_RIGHT}
       </p>
 
       <section className="mt-12">
@@ -49,7 +49,7 @@ export default function RulesPage() {
           Enter a wave that has never been posted on any social network or platform. One wave per week in each
           modality, including Wave Pool. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
-          shape: a pool wave belongs in Wave Pool, an ocean wave does not, a frontside line
+          shape: a Wave Pool entry belongs in Wave Pool, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
           wave by surfers who are 18 or older, and a small-wave performance stays small. The
@@ -78,18 +78,6 @@ export default function RulesPage() {
           other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is that modality&apos;s points for
           the ISO week. Your ten best weekly scores in that modality decide its season. Monday&apos;s verdict is
           computed inside the modality.
-        </p>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="font-serif text-3xl">Prize money</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">
-          Season prize money and career earnings are shown for every athlete. With no sponsor affixed they read{" "}
-          {MONEY_BLANK}. That blank is not a promise and not a balance. Entry is free. A pool verification toll can be
-          switched on later; it is off. Nothing on this site is a cash prize.
-        </p>
-        <p className="mt-3 leading-relaxed text-ink/80">
-          A public wallet address can be saved for a later season. It is not paid while prize money is unpublished.
         </p>
       </section>
 

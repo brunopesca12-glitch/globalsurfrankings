@@ -84,6 +84,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const unsure = entry.voteCommits.filter((commit) => commit.confidence === "UNSURE").length;
   const marked = confident + unsure;
   const hold = holdCopy(entry.holdReason, quorum);
+  const verdictLine = finalLine(distinct, quorum);
   const rootByWeek = new Map(roots.map((root) => [`${root.isoYear}-${root.isoWeek}`, root]));
 
   return (
@@ -100,13 +101,13 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         )}
         {ranked && entry.placement ? ` · ${ordinal(entry.placement.place)}` : " · not ranked"}
       </p>
-      {ranked ? (
-        <p className="mt-4 font-serif text-3xl">{finalLine(distinct)}</p>
-      ) : null}
-      {ranked ? (
-        <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          The place is the panel&apos;s decision, and it is final. GSR records that these judges judged, and that the votes are sealed and can be checked. GSR does not review the merit.
-        </p>
+      {verdictLine ? (
+        <>
+          <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/75">
+            The place is the panel&apos;s decision, and it is final. GSR records that these judges judged, and that the votes are sealed and can be checked. GSR does not review the merit.
+          </p>
+        </>
       ) : null}
       {hold && !ranked ? <p className="mt-4 border border-line bg-white px-4 py-3 text-sm leading-relaxed">{hold}</p> : null}
 
@@ -117,8 +118,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <span className="text-lg text-ink/50"> / {quorum}</span>
         </p>
         <p className="mt-2 text-sm text-ink/70">
-          Calibrated judges qualified for {title}. A judge counts once. The number is {quorum} unless GSR_VERDICT_QUORUM
-          says otherwise. Short of that, the wave is not ranked and rolls to the next Monday.
+          Calibrated judges qualified for {title}. A judge counts once. The quorum is {quorum}. Short of that, the wave
+          is not ranked and rolls to the next Monday.
         </p>
       </section>
 
@@ -165,8 +166,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <section className="mt-8">
         <h2 className="font-serif text-3xl">Check the hashes</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          Each vote is SHA-256 of one line: vote id, the two waves, the choice, the judge code, the time, and a nonce,
-          separated by <span className="font-mono">|</span>. The weekly root is a Merkle tree of those hashes, sorted,
+          Each vote is SHA-256 of one line: vote id, the subject wave, the other wave, the choice, the time, and a
+          nonce, separated by <span className="font-mono">|</span>. The line has no judge id and no judge code. The
+          weekly root is a Merkle tree of those hashes, sorted,
           parent <span className="font-mono">SHA-256(left|right)</span>, odd leaf paired with itself.{" "}
           <Link href="/verify" className="text-ocean">
             Verify a line

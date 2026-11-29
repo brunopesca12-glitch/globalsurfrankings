@@ -7,9 +7,9 @@ import { auth } from "@/lib/auth";
 import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
-import { formatPoints, sexLabel, verificationLabel } from "@/lib/format";
+import { formatPoints, sexLabel, verificationBadge } from "@/lib/format";
+import { walletFieldEnabled } from "@/lib/wallet";
 import { athleteAccess } from "@/lib/minor-privacy";
-import { MONEY_BLANK } from "@/lib/prize";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
@@ -33,7 +33,7 @@ export default async function ProfilePage() {
         <div className="mx-auto max-w-xl px-5 py-12">
           <h1 className="font-serif text-5xl">Finish your profile</h1>
           <p className="mt-4 text-ink/75">
-            Your guardian has accepted. Choose an edition to enter a wave. The date of birth from signup stays as it is.
+            Your guardian has accepted. Choose a division to enter a wave. The date of birth from signup stays as it is.
             The public name is your nickname.
           </p>
           <div className="mt-8">
@@ -69,20 +69,17 @@ export default async function ProfilePage() {
   });
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
+  const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt });
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">{verificationLabel(athlete.verification)}</p>
+      {badge ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{badge}</p> : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
         {CATEGORY_LABEL[category]} · {sexLabel(athlete.sex)}
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-        {[
-          ["Season points", formatPoints(points)],
-          ["Season prize money", MONEY_BLANK],
-          ["Career earnings", MONEY_BLANK],
-        ].map(([label, value]) => (
+        {[["Season points", formatPoints(points)]].map(([label, value]) => (
           <div key={label} className="border border-line bg-white px-3 py-3">
             <dt className="text-xs uppercase tracking-wider text-ink/55">{label}</dt>
             <dd className="mt-1 font-serif text-2xl">{value}</dd>
@@ -116,14 +113,16 @@ export default async function ProfilePage() {
           hashtags={athlete.hashtags.join(", ")}
           walletNetwork={athlete.walletNetwork ?? ""}
           walletAddress={athlete.walletAddress ?? ""}
-          showWallet={access.wallet}
+          showWallet={access.wallet && walletFieldEnabled()}
           privateProfile={!access.publicProfile}
         />
       </div>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Your data</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Ask for a copy, a correction, or deletion. Deletion is a request. The desk carries it out. A published ranking is not reopened.
+          Ask for a copy, a correction, or deletion. We answer a deletion request within 15 days. The account is removed
+          or anonymized. A published ranking is not reopened. Hashes that keep a banned wave from being entered again
+          can stay.
         </p>
         <PrivacyRequestForm />
         <p className="mt-4 text-sm">

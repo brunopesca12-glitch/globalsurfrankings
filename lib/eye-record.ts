@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
-import { eyeBadges, eyeLevel, eyeScore, dailyStreak, saoPauloDate, weeklyStreak, type Badge, type EyeLevel } from "@/lib/eye";
+import { eyeBadges, eyeLevel, eyeScore, dailyStreak, saoPauloDate, streakView, weeklyStreak, type Badge, type EyeLevel } from "@/lib/eye";
+import { athleteAccess } from "@/lib/minor-privacy";
 
 export type EyeSnapshot = {
   score: number;
@@ -10,6 +11,7 @@ export type EyeSnapshot = {
   badges: Badge[];
   calibrations: number;
   calibrationHits: number;
+  streaksOpen: boolean;
 };
 
 function dateOnly(day: string): Date {
@@ -52,6 +54,31 @@ export async function loadEyeSnapshot(
   const days = rows.map((row) => row.day.toISOString().slice(0, 10));
   const today = saoPauloDate(now);
   const streak = dailyStreak(days, today);
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      birthDate: true,
+      accountStatus: true,
+      signedUpMinor: true,
+      publicOptIn: true,
+      athlete: { select: { birthDate: true } },
+    },
+  });
+  const access = athleteAccess(
+    {
+      birthDate: user?.athlete?.birthDate ?? user?.birthDate ?? null,
+      accountStatus: user?.accountStatus ?? "ACTIVE",
+      signedUpMinor: user?.signedUpMinor ?? false,
+      publicOptIn: user?.publicOptIn ?? false,
+    },
+    now,
+  );
+  const streaks = streakView({
+    band: access.band,
+    daily: streak.streak,
+    weekly: weeklyStreak(days, today),
+    freezes: streak.freezes,
+  });
   let duels = 0;
   let calibrations = 0;
   let calibrationHits = 0;
@@ -64,15 +91,16 @@ export async function loadEyeSnapshot(
   return {
     score,
     level: eyeLevel(score),
-    daily: streak.streak,
-    weekly: weeklyStreak(days, today),
-    freezes: streak.freezes,
+    daily: streaks.daily,
+    weekly: streaks.weekly,
+    freezes: streaks.freezes,
+    streaksOpen: streaks.open,
     badges: eyeBadges({
       duels,
       calibrations,
       calibrationHits,
-      dailyStreak: streak.streak,
-      freezes: streak.freezes,
+      dailyStreak: streaks.daily,
+      freezes: streaks.freezes,
       eye: score,
       verdicts,
     }),

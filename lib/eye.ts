@@ -1,3 +1,4 @@
+import type { AgeBand } from "@/lib/age";
 import { isoWeek, weekKey } from "@/lib/iso-week";
 
 export const EYE_LEVELS = ["Shorebreak", "Lineup", "Channel", "Tower", "Golden Eye"] as const;
@@ -43,6 +44,21 @@ export function eyeLevel(score: number): EyeLevel {
 }
 
 export type Badge = { id: string; name: string; detail: string };
+
+/** Daily and weekly streaks, and the badges that come from them, are off from 13 through 17. Age is the band on the current date. */
+export function streaksOpenForBand(band: AgeBand | null): boolean {
+  return band === "18+";
+}
+
+export function streakView(input: {
+  band: AgeBand | null;
+  daily: number;
+  weekly: number;
+  freezes: number;
+}): { open: boolean; daily: number; weekly: number; freezes: number } {
+  if (!streaksOpenForBand(input.band)) return { open: false, daily: 0, weekly: 0, freezes: 0 };
+  return { open: true, daily: input.daily, weekly: input.weekly, freezes: input.freezes };
+}
 
 export function eyeBadges(input: {
   duels: number;

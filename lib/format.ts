@@ -45,6 +45,15 @@ export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO"): string {
   return tier === "VERIFIED_PRO" ? "Verified Pro" : "Verified";
 }
 
+/** The badge is shown only after a real verification check is recorded. The tier alone is not enough. */
+export function verificationBadge(input: {
+  tier: "VERIFIED" | "VERIFIED_PRO";
+  verifiedAt: Date | null;
+}): string | null {
+  if (!input.verifiedAt) return null;
+  return verificationLabel(input.tier);
+}
+
 export function environmentLabel(environment: "OCEAN" | "POOL"): string {
   return environment === "OCEAN" ? "Ocean" : "Pool";
 }

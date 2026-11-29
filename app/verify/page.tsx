@@ -34,10 +34,7 @@ export default function VerifyPage() {
           with no partner is paired with itself. An empty week hashes the empty string. Checking the root checks that
           the votes were sealed. It does not name a judge.
         </p>
-        <p>
-          The same steps are in <span className="font-mono">scripts/verify-receipt.ts</span> and{" "}
-          <span className="font-mono">lib/receipt.ts</span>.
-        </p>
+        <p>Anyone can recompute the hash from that line. Checking the root does not name a judge.</p>
       </div>
       <VerifyDesk />
     </div>

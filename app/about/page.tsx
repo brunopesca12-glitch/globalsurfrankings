@@ -5,7 +5,6 @@ import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
 import { EDITIONS } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
-import { MONEY_BLANK } from "@/lib/prize";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -22,7 +21,7 @@ export default async function AboutPage() {
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
             An asynchronous world circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday at noon, Brasília time. You film the wave, you
-            enter it, and it receives a place. Ocean entry is free.
+            enter it, and it receives a place. Entry is free.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/ranking" className="bg-paper px-5 py-3 text-ocean">
@@ -44,9 +43,8 @@ export default async function AboutPage() {
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl md:grid-cols-3">
           {[
-            ["Free", "Ocean and pool entry. No membership, no banked waves. Athletes do not pay."],
-            ["Points", "Season points and ranking status are the prize. Your ten best weekly scores decide the season."],
-            [MONEY_BLANK, "Season prize money and career earnings stay on the profile and stay blank until a sponsor is affixed."],
+            ["Free", "Entry is free. No membership and no banked waves."],
+            ["Points", "Season points and ranking status. Your ten best weekly scores decide the season."],
           ].map(([title, body]) => (
             <div key={title} className="border-line px-5 py-10 md:border-r md:last:border-r-0">
               <p className="font-serif text-5xl text-ocean">{title}</p>
@@ -110,9 +108,7 @@ export default async function AboutPage() {
       <section className="mx-auto max-w-6xl px-5 py-16">
         <h2 className="font-serif text-4xl">Points first.</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-          Every athlete has season points, season prize money, and career earnings. Season points are live. Prize
-          money and career earnings stay on the page and read {MONEY_BLANK} until a sponsor is affixed. There is no
-          cash prize and no escrow to collect.
+          Every athlete has season points. Season points are live.
         </p>
         <Link href="/ranking" className="mt-6 inline-block border border-ocean px-4 py-2 text-ocean">
           See the rankings

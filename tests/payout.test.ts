@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { FOUNDING } from "@/lib/constitution";
 import { foundingEditionTables, paidPlaceCount, payoutCents, payoutSharesBps } from "@/lib/payout";
 
 describe("season-table payout law", () => {
@@ -58,10 +57,10 @@ describe("season-table payout law", () => {
     expect(Math.max(...tail) - Math.min(...tail)).toBeLessThanOrEqual(1);
   });
 
-  it("builds the founding division tables from field share × the season tables", () => {
-    const tables = foundingEditionTables(FOUNDING.seasonTableUsd * 100);
+  it("splits a season table across the four divisions by field share", () => {
+    const tables = foundingEditionTables(100_000);
     expect(tables).toHaveLength(4);
-    expect(tables.reduce((sum, table) => sum + table.seasonTableCents, 0)).toBe(206_700_000);
-    for (const table of tables) expect(table.seasonTableCents).toBe(51_675_000);
+    expect(tables.reduce((sum, table) => sum + table.seasonTableCents, 0)).toBe(100_000);
+    for (const table of tables) expect(table.seasonTableCents).toBe(25_000);
   });
 });

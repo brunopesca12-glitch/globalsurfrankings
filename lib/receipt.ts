@@ -169,7 +169,9 @@ export function holdCopy(reason: "NONE" | "QUORUM", quorum: number): string | nu
   return null;
 }
 
-export function finalLine(judges: number): string {
+/** "Verdict final" only after the quorum of qualified judges is in. */
+export function finalLine(judges: number, quorum = DEFAULT_VERDICT_QUORUM): string | null {
+  if (!Number.isInteger(judges) || judges < quorum) return null;
   const noun = judges === 1 ? "judge" : "judges";
   return `Judged by ${judges} qualified ${noun}. Verdict final.`;
 }

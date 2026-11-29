@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readBoardDivision } from "@/lib/board-link";
-import { MONEY_BLANK } from "@/lib/prize";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_CODES, CATEGORY_LABEL } from "@/lib/category";
 import { getEditionBoard } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
 import { CollegeVerdictLine } from "@/components/CollegeVerdict";
-import { environmentLabel, formatDate, formatPoints, sexLabel, verificationLabel } from "@/lib/format";
+import { environmentLabel, formatDate, formatPoints, sexLabel, verificationBadge } from "@/lib/format";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 export const metadata: Metadata = { title: "Board" };
@@ -89,7 +88,6 @@ export default async function BoardPage({
                   <th className="px-3 py-2">Place</th>
                   <th className="px-3 py-2">Athlete</th>
                   <th className="px-3 py-2">Points</th>
-                  <th className="px-3 py-2">Prize</th>
                   <th className="px-3 py-2">Wave</th>
                 </tr>
               </thead>
@@ -109,7 +107,10 @@ export default async function BoardPage({
                         <span className="mt-1 block text-xs uppercase tracking-wider text-ink/55">
                           {access.publicProfile ? (
                             <>
-                              {verificationLabel(row.athlete.verification)}
+                              {verificationBadge({
+                                tier: row.athlete.verification,
+                                verifiedAt: row.athlete.verifiedAt,
+                              })}
                               {row.athlete.city ? ` · ${row.athlete.city}` : ""}
                             </>
                           ) : (
@@ -119,7 +120,6 @@ export default async function BoardPage({
                         <CollegeVerdictLine verdicts={row.verdicts} finalPlace={row.place} />
                       </td>
                       <td className="px-3 py-3">{formatPoints(row.points)}</td>
-                      <td className="px-3 py-3">{MONEY_BLANK}</td>
                       <td className="px-3 py-3">
                         <span className="block">{environmentLabel(row.environment)}</span>
                         {access.publicProfile ? <span className="text-ink/60">{row.spot}</span> : null}

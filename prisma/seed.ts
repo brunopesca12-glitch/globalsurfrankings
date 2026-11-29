@@ -341,6 +341,8 @@ async function main() {
   });
 
   const barrelEntries: { id: string; place: number }[] = [];
+  // Board fixtures only. No judges are stored, so this is not a final verdict.
+  // verifiedAt stays unset, so the site does not show a Verified badge.
   for (const [index, slug] of barrelOrder.entries()) {
     const athlete = bySlug.get(slug)!;
     const entry = await prisma.entry.create({

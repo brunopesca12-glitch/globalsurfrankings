@@ -22,7 +22,7 @@ export function Footer() {
             Privacy
           </Link>
         </p>
-        <p>GlobalSurfRankings.com</p>
+        <p>gsr.surf</p>
       </div>
     </footer>
   );
