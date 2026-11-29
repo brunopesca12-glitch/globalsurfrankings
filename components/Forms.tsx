@@ -36,7 +36,7 @@ function useSubmitLock(state: { error: string | null }) {
   return { locked, guard };
 }
 
-export function BirthDateField({ minAge = 13 }: { minAge?: MinimumAge }) {
+export function BirthDateField({ minAge }: { minAge: MinimumAge }) {
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
@@ -127,7 +127,7 @@ export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
   );
 }
 
-export function RegisterForm({ minAge = 13 }: { minAge?: MinimumAge }) {
+export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");

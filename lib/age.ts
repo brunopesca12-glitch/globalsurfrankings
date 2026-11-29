@@ -1,5 +1,5 @@
 import { ageOn, parseDateOnly } from "@/lib/category";
-import { underageMessage, type MinimumAge } from "@/lib/min-age";
+import { readMinimumAge, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { appNow } from "@/lib/qa-clock";
 
 /** Calendar day in Brasília. Brazil has no daylight saving, so this is UTC−3. */
@@ -54,8 +54,21 @@ export function bandNeedsGuardian(band: AgeBand): boolean {
   return band === "13-15" || band === "16-17";
 }
 
-/** True when the person is at least `years` old on `today` (YYYY-MM-DD). */
-export function meetsMinimumAge(birthIso: string, todayIso: string, years = MINIMUM_AGE): boolean {
+/** Entry and upload both use this. Pass `minAge` in tests; otherwise the flag is read. */
+export function accountAgeGate(input: {
+  birthIso: string;
+  todayIso: string;
+  minAge?: MinimumAge;
+}): { ok: true } | { ok: false; error: string } {
+  const minAge = input.minAge ?? readMinimumAge();
+  if (!meetsMinimumAge(input.birthIso, input.todayIso, minAge)) {
+    return { ok: false, error: underageMessage(minAge) };
+  }
+  return { ok: true };
+}
+
+/** True when the person is at least `years` old on `today` (YYYY-MM-DD). Omitted years use `readMinimumAge`. */
+export function meetsMinimumAge(birthIso: string, todayIso: string, years: number = readMinimumAge()): boolean {
   const age = completedYears(birthIso, todayIso);
   return age != null && age >= years;
 }

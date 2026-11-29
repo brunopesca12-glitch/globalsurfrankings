@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { birthIsoForAge, decideSignup } from "@/lib/age";
+import { accountAgeGate, birthIsoForAge, decideSignup } from "@/lib/age";
 import { bigWaveDecision, BIG_WAVE_SLUG, BIG_WAVE_UNDERAGE_MESSAGE } from "@/lib/big-wave";
+import { verdictMailAllowed } from "@/lib/monday";
 import { guardiansOpen, parseMinimumAge, underageMessage } from "@/lib/min-age";
 import { athleteAccess, surfaceIsOpen } from "@/lib/minor-privacy";
+import { seedRoster, skipSeedLine } from "@/lib/seed-roster";
+import { qaFixturePlan, QA_ACCEPTED_EMAIL, QA_PENDING_EMAIL } from "../prisma/qa-fixtures";
 import { SEASON_ONE } from "@/lib/seasons";
 
 const AS_OF = SEASON_ONE.ageAsOf;
@@ -65,6 +68,55 @@ describe("GSR_MIN_AGE", () => {
       error: BIG_WAVE_UNDERAGE_MESSAGE,
     });
     expect(bigWaveDecision({ birthIso: turned18, onIso: AS_OF, modality: BIG_WAVE_SLUG })).toEqual({ ok: true });
+  });
+});
+
+describe("18 mode gates", () => {
+  const today = "2027-10-31";
+
+  it("blocks entry and upload for anyone under 18", () => {
+    const minor = birthIsoForAge(16, today);
+    const adult = birthIsoForAge(18, today);
+    expect(accountAgeGate({ birthIso: minor, todayIso: today, minAge: 18 })).toEqual({
+      ok: false,
+      error: underageMessage(18),
+    });
+    expect(accountAgeGate({ birthIso: adult, todayIso: today, minAge: 18 })).toEqual({ ok: true });
+    expect(accountAgeGate({ birthIso: minor, todayIso: today, minAge: 13 })).toEqual({ ok: true });
+  });
+
+  it("skips Ana Luz and the QA minors, including waves, judge duty, and guardian rows", () => {
+    const roster = seedRoster(
+      [
+        { email: "ana.luz@gsr.surf", slug: "ana-luz", birthDate: "2011-05-05", duty: true },
+        { email: "marina.alves@gsr.surf", slug: "marina-alves", birthDate: "1998-02-02", duty: true },
+      ],
+      today,
+      18,
+    );
+    expect(roster.skipped.map((person) => person.slug)).toEqual(["ana-luz"]);
+    expect(roster.kept.map((person) => person.slug)).toEqual(["marina-alves"]);
+    expect(skipSeedLine(roster.skipped[0]!)).toContain("ana.luz@gsr.surf");
+    expect(skipSeedLine(roster.skipped[0]!)).toContain("judge duty");
+    expect(skipSeedLine(roster.skipped[0]!)).toContain("no wave");
+    expect(skipSeedLine(roster.skipped[0]!)).toContain("no guardian row");
+    expect(seedRoster(roster.skipped, today, 13).kept).toHaveLength(1);
+    const skippedQa = qaFixturePlan(18);
+    expect(skippedQa.create).toBe(false);
+    expect(skippedQa.lines.join(" ")).toContain(QA_PENDING_EMAIL);
+    expect(skippedQa.lines.join(" ")).toContain(QA_ACCEPTED_EMAIL);
+    expect(skippedQa.lines.join(" ")).toContain("guardian row");
+    expect(qaFixturePlan(13).create).toBe(true);
+  });
+
+  it("keeps Monday mail away from under-18 surfers and from minors without consent", () => {
+    const minor = birthIsoForAge(16, today);
+    const adult = birthIsoForAge(30, today);
+    expect(verdictMailAllowed({ birthIso: minor, hasAcceptedConsent: true, todayIso: today, minAge: 18 })).toBe(false);
+    expect(verdictMailAllowed({ birthIso: minor, hasAcceptedConsent: false, todayIso: today, minAge: 13 })).toBe(false);
+    expect(verdictMailAllowed({ birthIso: minor, hasAcceptedConsent: true, todayIso: today, minAge: 13 })).toBe(true);
+    expect(verdictMailAllowed({ birthIso: adult, hasAcceptedConsent: false, todayIso: today, minAge: 18 })).toBe(true);
+    expect(verdictMailAllowed({ birthIso: null, hasAcceptedConsent: true, todayIso: today, minAge: 13 })).toBe(false);
   });
 });
 

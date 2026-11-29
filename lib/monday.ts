@@ -1,5 +1,7 @@
+import { ageBand, meetsMinimumAge, saoPauloToday } from "@/lib/age";
 import { prisma } from "@/lib/db";
 import { VERDICT_FROM, sendVerdictEmail, verdictLetter } from "@/lib/mailer";
+import { readMinimumAge, type MinimumAge } from "@/lib/min-age";
 
 export function cronAuthorized(authorization: string | null, secret: string | undefined): boolean {
   const key = secret?.trim() ?? "";
@@ -17,6 +19,19 @@ export function isSaoPauloMonday(now: Date): boolean {
   return weekday.startsWith("Mon");
 }
 
+/** Below the floor, or still under 18 without an accepted guardian consent, gets no mail. */
+export function verdictMailAllowed(input: {
+  birthIso: string | null;
+  hasAcceptedConsent: boolean;
+  todayIso: string;
+  minAge: MinimumAge;
+}): boolean {
+  if (!input.birthIso || !meetsMinimumAge(input.birthIso, input.todayIso, input.minAge)) return false;
+  const band = ageBand(input.birthIso, input.todayIso);
+  if (band !== "18+" && !input.hasAcceptedConsent) return false;
+  return true;
+}
+
 export async function notifyMondayVerdict(origin: string): Promise<{
   sent: number;
   failed: number;
@@ -32,7 +47,17 @@ export async function notifyMondayVerdict(origin: string): Promise<{
             include: {
               placement: { select: { place: true } },
               theme: { select: { name: true, slug: true } },
-              athlete: { include: { user: { select: { email: true, name: true } } } },
+              athlete: {
+                include: {
+                  user: {
+                    select: {
+                      email: true,
+                      name: true,
+                      guardianConsents: { where: { revokedAt: null }, select: { id: true }, take: 1 },
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -43,13 +68,26 @@ export async function notifyMondayVerdict(origin: string): Promise<{
 
   const byEmail = new Map<string, { name: string; lines: { place: number; title: string }[] }>();
   const seen = new Set<string>();
+  const todayIso = saoPauloToday();
+  const minAge = readMinimumAge();
   for (const verdict of run.verdicts) {
     if (seen.has(verdict.entryId)) continue;
     seen.add(verdict.entryId);
     const place = verdict.entry.placement?.place;
     if (!place) continue;
-    const email = verdict.entry.athlete.user.email;
-    const current = byEmail.get(email) ?? { name: verdict.entry.athlete.user.name, lines: [] };
+    const athlete = verdict.entry.athlete;
+    if (
+      !verdictMailAllowed({
+        birthIso: athlete.birthDate.toISOString().slice(0, 10),
+        hasAcceptedConsent: athlete.user.guardianConsents.length > 0,
+        todayIso,
+        minAge,
+      })
+    ) {
+      continue;
+    }
+    const email = athlete.user.email;
+    const current = byEmail.get(email) ?? { name: athlete.user.name, lines: [] };
     current.lines.push({ place, title: verdict.entry.theme.name });
     byEmail.set(email, current);
   }

@@ -160,8 +160,10 @@ export default function PrivacyPage() {
             ? "Coordinates drawn on the picture are not removed, and a visible overlay is sent to review."
             : "Coordinates drawn on the picture are not removed; a minor must confirm the picture has none, and a visible overlay is sent to review."}{" "}
           If the remux cannot be made, the original stays
-          in private storage with no public URL. A minor&apos;s private original is kept for 30 days. Everyone
-          else&apos;s is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number.
+          in private storage with no public URL.{" "}
+          {adultsOnly
+            ? "A private original is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number."
+            : "A minor's private original is kept for 30 days. Everyone else's is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number."}
         </p>
       </section>
 
