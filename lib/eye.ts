@@ -4,12 +4,13 @@ import { isoWeek, weekKey } from "@/lib/iso-week";
 export const EYE_LEVELS = ["Shorebreak", "Lineup", "Channel", "Tower", "Golden Eye"] as const;
 export type EyeLevel = (typeof EYE_LEVELS)[number];
 
-const LEVEL_FLOORS: { name: EyeLevel; min: number }[] = [
-  { name: "Golden Eye", min: 90 },
-  { name: "Tower", min: 75 },
-  { name: "Channel", min: 60 },
-  { name: "Lineup", min: 40 },
+/** Inclusive floors, low to high. The score is 0–100. */
+export const EYE_LEVEL_FLOORS: readonly { name: EyeLevel; min: number }[] = [
   { name: "Shorebreak", min: 0 },
+  { name: "Lineup", min: 40 },
+  { name: "Channel", min: 60 },
+  { name: "Tower", min: 75 },
+  { name: "Golden Eye", min: 90 },
 ];
 
 function clamp(value: number, lo: number, hi: number): number {
@@ -40,7 +41,11 @@ export function eyeScore(input: {
 
 export function eyeLevel(score: number): EyeLevel {
   const value = clamp(Math.round(score), 0, 100);
-  return LEVEL_FLOORS.find((level) => value >= level.min)?.name ?? "Shorebreak";
+  let name: EyeLevel = "Shorebreak";
+  for (const level of EYE_LEVEL_FLOORS) {
+    if (value >= level.min) name = level.name;
+  }
+  return name;
 }
 
 export type Badge = { id: string; name: string; detail: string };

@@ -117,6 +117,45 @@ export default async function AboutPage() {
 
       <section className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="font-serif text-4xl">Sponsors, surfers, judges</h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
+            The questions each of you would otherwise have to ask, including the{" "}
+            <Link href="/terms" className="text-ocean">
+              Terms
+            </Link>{" "}
+            and the{" "}
+            <Link href="/privacy" className="text-ocean">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-3 text-sm">
+            <li>
+              <Link href="/sponsors" className="border border-ocean px-4 py-2 text-ocean">
+                Sponsors
+              </Link>
+            </li>
+            <li>
+              <Link href="/surfers" className="border border-ocean px-4 py-2 text-ocean">
+                Surfers
+              </Link>
+            </li>
+            <li>
+              <Link href="/judges" className="border border-ocean px-4 py-2 text-ocean">
+                Judges
+              </Link>
+            </li>
+            <li>
+              <Link href="/faq" className="border border-ocean px-4 py-2 text-ocean">
+                FAQ
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="font-serif text-4xl">Coming in future seasons</h2>
           <ul className="mt-6 grid gap-2 sm:grid-cols-2">
             {FUTURE_THEMES.map((name) => (

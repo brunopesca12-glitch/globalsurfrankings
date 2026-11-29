@@ -2,25 +2,13 @@ import type { MetadataRoute } from "next";
 import { THEMES } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { athleteAccess, indexablePaths } from "@/lib/minor-privacy";
+import { staticSitemapPaths } from "@/lib/public-site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticPaths = [
-    "/",
-    "/about",
-    "/rules",
-    "/terms",
-    "/privacy",
-    "/calendar",
-    "/ranking",
-    "/videos",
-    "/hashboards",
-    "/sign-in",
-    "/sign-up",
-    ...THEMES.map((theme) => `/board/${theme.slug}`),
-  ];
+  const staticPaths = staticSitemapPaths(THEMES.map((theme) => `/board/${theme.slug}`));
   const athletes = await prisma.athlete.findMany({
     select: { slug: true, birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
   });

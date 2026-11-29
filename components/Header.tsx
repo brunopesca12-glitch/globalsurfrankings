@@ -3,15 +3,7 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
-
-const links = [
-  { href: "/lineup", label: "Lineup" },
-  { href: "/videos", label: "Videos" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/ranking", label: "Rankings" },
-  { href: "/hashboards", label: "Hashboards" },
-  { href: "/about", label: "About" },
-];
+import { HEADER_LINKS } from "@/lib/public-site";
 
 type HeaderViewer =
   | { signedIn: false }
@@ -62,7 +54,7 @@ export async function Header() {
           <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 sm:inline">Global Surf Rankings</span>
         </Link>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          {links.map((link) => (
+          {HEADER_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
               {link.label}
             </Link>
