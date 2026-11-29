@@ -28,12 +28,7 @@ export function isBoardDropOpen(now: Date): boolean {
   return clock.weekday === 1 && clock.hour >= BOARD_DROP_HOUR;
 }
 
-export function cronAuthorized(authorization: string | null, secret: string | undefined): boolean {
-  const key = secret?.trim() ?? "";
-  if (!key) return false;
-  const header = authorization?.trim() ?? "";
-  return header === `Bearer ${key}`;
-}
+export { cronAuthorized } from "@/lib/cron-auth";
 
 /** Public sentence for the next board drop. After Monday noon it is past tense. */
 export function mondayCountdown(now: Date): string {

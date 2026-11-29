@@ -40,5 +40,7 @@ describe("Monday board drop", () => {
     expect(cronAuthorized(null, undefined)).toBe(false);
     expect(cronAuthorized("Bearer secret", "secret")).toBe(true);
     expect(cronAuthorized("Bearer other", "secret")).toBe(false);
+    expect(cronAuthorized("Bearer secret-extra", "secret")).toBe(false);
+    expect(() => cronAuthorized("nope", "secret")).not.toThrow();
   });
 });

@@ -77,6 +77,7 @@ export default function PrivacyPage() {
           </li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
           <li>Reports that a wave was already published, and notes on that review.</li>
+          <li>When a judge opens a minor&apos;s video, the judge&apos;s account, the entry, and the time.</li>
         </ul>
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
@@ -135,7 +136,7 @@ export default function PrivacyPage() {
           Account data and entries stay for the season and for as long as the rankings that depend on them are
           published. Password-reset tokens expire after 60 minutes and are single-use. Host logs are kept for
           security for a limited period. You can ask us to delete an account. We may retain a record of a ban, and
-          the hashes needed to keep a banned wave from being entered again.
+          the hashes needed to keep a banned wave from being entered again. The judge-access log is kept for five years and then deleted.
         </p>
       </section>
 
@@ -147,7 +148,7 @@ export default function PrivacyPage() {
           the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
           email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
-          through that request.
+          through that request. You can ask about the judge-access log; we delete it after five years, including the minimized row kept if the account or the entry is deleted.
         </p>
       </section>
 

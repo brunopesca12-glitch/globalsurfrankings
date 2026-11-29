@@ -245,6 +245,7 @@ export function PtPrivacy() {
           </li>
           <li>Cédulas de julgamento: quais ondas você comparou e a ordem que guardou. Cédulas individuais não são publicadas.</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
+          <li>Quando um juiz abre o vídeo de um menor, a conta do juiz, o envio e a hora.</li>
         </ul>
         <p>
           O servidor também recebe dados técnicos usuais: endereço IP, tipo de navegador e a hora do pedido, nos
@@ -306,7 +307,7 @@ export function PtPrivacy() {
           publicados. Os tokens de redefinição de senha expiram depois de 60 minutos e são de uso único. Os registros
           do hospedeiro são guardados por segurança por um período limitado. Você pode pedir que apaguemos uma conta.
           Podemos reter um registro de banimento, e os hashes necessários para impedir que uma onda banida seja
-          inscrita de novo.
+          inscrita de novo. O registro de acesso do juiz é guardado por cinco anos e depois apagado.
         </p>
       </section>
 
@@ -318,7 +319,7 @@ export function PtPrivacy() {
           os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
           está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
-          continua disponível por esse pedido.
+          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o apagamos depois de cinco anos, inclusive a linha minimizada que resta se a conta ou o envio for apagado.
         </p>
       </section>
 

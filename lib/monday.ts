@@ -1,14 +1,10 @@
 import { ageBand, meetsMinimumAge, saoPauloToday } from "@/lib/age";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { prisma } from "@/lib/db";
 import { VERDICT_FROM, sendVerdictEmail, verdictLetter } from "@/lib/mailer";
 import { readMinimumAge, type MinimumAge } from "@/lib/min-age";
 
-export function cronAuthorized(authorization: string | null, secret: string | undefined): boolean {
-  const key = secret?.trim() ?? "";
-  if (!key) return false;
-  const header = authorization?.trim() ?? "";
-  return header === `Bearer ${key}`;
-}
+export { cronAuthorized };
 
 /** Monday noon America/Sao_Paulo. Vercel cron is a fixed UTC value (`0 15 * * 1`). Brazil has had no DST since 2019 (Decreto 9.772/2019). If DST returns (UTC−2), change the cron to `0 14 * * 1` so the drop stays at noon São Paulo; do not change the UTC week boundary. */
 export function isSaoPauloMonday(now: Date): boolean {

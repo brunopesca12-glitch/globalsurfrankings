@@ -66,3 +66,15 @@ export function judgeAccessExpired(row: Pick<JudgeAccessRow, "createdAt" | "purg
 export function judgeAccessDueForDeletion<T extends Pick<JudgeAccessRow, "createdAt" | "purgeAfter">>(rows: readonly T[], now: Date): T[] {
   return rows.filter((row) => judgeAccessExpired(row, now));
 }
+
+/** Null when the secret is missing, an id is gone, or both hashes are already stored. */
+export function hashBackfillPatch(
+  row: { userId: string | null; entryId: string | null; judgeHash: string | null; entryHash: string | null },
+  secret: string,
+): { judgeHash: string; entryHash: string } | null {
+  const key = secret.trim();
+  if (!key || !row.userId || !row.entryId) return null;
+  if (row.judgeHash && row.entryHash) return null;
+  const ids = judgeAccessPseudonyms(row.userId, row.entryId, key);
+  return { judgeHash: row.judgeHash ?? ids.judgeHash, entryHash: row.entryHash ?? ids.entryHash };
+}
