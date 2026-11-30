@@ -8,7 +8,7 @@ export type Environment = "OCEAN" | "POOL";
 
 export type EntryDecision =
   | { ok: true; tollCents: number }
-  | { ok: false; code: "DUTY" | "THEME_CLOSED" | "CATEGORY" | "ENVIRONMENT" | "VIDEO" }
+  | { ok: false; code: "THEME_CLOSED" | "CATEGORY" | "ENVIRONMENT" | "VIDEO" }
   | { ok: false; code: "QUOTA"; modalityName: string };
 
 export function themeIsOpen(finaleOn: string, today: string): boolean {
@@ -48,7 +48,6 @@ export function quotaMessage(modalityName: string): string {
 }
 
 export function decideEntry(input: {
-  dutyCurrent: boolean;
   environment: Environment;
   theme: Pick<ThemeDefinition, "slug" | "name" | "categories" | "finaleOn" | "oceanOnly" | "poolOnly">;
   category: CategoryCode;
@@ -60,7 +59,6 @@ export function decideEntry(input: {
   /** Overrides the env pool fee. Tests pass this. Production reads GSR_POOL_FEE_CENTS. */
   poolTollCents?: number;
 }): EntryDecision {
-  if (!input.dutyCurrent) return { ok: false, code: "DUTY" };
   if (!themeAllowsCategory(input.theme, input.category)) {
     return { ok: false, code: "CATEGORY" };
   }
@@ -79,7 +77,6 @@ export function decideEntry(input: {
 }
 
 export const ENTRY_REJECTION: Record<Exclude<EntryDecision, { ok: true }>["code"], string> = {
-  DUTY: "Judging duty is not current. A wave joins Monday's verdict only when the queue is up to date.",
   QUOTA: "One wave per week in each modality.",
   THEME_CLOSED: "This event has closed. The finale has passed.",
   CATEGORY: "This event does not constitute your category's ranking.",

@@ -243,8 +243,8 @@ export function PtJudges() {
             resultado se confirma, serão publicados nas <Link href="/pt/rules">Regras</Link> antes da abertura.
           </p>
           <p>
-            Surfistas que competem também ajudam a julgar outras ondas — faz parte de entrar no circuito. Esta página é
-            para quem quer se candidatar a julgar, compita ou não.
+            Surfistas que competem também podem julgar outras ondas. Esta página é para quem quer se candidatar a
+            julgar, compita ou não.
           </p>
         </div>
       </section>

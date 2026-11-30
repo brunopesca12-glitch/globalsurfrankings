@@ -14,7 +14,6 @@ import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
 import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
@@ -29,7 +28,6 @@ import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { attestationGiven, decideSubmission } from "@/lib/submission-check";
-import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
@@ -175,12 +173,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
     select: { isoYear: true, isoWeek: true, theme: { select: { slug: true } } },
   });
-  const queue = await ensureWeeklyQueue(session.user.id);
   const videoField = String(formData.get("videoUrl") ?? "").trim();
   const hasFile = formData.get("video") instanceof File && (formData.get("video") as File).size > 0;
   const hasBlob = String(formData.get("blobUrl") ?? "").trim().length > 0;
   const decision = decideEntry({
-    dutyCurrent: dutyIsCurrent(queue.pending),
     environment,
     theme: catalogue,
     category,

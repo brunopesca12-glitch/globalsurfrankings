@@ -48,7 +48,7 @@ Três portas, no mesmo bloco, com o mesmo peso visual. Cada uma leva à página 
 Bloco curto, em quatro passos. Sem fórmula de pontos e sem jargão interno (ballot, desk, college, hashboard).
 
 1. **Você envia uma onda.** Uma por semana, em cada modalidade. O filme é o que a câmera viu — sem corte, sem trilha, sem letreiro. A mesma onda não entra em duas modalidades, e a onda precisa ter sido surfada naquela semana. A semana de competição corre em UTC: no Brasil, de domingo às 21h até o domingo seguinte às 20h59.
-2. **Juízes comparam as ondas, à cega.** A onda não recebe nota: recebe um lugar. Quem julga não vê o nome do surfista e não julga a própria onda. Quem envia uma onda na semana também compara outras ondas daquela semana. A inscrição entra no quadro quando essa fila da semana está completa.
+2. **Juízes comparam as ondas, à cega.** A onda não recebe nota: recebe um lugar. Quem julga não vê o nome do surfista e não julga a própria onda.
 3. **Toda segunda, ao meio-dia de Brasília, sai o quadro.** É o veredito da semana, em cada modalidade e em cada divisão.
 4. **Os seus dez melhores resultados da temporada montam o ranking.** Ninguém é punido por uma semana ruim. No fechamento, em 31 de outubro de 2027, saem os títulos da Season One.
 
