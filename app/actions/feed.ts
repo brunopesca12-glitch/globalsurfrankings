@@ -8,7 +8,7 @@ import { loadEyeSnapshot, touchEyeDay, type EyeSnapshot } from "@/lib/eye-record
 import { eyeLevel, eyeScore } from "@/lib/eye";
 import { loadJudgeCard, type FeedCard } from "@/lib/feed";
 import { applyBallotComparison, ensureWeeklyQueue, sealFinishedBallot } from "@/lib/judge-queue";
-import { minorVideoSaveRefused } from "@/lib/minor-hold";
+import { judgeMediaRefusesBallot } from "@/lib/minor-hold";
 import { commitLatestComparison } from "@/lib/vote-commit";
 
 export type VoteResult = {
@@ -40,7 +40,7 @@ async function signedEye(userId: string): Promise<EyeSnapshot> {
 export async function voteLive(ballotId: string, side: "left" | "right"): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
-  if (await minorVideoSaveRefused(ballotId)) {
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }
   const comparison = side === "left" ? "better" : "worse";
@@ -63,7 +63,7 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
 export async function voteSeat(ballotId: string): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
-  if (await minorVideoSaveRefused(ballotId)) {
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }
   const outcome = await sealFinishedBallot(session.user.id, ballotId);

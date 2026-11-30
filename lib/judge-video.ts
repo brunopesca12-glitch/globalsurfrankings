@@ -1,4 +1,5 @@
 import { probeInsertion } from "@/lib/binary-insertion";
+import { minorVideoMayBeServed } from "@/lib/judge-access-policy";
 
 export const PRIVATE_NO_STORE = {
   "Cache-Control": "private, no-store",
@@ -37,4 +38,17 @@ export function judgeVideoDecision(input: {
   const allowed = input.ballots.some((ballot) => openPairEntryIds(ballot).includes(input.entryId));
   if (!allowed) return { status: 404, log: false, headers: PRIVATE_NO_STORE };
   return { status: 200, log: input.minor, headers: PRIVATE_NO_STORE };
+}
+
+/** True only when the judge media route would send the video bytes. Adults are not blocked by a missing secret. */
+export function judgeMediaWouldServe(input: {
+  entryId: string;
+  minor: boolean;
+  ballots: readonly OpenPairBallot[];
+  secret: string | null;
+}): boolean {
+  const decision = judgeVideoDecision(input);
+  if (decision.status !== 200) return false;
+  if (decision.log && !minorVideoMayBeServed(input.secret)) return false;
+  return true;
 }
