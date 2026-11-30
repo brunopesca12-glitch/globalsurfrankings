@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    globalNotFound: true,
     serverActions: {
       bodySizeLimit: "64mb",
     },

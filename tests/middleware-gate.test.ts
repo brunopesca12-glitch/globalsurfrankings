@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({
   default: () => ({
-    auth: () => new Response(null, { status: 200 }),
+    auth: (request: Request) => {
+      if (request.headers.get("x-test-redirect") === "308") {
+        return new Response(null, { status: 308, headers: { Location: "https://gsr.surf/pt" } });
+      }
+      return new Response(null, { status: 200 });
+    },
   }),
 }));
 
@@ -110,5 +115,18 @@ describe("visitor gate middleware", () => {
     const closed = await call("/api/cron/monday-verdict", "Bearer cron-secret");
     expect(closed?.status).toBe(401);
     expect(await closed?.text()).toBe("Authentication required.");
+  });
+
+  it("adds noindex to a 308 the gate lets through", async () => {
+    process.env.SITE_GATE_PASSWORD = "preview-secret";
+    const headers = new Headers({ authorization: `Basic ${btoa("gsr:preview-secret")}`, "x-test-redirect": "308" });
+    const previous = process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE;
+    process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE = "1";
+    const request = new NextRequest("https://gsr.surf/pt", { headers });
+    if (previous === undefined) delete process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE;
+    else process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE = previous;
+    const response = await middleware(request, {} as never);
+    expect(response?.status).toBe(308);
+    expect(response?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
   });
 });
