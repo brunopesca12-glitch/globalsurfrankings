@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { PRIVACY_REQUEST_FILED, requestDataRights, type RequestState } from "@/app/actions/privacy-request";
+import { requestDataRights, type RequestState } from "@/app/actions/privacy-request";
+import { PRIVACY_REQUEST_FILED } from "@/lib/mail-notices";
 
 export function PrivacyRequestForm() {
   const [state, action, pending] = useActionState(requestDataRights, { error: null, sent: false } satisfies RequestState);

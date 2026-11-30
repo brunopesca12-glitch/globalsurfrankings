@@ -48,8 +48,9 @@ vi.mock("next/headers", () => ({
 }));
 
 import { resendGuardianLink, sendGuardianConsentEmail } from "@/app/actions/guardian";
-import { PRIVACY_REQUEST_FILED, requestDataRights } from "@/app/actions/privacy-request";
-import { SUSPENDED_NOTICE, suspendFromReport } from "@/app/actions/review";
+import { requestDataRights } from "@/app/actions/privacy-request";
+import { suspendFromReport } from "@/app/actions/review";
+import { PRIVACY_REQUEST_FILED, SUSPENDED_NOTICE } from "@/lib/mail-notices";
 import { notifyMondayVerdict } from "@/lib/monday";
 
 const saved = {
