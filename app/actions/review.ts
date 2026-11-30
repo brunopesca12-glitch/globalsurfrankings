@@ -7,6 +7,9 @@ import { prisma } from "@/lib/db";
 
 export type FlagState = { error: string | null; sent: boolean };
 
+/** Desk confirmation after a suspension. It does not say a notice email went out. */
+export const SUSPENDED_NOTICE = "Account suspended. The ranking stands.";
+
 async function requireUser() {
   const session = await auth();
   if (!session?.user) return null;

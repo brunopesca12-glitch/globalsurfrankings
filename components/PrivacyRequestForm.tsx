@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { requestDataRights, type RequestState } from "@/app/actions/privacy-request";
+import { PRIVACY_REQUEST_FILED, requestDataRights, type RequestState } from "@/app/actions/privacy-request";
 
 export function PrivacyRequestForm() {
   const [state, action, pending] = useActionState(requestDataRights, { error: null, sent: false } satisfies RequestState);
-  if (state.sent) return <p className="mt-4 text-sm text-ocean">Request filed. A confirmation email is sent when mail is configured.</p>;
+  if (state.sent) return <p className="mt-4 text-sm text-ocean">{PRIVACY_REQUEST_FILED}</p>;
   return (
     <form action={action} className="mt-4 space-y-3">
       {state.error ? <p className="text-sm text-stamp">{state.error}</p> : null}

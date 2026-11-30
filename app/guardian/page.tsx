@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Waiting for your guardian", robots: 
 export default async function GuardianWaitingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string }>;
+  searchParams: Promise<{ sent?: string; held?: string }>;
 }) {
   const query = await searchParams;
   const session = await auth();
@@ -34,6 +34,7 @@ export default async function GuardianWaitingPage({
       <h1 className="mt-2 font-serif text-5xl">{t.guardianWaitingTitle}</h1>
       <p className="mt-4 leading-relaxed text-ink/80">{body}</p>
       {query.sent === "1" ? <p className="mt-4 text-sm text-ocean">{t.guardianWaitingSent}</p> : null}
+      {query.held === "1" ? <p className="mt-4 text-sm text-ocean">{t.guardianWaitingHeld}</p> : null}
       <form action={resendGuardianLink} className="mt-6">
         <button className="border border-ocean px-4 py-2 text-ocean" type="submit">
           {t.guardianWaitingResend}

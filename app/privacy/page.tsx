@@ -145,8 +145,8 @@ export default function PrivacyPage() {
         <p>
           You can ask for access, correction, or deletion from your profile. We answer within 15 days. Deletion
           removes or anonymizes the account. A published ranking is not reopened. We may keep a record of a ban, and
-          the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
-          email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
+          the hashes that stop a banned wave from being entered again. That files a request. We work the list.
+          Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
           through that request. You can ask about the judge-access log; we delete it after 5 years, including after the minor&apos;s account, the entry, or the judge&apos;s account is deleted.
         </p>

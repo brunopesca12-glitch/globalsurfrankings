@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { SUSPENDED_NOTICE, clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";
@@ -69,7 +69,7 @@ export default async function ReviewPage({
       {query.saved === "flag" ? <p className="mt-4 text-sm text-ocean">Report closed.</p> : null}
       {query.saved === "removed" ? <p className="mt-4 text-sm text-ocean">Wave removed.</p> : null}
       {query.saved === "suspended" ? (
-        <p className="mt-4 text-sm text-ocean">Account suspended. Notice is emailed when mail is configured. The ranking stands.</p>
+        <p className="mt-4 text-sm text-ocean">{SUSPENDED_NOTICE}</p>
       ) : null}
       {query.error === "placed" ? (
         <p className="mt-4 text-sm text-stamp">That wave already has a place, so it was left on the board.</p>

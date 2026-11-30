@@ -9,6 +9,9 @@ import { sendPlainEmail } from "@/lib/mailer";
 
 export type RequestState = { error: string | null; sent: boolean };
 
+/** Shown after the row is saved. It does not say a confirmation email went out. */
+export const PRIVACY_REQUEST_FILED = "Request filed.";
+
 export async function requestDataRights(_prev: RequestState, formData: FormData): Promise<RequestState> {
   const session = await auth();
   if (!session?.user) return { error: "Sign in to make a request.", sent: false };
