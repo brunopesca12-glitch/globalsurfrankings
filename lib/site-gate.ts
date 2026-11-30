@@ -58,13 +58,21 @@ export function siteGateConfigured(env: { [key: string]: string | undefined } = 
  * The matcher runs this middleware on every path, including favicon and
  * `/_next/static`. Two callers cannot send the visitor password:
  *
- * - `/api/cron/*` — Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`.
- *   Each cron route checks that secret before it does any work.
+ * - These four cron routes, exact path only. Vercel Cron sends
+ *   `Authorization: Bearer <CRON_SECRET>`, and each route checks that secret.
+ *   A prefix would let `/api/cron` and unknown cron URLs render the app 404.
  * - `/api/video-upload` with `x-vercel-signature` — the Blob callback does not
  *   carry the visitor password. The upload route verifies the signature.
  */
+const CRON_PATHS = new Set([
+  "/api/cron/monday-verdict",
+  "/api/cron/purge-footage",
+  "/api/cron/compliance",
+  "/api/cron/purge-judge-access",
+]);
+
 export function skipsVisitorGate(pathname: string, blobSignature: string | null): boolean {
-  if (pathname === "/api/cron" || pathname.startsWith("/api/cron/")) return true;
+  if (CRON_PATHS.has(pathname)) return true;
   return pathname === "/api/video-upload" && typeof blobSignature === "string" && blobSignature.length > 0;
 }
 

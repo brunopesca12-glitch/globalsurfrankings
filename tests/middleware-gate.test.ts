@@ -9,7 +9,20 @@ vi.mock("next-auth", () => ({
 
 import middleware, { config } from "../middleware";
 
-const GATED = ["/", "/pt", "/favicon.ico", "/_next/static/x.js", "/robots.txt", "/api/health"];
+const GATED = [
+  "/",
+  "/pt",
+  "/favicon.ico",
+  "/_next/static/x.js",
+  "/robots.txt",
+  "/api/health",
+  "/api/cron",
+  "/api/cron/does-not-exist",
+  "/api/cron/monday-verdict/extra",
+  "/sitemap.xml",
+  "/opengraph-image",
+  "/icon",
+];
 
 function call(pathname: string, authorization?: string) {
   const headers = new Headers();
@@ -45,10 +58,17 @@ describe("visitor gate middleware", () => {
     }
   });
 
-  it("still lets a cron route past the visitor password", async () => {
+  it("lets only the four exact cron routes past the visitor password", async () => {
     process.env.SITE_GATE_PASSWORD = "preview-secret";
-    const response = await call("/api/cron/compliance");
-    expect(response?.status).not.toBe(401);
-    expect(response?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    for (const pathname of [
+      "/api/cron/monday-verdict",
+      "/api/cron/purge-footage",
+      "/api/cron/compliance",
+      "/api/cron/purge-judge-access",
+    ]) {
+      const response = await call(pathname);
+      expect(response?.status, pathname).not.toBe(401);
+      expect(response?.headers.get("X-Robots-Tag"), pathname).toBe("noindex, nofollow");
+    }
   });
 });

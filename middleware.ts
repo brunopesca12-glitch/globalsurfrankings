@@ -22,7 +22,8 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
  * No exclusions. Favicon, `/_next/static`, and `/_next/image` used to skip
  * this file, so a missing icon rendered the app 404 (and its assets) with no
  * password. Basic auth is resent for same-origin assets after the challenge.
- * Cron and the signed Blob callback are the only skips, inside `skipsVisitorGate`.
+ * The four exact cron routes and the signed Blob callback are the only skips,
+ * inside `skipsVisitorGate`.
  */
 export const config = {
   matcher: ["/:path*"],

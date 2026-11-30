@@ -53,6 +53,10 @@ describe("site gate", () => {
     expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(true);
     expect(skipsVisitorGate("/api/cron/compliance", null)).toBe(true);
     expect(skipsVisitorGate("/api/cron/purge-judge-access", null)).toBe(true);
+    expect(skipsVisitorGate("/api/cron", null)).toBe(false);
+    expect(skipsVisitorGate("/api/cron/does-not-exist", null)).toBe(false);
+    expect(skipsVisitorGate("/api/cron/monday-verdict/extra", null)).toBe(false);
+    expect(skipsVisitorGate("/api/cron/monday-verdict/", null)).toBe(false);
     expect(skipsVisitorGate("/api/video-upload", "v1,signature")).toBe(true);
     expect(skipsVisitorGate("/api/video-upload", null)).toBe(false);
     expect(skipsVisitorGate("/api/video-upload", "")).toBe(false);
