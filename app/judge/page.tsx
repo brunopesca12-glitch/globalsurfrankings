@@ -36,9 +36,9 @@ export default async function JudgeHomePage() {
       <div className="mx-auto max-w-xl px-5 py-16">
         <h1 className="font-serif text-5xl">{t.suspended}</h1>
         <p className="mt-4 text-lg text-ink/80">{t.defense}</p>
-        <a href="/account/defense" className="mt-6 inline-block text-ocean">
+        <Link href="/account/defense" className="mt-6 inline-block text-ocean">
           {t.writeDefense}
-        </a>
+        </Link>
       </div>
     );
   }
