@@ -9,7 +9,8 @@ import { judgeModality, type WaveObservation } from "@/lib/modality";
 import { dHashFromGray, hammingHex, informativeHash, isNearDuplicate } from "@/lib/perceptual-hash";
 import { playbackFor, playsAsFile } from "@/lib/playback";
 import { skipsVisitorGate } from "@/lib/site-gate";
-import { attestationGiven, decideSubmission, submissionStatus, UNPUBLISHED_ATTESTATION } from "@/lib/submission-check";
+import { CONFIRMATION_2_EN, CONFIRMATION_2_PT } from "@/lib/entry-confirmations";
+import { attestationGiven, decideSubmission, submissionStatus, UNPUBLISHED_ATTESTATION, UNPUBLISHED_ATTESTATION_PT } from "@/lib/submission-check";
 import { ffmpegPath, parseDuration, parseFrameRate, sampleFrames, sampleTimes, splitJpegs } from "@/lib/video-frames";
 import {
   byteRange,
@@ -111,6 +112,23 @@ describe("duplicates and attestation", () => {
       modalityCheck: "FIT",
       attestationText: UNPUBLISHED_ATTESTATION,
     });
+    expect(UNPUBLISHED_ATTESTATION).toBe(CONFIRMATION_2_EN);
+    expect(UNPUBLISHED_ATTESTATION_PT).toBe(CONFIRMATION_2_PT);
+    expect(UNPUBLISHED_ATTESTATION).toBe("This wave is unpublished: I have not posted it anywhere else.");
+    expect(UNPUBLISHED_ATTESTATION_PT).toBe("Esta onda é inédita: não publiquei em nenhum outro lugar.");
+    const portuguese = decideSubmission({
+      attested: true,
+      themeSlug: "best-tube",
+      videoUrl: null,
+      contentSha256: "1",
+      frameHashes: [],
+      readable: true,
+      known: [],
+      observation: observed({ tube: "yes" }),
+      visionConfigured: true,
+      locale: "pt",
+    });
+    expect(portuguese).toMatchObject({ ok: true, attestationText: UNPUBLISHED_ATTESTATION_PT });
   });
 
   it("holds a wave the model could not watch, and refuses a clear miss", () => {

@@ -1,8 +1,10 @@
 import { DUPLICATE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
+import { CONFIRMATION_2_EN, CONFIRMATION_2_PT } from "@/lib/entry-confirmations";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
 
-export const UNPUBLISHED_ATTESTATION =
-  "This wave has never been posted on any social network or platform.";
+/** Confirmation 2, English. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
+export const UNPUBLISHED_ATTESTATION = CONFIRMATION_2_EN;
+export const UNPUBLISHED_ATTESTATION_PT = CONFIRMATION_2_PT;
 
 export const ATTESTATION_REQUIRED =
   "Tick the box to confirm this wave has never been posted on any social network or platform.";
@@ -50,6 +52,7 @@ export function decideSubmission(input: {
   known: readonly KnownWave[];
   observation: WaveObservation | null;
   visionConfigured: boolean;
+  locale?: "en" | "pt";
 }): SubmissionDecision {
   if (!input.attested) return { ok: false, error: ATTESTATION_REQUIRED };
 
@@ -66,7 +69,7 @@ export function decideSubmission(input: {
     contentSha256: input.contentSha256,
     publicSha256: input.publicSha256 ?? null,
     frameHashes: input.frameHashes ? [...input.frameHashes] : [],
-    attestationText: UNPUBLISHED_ATTESTATION,
+    attestationText: input.locale === "pt" ? UNPUBLISHED_ATTESTATION_PT : UNPUBLISHED_ATTESTATION,
   };
 
   if (!input.readable) {

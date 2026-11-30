@@ -268,6 +268,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           known,
           observation,
           visionConfigured: vision != null,
+          locale,
         });
         if (!checked.ok) return checked.error;
         const overlay = observation && "overlay" in observation && observation.overlay === "yes";
