@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
-import { SUSPENDED_NOTICE } from "@/lib/mail-notices";
+import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";

@@ -316,8 +316,8 @@ export function PtPrivacy() {
         <p>
           Você pode pedir acesso, correção ou exclusão a partir do seu perfil. Respondemos em 15 dias. A exclusão
           remove ou anonimiza a conta. Um ranking publicado não é reaberto. Podemos guardar um registro de banimento, e
-          os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
-          está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
+          os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado. Depois atendemos
+          cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
           continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o apagamos depois de 5 anos, inclusive depois que a conta do menor, o envio ou a conta do juiz for apagada.
         </p>

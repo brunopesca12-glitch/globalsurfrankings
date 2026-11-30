@@ -7,6 +7,8 @@ const db = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   dataRequestCreate: vi.fn(),
   dataRequestUpdateMany: vi.fn(),
+  dataRequestFindUnique: vi.fn(),
+  dataRequestUpdate: vi.fn(),
   guardianTokenDeleteMany: vi.fn(async () => ({ count: 0 })),
   guardianTokenCreateMany: vi.fn(async () => ({ count: 3 })),
   emailOutboxCreate: vi.fn(async () => ({})),
@@ -20,7 +22,12 @@ vi.mock("@/lib/db", () => ({
   prisma: {
     verdictRun: { findFirst: db.verdictRunFindFirst },
     user: { findUnique: db.userFindUnique, update: db.userUpdate },
-    dataRequest: { create: db.dataRequestCreate, updateMany: db.dataRequestUpdateMany },
+    dataRequest: {
+      create: db.dataRequestCreate,
+      updateMany: db.dataRequestUpdateMany,
+      findUnique: db.dataRequestFindUnique,
+      update: db.dataRequestUpdate,
+    },
     guardianToken: { deleteMany: db.guardianTokenDeleteMany, createMany: db.guardianTokenCreateMany },
     emailOutbox: { create: db.emailOutboxCreate },
     publicationFlag: { findUnique: db.flagFindUnique },
@@ -47,10 +54,16 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "gsr.surf" }),
 }));
 
+const eraseAccount = vi.hoisted(() => vi.fn(async () => ({ commitsKept: 0, blobs: 0 })));
+
+vi.mock("@/lib/erasure", () => ({
+  eraseAccount,
+}));
+
 import { resendGuardianLink, sendGuardianConsentEmail } from "@/app/actions/guardian";
-import { requestDataRights } from "@/app/actions/privacy-request";
+import { requestDataRights, resolveDataRequest } from "@/app/actions/privacy-request";
 import { suspendFromReport } from "@/app/actions/review";
-import { PRIVACY_REQUEST_FILED, SUSPENDED_NOTICE } from "@/lib/mail-notices";
+import { PRIVACY_REQUEST_FILED, SUSPENDED_NOTICE } from "@/lib/notices";
 import { notifyMondayVerdict } from "@/lib/monday";
 
 const saved = {
@@ -192,6 +205,30 @@ describe("blocked routes", () => {
     expect(copy("pt").guardianWaitingBody).not.toMatch(/Enviamos/);
     expect(copy("pt").guardianWaitingHeld).toBe("O link não foi enviado por e-mail.");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("deletes the account without sending the deletion email unless the scope is all", async () => {
+    const fetchMock = blockMail();
+    db.dataRequestFindUnique.mockResolvedValue({
+      id: "req",
+      status: "OPEN",
+      kind: "DELETION",
+      user: { id: "athlete", email: "a@gsr.surf", name: "Ana" },
+    });
+    const form = new FormData();
+    form.set("id", "req");
+    await expect(resolveDataRequest(form)).rejects.toThrow("REDIRECT /admin/privacy?saved=deleted");
+    expect(eraseAccount).toHaveBeenCalledWith("athlete");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    process.env.GSR_EMAIL_SCOPE = "all";
+    const open = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", open);
+    await expect(resolveDataRequest(form)).rejects.toThrow("REDIRECT /admin/privacy?saved=deleted");
+    expect(open).toHaveBeenCalledOnce();
+    const [, init] = open.mock.calls[0] as unknown as [string, { body?: string }];
+    const body = JSON.parse(init?.body ?? "{}") as { subject?: string };
+    expect(body.subject).toBe("Your GSR account has been deleted");
   });
 
   it("suspends the account and does not say a notice email went out", async () => {
