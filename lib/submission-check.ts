@@ -1,4 +1,4 @@
-import { DUPLICATE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
+import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
 
 export const UNPUBLISHED_ATTESTATION =
@@ -50,6 +50,7 @@ export function decideSubmission(input: {
   known: readonly KnownWave[];
   observation: WaveObservation | null;
   visionConfigured: boolean;
+  locale?: "en" | "pt";
 }): SubmissionDecision {
   if (!input.attested) return { ok: false, error: ATTESTATION_REQUIRED };
 
@@ -60,6 +61,9 @@ export function decideSubmission(input: {
     videoUrl: input.videoUrl,
     known: input.known,
   });
+  if (duplicate?.kind === "withheld") {
+    return { ok: false, error: WITHHELD_FOOTAGE_MESSAGE[input.locale === "pt" ? "pt" : "en"] };
+  }
   if (duplicate) return { ok: false, error: DUPLICATE_MESSAGE[duplicate.kind] };
 
   const base = {
