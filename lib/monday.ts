@@ -95,11 +95,14 @@ export async function notifyMondayVerdict(origin: string): Promise<{
   const revealUrl = `${origin.replace(/\/$/, "")}/verdict`;
   let sent = 0;
   let failed = 0;
+  let blocked = 0;
   for (const [email, athlete] of byEmail) {
     const letter = verdictLetter({ name: athlete.name, lines: athlete.lines, revealUrl });
     const result = await sendVerdictEmail({ apiKey, to: email, letter });
     if (result.sent) sent += 1;
+    else if (result.reason === "not_configured") blocked += 1;
     else failed += 1;
   }
+  if (blocked > 0 && sent === 0 && failed === 0) return { sent: 0, failed: 0, skipped: "not_configured", from: VERDICT_FROM };
   return { sent, failed, skipped: null, from: VERDICT_FROM };
 }

@@ -3,6 +3,14 @@ export const VERDICT_FROM = RESET_FROM;
 
 export type ResetMailResult = { sent: true } | { sent: false; reason: "not_configured" | "rejected" };
 
+/**
+ * Password reset is the only mail that sends unless this is exactly `all`.
+ * A missing value, or any other value, blocks verdict, guardian, privacy, and review mail.
+ */
+export function nonResetMailOpen(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.GSR_EMAIL_SCOPE === "all";
+}
+
 /** Sends one reset email through Resend. A missing key returns a result and does not throw. */
 export async function sendResetEmail(input: {
   apiKey: string | undefined;
@@ -47,6 +55,7 @@ export async function sendPlainEmail(input: {
   text: string;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
+  if (!nonResetMailOpen()) return { sent: false, reason: "not_configured" };
   const apiKey = input.apiKey?.trim() ?? "";
   if (!apiKey) return { sent: false, reason: "not_configured" };
   try {
@@ -126,6 +135,7 @@ export async function sendVerdictEmail(input: {
   letter: VerdictLetter;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
+  if (!nonResetMailOpen()) return { sent: false, reason: "not_configured" };
   const apiKey = input.apiKey?.trim() ?? "";
   if (!apiKey) return { sent: false, reason: "not_configured" };
   try {

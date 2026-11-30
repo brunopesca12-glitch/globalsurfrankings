@@ -216,13 +216,13 @@ export async function resendGuardianLink(): Promise<void> {
   });
   if (!user || user.accountStatus !== "PENDING_GUARDIAN" || !user.guardian) redirect(go("/guardian"));
   const band = user.guardian.signupBand === "13-15" ? "13-15" : "16-17";
-  await sendGuardianConsentEmail({
+  const delivery = await sendGuardianConsentEmail({
     userId: user.id,
     nickname: user.name,
     guardianEmail: user.guardian.email,
     band,
   });
-  redirect(go("/guardian?sent=1"));
+  redirect(go(delivery === "sent" ? "/guardian?sent=1" : "/guardian?held=1"));
 }
 
 async function manageUser(token: string) {
