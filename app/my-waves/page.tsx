@@ -13,6 +13,7 @@ import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { hrefForLocale } from "@/lib/locale-path";
 import { submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
@@ -30,7 +31,8 @@ export default async function MyEntriesPage() {
 
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
-  const t = copy(await getLocale());
+  const locale = await getLocale();
+  const t = copy(locale);
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -52,8 +54,8 @@ export default async function MyEntriesPage() {
       </dl>
       <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       <p className="mt-3">
-        <Link href="/enter" className="text-ocean">
-          Enter a wave
+        <Link href={hrefForLocale("/enter", locale)} className="text-ocean">
+          {t.enter}
         </Link>
       </p>
       <ul className="mt-8 space-y-3">

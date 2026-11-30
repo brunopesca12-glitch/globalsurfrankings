@@ -25,6 +25,7 @@ export function RankSet({
   already,
   compared,
   locale = "en",
+  videosHeld = false,
 }: {
   ballotId: string;
   eventLine: string;
@@ -33,10 +34,12 @@ export function RankSet({
   already: number;
   compared: number;
   locale?: Locale;
+  videosHeld?: boolean;
 }) {
   const t = copy(locale);
   const [order, setOrder] = useState(cards.map((card) => card.key));
   const [failed, setFailed] = useState<Record<string, "unavailable" | "private">>({});
+  const [attempt, setAttempt] = useState<Record<string, number>>({});
   const byKey = new Map(cards.map((card) => [card.key, card]));
 
   function move(index: number, direction: -1 | 1) {
@@ -91,31 +94,42 @@ export function RankSet({
                   </button>
                 </div>
               </div>
-              {failed[key] ? (
-                <p className="mx-3 mb-3 border border-line bg-paper px-3 py-6 text-sm text-ink/70">
-                  {failed[key] === "unavailable" ? t.videoUnavailable : t.wavePrivate}
-                </p>
+              {videosHeld || failed[key] ? (
+                <div className="mx-3 mb-3 border border-line bg-paper px-3 py-6 text-sm text-ink/70">
+                  <p>{videosHeld || failed[key] === "unavailable" ? t.videoUnavailable : t.wavePrivate}</p>
+                  {videosHeld ? null : (
+                    <button
+                      className="mt-3 border border-ocean px-3 py-2 text-ocean"
+                      type="button"
+                      onClick={() => {
+                        setFailed((current) => {
+                          const next = { ...current };
+                          delete next[key];
+                          return next;
+                        });
+                        setAttempt((current) => ({ ...current, [key]: (current[key] ?? 0) + 1 }));
+                      }}
+                    >
+                      {t.tryAgain}
+                    </button>
+                  )}
+                </div>
               ) : (
                 <video
+                  key={`${key}-${attempt[key] ?? 0}`}
                   className="aspect-video w-full bg-ocean"
                   controls
                   playsInline
                   preload="metadata"
                   src={card.src}
-                  onError={() => {
-                    void fetch(card.src)
-                      .then((response) => {
-                        setFailed((current) => ({ ...current, [key]: response.status === 503 ? "unavailable" : "private" }));
-                      })
-                      .catch(() => setFailed((current) => ({ ...current, [key]: "private" })));
-                  }}
+                  onError={() => setFailed((current) => ({ ...current, [key]: "private" }))}
                 />
               )}
             </li>
           );
         })}
       </ol>
-      <SaveButton locale={locale} />
+      {videosHeld ? null : <SaveButton locale={locale} />}
     </form>
   );
 }

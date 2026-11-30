@@ -64,6 +64,11 @@ export function minorQueueNotice(secret: string | null, minorCount: number): boo
   return secret === null && minorCount > 0;
 }
 
+/** Saving a comparison is refused when the secret is missing and the list includes a minor. */
+export function minorHoldBlocksSave(secret: string | null, touchesMinor: boolean): boolean {
+  return secret === null && touchesMinor;
+}
+
 export function judgeAccessPurgeAfter(createdAt: Date): Date {
   return new Date(createdAt.getTime() + JUDGE_ACCESS_RETENTION_MS);
 }

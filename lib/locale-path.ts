@@ -128,10 +128,27 @@ export function localeSwitchTarget(current: string, locale: Locale): string {
   return `${nextPath}${url.search}`;
 }
 
+/** Chrome locale. A /pt URL is Portuguese and an English public URL is English, even when the cookie disagrees. */
+export function chromeLocale(pathname: string, cookie?: string): Locale {
+  if (isPtPath(pathname)) return "pt";
+  if ((LOCALE_PATHS as readonly string[]).includes(pathname)) return "en";
+  return cookie === "pt" ? "pt" : "en";
+}
+
+/** One href for the locale. Internal links keep /pt. The language switcher posts to /api and stays put. */
+export function hrefForLocale(href: string, locale: Locale): string {
+  if (!href.startsWith("/") || href.startsWith("//") || href.startsWith("/api/") || href.startsWith("/_next")) return href;
+  const cut = [href.indexOf("?"), href.indexOf("#")].filter((index) => index >= 0);
+  const splitAt = cut.length > 0 ? Math.min(...cut) : href.length;
+  const path = href.slice(0, splitAt);
+  const rest = href.slice(splitAt);
+  const bare = barePath(path);
+  if (locale !== "pt") return `${bare}${rest}`;
+  if (isPtPath(path)) return `${path}${rest}`;
+  return `${bare === "/" ? "/pt" : `/pt${bare}`}${rest}`;
+}
+
 /** Keep a link inside /pt when that path has a Portuguese page. Other links stay put. */
 export function localeHref(path: string, currentPath: string): string {
-  if (!isPtPath(currentPath)) return path;
-  const bare = barePath(path);
-  if (!(LOCALE_PATHS as readonly string[]).includes(bare)) return path;
-  return toLocale(bare, "pt");
+  return hrefForLocale(path, isPtPath(currentPath) ? "pt" : "en");
 }

@@ -44,12 +44,14 @@ export default async function GuardianManagePage({
           </button>
         </form>
       ) : null}
-      <form action={revokeGuardianConsent} className="mt-8">
-        <input type="hidden" name="token" value={token} />
-        <button className="border border-ocean px-4 py-2 text-ocean" type="submit">
-          {t.revokeConsent}
-        </button>
-      </form>
+      {licenseState === "revoked" || query.done === "revoked" ? null : (
+        <form action={revokeGuardianConsent} className="mt-8">
+          <input type="hidden" name="token" value={token} />
+          <button className="border border-ocean px-4 py-2 text-ocean" type="submit">
+            {t.revokeConsent}
+          </button>
+        </form>
+      )}
       <form action={deleteByGuardianManage} className="mt-4 space-y-3">
         <input type="hidden" name="token" value={token} />
         <label className="flex items-start gap-2 text-sm">

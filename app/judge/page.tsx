@@ -11,6 +11,9 @@ import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { hrefForLocale } from "@/lib/locale-path";
+import { judgeAccessSecret } from "@/lib/judge-access-policy";
+import { judgeFeedHeld } from "@/lib/minor-hold";
 
 export const metadata: Metadata = { title: "Judge" };
 
@@ -62,14 +65,15 @@ export default async function JudgeHomePage() {
         <p className="mt-4 text-lg leading-relaxed text-ink/80">
           {user.role === "ADMIN" ? t.adminJudge : t.notJudgingBody}
         </p>
-        <Link href="/lineup" className="mt-6 inline-block text-ocean">
-          The Lineup
+        <Link href={hrefForLocale("/lineup", locale)} className="mt-6 inline-block text-ocean">
+          {t.lineup}
         </Link>
       </div>
     );
   }
 
   const [card, eye] = await Promise.all([loadJudgeCard(session.user.id), currentEye()]);
+  const videoHeld = judgeAccessSecret() === null && (await judgeFeedHeld(card));
 
-  return <JudgeFeed initial={card} eye={eye} quorum={verdictQuorum()} locale={locale} />;
+  return <JudgeFeed initial={card} eye={eye} quorum={verdictQuorum()} locale={locale} videoHeld={videoHeld} />;
 }

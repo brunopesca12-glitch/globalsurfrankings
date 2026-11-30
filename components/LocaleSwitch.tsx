@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { localeHref, pathLocale } from "@/lib/locale-path";
+import { chromeLocale, hrefForLocale, isPtPath, type Locale } from "@/lib/locale-path";
 
 export { isPtPath, barePath, toLocale } from "@/lib/locale-path";
 
 export function LocaleHref({
   href,
+  locale,
   className,
   children,
 }: {
   href: string;
+  locale: Locale;
   className?: string;
   children: ReactNode;
 }) {
-  const path = usePathname() || "/";
-  const dest = localeHref(href, path);
   return (
-    <Link href={dest} className={className}>
+    <Link href={hrefForLocale(href, locale)} className={className}>
       {children}
     </Link>
   );
@@ -34,7 +34,7 @@ export function LocaleSwitch() {
     const match = document.cookie.match(/(?:^|; )gsr-locale=([^;]*)/);
     setCookie(match?.[1] ? decodeURIComponent(match[1]) : undefined);
   }, [path]);
-  const locale = pathLocale(path, cookie);
+  const locale = chromeLocale(path, isPtPath(path) ? undefined : cookie);
   const pt = locale === "pt";
   return (
     <form action="/api/locale" method="post" className="flex items-center gap-1 text-sm">
