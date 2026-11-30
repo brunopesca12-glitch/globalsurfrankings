@@ -12,7 +12,7 @@ import { captureWindow, entryVintage, preseasonGate } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
-import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
+import { decideEntry, entryRejection, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
@@ -33,7 +33,6 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
-import { SERVER_INTAKE_MAX_BYTES, maxUploadBytes, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
@@ -47,9 +46,6 @@ function formLocale(formData: FormData): Locale {
   return formData.get("locale") === "pt" ? "pt" : "en";
 }
 
-function tooLarge(locale: Locale, bytes: number): string {
-  return uploadTooLargeMessage(bytes, locale);
-}
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
 const NEED_VIDEO = "Add the video file. Links are not accepted.";
@@ -59,13 +55,12 @@ type Intake =
   | { readable: true; bytes: Uint8Array; mime: string; sourceUrl: string | null; blobUrl: string | null }
   | { readable: false; bytes: null; mime: null; sourceUrl: string; blobUrl: null };
 
-async function readIntake(formData: FormData, locale: Locale): Promise<{ error: string } | Intake> {
+async function readIntake(formData: FormData): Promise<{ error: string } | Intake> {
   const file = formData.get("video");
   const blobUrl = String(formData.get("blobUrl") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
 
   if (file instanceof File && file.size > 0) {
-    if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: tooLarge(locale, SERVER_INTAKE_MAX_BYTES) };
     if (!acceptedUpload(file.type, file.name)) return { error: BAD_TYPE };
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLikeVideoContainer(bytes)) return { error: UNREADABLE };
@@ -74,8 +69,7 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
 
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
-    const fetched = await fetchPrivateOriginal(blobUrl, maxUploadBytes());
-    if (fetched.kind === "too-big") return { error: tooLarge(locale, maxUploadBytes()) };
+    const fetched = await fetchPrivateOriginal(blobUrl);
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
@@ -104,7 +98,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     where: { id: session.user.id },
     select: { email: true, bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.bannedAt) return stop("This account is closed.");
+  if (account?.bannedAt) return stop(copy(locale).closed);
   if (account?.suspendedAt) return stop(copy(locale).suspendedReview);
   if (account?.accountStatus === "PENDING_GUARDIAN") return stop(PENDING_UPLOAD_MESSAGE);
 
@@ -141,7 +135,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   });
   if (!season) {
     return {
-      error: vintage === 2026 ? copy(locale).decemberClosed : "Season One is not open yet.",
+      error: vintage === 2026 ? copy(locale).decemberClosed : copy(locale).seasonNotOpen,
     };
   }
 
@@ -195,10 +189,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
-    return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code]);
+    return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName, locale) : entryRejection(decision.code, locale));
   }
 
-  const intake = await readIntake(formData, locale);
+  const intake = await readIntake(formData);
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;
@@ -250,7 +244,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         const taken = await tx.entry.count({
           where: { athleteId: athlete.id, themeId: theme.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
         });
-        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name);
+        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name, locale);
         const known = await tx.entry.findMany({
           select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
         });
@@ -353,7 +347,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = JSON.stringify(error.meta?.target ?? "").toLowerCase();
-      if (target.includes("athleteid") && target.includes("themeid")) return { error: quotaMessage(theme.name) };
+      if (target.includes("athleteid") && target.includes("themeid")) return { error: quotaMessage(theme.name, locale) };
       return { error: DUPLICATE_MESSAGE.exact };
     }
     throw error;

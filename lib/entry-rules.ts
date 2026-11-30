@@ -43,7 +43,8 @@ export function modalityWeekTaken(
   return taken >= WAVES_PER_MODALITY_PER_ISO_WEEK;
 }
 
-export function quotaMessage(modalityName: string): string {
+export function quotaMessage(modalityName: string, locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return `Você já inscreveu uma onda em ${modalityName} nesta semana.`;
   return `You already entered a wave in ${modalityName} this week.`;
 }
 
@@ -86,3 +87,16 @@ export const ENTRY_REJECTION: Record<Exclude<EntryDecision, { ok: true }>["code"
   ENVIRONMENT: "This wave's environment does not belong in this event.",
   VIDEO: "That link needs to start with http:// or https://.",
 };
+
+const ENTRY_REJECTION_PT: typeof ENTRY_REJECTION = {
+  DUTY: "O dever de julgamento não está em dia. Uma onda entra no veredito de segunda só quando a fila está em dia.",
+  QUOTA: "Uma onda por semana em cada modalidade.",
+  THEME_CLOSED: "Este evento fechou. A final já passou.",
+  CATEGORY: "Este evento não entra no ranking da sua divisão.",
+  ENVIRONMENT: "O ambiente desta onda não pertence a este evento.",
+  VIDEO: "Esse link precisa começar com http:// ou https://.",
+};
+
+export function entryRejection(code: keyof typeof ENTRY_REJECTION, locale: "en" | "pt" = "en"): string {
+  return locale === "pt" ? ENTRY_REJECTION_PT[code] : ENTRY_REJECTION[code];
+}

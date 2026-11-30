@@ -47,9 +47,9 @@ describe("season clock", () => {
   it("calls the weeks before opening day a preseason demo", () => {
     const clock = circuitClock(new Date("2026-10-19T12:00:00.000Z"));
     expect(clock.phase).toBe("preseason");
-    expect(clock.headline).toContain("Jan 1, 2027");
-    expect(clock.headline).toContain("Season One");
-    expect(clock.detail).toContain("Season One starts");
+    expect(clock.headline).toContain("Season One is scheduled to open on 1 January 2027");
+    expect(clock.detail).toContain("Season One is scheduled to open on 1 January 2027");
+    expect(clock.detail).not.toContain("starts");
   });
 
   it("counts down to Monday and keeps a streak that is still open this week", () => {

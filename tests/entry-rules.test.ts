@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ageOn, categoryForAge, parseDateOnly } from "@/lib/category";
 import { THEMES, themesFor } from "@/lib/catalogue";
-import { decideEntry, quotaMessage, themeIsOpen } from "@/lib/entry-rules";
+import { decideEntry, entryRejection, quotaMessage, themeIsOpen } from "@/lib/entry-rules";
 import { isoWeek } from "@/lib/iso-week";
 import { SEASON_ONE } from "@/lib/seasons";
 
@@ -97,6 +97,11 @@ describe("entry gate", () => {
       }),
     ).toEqual({ ok: false, code: "QUOTA", modalityName: "Wave Pool" });
     expect(quotaMessage("Best Tube")).toBe("You already entered a wave in Best Tube this week.");
+    expect(quotaMessage("Best Tube", "pt")).toBe("Você já inscreveu uma onda em Best Tube nesta semana.");
+    expect(entryRejection("DUTY", "pt")).toBe(
+      "O dever de julgamento não está em dia. Uma onda entra no veredito de segunda só quando a fila está em dia.",
+    );
+    expect(entryRejection("VIDEO")).toBe("That link needs to start with http:// or https://.");
     expect(decideEntry({ ...base, environment: "POOL", poolTollCents: 2_000 })).toEqual({ ok: true, tollCents: 2_000 });
   });
 

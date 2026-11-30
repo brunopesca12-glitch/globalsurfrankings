@@ -1,6 +1,5 @@
 import { saoPauloToday } from "@/lib/age";
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
-import { formatDate } from "@/lib/format";
 import { isoWeek, weekKey } from "@/lib/iso-week";
 import { SEASON_ONE, seasonOn, seasonWindow, type SeasonSpan } from "@/lib/seasons";
 
@@ -23,8 +22,8 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
     return {
       phase: "preseason",
       weekKey: key,
-      headline: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
-      detail: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 São Paulo time.`,
+      headline: `${SEASON_ONE.name} is scheduled to open on 1 January 2027`,
+      detail: `${SEASON_ONE.name} is scheduled to open on 1 January 2027. Results still publish Monday at 12:00 São Paulo time.`,
     };
   }
   const active = season ?? seasonOn(today);

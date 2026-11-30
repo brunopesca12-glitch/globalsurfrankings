@@ -1,13 +1,9 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
-
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
-
-export const MAX_VIDEO_BYTES = MAX_UPLOAD_BYTES;
 
 const PRIVATE_HOST = /(^|\.)local$|(^|\.)internal$|^localhost$/i;
 
@@ -107,7 +103,7 @@ export function byteRange(
   return { start, end: Math.min(end, size - 1) };
 }
 
-async function readCapped(response: Response, max: number): Promise<Uint8Array | "too-big" | "empty"> {
+async function readBody(response: Response): Promise<Uint8Array | "empty"> {
   const reader = response.body?.getReader();
   if (!reader) return "empty";
   const chunks: Uint8Array[] = [];
@@ -117,10 +113,6 @@ async function readCapped(response: Response, max: number): Promise<Uint8Array |
     if (done) break;
     if (!value) continue;
     total += value.byteLength;
-    if (total > max) {
-      await reader.cancel().catch(() => undefined);
-      return "too-big";
-    }
     chunks.push(value);
   }
   if (total === 0) return "empty";
@@ -141,7 +133,7 @@ export type FetchedVideo =
   | { kind: "unreadable" }
   | { kind: "failed" };
 
-export async function fetchVideo(raw: string, maxBytes = MAX_VIDEO_BYTES): Promise<FetchedVideo> {
+export async function fetchVideo(raw: string): Promise<FetchedVideo> {
   let current = raw;
   for (let hop = 0; hop < 4; hop += 1) {
     const url = await publicHttpUrl(current);
@@ -159,11 +151,8 @@ export async function fetchVideo(raw: string, maxBytes = MAX_VIDEO_BYTES): Promi
       continue;
     }
     if (!response.ok) return { kind: "failed" };
-    const contentLength = Number(response.headers.get("content-length") ?? "0");
-    if (Number.isFinite(contentLength) && contentLength > maxBytes) return { kind: "too-big" };
     const mime = (response.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
-    const body = await readCapped(response, maxBytes);
-    if (body === "too-big") return { kind: "too-big" };
+    const body = await readBody(response);
     if (body === "empty") return { kind: "unreadable" };
     const videoMime = mime.startsWith("video/");
     const direct = urlLooksDirect(url.toString()) || isVercelBlobUrl(url.toString());

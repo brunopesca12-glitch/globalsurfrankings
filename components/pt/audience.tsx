@@ -5,8 +5,6 @@ import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { readMinimumAge } from "@/lib/min-age";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
-import { maxUploadBytes, uploadLimitLabel } from "@/lib/upload-limit";
-import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] as const;
 
@@ -306,7 +304,6 @@ export function PtJudges() {
 }
 
 export function PtSurfers() {
-  const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
   return (
     <article className="mx-auto max-w-3xl px-5 py-10">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Como inscrever</p>
@@ -335,8 +332,7 @@ export function PtSurfers() {
         <h2 className="font-serif text-3xl">A onda</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda crua, não publicada. Envie sua melhor onda a cada semana, uma por modalidade. A semana vai de {week}.
-          O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV, até{" "}
-          {maxMb} MB. O mesmo arquivo não pode ser inscrito duas vezes, nem numa segunda modalidade, inclusive uma cópia
+          O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV. O mesmo arquivo não pode ser inscrito duas vezes, nem numa segunda modalidade, inclusive uma cópia
           salva de novo, cortada ou recortada.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
@@ -411,7 +407,6 @@ export function PtSurfers() {
 
 export function PtRules() {
   const weeks = mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn);
-  const cap = uploadLimitLabel(maxUploadBytes());
   return (
     <article className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocolo</p>
@@ -438,7 +433,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Ondas originais</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {camera} Mantenha abaixo de {cap}. Inscreva uma onda que nunca tenha sido publicada em rede social ou outra plataforma. Uma onda por
+          {camera} Inscreva uma onda que nunca tenha sido publicada em rede social ou outra plataforma. Uma onda por
           semana em cada modalidade, inclusive Wave Pool. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
           recortada. Cada modalidade tem uma forma: um envio de Wave Pool fica em Wave Pool, uma onda de oceano não;
@@ -479,7 +474,6 @@ export function PtRules() {
 }
 
 export function PtFaq() {
-  const cap = uploadLimitLabel(maxUploadBytes());
   return (
     <article className="mx-auto max-w-3xl px-5 py-10">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Perguntas</p>
@@ -501,7 +495,7 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Surfistas</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Cadastre-se e envie o arquivo original da câmera, inteiro, sem cortes. Mantenha abaixo de {cap}. Um link não é
+          Cadastre-se e envie o arquivo original da câmera, inteiro, sem cortes. Um link não é
           uma inscrição. Envie sua melhor onda a cada semana, uma por modalidade. A
           semana vai de {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores resultados semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}

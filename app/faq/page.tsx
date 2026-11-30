@@ -5,7 +5,6 @@ import { GuidePage } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
-import { maxUploadBytes, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -118,14 +117,13 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
 ];
 
 export default function FaqPage() {
-  const cap = uploadLimitLabel(maxUploadBytes());
   const groups = GROUPS.map((group) => ({
     ...group,
     items: group.items.map((item) =>
       item.q === "How do I enter?"
         ? {
             ...item,
-            a: `Sign up, then send the original camera file, whole and uncut. Keep it under ${cap}. A link is not an entry.`,
+            a: "Sign up, then send the original camera file, whole and uncut. A link is not an entry.",
           }
         : item,
     ),

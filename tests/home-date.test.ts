@@ -10,9 +10,9 @@ import SurfersPage from "@/app/surfers/page";
 import { HomeExplainer } from "@/components/HomeExplainer";
 import { PtHome, PtSponsors, PtSurfers } from "@/components/pt/audience";
 import { decideFootage, parseFootageProbe, saoPauloDayFromCapture } from "@/lib/footage";
-import { sendBanDecisionNotice } from "@/lib/mailer";
+import { copy } from "@/lib/i18n";
+import { sendBanDecisionNotice, sendConductNotice, sendDefenseWindowNotice } from "@/lib/mailer";
 import { circuitClock } from "@/lib/season-clock";
-import { fileTypeLimit, maxUploadBytes } from "@/lib/upload-limit";
 
 const OPENING = /Preseason 2026 opens|1 December 2026|preseason points will not count/i;
 
@@ -43,6 +43,8 @@ describe("public date phrase", () => {
     const during = circuitClock(new Date("2026-12-15T15:00:00.000Z"));
     expect(`${before.headline} ${before.detail}`).not.toMatch(OPENING);
     expect(`${during.headline} ${during.detail}`).not.toMatch(OPENING);
+    expect(before.headline).toBe("Season One is scheduled to open on 1 January 2027");
+    expect(`${before.headline} ${before.detail}`).not.toContain("starts");
     const pages = [
       renderToStaticMarkup(createElement(HomeExplainer, { signedIn: false })),
       renderToStaticMarkup(createElement(SponsorsPage)),
@@ -53,7 +55,10 @@ describe("public date phrase", () => {
       renderToStaticMarkup(createElement(PtSponsors)),
       renderToStaticMarkup(createElement(PtSurfers)),
     ];
-    for (const page of pages) expect(page).not.toMatch(OPENING);
+    for (const page of pages) {
+      expect(page).not.toMatch(OPENING);
+      expect(page).not.toContain("Season One starts");
+    }
     const leaks: string[] = [];
     for (const root of ["app", "components"]) {
       walk(root, (source, path) => {
@@ -99,9 +104,11 @@ describe("capture clock", () => {
 });
 
 describe("file help and the ban letter", () => {
-  it("states the file types and the configured cap", () => {
-    expect(fileTypeLimit(maxUploadBytes())).toBe("Use an MP4, WebM, or MOV file, up to 64 MB.");
-    expect(fileTypeLimit(maxUploadBytes(), "pt")).toBe("Use um arquivo MP4, WebM ou MOV, de até 64 MB.");
+  it("states the file types and does not name a size", () => {
+    expect(copy("en").badVideoType).toBe("Use an MP4, WebM, or MOV file.");
+    expect(copy("pt").badVideoType).toBe("Use um arquivo MP4, WebM ou MOV.");
+    expect(copy("en").badVideoType).not.toContain("64");
+    expect(copy("pt").badVideoType).not.toContain("64");
   });
 
   it("writes the ban letter in Portuguese with the closed-list reason and the São Paulo time", async () => {
@@ -126,5 +133,53 @@ describe("file help and the ban letter", () => {
     expect(posted).toContain("Uma decisão encerrou esta conta.");
     expect(posted).not.toContain("The defense was read");
     expect(posted).not.toContain("decisionReason");
+  });
+
+  it("writes the suspension and defense letters in the account language", async () => {
+    process.env.GSR_EMAIL_SCOPE = "defense-notice";
+    const bodies: string[] = [];
+    const fetchImpl = (async (_url: string, init?: RequestInit) => {
+      bodies.push(String(init?.body ?? ""));
+      return new Response("ok");
+    }) as unknown as typeof fetch;
+    const due = new Date("2026-12-02T15:00:00.000Z");
+    await sendConductNotice({
+      apiKey: "key",
+      to: "a@example.com",
+      name: "Ada",
+      due,
+      locale: "pt",
+      accountUrl: "https://example.test/pt/account/defense",
+      fetchImpl,
+    });
+    await sendDefenseWindowNotice({
+      apiKey: "key",
+      to: "a@example.com",
+      name: "Ada",
+      due,
+      locale: "pt",
+      defenseUrl: "https://example.test/pt/account/defense",
+      fetchImpl,
+    });
+    expect(bodies[0]).toContain("Sua conta da GSR está suspensa enquanto uma denúncia é analisada");
+    expect(bodies[0]).toContain("Uma denúncia não é uma conclusão.");
+    expect(bodies[0]).not.toContain("A report is not a finding");
+    expect(bodies[1]).toContain("Escreva uma defesa na sua conta da GSR");
+    expect(bodies[1]).toContain("O prazo da defesa termina");
+    expect(bodies[1]).not.toContain("Write a defense");
+    expect(copy("pt").defenseWindowClosed).toBe("O prazo da defesa encerrou.");
+    expect(copy("pt").seasonNotOpen).toBe("A Season One ainda não está aberta.");
+    expect(copy("pt").closed).toBe("Esta conta está encerrada.");
+    expect(copy("pt").lineupName).toBe("O Lineup");
+    expect(readFileSync("app/judge/page.tsx", "utf8")).toContain("{t.lineupName}");
+    expect(readFileSync("app/judge/page.tsx", "utf8")).not.toContain("The Lineup");
+    expect(readFileSync("app/judges/page.tsx", "utf8")).toContain(
+      "Accept the Judge Terms when they are presented in the application flow.",
+    );
+    expect(readFileSync("app/judges/page.tsx", "utf8")).not.toContain("The Judge Terms will be published");
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain(
+      "Aceite os termos de juiz quando eles forem apresentados no fluxo de candidatura.",
+    );
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).not.toContain("Os Termos do Juiz serão publicados");
   });
 });

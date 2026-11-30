@@ -6,6 +6,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { annulEntryPlacement } from "@/lib/entry-removal";
 import { REMOVAL_REASONS, removalRite, type RemovalReasonId } from "@/lib/removal-reasons";
+import { copy } from "@/lib/i18n";
+import { actionLocale } from "@/lib/locale";
 import { defenseDecisionAllowed } from "@/lib/retention";
 
 async function requireAdmin() {
@@ -15,17 +17,18 @@ async function requireAdmin() {
 }
 
 export async function submitDefense(_prev: { error: string | null; sent: boolean }, formData: FormData) {
+  const t = copy(await actionLocale());
   const session = await auth();
-  if (!session?.user) return { error: "Sign in to send a defense.", sent: false };
+  if (!session?.user) return { error: t.defenseSignIn, sent: false };
   const text = String(formData.get("defense") ?? "").trim().slice(0, 4000);
-  if (text.length < 2) return { error: "Write a short defense.", sent: false };
+  if (text.length < 2) return { error: t.defenseTooShort, sent: false };
   const open = await prisma.conductCase.findFirst({
     where: { userId: session.user.id, status: { in: ["OPEN", "DEFENSE"] } },
     orderBy: { createdAt: "desc" },
   });
-  if (!open) return { error: "There is no open review on this account.", sent: false };
+  if (!open) return { error: t.defenseNoReview, sent: false };
   if (open.defenseDueAt && open.defenseDueAt.getTime() < Date.now()) {
-    return { error: "The defense window has closed.", sent: false };
+    return { error: t.defenseWindowClosed, sent: false };
   }
   const now = new Date();
   await prisma.conductCase.update({

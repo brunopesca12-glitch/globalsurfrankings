@@ -9,8 +9,8 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
-import { fileTypeLimit, maxUploadBytes, uploadCeiling, uploadPathAllowed, uploadTooLargeMessage } from "@/lib/upload-limit";
-import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
+import { uploadPathAllowed } from "@/lib/upload-limit";
+import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
@@ -332,7 +332,6 @@ export function EntryForm({
   usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
-  uploadBytes,
   privateUpload = false,
   locale = "en",
   minor = false,
@@ -343,8 +342,6 @@ export function EntryForm({
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
-  /** Server cap. The browser uses it before the multipart Blob upload. */
-  uploadBytes?: number;
   privateUpload?: boolean;
   locale?: Locale;
   /** Under 18. The terms box is an acknowledgement, not acceptance. */
@@ -352,11 +349,9 @@ export function EntryForm({
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [fileBlocked, setFileBlocked] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const uploadLimit = uploadBytes ?? uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -378,12 +373,6 @@ export function EntryForm({
     if (file && !uploadPathAllowed(file.name)) {
       event.preventDefault();
       setLocalError(t.badVideoType);
-      return;
-    }
-    if (fileBlocked || (file && file.size > uploadLimit)) {
-      event.preventDefault();
-      setFileBlocked(true);
-      setLocalError(uploadTooLargeMessage(uploadLimit, locale));
       return;
     }
     if (!blobUpload || !file || file.size === 0) return;
@@ -426,13 +415,7 @@ export function EntryForm({
         (fileNow && !uploadPathAllowed(fileNow.name)) ||
         message.includes(copy("en").badVideoType) ||
         message.includes(copy("pt").badVideoType);
-      setLocalError(
-        typed
-          ? t.badVideoType
-          : fileNow && fileNow.size > uploadLimit
-            ? uploadTooLargeMessage(uploadLimit, locale)
-            : t.uploadDidNotFinish,
-      );
+      setLocalError(typed ? t.badVideoType : t.uploadDidNotFinish);
     } finally {
       setUploading(false);
       setProgress(null);
@@ -469,7 +452,9 @@ export function EntryForm({
             </option>
           ))}
         </select>
-        {theme === BIG_WAVE_SLUG ? <span className="mt-1 block text-xs text-ink/60">{BIG_WAVE_NOTE}</span> : null}
+        {theme === BIG_WAVE_SLUG ? (
+          <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
+        ) : null}
         {privateUpload ? (
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
@@ -509,21 +494,10 @@ export function EntryForm({
           name="video"
           type="file"
           accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file && file.size > uploadLimit) {
-              setFileBlocked(true);
-              setLocalError(uploadTooLargeMessage(uploadLimit, locale));
-              event.target.value = "";
-              return;
-            }
-            setFileBlocked(false);
-            setLocalError(null);
-          }}
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {fileTypeLimit(maxUploadBytes(), locale)}
+        {t.fileHelp} {t.badVideoType}
       </p>
       <label className="block text-sm">
         {t.breakLabel}
@@ -599,7 +573,7 @@ export function EntryForm({
           </div>
         </div>
       ) : null}
-      <button className={button} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
+      <button className={button} type="submit" disabled={busy || themes.length === 0}>
         {busy ? t.checking : t.enterWave}
       </button>
     </form>

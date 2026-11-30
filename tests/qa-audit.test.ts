@@ -6,7 +6,6 @@ import { eyeBadges, streakView, streaksOpenForBand } from "@/lib/eye";
 import { falseFinalVerdict, unverifiedBadge } from "@/lib/demo-verdicts";
 import { publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
-import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { walletFieldEnabled } from "@/lib/wallet";
 
 describe("qa audit guards", () => {
@@ -38,14 +37,6 @@ describe("qa audit guards", () => {
     expect(walletFieldEnabled({ ...process.env, GSR_WALLET_FIELD: undefined })).toBe(false);
     expect(walletFieldEnabled({ ...process.env, GSR_WALLET_FIELD: "off" })).toBe(false);
     expect(walletFieldEnabled({ ...process.env, GSR_WALLET_FIELD: "on" })).toBe(true);
-  });
-
-  it("caps an original upload at 64 MB", () => {
-    expect(MAX_UPLOAD_MB).toBe(64);
-    expect(MAX_UPLOAD_BYTES).toBe(64 * 1024 * 1024);
-    expect(uploadLimitLabel(MAX_UPLOAD_BYTES)).toBe("64 MB");
-    expect(uploadTooLargeMessage(MAX_UPLOAD_BYTES)).toBe("That video is too large. Keep it under 64 MB.");
-    expect(uploadTooLargeMessage(MAX_UPLOAD_BYTES, "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 64 MB.");
   });
 
   it("shows Verified only after a check is recorded, and Verdict-final rows need judges", () => {
