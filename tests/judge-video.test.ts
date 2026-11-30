@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { judgeVideoDecision, PRIVATE_NO_STORE, type OpenPairBallot } from "@/lib/judge-video";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
-import { LOCAL_INTAKE_BYTES, MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadCeiling, uploadTooLargeMessage } from "@/lib/upload-limit";
-import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 const open: OpenPairBallot = {
   status: "OPEN",
@@ -56,17 +54,12 @@ describe("guardian video license gate", () => {
   });
 });
 
-describe("upload limit", () => {
-  it("uses one size for the page and the server", () => {
-    expect(MAX_UPLOAD_BYTES).toBe(64 * 1024 * 1024);
-    expect(MAX_VIDEO_BYTES).toBe(MAX_UPLOAD_BYTES);
-    expect(uploadCeiling(true)).toBe(MAX_UPLOAD_BYTES);
-    expect(uploadCeiling(false)).toBe(LOCAL_INTAKE_BYTES);
-    expect(SERVER_INTAKE_MAX_BYTES).toBe(LOCAL_INTAKE_BYTES);
-    expect(uploadTooLargeMessage(LOCAL_INTAKE_BYTES, "en")).toBe("That video is too large. Keep it under 10 MB.");
-    expect(uploadTooLargeMessage(LOCAL_INTAKE_BYTES, "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 10 MB.");
+describe("upload form", () => {
+  it("does not refuse a file for size", () => {
     const form = readFileSync("components/Forms.tsx", "utf8");
-    expect(form).toContain("disabled={busy || fileBlocked || themes.length === 0}");
-    expect(form).toContain("uploadTooLargeMessage(uploadLimit, locale)");
+    expect(form).toContain("disabled={busy || themes.length === 0}");
+    expect(form).not.toContain("uploadTooLargeMessage");
+    expect(form).not.toContain("fileBlocked");
+    expect(form).toContain("t.badVideoType");
   });
 });

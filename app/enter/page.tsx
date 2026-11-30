@@ -14,7 +14,6 @@ import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { maxUploadBytes, uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -61,7 +60,6 @@ export default async function EnterPage() {
   const locale = await getLocale();
   const t = copy(locale);
   const blobUpload = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-  const uploadLimit = uploadCeiling(blobUpload);
   const themeOptions = themes.map((theme) => ({
     ...theme,
     name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
@@ -75,7 +73,7 @@ export default async function EnterPage() {
         <p className="mt-4 border border-line bg-white px-3 py-2 text-sm">{t.closedTestNotice}</p>
       ) : null}
       <p className="mt-4 text-ink/75">
-        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. {t.enterWeek}: {week.isoYear}-W
+        {t.enterLead} {t.recordHint} {t.enterWeek}: {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.
       </p>
       {preseasonGate(today, account.email) === "closed" ? (
@@ -88,7 +86,6 @@ export default async function EnterPage() {
             usedSlugs={usedSlugs}
             poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
             blobUpload={blobUpload}
-            uploadBytes={maxUploadBytes()}
             privateUpload={!access.publicProfile}
             locale={locale}
             minor={access.band === "13-15" || access.band === "16-17"}

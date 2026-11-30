@@ -85,7 +85,7 @@ describe("privacy request form", () => {
     expect(en).toContain("Delete my account");
     expect(readFileSync("app/pt/account/page.tsx", "utf8")).toContain("AccountPage");
     const theme = { slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false };
-    const help = (bytes: number, locale: "en" | "pt") =>
+    const help = (locale: "en" | "pt") =>
       renderToStaticMarkup(
         createElement(EntryForm, {
           themes: [theme],
@@ -93,15 +93,14 @@ describe("privacy request form", () => {
           usedSlugs: [],
           poolChoiceLabel: "Pool",
           locale,
-          uploadBytes: bytes,
         }),
       );
-    expect(help(64 * 1024 * 1024, "en")).toContain("Use an MP4, WebM, or MOV file, up to 64 MB.");
-    expect(help(64 * 1024 * 1024, "pt")).toContain("Use um arquivo MP4, WebM ou MOV, de até 64 MB.");
-    expect(help(32 * 1024 * 1024, "en")).toContain("Use an MP4, WebM, or MOV file, up to 32 MB.");
-    expect(help(128 * 1024 * 1024, "pt")).toContain("Use um arquivo MP4, WebM ou MOV, de até 128 MB.");
-    expect(readFileSync("components/Forms.tsx", "utf8")).not.toContain("maxUploadBytes(");
-    expect(readFileSync("app/enter/page.tsx", "utf8")).toContain("uploadBytes={maxUploadBytes()}");
+    expect(help("en")).toContain("Use an MP4, WebM, or MOV file.");
+    expect(help("en")).not.toContain("64 MB");
+    expect(help("pt")).toContain("Use um arquivo MP4, WebM ou MOV.");
+    expect(help("pt")).not.toContain("64 MB");
+    expect(readFileSync("components/Forms.tsx", "utf8")).not.toContain("uploadBytes");
+    expect(readFileSync("app/enter/page.tsx", "utf8")).not.toContain("maxUploadBytes");
   });
 
   it("marks an open deletion after 15 days and any open request after 10 days", () => {

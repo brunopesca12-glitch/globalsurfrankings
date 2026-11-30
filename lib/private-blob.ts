@@ -1,9 +1,8 @@
 import { get, issueSignedToken, presignUrl } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS, isPrivateBlobUrl, privateOriginalUrlExpiry } from "@/lib/blob-access";
-import { maxUploadBytes } from "@/lib/upload-limit";
 import { looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
 
-async function readStream(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array | "too-big" | "empty"> {
+async function readStream(stream: ReadableStream<Uint8Array>): Promise<Uint8Array | "empty"> {
   const reader = stream.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -12,10 +11,6 @@ async function readStream(stream: ReadableStream<Uint8Array>, max: number): Prom
     if (done) break;
     if (!value) continue;
     total += value.byteLength;
-    if (total > max) {
-      await reader.cancel().catch(() => undefined);
-      return "too-big";
-    }
     chunks.push(value);
   }
   if (total === 0) return "empty";
@@ -28,15 +23,13 @@ async function readStream(stream: ReadableStream<Uint8Array>, max: number): Prom
   return out;
 }
 
-/** Server read of a private original. A public Blob URL is refused. */
-export async function fetchPrivateOriginal(raw: string, maxBytes = maxUploadBytes()): Promise<FetchedVideo> {
+/** Server read of a private original. Size is not a reason to refuse. A public Blob URL is refused. */
+export async function fetchPrivateOriginal(raw: string): Promise<FetchedVideo> {
   if (!isPrivateBlobUrl(raw)) return { kind: "blocked" };
   try {
     const result = await get(raw, { access: ORIGINAL_BLOB_ACCESS });
     if (!result || result.statusCode !== 200 || !result.stream) return { kind: "failed" };
-    if (result.blob.size > maxBytes) return { kind: "too-big" };
-    const body = await readStream(result.stream, maxBytes);
-    if (body === "too-big") return { kind: "too-big" };
+    const body = await readStream(result.stream);
     if (body === "empty" || !looksLikeVideoContainer(body)) return { kind: "unreadable" };
     const mime = result.blob.contentType.split(";")[0]?.trim().toLowerCase() || "video/mp4";
     return {

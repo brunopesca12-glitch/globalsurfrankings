@@ -7,8 +7,6 @@ import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
-import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
-
 export const metadata: Metadata = {
   title: "Surfers",
   description: "How to enter Global Surf Rankings: one raw unpublished wave per week per modality, divisions, verdicts, and receipts.",
@@ -16,7 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function SurfersPage() {
-  const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
   return (
     <GuidePage
       eyebrow="How to enter"
@@ -45,7 +42,7 @@ export default function SurfersPage() {
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
-          The original camera file is required, whole and uncut. MP4, WebM, or MOV, up to {maxMb} MB. The same file cannot be
+          The original camera file is required, whole and uncut. MP4, WebM, or MOV. The same file cannot be
           entered twice, and it cannot be entered in a second modality, including a copy that was saved again, trimmed,
           or cropped.
         </p>

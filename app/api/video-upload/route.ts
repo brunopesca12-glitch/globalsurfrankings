@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
-import { UPLOAD_CONTENT_TYPES, maxUploadBytes } from "@/lib/upload-limit";
+import { UPLOAD_CONTENT_TYPES } from "@/lib/upload-limit";
 import { uploadTokenRefusal } from "@/lib/upload-token";
 
 export const runtime = "nodejs";
@@ -66,7 +66,6 @@ export async function POST(request: Request): Promise<NextResponse> {
         if (!gate.ok) throw new Error(gate.error);
         return {
           allowedContentTypes: [...UPLOAD_CONTENT_TYPES],
-          maximumSizeInBytes: maxUploadBytes(),
           addRandomSuffix: true,
           tokenPayload: session.user.id,
         };

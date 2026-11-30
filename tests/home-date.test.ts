@@ -13,7 +13,6 @@ import { decideFootage, parseFootageProbe, saoPauloDayFromCapture } from "@/lib/
 import { copy } from "@/lib/i18n";
 import { sendBanDecisionNotice, sendConductNotice, sendDefenseWindowNotice } from "@/lib/mailer";
 import { circuitClock } from "@/lib/season-clock";
-import { fileTypeLimit, maxUploadBytes } from "@/lib/upload-limit";
 
 const OPENING = /Preseason 2026 opens|1 December 2026|preseason points will not count/i;
 
@@ -105,9 +104,11 @@ describe("capture clock", () => {
 });
 
 describe("file help and the ban letter", () => {
-  it("states the file types and the configured cap", () => {
-    expect(fileTypeLimit(maxUploadBytes())).toBe("Use an MP4, WebM, or MOV file, up to 64 MB.");
-    expect(fileTypeLimit(maxUploadBytes(), "pt")).toBe("Use um arquivo MP4, WebM ou MOV, de até 64 MB.");
+  it("states the file types and does not name a size", () => {
+    expect(copy("en").badVideoType).toBe("Use an MP4, WebM, or MOV file.");
+    expect(copy("pt").badVideoType).toBe("Use um arquivo MP4, WebM ou MOV.");
+    expect(copy("en").badVideoType).not.toContain("64");
+    expect(copy("pt").badVideoType).not.toContain("64");
   });
 
   it("writes the ban letter in Portuguese with the closed-list reason and the São Paulo time", async () => {

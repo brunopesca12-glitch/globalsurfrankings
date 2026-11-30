@@ -33,7 +33,6 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
-import { SERVER_INTAKE_MAX_BYTES, maxUploadBytes, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
@@ -47,9 +46,6 @@ function formLocale(formData: FormData): Locale {
   return formData.get("locale") === "pt" ? "pt" : "en";
 }
 
-function tooLarge(locale: Locale, bytes: number): string {
-  return uploadTooLargeMessage(bytes, locale);
-}
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
 const NEED_VIDEO = "Add the video file. Links are not accepted.";
@@ -59,13 +55,12 @@ type Intake =
   | { readable: true; bytes: Uint8Array; mime: string; sourceUrl: string | null; blobUrl: string | null }
   | { readable: false; bytes: null; mime: null; sourceUrl: string; blobUrl: null };
 
-async function readIntake(formData: FormData, locale: Locale): Promise<{ error: string } | Intake> {
+async function readIntake(formData: FormData): Promise<{ error: string } | Intake> {
   const file = formData.get("video");
   const blobUrl = String(formData.get("blobUrl") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
 
   if (file instanceof File && file.size > 0) {
-    if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: tooLarge(locale, SERVER_INTAKE_MAX_BYTES) };
     if (!acceptedUpload(file.type, file.name)) return { error: BAD_TYPE };
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLikeVideoContainer(bytes)) return { error: UNREADABLE };
@@ -74,8 +69,7 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
 
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
-    const fetched = await fetchPrivateOriginal(blobUrl, maxUploadBytes());
-    if (fetched.kind === "too-big") return { error: tooLarge(locale, maxUploadBytes()) };
+    const fetched = await fetchPrivateOriginal(blobUrl);
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
@@ -198,7 +192,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName, locale) : entryRejection(decision.code, locale));
   }
 
-  const intake = await readIntake(formData, locale);
+  const intake = await readIntake(formData);
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;

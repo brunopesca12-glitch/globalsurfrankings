@@ -3,12 +3,9 @@ import { languageAlternates } from "@/lib/alternates";
 import { THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
-import { maxUploadBytes, uploadLimitLabel } from "@/lib/upload-limit";
-
 export const metadata: Metadata = { title: "Rules", alternates: languageAlternates("/rules") };
 
 export default function RulesPage() {
-  const cap = uploadLimitLabel(maxUploadBytes());
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
@@ -41,7 +38,7 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          The original camera file is required, whole and uncut. Keep it under {cap}. Enter a wave that has never been posted on any social network or platform. One wave per week in each
+          The original camera file is required, whole and uncut. Enter a wave that has never been posted on any social network or platform. One wave per week in each
           modality, including Wave Pool. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
           shape: a Wave Pool entry belongs in Wave Pool, an ocean wave does not, a frontside line

@@ -10,13 +10,12 @@ import { saoPauloToday } from "@/lib/age";
 import { saoPauloDateTime } from "@/lib/retention";
 import { preseasonEnabled, preseasonGate, seasonWindow, showClosedTestNotice } from "@/lib/seasons";
 import { bannedMayOpen } from "@/lib/suspension";
-import { maxUploadBytes, maxUploadMb, uploadPathAllowed } from "@/lib/upload-limit";
+import { uploadPathAllowed } from "@/lib/upload-limit";
 import { uploadTokenRefusal } from "@/lib/upload-token";
 
 const saved = {
   preseason: process.env.GSR_PRESEASON_ENABLED,
   invites: process.env.GSR_PRESEASON_INVITES,
-  upload: process.env.GSR_MAX_UPLOAD_MB,
   scope: process.env.GSR_EMAIL_SCOPE,
 };
 
@@ -25,8 +24,6 @@ afterEach(() => {
   else process.env.GSR_PRESEASON_ENABLED = saved.preseason;
   if (saved.invites === undefined) delete process.env.GSR_PRESEASON_INVITES;
   else process.env.GSR_PRESEASON_INVITES = saved.invites;
-  if (saved.upload === undefined) delete process.env.GSR_MAX_UPLOAD_MB;
-  else process.env.GSR_MAX_UPLOAD_MB = saved.upload;
   if (saved.scope === undefined) delete process.env.GSR_EMAIL_SCOPE;
   else process.env.GSR_EMAIL_SCOPE = saved.scope;
 });
@@ -89,30 +86,17 @@ describe("December switch", () => {
   });
 });
 
-describe("upload cap", () => {
-  it("defaults to 64 and ignores an invalid value", () => {
-    delete process.env.GSR_MAX_UPLOAD_MB;
-    expect(maxUploadMb()).toBe(64);
-    expect(maxUploadBytes()).toBe(64 * 1024 * 1024);
-    process.env.GSR_MAX_UPLOAD_MB = "32";
-    expect(maxUploadBytes()).toBe(32 * 1024 * 1024);
-    process.env.GSR_MAX_UPLOAD_MB = "128";
-    expect(maxUploadBytes()).toBe(128 * 1024 * 1024);
-    process.env.GSR_MAX_UPLOAD_MB = "1";
-    expect(maxUploadMb()).toBe(1);
-    process.env.GSR_MAX_UPLOAD_MB = "0";
-    expect(maxUploadMb()).toBe(64);
-    process.env.GSR_MAX_UPLOAD_MB = "nope";
-    expect(maxUploadMb()).toBe(64);
-    process.env.GSR_MAX_UPLOAD_MB = "1.5";
-    expect(maxUploadMb()).toBe(64);
+describe("upload type", () => {
+  it("keeps the extension check and does not cap the size", () => {
     expect(uploadPathAllowed("waves/clip.mp4")).toBe(true);
     expect(uploadPathAllowed("waves/clip.txt")).toBe(false);
     expect(readFileSync("components/Forms.tsx", "utf8")).toContain("multipart: true");
-    expect(readFileSync("app/api/video-upload/route.ts", "utf8")).toContain("maxUploadBytes()");
+    expect(readFileSync("app/api/video-upload/route.ts", "utf8")).not.toContain("maximumSizeInBytes");
+    expect(readFileSync("app/api/video-upload/route.ts", "utf8")).not.toContain("maxUploadBytes");
     expect(readFileSync("app/api/video-upload/route.ts", "utf8")).toContain("uploadTokenRefusal");
-    expect(readFileSync("app/faq/page.tsx", "utf8")).toContain("maxUploadBytes()");
-    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain("maxUploadBytes()");
+    expect(readFileSync("app/actions/entry.ts", "utf8")).not.toContain("maxUploadBytes");
+    expect(readFileSync("app/faq/page.tsx", "utf8")).not.toContain("64 MB");
+    expect(readFileSync("app/rules/page.tsx", "utf8")).not.toContain("64 MB");
     expect(readFileSync("app/faq/page.tsx", "utf8")).toContain("whole and uncut");
     const day = "2026-12-15";
     process.env.GSR_PRESEASON_ENABLED = "1";
