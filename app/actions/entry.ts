@@ -337,11 +337,14 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           });
         }
         if (jpegs.length > 0) {
+          const framedAt = new Date();
           await tx.entryKeyframe.createMany({
             data: jpegs.slice(0, 6).map((frame, position) => ({
               entryId: created.id,
               position,
               bytes: Uint8Array.from(frame),
+              createdAt: framedAt,
+              retainUntil: keepUntil,
             })),
           });
         }
