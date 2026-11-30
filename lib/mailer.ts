@@ -94,6 +94,7 @@ export async function sendDefenseWindowNotice(input: {
   to: string;
   name: string;
   due: Date;
+  locale?: "en" | "pt";
   kind?: "defense" | "takedown";
   defenseUrl?: string;
   fetchImpl?: typeof fetch;
@@ -101,31 +102,47 @@ export async function sendDefenseWindowNotice(input: {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
   const link = input.defenseUrl?.trim() ?? "";
   const takedown = input.kind === "takedown";
+  const pt = input.locale === "pt";
+  const when = saoPauloDateTime(input.due, pt ? "pt" : "en");
   return sendPlainEmail({
     apiKey: input.apiKey,
     to: input.to,
     fetchImpl: input.fetchImpl,
-    subject: takedown ? "Your GSR account is suspended" : "Write a defense on your GSR account",
+    subject: takedown
+      ? pt
+        ? "Sua conta da GSR está suspensa"
+        : "Your GSR account is suspended"
+      : pt
+        ? "Escreva uma defesa na sua conta da GSR"
+        : "Write a defense on your GSR account",
     text: takedown
       ? [
           `${input.name},`,
           "",
-          "A wave from your account was taken off the board. This is not a finding by a committee.",
-          "Your account is suspended. You can sign in and open the account page.",
+          pt
+            ? "Uma onda da sua conta saiu do quadro. Isto não é uma conclusão."
+            : "A wave from your account was taken off the board. This is not a finding by a committee.",
+          pt
+            ? "Sua conta está suspensa. Você pode entrar e abrir a página da conta."
+            : "Your account is suspended. You can sign in and open the account page.",
           ...(link ? [link] : []),
-          "The account and its video are deleted within 15 days.",
+          pt ? "A conta e o vídeo são apagados em 15 dias." : "The account and its video are deleted within 15 days.",
           "",
           "GSR",
         ].join("\n")
       : [
           `${input.name},`,
           "",
-          "A report on a wave from your account is not a finding.",
-          "The wave stays on the board while you write a defense.",
+          pt
+            ? "Uma denúncia sobre uma onda da sua conta não é uma conclusão."
+            : "A report on a wave from your account is not a finding.",
+          pt
+            ? "A onda permanece no quadro enquanto você escreve uma defesa."
+            : "The wave stays on the board while you write a defense.",
           ...(link ? [link] : []),
-          `The defense window closes ${saoPauloDateTime(input.due)}.`,
+          pt ? `O prazo da defesa termina ${when}.` : `The defense window closes ${when}.`,
           "",
-          "A published ranking is not changed by this review.",
+          pt ? "Um ranking publicado não muda com esta revisão." : "A published ranking is not changed by this review.",
           "",
           "GSR",
         ].join("\n"),
@@ -137,24 +154,33 @@ export async function sendConductNotice(input: {
   to: string;
   name: string;
   due: Date;
+  locale?: "en" | "pt";
   accountUrl?: string;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
+  const pt = input.locale === "pt";
+  const when = saoPauloDateTime(input.due, pt ? "pt" : "en");
   return sendPlainEmail({
     apiKey: input.apiKey,
     to: input.to,
     fetchImpl: input.fetchImpl,
-    subject: "Your GSR account is suspended while a report is reviewed",
+    subject: pt
+      ? "Sua conta da GSR está suspensa enquanto uma denúncia é analisada"
+      : "Your GSR account is suspended while a report is reviewed",
     text: [
       `${input.name},`,
       "",
-      "A report says a wave on your account was seen before. A report is not a finding.",
-      "Your account is suspended while that is reviewed. You can sign in and write a defense.",
+      pt
+        ? "Uma denúncia diz que uma onda da sua conta já tinha sido vista. Uma denúncia não é uma conclusão."
+        : "A report says a wave on your account was seen before. A report is not a finding.",
+      pt
+        ? "Sua conta está suspensa enquanto isso é analisado. Você pode entrar e escrever uma defesa."
+        : "Your account is suspended while that is reviewed. You can sign in and write a defense.",
       input.accountUrl ?? "",
-      `The defense window closes ${saoPauloDateTime(input.due)}.`,
+      pt ? `O prazo da defesa termina ${when}.` : `The defense window closes ${when}.`,
       "",
-      "A published ranking is not changed by this review.",
+      pt ? "Um ranking publicado não muda com esta revisão." : "A published ranking is not changed by this review.",
       "",
       "GSR",
     ].join("\n"),

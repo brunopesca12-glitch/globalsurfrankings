@@ -12,7 +12,7 @@ import { captureWindow, entryVintage, preseasonGate } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
-import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
+import { decideEntry, entryRejection, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
@@ -104,7 +104,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     where: { id: session.user.id },
     select: { email: true, bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.bannedAt) return stop("This account is closed.");
+  if (account?.bannedAt) return stop(copy(locale).closed);
   if (account?.suspendedAt) return stop(copy(locale).suspendedReview);
   if (account?.accountStatus === "PENDING_GUARDIAN") return stop(PENDING_UPLOAD_MESSAGE);
 
@@ -141,7 +141,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   });
   if (!season) {
     return {
-      error: vintage === 2026 ? copy(locale).decemberClosed : "Season One is not open yet.",
+      error: vintage === 2026 ? copy(locale).decemberClosed : copy(locale).seasonNotOpen,
     };
   }
 
@@ -195,7 +195,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
-    return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code]);
+    return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName, locale) : entryRejection(decision.code, locale));
   }
 
   const intake = await readIntake(formData, locale);
@@ -250,7 +250,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         const taken = await tx.entry.count({
           where: { athleteId: athlete.id, themeId: theme.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
         });
-        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name);
+        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name, locale);
         const known = await tx.entry.findMany({
           select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
         });
@@ -353,7 +353,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = JSON.stringify(error.meta?.target ?? "").toLowerCase();
-      if (target.includes("athleteid") && target.includes("themeid")) return { error: quotaMessage(theme.name) };
+      if (target.includes("athleteid") && target.includes("themeid")) return { error: quotaMessage(theme.name, locale) };
       return { error: DUPLICATE_MESSAGE.exact };
     }
     throw error;

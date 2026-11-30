@@ -84,26 +84,24 @@ describe("privacy request form", () => {
     const en = renderToStaticMarkup(createElement(PrivacyRequestForm, { locale: "en" }));
     expect(en).toContain("Delete my account");
     expect(readFileSync("app/pt/account/page.tsx", "utf8")).toContain("AccountPage");
-    const enter = renderToStaticMarkup(
-      createElement(EntryForm, {
-        themes: [{ slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
-        pendingBallots: 0,
-        usedSlugs: [],
-        poolChoiceLabel: "Pool",
-        locale: "en",
-      }),
-    );
-    expect(enter).toContain("Use an MP4, WebM, or MOV file, up to 64 MB.");
-    const enterPt = renderToStaticMarkup(
-      createElement(EntryForm, {
-        themes: [{ slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
-        pendingBallots: 0,
-        usedSlugs: [],
-        poolChoiceLabel: "Pool",
-        locale: "pt",
-      }),
-    );
-    expect(enterPt).toContain("Use um arquivo MP4, WebM ou MOV, de até 64 MB.");
+    const theme = { slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false };
+    const help = (bytes: number, locale: "en" | "pt") =>
+      renderToStaticMarkup(
+        createElement(EntryForm, {
+          themes: [theme],
+          pendingBallots: 0,
+          usedSlugs: [],
+          poolChoiceLabel: "Pool",
+          locale,
+          uploadBytes: bytes,
+        }),
+      );
+    expect(help(64 * 1024 * 1024, "en")).toContain("Use an MP4, WebM, or MOV file, up to 64 MB.");
+    expect(help(64 * 1024 * 1024, "pt")).toContain("Use um arquivo MP4, WebM ou MOV, de até 64 MB.");
+    expect(help(32 * 1024 * 1024, "en")).toContain("Use an MP4, WebM, or MOV file, up to 32 MB.");
+    expect(help(128 * 1024 * 1024, "pt")).toContain("Use um arquivo MP4, WebM ou MOV, de até 128 MB.");
+    expect(readFileSync("components/Forms.tsx", "utf8")).not.toContain("maxUploadBytes(");
+    expect(readFileSync("app/enter/page.tsx", "utf8")).toContain("uploadBytes={maxUploadBytes()}");
   });
 
   it("marks an open deletion after 15 days and any open request after 10 days", () => {

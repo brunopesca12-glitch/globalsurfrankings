@@ -103,14 +103,16 @@ function ReportWave({ ballotId }: { ballotId: string }) {
 function Chrome({
   eye,
   label,
+  lineup,
 }: {
   eye: EyeSnapshot | null;
   label: string;
+  lineup: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-3 px-4 pt-4 text-xs uppercase tracking-[0.18em]">
       <Link href="/lineup" className="text-[#e6d3b0]">
-        The Lineup
+        {lineup}
       </Link>
       <p>{label}</p>
       <Link href="/eye" className="text-[#f4efe6]/80">
@@ -205,7 +207,7 @@ export function JudgeFeed({
   if (card.kind === "idle") {
     return (
       <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
-        <Chrome eye={score} label="Judge" />
+        <Chrome eye={score} label="Judge" lineup={t.lineupName} />
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Nothing assigned</p>
           <h1 className="mt-3 font-serif text-5xl leading-none">{t.quiet}</h1>
@@ -224,7 +226,7 @@ export function JudgeFeed({
 
   return (
     <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
-      <Chrome eye={score} label={card.kind === "calibration" ? "Eye check" : "Blind"} />
+      <Chrome eye={score} label={card.kind === "calibration" ? "Eye check" : "Blind"} lineup={t.lineupName} />
       <div className="relative min-h-0 flex-1">
         <Clip
           src={leftSrc}

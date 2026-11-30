@@ -96,7 +96,7 @@ export async function removeEntry(formData: FormData) {
     select: {
       status: true,
       placement: { select: { id: true } },
-      athlete: { select: { userId: true, user: { select: { email: true, name: true } } } },
+      athlete: { select: { userId: true, user: { select: { email: true, name: true, locale: true } } } },
     },
   });
   if (!entry || entry.status === "REMOVED") redirect("/admin/review?error=missing");
@@ -123,12 +123,14 @@ export async function removeEntry(formData: FormData) {
     const origin = noticeOrigin();
     const noticedAt = new Date();
     const due = new Date(noticedAt.getTime() + defenseWindowDays() * 86_400_000);
+    const locale = entry.athlete.user.locale === "pt" ? "pt" : "en";
     const mailed = await sendDefenseWindowNotice({
       apiKey: process.env.RESEND_API_KEY,
       to: entry.athlete.user.email,
       name: entry.athlete.user.name,
       due,
-      ...(origin ? { defenseUrl: `${origin}/account/defense` } : {}),
+      locale,
+      ...(origin ? { defenseUrl: `${origin}${locale === "pt" ? "/pt/account/defense" : "/account/defense"}` } : {}),
     });
     if (mailed.sent) {
       await deliverConductNotice(created.id, noticedAt);
@@ -164,13 +166,15 @@ export async function removeEntry(formData: FormData) {
   });
   const { noticeOrigin, sendDefenseWindowNotice } = await import("@/lib/mailer");
   const origin = noticeOrigin();
+  const locale = entry.athlete.user.locale === "pt" ? "pt" : "en";
   await sendDefenseWindowNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: entry.athlete.user.email,
     name: entry.athlete.user.name,
     due: eraseAfter,
     kind: "takedown",
-    ...(origin ? { defenseUrl: `${origin}/account` } : {}),
+    locale,
+    ...(origin ? { defenseUrl: `${origin}${locale === "pt" ? "/pt/account" : "/account"}` } : {}),
   });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");
@@ -211,12 +215,14 @@ export async function suspendFromReport(formData: FormData) {
     },
   });
   const origin = noticeOrigin();
+  const locale = flag.entry.athlete.user.locale === "pt" ? "pt" : "en";
   const mailed = await sendConductNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: flag.entry.athlete.user.email,
     name: flag.entry.athlete.user.name,
     due,
-    accountUrl: origin ? `${origin}/account/defense` : "",
+    locale,
+    accountUrl: origin ? `${origin}${locale === "pt" ? "/pt/account/defense" : "/account/defense"}` : "",
   });
   if (mailed.sent) {
     await deliverConductNotice(created.id, noticedAt);

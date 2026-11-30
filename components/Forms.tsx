@@ -9,8 +9,8 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
-import { fileTypeLimit, maxUploadBytes, uploadCeiling, uploadPathAllowed, uploadTooLargeMessage } from "@/lib/upload-limit";
-import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
+import { fileTypeLimit, LOCAL_INTAKE_BYTES, uploadPathAllowed, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
@@ -356,7 +356,8 @@ export function EntryForm({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const uploadLimit = uploadBytes ?? uploadCeiling(blobUpload);
+  const statedBytes = uploadBytes ?? LOCAL_INTAKE_BYTES;
+  const uploadLimit = blobUpload ? statedBytes : Math.min(statedBytes, LOCAL_INTAKE_BYTES);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -469,7 +470,9 @@ export function EntryForm({
             </option>
           ))}
         </select>
-        {theme === BIG_WAVE_SLUG ? <span className="mt-1 block text-xs text-ink/60">{BIG_WAVE_NOTE}</span> : null}
+        {theme === BIG_WAVE_SLUG ? (
+          <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
+        ) : null}
         {privateUpload ? (
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
@@ -523,7 +526,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {fileTypeLimit(maxUploadBytes(), locale)}
+        {t.fileHelp} {fileTypeLimit(statedBytes, locale)}
       </p>
       <label className="block text-sm">
         {t.breakLabel}

@@ -14,7 +14,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
+import { maxUploadBytes, uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -88,7 +88,7 @@ export default async function EnterPage() {
             usedSlugs={usedSlugs}
             poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
             blobUpload={blobUpload}
-            uploadBytes={uploadLimit}
+            uploadBytes={maxUploadBytes()}
             privateUpload={!access.publicProfile}
             locale={locale}
             minor={access.band === "13-15" || access.band === "16-17"}
