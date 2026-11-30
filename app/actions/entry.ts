@@ -252,6 +252,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         });
         if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name);
         const knownEntries = await tx.entry.findMany({
+          where: { status: { not: "REMOVED" } },
           select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
         });
         const retainedHashes = await tx.entryRemoval.findMany({
@@ -265,6 +266,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             publicSha256: row.publicSha256,
             frameHashes: row.frameHashes,
             videoUrl: "",
+            withheld: true,
           })),
         ];
         const checked = decideSubmission({
@@ -278,6 +280,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           known,
           observation,
           visionConfigured: vision != null,
+          locale,
         });
         if (!checked.ok) return checked.error;
         const overlay = observation && "overlay" in observation && observation.overlay === "yes";

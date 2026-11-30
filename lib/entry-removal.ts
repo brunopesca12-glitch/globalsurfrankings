@@ -119,12 +119,21 @@ export async function purgeExpiredRemovalLogs(now: Date): Promise<number> {
     });
     for (const entry of owned) blocked.add(entry.id);
   }
-  const result = await prisma.entryRemoval.deleteMany({
+  const due = await prisma.entryRemoval.findMany({
     where: {
       purgeAfter: { lte: now },
       retainUntil: { lte: now },
       ...(blocked.size > 0 ? { entryId: { notIn: [...blocked] } } : {}),
     },
+    select: { id: true, entryId: true },
+  });
+  if (due.length === 0) return 0;
+  const result = await prisma.$transaction(async (tx) => {
+    await tx.entry.updateMany({
+      where: { id: { in: due.map((row) => row.entryId) }, status: "REMOVED" },
+      data: { contentSha256: null, publicSha256: null, frameHashes: [] },
+    });
+    return tx.entryRemoval.deleteMany({ where: { id: { in: due.map((row) => row.id) } } });
   });
   return result.count;
 }

@@ -29,7 +29,7 @@ vi.mock("next/navigation", () => ({
 
 import { readFileSync } from "node:fs";
 import { submitEntry } from "@/app/actions/entry";
-import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
+import { WITHHELD_FOOTAGE_MESSAGE } from "@/lib/duplicates";
 import { loadHeaderViewer } from "@/lib/header-viewer";
 import { ensureWeeklyQueue, readWeeklyQueue } from "@/lib/judge-queue";
 import { sha256Hex } from "@/lib/video-bytes";
@@ -142,17 +142,21 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
     expect(queue.pending).toBeGreaterThan(0);
   });
 
-  it("refuses the same picture from another account while the ban hash is inside retainUntil", async () => {
+  it("refuses a removed wave until retainUntil, then accepts it while that entry is still stored", async () => {
     if (!prisma) return;
     const source = readFileSync("app/actions/entry.ts", "utf8");
-    const query = source.slice(source.indexOf("entryRemoval.findMany"), source.indexOf("entryRemoval.findMany") + 280);
+    const query = source.slice(source.indexOf("entryRemoval.findMany"), source.indexOf("entryRemoval.findMany") + 320);
     expect(query).toContain("contentSha256: true");
     expect(query).toContain("publicSha256: true");
     expect(query).toContain("frameHashes: true");
     expect(query).not.toContain("reason");
     expect(query).not.toContain("decisionNote");
     expect(query).not.toContain("detail");
+    expect(source).toContain('status: { not: "REMOVED" }');
 
+    const season = await prisma.season.findUnique({ where: { vintage: 2027 }, include: { themes: true } });
+    const theme = season?.themes.find((item) => item.slug === "best-tube");
+    expect(theme).toBeTruthy();
     const bytes = new Uint8Array(32);
     bytes[4] = 102;
     bytes[5] = 116;
@@ -160,17 +164,47 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
     bytes[7] = 112;
     bytes.set(new TextEncoder().encode(prefix).slice(0, 16), 8);
     const hash = sha256Hex(bytes);
-    const gone = await prisma.user.create({
+    const banned = await prisma.user.create({
       data: {
-        email: `${prefix}-gone@example.com`,
-        name: "Gone",
+        email: `${prefix}-banned@example.com`,
+        name: "Banned",
         passwordHash: hashSync("new-entry-test-only", 4),
         bannedAt: new Date(),
+        athlete: {
+          create: {
+            displayName: "Banned",
+            slug: `${prefix}-banned`,
+            sex: "M",
+            birthDate: new Date("1990-01-01"),
+            country: "BR",
+            verification: "VERIFIED",
+            hashtags: [],
+          },
+        },
+      },
+      include: { athlete: true },
+    });
+    const removed = await prisma.entry.create({
+      data: {
+        athleteId: banned.athlete!.id,
+        themeId: theme!.id,
+        seasonId: season!.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/${prefix}/removed`,
+        isoYear: 2026,
+        isoWeek: 1,
+        tollCents: 0,
+        status: "REMOVED",
+        category: "OPEN",
+        sex: "M",
+        contentSha256: hash,
+        publicSha256: hash,
+        frameHashes: ["abc"],
       },
     });
     const log = await prisma.entryRemoval.create({
       data: {
-        entryId: `${prefix}-banned-wave`,
+        entryId: removed.id,
         removedById: "desk",
         reason: "Wave fraud",
         detail: "",
@@ -182,7 +216,6 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
         frameHashes: ["abc"],
       },
     });
-    await prisma.user.delete({ where: { id: gone.id } });
 
     const again = await prisma.user.create({
       data: {
@@ -213,8 +246,13 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
     form.set("terms", "on");
     form.set("locale", "en");
     const refused = await submitEntry({ error: null }, form);
-    expect(refused).toEqual({ error: DUPLICATE_MESSAGE.exact });
+    expect(refused).toEqual({ error: WITHHELD_FOOTAGE_MESSAGE.en });
+    expect(WITHHELD_FOOTAGE_MESSAGE.en).not.toContain("another modality");
+    expect(WITHHELD_FOOTAGE_MESSAGE.pt).not.toContain("another modality");
     expect(JSON.stringify(refused)).not.toContain("SECRET-NOTE-do-not-leak");
+    form.set("locale", "pt");
+    const refusedPt = await submitEntry({ error: null }, form);
+    expect(refusedPt).toEqual({ error: WITHHELD_FOOTAGE_MESSAGE.pt });
     expect(await prisma.entry.count({ where: { athlete: { userId: again.id } } })).toBe(0);
 
     await prisma.$executeRawUnsafe(`ALTER TABLE "EntryRemoval" DISABLE TRIGGER entry_removal_guard`);
@@ -226,10 +264,24 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
     } finally {
       await prisma.$executeRawUnsafe(`ALTER TABLE "EntryRemoval" ENABLE TRIGGER entry_removal_guard`);
     }
+    form.set("locale", "en");
     await submitEntry({ error: null }, form).catch((error: unknown) => {
       if (error instanceof Error && error.message === "REDIRECT") return;
       throw error;
     });
+    const still = await prisma.entry.findUnique({ where: { id: removed.id } });
+    expect(still?.status).toBe("REMOVED");
+    expect(still?.contentSha256).toBe(hash);
+    expect(await prisma.entry.count({ where: { athlete: { userId: again.id }, contentSha256: hash } })).toBe(1);
+
+    const { purgeExpiredRemovalLogs } = await import("@/lib/entry-removal");
+    expect(await purgeExpiredRemovalLogs(new Date())).toBeGreaterThanOrEqual(1);
+    const cleared = await prisma.entry.findUnique({ where: { id: removed.id } });
+    expect(cleared?.status).toBe("REMOVED");
+    expect(cleared?.contentSha256).toBeNull();
+    expect(cleared?.publicSha256).toBeNull();
+    expect(cleared?.frameHashes).toEqual([]);
+    expect(await prisma.entryRemoval.findUnique({ where: { id: log.id } })).toBeNull();
     expect(await prisma.entry.count({ where: { athlete: { userId: again.id }, contentSha256: hash } })).toBe(1);
   });
 });

@@ -203,8 +203,10 @@ model Entry {
   category    CategoryCode
   sex         Sex
   /// SHA-256 of the uploaded original bytes. Null when the file was never hashed. Kept after the private original is deleted.
+  /// Unique while the wave is not REMOVED. A removed row may keep the hash until its removal log is purged.
   contentSha256       String?
   /// SHA-256 of the remuxed public file. Null when that copy was not made. Kept after the private original is deleted.
+  /// Unique while the wave is not REMOVED.
   publicSha256        String?
   /// Perceptual hashes of sampled frames, full frame then a center crop. Empty when no frames were read.
   frameHashes         String[]         @default([])
@@ -261,8 +263,6 @@ model Entry {
   @@index([athleteId, isoYear, isoWeek, environment])
   @@index([themeId, category, sex])
   @@index([reviewStatus])
-  @@unique([contentSha256])
-  @@unique([publicSha256])
   @@unique([athleteId, themeId, isoYear, isoWeek])
 }
 
@@ -304,13 +304,13 @@ model EntryRemoval {
   detail      String   @default("")
   /// Decision note copied when a BAN annuls the wave. Empty on a takedown. Written once, with the row.
   decisionNote String  @default("")
-  retainUntil DateTime
+  retainUntil DateTime @db.Timestamptz(3)
   /// Hashes of the banned wave. The picture itself is not stored here.
   contentSha256 String?
   publicSha256  String?
   frameHashes   String[] @default([])
   /// Five calendar years after the decision. The compliance cron deletes the row after this date once retainUntil has also passed, and only when no open case or unresolved report covers the account or the wave.
-  purgeAfter    DateTime?
+  purgeAfter    DateTime? @db.Timestamptz(3)
 
   @@index([entryId])
   @@index([purgeAfter])

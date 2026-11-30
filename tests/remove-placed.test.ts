@@ -628,4 +628,46 @@ describe("removal log", () => {
     await prisma.conductCase.deleteMany({ where: { entryId: held.entryId } });
     await prisma.entryRemoval.delete({ where: { id: held.id } });
   });
+
+  it("deletes a past removal in UTC when the session timezone is São Paulo", async () => {
+    if (!prisma) return;
+    const past = await prisma.entryRemoval.create({
+      data: {
+        entryId: `${prefix}-tz-past`,
+        removedById: "desk-id",
+        reason: "Underage",
+        detail: "",
+        retainUntil: new Date(Date.now() - 60 * 60 * 1000),
+      },
+    });
+    const future = await prisma.entryRemoval.create({
+      data: {
+        entryId: `${prefix}-tz-future`,
+        removedById: "desk-id",
+        reason: "Underage",
+        detail: "",
+        retainUntil: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe(`SET LOCAL TIME ZONE 'America/Sao_Paulo'`);
+      const zone = await tx.$queryRaw<Array<{ tz: string }>>`SELECT current_setting('TIMEZONE') AS tz`;
+      expect(zone[0]?.tz).toBe("America/Sao_Paulo");
+      await tx.entryRemoval.delete({ where: { id: past.id } });
+    });
+    await expect(
+      prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`SET LOCAL TIME ZONE 'America/Sao_Paulo'`);
+        await tx.entryRemoval.delete({ where: { id: future.id } });
+      }),
+    ).rejects.toThrow();
+    expect(await prisma.entryRemoval.findUnique({ where: { id: past.id } })).toBeNull();
+    expect(await prisma.entryRemoval.findUnique({ where: { id: future.id } })).toBeTruthy();
+    await prisma.$executeRawUnsafe(`ALTER TABLE "EntryRemoval" DISABLE TRIGGER entry_removal_guard`);
+    try {
+      await prisma.entryRemoval.delete({ where: { id: future.id } });
+    } finally {
+      await prisma.$executeRawUnsafe(`ALTER TABLE "EntryRemoval" ENABLE TRIGGER entry_removal_guard`);
+    }
+  });
 });
