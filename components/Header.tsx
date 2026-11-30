@@ -31,16 +31,25 @@ export async function Header() {
           <span className="font-serif text-2xl tracking-tight">GSR</span>
           <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 sm:inline">Global Surf Rankings</span>
         </LocaleHref>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          {HEADER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
-              {t[NAV_KEY[link.href]]}
-            </LocaleHref>
-          ))}
-        </nav>
+        {viewer.signedIn && viewer.banned ? null : (
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            {HEADER_LINKS.map((link) => (
+              <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
+                {t[NAV_KEY[link.href]]}
+              </LocaleHref>
+            ))}
+          </nav>
+        )}
         <LocaleSwitch />
         <div className="flex items-center gap-3 text-sm">
-          {viewer.signedIn ? (
+          {viewer.signedIn && viewer.banned ? (
+            <>
+              <Link href={locale === "pt" ? "/pt/account" : "/account"} className="hover:text-ocean">
+                {t.yourData}
+              </Link>
+              <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} />
+            </>
+          ) : viewer.signedIn ? (
             <>
               <LocaleHref href="/enter" className="hover:text-ocean">
                 {t.enter}

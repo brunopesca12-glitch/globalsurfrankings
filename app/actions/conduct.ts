@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { annulEntryPlacement } from "@/lib/entry-removal";
-import { removalRite, type RemovalReasonId } from "@/lib/removal-reasons";
+import { REMOVAL_REASONS, removalRite, type RemovalReasonId } from "@/lib/removal-reasons";
 import { defenseDecisionAllowed } from "@/lib/retention";
 
 async function requireAdmin() {
@@ -82,13 +82,15 @@ export async function decideConduct(formData: FormData) {
     }
     const person = await prisma.user.findUnique({ where: { id: row.userId }, select: { email: true, name: true } });
     if (person) {
-      const { sendBanDecisionNotice } = await import("@/lib/mailer");
-      const origin = process.env.AUTH_URL?.replace(/\/$/, "") ?? "";
+      const { noticeOrigin, sendBanDecisionNotice } = await import("@/lib/mailer");
+      const origin = noticeOrigin();
+      const chargeLabel = REMOVAL_REASONS.find((item) => item.id === row.charge)?.en ?? "";
       await sendBanDecisionNotice({
         apiKey: process.env.RESEND_API_KEY,
         to: person.email,
         name: person.name,
-        reason,
+        chargeLabel,
+        decidedAt: new Date(),
         accountUrl: origin ? `${origin}/account` : "",
       });
     }

@@ -1,7 +1,8 @@
+import { saoPauloToday } from "@/lib/age";
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
 import { isoWeek, weekKey } from "@/lib/iso-week";
-import { PRESEASON, SEASON_ONE, preseasonEnabled, seasonOn, seasonWindow, utcCalendarDay, type SeasonSpan } from "@/lib/seasons";
+import { PRESEASON, SEASON_ONE, preseasonEnabled, seasonOn, seasonWindow, type SeasonSpan } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
 
@@ -14,7 +15,7 @@ export type CircuitClock = {
 
 /** The public clock. Before opening day the calendar week is a demo week, not the circuit. */
 export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
-  const today = utcCalendarDay(now);
+  const today = saoPauloToday(now);
   const week = isoWeek(now);
   const key = weekKey(week.isoYear, week.isoWeek);
   const window = seasonWindow(today);

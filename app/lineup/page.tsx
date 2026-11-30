@@ -8,7 +8,6 @@ import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { isoWeek } from "@/lib/iso-week";
 import { playbackFor } from "@/lib/playback";
 import { mondayCountdown } from "@/lib/season-clock";
-import { preseasonPageTitle, utcCalendarDay } from "@/lib/seasons";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -87,7 +86,7 @@ export default async function LineupPage() {
         <Link href="/" className="font-serif text-lg tracking-normal normal-case">
           GSR
         </Link>
-        <span className="text-[#e6d3b0]">{preseasonPageTitle(utcCalendarDay(new Date())) ?? "The Lineup"}</span>
+        <span className="text-[#e6d3b0]">The Lineup</span>
         <Link href={userId ? "/judge" : "/sign-in"}>{userId ? "Judge" : "Sign in"}</Link>
       </header>
 

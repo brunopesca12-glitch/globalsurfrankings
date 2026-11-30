@@ -9,7 +9,8 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
-import { preseasonPageTitle, utcCalendarDay } from "@/lib/seasons";
+import { saoPauloToday } from "@/lib/age";
+import { preseasonPageTitle } from "@/lib/seasons";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
@@ -33,7 +34,7 @@ export default async function MyEntriesPage() {
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
   const t = copy(await getLocale());
-  const preseason = preseasonPageTitle(utcCalendarDay(new Date()));
+  const preseason = preseasonPageTitle(saoPauloToday());
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -43,7 +44,7 @@ export default async function MyEntriesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      {preseason ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{preseason}</p> : null}
+      {preseason ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.preseasonLabel}</p> : null}
       <h1 className="font-serif text-5xl">{t.myWaves}</h1>
       <p className="mt-3 text-sm text-ink/70">{count}</p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">

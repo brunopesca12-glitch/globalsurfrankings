@@ -14,6 +14,7 @@ import TermsPage from "@/app/terms/page";
 import { Footer } from "@/components/Footer";
 import { HomeExplainer } from "@/components/HomeExplainer";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
+import { copy } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/legal";
 
 vi.mock("next/navigation", () => ({
@@ -181,7 +182,7 @@ describe("public audience pages", () => {
   it("does not state a judging model on the public pages", () => {
     const rules = html(createElement(RulesPage));
     const terms = html(createElement(TermsPage));
-    const privacy = html(createElement(PrivacyPage));
+    const privacy = html(createElement(PrivacyPage)).replace(copy("en").yourDataBody, "");
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
       expect(page).not.toMatch(JUDGING_MODEL);

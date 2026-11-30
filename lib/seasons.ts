@@ -84,24 +84,47 @@ function span(input: Omit<SeasonSpan, "ageAsOf" | "galaLabel">): SeasonSpan {
   };
 }
 
-/**
- * December 2026 stays on the calendar unless GSR_PRESEASON_ENABLED is exactly "0".
- * Absent and "1" keep the current preseason. Any other value also keeps it.
- */
+/** Only the exact value "1" turns December on. Absent, blank, and every other value leave it off. */
 export function preseasonEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.GSR_PRESEASON_ENABLED?.trim() !== "0";
+  return env.GSR_PRESEASON_ENABLED?.trim() === "1";
 }
 
-/** The word shown on the lineup, my waves, the verdict, and judging history. Null when the switch is off or the day is outside December 2026. */
+/** Calendar day inside 1–31 December 2026. Callers pass the America/Sao_Paulo date, not the UTC date. */
+export function inDecemberWindow(day: string): boolean {
+  return day >= PRESEASON.startsOn && day <= PRESEASON.endsOn;
+}
+
+/** Case-insensitive allowlist. An empty or missing list allows nobody. */
+export function preseasonInviteAllows(email: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  const wanted = email.trim().toLowerCase();
+  if (!wanted) return false;
+  const list = (env.GSR_PRESEASON_INVITES ?? "")
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter((part) => part.length > 0);
+  return list.includes(wanted);
+}
+
+/**
+ * `outside` is any day that is not 1–31 December 2026.
+ * `open` is that window with the switch on and the email on the allowlist.
+ * `closed` is that window for everyone else, including a switch that is off.
+ */
+export function preseasonGate(day: string, email: string, env: NodeJS.ProcessEnv = process.env): "outside" | "open" | "closed" {
+  if (!inDecemberWindow(day)) return "outside";
+  if (!preseasonEnabled(env) || !preseasonInviteAllows(email, env)) return "closed";
+  return "open";
+}
+
+/** The closed-test line is shown only inside the window, and only to an invited account. */
+export function showClosedTestNotice(day: string, email: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  return seasonWindowFor(day, env) === "preseason" && preseasonInviteAllows(email, env);
+}
+
+/** English marker for pages that still name the window. Null when the switch is off or the day is outside it. */
 export function preseasonPageTitle(day: string, env: NodeJS.ProcessEnv = process.env): "Preseason" | null {
-  if (!preseasonEnabled(env)) return null;
-  if (day >= PRESEASON.startsOn && day <= PRESEASON.endsOn) return "Preseason";
-  return null;
-}
-
-/** A 2026-season submission is refused when the December switch is off. */
-export function decemberEntryRefused(day: string, env: NodeJS.ProcessEnv = process.env): boolean {
-  return !preseasonEnabled(env) && day >= PRESEASON.startsOn && day <= PRESEASON.endsOn;
+  if (!preseasonEnabled(env) || !inDecemberWindow(day)) return null;
+  return "Preseason";
 }
 
 /** December 2026. Points never enter an official season. */
@@ -173,9 +196,9 @@ export function officialSeasonByVintage(vintage: number): SeasonSpan | null {
   return season.vintage === vintage ? season : null;
 }
 
-/** The preseason or official season that contains `day`. `day` is the UTC calendar date (YYYY-MM-DD), not America/Sao_Paulo. */
+/** The preseason or official season that contains `day`. `day` is an America/Sao_Paulo calendar date (YYYY-MM-DD). */
 export function seasonOn(day: string): SeasonSpan | null {
-  if (preseasonEnabled() && day >= PRESEASON.startsOn && day <= PRESEASON.endsOn) return PRESEASON;
+  if (preseasonEnabled() && inDecemberWindow(day)) return PRESEASON;
   if (day < SEASON_ONE.startsOn) return null;
   if (day <= SEASON_ONE.endsOn) return SEASON_ONE;
   const year = Number(day.slice(0, 4));
@@ -185,10 +208,14 @@ export function seasonOn(day: string): SeasonSpan | null {
   return officialSeason(endYear - 2026);
 }
 
-export function seasonWindow(day: string): SeasonWindow {
+function seasonWindowFor(day: string, env: NodeJS.ProcessEnv): SeasonWindow {
   if (day < PRESEASON.startsOn) return "before";
-  if (day <= PRESEASON.endsOn) return preseasonEnabled() ? "preseason" : "before";
+  if (inDecemberWindow(day)) return preseasonEnabled(env) ? "preseason" : "before";
   return "season";
+}
+
+export function seasonWindow(day: string, env: NodeJS.ProcessEnv = process.env): SeasonWindow {
+  return seasonWindowFor(day, env);
 }
 
 /** The season a new entry is filed in. Before preseason the scaffold is Season One. */

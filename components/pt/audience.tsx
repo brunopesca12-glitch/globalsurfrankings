@@ -5,6 +5,7 @@ import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { readMinimumAge } from "@/lib/min-age";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
+import { maxUploadBytes, uploadLimitLabel } from "@/lib/upload-limit";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] as const;
@@ -64,7 +65,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Patrocinador</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              A Season One abre sem patrocinador. Founding Presenter é o nome da apresentação da GSR.
+              A Season One está prevista para começar em 1º de janeiro de 2027, sem patrocinador. Founding Presenter é o nome da apresentação da GSR.
             </p>
             <Link href="/pt/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Conhecer o Founding Presenter
@@ -409,6 +410,7 @@ export function PtSurfers() {
 
 export function PtRules() {
   const weeks = mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn);
+  const cap = uploadLimitLabel(maxUploadBytes());
   return (
     <article className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocolo</p>
@@ -435,7 +437,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Ondas originais</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {camera} Inscreva uma onda que nunca tenha sido publicada em rede social ou outra plataforma. Uma onda por
+          {camera} Mantenha abaixo de {cap}. Inscreva uma onda que nunca tenha sido publicada em rede social ou outra plataforma. Uma onda por
           semana em cada modalidade, inclusive Wave Pool. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
           recortada. Cada modalidade tem uma forma: um envio de Wave Pool fica em Wave Pool, uma onda de oceano não;
@@ -476,6 +478,7 @@ export function PtRules() {
 }
 
 export function PtFaq() {
+  const cap = uploadLimitLabel(maxUploadBytes());
   return (
     <article className="mx-auto max-w-3xl px-5 py-10">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Perguntas</p>
@@ -497,8 +500,8 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Surfistas</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
-          piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. A
+          Cadastre-se e envie o arquivo original da câmera, inteiro, sem cortes. Mantenha abaixo de {cap}. Um link não é
+          uma inscrição. Envie sua melhor onda a cada semana, uma por modalidade. A
           semana vai de {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores resultados semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há

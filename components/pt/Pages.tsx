@@ -323,12 +323,10 @@ export function PtPrivacy() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Seus direitos</h2>
         <p>
-          Você pode pedir acesso, correção ou exclusão a partir do seu perfil. Respondemos em 15 dias. A exclusão
-          remove ou anonimiza a conta. Um ranking publicado não é reaberto. Podemos guardar um registro de banimento, e
-          os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
+          {copy("pt").yourDataBody} Você pode pedir a partir do seu perfil. O pedido fica registrado e, quando o correio
           está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
-          continua disponível por esse pedido. {copy("pt").anpdRight} Você pode pedir informação sobre o registro de acesso do juiz; nós o
+          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o
           apagamos depois de 5 anos, inclusive depois que {adultsOnly ? "a conta" : "a conta do menor"}, o envio ou a
           conta do juiz for apagada.
         </p>

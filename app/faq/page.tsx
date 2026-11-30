@@ -5,6 +5,7 @@ import { GuidePage } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
+import { maxUploadBytes, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -47,7 +48,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I enter?",
-        a: "Sign up, then upload the original video file. A link is not an entry. Ocean entry is free. Pool entry is free.",
+        a: "Sign up, then send the original camera file, whole and uncut. A link is not an entry.",
       },
       {
         q: "How many waves?",
@@ -117,13 +118,25 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
 ];
 
 export default function FaqPage() {
+  const cap = uploadLimitLabel(maxUploadBytes());
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.q === "How do I enter?"
+        ? {
+            ...item,
+            a: `Sign up, then send the original camera file, whole and uncut. Keep it under ${cap}. A link is not an entry.`,
+          }
+        : item,
+    ),
+  }));
   return (
     <GuidePage
       eyebrow="Questions"
       title="FAQ"
       lede="Plain answers for a sponsor, a surfer, and a judge. The longer pages are linked under each group."
     >
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <section key={group.id} id={group.id} className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-serif text-3xl">{group.title}</h2>

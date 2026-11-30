@@ -99,7 +99,7 @@ export async function sendDefenseWindowNotice(input: {
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
-  const link = input.defenseUrl ?? "https://gsr.surf/account/defense";
+  const link = input.defenseUrl?.trim() ?? "";
   const takedown = input.kind === "takedown";
   return sendPlainEmail({
     apiKey: input.apiKey,
@@ -112,7 +112,7 @@ export async function sendDefenseWindowNotice(input: {
           "",
           "A wave from your account was taken off the board. This is not a finding by a committee.",
           "Your account is suspended. You can sign in and open the account page.",
-          link,
+          ...(link ? [link] : []),
           "The account and its video are deleted within 15 days.",
           "",
           "GSR",
@@ -122,7 +122,7 @@ export async function sendDefenseWindowNotice(input: {
           "",
           "A report on a wave from your account is not a finding.",
           "The wave stays on the board while you write a defense.",
-          link,
+          ...(link ? [link] : []),
           `The defense window closes ${saoPauloDateTime(input.due)}.`,
           "",
           "A published ranking is not changed by this review.",
@@ -161,22 +161,43 @@ export async function sendConductNotice(input: {
   });
 }
 
-/** Short note after a ban. Uses the same scope gate as the defense notice. */
+/** The host for a notice link. A missing AUTH_URL is logged and the link is omitted. */
+export function noticeOrigin(): string | null {
+  const raw = process.env.AUTH_URL?.trim();
+  if (!raw) {
+    console.error("AUTH_URL is unset; the notice email is sent without a link.");
+    return null;
+  }
+  return raw.replace(/\/$/, "");
+}
+
+/** Short note after a ban. The closed-list label and the São Paulo time only. */
 export async function sendBanDecisionNotice(input: {
   apiKey: string | undefined;
   to: string;
   name: string;
-  reason: string;
+  chargeLabel: string;
+  decidedAt: Date;
   accountUrl: string;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
+  const link = input.accountUrl.trim();
   return sendPlainEmail({
     apiKey: input.apiKey,
     to: input.to,
     fetchImpl: input.fetchImpl,
     subject: "A decision was recorded on your GSR account",
-    text: [`${input.name},`, "", "A decision closed this account.", input.reason, input.accountUrl, "", "GSR"].join("\n"),
+    text: [
+      `${input.name},`,
+      "",
+      "A decision closed this account.",
+      ...(input.chargeLabel ? [`Reason: ${input.chargeLabel}`] : []),
+      `Decided ${saoPauloDateTime(input.decidedAt)}.`,
+      ...(link ? [link] : []),
+      "",
+      "GSR",
+    ].join("\n"),
   });
 }
 

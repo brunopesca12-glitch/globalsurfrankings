@@ -5,7 +5,8 @@ import { auth } from "@/lib/auth";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
-import { SEASON_ONE, preseasonEnabled, utcCalendarDay } from "@/lib/seasons";
+import { saoPauloToday } from "@/lib/age";
+import { SEASON_ONE, preseasonGate, showClosedTestNotice } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { readWeeklyQueue } from "@/lib/judge-queue";
@@ -23,10 +24,11 @@ export default async function EnterPage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true, suspendedAt: true },
+    select: { email: true, accountStatus: true, signedUpMinor: true, publicOptIn: true, suspendedAt: true },
   });
-  if (account?.suspendedAt) redirect("/account");
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
+  if (!account) redirect("/sign-in");
+  if (account.suspendedAt) redirect("/account");
+  if (account.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
   const access = athleteAccess({
@@ -38,7 +40,7 @@ export default async function EnterPage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
-  const today = utcCalendarDay(new Date());
+  const today = saoPauloToday();
   const themes = visibleModalities(
     themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
@@ -69,24 +71,30 @@ export default async function EnterPage() {
     <div className="mx-auto max-w-xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
       <h1 className="mt-2 font-serif text-5xl">{t.enterTitle}</h1>
-      {preseasonEnabled() ? <p className="mt-4 border border-line bg-white px-3 py-2 text-sm">{t.closedTestNotice}</p> : null}
+      {showClosedTestNotice(today, account.email) ? (
+        <p className="mt-4 border border-line bg-white px-3 py-2 text-sm">{t.closedTestNotice}</p>
+      ) : null}
       <p className="mt-4 text-ink/75">
-        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
+        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. {t.enterWeek}: {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.
       </p>
-      <div className="mt-8">
-        <EntryForm
-          themes={themeOptions}
-          pendingBallots={queue.pending}
-          usedSlugs={usedSlugs}
-          poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
-          blobUpload={blobUpload}
-          uploadBytes={uploadLimit}
-          privateUpload={!access.publicProfile}
-          locale={locale}
-          minor={access.band === "13-15" || access.band === "16-17"}
-        />
-      </div>
+      {preseasonGate(today, account.email) === "closed" ? (
+        <p className="mt-6 text-sm">{t.decemberClosed}</p>
+      ) : (
+        <div className="mt-8">
+          <EntryForm
+            themes={themeOptions}
+            pendingBallots={queue.pending}
+            usedSlugs={usedSlugs}
+            poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
+            blobUpload={blobUpload}
+            uploadBytes={uploadLimit}
+            privateUpload={!access.publicProfile}
+            locale={locale}
+            minor={access.band === "13-15" || access.band === "16-17"}
+          />
+        </div>
+      )}
     </div>
   );
 }
