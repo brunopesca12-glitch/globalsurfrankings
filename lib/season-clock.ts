@@ -1,7 +1,8 @@
+import { saoPauloToday } from "@/lib/age";
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
 import { isoWeek, weekKey } from "@/lib/iso-week";
-import { PRESEASON, SEASON_ONE, seasonOn, seasonWindow, utcCalendarDay, type SeasonSpan } from "@/lib/seasons";
+import { PRESEASON, SEASON_ONE, preseasonEnabled, seasonOn, seasonWindow, type SeasonSpan } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
 
@@ -14,7 +15,7 @@ export type CircuitClock = {
 
 /** The public clock. Before opening day the calendar week is a demo week, not the circuit. */
 export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
-  const today = utcCalendarDay(now);
+  const today = saoPauloToday(now);
   const week = isoWeek(now);
   const key = weekKey(week.isoYear, week.isoWeek);
   const window = seasonWindow(today);
@@ -27,11 +28,14 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
     };
   }
   if (window === "before") {
+    const open = preseasonEnabled();
     return {
       phase: "preseason",
       weekKey: key,
       headline: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
-      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 São Paulo time.`,
+      detail: open
+        ? `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 São Paulo time.`
+        : `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 São Paulo time.`,
     };
   }
   const active = season ?? seasonOn(today);

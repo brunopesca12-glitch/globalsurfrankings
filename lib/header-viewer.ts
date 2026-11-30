@@ -4,7 +4,7 @@ import { readWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
 
 export type HeaderViewer =
   | { signedIn: false }
-  | { signedIn: true; role: "ADMIN" | "ATHLETE"; judge: JudgeSession | null };
+  | { signedIn: true; role: "ADMIN" | "ATHLETE"; judge: JudgeSession | null; banned: boolean };
 
 async function readSession() {
   try {
@@ -26,17 +26,20 @@ export async function loadHeaderViewer(): Promise<HeaderViewer> {
       select: { role: true, suspendedAt: true, bannedAt: true },
     });
     if (!user) return { signedIn: false };
-    if (user.suspendedAt || user.bannedAt) return { signedIn: true, role: user.role, judge: null };
+    if (user.suspendedAt || user.bannedAt) {
+      return { signedIn: true, role: user.role, judge: null, banned: user.bannedAt != null };
+    }
     try {
-      return { signedIn: true, role: user.role, judge: await readWeeklyQueue(userId) };
+      return { signedIn: true, role: user.role, judge: await readWeeklyQueue(userId), banned: false };
     } catch {
-      return { signedIn: true, role: user.role, judge: null };
+      return { signedIn: true, role: user.role, judge: null, banned: false };
     }
   } catch {
     return {
       signedIn: true,
       role: session?.user?.role === "ADMIN" ? "ADMIN" : "ATHLETE",
       judge: null,
+      banned: false,
     };
   }
 }

@@ -14,6 +14,7 @@ function withLocale(request: { headers: Headers; nextUrl: { pathname: string }; 
   const locale = pathLocale(request.nextUrl.pathname, request.cookies.get("gsr-locale")?.value);
   const headers = new Headers(request.headers);
   headers.set("x-gsr-locale", locale);
+  headers.set("x-gsr-path", request.nextUrl.pathname);
   return NextResponse.next({ request: { headers } });
 }
 

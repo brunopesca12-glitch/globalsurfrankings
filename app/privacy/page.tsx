@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
+import { copy } from "@/lib/i18n";
 import { readMinimumAge } from "@/lib/min-age";
 
 export const metadata: Metadata = { title: "Privacy Policy", alternates: languageAlternates("/privacy") };
@@ -154,9 +155,7 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Your rights</h2>
         <p>
-          You can ask for access, correction, or deletion from your profile. We answer within 15 days. Deletion
-          removes or anonymizes the account. A published ranking is not reopened. We may keep a record of a ban, and
-          the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
+          {copy("en").yourDataBody} You can ask from your profile. That files a request and sends a confirmation
           email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
           through that request. You can ask about the judge-access log; we delete it after 5 years, including after{" "}

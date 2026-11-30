@@ -67,7 +67,10 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   });
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
-    if (matches) return { error: "This account is closed." };
+    if (matches) {
+      const locale = await rememberAuthLocale();
+      return signInAccount(email, parsed.data.password, locale === "pt" ? "/pt/account" : "/account");
+    }
   }
   if (existing?.suspendedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);

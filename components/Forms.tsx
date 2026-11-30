@@ -9,7 +9,7 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
-import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { uploadCeiling, uploadLimitLabel, uploadPathAllowed, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
@@ -332,6 +332,7 @@ export function EntryForm({
   usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
+  uploadBytes,
   privateUpload = false,
   locale = "en",
   minor = false,
@@ -342,6 +343,8 @@ export function EntryForm({
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
+  /** Server cap. The browser uses it before the multipart Blob upload. */
+  uploadBytes?: number;
   privateUpload?: boolean;
   locale?: Locale;
   /** Under 18. The terms box is an acknowledgement, not acceptance. */
@@ -353,7 +356,7 @@ export function EntryForm({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const uploadLimit = uploadCeiling(blobUpload);
+  const uploadLimit = uploadBytes ?? uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -372,6 +375,11 @@ export function EntryForm({
     setLocalError(null);
     const form = event.currentTarget;
     const file = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
+    if (file && !uploadPathAllowed(file.name)) {
+      event.preventDefault();
+      setLocalError(t.badVideoType);
+      return;
+    }
     if (fileBlocked || (file && file.size > uploadLimit)) {
       event.preventDefault();
       setFileBlocked(true);
@@ -411,14 +419,19 @@ export function EntryForm({
       startTransition(() => {
         action(data);
       });
-    } catch {
+    } catch (error) {
       const fileNow = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
+      const message = error instanceof Error ? error.message : "";
+      const typed =
+        (fileNow && !uploadPathAllowed(fileNow.name)) ||
+        message.includes(copy("en").badVideoType) ||
+        message.includes(copy("pt").badVideoType);
       setLocalError(
-        fileNow && fileNow.size > uploadLimit
-          ? uploadTooLargeMessage(uploadLimit, locale)
-          : locale === "pt"
-            ? "O envio não terminou. Tente o arquivo de novo."
-            : "The upload did not finish. Try the file again.",
+        typed
+          ? t.badVideoType
+          : fileNow && fileNow.size > uploadLimit
+            ? uploadTooLargeMessage(uploadLimit, locale)
+            : t.uploadDidNotFinish,
       );
     } finally {
       setUploading(false);
@@ -441,18 +454,18 @@ export function EntryForm({
       ) : null}
       {localError || state.error ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
-          You already entered a wave in {selected.name} this week.
+          {t.alreadyEntered} {selected.name} {t.thisWeekWord}.
         </p>
       ) : null}
       <label className="block text-sm">
-        Title in your division
+        {t.titleInDivision}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>
               {theme.name}
-              {theme.poolOnly ? " · pool" : ""}
-              {theme.oceanOnly ? " · ocean only" : ""}
-              {usedSlugs.includes(theme.slug) ? " · entered this week" : ""}
+              {theme.poolOnly ? ` · ${t.poolTag}` : ""}
+              {theme.oceanOnly ? ` · ${t.oceanOnlyTag}` : ""}
+              {usedSlugs.includes(theme.slug) ? ` · ${t.enteredThisWeek}` : ""}
             </option>
           ))}
         </select>
@@ -460,7 +473,7 @@ export function EntryForm({
         {privateUpload ? (
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
-            <span>This video shows no coordinates, address, school, or names.</span>
+            <span>{t.clearPicture}</span>
           </label>
         ) : null}
       </label>
@@ -510,10 +523,10 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {t.badVideoType} {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
-        Break
+        {t.breakLabel}
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
       <label className="flex items-start gap-2 text-sm">
@@ -571,8 +584,9 @@ export function EntryForm({
       {uploading ? (
         <div>
           <p className="text-sm" role="status">
-            Uploading{progress == null ? "" : ` ${progress}%`}
-            {attempt > 1 ? " · trying again" : ""}. Keep this page open. If the connection drops, the upload starts again.
+            {t.uploadingLabel}
+            {progress == null ? "" : ` ${progress}%`}
+            {attempt > 1 ? ` · ${t.tryingAgain}` : ""}. {t.keepPageOpen}
           </p>
           <div
             className="mt-2 h-1 bg-line"

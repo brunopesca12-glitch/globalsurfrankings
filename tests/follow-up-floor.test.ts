@@ -56,7 +56,7 @@ describe("follow-up age floor", () => {
     expect(layout).toContain("<DefenseBanner");
     expect(layout).toContain("session?.user");
     expect(readFileSync("app/account/page.tsx", "utf8")).toContain("<PrivacyRequestForm");
-    expect(readFileSync("app/account/defense/page.tsx", "utf8")).toContain("America/Sao_Paulo");
+    expect(readFileSync("app/account/defense/page.tsx", "utf8")).toContain("saoPauloDateTime");
   });
 
   it("disallows both guardian trees in robots.txt", () => {

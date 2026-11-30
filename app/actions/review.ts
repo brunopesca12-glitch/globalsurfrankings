@@ -118,9 +118,9 @@ export async function removeEntry(formData: FormData) {
         chargeDetail: parsed.detail,
       },
     });
-    const { sendDefenseWindowNotice } = await import("@/lib/mailer");
+    const { noticeOrigin, sendDefenseWindowNotice } = await import("@/lib/mailer");
     const { deliverConductNotice } = await import("@/lib/conduct-notice");
-    const origin = process.env.AUTH_URL || "https://gsr.surf";
+    const origin = noticeOrigin();
     const noticedAt = new Date();
     const due = new Date(noticedAt.getTime() + defenseWindowDays() * 86_400_000);
     const mailed = await sendDefenseWindowNotice({
@@ -128,7 +128,7 @@ export async function removeEntry(formData: FormData) {
       to: entry.athlete.user.email,
       name: entry.athlete.user.name,
       due,
-      defenseUrl: `${origin}/account/defense`,
+      ...(origin ? { defenseUrl: `${origin}/account/defense` } : {}),
     });
     if (mailed.sent) {
       await deliverConductNotice(created.id, noticedAt);
@@ -154,7 +154,7 @@ export async function removeEntry(formData: FormData) {
     where: { id: entry.athlete.userId },
     data: {
       suspendedAt: new Date(),
-      suspensionReason: "This account is suspended. The account and its video are deleted within 15 days.",
+      suspensionReason: (await import("@/lib/i18n")).copy("en").takedownSuspension,
     },
   });
   await prisma.accountErasure.upsert({
@@ -162,15 +162,15 @@ export async function removeEntry(formData: FormData) {
     create: { userId: entry.athlete.userId, eraseAfter, reason: parsed.label },
     update: { eraseAfter, reason: parsed.label },
   });
-  const { sendDefenseWindowNotice } = await import("@/lib/mailer");
-  const origin = process.env.AUTH_URL || "https://gsr.surf";
+  const { noticeOrigin, sendDefenseWindowNotice } = await import("@/lib/mailer");
+  const origin = noticeOrigin();
   await sendDefenseWindowNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: entry.athlete.user.email,
     name: entry.athlete.user.name,
     due: eraseAfter,
     kind: "takedown",
-    defenseUrl: `${origin}/account`,
+    ...(origin ? { defenseUrl: `${origin}/account` } : {}),
   });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");
@@ -210,11 +210,13 @@ export async function suspendFromReport(formData: FormData) {
       defenseDueAt: null,
     },
   });
+  const origin = process.env.AUTH_URL?.replace(/\/$/, "") ?? "";
   const mailed = await sendConductNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: flag.entry.athlete.user.email,
     name: flag.entry.athlete.user.name,
     due,
+    accountUrl: origin ? `${origin}/account/defense` : "",
   });
   if (mailed.sent) {
     await deliverConductNotice(created.id, noticedAt);

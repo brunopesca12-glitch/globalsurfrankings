@@ -63,7 +63,9 @@ export default async function ConductPage({
               </div>
             </dl>
             {row.defenseText ? <p className="mt-2 text-sm">{row.defenseText}</p> : <p className="mt-2 text-sm text-ink/50">No defense yet.</p>}
-            {row.status === "DECIDED" ? (
+            {row.status === "ARCHIVED" ? (
+              <p className="mt-2 text-sm">Archived. The account was deleted during the defense window.</p>
+            ) : row.status === "DECIDED" ? (
               <p className="mt-2 text-sm">
                 {row.decision}: {row.decisionReason}
               </p>

@@ -39,7 +39,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Sponsor</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Season One opens without a sponsor. Founding Presenter is the name for whoever presents GSR.
+              Season One is scheduled to begin on 1 January 2027 without a sponsor. Founding Presenter is the name for whoever presents GSR.
             </p>
             <Link href="/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Learn about the Founding Presenter

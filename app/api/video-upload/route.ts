@@ -4,8 +4,11 @@ import { auth } from "@/lib/auth";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
-import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
+import { UPLOAD_CONTENT_TYPES, maxUploadBytes } from "@/lib/upload-limit";
+import { uploadTokenRefusal } from "@/lib/upload-token";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -26,12 +29,32 @@ export async function POST(request: Request): Promise<NextResponse> {
         if (!session?.user) throw new Error("Sign in to upload a wave.");
         const account = await prisma.user.findUnique({
           where: { id: session.user.id },
-          select: { accountStatus: true, birthDate: true, athlete: { select: { id: true, birthDate: true } } },
+          select: {
+            email: true,
+            bannedAt: true,
+            suspendedAt: true,
+            accountStatus: true,
+            birthDate: true,
+            athlete: { select: { id: true, birthDate: true } },
+          },
         });
         if (account?.accountStatus === "PENDING_GUARDIAN") throw new Error(PENDING_UPLOAD_MESSAGE);
         if (!account?.athlete) throw new Error("Finish your profile before you enter a wave.");
-        const birth = account.athlete.birthDate ?? account.birthDate;
         const today = saoPauloToday();
+        const locale = await getLocale();
+        const refusal = uploadTokenRefusal({
+          bannedAt: account.bannedAt,
+          suspendedAt: account.suspendedAt,
+          email: account.email,
+          day: today,
+          pathname,
+        });
+        const t = copy(locale);
+        if (refusal === "banned") throw new Error(t.closed);
+        if (refusal === "suspended") throw new Error("This account is suspended while a report is reviewed.");
+        if (refusal === "type") throw new Error(t.badVideoType);
+        if (refusal === "closed") throw new Error(t.decemberClosed);
+        const birth = account.athlete.birthDate ?? account.birthDate;
         const ageGate = accountAgeGate({ birthIso: birth ? isoDate(birth) : "", todayIso: today });
         if (!ageGate.ok) throw new Error(ageGate.error);
         const modality = modalityFromUpload(pathname, clientPayload);
@@ -41,16 +64,9 @@ export async function POST(request: Request): Promise<NextResponse> {
           modality,
         });
         if (!gate.ok) throw new Error(gate.error);
-        if (!/\.(mp4|webm|mov|m4v|ogg)$/i.test(pathname)) throw new Error("Use an MP4, WebM, or MOV file.");
         return {
-          allowedContentTypes: [
-            "video/mp4",
-            "video/webm",
-            "video/quicktime",
-            "video/ogg",
-            "application/octet-stream",
-          ],
-          maximumSizeInBytes: MAX_UPLOAD_BYTES,
+          allowedContentTypes: [...UPLOAD_CONTENT_TYPES],
+          maximumSizeInBytes: maxUploadBytes(),
           addRandomSuffix: true,
           tokenPayload: session.user.id,
         };

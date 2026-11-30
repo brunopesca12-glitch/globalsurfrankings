@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
-import { captureWindow, entryVintage, utcCalendarDay } from "@/lib/seasons";
+import { captureWindow, entryVintage, preseasonGate } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
@@ -33,7 +33,7 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
-import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { SERVER_INTAKE_MAX_BYTES, maxUploadBytes, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
@@ -74,8 +74,8 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
 
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
-    const fetched = await fetchPrivateOriginal(blobUrl);
-    if (fetched.kind === "too-big") return { error: tooLarge(locale, MAX_UPLOAD_BYTES) };
+    const fetched = await fetchPrivateOriginal(blobUrl, maxUploadBytes());
+    if (fetched.kind === "too-big") return { error: tooLarge(locale, maxUploadBytes()) };
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
@@ -102,7 +102,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
+    select: { email: true, bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
   if (account?.bannedAt) return stop("This account is closed.");
   if (account?.suspendedAt) return stop("This account is suspended while a report is reviewed.");
@@ -113,7 +113,6 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const now = new Date();
   const day = saoPauloToday(now);
-  const seasonDay = utcCalendarDay(now);
   const access = athleteAccess(
     {
       birthDate: athlete.birthDate,
@@ -134,7 +133,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     modality: String(formData.get("theme") ?? ""),
   });
   if (!bigWave.ok) return stop(bigWave.error);
-  const vintage = entryVintage(seasonDay);
+  if (preseasonGate(day, account?.email ?? "") === "closed") return stop(copy(locale).decemberClosed);
+  const vintage = entryVintage(day);
   const season = await prisma.season.findUnique({
     where: { vintage },
     include: { themes: true },
@@ -191,7 +191,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     })),
     isoYear: week.isoYear,
     isoWeek: week.isoWeek,
-    today: seasonDay,
+    today: day,
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
@@ -221,7 +221,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   }
 
   const footage = parseFootageProbe(probeText);
-  const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(seasonDay)) : { outcome: "missing" as const };
+  const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(day)) : { outcome: "missing" as const };
   if (gate.outcome === "outside") {
     await discardBlob(intake.blobUrl);
     return { error: OUTSIDE_SEASON_MESSAGE };

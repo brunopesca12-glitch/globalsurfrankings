@@ -15,9 +15,7 @@ import {
   PRESEASON,
   SEASON_ONE,
   scoresOnOfficialTable,
-  seasonOn,
   seasonWindow,
-  utcCalendarDay,
 } from "@/lib/seasons";
 import { isoWeek } from "@/lib/iso-week";
 import { saoPauloToday } from "@/lib/age";
@@ -31,6 +29,8 @@ const PROBE = `
 
 describe("preseason", () => {
   it("keeps preseason points off Season One", () => {
+    const previous = process.env.GSR_PRESEASON_ENABLED;
+    process.env.GSR_PRESEASON_ENABLED = "1";
     expect(PRESEASON.startsOn).toBe("2026-12-01");
     expect(PRESEASON.endsOn).toBe("2026-12-31");
     expect(PRESEASON.ageAsOf).toBe("2026-12-31");
@@ -62,23 +62,21 @@ describe("preseason", () => {
     expect(officialSeason(3).startsOn).toBe("2028-11-01");
     expect(mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)).toBe(43);
     expect(SEASON_ONE.galaLabel).toBe("after 31 October 2027");
+    if (previous === undefined) delete process.env.GSR_PRESEASON_ENABLED;
+    else process.env.GSR_PRESEASON_ENABLED = previous;
   });
 
-  it("reads the season calendar day in UTC, not São Paulo", () => {
-    const before = new Date("2026-12-31T23:59:59.999Z");
-    const opens = new Date("2027-01-01T00:00:00.000Z");
-    const stillSaoPauloYearEnd = new Date("2027-01-01T02:59:59.999Z");
-
-    expect(utcCalendarDay(before)).toBe("2026-12-31");
-    expect(seasonOn(utcCalendarDay(before))?.name).toBe("Preseason 2026");
-    expect(entryVintage(utcCalendarDay(before))).toBe(2026);
-
-    expect(utcCalendarDay(opens)).toBe("2027-01-01");
-    expect(saoPauloToday(opens)).toBe("2026-12-31");
-    expect(saoPauloToday(stillSaoPauloYearEnd)).toBe("2026-12-31");
-    expect(seasonOn(utcCalendarDay(opens))?.name).toBe("Season One");
-    expect(entryVintage(utcCalendarDay(opens))).toBe(2027);
-    expect(entryVintage(utcCalendarDay(stillSaoPauloYearEnd))).toBe(2027);
+  it("cuts 31 December at 23:30 São Paulo as still inside the window", () => {
+    const previous = process.env.GSR_PRESEASON_ENABLED;
+    process.env.GSR_PRESEASON_ENABLED = "1";
+    const stillDecember = new Date("2027-01-01T02:30:00.000Z");
+    const january = new Date("2027-01-04T15:00:00.000Z");
+    expect(saoPauloToday(stillDecember)).toBe("2026-12-31");
+    expect(seasonWindow(saoPauloToday(stillDecember))).toBe("preseason");
+    expect(saoPauloToday(january)).toBe("2027-01-04");
+    expect(seasonWindow(saoPauloToday(january))).toBe("season");
+    if (previous === undefined) delete process.env.GSR_PRESEASON_ENABLED;
+    else process.env.GSR_PRESEASON_ENABLED = previous;
   });
 
   it("does not let a 2026-W53 entry submitted before 2027-01-01 00:00 UTC score on Season One", () => {
