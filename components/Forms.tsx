@@ -12,6 +12,7 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
+import { confirmationLabel } from "@/lib/entry-confirmations";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 
@@ -361,7 +362,8 @@ export function EntryForm({
   const [spot, setSpot] = useState("");
   const [unpublished, setUnpublished] = useState(false);
   const [surfer, setSurfer] = useState(false);
-  const [filmer, setFilmer] = useState(false);
+  const [owner, setOwner] = useState(false);
+  const [windowBox, setWindowBox] = useState(false);
   const [terms, setTerms] = useState(false);
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
@@ -525,18 +527,7 @@ export function EntryForm({
           checked={surfer}
           onChange={(event) => setSurfer(event.target.checked)}
         />
-        <span>{minor ? t.minorSurferFact : t.surferBox}</span>
-      </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          className="mt-1"
-          type="checkbox"
-          name="filmer"
-          required
-          checked={filmer}
-          onChange={(event) => setFilmer(event.target.checked)}
-        />
-        <span>{minor ? t.minorFilmerFact : t.filmerBox}</span>
+        <span>{confirmationLabel({ n: 1, locale, minor })}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -547,7 +538,29 @@ export function EntryForm({
           checked={unpublished}
           onChange={(event) => setUnpublished(event.target.checked)}
         />
-        <span>{t.unpublishedBox}</span>
+        <span>{confirmationLabel({ n: 2, locale, minor })}</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          className="mt-1"
+          type="checkbox"
+          name="owner"
+          required
+          checked={owner}
+          onChange={(event) => setOwner(event.target.checked)}
+        />
+        <span>{confirmationLabel({ n: 3, locale, minor })}</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          className="mt-1"
+          type="checkbox"
+          name="window"
+          required
+          checked={windowBox}
+          onChange={(event) => setWindowBox(event.target.checked)}
+        />
+        <span>{confirmationLabel({ n: 4, locale, minor })}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input

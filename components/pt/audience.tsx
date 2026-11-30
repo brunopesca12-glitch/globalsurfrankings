@@ -255,7 +255,7 @@ export function PtJudges() {
           <li>Julgue sem ver o nome e de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>Aceite os termos de juiz quando eles forem apresentados no fluxo de candidatura.</li>
-          <li>Declare os vínculos que você conhece e afaste-se de uma comparação se reconhecer um conflito. O afastamento não é penalizado.</li>
+          <li>Declare os vínculos que você conhece.</li>
         </ul>
       </section>
       <section className="mt-12">
@@ -267,14 +267,12 @@ export function PtJudges() {
           </p>
           <p>Há conflito, e a comparação deve ser recusada, quando a onda é:</p>
           <ul className="list-disc space-y-2 pl-5">
-            <li>sua, ou de uma disputa em que você compete na mesma semana;</li>
-            <li>filmada por você, ou creditada a você;</li>
+            <li>sua, ou de uma disputa em que você compete nesta temporada;</li>
             <li>de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo;</li>
             <li>de alguém com quem você tem patrocínio, emprego ou representação comercial.</li>
           </ul>
           <p>
-            Julgar sabendo que há um conflito é uma quebra. Se a tela não mostra o vínculo e você o reconhece,
-            afaste-se.
+            Julgar sabendo que há um conflito é uma quebra.
           </p>
         </div>
       </section>
@@ -448,7 +446,7 @@ export function PtRules() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Como
           um resultado se confirma será publicado aqui antes da abertura da temporada. Você nunca coloca o próprio
-          evento, nem o de um colega de clube declarado. A tela não mostra o surfista.
+          evento. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">

@@ -18,8 +18,8 @@ import { canSubmitOpenBallot, isJudgeableEntryStatus, visibleOpenBallots } from 
 import {
   canJudgeEntry,
   drawComparable,
-  editionKey,
-  forbiddenForAthlete,
+  contestKey,
+  forbiddenContests,
   meanAbsoluteDeviation,
   resolveCollege,
   type College as TribunalCollege,
@@ -92,7 +92,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
   const ctx = await loadJudgeContext();
   const week = isoWeek(new Date());
   const athleteId = user.athlete?.id ?? null;
-  const forbidden = forbiddenForAthlete(athleteId, ctx.athletes, ctx.entryEditions);
+  const forbidden = forbiddenContests(athleteId, ctx.entryContests);
 
   await prisma.$transaction(async (tx) => {
     await lockWeek(tx, userId, week.isoYear, week.isoWeek);
@@ -122,6 +122,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
             athleteId: true,
             category: true,
             sex: true,
+            themeId: true,
             theme: { select: { slug: true } },
           },
         },
@@ -137,7 +138,11 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
         return !canJudgeEntry({
           judgeAthleteId: athleteId,
           entryAthleteId: ballot.entry.athleteId,
-          edition: editionKey(ballot.entry.category, ballot.entry.sex),
+          contest: contestKey({
+            themeId: ballot.entry.themeId,
+            category: ballot.entry.category,
+            sex: ballot.entry.sex,
+          }),
           forbidden,
         });
       })
@@ -171,7 +176,11 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
         canJudgeEntry({
           judgeAthleteId: athleteId,
           entryAthleteId: entry.athleteId,
-          edition: editionKey(entry.category, entry.sex),
+          contest: contestKey({
+            themeId: entry.themeId,
+            category: entry.category,
+            sex: entry.sex,
+          }),
           forbidden,
         }),
     );
@@ -554,11 +563,13 @@ export async function undoStackPlacement(userId: string, ballotId: string): Prom
         return rowAt >= bestAt ? row : best;
       }, sealed[0]);
       if (!latest || latest.id !== ballot.id) return "rejected";
+      if (ballot.reversalCount >= 1) return "rejected";
       const rest = sealed.filter((row) => row.id !== ballot.id);
-      await tx.ballot.update({
-        where: { id: ballot.id },
-        data: { status: "OPEN", place: null, sealedAt: null },
+      const reopened = await tx.ballot.updateMany({
+        where: { id: ballot.id, status: "SEALED", reversalCount: 0 },
+        data: { status: "OPEN", place: null, sealedAt: null, reversalCount: { increment: 1 } },
       });
+      if (reopened.count !== 1) return "rejected";
       for (let index = 0; index < rest.length; index += 1) {
         await tx.ballot.update({ where: { id: rest[index]!.id }, data: { place: index + 1 } });
       }
@@ -598,7 +609,7 @@ export async function undoBallotComparison(userId: string, ballotId: string): Pr
 async function ballotStillAllowed(userId: string, ballotId: string): Promise<boolean> {
   const ballot = await prisma.ballot.findFirst({
     where: { id: ballotId, userId, status: "OPEN" },
-    include: { entry: { select: { athleteId: true, category: true, sex: true, status: true } } },
+    include: { entry: { select: { athleteId: true, themeId: true, category: true, sex: true, status: true } } },
   });
   if (!ballot) return false;
   if (!isJudgeableEntryStatus(ballot.entry.status)) {
@@ -627,13 +638,17 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
     minor: minorSeat,
     hasAthlete: athleteId != null,
   });
-  const forbidden = forbiddenForAthlete(athleteId, ctx.athletes, ctx.entryEditions);
+  const forbidden = forbiddenContests(athleteId, ctx.entryContests);
   const ok =
     college === ballot.college &&
     canJudgeEntry({
       judgeAthleteId: athleteId,
       entryAthleteId: ballot.entry.athleteId,
-      edition: editionKey(ballot.entry.category, ballot.entry.sex),
+      contest: contestKey({
+        themeId: ballot.entry.themeId,
+        category: ballot.entry.category,
+        sex: ballot.entry.sex,
+      }),
       forbidden,
     });
   if (!ok) {

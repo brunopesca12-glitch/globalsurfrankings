@@ -45,7 +45,7 @@ export function entryFactStamp(minor: boolean, now = new Date()) {
   if (minor) {
     return {
       surferAcknowledgedAt: now,
-      filmerAcknowledgedAt: now,
+      filmerAcknowledgedAt: null,
       surferLicenseAt: null,
       surferLicenseVersion: null,
       filmerLicenseAt: null,
@@ -55,8 +55,8 @@ export function entryFactStamp(minor: boolean, now = new Date()) {
   return {
     surferLicenseAt: now,
     surferLicenseVersion: TERMS_VERSION,
-    filmerLicenseAt: now,
-    filmerLicenseVersion: TERMS_VERSION,
+    filmerLicenseAt: null,
+    filmerLicenseVersion: null,
   };
 }
 

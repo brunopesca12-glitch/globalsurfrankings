@@ -380,6 +380,8 @@ model Ballot {
   hi            Int
   place         Int?
   sealedAt      DateTime?
+  /// How many times this sealed place was reopened. One is the limit.
+  reversalCount Int                @default(0)
   createdAt     DateTime           @default(now())
   comparisons   BallotComparison[]
 

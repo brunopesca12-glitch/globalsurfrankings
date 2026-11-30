@@ -28,7 +28,7 @@ Surfistas que competem também ajudam a julgar outras ondas — é parte de entr
 - Julgar à cega e com independência. O lugar da onda vem do que está no filme, não de quem surfa.
 - Cumprir a fila da semana, para o painel fechar no prazo do veredito de segunda.
 - Aceitar o Termo do Juiz, quando ele for apresentado no fluxo de candidatura.
-- Declarar vínculos que você conheça e recusar uma comparação se reconhecer um conflito. A recusa não é punida.
+- Declarar vínculos que você conheça.
 
 ## Independência e conflito de interesse
 
@@ -36,12 +36,11 @@ O juiz é independente. A reputação nasce do volume de julgamentos e da concor
 
 Há conflito, e a comparação deve ser recusada, quando a onda for:
 
-- sua, ou de uma bateria em que você compete na mesma semana;
-- filmada por você, ou com crédito seu;
+- sua, ou de uma bateria em que você compete nesta temporada;
 - de alguém de quem você é responsável, cônjuge, companheiro ou parente próximo;
 - de alguém com quem você tem relação de patrocínio, emprego ou representação comercial.
 
-Julgar sabendo do conflito é irregular. Se a tela não mostrar o vínculo e você o reconhecer, recuse.
+Julgar sabendo do conflito é irregular.
 
 ## Como se candidatar
 

@@ -31,7 +31,7 @@ export default async function BallotPage({
     const latest = await prisma.ballot.findFirst({
       where: { userId: session.user.id, status: "SEALED", place: { not: null } },
       orderBy: { sealedAt: "desc" },
-      select: { id: true, place: true },
+      select: { id: true, place: true, reversalCount: true },
     });
     const place = latest?.place ?? Number(query.place);
     return (
@@ -43,7 +43,7 @@ export default async function BallotPage({
           That ranking is in your list.
         </p>
         <div className="mt-8 flex flex-col gap-3">
-          {latest ? (
+          {latest && latest.reversalCount < 1 ? (
             <form action={undoPlacement}>
               <input type="hidden" name="ballotId" value={latest.id} />
               <button className="min-h-12 w-full border border-line" type="submit">

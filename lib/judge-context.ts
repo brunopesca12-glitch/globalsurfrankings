@@ -7,14 +7,13 @@ import { prisma } from "@/lib/db";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import { SEASON_ONE } from "@/lib/seasons";
-import { clubKey, upperAthleteIds } from "@/lib/tribunal";
+import { upperAthleteIds, type ContestSlot } from "@/lib/tribunal";
 
 export type ContextAthlete = {
   id: string;
   userId: string;
   sex: Sex;
   category: CategoryCode;
-  clubKey: string | null;
 };
 
 export type JudgeContext = {
@@ -22,7 +21,7 @@ export type JudgeContext = {
   athletes: ContextAthlete[];
   upperAthleteIds: Set<string>;
   enteredAthleteIds: Set<string>;
-  entryEditions: Map<string, { category: string; sex: string }[]>;
+  entryContests: Map<string, ContestSlot[]>;
 };
 
 export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
@@ -34,13 +33,13 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
       athletes: [],
       upperAthleteIds: new Set(),
       enteredAthleteIds: new Set(),
-      entryEditions: new Map(),
+      entryContests: new Map(),
     };
   }
 
   const [athletes, entries] = await Promise.all([
     prisma.athlete.findMany({
-      select: { id: true, userId: true, sex: true, birthDate: true, club: true },
+      select: { id: true, userId: true, sex: true, birthDate: true },
     }),
     prisma.entry.findMany({
       where: { seasonId: season.id },
@@ -62,19 +61,18 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
     userId: athlete.userId,
     sex: athlete.sex,
     category: categoryFor(athlete.birthDate, ageAsOf),
-    clubKey: clubKey(athlete.club),
   }));
 
   const enteredAthleteIds = new Set<string>();
-  const entryEditions = new Map<string, { category: string; sex: string }[]>();
+  const entryContests = new Map<string, ContestSlot[]>();
   const field = new Map<string, number>();
   const scored = new Map<string, SeasonScoreInput[]>();
 
   for (const entry of entries) {
     enteredAthleteIds.add(entry.athleteId);
-    const editions = entryEditions.get(entry.athleteId) ?? [];
-    editions.push({ category: entry.category, sex: entry.sex });
-    entryEditions.set(entry.athleteId, editions);
+    const slots = entryContests.get(entry.athleteId) ?? [];
+    slots.push({ themeId: entry.themeId, category: entry.category, sex: entry.sex });
+    entryContests.set(entry.athleteId, slots);
     const fieldKey = `${entry.themeId}:${entry.category}:${entry.sex}`;
     field.set(fieldKey, (field.get(fieldKey) ?? 0) + 1);
   }
@@ -114,6 +112,6 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
     athletes: profiles,
     upperAthleteIds: new Set(upperAthleteIds(editions)),
     enteredAthleteIds,
-    entryEditions,
+    entryContests,
   };
 });

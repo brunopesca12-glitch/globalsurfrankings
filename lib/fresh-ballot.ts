@@ -5,7 +5,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { editionLine } from "@/lib/panel";
 import { JUDGEABLE_ENTRY_STATUSES } from "@/lib/judgeable";
-import { canJudgeEntry, editionKey, forbiddenForAthlete, resolveCollege } from "@/lib/tribunal";
+import { canJudgeEntry, contestKey, forbiddenContests, resolveCollege } from "@/lib/tribunal";
 
 const TARGET = 6;
 
@@ -96,7 +96,7 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
     };
   }
 
-  const forbidden = forbiddenForAthlete(athleteId, ctx.athletes, ctx.entryEditions);
+  const forbidden = forbiddenContests(athleteId, ctx.entryContests);
   const held = await prisma.ballot.findMany({ where: { userId: user.id }, select: { entryId: true } });
   const heldIds = new Set(held.map((row) => row.entryId));
   const entries = await prisma.entry.findMany({
@@ -123,7 +123,7 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
       canJudgeEntry({
         judgeAthleteId: athleteId,
         entryAthleteId: entry.athleteId,
-        edition: editionKey(entry.category, entry.sex),
+        contest: contestKey({ themeId: entry.themeId, category: entry.category, sex: entry.sex }),
         forbidden,
       }),
   );

@@ -62,8 +62,7 @@ export default function JudgesPage() {
           <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
           <li>Accept the Judge Terms when they are presented in the application flow.</li>
           <li>
-            Declare ties you know about, and recuse yourself from a comparison if you recognise a conflict. Recusal is
-            not penalised.
+            Declare ties you know about.
           </li>
         </ul>
       </section>
@@ -77,14 +76,12 @@ export default function JudgesPage() {
           </p>
           <p>There is a conflict, and the comparison must be recused, when the wave is:</p>
           <ul className="list-disc space-y-2 pl-5">
-            <li>yours, or from a contest you are competing in that same week;</li>
-            <li>filmed by you, or credited to you;</li>
+            <li>yours, or from a contest you are competing in this season;</li>
             <li>from someone for whom you are a guardian, spouse, partner, or close relative;</li>
             <li>from someone with whom you have a sponsorship, employment, or commercial-representation relationship.</li>
           </ul>
           <p>
-            Judging when you know there is a conflict is a breach. If the screen does not show the tie and you
-            recognise it, recuse yourself.
+            Judging when you know there is a conflict is a breach.
           </p>
         </div>
       </section>
