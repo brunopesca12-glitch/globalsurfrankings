@@ -40,7 +40,7 @@ export default async function DefensePage() {
       {open ? (
         <>
           <p className="mt-4 text-sm text-ink/70">
-            Defense window closes {open.defenseDueAt.toISOString().slice(0, 10)}.
+            {open.defenseDueAt ? `Defense window closes ${open.defenseDueAt.toLocaleString("en-GB", { timeZone: "America/Sao_Paulo", dateStyle: "long", timeStyle: "short" })}.` : "The defense window has not started."}
             {open.defenseAt ? " Your defense is on file. You can replace it until the window closes." : ""}
           </p>
           <DefenseForm />

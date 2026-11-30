@@ -24,10 +24,19 @@ export async function submitDefense(_prev: { error: string | null; sent: boolean
     orderBy: { createdAt: "desc" },
   });
   if (!open) return { error: "There is no open review on this account.", sent: false };
-  if (open.defenseDueAt.getTime() < Date.now()) return { error: "The defense window has closed.", sent: false };
+  if (open.defenseDueAt && open.defenseDueAt.getTime() < Date.now()) {
+    return { error: "The defense window has closed.", sent: false };
+  }
+  const now = new Date();
   await prisma.conductCase.update({
     where: { id: open.id },
-    data: { defenseText: text, defenseAt: new Date(), status: "DEFENSE" },
+    data: {
+      defenseText: text,
+      defenseAt: now,
+      status: "DEFENSE",
+      noticeDeliveredAt: open.noticeDeliveredAt ?? now,
+      defenseDueAt: open.defenseDueAt ?? new Date(now.getTime() + (await import("@/lib/retention")).defenseWindowDays() * 86_400_000),
+    },
   });
   revalidatePath("/account/defense");
   revalidatePath("/admin/conduct");
@@ -39,8 +48,8 @@ export async function decideConduct(formData: FormData) {
   if (!admin) redirect("/sign-in");
   const caseId = String(formData.get("caseId") ?? "");
   const decision = String(formData.get("decision") ?? "");
-  const reason = String(formData.get("reason") ?? "").trim().slice(0, 2000);
-  if ((decision !== "BAN" && decision !== "RESTORE") || reason.length < 2) {
+  const reason = String(formData.get("reason") ?? "").trim();
+  if ((decision !== "BAN" && decision !== "RESTORE") || reason.length < 2 || reason.length > 500) {
     redirect("/admin/conduct?error=decision");
   }
   const row = await prisma.conductCase.findUnique({ where: { id: caseId } });

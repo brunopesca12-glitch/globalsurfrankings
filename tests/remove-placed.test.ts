@@ -6,7 +6,8 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { pointsForAthlete } from "@/lib/data";
-import { DEFAULT_DEFENSE_DAYS } from "@/lib/retention";
+import { getLocale } from "@/lib/locale";
+import { DEFAULT_DEFENSE_DAYS, saoPauloDateTime } from "@/lib/retention";
 
 const session = vi.hoisted(() => ({ id: "", role: "ATHLETE" as "ADMIN" | "ATHLETE" }));
 
@@ -224,20 +225,42 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect((await prisma.user.findUnique({ where: { id: surfer.id } }))?.suspendedAt).toBeNull();
     const opened = await prisma.conductCase.findFirst({ where: { entryId: removed.id, status: "DEFENSE" } });
     expect(opened?.charge).toBe("wave-fraud");
-    expect(renderToStaticMarkup(await DefenseBanner({ userId: surfer.id }))).toContain('href="/account/defense"');
-    expect(opened && opened.defenseDueAt.getTime() - Date.now()).toBeGreaterThan((DEFAULT_DEFENSE_DAYS - 1) * 86_400_000);
+    expect(opened?.noticeDeliveredAt).toBeNull();
+    expect(opened?.defenseDueAt).toBeNull();
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
 
+    const early = new FormData();
+    early.set("caseId", opened!.id);
+    early.set("decision", "BAN");
+    early.set("reason", "The report stands.");
+    expect(await catchRedirect(() => decideConduct(early))).toBe("/admin/conduct?error=window");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+
+    const html = renderToStaticMarkup(await DefenseBanner({ userId: surfer.id }));
+    expect(html).toContain('href="/account/defense"');
+    const delivered = await prisma.conductCase.findUnique({ where: { id: opened!.id } });
+    expect(delivered?.noticeDeliveredAt).toBeTruthy();
+    expect(delivered?.defenseDueAt).toBeTruthy();
+    expect(delivered!.defenseDueAt!.getTime() - delivered!.noticeDeliveredAt!.getTime()).toBeGreaterThan((DEFAULT_DEFENSE_DAYS - 1) * 86_400_000);
+    expect(html).toContain(saoPauloDateTime(delivered!.defenseDueAt!, await getLocale()));
+    expect(html).not.toContain(delivered!.defenseDueAt!.toISOString());
+    expect(await catchRedirect(() => decideConduct(early))).toBe("/admin/conduct?error=window");
+
+    await prisma.conductCase.update({ where: { id: opened!.id }, data: { defenseAt: new Date(), defenseText: "I filmed it." } });
+    const missing = new FormData();
+    missing.set("caseId", opened!.id);
+    missing.set("decision", "BAN");
+    missing.set("reason", "");
+    expect(await catchRedirect(() => decideConduct(missing))).toBe("/admin/conduct?error=decision");
+    missing.set("reason", "x".repeat(501));
+    expect(await catchRedirect(() => decideConduct(missing))).toBe("/admin/conduct?error=decision");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
     const decision = new FormData();
     decision.set("caseId", opened!.id);
     decision.set("decision", "BAN");
-    decision.set("reason", "The report stands.");
-    expect(await catchRedirect(() => decideConduct(decision))).toBe("/admin/conduct?error=window");
-    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
-    expect(await prisma.entryRemoval.findFirst({ where: { entryId: removed.id } })).toBeNull();
-
-    await prisma.conductCase.update({ where: { id: opened!.id }, data: { defenseAt: new Date(), defenseText: "I filmed it." } });
+    decision.set("reason", "The report stands. The defense was read.");
     expect(await catchRedirect(() => decideConduct(decision))).toBe("/admin/conduct?saved=decided");
+    expect((await prisma.conductCase.findUnique({ where: { id: opened!.id } }))?.decisionReason).toBe("The report stands. The defense was read.");
     const afterRow = await prisma.entry.findUnique({ where: { id: removed.id }, include: { placement: true } });
     expect(afterRow?.status).toBe("REMOVED");
     expect(afterRow?.placement).toBeNull();
@@ -282,7 +305,10 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
     const suspended = await prisma.user.findUnique({ where: { id: surfer.id } });
     expect(suspended?.suspendedAt).toBeTruthy();
-    expect(renderToStaticMarkup(await DefenseBanner({ userId: surfer.id }))).toContain('href="/account/defense"');
+    const banner = renderToStaticMarkup(await DefenseBanner({ userId: surfer.id }));
+    expect(banner).toContain("The wave was taken off the board.");
+    expect(banner).not.toContain("/account/defense");
+    expect(banner).not.toContain("defense");
     const scheduled = await prisma.accountErasure.findUnique({ where: { userId: surfer.id } });
     expect(scheduled).toBeTruthy();
     expect(scheduled!.eraseAfter.getTime() - Date.now()).toBeGreaterThan(14 * 86_400_000);

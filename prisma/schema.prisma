@@ -723,7 +723,10 @@ model ConductCase {
   flagId         String?
   status         ConductStatus    @default(OPEN)
   noticeSentAt   DateTime?
-  defenseDueAt   DateTime
+  /// Set when the accused receives the notice: the email is sent, or the banner is first shown to them.
+  noticeDeliveredAt DateTime?
+  /// Null until the notice is delivered. The seven days run from noticeDeliveredAt, not from the desk click.
+  defenseDueAt   DateTime?
   defenseText    String           @default("")
   defenseAt      DateTime?
   decision       ConductDecision?

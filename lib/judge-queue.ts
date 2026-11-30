@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
+import { judgingClosed } from "@/lib/suspension";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { isoWeek } from "@/lib/iso-week";
@@ -82,6 +83,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
   if (!user) return EMPTY;
+  if (user.suspendedAt || user.bannedAt) return { ...EMPTY, why: "This account cannot judge." };
   if (user.accountStatus === "PENDING_GUARDIAN") {
     return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
   }
@@ -496,6 +498,7 @@ export async function placeOnStack(
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
 ): Promise<"sealed" | "rejected"> {
+  if (await judgingClosed(userId)) return "rejected";
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
   try {
@@ -635,7 +638,7 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
     where: { id: userId },
     include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
-  if (!user || user.accountStatus === "PENDING_GUARDIAN") return false;
+  if (!user || user.accountStatus === "PENDING_GUARDIAN" || user.suspendedAt || user.bannedAt) return false;
   const seatBirth = user.athlete?.birthDate ?? user.birthDate;
   const minorSeat =
     user.signedUpMinor ||
@@ -785,6 +788,7 @@ export async function saveRankingOrder(
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
 ): Promise<"saved" | "rejected"> {
+  if (await judgingClosed(userId)) return "rejected";
   const order = parseRankOrder(rawOrder);
   if (!order) return "rejected";
   const session = await loadRankSession(userId, ballotId);

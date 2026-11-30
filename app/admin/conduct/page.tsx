@@ -53,7 +53,13 @@ export default async function ConductPage({
               <div>Notice sent: {row.noticeSentAt ? row.noticeSentAt.toISOString() : "Not sent"}</div>
               <div>Defense received: {row.defenseAt ? row.defenseAt.toISOString() : "Not received"}</div>
               <div>Decision: {row.decidedAt ? row.decidedAt.toISOString() : "Not decided"}</div>
-              <div>Defense due {row.defenseDueAt.toISOString().slice(0, 10)}.</div>
+              <div>
+                Defense due{" "}
+                {row.defenseDueAt
+                  ? row.defenseDueAt.toLocaleString("en-GB", { timeZone: "America/Sao_Paulo", dateStyle: "long", timeStyle: "short" })
+                  : "when the notice is delivered"}
+                .
+              </div>
             </dl>
             {row.defenseText ? <p className="mt-2 text-sm">{row.defenseText}</p> : <p className="mt-2 text-sm text-ink/50">No defense yet.</p>}
             {row.status === "DECIDED" ? (

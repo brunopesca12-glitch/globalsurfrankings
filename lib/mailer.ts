@@ -1,3 +1,5 @@
+import { saoPauloDateTime } from "@/lib/retention";
+
 export const RESET_FROM = "GSR <no-reply@gsr.surf>";
 export const VERDICT_FROM = RESET_FROM;
 
@@ -73,15 +75,17 @@ export async function sendPlainEmail(input: {
 /**
  * Defense-notice mail is off unless GSR_EMAIL_SCOPE lists the token defense-notice.
  * #30 (cursor/email-reset-only) sends only the password-reset email unless that
- * scope is exactly "all". This branch does not rebase onto #30. The token
- * "all" alone does not enable this mail. An in-app notice is shown either way.
+ * scope is exactly "all", and that value also enables this mail when the branches meet.
+ * This branch does not rebase onto #30. An in-app notice is shown either way.
  */
 export function defenseNoticeMailOpen(env: NodeJS.ProcessEnv = process.env): boolean {
-  const scope = (env.GSR_EMAIL_SCOPE ?? "")
+  const raw = (env.GSR_EMAIL_SCOPE ?? "").trim();
+  if (raw === "all") return true;
+  return raw
     .split(",")
     .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-  return scope.includes("defense-notice");
+    .filter((part) => part.length > 0)
+    .includes("defense-notice");
 }
 
 /** Notice for a defense window. The account is not described as suspended, and no committee is named. */
@@ -91,9 +95,11 @@ export async function sendDefenseWindowNotice(input: {
   name: string;
   due: Date;
   kind?: "defense" | "takedown";
+  defenseUrl?: string;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
+  const link = input.defenseUrl ?? "https://gsr.surf/account/defense";
   const takedown = input.kind === "takedown";
   return sendPlainEmail({
     apiKey: input.apiKey,
@@ -106,6 +112,7 @@ export async function sendDefenseWindowNotice(input: {
           "",
           "A wave from your account was taken off the board. This is not a finding by a committee.",
           "Your account is suspended. You can sign in and open the account page.",
+          link,
           "The account and its video are deleted within 15 days.",
           "",
           "GSR",
@@ -114,8 +121,9 @@ export async function sendDefenseWindowNotice(input: {
           `${input.name},`,
           "",
           "A report on a wave from your account is not a finding.",
-          "The wave stays on the board while you write a defense. Sign in and open the defense page.",
-          `The defense window closes ${input.due.toISOString().slice(0, 10)}.`,
+          "The wave stays on the board while you write a defense.",
+          link,
+          `The defense window closes ${saoPauloDateTime(input.due)}.`,
           "",
           "A published ranking is not changed by this review.",
           "",
@@ -131,6 +139,7 @@ export async function sendConductNotice(input: {
   due: Date;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
+  if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
   return sendPlainEmail({
     apiKey: input.apiKey,
     to: input.to,
@@ -141,7 +150,8 @@ export async function sendConductNotice(input: {
       "",
       "A report says a wave on your account was seen before. A report is not a finding.",
       "Your account is suspended while that is reviewed. You can sign in and write a defense.",
-      `The defense window closes ${input.due.toISOString().slice(0, 10)}.`,
+      "https://gsr.surf/account/defense",
+      `The defense window closes ${saoPauloDateTime(input.due)}.`,
       "",
       "A published ranking is not changed by this review.",
       "",

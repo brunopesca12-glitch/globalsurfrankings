@@ -73,6 +73,16 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     const matches = await compare(parsed.data.password, existing.passwordHash);
     if (matches) return signInAccount(email, parsed.data.password, "/account");
   }
+  const openCase = existing
+    ? await prisma.conductCase.findFirst({
+        where: { user: { email }, status: { in: ["OPEN", "DEFENSE"] } },
+        select: { id: true },
+      })
+    : null;
+  if (openCase) {
+    const matches = await compare(parsed.data.password, existing!.passwordHash);
+    if (matches) return signInAccount(email, parsed.data.password, "/account");
+  }
 
   const redirectTo =
     existing?.accountStatus === "PENDING_GUARDIAN"

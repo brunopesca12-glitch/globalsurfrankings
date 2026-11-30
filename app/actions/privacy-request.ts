@@ -40,6 +40,7 @@ export async function requestDataRights(_prev: RequestState, formData: FormData)
     });
   }
   revalidatePath("/profile");
+  revalidatePath("/account");
   revalidatePath("/admin/privacy");
   return { error: null, sent: true };
 }

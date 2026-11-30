@@ -11,6 +11,7 @@ import { eyeLevel, eyeScore } from "@/lib/eye";
 import { loadJudgeCard, type FeedCard } from "@/lib/feed";
 import { applyBallotComparison, ensureWeeklyQueue, sealFinishedBallot } from "@/lib/judge-queue";
 import { commitLatestComparison } from "@/lib/vote-commit";
+import { judgingClosed } from "@/lib/suspension";
 
 export type VoteResult = {
   ok: boolean;
@@ -41,6 +42,9 @@ async function signedEye(userId: string): Promise<EyeSnapshot> {
 export async function voteLive(ballotId: string, side: "left" | "right"): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  if (await judgingClosed(session.user.id)) {
+    return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  }
   const comparison = side === "left" ? "better" : "worse";
   const jar = await cookies();
   clearLegacyWatch(jar);
@@ -64,6 +68,9 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
 export async function voteSeat(ballotId: string): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  if (await judgingClosed(session.user.id)) {
+    return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  }
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
@@ -84,6 +91,9 @@ export async function voteSeat(ballotId: string): Promise<VoteResult> {
 export async function voteCalibration(duelId: string, side: "LEFT" | "RIGHT"): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  if (await judgingClosed(session.user.id)) {
+    return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  }
   const duel = await prisma.calibrationDuel.findFirst({
     where: { id: duelId, higher: { not: null } },
     select: { higher: true, leftEntryId: true, rightEntryId: true },

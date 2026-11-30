@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 const password = "password12";
 const user = {
   bannedAt: null as Date | null,
-  suspendedAt: new Date("2027-02-01"),
+  suspendedAt: new Date("2027-02-01") as Date | null,
   passwordHash: hashSync(password, 4),
   accountStatus: "ACTIVE" as const,
+  role: "ATHLETE" as const,
 };
 
 vi.mock("next-auth", () => ({
@@ -35,12 +36,24 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next/headers", () => ({
   headers: async () => ({ get: () => null }),
-  cookies: async () => ({ get: () => undefined, set: () => undefined }),
+  cookies: async () => ({
+    get: () => undefined,
+    set: () => undefined,
+    getAll: () => {
+      throw new Error("cookies read");
+    },
+  }),
 }));
 
 import { login } from "@/app/actions/auth";
+import { placeWave, saveRanking } from "@/app/actions/ballot";
+import { voteCalibration, voteLive, voteSeat } from "@/app/actions/feed";
 import EnterPage from "@/app/enter/page";
+import EyePage from "@/app/eye/page";
 import JudgePage from "@/app/judge/page";
+import BallotPage from "@/app/judge/ballot/page";
+import { loadHeaderViewer } from "@/lib/header-viewer";
+import { ensureWeeklyQueue } from "@/lib/judge-queue";
 
 async function redirectOf(run: () => Promise<unknown>): Promise<string> {
   try {
@@ -61,5 +74,33 @@ describe("a suspended account", () => {
 
     expect(await redirectOf(() => EnterPage())).toBe("/account");
     expect(await redirectOf(() => JudgePage())).toBe("/account");
+    const viewer = await loadHeaderViewer();
+    expect(viewer.signedIn).toBe(true);
+    if (viewer.signedIn) expect(viewer.judge).toBeNull();
+
+    const live = await voteLive("ballot", "left");
+    const seat = await voteSeat("ballot");
+    const calibration = await voteCalibration("duel", "LEFT");
+    expect(live.ok).toBe(false);
+    expect(seat.ok).toBe(false);
+    expect(calibration.ok).toBe(false);
+    expect((await ensureWeeklyQueue("surfer")).pending).toBe(0);
+
+    const place = new FormData();
+    place.set("ballotId", "ballot");
+    place.set("place", "1");
+    expect(await redirectOf(() => placeWave(place))).toBe("/account");
+    const ranking = new FormData();
+    ranking.set("ballotId", "ballot");
+    ranking.set("order", "1");
+    expect(await redirectOf(() => saveRanking(ranking))).toBe("/account");
+    expect(await redirectOf(() => EyePage())).toBe("/account");
+    expect(await redirectOf(() => BallotPage({ searchParams: Promise.resolve({}) }))).toBe("/account");
+
+    user.suspendedAt = null;
+    user.bannedAt = new Date();
+    expect((await voteLive("ballot", "left")).ok).toBe(false);
+    expect((await ensureWeeklyQueue("surfer")).pending).toBe(0);
+    expect(await redirectOf(() => placeWave(place))).toBe("/account");
   });
 });

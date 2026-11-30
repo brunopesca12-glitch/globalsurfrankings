@@ -17,10 +17,26 @@ export function originalRetentionDays(env: NodeJS.ProcessEnv = process.env): num
   return value;
 }
 
-/** A ban, or annulling the wave, waits until the defense is filed or the window has ended. */
-export function defenseDecisionAllowed(row: { defenseDueAt: Date; defenseAt: Date | null }, now = new Date()): boolean {
+/**
+ * A decision is allowed after the defense is filed, or after the delivered window ends.
+ * With no noticeDeliveredAt, defenseDueAt stays null and a deadline cannot produce a ban.
+ */
+export function defenseDecisionAllowed(
+  row: { defenseDueAt: Date | null; defenseAt: Date | null; noticeDeliveredAt: Date | null },
+  now = new Date(),
+): boolean {
   if (row.defenseAt != null) return true;
+  if (row.noticeDeliveredAt == null || row.defenseDueAt == null) return false;
   return now.getTime() >= row.defenseDueAt.getTime();
+}
+
+/** Clock time in America/Sao_Paulo, not UTC. */
+export function saoPauloDateTime(date: Date, locale: "en" | "pt" = "en"): string {
+  return new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-GB", {
+    timeZone: "America/Sao_Paulo",
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date);
 }
 
 export function defenseWindowDays(env: NodeJS.ProcessEnv = process.env): number {

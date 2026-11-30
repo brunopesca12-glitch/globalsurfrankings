@@ -4,12 +4,18 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { loadEyeSnapshot } from "@/lib/eye-record";
 import { readWeeklyQueue } from "@/lib/judge-queue";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Eye" };
 
 export default async function EyePage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in?callbackUrl=/eye");
+  const blocked = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { suspendedAt: true, bannedAt: true },
+  });
+  if (blocked?.suspendedAt || blocked?.bannedAt) redirect("/account");
   const queue = await readWeeklyQueue(session.user.id);
   const eye = await loadEyeSnapshot(session.user.id, queue.accuracy?.mean ?? null, queue.accuracy?.verdicts ?? 0);
 

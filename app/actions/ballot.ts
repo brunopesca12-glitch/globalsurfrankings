@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
+import { judgingClosed } from "@/lib/suspension";
 
 export async function castComparison(formData: FormData) {
   const session = await auth();
@@ -35,6 +36,7 @@ export async function sealPlacement(formData: FormData) {
 export async function placeWave(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  if (await judgingClosed(session.user.id)) redirect("/account");
   const ballotId = String(formData.get("ballotId") ?? "");
   const place = Number(formData.get("place"));
   const jar = await cookies();
@@ -56,6 +58,7 @@ export async function undoPlacement(formData: FormData) {
 export async function saveRanking(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  if (await judgingClosed(session.user.id)) redirect("/account");
   const ballotId = String(formData.get("ballotId") ?? "");
   const order = String(formData.get("order") ?? "");
   const jar = await cookies();

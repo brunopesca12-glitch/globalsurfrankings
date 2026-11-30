@@ -107,27 +107,32 @@ export async function removeEntry(formData: FormData) {
       select: { id: true },
     });
     if (open) redirect("/admin/review?saved=defense");
-    const due = new Date(Date.now() + defenseWindowDays() * 86_400_000);
-    await prisma.conductCase.create({
+    const created = await prisma.conductCase.create({
       data: {
         userId: entry.athlete.userId,
         entryId,
         status: "DEFENSE",
-        defenseDueAt: due,
+        defenseDueAt: null,
         charge: parsed.id,
         chargeDetail: parsed.detail,
       },
     });
     const { sendDefenseWindowNotice } = await import("@/lib/mailer");
+    const { deliverConductNotice } = await import("@/lib/conduct-notice");
+    const origin = process.env.AUTH_URL || "https://gsr.surf";
+    const noticedAt = new Date();
+    const due = new Date(noticedAt.getTime() + defenseWindowDays() * 86_400_000);
     const mailed = await sendDefenseWindowNotice({
       apiKey: process.env.RESEND_API_KEY,
       to: entry.athlete.user.email,
       name: entry.athlete.user.name,
       due,
+      defenseUrl: `${origin}/account/defense`,
     });
     if (mailed.sent) {
+      await deliverConductNotice(created.id, noticedAt);
       await prisma.conductCase.updateMany({
-        where: { entryId, status: "DEFENSE", noticeSentAt: null },
+        where: { id: created.id, noticeSentAt: null },
         data: { noticeSentAt: new Date() },
       });
     }
@@ -157,12 +162,14 @@ export async function removeEntry(formData: FormData) {
     update: { eraseAfter, reason: parsed.label },
   });
   const { sendDefenseWindowNotice } = await import("@/lib/mailer");
+  const origin = process.env.AUTH_URL || "https://gsr.surf";
   await sendDefenseWindowNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: entry.athlete.user.email,
     name: entry.athlete.user.name,
     due: eraseAfter,
     kind: "takedown",
+    defenseUrl: `${origin}/account`,
   });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");

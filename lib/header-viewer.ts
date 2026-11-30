@@ -23,9 +23,10 @@ export async function loadHeaderViewer(): Promise<HeaderViewer> {
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { role: true },
+      select: { role: true, suspendedAt: true, bannedAt: true },
     });
     if (!user) return { signedIn: false };
+    if (user.suspendedAt || user.bannedAt) return { signedIn: true, role: user.role, judge: null };
     try {
       return { signedIn: true, role: user.role, judge: await readWeeklyQueue(userId) };
     } catch {

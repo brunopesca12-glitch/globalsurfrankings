@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import { headers } from "next/headers";
+import { DefenseBanner } from "@/components/DefenseBanner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { auth } from "@/lib/auth";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
@@ -36,10 +38,12 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = (await headers()).get("x-gsr-locale") === "pt" ? "pt-BR" : "en";
+  const session = await auth().catch(() => null);
   return (
     <html lang={lang}>
       <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>
         <Header />
+        {session?.user ? <DefenseBanner userId={session.user.id} /> : null}
         <main>{children}</main>
         <Footer />
       </body>

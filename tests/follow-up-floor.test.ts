@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -50,6 +51,14 @@ function isNotFound(error: unknown): boolean {
 }
 
 describe("follow-up age floor", () => {
+  it("shows the defense banner from the signed-in layout and the privacy form on the account page", () => {
+    const layout = readFileSync("app/layout.tsx", "utf8");
+    expect(layout).toContain("<DefenseBanner");
+    expect(layout).toContain("session?.user");
+    expect(readFileSync("app/account/page.tsx", "utf8")).toContain("<PrivacyRequestForm");
+    expect(readFileSync("app/account/defense/page.tsx", "utf8")).toContain("America/Sao_Paulo");
+  });
+
   it("disallows both guardian trees in robots.txt", () => {
     const rule = robots().rules;
     const disallow = Array.isArray(rule) ? rule.flatMap((item) => item.disallow ?? []) : (rule.disallow ?? []);
@@ -109,7 +118,7 @@ describe("follow-up age floor", () => {
     delete process.env.GSR_EMAIL_SCOPE;
     expect(defenseNoticeMailOpen()).toBe(false);
     process.env.GSR_EMAIL_SCOPE = "all";
-    expect(defenseNoticeMailOpen()).toBe(false);
+    expect(defenseNoticeMailOpen()).toBe(true);
     process.env.GSR_EMAIL_SCOPE = "defense-notice";
     expect(defenseNoticeMailOpen()).toBe(true);
     process.env.GSR_EMAIL_SCOPE = "reset,defense-notice";
@@ -126,6 +135,21 @@ describe("follow-up age floor", () => {
     });
     expect(blocked.sent).toBe(false);
     expect(fetchImpl).not.toHaveBeenCalled();
+    process.env.GSR_EMAIL_SCOPE = "defense-notice";
+    let posted = "";
+    const sent = await sendDefenseWindowNotice({
+      apiKey: "key",
+      to: "a@example.com",
+      name: "Ada",
+      due: new Date("2027-03-01"),
+      defenseUrl: "https://gsr.surf/account/defense",
+      fetchImpl: (async (_url: string, init?: RequestInit) => {
+        posted = String(init?.body ?? "");
+        return new Response("ok");
+      }) as unknown as typeof fetch,
+    });
+    expect(sent.sent).toBe(true);
+    expect(posted).toContain("https://gsr.surf/account/defense");
     if (saved === undefined) delete process.env.GSR_EMAIL_SCOPE;
     else process.env.GSR_EMAIL_SCOPE = saved;
   });
