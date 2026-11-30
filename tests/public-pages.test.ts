@@ -195,6 +195,11 @@ describe("public audience pages", () => {
     expect(rules).toContain("Judges compare the waves.");
     expect(rules).toContain("12:00 São Paulo time");
     expect(rules).toContain("First scores 100, second 60, third 45, and sixth 22.");
+    expect(sponsors).toContain("From age 18");
+    expect(sponsors).not.toMatch(/age 13|From 13|Under-13/);
+    expect(sponsors).toContain("Where the brand appears");
+    expect(sponsors).not.toContain("The visibility");
+    expect(sponsors).toContain("Sponsorship contracts will be signed only with a company yet to be incorporated.");
     expect(sponsors).toContain("The seven modalities are");
     expect(sponsors).toContain("Wave Pool");
     expect(sponsors).toContain("modality");
@@ -227,7 +232,9 @@ describe("public audience pages", () => {
     expect(privacy).not.toContain("under their own terms and safeguards");
     expect(readFileSync("content/pt/home_PT.md", "utf8")).not.toMatch(/seis modalidades/);
     expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
-    const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
+    const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]
+      .join("\n")
+      .replaceAll("No presentation seat has been sold.", "");
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
     for (const file of ["app/athlete/[slug]/page.tsx", "app/videos/[id]/page.tsx", "app/videos/[id]/receipt/page.tsx", "app/videos/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");

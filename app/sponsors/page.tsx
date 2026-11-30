@@ -23,10 +23,9 @@ export default function SponsorsPage() {
         <h2 className="font-serif text-3xl">What GSR is</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
-            film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
-            private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A modality
+            GSR is the weekly global surf ranking by video submission. From age 18, a surfer enters for free, with a
+            film of a wave. Under-18s cannot open an account in Season One. Judges compare the waves. Submit your best
+            wave each week, one per modality. A modality
             is its own contest, with its own board and its own points. The seven modalities are Best Tube, Best Aerial,
             Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines, and Wave Pool. A week
             runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00
@@ -63,15 +62,30 @@ export default function SponsorsPage() {
             <em>Global Surf Rankings presented by [Founding Presenter]</em>.
           </p>
           <p>
-            <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
-            the seven modalities, the four divisions, the World&apos;s Best Surfer crown, the Monday board, and the
-            site&apos;s presentation. If there is an end-of-season gala — only if it can be funded and confirmed — the
-            presenter appears that night as well.
-          </p>
-          <p>
             A sponsor does not receive registration or athlete data. That data is not a commercial benefit for any
             sponsor. The wave footage remains the athlete&apos;s and the filmer&apos;s; the league does not grant a
             sponsor a stand-alone advertising licence over an athlete&apos;s image.
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-serif text-3xl">Where the brand appears</h2>
+        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+          <p>
+            Season One runs from 1 January to 31 October 2027. It is worldwide, free, and opens with no sponsor. No
+            presentation seat has been sold. So today no presenter brand appears on the product.
+          </p>
+          <p>
+            When a Founding Presenter exists, it presents Global Surf Rankings with the signature{" "}
+            <em>Global Surf Rankings presented by [Founding Presenter]</em>. This section will list, precisely, only the
+            product surfaces where that signature has actually been built. Until the seal is in the product, this page
+            does not point to a place where the brand already appears.
+          </p>
+          <p>
+            What the product already does, with no presenter seal: the site header shows the league name (GSR · Global
+            Surf Rankings); boards drop every Monday at 12:00 São Paulo time, across the seven modalities and the four
+            divisions.
           </p>
         </div>
       </section>
@@ -92,6 +106,7 @@ export default function SponsorsPage() {
         <h2 className="font-serif text-3xl">How to talk to us</h2>
         <div className="mt-3 leading-relaxed text-ink/80">
           <SponsorContact />
+          <p className="mt-3">Sponsorship contracts will be signed only with a company yet to be incorporated.</p>
         </div>
       </section>
 

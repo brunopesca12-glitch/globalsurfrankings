@@ -57,6 +57,11 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).not.toMatch(/seis modalidades/);
     expect(pages[2]).toContain("As candidaturas de juiz serão anunciadas nesta página.");
     expect(pages[2]).toContain("conluio");
+    expect(pages[1]).toContain("A partir dos 18 anos");
+    expect(pages[1]).not.toMatch(/13 anos|De 13 a 17|Menores de 13/);
+    expect(pages[1]).toContain("Onde a marca aparece");
+    expect(pages[1]).not.toContain("A visibilidade");
+    expect(pages[1]).toContain("Contratos de patrocínio só serão firmados com a empresa a ser constituída.");
     expect(pages[1]).toContain("Uma modalidade é");
     expect(pages[1]).toContain("O canal de parcerias será anunciado nesta página.");
     expect(pages[1]).not.toContain("<form");

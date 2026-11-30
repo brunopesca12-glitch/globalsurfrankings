@@ -155,10 +155,9 @@ export function PtSponsors() {
         <h2 className="font-serif text-3xl">O que é a GSR</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 13 anos, um surfista entra de
-            graça, com o filme de uma onda. {free} De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
-            privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
-            surfistas de 18 anos ou mais. Juízes comparam as ondas. Envie sua melhor onda a cada semana, uma por
+            A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 18 anos, um surfista entra de
+            graça, com o filme de uma onda. {free} Menores de 18 não abrem conta na Season One. Juízes comparam as
+            ondas. Envie sua melhor onda a cada semana, uma por
             modalidade. {modality} A semana vai de {week}. Os quadros saem toda segunda às {clock}.
           </p>
           <p>
@@ -184,15 +183,30 @@ export function PtSponsors() {
             <span className="font-medium text-ink">O selo.</span> Global Surf Rankings presented by [Founding Presenter].
           </p>
           <p>
-            <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
-            modalidades, nas quatro divisões, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site. Se houver uma gala de fim de temporada — só se puder ser financiada e confirmada — o
-            apresentador também aparece nessa noite.
-          </p>
-          <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
             para nenhum patrocinador. A filmagem da onda continua do atleta e de quem filmou; a liga não concede a um
             patrocinador uma licença avulsa de publicidade sobre a imagem de um atleta.
+          </p>
+        </div>
+      </section>
+      <section className="mt-12">
+        <h2 className="font-serif text-3xl">Onde a marca aparece</h2>
+        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+          <p>
+            A Season One corre de 1º de janeiro a 31 de outubro de 2027. É mundial, gratuita, e abre sem patrocinador.
+            Nenhum assento de apresentação foi vendido. Por isso, hoje, nenhuma marca de apresentador aparece no
+            produto.
+          </p>
+          <p>
+            O Founding Presenter, quando existir, apresenta a Global Surf Rankings com a assinatura{" "}
+            <em>Global Surf Rankings presented by [Founding Presenter]</em>. Esta seção vai listar, com precisão, só as
+            superfícies do produto em que essa assinatura estiver de fato construída. Enquanto o selo não estiver no
+            produto, esta página não aponta um lugar em que a marca já apareça.
+          </p>
+          <p>
+            O que o produto já faz, sem selo de apresentador: o cabeçalho do site mostra o nome da liga (GSR · Global
+            Surf Rankings); os quadros saem toda segunda-feira às 12h, horário de São Paulo, nas sete modalidades e nas
+            quatro divisões.
           </p>
         </div>
       </section>
@@ -210,6 +224,9 @@ export function PtSponsors() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Como falar com a gente</h2>
         <p className="mt-3 leading-relaxed text-ink/80">O canal de parcerias será anunciado nesta página.</p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          Contratos de patrocínio só serão firmados com a empresa a ser constituída.
+        </p>
       </section>
       <Nav />
     </article>
