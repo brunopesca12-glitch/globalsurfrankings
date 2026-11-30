@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { annulEntryPlacement } from "@/lib/entry-removal";
+import { removalRite, type RemovalReasonId } from "@/lib/removal-reasons";
 
 async function requireAdmin() {
   const session = await auth();
@@ -57,6 +59,15 @@ export async function decideConduct(formData: FormData) {
       where: { id: row.userId },
       data: { bannedAt: new Date(), banReason: reason, suspendedAt: null },
     });
+    const charge = row.charge as RemovalReasonId;
+    if (row.entryId && (charge === "wave-fraud" || charge === "multiple-account" || charge === "other") && removalRite(charge) === "defense") {
+      await annulEntryPlacement({
+        entryId: row.entryId,
+        removedById: admin.id,
+        reason: charge === "other" ? "Other" : charge === "wave-fraud" ? "Wave fraud" : "Multiple account",
+        detail: row.chargeDetail,
+      });
+    }
   } else {
     await prisma.user.update({
       where: { id: row.userId },

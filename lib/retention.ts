@@ -2,6 +2,8 @@ export const DEFAULT_ORIGINAL_RETENTION_DAYS = 90;
 /** Private originals for a surfer under 18. */
 export const MINOR_ORIGINAL_RETENTION_DAYS = 30;
 export const DEFAULT_DEFENSE_DAYS = 7;
+/** Underage and third-party waves: the account and its video are deleted by the compliance cron within this many days. */
+export const ACCOUNT_ERASURE_DAYS = 15;
 
 /**
  * How long a private original (the file that may contain GPS) is kept.

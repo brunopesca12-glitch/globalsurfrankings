@@ -105,8 +105,13 @@ describe("follow-up age floor", () => {
   it("offers the closed reason list on the report form", () => {
     const en = renderToStaticMarkup(createElement(FlagWave, { entryId: "entry", locale: "en" }));
     const pt = renderToStaticMarkup(createElement(FlagWave, { entryId: "entry", locale: "pt" }));
+    expect(en).toContain("Report this wave");
+    expect(en).toContain("Do not include a minor");
     expect(en).toContain('name="reason"');
+    expect(en).not.toContain("wave-fraud\" selected");
     expect(en).not.toContain('name="note"');
+    expect(pt).toContain("Denunciar esta onda");
+    expect(pt).toContain("Não inclua o nome de um menor nem outros dados pessoais.");
     for (const label of ["Wave fraud", "Third-party wave", "Underage", "Multiple account", "Other"]) {
       expect(en).toContain(label);
     }

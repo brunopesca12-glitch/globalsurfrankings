@@ -8,8 +8,34 @@ export const REMOVAL_REASONS = [
 
 export type RemovalReasonId = (typeof REMOVAL_REASONS)[number]["id"];
 
-/** The short English label stored on the desk log. Null when the id is not in the list. */
-export function removalReasonText(id: string): string | null {
+/** Short text required when the reason is Other. */
+export const OTHER_DETAIL_MAX = 200;
+
+export type RemovalRequest = {
+  id: RemovalReasonId;
+  /** English label stored on the log. */
+  label: string;
+  detail: string;
+};
+
+/**
+ * Fraud and multiple accounts wait for the existing defense window.
+ * Underage and a third-party wave are taken off the board now.
+ * Other waits for defense, and it requires a short text.
+ */
+export function removalRite(id: RemovalReasonId): "defense" | "takedown" {
+  if (id === "underage" || id === "third-party") return "takedown";
+  return "defense";
+}
+
+/** Null when the id is unknown, or when Other is missing its short text or is longer than 200 characters. */
+export function parseRemovalRequest(id: string, detail: string): RemovalRequest | null {
   const row = REMOVAL_REASONS.find((reason) => reason.id === id);
-  return row ? row.en : null;
+  if (!row) return null;
+  const text = detail.trim();
+  if (row.id === "other") {
+    if (text.length < 1 || text.length > OTHER_DETAIL_MAX) return null;
+    return { id: row.id, label: row.en, detail: text };
+  }
+  return { id: row.id, label: row.en, detail: "" };
 }

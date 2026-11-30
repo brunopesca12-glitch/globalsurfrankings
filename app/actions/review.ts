@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { removalReasonText } from "@/lib/removal-reasons";
+import { annulEntryPlacement, removalRetainUntil } from "@/lib/entry-removal";
+import { parseRemovalRequest, removalRite } from "@/lib/removal-reasons";
+import { ACCOUNT_ERASURE_DAYS, defenseWindowDays } from "@/lib/retention";
 
 export type FlagState = { error: string | null; sent: boolean };
 
@@ -23,8 +25,9 @@ async function requireAdmin() {
 export async function flagPublished(_prev: FlagState, formData: FormData): Promise<FlagState> {
   const user = await requireUser();
   if (!user) return { error: "Sign in to report a wave.", sent: false };
-  const note = removalReasonText(String(formData.get("reason") ?? ""));
-  if (!note) return { error: "Choose a reason.", sent: false };
+  const parsed = parseRemovalRequest(String(formData.get("reason") ?? ""), String(formData.get("detail") ?? ""));
+  if (!parsed) return { error: "Choose a reason.", sent: false };
+  const note = parsed.id === "other" ? `${parsed.label}: ${parsed.detail}` : parsed.label;
   let entryId = String(formData.get("entryId") ?? "");
   const ballotId = String(formData.get("ballotId") ?? "");
   if (ballotId) {
@@ -86,22 +89,85 @@ export async function removeEntry(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) redirect("/sign-in");
   const entryId = String(formData.get("entryId") ?? "");
-  const reason = removalReasonText(String(formData.get("reason") ?? ""));
-  if (!reason) redirect("/admin/review?error=reason");
+  const parsed = parseRemovalRequest(String(formData.get("reason") ?? ""), String(formData.get("detail") ?? ""));
+  if (!parsed) redirect("/admin/review?error=reason");
   const entry = await prisma.entry.findUnique({
     where: { id: entryId },
-    select: { status: true, placement: { select: { id: true } } },
+    select: {
+      status: true,
+      placement: { select: { id: true } },
+      athlete: { select: { userId: true, user: { select: { email: true, name: true } } } },
+    },
   });
   if (!entry || entry.status === "REMOVED") redirect("/admin/review?error=missing");
-  const placed = entry.status === "PLACED" || entry.placement != null;
-  await prisma.$transaction(async (tx) => {
-    await tx.entryRemoval.create({ data: { entryId, removedById: admin.id, reason } });
-    if (placed) {
-      if (entry.placement) await tx.placement.delete({ where: { id: entry.placement.id } });
-      await tx.entry.update({ where: { id: entryId }, data: { status: "REMOVED" } });
-    } else {
-      await tx.entry.delete({ where: { id: entryId } });
+
+  if (removalRite(parsed.id) === "defense") {
+    const open = await prisma.conductCase.findFirst({
+      where: { entryId, status: { in: ["OPEN", "DEFENSE"] } },
+      select: { id: true },
+    });
+    if (open) redirect("/admin/review?saved=defense");
+    const due = new Date(Date.now() + defenseWindowDays() * 86_400_000);
+    await prisma.conductCase.create({
+      data: {
+        userId: entry.athlete.userId,
+        entryId,
+        status: "DEFENSE",
+        defenseDueAt: due,
+        charge: parsed.id,
+        chargeDetail: parsed.detail,
+      },
+    });
+    const { sendDefenseWindowNotice } = await import("@/lib/mailer");
+    const mailed = await sendDefenseWindowNotice({
+      apiKey: process.env.RESEND_API_KEY,
+      to: entry.athlete.user.email,
+      name: entry.athlete.user.name,
+      due,
+    });
+    if (mailed.sent) {
+      await prisma.conductCase.updateMany({
+        where: { entryId, status: "DEFENSE", noticeSentAt: null },
+        data: { noticeSentAt: new Date() },
+      });
     }
+    revalidatePath("/admin/review");
+    revalidatePath("/admin/conduct");
+    revalidatePath("/account/defense");
+    redirect("/admin/review?saved=defense");
+  }
+
+  const placed = entry.status === "PLACED" || entry.placement != null;
+  if (placed) {
+    await annulEntryPlacement({
+      entryId,
+      removedById: admin.id,
+      reason: parsed.label,
+      detail: parsed.detail,
+    });
+  } else {
+    await prisma.entryRemoval.create({
+      data: {
+        entryId,
+        removedById: admin.id,
+        reason: parsed.label,
+        detail: parsed.detail,
+        retainUntil: removalRetainUntil(new Date()),
+      },
+    });
+  }
+  const eraseAfter = new Date(Date.now() + ACCOUNT_ERASURE_DAYS * 86_400_000);
+  await prisma.user.update({
+    where: { id: entry.athlete.userId },
+    data: {
+      suspendedAt: new Date(),
+      suspensionReason: "This account is suspended. The account and its video are deleted within 15 days.",
+    },
+  });
+  await prisma.accountErasure.upsert({
+    where: { userId: entry.athlete.userId },
+    create: { userId: entry.athlete.userId, eraseAfter, reason: parsed.label },
+    update: { eraseAfter, reason: parsed.label },
   });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");

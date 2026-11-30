@@ -1,7 +1,10 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { pointsForAthlete } from "@/lib/data";
+import { DEFAULT_DEFENSE_DAYS } from "@/lib/retention";
 
 const session = vi.hoisted(() => ({ id: "", role: "ATHLETE" as "ADMIN" | "ATHLETE" }));
 
@@ -13,13 +16,20 @@ vi.mock("next/cache", () => ({
   revalidatePath: () => undefined,
 }));
 
-vi.mock("next/navigation", () => ({
-  redirect: (url: string) => {
-    throw new Error(`REDIRECT ${url}`);
-  },
-}));
+vi.mock("next/navigation", async () => {
+  const actual = await vi.importActual<typeof import("next/navigation")>("next/navigation");
+  return {
+    ...actual,
+    redirect: (url: string) => {
+      throw new Error(`REDIRECT ${url}`);
+    },
+  };
+});
 
+import { decideConduct } from "@/app/actions/conduct";
 import { removeEntry } from "@/app/actions/review";
+import { GET as complianceCron } from "@/app/api/cron/compliance/route";
+import ReceiptPage from "@/app/videos/[id]/receipt/page";
 import { getSeasonRankings } from "@/lib/data";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
@@ -27,7 +37,7 @@ const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `remove-placed-${Date.now()}`;
 
-async function catchRedirect(run: () => Promise<void>): Promise<string> {
+async function catchRedirect(run: () => Promise<unknown>): Promise<string> {
   try {
     await run();
   } catch (error) {
@@ -37,79 +47,67 @@ async function catchRedirect(run: () => Promise<void>): Promise<string> {
   throw new Error("expected redirect");
 }
 
-describe.skipIf(!local)("the desk can take a placed wave off the board", () => {
+function isNotFound(error: unknown): boolean {
+  const digest = error instanceof Error ? String((error as { digest?: string }).digest ?? error.message) : "";
+  return digest.includes("404");
+}
+
+describe.skipIf(!local)("desk removal rites", () => {
   afterAll(async () => {
     if (!prisma) return;
     const users = await prisma.user.findMany({ where: { email: { startsWith: prefix } }, select: { id: true } });
     const ids = users.map((user) => user.id);
     await prisma.placement.deleteMany({ where: { athlete: { userId: { in: ids } } } });
-    await prisma.entryRemoval.deleteMany({ where: { removedById: { in: ids } } });
+    await prisma.accountErasure.deleteMany({ where: { userId: { in: ids } } });
     await prisma.ballot.deleteMany({ where: { OR: [{ userId: { in: ids } }, { entry: { athlete: { userId: { in: ids } } } }] } });
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
     await prisma.$disconnect();
   });
 
-  it("drops that entry's points, leaves the other entry and its ballot, and writes a short log", async () => {
-    if (!prisma) return;
+  async function fixture(label: string) {
+    if (!prisma) throw new Error("no database");
     const season = await prisma.season.findUnique({ where: { vintage: 2027 }, include: { themes: true } });
     const theme = season?.themes.find((item) => item.slug === "best-tube");
-    expect(theme).toBeTruthy();
-    if (!season || !theme) return;
-
+    if (!season || !theme) throw new Error("missing season");
     const admin = await prisma.user.create({
-      data: {
-        email: `${prefix}-desk@example.com`,
-        name: "Desk",
-        passwordHash: hashSync("remove-placed-test", 4),
-        role: "ADMIN",
-      },
+      data: { email: `${prefix}-${label}-desk@example.com`, name: "Desk", passwordHash: hashSync("x", 4), role: "ADMIN" },
     });
     const surfer = await prisma.user.create({
       data: {
-        email: `${prefix}-a@example.com`,
+        email: `${prefix}-${label}-a@example.com`,
         name: "Ada",
-        passwordHash: hashSync("remove-placed-test", 4),
-        role: "ATHLETE",
+        passwordHash: hashSync("x", 4),
         athlete: {
-          create: {
-            displayName: "Ada",
-            slug: `${prefix}-a`,
-            sex: "M",
-            birthDate: new Date("1994-01-01"),
-            country: "BR",
-            verification: "VERIFIED",
-            hashtags: [],
-          },
+          create: { displayName: "Ada", slug: `${prefix}-${label}-a`, sex: "M", birthDate: new Date("1994-01-01"), country: "BR", verification: "VERIFIED", hashtags: [] },
         },
       },
       include: { athlete: true },
     });
     const other = await prisma.user.create({
       data: {
-        email: `${prefix}-b@example.com`,
+        email: `${prefix}-${label}-b@example.com`,
         name: "Bea",
-        passwordHash: hashSync("remove-placed-test", 4),
-        role: "ATHLETE",
+        passwordHash: hashSync("x", 4),
         athlete: {
-          create: {
-            displayName: "Bea",
-            slug: `${prefix}-b`,
-            sex: "M",
-            birthDate: new Date("1995-01-01"),
-            country: "BR",
-            verification: "VERIFIED",
-            hashtags: [],
-          },
+          create: { displayName: "Bea", slug: `${prefix}-${label}-b`, sex: "M", birthDate: new Date("1995-01-01"), country: "BR", verification: "VERIFIED", hashtags: [] },
         },
       },
       include: { athlete: true },
     });
-
     const board = await prisma.board.upsert({
       where: { themeId_category_sex: { themeId: theme.id, category: "OPEN", sex: "M" } },
       update: {},
       create: { themeId: theme.id, category: "OPEN", sex: "M" },
     });
+    const used = new Set((await prisma.placement.findMany({ where: { boardId: board.id }, select: { place: true } })).map((row) => row.place));
+    const free = (start: number) => {
+      let place = start;
+      while (used.has(place)) place += 1;
+      used.add(place);
+      return place;
+    };
+    const placeA = free(1);
+    const placeB = free(placeA + 1);
     const createdAt = new Date("2027-02-02T12:00:00.000Z");
     const removed = await prisma.entry.create({
       data: {
@@ -117,7 +115,7 @@ describe.skipIf(!local)("the desk can take a placed wave off the board", () => {
         themeId: theme.id,
         seasonId: season.id,
         environment: "OCEAN",
-        videoUrl: `https://video.gsr.surf/${prefix}/a`,
+        videoUrl: `https://video.gsr.surf/${prefix}/${label}/a`,
         isoYear: 2027,
         isoWeek: 6,
         tollCents: 0,
@@ -133,7 +131,7 @@ describe.skipIf(!local)("the desk can take a placed wave off the board", () => {
         themeId: theme.id,
         seasonId: season.id,
         environment: "OCEAN",
-        videoUrl: `https://video.gsr.surf/${prefix}/b`,
+        videoUrl: `https://video.gsr.surf/${prefix}/${label}/b`,
         isoYear: 2027,
         isoWeek: 6,
         tollCents: 0,
@@ -143,62 +141,194 @@ describe.skipIf(!local)("the desk can take a placed wave off the board", () => {
         createdAt,
       },
     });
-    await prisma.placement.create({ data: { boardId: board.id, entryId: removed.id, athleteId: surfer.athlete!.id, place: 1 } });
-    await prisma.placement.create({ data: { boardId: board.id, entryId: kept.id, athleteId: other.athlete!.id, place: 2 } });
+    await prisma.placement.create({ data: { boardId: board.id, entryId: removed.id, athleteId: surfer.athlete!.id, place: placeA } });
+    await prisma.placement.create({ data: { boardId: board.id, entryId: kept.id, athleteId: other.athlete!.id, place: placeB } });
     const ballot = await prisma.ballot.create({
-      data: {
-        userId: admin.id,
-        entryId: removed.id,
-        college: "ATHLETES",
-        isoYear: 2027,
-        isoWeek: 6,
-        hi: 1,
-        status: "SEALED",
-      },
+      data: { userId: admin.id, entryId: removed.id, college: "ATHLETES", isoYear: 2027, isoWeek: 6, hi: 1, status: "SEALED" },
     });
-
-    const before = pointsForAthlete(await getSeasonRankings(), other.athlete!.id);
-    expect(before).toBeGreaterThan(0);
-
-    session.id = surfer.id;
-    session.role = "ATHLETE";
-    const denied = new FormData();
-    denied.set("entryId", removed.id);
-    denied.set("reason", "wave-fraud");
-    expect(await catchRedirect(() => removeEntry(denied))).toBe("/sign-in");
-    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
-
     session.id = admin.id;
     session.role = "ADMIN";
-    const bad = new FormData();
-    bad.set("entryId", removed.id);
-    bad.set("reason", "not-a-reason");
-    expect(await catchRedirect(() => removeEntry(bad))).toBe("/admin/review?error=reason");
-    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+    return { admin, surfer, other, removed, kept, ballot, placeB };
+  }
 
-    const form = new FormData();
-    form.set("entryId", removed.id);
-    form.set("reason", "wave-fraud");
-    expect(await catchRedirect(() => removeEntry(form))).toBe("/admin/review?saved=removed");
+  function form(entryId: string, reason: string, detail = "") {
+    const data = new FormData();
+    data.set("entryId", entryId);
+    data.set("reason", reason);
+    data.set("detail", detail);
+    return data;
+  }
 
+  it("opens a 7-day defense for wave fraud and annuls only after the decision", async () => {
+    if (!prisma) return;
+    const { admin, surfer, other, removed, kept, ballot, placeB } = await fixture("fraud");
+    const before = pointsForAthlete(await getSeasonRankings(), other.athlete!.id);
+    expect(await catchRedirect(() => removeEntry(form(removed.id, "wave-fraud")))).toBe("/admin/review?saved=defense");
+    const still = await prisma.entry.findUnique({ where: { id: removed.id }, include: { placement: true } });
+    expect(still?.status).toBe("PLACED");
+    expect(still?.placement?.place).toBeTruthy();
+    expect((await prisma.user.findUnique({ where: { id: surfer.id } }))?.suspendedAt).toBeNull();
+    const opened = await prisma.conductCase.findFirst({ where: { entryId: removed.id, status: "DEFENSE" } });
+    expect(opened?.charge).toBe("wave-fraud");
+    expect(opened && opened.defenseDueAt.getTime() - Date.now()).toBeGreaterThan((DEFAULT_DEFENSE_DAYS - 1) * 86_400_000);
+    expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
+
+    const decision = new FormData();
+    decision.set("caseId", opened!.id);
+    decision.set("decision", "BAN");
+    decision.set("reason", "The report stands.");
+    expect(await catchRedirect(() => decideConduct(decision))).toBe("/admin/conduct?saved=decided");
     const afterRow = await prisma.entry.findUnique({ where: { id: removed.id }, include: { placement: true } });
     expect(afterRow?.status).toBe("REMOVED");
     expect(afterRow?.placement).toBeNull();
-    expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
-    const keptRow = await prisma.entry.findUnique({ where: { id: kept.id }, include: { placement: true } });
-    expect(keptRow?.status).toBe("PLACED");
-    expect(keptRow?.placement?.place).toBe(2);
-
+    expect((await prisma.entry.findUnique({ where: { id: kept.id }, include: { placement: true } }))?.placement?.place).toBe(placeB);
+    expect(pointsForAthlete(await getSeasonRankings(), other.athlete!.id)).toBe(before);
+    expect(pointsForAthlete(await getSeasonRankings(), surfer.athlete!.id)).toBe(0);
     const log = await prisma.entryRemoval.findFirst({ where: { entryId: removed.id } });
     expect(log?.removedById).toBe(admin.id);
     expect(log?.reason).toBe("Wave fraud");
-    expect(log?.removedAt).toBeInstanceOf(Date);
+    expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
+  });
 
-    const after = pointsForAthlete(await getSeasonRankings(), other.athlete!.id);
-    expect(after).toBe(before);
-    expect(pointsForAthlete(await getSeasonRankings(), surfer.athlete!.id)).toBe(0);
+  it("does not annul a multiple-account report before the decision", async () => {
+    if (!prisma) return;
+    const { removed } = await fixture("multi");
+    expect(await catchRedirect(() => removeEntry(form(removed.id, "multiple-account")))).toBe("/admin/review?saved=defense");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+    expect((await prisma.conductCase.findFirst({ where: { entryId: removed.id } }))?.charge).toBe("multiple-account");
+  });
 
-    const listed = await prisma.entry.findFirst({ where: { id: removed.id, status: "PLACED" } });
-    expect(listed).toBeNull();
+  it("requires a short text for Other and does not annul before the decision", async () => {
+    if (!prisma) return;
+    const { removed } = await fixture("other");
+    expect(await catchRedirect(() => removeEntry(form(removed.id, "other")))).toBe("/admin/review?error=reason");
+    expect(await catchRedirect(() => removeEntry(form(removed.id, "other", "x".repeat(201))))).toBe("/admin/review?error=reason");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+    expect(await catchRedirect(() => removeEntry(form(removed.id, "other", "Copied from another account.")))).toBe("/admin/review?saved=defense");
+    const opened = await prisma.conductCase.findFirst({ where: { entryId: removed.id } });
+    expect(opened?.charge).toBe("other");
+    expect(opened?.chargeDetail).toBe("Copied from another account.");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+  });
+
+  it("takes an underage or third-party wave off the board now and erases the account on the cron", async () => {
+    if (!prisma) return;
+    const { surfer, other, removed, kept, ballot, placeB } = await fixture("underage");
+    const before = pointsForAthlete(await getSeasonRankings(), other.athlete!.id);
+    expect(await catchRedirect(() => removeEntry(form(removed.id, "underage")))).toBe("/admin/review?saved=removed");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id }, include: { placement: true } }))?.status).toBe("REMOVED");
+    expect((await prisma.entry.findUnique({ where: { id: kept.id }, include: { placement: true } }))?.placement?.place).toBe(placeB);
+    expect(pointsForAthlete(await getSeasonRankings(), other.athlete!.id)).toBe(before);
+    expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
+    const suspended = await prisma.user.findUnique({ where: { id: surfer.id } });
+    expect(suspended?.suspendedAt).toBeTruthy();
+    const scheduled = await prisma.accountErasure.findUnique({ where: { userId: surfer.id } });
+    expect(scheduled).toBeTruthy();
+    expect(scheduled!.eraseAfter.getTime() - Date.now()).toBeGreaterThan(14 * 86_400_000);
+    expect(scheduled!.eraseAfter.getTime() - Date.now()).toBeLessThan(16 * 86_400_000);
+    const logId = (await prisma.entryRemoval.findFirst({ where: { entryId: removed.id } }))?.id;
+    expect(logId).toBeTruthy();
+
+    try {
+      await ReceiptPage({ params: Promise.resolve({ id: removed.id }) });
+      throw new Error("expected notFound()");
+    } catch (error) {
+      expect(isNotFound(error)).toBe(true);
+    }
+
+    const previous = process.env.CRON_SECRET;
+    delete process.env.CRON_SECRET;
+    const denied = await complianceCron(new Request("http://localhost/api/cron/compliance"));
+    expect(denied.status).toBe(401);
+    expect(await prisma.user.findUnique({ where: { id: surfer.id } })).toBeTruthy();
+
+    process.env.CRON_SECRET = "rite-cron-secret";
+    await prisma.accountErasure.update({ where: { userId: surfer.id }, data: { eraseAfter: new Date(Date.now() - 1000) } });
+    const ran = await complianceCron(
+      new Request("http://localhost/api/cron/compliance", { headers: { authorization: "Bearer rite-cron-secret" } }),
+    );
+    expect(ran.status).toBe(200);
+    expect(await prisma.user.findUnique({ where: { id: surfer.id } })).toBeNull();
+    expect(await prisma.entry.findUnique({ where: { id: removed.id } })).toBeNull();
+    expect(await prisma.entryRemoval.findUnique({ where: { id: logId! } })).toBeTruthy();
+    expect((await prisma.entry.findUnique({ where: { id: kept.id }, include: { placement: true } }))?.placement?.place).toBe(placeB);
+    if (previous === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previous;
+  });
+
+  it("schedules erasure for an unpublished third-party wave instead of deleting the row", async () => {
+    if (!prisma) return;
+    const season = await prisma.season.findUnique({ where: { vintage: 2027 }, include: { themes: true } });
+    const theme = season?.themes.find((item) => item.slug === "best-tube");
+    if (!season || !theme) return;
+    const admin = await prisma.user.create({
+      data: { email: `${prefix}-draft-desk@example.com`, name: "Desk", passwordHash: hashSync("x", 4), role: "ADMIN" },
+    });
+    const surfer = await prisma.user.create({
+      data: {
+        email: `${prefix}-draft-a@example.com`,
+        name: "Ada",
+        passwordHash: hashSync("x", 4),
+        athlete: {
+          create: { displayName: "Ada", slug: `${prefix}-draft-a`, sex: "M", birthDate: new Date("1994-01-01"), country: "BR", verification: "VERIFIED", hashtags: [] },
+        },
+      },
+      include: { athlete: true },
+    });
+    const draft = await prisma.entry.create({
+      data: {
+        athleteId: surfer.athlete!.id,
+        themeId: theme.id,
+        seasonId: season.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/${prefix}/draft`,
+        isoYear: 2027,
+        isoWeek: 7,
+        tollCents: 0,
+        status: "SUBMITTED",
+        category: "OPEN",
+        sex: "M",
+        createdAt: new Date("2027-02-02T12:00:00.000Z"),
+      },
+    });
+    session.id = admin.id;
+    session.role = "ADMIN";
+    expect(await catchRedirect(() => removeEntry(form(draft.id, "third-party")))).toBe("/admin/review?saved=removed");
+    expect(await prisma.entry.findUnique({ where: { id: draft.id } })).toBeTruthy();
+    expect((await prisma.user.findUnique({ where: { id: surfer.id } }))?.suspendedAt).toBeTruthy();
+    const log = await prisma.entryRemoval.findFirst({ where: { entryId: draft.id } });
+    expect(log?.reason).toBe("Third-party wave");
+    const previous = process.env.CRON_SECRET;
+    process.env.CRON_SECRET = "rite-cron-secret";
+    await prisma.accountErasure.update({ where: { userId: surfer.id }, data: { eraseAfter: new Date(Date.now() - 1000) } });
+    await complianceCron(new Request("http://localhost/api/cron/compliance", { headers: { authorization: "Bearer rite-cron-secret" } }));
+    expect(await prisma.user.findUnique({ where: { id: surfer.id } })).toBeNull();
+    expect(await prisma.entry.findUnique({ where: { id: draft.id } })).toBeNull();
+    expect(await prisma.entryRemoval.findUnique({ where: { id: log!.id } })).toBeTruthy();
+    if (previous === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previous;
+  });
+});
+
+describe("removal log", () => {
+  it("is not updated or deleted by application code", () => {
+    const roots = ["app", "lib"];
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, name.name);
+        if (name.isDirectory()) walk(path);
+        else if (name.name.endsWith(".ts") || name.name.endsWith(".tsx")) {
+          const source = readFileSync(path, "utf8");
+          if (/entryRemoval\.(update|delete|updateMany|deleteMany)/.test(source)) hits.push(path);
+        }
+      }
+    };
+    for (const root of roots) walk(root);
+    expect(hits).toEqual([]);
+    const schema = readFileSync("prisma/schema.prisma", "utf8");
+    const block = schema.slice(schema.indexOf("model EntryRemoval"), schema.indexOf("model AccountErasure"));
+    expect(block).not.toContain("onDelete");
+    expect(block).not.toContain("@relation");
   });
 });

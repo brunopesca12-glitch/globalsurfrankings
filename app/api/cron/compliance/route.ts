@@ -1,6 +1,7 @@
 import { list, del } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { cronAuthorized } from "@/lib/monday";
+import { eraseDueAccounts } from "@/lib/account-erasure";
 import { eraseAccount } from "@/lib/erasure";
 import { OUTBOX_TTL_MS, abandonedUploadAgeMs } from "@/lib/cleanup";
 
@@ -30,6 +31,8 @@ export async function GET(request: Request) {
     await eraseAccount(user.id);
     accounts += 1;
   }
+
+  accounts += await eraseDueAccounts(now);
 
   let blobs = 0;
   if (process.env.BLOB_READ_WRITE_TOKEN) {

@@ -70,6 +70,33 @@ export async function sendPlainEmail(input: {
   }
 }
 
+/** Notice for a defense window. The account is not described as suspended, and no committee is named. */
+export async function sendDefenseWindowNotice(input: {
+  apiKey: string | undefined;
+  to: string;
+  name: string;
+  due: Date;
+  fetchImpl?: typeof fetch;
+}): Promise<ResetMailResult> {
+  return sendPlainEmail({
+    apiKey: input.apiKey,
+    to: input.to,
+    fetchImpl: input.fetchImpl,
+    subject: "Write a defense on your GSR account",
+    text: [
+      `${input.name},`,
+      "",
+      "A report on a wave from your account is not a finding.",
+      "The wave stays on the board while you write a defense. Sign in and open the defense page.",
+      `The defense window closes ${input.due.toISOString().slice(0, 10)}.`,
+      "",
+      "A published ranking is not changed by this review.",
+      "",
+      "GSR",
+    ].join("\n"),
+  });
+}
+
 export async function sendConductNotice(input: {
   apiKey: string | undefined;
   to: string;

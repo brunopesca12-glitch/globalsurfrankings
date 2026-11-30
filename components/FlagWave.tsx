@@ -18,8 +18,11 @@ export function FlagWave({ entryId, ballotId, locale = "en" }: { entryId?: strin
       {entryId ? <input type="hidden" name="entryId" value={entryId} /> : null}
       {ballotId ? <input type="hidden" name="ballotId" value={ballotId} /> : null}
       <label className="block text-sm">
-        {t.seenBefore}
-        <select className="mt-1 w-full border border-line bg-white px-3 py-2" name="reason" required defaultValue="wave-fraud">
+        {t.reportLabel}
+        <select className="mt-1 w-full border border-line bg-white px-3 py-2" name="reason" required defaultValue="">
+          <option value="" disabled>
+            {t.reportChoose}
+          </option>
           {REMOVAL_REASONS.map((reason) => (
             <option key={reason.id} value={reason.id}>
               {locale === "pt" ? reason.pt : reason.en}
@@ -27,8 +30,12 @@ export function FlagWave({ entryId, ballotId, locale = "en" }: { entryId?: strin
           ))}
         </select>
       </label>
+      <label className="block text-sm">
+        {t.reportHint}
+        <input className="mt-1 w-full border border-line bg-white px-3 py-2" name="detail" maxLength={200} />
+      </label>
       <button className="border border-line px-3 py-2 text-sm" type="submit" disabled={pending}>
-        {pending ? t.sending : t.seenBefore}
+        {pending ? t.sending : t.reportLabel}
       </button>
     </form>
   );

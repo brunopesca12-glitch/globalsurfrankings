@@ -14,13 +14,25 @@ const button = "border border-line px-3 py-2 text-sm";
 
 function RemovalReason() {
   return (
-    <select name="reason" required className="border border-line bg-white px-2 py-2 text-sm" defaultValue="wave-fraud">
-      {REMOVAL_REASONS.map((reason) => (
-        <option key={reason.id} value={reason.id}>
-          {reason.en}
+    <div className="flex flex-wrap items-center gap-2">
+      <select name="reason" required className="border border-line bg-white px-2 py-2 text-sm" defaultValue="">
+        <option value="" disabled>
+          Choose a reason
         </option>
-      ))}
-    </select>
+        {REMOVAL_REASONS.map((reason) => (
+          <option key={reason.id} value={reason.id}>
+            {reason.en}
+          </option>
+        ))}
+      </select>
+      <input
+        name="detail"
+        maxLength={200}
+        placeholder="Other: short text"
+        className="border border-line bg-white px-2 py-2 text-sm"
+      />
+      <span className="text-xs text-ink/60">Do not include a minor&apos;s name or other personal data.</span>
+    </div>
   );
 }
 
@@ -81,6 +93,9 @@ export default async function ReviewPage({
       {query.saved === "cleared" ? <p className="mt-4 text-sm text-ocean">Wave marked checked.</p> : null}
       {query.saved === "flag" ? <p className="mt-4 text-sm text-ocean">Report closed.</p> : null}
       {query.saved === "removed" ? <p className="mt-4 text-sm text-ocean">Wave removed.</p> : null}
+      {query.saved === "defense" ? (
+        <p className="mt-4 text-sm text-ocean">Defense window opened. The wave stays on the board.</p>
+      ) : null}
       {query.saved === "suspended" ? (
         <p className="mt-4 text-sm text-ocean">Account suspended. Notice is emailed when mail is configured. The ranking stands.</p>
       ) : null}

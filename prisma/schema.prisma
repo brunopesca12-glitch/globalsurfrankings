@@ -118,7 +118,6 @@ model User {
   guardianConsents GuardianConsent[]
   guardianTokens   GuardianToken[]
   minorVideoAccess JudgeMinorVideoAccess[]
-  entryRemovals    EntryRemoval[]
 }
 
 model Athlete {
@@ -288,17 +287,30 @@ model PublicationFlag {
   @@index([resolvedAt])
 }
 
-/// Desk record that a wave was taken off the board. The entry id is kept even if the row is later deleted.
+/// Append-only desk log. The app does not update or delete these rows.
+/// removedById is the admin id as text, with no foreign key, so deleting that account does not remove the log.
+/// Rows are kept for five years from removedAt (retainUntil). Erasing the athlete does not remove them.
 model EntryRemoval {
   id          String   @id @default(cuid())
   entryId     String
   removedById String
-  removedBy   User     @relation(fields: [removedById], references: [id], onDelete: Cascade)
   removedAt   DateTime @default(now())
-  /// One short label from the closed reason list.
+  /// Closed-list label.
   reason      String
+  /// Required short text when the reason is Other. Empty otherwise.
+  detail      String   @default("")
+  retainUntil DateTime
 
   @@index([entryId])
+}
+
+/// Account and video deletion scheduled for the compliance cron. Not the removal log.
+model AccountErasure {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  eraseAfter DateTime
+  reason     String
+  createdAt  DateTime @default(now())
 }
 
 model Board {
@@ -716,6 +728,10 @@ model ConductCase {
   defenseAt      DateTime?
   decision       ConductDecision?
   decisionReason String           @default("")
+  /// Removal reason id when the desk opened a defense instead of taking the wave off the board. Empty on older rows.
+  charge         String           @default("")
+  /// Short text for the Other reason. Empty otherwise.
+  chargeDetail   String           @default("")
   decidedById    String?
   decidedAt      DateTime?
   createdAt      DateTime         @default(now())
