@@ -1,24 +1,21 @@
 import { termsBoxChecked } from "@/lib/legal";
 
-/** Placeholder until Compliance writes the final sentence. */
-const marker = (n: 1 | 2 | 3 | 4) => `[CONFIRMAÇÃO ${n} — redação final do Compliance]` as const;
-
-export const CONFIRMATION_1_EN = marker(1);
-export const CONFIRMATION_1_PT = marker(1);
-export const CONFIRMATION_1_MINOR_EN = marker(1);
-export const CONFIRMATION_1_MINOR_PT = marker(1);
-export const CONFIRMATION_2_EN = marker(2);
-export const CONFIRMATION_2_PT = marker(2);
-export const CONFIRMATION_2_MINOR_EN = marker(2);
-export const CONFIRMATION_2_MINOR_PT = marker(2);
-export const CONFIRMATION_3_EN = marker(3);
-export const CONFIRMATION_3_PT = marker(3);
-export const CONFIRMATION_3_MINOR_EN = marker(3);
-export const CONFIRMATION_3_MINOR_PT = marker(3);
-export const CONFIRMATION_4_EN = marker(4);
-export const CONFIRMATION_4_PT = marker(4);
-export const CONFIRMATION_4_MINOR_EN = marker(4);
-export const CONFIRMATION_4_MINOR_PT = marker(4);
+export const CONFIRMATION_1_EN = "I am the surfer in this wave.";
+export const CONFIRMATION_1_PT = "Sou eu o surfista nesta onda.";
+export const CONFIRMATION_1_MINOR_EN = CONFIRMATION_1_EN;
+export const CONFIRMATION_1_MINOR_PT = CONFIRMATION_1_PT;
+export const CONFIRMATION_2_EN = "This wave is unpublished: I have not posted it anywhere else.";
+export const CONFIRMATION_2_PT = "Esta onda é inédita: não publiquei em nenhum outro lugar.";
+export const CONFIRMATION_2_MINOR_EN = CONFIRMATION_2_EN;
+export const CONFIRMATION_2_MINOR_PT = CONFIRMATION_2_PT;
+export const CONFIRMATION_3_EN = "I own this footage.";
+export const CONFIRMATION_3_PT = "Sou o proprietário destas imagens.";
+export const CONFIRMATION_3_MINOR_EN = CONFIRMATION_3_EN;
+export const CONFIRMATION_3_MINOR_PT = CONFIRMATION_3_PT;
+export const CONFIRMATION_4_EN = "I surfed this wave within this contest's window.";
+export const CONFIRMATION_4_PT = "Surfei esta onda dentro da janela deste campeonato.";
+export const CONFIRMATION_4_MINOR_EN = CONFIRMATION_4_EN;
+export const CONFIRMATION_4_MINOR_PT = CONFIRMATION_4_PT;
 
 export const OLD_ENTRY_FORM_REFUSAL =
   "This entry form is out of date. Confirm that you are the surfer, that the wave is unpublished, that you own the image, and that it was surfed in this championship window. The older filmer box is not enough.";

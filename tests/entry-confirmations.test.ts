@@ -33,10 +33,24 @@ describe("four entry confirmations", () => {
     expect(entryConfirmationDecision({ surfer: on, unpublished: on, owner: on, window: null }).ok).toBe(false);
   });
 
-  it("shows Julia's marker and does not ask for a filmer name", () => {
+  it("shows Kai's four lines, the same for an adult and a minor", () => {
+    const en = [
+      "I am the surfer in this wave.",
+      "This wave is unpublished: I have not posted it anywhere else.",
+      "I own this footage.",
+      "I surfed this wave within this contest's window.",
+    ];
+    const pt = [
+      "Sou eu o surfista nesta onda.",
+      "Esta onda é inédita: não publiquei em nenhum outro lugar.",
+      "Sou o proprietário destas imagens.",
+      "Surfei esta onda dentro da janela deste campeonato.",
+    ];
     for (const n of [1, 2, 3, 4] as const) {
-      expect(confirmationLabel({ n, locale: "en", minor: false })).toContain("[CONFIRMAÇÃO");
-      expect(confirmationLabel({ n, locale: "pt", minor: true })).toContain("redação final do Compliance");
+      expect(confirmationLabel({ n, locale: "en", minor: false })).toBe(en[n - 1]);
+      expect(confirmationLabel({ n, locale: "en", minor: true })).toBe(en[n - 1]);
+      expect(confirmationLabel({ n, locale: "pt", minor: false })).toBe(pt[n - 1]);
+      expect(confirmationLabel({ n, locale: "pt", minor: true })).toBe(pt[n - 1]);
     }
     const form = readFileSync("components/Forms.tsx", "utf8");
     expect(form).toContain('name="owner"');
