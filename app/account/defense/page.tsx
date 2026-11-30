@@ -57,7 +57,7 @@ export default async function DefensePage() {
             {open.defenseDueAt ? `${t.defenseWindowCloses} ${saoPauloDateTime(open.defenseDueAt, locale)}.` : t.defenseNotStarted}
             {open.defenseAt ? ` ${t.defenseOnFile}` : ""}
           </p>
-          <DefenseForm />
+          <DefenseForm locale={locale} />
         </>
       ) : (
         <p className="mt-6 text-sm text-ink/70">

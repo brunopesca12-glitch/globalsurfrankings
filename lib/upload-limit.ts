@@ -57,6 +57,12 @@ export function uploadLimitLabel(bytes: number): string {
   return `${Math.round(mb)} MB`;
 }
 
+export function fileTypeLimit(bytes: number, locale: "en" | "pt" = "en"): string {
+  const label = uploadLimitLabel(bytes);
+  if (locale === "pt") return `Use um arquivo MP4, WebM ou MOV, de até ${label}.`;
+  return `Use an MP4, WebM, or MOV file, up to ${label}.`;
+}
+
 export function uploadTooLargeMessage(bytes: number, locale: "en" | "pt" = "en"): string {
   const label = uploadLimitLabel(bytes);
   if (locale === "pt") return `Esse vídeo é grande demais. Mantenha abaixo de ${label}.`;

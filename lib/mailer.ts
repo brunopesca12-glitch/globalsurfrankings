@@ -176,6 +176,7 @@ export async function sendBanDecisionNotice(input: {
   apiKey: string | undefined;
   to: string;
   name: string;
+  locale?: "en" | "pt";
   chargeLabel: string;
   decidedAt: Date;
   accountUrl: string;
@@ -183,17 +184,18 @@ export async function sendBanDecisionNotice(input: {
 }): Promise<ResetMailResult> {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
   const link = input.accountUrl.trim();
+  const pt = input.locale === "pt";
   return sendPlainEmail({
     apiKey: input.apiKey,
     to: input.to,
     fetchImpl: input.fetchImpl,
-    subject: "A decision was recorded on your GSR account",
+    subject: pt ? "Uma decisão foi registrada na sua conta da GSR" : "A decision was recorded on your GSR account",
     text: [
       `${input.name},`,
       "",
-      "A decision closed this account.",
-      ...(input.chargeLabel ? [`Reason: ${input.chargeLabel}`] : []),
-      `Decided ${saoPauloDateTime(input.decidedAt)}.`,
+      pt ? "Uma decisão encerrou esta conta." : "A decision closed this account.",
+      ...(input.chargeLabel ? [pt ? `Motivo: ${input.chargeLabel}` : `Reason: ${input.chargeLabel}`] : []),
+      pt ? `Decidida ${saoPauloDateTime(input.decidedAt, "pt")}.` : `Decided ${saoPauloDateTime(input.decidedAt)}.`,
       ...(link ? [link] : []),
       "",
       "GSR",

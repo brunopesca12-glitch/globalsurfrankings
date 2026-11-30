@@ -8,7 +8,7 @@ import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { saoPauloToday } from "@/lib/age";
-import { preseasonPageTitle } from "@/lib/seasons";
+import { showClosedTestNotice } from "@/lib/seasons";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -67,6 +67,7 @@ export default async function JudgeHistoryPage() {
       where: { id: session.user.id },
       select: {
         birthDate: true,
+        email: true,
         accountStatus: true,
         signedUpMinor: true,
         publicOptIn: true,
@@ -105,7 +106,7 @@ export default async function JudgeHistoryPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 md:py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">
-        {preseasonPageTitle(saoPauloToday()) ? t.preseasonLabel : t.yourRecord}
+        {showClosedTestNotice(saoPauloToday(), viewer?.email ?? "") ? t.preseasonLabel : t.yourRecord}
       </p>
       <h1 className="mt-2 font-serif text-5xl">{t.yourComparisons}</h1>
       <p className="mt-3 text-sm text-ink/70">

@@ -80,18 +80,23 @@ export async function decideConduct(formData: FormData) {
         decisionNote: reason,
       });
     }
-    const person = await prisma.user.findUnique({ where: { id: row.userId }, select: { email: true, name: true } });
+    const person = await prisma.user.findUnique({
+      where: { id: row.userId },
+      select: { email: true, name: true, locale: true },
+    });
     if (person) {
       const { noticeOrigin, sendBanDecisionNotice } = await import("@/lib/mailer");
       const origin = noticeOrigin();
-      const chargeLabel = REMOVAL_REASONS.find((item) => item.id === row.charge)?.en ?? "";
+      const locale = person.locale === "pt" ? "pt" : "en";
+      const charge = REMOVAL_REASONS.find((item) => item.id === row.charge);
       await sendBanDecisionNotice({
         apiKey: process.env.RESEND_API_KEY,
         to: person.email,
         name: person.name,
-        chargeLabel,
+        locale,
+        chargeLabel: charge ? charge[locale] : "",
         decidedAt: new Date(),
-        accountUrl: origin ? `${origin}/account` : "",
+        accountUrl: origin ? `${origin}${locale === "pt" ? "/pt/account" : "/account"}` : "",
       });
     }
   } else {

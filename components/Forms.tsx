@@ -9,7 +9,7 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
-import { uploadCeiling, uploadLimitLabel, uploadPathAllowed, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { fileTypeLimit, maxUploadBytes, uploadCeiling, uploadPathAllowed, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 import { copy } from "@/lib/i18n";
@@ -523,7 +523,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {t.badVideoType} {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {fileTypeLimit(maxUploadBytes(), locale)}
       </p>
       <label className="block text-sm">
         {t.breakLabel}

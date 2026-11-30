@@ -51,7 +51,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         });
         const t = copy(locale);
         if (refusal === "banned") throw new Error(t.closed);
-        if (refusal === "suspended") throw new Error("This account is suspended while a report is reviewed.");
+        if (refusal === "suspended") throw new Error(t.suspendedReview);
         if (refusal === "type") throw new Error(t.badVideoType);
         if (refusal === "closed") throw new Error(t.decemberClosed);
         const birth = account.athlete.birthDate ?? account.birthDate;

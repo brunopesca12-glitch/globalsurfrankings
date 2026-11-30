@@ -72,6 +72,8 @@ model User {
   email            String    @unique
   passwordHash     String
   name             String
+  /// en or pt. Set from the language of the last sign-in. The ban email uses it.
+  locale           String    @default("en")
   role             UserRole  @default(ATHLETE)
   createdAt        DateTime  @default(now())
   /// Desk override. When set, it replaces the automatic college.
