@@ -49,6 +49,8 @@ enum Environment {
 enum EntryStatus {
   SUBMITTED
   PLACED
+  /// Taken off the public board by the desk. The row, its ballots, and the field size stay.
+  REMOVED
 }
 
 /// CLEAR has passed the automatic checks, or the desk has accepted it.
@@ -283,6 +285,34 @@ model PublicationFlag {
 
   @@unique([entryId, userId])
   @@index([resolvedAt])
+}
+
+/// Append-only desk log. The app does not update or delete these rows.
+/// removedById is the admin id as text, with no foreign key, so deleting that account does not remove the log.
+/// Rows are kept for five years from removedAt (retainUntil). Erasing the athlete does not remove them.
+model EntryRemoval {
+  id          String   @id @default(cuid())
+  entryId     String
+  removedById String
+  removedAt   DateTime @default(now())
+  /// Closed-list label.
+  reason      String
+  /// Required short text when the reason is Other. Empty otherwise.
+  detail      String   @default("")
+  /// Decision note copied when a BAN annuls the wave. Empty on a takedown. Written once, with the row.
+  decisionNote String  @default("")
+  retainUntil DateTime
+
+  @@index([entryId])
+}
+
+/// Account and video deletion scheduled for the compliance cron. Not the removal log.
+model AccountErasure {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  eraseAfter DateTime
+  reason     String
+  createdAt  DateTime @default(now())
 }
 
 model Board {
@@ -687,19 +717,29 @@ enum ConductDecision {
 }
 
 /// A report is not proof. Suspension is preventive. A ban is a later recorded decision.
+/// subjectUserId is the account id as text. Deleting the user sets userId null and leaves this row.
 model ConductCase {
   id             String           @id @default(cuid())
-  userId         String
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The account id, kept after the user row is gone. Not a foreign key.
+  subjectUserId  String
   entryId        String?
   flagId         String?
   status         ConductStatus    @default(OPEN)
   noticeSentAt   DateTime?
-  defenseDueAt   DateTime
+  /// Set when the accused receives the notice: the email is sent, or the banner is first shown to them.
+  noticeDeliveredAt DateTime?
+  /// Null until the notice is delivered. The seven days run from noticeDeliveredAt, not from the desk click.
+  defenseDueAt   DateTime?
   defenseText    String           @default("")
   defenseAt      DateTime?
   decision       ConductDecision?
   decisionReason String           @default("")
+  /// Removal reason id when the desk opened a defense instead of taking the wave off the board. Empty on older rows.
+  charge         String           @default("")
+  /// Short text for the Other reason. Empty otherwise.
+  chargeDetail   String           @default("")
   decidedById    String?
   decidedAt      DateTime?
   createdAt      DateTime         @default(now())
@@ -729,6 +769,8 @@ model DataRequest {
   emailSent  Boolean           @default(false)
   createdAt  DateTime          @default(now())
   resolvedAt DateTime?
+  /// Set by the compliance cron when an open deletion request passes 15 days. No email is sent.
+  overdueRecordedAt DateTime?
 
   @@index([status])
   @@index([userId])

@@ -24,6 +24,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
       boardEntryIds: true,
       entry: {
         select: {
+          status: true,
           videoUrl: true,
           athlete: {
             select: {
@@ -35,7 +36,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
       },
     },
   });
-  if (!ballot) return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  if (!ballot || ballot.entry.status === "REMOVED") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
   const access = athleteAccess({
     birthDate: ballot.entry.athlete.birthDate,
     accountStatus: ballot.entry.athlete.user.accountStatus,

@@ -5,8 +5,11 @@ import { copy, longDatePt } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { readMinimumAge } from "@/lib/min-age";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
+import { signUpMetadata } from "@/lib/sign-up-meta";
 
-export const metadata: Metadata = { title: "Sign up" };
+export async function generateMetadata(): Promise<Metadata> {
+  return signUpMetadata("en");
+}
 
 export default async function RegisterPage() {
   const minAge = readMinimumAge();

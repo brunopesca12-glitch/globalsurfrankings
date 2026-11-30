@@ -235,6 +235,7 @@ async function manageUser(token: string) {
 }
 
 export async function guardianManageLicense(token: string): Promise<"current" | "renew" | "revoked"> {
+  requireGuardianFlow();
   const user = await manageUser(token);
   if (!user) return "revoked";
   const latest = await prisma.guardianConsent.findFirst({

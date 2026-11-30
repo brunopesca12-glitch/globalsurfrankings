@@ -22,8 +22,9 @@ export default async function MyEntriesPage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true },
+    select: { accountStatus: true, suspendedAt: true },
   });
+  if (account?.suspendedAt) redirect("/account");
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await getAthleteByUser(session.user.id);
   if (!athlete) redirect("/profile");

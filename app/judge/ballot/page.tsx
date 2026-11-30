@@ -20,6 +20,11 @@ export default async function BallotPage({
 }) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  const blocked = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { suspendedAt: true, bannedAt: true },
+  });
+  if (blocked?.suspendedAt || blocked?.bannedAt) redirect("/account");
   const query = await searchParams;
   const locale = await getLocale();
   const t = copy(locale);

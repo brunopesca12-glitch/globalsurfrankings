@@ -243,8 +243,8 @@ function receiptAccess(entry: {
 }
 
 function loadReceipt(id: string) {
-  return prisma.entry.findUnique({
-    where: { id },
+  return prisma.entry.findFirst({
+    where: { id, status: { not: "REMOVED" } },
     include: {
       athlete: {
         select: {

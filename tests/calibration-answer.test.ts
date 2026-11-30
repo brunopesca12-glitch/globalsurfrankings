@@ -32,6 +32,7 @@ vi.mock("@/lib/auth", () => ({
 
 vi.mock("@/lib/db", () => ({
   prisma: {
+    user: { findUnique: async () => ({ suspendedAt: null, bannedAt: null }) },
     calibrationDuel: {
       findFirst: async () => ({ id: "duel-1", higher: "LEFT", leftEntryId: "left", rightEntryId: "right" }),
     },

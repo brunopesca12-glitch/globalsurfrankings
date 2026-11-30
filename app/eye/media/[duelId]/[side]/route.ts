@@ -20,6 +20,7 @@ export async function GET(
       leftEntry: {
         select: {
           id: true,
+          status: true,
           videoUrl: true,
           athlete: {
             select: {
@@ -32,6 +33,7 @@ export async function GET(
       rightEntry: {
         select: {
           id: true,
+          status: true,
           videoUrl: true,
           athlete: {
             select: {
@@ -45,6 +47,7 @@ export async function GET(
   });
   if (!duel) return new Response("Not found", { status: 404 });
   const entry = side === "left" ? duel.leftEntry : duel.rightEntry;
+  if (entry.status === "REMOVED") return new Response("Not found", { status: 404 });
   const access = athleteAccess({
     birthDate: entry.athlete.birthDate,
     accountStatus: entry.athlete.user.accountStatus,

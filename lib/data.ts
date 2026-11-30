@@ -21,7 +21,8 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       themeId: theme.id,
       category,
       sex,
-      status: { in: ["SUBMITTED", "PLACED"] },
+      // REMOVED stays in the field count so the other waves keep their points. It is not listed.
+      status: { in: ["SUBMITTED", "PLACED", "REMOVED"] },
       createdAt: { gte: SEASON_ONE_OPENS_AT },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
@@ -32,12 +33,13 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
     orderBy: { createdAt: "asc" },
   });
 
+  const shown = entries.filter((entry) => entry.status !== "REMOVED");
   const entrants = entries.length;
   const placedAthletes = placedAthleteCount(
-    entries.map((entry) => ({ athleteId: entry.athleteId, placed: entry.placement != null })),
+    shown.map((entry) => ({ athleteId: entry.athleteId, placed: entry.placement != null })),
   );
-  const verdicts = await collegeVerdictMap(entries.filter((entry) => entry.placement).map((entry) => entry.id));
-  const placed = entries
+  const verdicts = await collegeVerdictMap(shown.filter((entry) => entry.placement).map((entry) => entry.id));
+  const placed = shown
     .filter((entry) => entry.placement)
     .sort((a, b) => a.placement!.place - b.placement!.place)
     .map((entry) => ({
@@ -51,7 +53,7 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       verdicts: verdicts.get(entry.id) ?? [],
     }));
 
-  const pending = entries.filter((entry) => !entry.placement);
+  const pending = shown.filter((entry) => !entry.placement);
   return { theme, entrants, placedAthletes, placed, pending };
 }
 
@@ -87,7 +89,7 @@ export async function getSeasonRankings() {
     where: {
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
       createdAt: { gte: SEASON_ONE_OPENS_AT },
-      status: { in: ["SUBMITTED", "PLACED"] },
+      status: { in: ["SUBMITTED", "PLACED", "REMOVED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
@@ -107,7 +109,7 @@ export async function getSeasonRankings() {
   const scored = new Map<string, SeasonScoreInput[]>();
   const identity = new Map<string, Omit<RankingRow, "points" | "results">>();
   for (const entry of entries) {
-    if (!entry.placement) continue;
+    if (!entry.placement || entry.status === "REMOVED") continue;
     const contestKey = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
     const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
     const list = scored.get(contestKey) ?? [];
