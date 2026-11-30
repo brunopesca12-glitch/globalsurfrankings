@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { decideSiteGate, siteGateResponse, skipsVisitorGate } from "@/lib/site-gate";
+import { cronBearerMatches, decideSiteGate, literalCronPath, siteGateResponse, skipsVisitorGate } from "@/lib/site-gate";
 
 function basic(user: string, password: string): string {
   return `Basic ${btoa(`${user}:${password}`)}`;
@@ -48,15 +48,38 @@ describe("site gate", () => {
     ).toBe("deny");
   });
 
-  it("skips only cron and a signed Blob callback", () => {
-    expect(skipsVisitorGate("/api/cron/purge-footage", null)).toBe(true);
-    expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(true);
-    expect(skipsVisitorGate("/api/cron/compliance", null)).toBe(true);
-    expect(skipsVisitorGate("/api/cron/purge-judge-access", null)).toBe(true);
-    expect(skipsVisitorGate("/api/cron", null)).toBe(false);
-    expect(skipsVisitorGate("/api/cron/does-not-exist", null)).toBe(false);
-    expect(skipsVisitorGate("/api/cron/monday-verdict/extra", null)).toBe(false);
-    expect(skipsVisitorGate("/api/cron/monday-verdict/", null)).toBe(false);
+  it("skips a cron route only for a literal path and a matching bearer", () => {
+    const bearer = "Bearer cron-secret";
+    for (const path of ["/api/cron/purge-footage", "/api/cron/monday-verdict", "/api/cron/compliance", "/api/cron/purge-judge-access"]) {
+      expect(literalCronPath(path), path).toBe(true);
+      expect(skipsVisitorGate(path, null, bearer, path, "cron-secret"), path).toBe(true);
+      expect(skipsVisitorGate(path, null, null, path, "cron-secret"), path).toBe(false);
+      expect(skipsVisitorGate(path, null, "Bearer wrong", path, "cron-secret"), path).toBe(false);
+      expect(skipsVisitorGate(path, null, bearer, path, ""), path).toBe(false);
+    }
+    expect(cronBearerMatches("Bearer cron-secret", "cron-secret")).toBe(true);
+    expect(cronBearerMatches("Bearer other", "cron-secret")).toBe(false);
+    expect(cronBearerMatches("Bearer cron-secret", undefined)).toBe(false);
+    const dirty = [
+      "/api/cron",
+      "/api/cron/does-not-exist",
+      "/api/cron/monday-verdict/extra",
+      "/api/cron/monday-verdict/",
+      "/api/cron/./monday-verdict",
+      "/api/cron/compliance/../monday-verdict",
+      "//api/cron/monday-verdict",
+      "/api/cron//monday-verdict",
+      "/api/cron/%2e/monday-verdict",
+      "/api/cron/%2E%2E/monday-verdict",
+      "/api/cron/%2fmonday-verdict",
+      "/api/cron/%2F/compliance",
+      "/api/cron/%5c/monday-verdict",
+      "/api/cron/%5Cmonday-verdict",
+    ];
+    for (const path of dirty) {
+      expect(literalCronPath(path), path).toBe(false);
+      expect(skipsVisitorGate("/api/cron/monday-verdict", null, bearer, path, "cron-secret"), path).toBe(false);
+    }
     expect(skipsVisitorGate("/api/video-upload", "v1,signature")).toBe(true);
     expect(skipsVisitorGate("/api/video-upload", null)).toBe(false);
     expect(skipsVisitorGate("/api/video-upload", "")).toBe(false);

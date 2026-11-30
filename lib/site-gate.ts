@@ -55,12 +55,15 @@ export function siteGateConfigured(env: { [key: string]: string | undefined } = 
 }
 
 /**
- * The matcher runs this middleware on every path, including favicon and
- * `/_next/static`. Two callers cannot send the visitor password:
+ * The matcher runs this middleware on every path. The gate is the default.
+ * Two callers cannot send the visitor password, and only these may skip:
  *
- * - These four cron routes, exact path only. Vercel Cron sends
- *   `Authorization: Bearer <CRON_SECRET>`, and each route checks that secret.
- *   A prefix would let `/api/cron` and unknown cron URLs render the app 404.
+ * - Four cron routes, and only when the raw path is exactly that route.
+ *   A `.` or `..` segment, a double slash, or `%2e` / `%2f` / `%5c` (any case)
+ *   stays on the gate, because Next normalizes those into `nextUrl.pathname`
+ *   and then the router misses them and renders the app 404. The request must
+ *   also send `Authorization: Bearer <CRON_SECRET>`. A missing secret fails
+ *   closed. Each cron route checks the same secret again.
  * - `/api/video-upload` with `x-vercel-signature` — the Blob callback does not
  *   carry the visitor password. The upload route verifies the signature.
  */
@@ -71,8 +74,57 @@ const CRON_PATHS = new Set([
   "/api/cron/purge-judge-access",
 ]);
 
-export function skipsVisitorGate(pathname: string, blobSignature: string | null): boolean {
-  if (CRON_PATHS.has(pathname)) return true;
+/** Path from a request URL without the WHATWG parser, which deletes `.` and `..`. */
+export function pathFromUrlString(url: string): string {
+  const withoutHash = url.split("#")[0] ?? url;
+  const withoutQuery = withoutHash.split("?")[0] ?? withoutHash;
+  const scheme = withoutQuery.indexOf("://");
+  const afterScheme = scheme === -1 ? withoutQuery : withoutQuery.slice(scheme + 3);
+  const slash = afterScheme.indexOf("/");
+  return slash === -1 ? "/" : afterScheme.slice(slash);
+}
+
+/** Constant-time bearer check. An empty secret never matches. No `node:crypto` (edge). */
+export function cronBearerMatches(authorization: string | null, secret: string | undefined): boolean {
+  const key = secret?.trim() ?? "";
+  if (key.length === 0) return false;
+  return safeEqual((authorization ?? "").trim(), `Bearer ${key}`);
+}
+
+function pathIsDirty(path: string): boolean {
+  let current = path;
+  for (let i = 0; i < 3; i++) {
+    if (current.includes("//") || current.includes("\\")) return true;
+    if (/%2e|%2f|%5c/i.test(current)) return true;
+    if (current.split("/").some((segment) => segment === "." || segment === "..")) return true;
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(current);
+    } catch {
+      return true;
+    }
+    if (decoded === current) return false;
+    current = decoded;
+  }
+  return true;
+}
+
+/** True only for one of the four cron routes, written literally. */
+export function literalCronPath(rawPath: string): boolean {
+  const path = rawPath.split("?")[0]?.split("#")[0] ?? "";
+  if (pathIsDirty(path)) return false;
+  return CRON_PATHS.has(path);
+}
+
+export function skipsVisitorGate(
+  pathname: string,
+  blobSignature: string | null,
+  authorization: string | null = null,
+  rawPath: string = pathname,
+  cronSecret: string | undefined = process.env.CRON_SECRET,
+): boolean {
+  if (rawPath !== pathname) return false;
+  if (literalCronPath(pathname) && cronBearerMatches(authorization, cronSecret)) return true;
   return pathname === "/api/video-upload" && typeof blobSignature === "string" && blobSignature.length > 0;
 }
 

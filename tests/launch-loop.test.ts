@@ -178,7 +178,10 @@ describe("Monday drop", () => {
     expect(isBoardDropOpen(new Date("2026-11-23T12:00:00.000Z"))).toBe(false);
     expect(isBoardDropOpen(new Date("2026-11-23T15:00:00.000Z"))).toBe(true);
     expect(isSaoPauloMonday(new Date("2026-11-24T15:00:00.000Z"))).toBe(false);
-    expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(true);
+    expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(false);
+    expect(
+      skipsVisitorGate("/api/cron/monday-verdict", null, "Bearer secret", "/api/cron/monday-verdict", "secret"),
+    ).toBe(true);
     const letter = verdictLetter({
       name: "Joao",
       lines: [{ place: 2, title: "Best Tube" }],

@@ -27,14 +27,23 @@ const GATED = [
 function call(pathname: string, authorization?: string) {
   const headers = new Headers();
   if (authorization) headers.set("authorization", authorization);
-  const request = new NextRequest(new URL(pathname, "https://gsr.surf"), { headers });
-  return middleware(request, {} as never);
+  // Keep the request line. The URL parser would delete `.` and `..` before the test can see them.
+  const previous = process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE;
+  process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE = "1";
+  try {
+    const request = new NextRequest(`https://gsr.surf${pathname}`, { headers });
+    return middleware(request, {} as never);
+  } finally {
+    if (previous === undefined) delete process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE;
+    else process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE = previous;
+  }
 }
 
 describe("visitor gate middleware", () => {
   afterEach(() => {
     delete process.env.SITE_GATE_PASSWORD;
     delete process.env.SITE_GATE_USER;
+    delete process.env.CRON_SECRET;
   });
 
   it("matches every path, including the favicon and Next static files", () => {
@@ -58,17 +67,48 @@ describe("visitor gate middleware", () => {
     }
   });
 
-  it("lets only the four exact cron routes past the visitor password", async () => {
+  it("lets only a literal cron route with the cron bearer past the visitor password", async () => {
     process.env.SITE_GATE_PASSWORD = "preview-secret";
-    for (const pathname of [
-      "/api/cron/monday-verdict",
-      "/api/cron/purge-footage",
-      "/api/cron/compliance",
-      "/api/cron/purge-judge-access",
-    ]) {
-      const response = await call(pathname);
-      expect(response?.status, pathname).not.toBe(401);
-      expect(response?.headers.get("X-Robots-Tag"), pathname).toBe("noindex, nofollow");
+    process.env.CRON_SECRET = "cron-secret";
+    const routes = ["/api/cron/monday-verdict", "/api/cron/purge-footage", "/api/cron/compliance", "/api/cron/purge-judge-access"];
+    for (const pathname of routes) {
+      const missing = await call(pathname);
+      expect(missing?.status, pathname).toBe(401);
+      expect(await missing?.text(), pathname).toBe("Authentication required.");
+
+      const wrong = await call(pathname, "Bearer wrong");
+      expect(wrong?.status, pathname).toBe(401);
+      expect(await wrong?.text(), pathname).not.toContain("<");
+
+      const allowed = await call(pathname, "Bearer cron-secret");
+      expect(allowed?.status, pathname).not.toBe(401);
+      expect(allowed?.headers.get("X-Robots-Tag"), pathname).toBe("noindex, nofollow");
     }
+
+    const dirty = [
+      "/api/cron/./monday-verdict",
+      "/api/cron/compliance/../monday-verdict",
+      "//api/cron/monday-verdict",
+      "/api/cron//monday-verdict",
+      "/api/cron/%2e/monday-verdict",
+      "/api/cron/%2E%2E/purge-footage",
+      "/api/cron/%2fcompliance",
+      "/api/cron/%2F/compliance",
+      "/api/cron/%5c/monday-verdict",
+      "/api/cron/%5Cmonday-verdict",
+    ];
+    for (const pathname of dirty) {
+      const denied = await call(pathname, "Bearer cron-secret");
+      expect(denied?.status, pathname).toBe(401);
+      const body = (await denied?.text()) ?? "";
+      expect(body, pathname).toBe("Authentication required.");
+      expect(body, pathname).not.toContain("_not-found");
+      expect(body, pathname).not.toContain("<");
+    }
+
+    delete process.env.CRON_SECRET;
+    const closed = await call("/api/cron/monday-verdict", "Bearer cron-secret");
+    expect(closed?.status).toBe(401);
+    expect(await closed?.text()).toBe("Authentication required.");
   });
 });
