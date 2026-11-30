@@ -37,3 +37,4 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run build
+      - run: GSR_LIVE_GATE=1 npx vitest run tests/gate-raw-path.live.test.ts

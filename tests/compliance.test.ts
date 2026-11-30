@@ -58,11 +58,13 @@ describe("age bands", () => {
     expect(MINIMUM_SAFE()).toBe(true);
     expect(ageBand("2014-11-28", TODAY)).toBe("under-13");
     expect(ageBand("2013-11-29", TODAY)).toBe("under-13");
-    expect(decideSignup({ birthIso: "2013-11-29", todayIso: TODAY, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
+    expect(
+      decideSignup({ birthIso: "2013-11-29", todayIso: TODAY, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 }),
+    ).toEqual({
       ok: false,
       error: UNDERAGE_MESSAGE,
     });
-    expect(meetsMinimumAge("2013-11-29", TODAY)).toBe(false);
+    expect(meetsMinimumAge("2013-11-29", TODAY, 13)).toBe(false);
     expect(UNDERAGE_MESSAGE).toContain("13");
   });
 
@@ -74,29 +76,33 @@ describe("age bands", () => {
     expect(ageBand("2009-11-28", TODAY)).toBe("16-17");
     expect(ageBand("2008-11-29", TODAY)).toBe("16-17");
     expect(ageBand("2008-11-28", TODAY)).toBe("18+");
-    expect(meetsMinimumAge("2013-11-28", TODAY)).toBe(true);
-    expect(meetsMinimumAge("2008-11-28", TODAY)).toBe(true);
+    expect(meetsMinimumAge("2013-11-28", TODAY, 13)).toBe(true);
+    expect(meetsMinimumAge("2008-11-28", TODAY, 13)).toBe(true);
   });
 
   it("requires a different guardian email for 13–15 and 16–17", () => {
     expect(
-      decideSignup({ birthIso: "2013-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "surf@gsr.surf" }),
+      decideSignup({ birthIso: "2013-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "surf@gsr.surf", minAge: 13 }),
     ).toEqual({ ok: false, error: GUARDIAN_EMAIL_MESSAGE });
     expect(
-      decideSignup({ birthIso: "2010-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "" }),
+      decideSignup({ birthIso: "2010-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "", minAge: 13 }),
     ).toEqual({ ok: false, error: GUARDIAN_EMAIL_MESSAGE });
-    expect(decideSignup({ birthIso: "2013-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "Parent@GSR.surf" })).toEqual({
+    expect(
+      decideSignup({ birthIso: "2013-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "Parent@GSR.surf", minAge: 13 }),
+    ).toEqual({
       ok: true,
       band: "13-15",
       pending: true,
       guardianEmail: "parent@gsr.surf",
     });
-    expect(decideSignup({ birthIso: "2009-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
+    expect(
+      decideSignup({ birthIso: "2009-11-28", todayIso: TODAY, email: "surf@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 }),
+    ).toMatchObject({
       ok: true,
       band: "16-17",
       pending: true,
     });
-    expect(decideSignup({ birthIso: "2008-11-28", todayIso: TODAY, email: "surf@gsr.surf" })).toEqual({
+    expect(decideSignup({ birthIso: "2008-11-28", todayIso: TODAY, email: "surf@gsr.surf", minAge: 13 })).toEqual({
       ok: true,
       band: "18+",
       pending: false,
@@ -107,7 +113,7 @@ describe("age bands", () => {
 });
 
 function MINIMUM_SAFE() {
-  return meetsMinimumAge("2013-11-28", TODAY) && !meetsMinimumAge("2013-11-29", TODAY);
+  return meetsMinimumAge("2013-11-28", TODAY, 13) && !meetsMinimumAge("2013-11-29", TODAY, 13);
 }
 
 describe("pending and ranked-private accounts", () => {

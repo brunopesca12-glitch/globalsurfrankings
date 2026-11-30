@@ -3,6 +3,7 @@ import { Fraunces, Outfit } from "next/font/google";
 import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { siteGateResponse } from "@/lib/site-gate";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
@@ -35,7 +36,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = (await headers()).get("x-gsr-locale") === "pt" ? "pt-BR" : "en";
+  const headerList = await headers();
+  if (siteGateResponse(headerList.get("authorization"))) {
+    return (
+      <html lang="en">
+        <body>Authentication required.</body>
+      </html>
+    );
+  }
+  const lang = headerList.get("x-gsr-locale") === "pt" ? "pt-BR" : "en";
   return (
     <html lang={lang}>
       <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>

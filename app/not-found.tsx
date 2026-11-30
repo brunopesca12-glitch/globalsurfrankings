@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { siteGateResponse } from "@/lib/site-gate";
 
 export default async function NotFound() {
+  const denied = siteGateResponse((await headers()).get("authorization"));
+  if (denied) return "Authentication required.";
   const locale = await getLocale();
   const t = copy(locale);
   return (

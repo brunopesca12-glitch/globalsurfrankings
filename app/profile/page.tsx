@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { optInPublicProfile } from "@/app/actions/profile";
 import { CompleteProfileForm, ProfileForm } from "@/components/Forms";
@@ -119,9 +120,9 @@ export default async function ProfilePage() {
         <p className="mt-2 text-sm text-ink/70">{t.yourDataBody}</p>
         <PrivacyRequestForm />
         <p className="mt-4 text-sm">
-          <a href="/account/defense" className="text-ocean">
+          <Link href="/account/defense" className="text-ocean">
             {t.defenseLink}
-          </a>
+          </Link>
         </p>
       </section>
     </div>
