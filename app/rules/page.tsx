@@ -71,6 +71,11 @@ export default function RulesPage() {
           the week (Monday to Sunday, UTC, which is Sunday 21:00 to Sunday 20:59, São Paulo time). Your ten best weekly scores in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          With 100 surfers already placed in the division, the winner&apos;s base is 100 × √(100/100), which is 100.
+          First scores 100, second 60, third 45, and sixth 22. The top fifth is the first 20 places, so places 7
+          through 20 score 12. Everyone from 21st through 100th scores 4.
+        </p>
       </section>
 
     </div>

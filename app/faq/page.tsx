@@ -32,7 +32,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What does a sponsor get?",
-        a: "Season One has no sponsor. This is an expression of interest only. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer.",
+        a: "Season One has no sponsor. This is information only, no offer or contact channel yet. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer.",
       },
       {
         q: "How do I get in touch?",

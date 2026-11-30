@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SponsorContact } from "@/components/SponsorContact";
 import { languageAlternates } from "@/lib/alternates";
+import { THEMES } from "@/lib/catalogue";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
 const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}`;
@@ -25,9 +26,17 @@ export default function SponsorsPage() {
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
             film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
             private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop
-            every Monday at 12:00 São Paulo time.
+            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A modality
+            is its own contest, with its own board and its own points. The seven modalities are Best Tube, Best Aerial,
+            Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines, and Wave Pool. A week
+            runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00
+            São Paulo time.
           </p>
+          <ul className="list-disc space-y-1 pl-5">
+            {THEMES.map((theme) => (
+              <li key={theme.slug}>{theme.name}</li>
+            ))}
+          </ul>
           <p>
             Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free, with no sponsor
             at launch.

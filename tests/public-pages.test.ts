@@ -119,12 +119,17 @@ describe("public audience pages", () => {
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
     expect(judges).toContain("before opening");
+    expect(judges).toContain("consistency");
+    expect(judges).toContain("collusion");
+    expect(judges).not.toMatch(/Bruno/);
     expect(judges).not.toMatch(/Chamber of Champions|Upper Chamber|Athletes' College|the published quorum|reconsideration/i);
     expect(judges).not.toMatch(/\b7\b/);
     expect(judges).not.toContain("streak");
     expect(judges).not.toContain("8 ballots");
     expect(faq).toContain("before the season opens");
     expect(faq).toContain("Monday host");
+    expect(faq).toContain("information only, no offer or contact channel yet");
+    expect(faq).not.toContain("expression of interest");
     expect(faq).toContain("Shorebreak");
     expect(faq).toContain("Golden Eye");
     expect(faq).not.toContain("on every one of these pages");
@@ -181,6 +186,10 @@ describe("public audience pages", () => {
     expect(surfers).toContain("the Rules");
     expect(rules).toContain("Judges compare the waves.");
     expect(rules).toContain("12:00 São Paulo time");
+    expect(rules).toContain("First scores 100, second 60, third 45, and sixth 22.");
+    expect(sponsors).toContain("The seven modalities are");
+    expect(sponsors).toContain("Wave Pool");
+    expect(sponsors).toContain("modality");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-11-29");
     expect(privacy).not.toMatch(/\bDRAFT\b/);

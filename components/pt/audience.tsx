@@ -233,6 +233,12 @@ export function PtJudges() {
           <p>
             A semana vai de {week}. Os quadros saem toda segunda às {clock}.
           </p>
+          <p>
+            As comparações passam por uma checagem de consistência. Um juiz que inverte o mesmo par, ou cujos lugares
+            ficam longe do resultado de segunda, é revisto. Votos que andam juntos entre juízes, num padrão que os
+            filmes não sustentam, são tratados como possível conluio e revistos do mesmo modo. Essa revisão não publica
+            um achado e não muda, por si, o lugar de um surfista.
+          </p>
         </div>
       </section>
       <section className="mt-12">
@@ -459,6 +465,11 @@ export function PtRules() {
           modalidade na semana ({week}). Os dez melhores resultados semanais nessa modalidade decidem a temporada. A
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          Com 100 surfistas já colocados na divisão, a base do vencedor é 100 × √(100/100), ou seja, 100. O primeiro
+          marca 100, o segundo 60, o terceiro 45 e o sexto 22. O quinto superior são os 20 primeiros lugares, então do
+          7º ao 20º marcam 12. Do 21º ao 100º cada um marca 4.
+        </p>
       </section>
       <Nav />
     </article>
@@ -480,8 +491,8 @@ export function PtFaq() {
           A GSR é um circuito de surfe assíncrono. Surfistas inscrevem uma onda. Juízes comparam as ondas. O site
           publica o resultado toda segunda. Os pontos da temporada e a situação no ranking são o que está no ar hoje.
           Não publicamos contagem de visitantes, de seguidores nem um recorte demográfico. A Season One não tem
-          patrocinador. Esta página não vende um pacote e não lista preço, posição nem exclusividade. O canal de
-          parcerias será anunciado nesta página.
+          patrocinador. É apenas informativo, ainda sem oferta nem canal de contato. O site não vende um pacote e não
+          lista preço, posição nem exclusividade.
         </p>
       </section>
       <section className="mt-12">

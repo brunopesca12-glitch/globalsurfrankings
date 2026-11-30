@@ -10,6 +10,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
+import { comparisonWatchAllows } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
@@ -371,6 +372,7 @@ export async function applyBallotComparison(
   userId: string,
   ballotId: string,
   comparison: "better" | "worse",
+  watchedEntryIds: readonly string[] = [],
 ): Promise<"sealed" | "next" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
@@ -389,6 +391,8 @@ export async function applyBallotComparison(
       if (probe.kind !== "probe") return "rejected";
       const probeEntryId = ballot.boardEntryIds[probe.index];
       if (!probeEntryId) return "rejected";
+      const prior = await tx.ballotComparison.count({ where: { ballotId: ballot.id } });
+      if (!comparisonWatchAllows(prior, ballot.entryId, probeEntryId, watchedEntryIds)) return "rejected";
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";

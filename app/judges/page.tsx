@@ -33,6 +33,12 @@ export default function JudgesPage() {
           <p>
             A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00 São Paulo time.
           </p>
+          <p>
+            Comparisons are checked for consistency. A judge who reverses the same pair, or whose places sit far from
+            the Monday result, is reviewed. Votes that move together across judges, in a pattern the films do not
+            support, are treated as possible collusion and reviewed the same way. That review does not publish a
+            finding, and it does not by itself move a surfer&apos;s place.
+          </p>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { watchedEntryIds, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
 import { auth } from "@/lib/auth";
 import { GUEST_DUELS } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
@@ -40,7 +41,9 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
   const comparison = side === "left" ? "better" : "worse";
-  const outcome = await applyBallotComparison(session.user.id, ballotId, comparison);
+  const jar = await cookies();
+  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, ballotId, watchSecret());
+  const outcome = await applyBallotComparison(session.user.id, ballotId, comparison, watched);
   if (outcome === "rejected") {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }

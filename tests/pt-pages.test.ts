@@ -56,6 +56,10 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).toContain("Uma modalidade é");
     expect(pages[0]).not.toMatch(/seis modalidades/);
     expect(pages[2]).toContain("As candidaturas de juiz serão anunciadas nesta página.");
+    expect(pages[2]).toContain("conluio");
+    expect(pages[1]).toContain("Uma modalidade é");
+    expect(pages[4]).toContain("O primeiro marca 100");
+    expect(pages[5]).toContain("apenas informativo, ainda sem oferta nem canal de contato");
     expect(pages[2]).not.toMatch(/13 a 17/);
     const notice = "Minuta — em revisão jurídica; versão final antes do lançamento";
     const terms = pages[7];

@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { watchedEntryIds, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
 import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
 
 export async function castComparison(formData: FormData) {
@@ -10,7 +12,9 @@ export async function castComparison(formData: FormData) {
   const ballotId = String(formData.get("ballotId") ?? "");
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
-  const outcome = await applyBallotComparison(session.user.id, ballotId, raw);
+  const jar = await cookies();
+  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, ballotId, watchSecret());
+  const outcome = await applyBallotComparison(session.user.id, ballotId, raw, watched);
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
   if (outcome === "rejected") redirect("/judge/ballot?error=1");
   redirect("/judge/ballot");
