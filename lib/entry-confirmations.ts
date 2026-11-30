@@ -17,6 +17,23 @@ export const CONFIRMATION_4_PT = "Surfei esta onda dentro da janela deste campeo
 export const CONFIRMATION_4_MINOR_EN = CONFIRMATION_4_EN;
 export const CONFIRMATION_4_MINOR_PT = CONFIRMATION_4_PT;
 
+/** The set of four lines approved on 30 Nov 2026. Bump when those lines change. */
+export const CONFIRMATION_VERSION = "2026-11-30";
+
+export function confirmationRecord(input: { locale: "en" | "pt"; minor: boolean; at: Date }) {
+  return {
+    confirmationVersion: CONFIRMATION_VERSION,
+    surferConfirmedAt: input.at,
+    surferConfirmationText: confirmationLabel({ n: 1, locale: input.locale, minor: input.minor }),
+    unpublishedConfirmedAt: input.at,
+    unpublishedConfirmationText: confirmationLabel({ n: 2, locale: input.locale, minor: input.minor }),
+    ownerConfirmedAt: input.at,
+    ownerConfirmationText: confirmationLabel({ n: 3, locale: input.locale, minor: input.minor }),
+    windowConfirmedAt: input.at,
+    windowConfirmationText: confirmationLabel({ n: 4, locale: input.locale, minor: input.minor }),
+  };
+}
+
 export const OLD_ENTRY_FORM_REFUSAL =
   "This entry form is out of date. Confirm that you are the surfer, that the wave is unpublished, that you own the image, and that it was surfed in this championship window. The older filmer box is not enough.";
 

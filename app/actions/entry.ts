@@ -20,7 +20,7 @@ import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 import { TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
-import { entryConfirmationDecision } from "@/lib/entry-confirmations";
+import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -303,6 +303,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             captureLat: null,
             captureLng: null,
             metadataNote,
+            ...confirmationRecord({ locale, minor: minorEntrant, at: now }),
           },
         });
         if (intake.readable) {

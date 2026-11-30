@@ -234,6 +234,16 @@ model Entry {
   surferAcknowledgedAt  DateTime?
   /// The minor said they filmed it or have permission. A fact, not a license.
   filmerAcknowledgedAt  DateTime?
+  /// The four entry confirmations, stored with the line that was shown.
+  confirmationVersion            String?
+  surferConfirmedAt              DateTime?
+  surferConfirmationText         String    @default("")
+  unpublishedConfirmedAt         DateTime?
+  unpublishedConfirmationText    String    @default("")
+  ownerConfirmedAt               DateTime?
+  ownerConfirmationText          String    @default("")
+  windowConfirmedAt              DateTime?
+  windowConfirmationText         String    @default("")
   minorVideoAccess JudgeMinorVideoAccess[]
   createdAt   DateTime     @default(now())
   placement   Placement?

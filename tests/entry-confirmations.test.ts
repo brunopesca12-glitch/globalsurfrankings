@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  CONFIRMATION_VERSION,
   CONFIRMATIONS_REQUIRED,
   OLD_ENTRY_FORM_REFUSAL,
   confirmationLabel,
+  confirmationRecord,
   entryConfirmationDecision,
 } from "@/lib/entry-confirmations";
 
@@ -57,5 +59,19 @@ describe("four entry confirmations", () => {
     expect(form).toContain('name="window"');
     expect(form).not.toContain('name="filmer"');
     expect(readFileSync("prisma/schema.prisma", "utf8")).not.toMatch(/filmerName/);
+  });
+
+  it("stores each confirmation with its text, the version, and the time", () => {
+    const at = new Date("2027-01-04T15:00:00.000Z");
+    const stored = confirmationRecord({ locale: "pt", minor: true, at });
+    expect(stored.confirmationVersion).toBe(CONFIRMATION_VERSION);
+    expect(stored.surferConfirmedAt).toBe(at);
+    expect(stored.unpublishedConfirmedAt).toBe(at);
+    expect(stored.ownerConfirmedAt).toBe(at);
+    expect(stored.windowConfirmedAt).toBe(at);
+    expect(stored.surferConfirmationText).toBe("Sou eu o surfista nesta onda.");
+    expect(stored.unpublishedConfirmationText).toBe("Esta onda é inédita: não publiquei em nenhum outro lugar.");
+    expect(stored.ownerConfirmationText).toBe("Sou o proprietário destas imagens.");
+    expect(stored.windowConfirmationText).toBe("Surfei esta onda dentro da janela deste campeonato.");
   });
 });

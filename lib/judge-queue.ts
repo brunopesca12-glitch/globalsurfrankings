@@ -537,6 +537,11 @@ export async function placeOnStack(
   }
 }
 
+/** A sealed place can be reopened once. A second reversal is refused. */
+export function canReverseSeal(reversalCount: number): boolean {
+  return reversalCount < 1;
+}
+
 export async function undoStackPlacement(userId: string, ballotId: string): Promise<"undone" | "rejected"> {
   try {
     return await prisma.$transaction(async (tx) => {
@@ -563,7 +568,7 @@ export async function undoStackPlacement(userId: string, ballotId: string): Prom
         return rowAt >= bestAt ? row : best;
       }, sealed[0]);
       if (!latest || latest.id !== ballot.id) return "rejected";
-      if (ballot.reversalCount >= 1) return "rejected";
+      if (!canReverseSeal(ballot.reversalCount)) return "rejected";
       const rest = sealed.filter((row) => row.id !== ballot.id);
       const reopened = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "SEALED", reversalCount: 0 },
