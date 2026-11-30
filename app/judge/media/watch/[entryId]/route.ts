@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
-import { nextWatchCookie, watchCookieOptions, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
+import { rememberWatch, watchSecret } from "@/lib/judge-watch";
+import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
 import { ballotIdForRankedClip } from "@/lib/judge-queue";
@@ -46,9 +47,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
     select: { id: true, status: true, entryId: true, boardEntryIds: true, lo: true, hi: true },
   });
   const decision = judgeVideoDecision({ entryId, minor, ballots });
-  const open = ballots.find((ballot) => ballot.status === "OPEN" && openPairEntryIds(ballot).includes(entryId));
+  const openPairs = ballots.filter((ballot) => ballot.status === "OPEN" && openPairEntryIds(ballot).includes(entryId));
+  const asProbe = openPairs.find((ballot) => {
+    const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
+    return probe.kind === "probe" && ballot.boardEntryIds[probe.index] === entryId;
+  });
+  const asDrawn = openPairs.find((ballot) => ballot.entryId === entryId);
+  const openId = asProbe?.id ?? asDrawn?.id ?? openPairs[0]?.id ?? null;
   const rankBallotId =
-    open || decision.status === 200
+    openId || decision.status === 200
       ? null
       : await ballotIdForRankedClip(
           session.user.id,
@@ -59,18 +66,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
   const logMinor = minor && (decision.status === 200 || Boolean(rankBallotId));
   if (logMinor && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
   if (logMinor) await recordJudgeMinorAccess(session.user.id, entryId);
-  const ballotId = open?.id ?? rankBallotId;
+  const ballotId = openId ?? rankBallotId;
   if (ballotId) {
-    const secret = watchSecret();
     const jar = await cookies();
-    const token = nextWatchCookie({
-      existing: jar.get(WATCH_COOKIE)?.value,
+    rememberWatch(jar, {
       userId: session.user.id,
       ballotId,
       entryId,
-      secret,
+      secret: watchSecret(),
     });
-    if (token) jar.set(WATCH_COOKIE, token, watchCookieOptions());
   }
   return withPrivate(await respondWithVideo(entry.videoUrl, request, entry.id));
 }

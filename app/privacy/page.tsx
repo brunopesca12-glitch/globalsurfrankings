@@ -61,19 +61,20 @@ export default function PrivacyPage() {
             </li>
           )}
           <li>
-            Gender division and country, when an athlete record is opened. For ages 13 to 17 that record is opened only
-            after a guardian accepts. City, club, a short note, and hashtags are stored only for a user aged 18 or over
-            whose public profile is open. A 13-to-17 signup does not store city, club, a note, or hashtags.
+            Gender division and country, when an athlete record is opened. City, club, a short note, and hashtags are
+            stored only for a user aged 18 or over whose public profile is open.
+            {adultsOnly
+              ? null
+              : " For ages 13 to 17 that record is opened only after a guardian accepts. A 13-to-17 signup does not store city, club, a note, or hashtags."}
           </li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>
             The unpublished-wave statement you tick. If you are 18 or older, the terms version and the time of your
             acceptance, on the account and on the entry, at signup and at each entry, and the time and version of the
-            license your two video ticks grant. If you are 13 to 17, acceptance and the video license belong to the
-            guardian. That license covers judging and ranking only, not public display or promotion. The guardian
-            consent record stores the license text and its version. Your entry ticks only declare that you are the
-            surfer and that you filmed the wave or have permission. We store the time of those acknowledgements on the
-            entry. We do not store a license, a terms acceptance, or a terms version on your account.
+            license your two video ticks grant.
+            {adultsOnly
+              ? null
+              : " If you are 13 to 17, acceptance and the video license belong to the guardian. That license covers judging and ranking only, not public display or promotion. The guardian consent record stores the license text and its version. Your entry ticks only declare that you are the surfer and that you filmed the wave or have permission. We store the time of those acknowledgements on the entry. We do not store a license, a terms acceptance, or a terms version on your account."}
           </li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
           <li>Reports that a wave was already published, and notes on that review.</li>
@@ -81,12 +82,14 @@ export default function PrivacyPage() {
         </ul>
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
-          host logs. Sign-in uses a session cookie. While you judge, a cookie named gsr-watch records that a
-          video was served to your browser, and the time it was served. It lasts 2 hours, is not stored in the
-          database, and is set only when the video is served. It keeps the clips from every ballot you are judging.
-          A comparison, including the first, and a calibration duel wait until both clips were served and at least 10
-          seconds have passed since the later one. Saving a ranking, seating a finished ballot, or placing a wave
-          waits until every video in that set was served and at least 10 seconds have passed since the latest of them.
+          host logs. Sign-in uses a session cookie. While you judge, each video that is served sets its own cookie.
+          The name starts with gsr-w- and is an opaque code for your account, the ballot, and the clip. The value is
+          the time that video was served, signed so it cannot be edited. It lasts 2 hours, is not stored in the
+          database, and is set only when that video is served. At most 20 of these cookies are kept. A comparison,
+          including the first, and a calibration duel wait until both clips were served and at least 10 seconds have
+          passed since the later one. Saving a ranking, seating a finished ballot, or placing a finished ballot waits
+          until every video in that set was served and at least 10 seconds have passed since the latest of them. The
+          wait is 10 seconds. The site does not use the length of the file.
         </p>
       </section>
 

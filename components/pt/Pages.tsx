@@ -92,11 +92,10 @@ export function PtTerms() {
           de quem filmou. A autoria permanece com o surfista e com quem filmou. Se você tem 18 anos ou mais, essas
           marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a onda, e guardamos a
           hora e a versão dessa licença no envio. O seu aceite destes termos é registrado no cadastro e de novo em cada
-          envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos e não concede essa
-          licença. O responsável aceitou os termos e concedeu uma licença limitada ao julgamento e ao ranking, sem
-          exibição pública nem promoção. As caixas que você marca no envio só declaram os fatos. Guardamos a hora
-          desses reconhecimentos no envio. Os campos de licença ficam vazios. Não guardamos um aceite dos termos nem
-          uma versão dos termos na sua conta.
+          envio, na sua conta e no envio.
+          {adultsOnly
+            ? null
+            : " Se você tem de 13 a 17, você não aceita estes termos e não concede essa licença. O responsável aceitou os termos e concedeu uma licença limitada ao julgamento e ao ranking, sem exibição pública nem promoção. As caixas que você marca no envio só declaram os fatos. Guardamos a hora desses reconhecimentos no envio. Os campos de licença ficam vazios. Não guardamos um aceite dos termos nem uma versão dos termos na sua conta."}
         </p>
       </section>
 
@@ -229,21 +228,20 @@ export function PtPrivacy() {
             </li>
           )}
           <li>
-            Divisão de gênero e país, quando um registro de atleta é aberto. Para idades de 13 a 17 esse registro só é
-            aberto depois que um responsável aceita. Cidade, clube, uma nota curta e hashtags são guardados só para um
-            usuário de 18 anos ou mais cujo perfil público esteja aberto. Um cadastro de 13 a 17 não guarda cidade,
-            clube, nota nem hashtags.
+            Divisão de gênero e país, quando um registro de atleta é aberto. Cidade, clube, uma nota curta e hashtags
+            são guardados só para um usuário de 18 anos ou mais cujo perfil público esteja aberto.
+            {adultsOnly
+              ? null
+              : " Para idades de 13 a 17 esse registro só é aberto depois que um responsável aceita. Um cadastro de 13 a 17 não guarda cidade, clube, nota nem hashtags."}
           </li>
           <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de quadros amostrados.</li>
           <li>
             A declaração de onda não publicada que você marca. Se você tem 18 anos ou mais, a versão dos termos e a
             hora do seu aceite, na conta e no envio, no cadastro e em cada envio, e a hora e a versão da licença que as
-            duas marcas do vídeo concedem. Se você tem de 13 a 17, o aceite e a licença do vídeo pertencem ao
-            responsável. Essa licença cobre só o julgamento e o ranking, não a exibição pública nem a promoção. O
-            registro de consentimento do responsável guarda o texto da licença e a versão. Suas marcas no envio só
-            declaram que você é o surfista e que filmou a onda ou tem permissão. Guardamos a hora desses
-            reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua
-            conta.
+            duas marcas do vídeo concedem.
+            {adultsOnly
+              ? null
+              : " Se você tem de 13 a 17, o aceite e a licença do vídeo pertencem ao responsável. Essa licença cobre só o julgamento e o ranking, não a exibição pública nem a promoção. O registro de consentimento do responsável guarda o texto da licença e a versão. Suas marcas no envio só declaram que você é o surfista e que filmou a onda ou tem permissão. Guardamos a hora desses reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua conta."}
           </li>
           <li>Cédulas de julgamento: quais ondas você comparou e a ordem que guardou. Cédulas individuais não são publicadas.</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
@@ -251,13 +249,14 @@ export function PtPrivacy() {
         </ul>
         <p>
           O servidor também recebe dados técnicos usuais: endereço IP, tipo de navegador e a hora do pedido, nos
-          registros do hospedeiro. O acesso usa um cookie de sessão. Enquanto você julga, um cookie chamado gsr-watch
-          registra que um vídeo foi servido ao seu navegador, e a hora em que foi servido. Ele dura 2 horas, não fica
-          no banco de dados e só é gravado quando o vídeo é servido. Ele guarda os clipes de todas as cédulas que você
-          está julgando. Uma comparação, inclusive a primeira, e um duelo de calibração esperam até os dois clipes
-          terem sido servidos e terem passado pelo menos 10 segundos desde o mais tarde. Salvar um ranking, lacrar uma
-          cédula já posicionada ou colocar uma onda espera até cada vídeo daquele conjunto ter sido servido e terem
-          passado pelo menos 10 segundos desde o mais recente.
+          registros do hospedeiro. O acesso usa um cookie de sessão. Enquanto você julga, cada vídeo servido grava o
+          próprio cookie. O nome começa com gsr-w- e é um código opaco da sua conta, da cédula e do clipe. O valor é a
+          hora em que aquele vídeo foi servido, assinada para não poder ser alterada. Ele dura 2 horas, não fica no
+          banco de dados e só é gravado quando aquele vídeo é servido. No máximo 20 desses cookies são guardados. Uma
+          comparação, inclusive a primeira, e um duelo de calibração esperam até os dois clipes terem sido servidos e
+          terem passado pelo menos 10 segundos desde o mais tarde. Salvar um ranking, lacrar uma cédula já posicionada
+          ou colocar uma cédula já posicionada espera até cada vídeo daquele conjunto ter sido servido e terem passado
+          pelo menos 10 segundos desde o mais recente. A espera é de 10 segundos. O site não usa a duração do arquivo.
         </p>
       </section>
 

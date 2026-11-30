@@ -1,14 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextWatchCookie, WATCH_FLOOR_MS } from "@/lib/judge-watch";
+import { rememberWatch, WATCH_FLOOR_MS, type WatchJar } from "@/lib/judge-watch";
 
 const answers = vi.hoisted(() => ({ rows: [] as { duelId: string; userId: string }[] }));
-const jar = vi.hoisted(() => ({ value: undefined as string | undefined }));
+const jar = vi.hoisted(() => {
+  const map = new Map<string, string>();
+  return {
+    map,
+    reset() {
+      map.clear();
+    },
+  };
+});
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get: () => (jar.value ? { value: jar.value } : undefined),
-    set: (_name: string, value: string) => {
-      jar.value = value;
+    get: (name: string) => {
+      const value = jar.map.get(name);
+      return value ? { value } : undefined;
+    },
+    getAll: () => [...jar.map.entries()].map(([name, value]) => ({ name, value })),
+    set: (name: string, value: string) => {
+      if (!value) jar.map.delete(name);
+      else jar.map.set(name, value);
     },
   }),
 }));
@@ -65,28 +78,25 @@ import { touchEyeDay } from "@/lib/eye-record";
 const secret = "cal-watch-secret";
 
 function watchedPair(at: number) {
-  const left = nextWatchCookie({
-    existing: undefined,
-    userId: "judge-1",
-    ballotId: "eye:duel-1",
-    entryId: "left",
-    secret,
-    now: at,
-  });
-  return nextWatchCookie({
-    existing: left ?? undefined,
-    userId: "judge-1",
-    ballotId: "eye:duel-1",
-    entryId: "right",
-    secret,
-    now: at,
-  });
+  const store: WatchJar = {
+    get: (name) => {
+      const value = jar.map.get(name);
+      return value ? { value } : undefined;
+    },
+    getAll: () => [...jar.map.entries()].map(([name, value]) => ({ name, value })),
+    set: (name, value) => {
+      if (!value) jar.map.delete(name);
+      else jar.map.set(name, value);
+    },
+  };
+  rememberWatch(store, { userId: "judge-1", ballotId: "eye:duel-1", entryId: "left", secret, now: at });
+  rememberWatch(store, { userId: "judge-1", ballotId: "eye:duel-1", entryId: "right", secret, now: at });
 }
 
 describe("calibration answers", () => {
   beforeEach(() => {
     answers.rows = [];
-    jar.value = undefined;
+    jar.reset();
     process.env.AUTH_SECRET = secret;
     vi.mocked(touchEyeDay).mockClear();
   });
@@ -97,7 +107,7 @@ describe("calibration answers", () => {
     expect(answers.rows).toHaveLength(0);
 
     const servedAt = Date.now() - WATCH_FLOOR_MS;
-    jar.value = watchedPair(servedAt) ?? undefined;
+    watchedPair(servedAt);
     const first = await voteCalibration("duel-1", "LEFT");
     expect(first.ok).toBe(true);
     expect(first.correct).toBe(true);

@@ -77,7 +77,10 @@ describe("Portuguese public pages", () => {
     expect(pages[3]).toContain("Menores de 18 não criam conta");
     expect(pages[5]).toContain("Menores de 18 não criam conta");
     expect(pages[2]).toContain("outras modalidades e outras divisões");
-    expect(pages[8]).toContain("gsr-watch");
+    expect(pages[8]).toContain("gsr-w-");
+    expect(pages[8]).toContain("No máximo 20");
+    expect(pages[8]).toContain("A espera é de 10 segundos");
+    expect(pages[8]).not.toContain("duração do arquivo é usada");
     expect(pages[8]).toContain("2 horas");
     expect(readFileSync("content/pt/patrocinador_PT.md", "utf8")).toContain("Onde a marca aparece");
     expect(readFileSync("content/pt/patrocinador_PT.md", "utf8")).not.toContain("A visibilidade");

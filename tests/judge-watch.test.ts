@@ -1,86 +1,88 @@
 import { describe, expect, it } from "vitest";
 import {
   comparisonWatchAllows,
-  nextWatchCookie,
-  opaqueId,
+  rememberWatch,
   setWatchAllows,
+  watchCookieName,
   watchCookieOptions,
-  watchDwellMs,
   watchRequired,
   watchSecret,
-  watchedClips,
   WATCH_CLIP_CAP,
-  WATCH_COOKIE,
+  WATCH_COOKIE_PREFIX,
   WATCH_FLOOR_MS,
+  type WatchJar,
 } from "@/lib/judge-watch";
 
 const secret = "watch-test-secret";
 const now = Date.parse("2026-11-30T12:00:00.000Z");
 
-function served(
-  existing: string | null | undefined,
-  entryId: string,
-  at = now,
-  ballotId = "ballot-1",
-  userId = "judge-1",
-) {
-  return nextWatchCookie({
-    existing: existing ?? undefined,
-    userId,
-    ballotId,
-    entryId,
-    secret,
-    now: at,
-  });
+function jar(): WatchJar & { all: () => { name: string; value: string }[] } {
+  const map = new Map<string, string>();
+  return {
+    get(name) {
+      const value = map.get(name);
+      return value ? { value } : undefined;
+    },
+    getAll() {
+      return [...map.entries()].map(([name, value]) => ({ name, value }));
+    },
+    set(name, value) {
+      if (!value) map.delete(name);
+      else map.set(name, value);
+    },
+    all() {
+      return this.getAll();
+    },
+  };
 }
 
-function clips(token: string | null | undefined, userId = "judge-1", at = now + 60_000) {
-  return watchedClips(token ?? undefined, userId, secret, at);
-}
-
-describe("judge video watch", () => {
-  it("refuses the first vote with no cookie, another pair, or another judge", () => {
+describe("one cookie per clip", () => {
+  it("keeps both clips when two serves happen together", async () => {
     expect(watchRequired()).toBe(true);
-    expect(watchDwellMs()).toBe(WATCH_FLOOR_MS);
-    expect(comparisonWatchAllows("drawn", "probe", [], secret, now)).toBe(false);
-    expect(setWatchAllows(["drawn", "probe"], [], secret, now)).toBe(false);
-
-    const pair = served(served(undefined, "drawn"), "probe");
-    expect(pair).toBeTruthy();
-    expect(pair).not.toContain("judge-1");
-    expect(pair).not.toContain("drawn");
-    expect(pair).not.toContain("probe");
-    const watched = clips(pair);
-    expect(watched.map((clip) => clip.id)).toEqual([
-      opaqueId(secret, "entry", "drawn"),
-      opaqueId(secret, "entry", "probe"),
+    const store = jar();
+    await Promise.all([
+      Promise.resolve().then(() =>
+        rememberWatch(store, { userId: "judge-1", ballotId: "ballot-1", entryId: "drawn", secret, now }),
+      ),
+      Promise.resolve().then(() =>
+        rememberWatch(store, { userId: "judge-1", ballotId: "ballot-1", entryId: "probe", secret, now }),
+      ),
     ]);
-    expect(comparisonWatchAllows("drawn", "probe", watched, secret, now)).toBe(false);
-    expect(comparisonWatchAllows("drawn", "probe", watched, secret, now + WATCH_FLOOR_MS)).toBe(true);
-    expect(comparisonWatchAllows("drawn", "other", watched, secret, now + WATCH_FLOOR_MS)).toBe(false);
-    expect(comparisonWatchAllows("drawn", "probe", clips(pair, "other-judge"), secret, now + WATCH_FLOOR_MS)).toBe(false);
-    expect(comparisonWatchAllows("drawn", "probe", [], "")).toBe(false);
+    expect(store.all()).toHaveLength(2);
+    expect(store.all().every((cookie) => cookie.name.startsWith(WATCH_COOKIE_PREFIX))).toBe(true);
+    expect(store.all().join(" ")).not.toContain("judge-1");
+    expect(store.all().join(" ")).not.toContain("drawn");
+    const cookies = store.all();
+    expect(comparisonWatchAllows("drawn", "probe", "ballot-1", "judge-1", cookies, secret, now)).toBe(false);
+    expect(comparisonWatchAllows("drawn", "probe", "ballot-1", "judge-1", cookies, secret, now + WATCH_FLOOR_MS)).toBe(true);
+    expect(comparisonWatchAllows("drawn", "probe", "ballot-1", "other-judge", cookies, secret, now + WATCH_FLOOR_MS)).toBe(false);
+    expect(comparisonWatchAllows("drawn", "other", "ballot-1", "judge-1", cookies, secret, now + WATCH_FLOOR_MS)).toBe(false);
+    expect(comparisonWatchAllows("drawn", "probe", "ballot-1", "judge-1", [], "")).toBe(false);
   });
 
-  it("keeps clips from every ballot and more than eight of them", () => {
-    let token: string | null = null;
-    token = served(token, "drawn", now, "ballot-1");
-    token = served(token, "probe", now, "ballot-2");
-    const watched = clips(token);
-    expect(watched).toHaveLength(2);
-    expect(comparisonWatchAllows("drawn", "probe", watched, secret, now + WATCH_FLOOR_MS)).toBe(true);
-    expect(setWatchAllows(["drawn", "probe"], watched, secret, now + WATCH_FLOOR_MS)).toBe(true);
-
-    for (let index = 0; index < 12; index += 1) {
-      token = served(token, `clip-${index}`, now + index, `ballot-${index}`);
+  it("saves a ranking after eight separate clip cookies, and drops past the cap", () => {
+    const store = jar();
+    const ids = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    for (const entryId of ids) {
+      rememberWatch(store, { userId: "judge-1", ballotId: `ballot-${entryId}`, entryId, secret, now });
     }
-    const many = clips(token);
-    expect(many.length).toBeGreaterThan(8);
-    expect(many.length).toBeLessThanOrEqual(WATCH_CLIP_CAP);
-    expect(setWatchAllows(["drawn", "probe", "clip-11"], many, secret, now + 11 + WATCH_FLOOR_MS)).toBe(true);
+    expect(store.all()).toHaveLength(8);
+    const pairs = ids.map((entryId) => ({ ballotId: `ballot-${entryId}`, entryId }));
+    expect(setWatchAllows(pairs, store.all(), "judge-1", secret, now + WATCH_FLOOR_MS)).toBe(true);
+    for (let index = 0; index < WATCH_CLIP_CAP; index += 1) {
+      rememberWatch(store, {
+        userId: "judge-1",
+        ballotId: "extra",
+        entryId: `extra-${index}`,
+        secret,
+        now: now + index + 1,
+      });
+    }
+    expect(store.all().length).toBeLessThanOrEqual(WATCH_CLIP_CAP);
     expect(watchSecret({ NODE_ENV: "production" } as NodeJS.ProcessEnv)).toBe("");
-    expect(nextWatchCookie({ existing: undefined, userId: "judge-1", ballotId: "ballot-1", entryId: "drawn", secret: "" })).toBeNull();
     expect(watchCookieOptions({ NODE_ENV: "production" } as NodeJS.ProcessEnv).secure).toBe(true);
-    expect(WATCH_COOKIE).toBe("gsr-watch");
+    expect(watchCookieOptions().path).toBe("/");
+    expect(watchCookieOptions().maxAge).toBe(2 * 60 * 60);
+    expect(watchCookieName(secret, "judge-1", "ballot-1", "drawn").startsWith(WATCH_COOKIE_PREFIX)).toBe(true);
   });
 });

@@ -1,24 +1,16 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
+import { WATCH_CLIP_CAP, WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
-export const WATCH_COOKIE = "gsr-watch";
-export const WATCH_CLIP_CAP = 48;
-export { WATCH_FLOOR_MS, watchDwellMs } from "@/lib/watch-floor";
+export const WATCH_COOKIE_PREFIX = "gsr-w-";
+export { WATCH_CLIP_CAP, WATCH_FLOOR_MS, watchDwellMs } from "@/lib/watch-floor";
+
+export type WatchCookie = { name: string; value: string };
 
 export type WatchClip = { id: string; b: string; at: number };
 
-type WatchPayload = { u: string; exp: number; e: WatchClip[] };
-
-/** Opaque id stored in the cookie. The raw account, ballot, and entry ids stay out. */
-export function opaqueId(secret: string, kind: "user" | "ballot" | "entry", id: string): string {
+/** Opaque id. The raw account, ballot, and entry ids stay out of the cookie name. */
+export function opaqueId(secret: string, kind: "user" | "ballot" | "entry" | "clip", id: string): string {
   return createHmac("sha256", secret).update(`${kind}:${id}`).digest("base64url").slice(0, 16);
-}
-
-function same(left: string, right: string): boolean {
-  const a = Buffer.from(left);
-  const b = Buffer.from(right);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
 }
 
 /** Every comparison requires both clips served. The first one is not exempt. */
@@ -26,34 +18,8 @@ export function watchRequired(): boolean {
   return true;
 }
 
-/** Both clips served, and at least 10 seconds since the later serve. */
-export function comparisonWatchAllows(
-  drawnEntryId: string,
-  probeEntryId: string,
-  clips: readonly WatchClip[],
-  secret: string,
-  now = Date.now(),
-): boolean {
-  return setWatchAllows([drawnEntryId, probeEntryId], clips, secret, now);
-}
-
-/** Every entry was served to this judge, and 10 seconds have passed since the latest serve. */
-export function setWatchAllows(
-  entryIds: readonly string[],
-  clips: readonly WatchClip[],
-  secret: string,
-  now = Date.now(),
-): boolean {
-  if (!secret || entryIds.length === 0) return false;
-  const byId = new Map(clips.map((clip) => [clip.id, clip]));
-  const matched: WatchClip[] = [];
-  for (const entryId of entryIds) {
-    const clip = byId.get(opaqueId(secret, "entry", entryId));
-    if (!clip) return false;
-    matched.push(clip);
-  }
-  const servedAt = Math.max(...matched.map((clip) => clip.at));
-  return now - servedAt >= WATCH_FLOOR_MS;
+export function watchCookieName(secret: string, userId: string, ballotId: string, entryId: string): string {
+  return `${WATCH_COOKIE_PREFIX}${opaqueId(secret, "clip", `${userId}\n${ballotId}\n${entryId}`)}`;
 }
 
 export function watchCookieOptions(env: NodeJS.ProcessEnv = process.env): {
@@ -67,21 +33,6 @@ export function watchCookieOptions(env: NodeJS.ProcessEnv = process.env): {
   return { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 2, secure: production };
 }
 
-/** Signed cookie value after this video was served. Null when there is no secret. */
-export function nextWatchCookie(input: {
-  existing: string | undefined;
-  userId: string;
-  ballotId: string;
-  entryId: string;
-  secret: string;
-  now?: number;
-}): string | null {
-  if (!input.secret) return null;
-  const now = input.now ?? Date.now();
-  const next = mergeWatch(readWatch(input.existing, input.secret, now), input, input.secret, now);
-  return signWatch(next, input.secret);
-}
-
 export function watchSecret(env: NodeJS.ProcessEnv = process.env): string {
   const secret = (env.AUTH_SECRET || env.NEXTAUTH_SECRET || "").trim();
   if (secret) return secret;
@@ -93,74 +44,111 @@ function signBody(body: string, secret: string): string {
   return createHmac("sha256", secret).update(body).digest("base64url");
 }
 
-export function signWatch(payload: WatchPayload, secret: string): string {
-  const body = Buffer.from(JSON.stringify({ u: payload.u, x: payload.exp, e: payload.e.map((clip) => [clip.id, clip.b, clip.at]) })).toString(
-    "base64url",
-  );
-  return `${body}.${signBody(body, secret)}`;
+function signStamp(name: string, at: number, secret: string): string {
+  const body = String(at);
+  return `${body}.${signBody(`${name}:${body}`, secret)}`;
 }
 
-function clipsOf(value: unknown): WatchClip[] | null {
-  if (!Array.isArray(value)) return null;
-  const clips: WatchClip[] = [];
-  for (const item of value) {
-    if (!Array.isArray(item) || item.length < 3) return null;
-    const [id, ballot, at] = item;
-    if (typeof id !== "string" || id.length < 8 || id.length > 32) return null;
-    if (typeof ballot !== "string" || ballot.length < 8 || ballot.length > 32) return null;
-    if (typeof at !== "number" || !Number.isFinite(at)) return null;
-    clips.push({ id, b: ballot, at });
-  }
-  return clips;
-}
-
-export function readWatch(token: string | undefined, secret: string, now = Date.now()): WatchPayload | null {
-  if (!token || !secret) return null;
-  const dot = token.lastIndexOf(".");
+function readStamp(name: string, value: string | undefined, secret: string, now: number): number | null {
+  if (!value || !secret) return null;
+  const dot = value.lastIndexOf(".");
   if (dot <= 0) return null;
-  const body = token.slice(0, dot);
-  const sig = token.slice(dot + 1);
-  const expected = signBody(body, secret);
+  const body = value.slice(0, dot);
+  const sig = value.slice(dot + 1);
+  const at = Number(body);
+  if (!Number.isFinite(at)) return null;
+  const expected = signBody(`${name}:${body}`, secret);
   const left = Buffer.from(sig);
   const right = Buffer.from(expected);
   if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
-  try {
-    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as { u?: unknown; x?: unknown; e?: unknown };
-    const clips = clipsOf(payload?.e);
-    if (typeof payload?.u !== "string" || typeof payload.x !== "number" || payload.x < now || !clips) return null;
-    return { u: payload.u, exp: payload.x, e: clips };
-  } catch {
-    return null;
+  if (at + 2 * 60 * 60 * 1000 < now) return null;
+  return at;
+}
+
+export type WatchJar = {
+  get(name: string): { value: string } | undefined;
+  getAll(): WatchCookie[];
+  set(name: string, value: string, options: ReturnType<typeof watchCookieOptions>): void;
+};
+
+/** One cookie for this clip. Does not read or rewrite any other clip's cookie. */
+export function rememberWatch(
+  jar: WatchJar,
+  input: { userId: string; ballotId: string; entryId: string; secret: string; now?: number },
+): void {
+  if (!input.secret) return;
+  const now = input.now ?? Date.now();
+  const name = watchCookieName(input.secret, input.userId, input.ballotId, input.entryId);
+  const prior = readStamp(name, jar.get(name)?.value, input.secret, now);
+  const at = prior ?? now;
+  jar.set(name, signStamp(name, at, input.secret), watchCookieOptions());
+  const ours = jar
+    .getAll()
+    .filter((cookie) => cookie.name.startsWith(WATCH_COOKIE_PREFIX))
+    .map((cookie) => ({ name: cookie.name, at: readStamp(cookie.name, cookie.value, input.secret, now) }))
+    .filter((cookie): cookie is { name: string; at: number } => cookie.at != null)
+    .sort((left, right) => left.at - right.at);
+  const extra = ours.length - WATCH_CLIP_CAP;
+  if (extra <= 0) return;
+  const options = { ...watchCookieOptions(), maxAge: 0 };
+  for (const stale of ours.slice(0, extra)) {
+    if (stale.name === name) continue;
+    jar.set(stale.name, "", options);
   }
 }
 
-export function mergeWatch(
-  existing: WatchPayload | null,
-  input: { userId: string; ballotId: string; entryId: string },
+export function clipServedAt(
+  cookies: readonly WatchCookie[],
+  userId: string,
+  ballotId: string,
+  entryId: string,
   secret: string,
   now = Date.now(),
-): WatchPayload {
-  const exp = now + 2 * 60 * 60 * 1000;
-  const user = opaqueId(secret, "user", input.userId);
-  const ballot = opaqueId(secret, "ballot", input.ballotId);
-  const entry = opaqueId(secret, "entry", input.entryId);
-  const clip: WatchClip = { id: entry, b: ballot, at: now };
-  if (!existing || !same(existing.u, user) || existing.exp < now) {
-    return { u: user, exp, e: [clip] };
-  }
-  const prior = existing.e.find((row) => row.id === entry);
-  const nextClip: WatchClip = prior ? { id: entry, b: ballot, at: prior.at } : clip;
-  const rest = existing.e.filter((row) => row.id !== entry);
-  const e = [...rest, nextClip].sort((left, right) => left.at - right.at).slice(-WATCH_CLIP_CAP);
-  return { u: user, exp, e };
+): number | null {
+  if (!secret) return null;
+  const name = watchCookieName(secret, userId, ballotId, entryId);
+  const value = cookies.find((cookie) => cookie.name === name)?.value;
+  return readStamp(name, value, secret, now);
 }
 
-/** Every clip this judge was served, across ballots. Another judge's cookie reads as empty. */
-export function watchedClips(token: string | undefined, userId: string, secret: string, now = Date.now()): WatchClip[] {
-  const payload = readWatch(token, secret, now);
-  if (!payload || !secret) return [];
-  if (!same(payload.u, opaqueId(secret, "user", userId))) return [];
-  return payload.e;
+/** Both clips served on this ballot, and at least 10 seconds since the later serve. */
+export function comparisonWatchAllows(
+  drawnEntryId: string,
+  probeEntryId: string,
+  ballotId: string,
+  userId: string,
+  cookies: readonly WatchCookie[],
+  secret: string,
+  now = Date.now(),
+): boolean {
+  return setWatchAllows(
+    [
+      { ballotId, entryId: drawnEntryId },
+      { ballotId, entryId: probeEntryId },
+    ],
+    cookies,
+    userId,
+    secret,
+    now,
+  );
+}
+
+/** Every pair was served to this judge, and 10 seconds have passed since the latest serve. */
+export function setWatchAllows(
+  pairs: readonly { ballotId: string; entryId: string }[],
+  cookies: readonly WatchCookie[],
+  userId: string,
+  secret: string,
+  now = Date.now(),
+): boolean {
+  if (!secret || pairs.length === 0) return false;
+  const times: number[] = [];
+  for (const pair of pairs) {
+    const at = clipServedAt(cookies, userId, pair.ballotId, pair.entryId, secret, now);
+    if (at == null) return false;
+    times.push(at);
+  }
+  return now - Math.max(...times) >= WATCH_FLOOR_MS;
 }
 
 export function entryIdFromWatchSrc(src: string): string | null {

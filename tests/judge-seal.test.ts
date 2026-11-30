@@ -3,7 +3,7 @@ import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { applyBallotComparison, placeOnStack, sealFinishedBallot } from "@/lib/judge-queue";
-import { nextWatchCookie, watchedClips, watchSecret } from "@/lib/judge-watch";
+import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -130,31 +130,35 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
 
     const secret = watchSecret();
     const servedAt = Date.now() - 20_000;
-    let token: string | undefined;
+    const map = new Map<string, string>();
+    const store: WatchJar = {
+      get(name) {
+        const value = map.get(name);
+        return value ? { value } : undefined;
+      },
+      getAll: () => [...map.entries()].map(([name, value]) => ({ name, value })),
+      set(name, value) {
+        if (!value) map.delete(name);
+        else map.set(name, value);
+      },
+    };
     for (let step = 0; step < 4; step += 1) {
       const row = await prisma.ballot.findFirstOrThrow({ where: { id: ballot.id } });
       const probe = probeInsertion({ lo: row.lo, hi: row.hi });
       expect(probe.kind).toBe("probe");
       if (probe.kind !== "probe") return;
       const probeId = row.boardEntryIds[probe.index]!;
-      token = nextWatchCookie({
-        existing: token,
-        userId: judge.id,
-        ballotId: ballot.id,
-        entryId: drawn.id,
-        secret,
-        now: servedAt,
-      }) ?? undefined;
-      token = nextWatchCookie({
-        existing: token,
-        userId: judge.id,
-        ballotId: "other-ballot",
-        entryId: probeId,
-        secret,
-        now: servedAt,
-      }) ?? undefined;
-      const clips = watchedClips(token, judge.id, secret);
-      const outcome = await applyBallotComparison(judge.id, ballot.id, "better", clips, servedAt + 20_000);
+      rememberWatch(store, { userId: judge.id, ballotId: ballot.id, entryId: drawn.id, secret, now: servedAt });
+      rememberWatch(store, { userId: judge.id, ballotId: ballot.id, entryId: probeId, secret, now: servedAt });
+      if (step === 3) {
+        const mid = await prisma.ballot.findFirstOrThrow({ where: { id: ballot.id } });
+        expect(mid.lo).toBe(0);
+        expect(mid.hi).toBe(1);
+        expect(await prisma.ballotComparison.count({ where: { ballotId: ballot.id } })).toBe(3);
+        expect(await placeOnStack(judge.id, ballot.id, 1, store.getAll(), servedAt + 20_000)).toBe("rejected");
+        expect((await prisma.ballot.findFirstOrThrow({ where: { id: ballot.id } })).status).toBe("OPEN");
+      }
+      const outcome = await applyBallotComparison(judge.id, ballot.id, "better", store.getAll(), servedAt + 20_000);
       expect(outcome).toBe(step < 3 ? "next" : "sealed");
     }
 
@@ -179,17 +183,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
       },
     });
     expect(await sealFinishedBallot(judge.id, seat.id, [])).toBe("rejected");
-    const seatToken = nextWatchCookie({
-      existing: undefined,
-      userId: judge.id,
-      ballotId: seat.id,
-      entryId: second.id,
-      secret,
-      now: servedAt,
-    });
-    expect(await sealFinishedBallot(judge.id, seat.id, watchedClips(seatToken ?? undefined, judge.id, secret), servedAt + 20_000)).toBe(
-      "sealed",
-    );
+    rememberWatch(store, { userId: judge.id, ballotId: seat.id, entryId: second.id, secret, now: servedAt });
+    expect(await sealFinishedBallot(judge.id, seat.id, store.getAll(), servedAt + 20_000)).toBe("sealed");
 
     const placed = await prisma.ballot.create({
       data: {
@@ -217,24 +212,13 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         status: "OPEN",
         boardEntryIds: [drawn.id],
         lo: 0,
-        hi: 1,
+        hi: 0,
       },
     });
     expect(await placeOnStack(judge.id, placed.id, 1, [])).toBe("rejected");
-    const placeToken = [placed.entryId, drawn.id, second.id].reduce<string | undefined>((existing, entryId) => {
-      return (
-        nextWatchCookie({
-          existing,
-          userId: judge.id,
-          ballotId: placed.id,
-          entryId,
-          secret,
-          now: servedAt,
-        }) ?? undefined
-      );
-    }, undefined);
-    expect(
-      await placeOnStack(judge.id, placed.id, 1, watchedClips(placeToken ?? undefined, judge.id, secret), servedAt + 20_000),
-    ).toBe("sealed");
+    rememberWatch(store, { userId: judge.id, ballotId: placed.id, entryId: placed.entryId, secret, now: servedAt });
+    rememberWatch(store, { userId: judge.id, ballotId: ballot.id, entryId: drawn.id, secret, now: servedAt });
+    rememberWatch(store, { userId: judge.id, ballotId: seat.id, entryId: second.id, secret, now: servedAt });
+    expect(await placeOnStack(judge.id, placed.id, 1, store.getAll(), servedAt + 20_000)).toBe("sealed");
   });
 });
