@@ -7,7 +7,9 @@ export async function loadHeldFootageIds(): Promise<string[]> {
     where: { status: { in: ["OPEN", "DEFENSE"] } },
     select: { userId: true, entryId: true },
   });
-  const accountUsers = [...new Set(openCases.filter((row) => row.entryId == null).map((row) => row.userId))];
+  const accountUsers = [
+    ...new Set(openCases.flatMap((row) => (row.entryId == null && row.userId ? [row.userId] : []))),
+  ];
   const [marked, covered] = await Promise.all([
     prisma.entry.findMany({
       where: {
@@ -46,7 +48,7 @@ export async function loadHeldFootageIds(): Promise<string[]> {
     });
   }
   for (const row of openCases) {
-    if (!row.entryId || byId.has(row.entryId)) continue;
+    if (!row.entryId || !row.userId || byId.has(row.entryId)) continue;
     byId.set(row.entryId, {
       id: row.entryId,
       athleteUserId: row.userId,
@@ -54,5 +56,8 @@ export async function loadHeldFootageIds(): Promise<string[]> {
       unresolvedFlag: false,
     });
   }
-  return heldEntryIds([...byId.values()], openCases);
+  return heldEntryIds(
+    [...byId.values()],
+    openCases.flatMap((row) => (row.userId ? [{ userId: row.userId, entryId: row.entryId }] : [])),
+  );
 }

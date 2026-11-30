@@ -12,9 +12,8 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, reason: "unauthorized" }, { status: 401 });
   }
   const now = new Date();
-  const held = await loadHeldFootageIds();
-  const due = dueFootageWhere(now, held);
-  const removed = await prisma.privateFootage.deleteMany({ where: due });
+  const heldForOriginals = await loadHeldFootageIds();
+  const removed = await prisma.privateFootage.deleteMany({ where: dueFootageWhere(now, heldForOriginals) });
   const open = await prisma.entryKeyframe.findMany({
     where: { retainUntil: null },
     select: {
@@ -43,12 +42,13 @@ export async function GET(request: Request) {
     await prisma.entryKeyframe.update({ where: { id: row.id }, data: { retainUntil: clock.retainUntil } });
     stamped += 1;
   }
-  const frames = await prisma.entryKeyframe.deleteMany({ where: due });
+  const heldForFrames = await loadHeldFootageIds();
+  const frames = await prisma.entryKeyframe.deleteMany({ where: dueFootageWhere(now, heldForFrames) });
   return Response.json({
     ok: true,
     removed: removed.count,
     keyframes: frames.count,
     stamped,
-    held: held.length,
+    held: heldForFrames.length,
   });
 }

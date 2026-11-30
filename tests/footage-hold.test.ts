@@ -72,18 +72,29 @@ describe("a decision restamps footage for 30 days and a ban keeps hashes for fiv
     expect(decidedFootageUntil(decidedAt).toISOString()).toBe(ban.retainUntil.toISOString());
   });
 
-  it("wires the hold into both deletes and the ban stamp into the decision", () => {
+  it("reloads the held waves immediately before each footage delete", () => {
     const route = readFileSync("app/api/cron/purge-footage/route.ts", "utf8");
-    expect(route).toContain("dueFootageWhere");
-    expect(route.match(/deleteMany\(\{ where: due \}\)/g)).toHaveLength(2);
+    const originals = route.indexOf("privateFootage.deleteMany");
+    const frames = route.indexOf("entryKeyframe.deleteMany");
+    const firstLoad = route.indexOf("loadHeldFootageIds()");
+    const secondLoad = route.indexOf("loadHeldFootageIds()", firstLoad + 1);
+    expect(firstLoad).toBeGreaterThan(-1);
+    expect(firstLoad).toBeLessThan(originals);
+    expect(secondLoad).toBeGreaterThan(originals);
+    expect(secondLoad).toBeLessThan(frames);
     const hold = readFileSync("lib/held-footage.ts", "utf8");
     expect(hold).toContain('"OPEN"');
     expect(hold).toContain('"DEFENSE"');
     expect(hold).toContain("PENDING_REVIEW");
     expect(hold).toContain("resolvedAt: null");
-    const decision = readFileSync("app/actions/conduct.ts", "utf8");
+  });
+
+  it("records a ban only when this click is the one that decides the case", () => {
     expect(decisionClaimed(1)).toBe(true);
     expect(decisionClaimed(0)).toBe(false);
+    expect(decisionClaimed(2)).toBe(false);
+    const decision = readFileSync("app/actions/conduct.ts", "utf8");
+    const route = readFileSync("app/api/cron/purge-footage/route.ts", "utf8");
     expect(decision).toContain("decisionClaimed(claimed.count)");
     expect(decision).toContain("planCaseClose");
     expect(decision).toContain("contentSha256");
