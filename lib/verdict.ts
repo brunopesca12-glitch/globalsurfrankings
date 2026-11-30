@@ -15,9 +15,8 @@ type Tx = Prisma.TransactionClient;
 export type VerdictResult = { placed: number; held: number };
 
 /**
- * Publish every submitted wave whose athlete has finished the queue for the
- * week of that entry. Places follow `nextBoard`: worst equal-median first, so
- * the better wave ends in front.
+ * Publish every submitted wave that already has a place from the judges.
+ * Places follow `nextBoard`: worst equal-median first, so the better wave ends in front.
  */
 export async function runMondayVerdict(now = new Date()): Promise<VerdictResult> {
   const week = isoWeek(now);
@@ -27,20 +26,12 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
     async (tx) => {
       const submitted = await tx.entry.findMany({
         where: { status: "SUBMITTED", placement: null },
-        include: { athlete: { select: { userId: true } } },
         orderBy: { createdAt: "asc" },
       });
       const run = await tx.verdictRun.create({
         data: { isoYear: week.isoYear, isoWeek: week.isoWeek, placed: 0, held: 0 },
       });
       if (submitted.length === 0) return { placed: 0, held: 0 };
-
-      const userIds = [...new Set(submitted.map((entry) => entry.athlete.userId))];
-      const open = await tx.ballot.findMany({
-        where: { userId: { in: userIds }, status: "OPEN", entry: { status: "SUBMITTED" } },
-        select: { userId: true, isoYear: true, isoWeek: true },
-      });
-      const blocked = new Set(open.map((ballot) => `${ballot.userId}:${ballot.isoYear}:${ballot.isoWeek}`));
 
       const entryIds = submitted.map((entry) => entry.id);
       const sealed = await tx.ballot.findMany({
@@ -87,11 +78,6 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
       let held = 0;
 
       for (const entry of submitted) {
-        const key = `${entry.athlete.userId}:${entry.isoYear}:${entry.isoWeek}`;
-        if (blocked.has(key)) {
-          held += 1;
-          continue;
-        }
         const verdicts = collegeVerdictsFromBallots(byEntry.get(entry.id) ?? []);
         const place = finalPlaceFromCollegeVerdicts(verdicts);
         if (place == null) {

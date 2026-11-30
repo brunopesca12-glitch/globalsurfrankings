@@ -32,7 +32,7 @@ npm test
 | Account | Who |
 | --- | --- |
 | joao.vasques@gsr.surf | Open athlete, 4th on the Best Barrel board, hashtags `ipanema` and `brazil` |
-| pedro.lima@gsr.surf | Same board. A new entry is refused until this week's judging queue is sealed |
+| pedro.lima@gsr.surf | Same board. |
 | desk@gsr.surf | Admin desk. The house has no athlete profile and does not compete |
 
 Open http://localhost:3000. Landing, the video gallery (`/videos`), the calendar, the Best Barrel world board (`/board/best-barrel`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
@@ -127,7 +127,7 @@ Constitutional constants live in `lib/constitution.ts`.
 - Event points: podium 100 / 60 / 45 / 35 / 28 / 22 percent of the event base, then 12% through the rest of the top fifth (`floor(S/5)`), then 4% to every other entrant. The winner's base is `100 × √(S/100)`. A field of 400 pays twice a field of 100. A weekly score is that modality's points for the ISO week. The season ranking for a modality is the sum of its best ten weekly scores (Constitution Art. 20). Monday's verdict is inserted on that modality's board. Points stay provisional until a finale because S is the current entry count.
 - Ordinal placement is binary insertion (index 0 is best). A judge's ballot is sealed. Each college's public place is the median of its ballots, and the college abstains below three. The wave's place is the median of the colleges that voted; an even split resolves toward the Chamber of Champions. The desk runs that Monday verdict. It does not type a place.
 - One person sits in one college: a desk override, then Chamber, then Ranked, then the Upper Chamber (top 10 of a category ranking), then Athletes (anyone who entered that season), then the Public. A verified athlete with no higher claim is the Public. The desk, and an account with no athlete profile, do not judge unless invited. The rules live in `lib/eligibility.ts`. A judge never draws a wave in their own category or a declared clubmate's, and the ballot does not show the athlete.
-- An entry is refused while this ISO week's ballot queue is still open. Monday holds a wave when the week it was entered still has open ballots, so the new week does not pull last week's wave back out. The queue is at most 8 ballots (the paper's "about fifteen minutes"). The old duty checkbox is unused. Waves judged in the same week are compared with the board already published, not with each other.
+- Monday places a submitted wave when the judges for that wave have returned a place and the verdict quorum is met. An open ballot on the athlete's own account does not hold the wave. A ballot is opened when someone asks for one or is given one. Waves judged in the same week are compared with the board already published, not with each other.
 - No per-ballot dollar cap is loaded. A judge sees their own mean deviation after Monday, and an eye score built from that deviation plus calibration accuracy. Upper Chamber membership is the top 10, not the paper's accuracy-promotion ladder. The eye score does not mint season points.
 - Hashboards filter a world board by hashtag and renumber. They do not judge or pay.
 - Verification is Verified or Verified Pro. Pro is a checkbox with no credential check. Tiers gate nothing at the door. Age bands are exclusive.
@@ -160,7 +160,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 
 ## Tests
 
-`npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the seven-modality catalogue, one wave per modality per ISO week (including Wave Pool), the content-hash block, and the judging-duty gate.
+`npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the seven-modality catalogue, one wave per modality per ISO week (including Wave Pool), and the content-hash block.
 
 ## License
 

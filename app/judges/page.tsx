@@ -48,8 +48,8 @@ export default function JudgesPage() {
             before opening.
           </p>
           <p>
-            Surfers who compete also help judge other waves — it is part of entering the circuit. This page is for
-            anyone who wants to apply to judge, whether or not they compete.
+            Surfers who compete can also judge other waves. This page is for anyone who wants to apply to judge,
+            whether or not they compete.
           </p>
         </div>
       </section>

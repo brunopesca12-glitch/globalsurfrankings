@@ -92,8 +92,8 @@ export default async function DeskPage({
         <h2 className="font-serif text-3xl">Monday verdict</h2>
         <p className="mt-2 text-sm text-ink/70">
           The weekly boards drop every Monday at 12:00 São Paulo time. This button is only a manual rerun.{" "}
-          {desk.waiting === 1 ? "1 wave is waiting." : `${desk.waiting} waves are waiting.`} An entry is held when its
-          athlete still has open ballots for that week, or when every panel is short of three ballots.
+          {desk.waiting === 1 ? "1 wave is waiting." : `${desk.waiting} waves are waiting.`} An entry is held when the
+          judges have not yet returned a place for that wave.
         </p>
         <form action={runVerdict} className="mt-4">
           <button className="bg-ocean px-4 py-3 text-paper" type="submit">

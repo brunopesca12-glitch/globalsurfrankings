@@ -128,16 +128,6 @@ export function upperAthleteIds(editions: readonly (readonly { athleteId: string
   return ids;
 }
 
-export function dutyIsCurrent(pendingBallots: number): boolean {
-  return pendingBallots <= 0;
-}
-
-export function dutyStatusLine(pendingBallots: number): string {
-  if (pendingBallots <= 0) return "Your duty is current. Your entries are eligible for Monday.";
-  const noun = pendingBallots === 1 ? "ballot" : "ballots";
-  return `Complete ${pendingBallots} ${noun} to keep your entries eligible.`;
-}
-
 export function ballotProgressLine(sealed: number, total: number): string {
   if (total <= 0) return "No ballots in the draw this week.";
   const noun = total === 1 ? "ballot" : "ballots";

@@ -111,7 +111,7 @@ const athletes: SeedAthlete[] = [
     hashtags: ["brazil", "recife"],
     verification: "VERIFIED",
     duty: false,
-    bio: "The weekly judging queue gates the next wave.",
+    bio: "Open athlete on the same board.",
   },
   {
     email: "noah.keller@gsr.surf",

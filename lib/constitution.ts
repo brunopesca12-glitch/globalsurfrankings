@@ -42,11 +42,6 @@ export const PURSE_WEIGHTS = {
 export const COLLEGE_QUORUM = 3;
 /** Annex B.3 names the same threshold for the Ranked payroll. */
 export const RANKED_QUORUM = COLLEGE_QUORUM;
-/**
- * Ballots in one ISO week. The white paper calls the duty about fifteen minutes;
- * eight ballots is the queue this MVP draws.
- */
-export const WEEKLY_JUDGING_BALLOTS = 8;
 /** Automatic Upper Chamber: the top of each category ranking. */
 export const UPPER_CHAMBER_SIZE = 10;
 

@@ -6,7 +6,6 @@ import {
   canJudgeEntry,
   collegeVerdictsFromBallots,
   drawEntries,
-  dutyStatusLine,
   finalPlaceFromCollegeVerdicts,
   forbiddenForAthlete,
   nextBoard,
@@ -140,10 +139,8 @@ describe("upper chamber", () => {
   });
 });
 
-describe("duty copy", () => {
-  it("uses the two status lines", () => {
-    expect(dutyStatusLine(0)).toBe("Your duty is current. Your entries are eligible for Monday.");
-    expect(dutyStatusLine(5)).toBe("Complete 5 ballots to keep your entries eligible.");
+describe("ballot progress", () => {
+  it("counts the ballots already on the desk", () => {
     expect(ballotProgressLine(3, 8)).toBe("3 of 8 ballots this week");
     expect(accuracyLine(null)).toBe("Your accuracy appears after Monday publishes a verdict you voted on.");
     expect(accuracyLine({ mean: 1.4, verdicts: 6 })).toBe(

@@ -8,7 +8,6 @@ import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
@@ -48,7 +47,6 @@ export default async function EnterPage() {
       poolOnly: theme.poolOnly,
       oceanOnly: theme.oceanOnly,
     }));
-  const queue = await ensureWeeklyQueue(session.user.id);
   const week = isoWeek(new Date());
   const used = await prisma.entry.findMany({
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
@@ -75,7 +73,6 @@ export default async function EnterPage() {
       <div className="mt-8">
         <EntryForm
           themes={themeOptions}
-          pendingBallots={queue.pending}
           usedSlugs={usedSlugs}
           poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
           blobUpload={blobUpload}
