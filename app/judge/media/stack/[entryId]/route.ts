@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
+import { nextWatchCookie, watchCookieOptions, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
 import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
@@ -14,6 +16,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
   const ballot = await prisma.ballot.findFirst({
     where: { userId: session.user.id, entryId },
     select: {
+      id: true,
       status: true,
       entryId: true,
       lo: true,
@@ -47,6 +50,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
   if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
   if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
   if (decision.log) await recordJudgeMinorAccess(session.user.id, entryId);
+  const secret = watchSecret();
+  const jar = await cookies();
+  const token = nextWatchCookie({
+    existing: jar.get(WATCH_COOKIE)?.value,
+    userId: session.user.id,
+    ballotId: ballot.id,
+    entryId,
+    secret,
+  });
+  if (token) jar.set(WATCH_COOKIE, token, watchCookieOptions());
   const served = await respondWithVideo(ballot.entry.videoUrl, request, entryId);
   const headers = new Headers(served.headers);
   for (const [key, value] of Object.entries(decision.headers)) headers.set(key, value);

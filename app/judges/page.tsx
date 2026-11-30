@@ -33,6 +33,12 @@ export default function JudgesPage() {
           <p>
             A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00 São Paulo time.
           </p>
+          <p>
+            Comparisons are checked for consistency. A judge who reverses the same pair, or whose places sit far from
+            the Monday result, is reviewed. Votes that move together across judges, in a pattern the films do not
+            support, are treated as possible collusion and reviewed the same way. That review does not publish a
+            finding, and it does not by itself move a surfer&apos;s place.
+          </p>
         </div>
       </section>
 
@@ -77,7 +83,7 @@ export default function JudgesPage() {
           </p>
           <p>There is a conflict, and the comparison must be recused, when the wave is:</p>
           <ul className="list-disc space-y-2 pl-5">
-            <li>yours, or from a contest you are competing in that same week;</li>
+            <li>yours. In a week you compete, you judge only other modalities and other divisions;</li>
             <li>filmed by you, or credited to you;</li>
             <li>from someone for whom you are a guardian, spouse, partner, or close relative;</li>
             <li>from someone with whom you have a sponsorship, employment, or commercial-representation relationship.</li>

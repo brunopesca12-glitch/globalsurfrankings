@@ -81,7 +81,9 @@ export default function PrivacyPage() {
         </ul>
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
-          host logs. Sign-in uses a session cookie.
+          host logs. Sign-in uses a session cookie. While you judge, a cookie named gsr-watch records that a
+          comparison video was served to your browser. It lasts 2 hours, is not stored in the database, and is set
+          only when the video is served.
         </p>
       </section>
 

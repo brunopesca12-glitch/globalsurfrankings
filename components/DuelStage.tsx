@@ -112,7 +112,7 @@ function Chrome({
       </Link>
       <p>{label}</p>
       <Link href="/eye" className="text-[#f4efe6]/80">
-        {eye ? `${eye.level} · ${eye.score}` : "Eye"}
+        {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : "Eye"}
       </Link>
     </div>
   );

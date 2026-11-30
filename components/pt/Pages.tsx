@@ -249,7 +249,9 @@ export function PtPrivacy() {
         </ul>
         <p>
           O servidor também recebe dados técnicos usuais: endereço IP, tipo de navegador e a hora do pedido, nos
-          registros do hospedeiro. O acesso usa um cookie de sessão.
+          registros do hospedeiro. O acesso usa um cookie de sessão. Enquanto você julga, um cookie chamado gsr-watch
+          registra que um vídeo de comparação foi servido ao seu navegador. Ele dura 2 horas, não fica no banco de
+          dados e só é gravado quando o vídeo é servido.
         </p>
       </section>
 

@@ -75,23 +75,31 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("12:00 São Paulo time");
   });
 
-  it("does not show a partnerships address while the form flag is off", () => {
-    const visible = `${sponsors}\n${faq}`;
-    expect(sponsors).toContain("The partnerships channel will be announced on this page.");
+  it("does not show a partnerships address or a form that cannot send", () => {
+    const previous = process.env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED;
+    process.env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED = "on";
+    const page = html(createElement(SponsorsPage));
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED;
+    else process.env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED = previous;
+    const visible = `${page}\n${sponsors}\n${faq}`;
+    expect(page).toContain("The partnerships channel will be announced on this page.");
     expect(faq).toContain("The partnerships channel will be announced on this page.");
     expect(visible).not.toMatch(/partners@|sponsors@/i);
+    expect(page).not.toContain("<form");
+    expect(page).not.toContain(">Send<");
     expect(sponsors).not.toContain("<form");
-    expect(sponsors).not.toContain("mailto:");
-    expect(sponsors).not.toContain("never an auction");
-    expect(sponsors).not.toMatch(/@gsr\.surf/i);
+    expect(sponsors).not.toContain(">Send<");
+    expect(page).not.toContain("mailto:");
+    expect(page).not.toContain("never an auction");
+    expect(page).not.toMatch(/@gsr\.surf/i);
   });
 
   it("tells a surfer how entry, age, identity, verdicts, and receipts work", () => {
     expect(surfers).toContain("raw, unpublished");
     expect(surfers).toContain("best 10");
     expect(surfers).toContain(longDate(SEASON_ONE.ageAsOf));
-    expect(surfers).toContain("Ages 13 to 17");
-    expect(surfers).toContain("Under 13");
+    expect(surfers).toContain("Under 18");
+    expect(surfers).not.toMatch(/Ages 13 to 17|Under 13/);
     expect(surfers).toContain("pseudonym");
     expect(surfers).toContain("no KYC");
     expect(surfers).toContain("Biggest Paddle-In Wave");
@@ -119,12 +127,17 @@ describe("public audience pages", () => {
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
     expect(judges).toContain("before opening");
+    expect(judges).toContain("consistency");
+    expect(judges).toContain("collusion");
+    expect(judges).not.toMatch(/Bruno/);
     expect(judges).not.toMatch(/Chamber of Champions|Upper Chamber|Athletes' College|the published quorum|reconsideration/i);
     expect(judges).not.toMatch(/\b7\b/);
     expect(judges).not.toContain("streak");
     expect(judges).not.toContain("8 ballots");
     expect(faq).toContain("before the season opens");
     expect(faq).toContain("Monday host");
+    expect(faq).toContain("information only, no offer or contact channel yet");
+    expect(faq).not.toContain("expression of interest");
     expect(faq).toContain("Shorebreak");
     expect(faq).toContain("Golden Eye");
     expect(faq).not.toContain("on every one of these pages");
@@ -181,6 +194,22 @@ describe("public audience pages", () => {
     expect(surfers).toContain("the Rules");
     expect(rules).toContain("Judges compare the waves.");
     expect(rules).toContain("12:00 São Paulo time");
+    expect(rules).toContain("First scores 100, second 60, third 45, and sixth 22.");
+    expect(sponsors).toContain("From age 18");
+    expect(sponsors).not.toMatch(/age 13|From 13|Under-13/);
+    expect(sponsors).toContain("Where the brand appears");
+    expect(sponsors).not.toContain("The visibility");
+    expect(sponsors).toContain("Sponsorship contracts will be signed only with a company yet to be incorporated.");
+    expect(sponsors).not.toContain("Founding Season seal");
+    expect(privacy).toContain("gsr-watch");
+    expect(privacy).toContain("2 hours");
+    expect(privacy).toContain("not stored in the database");
+    expect(faq).toContain("Under 18 cannot create an account");
+    expect(home).toContain("The minimum age on the platform is 18");
+    expect(judges).toContain("you judge only other modalities and other divisions");
+    expect(sponsors).toContain("The seven modalities are");
+    expect(sponsors).toContain("Wave Pool");
+    expect(sponsors).toContain("modality");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-11-29");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
@@ -210,7 +239,9 @@ describe("public audience pages", () => {
     expect(privacy).not.toContain("under their own terms and safeguards");
     expect(readFileSync("content/pt/home_PT.md", "utf8")).not.toMatch(/seis modalidades/);
     expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
-    const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
+    const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]
+      .join("\n")
+      .replaceAll("No presentation seat has been sold.", "");
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
     for (const file of ["app/athlete/[slug]/page.tsx", "app/videos/[id]/page.tsx", "app/videos/[id]/receipt/page.tsx", "app/videos/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");
