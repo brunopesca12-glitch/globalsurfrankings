@@ -3,6 +3,7 @@ import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { openFreshComparison } from "@/lib/fresh-ballot";
 import { ensureWeeklyQueue, loadRankSession, saveRankingOrder } from "@/lib/judge-queue";
+import { entryIdFromWatchSrc, rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -130,7 +131,29 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
     expect(ranking).not.toBeNull();
     const ballots = ranking!.cards.filter((card) => card.key.startsWith("b:"));
     expect(ballots.length).toBeGreaterThanOrEqual(2);
-    const saved = await saveRankingOrder(judge.id, desk.ballot!.id, ballots.map((card) => card.key).join(","));
+    const order = ballots.map((card) => card.key).join(",");
+    expect(await saveRankingOrder(judge.id, desk.ballot!.id, order)).toBe("rejected");
+    const secret = watchSecret();
+    const servedAt = Date.now() - 20_000;
+    const map = new Map<string, string>();
+    const store: WatchJar = {
+      get(name) {
+        const value = map.get(name);
+        return value ? { value } : undefined;
+      },
+      getAll: () => [...map.entries()].map(([name, value]) => ({ name, value })),
+      set(name, value) {
+        if (!value) map.delete(name);
+        else map.set(name, value);
+      },
+    };
+    for (const card of ranking!.cards) {
+      const entryId = entryIdFromWatchSrc(card.src);
+      expect(entryId).toBeTruthy();
+      const ballotForClip = card.key.startsWith("b:") ? card.key.slice(2) : desk.ballot!.id;
+      rememberWatch(store, { userId: judge.id, ballotId: ballotForClip, entryId: entryId!, secret, now: servedAt });
+    }
+    const saved = await saveRankingOrder(judge.id, desk.ballot!.id, order, store.getAll(), servedAt + 20_000);
     expect(saved).toBe("saved");
     const sealed = await prisma.ballot.count({
       where: { userId: judge.id, status: "SEALED", id: { in: ballots.map((card) => card.key.slice(2)) } },
