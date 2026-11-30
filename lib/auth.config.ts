@@ -1,11 +1,20 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import { publicOrigin, safeCallback } from "@/lib/auth-redirect";
+import { barePath, pathLocale } from "@/lib/locale-path";
 
 const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge"];
 
 function needsAccount(pathname: string): boolean {
-  return PROTECTED.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  const path = barePath(pathname);
+  return PROTECTED.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+function withLocale(request: { headers: Headers; nextUrl: { pathname: string }; cookies: { get: (name: string) => { value: string } | undefined } }) {
+  const locale = pathLocale(request.nextUrl.pathname, request.cookies.get("gsr-locale")?.value);
+  const headers = new Headers(request.headers);
+  headers.set("x-gsr-locale", locale);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const authConfig = {
@@ -16,8 +25,8 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request }) {
       const { pathname, search } = request.nextUrl;
-      if (!needsAccount(pathname)) return true;
-      if (auth?.user) return true;
+      if (!needsAccount(pathname)) return withLocale(request);
+      if (auth?.user) return withLocale(request);
       const origin = publicOrigin({
         forwardedHost: request.headers.get("x-forwarded-host"),
         forwardedProto: request.headers.get("x-forwarded-proto"),

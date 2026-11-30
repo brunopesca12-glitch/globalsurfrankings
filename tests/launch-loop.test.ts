@@ -14,8 +14,13 @@ import {
   officialSeason,
   PRESEASON,
   SEASON_ONE,
+  scoresOnOfficialTable,
+  seasonOn,
   seasonWindow,
+  utcCalendarDay,
 } from "@/lib/seasons";
+import { isoWeek } from "@/lib/iso-week";
+import { saoPauloToday } from "@/lib/age";
 import { skipsVisitorGate } from "@/lib/site-gate";
 
 const PROBE = `
@@ -57,6 +62,40 @@ describe("preseason", () => {
     expect(officialSeason(3).startsOn).toBe("2028-11-01");
     expect(mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)).toBe(43);
     expect(SEASON_ONE.galaLabel).toBe("after 31 October 2027");
+  });
+
+  it("reads the season calendar day in UTC, not São Paulo", () => {
+    const before = new Date("2026-12-31T23:59:59.999Z");
+    const opens = new Date("2027-01-01T00:00:00.000Z");
+    const stillSaoPauloYearEnd = new Date("2027-01-01T02:59:59.999Z");
+
+    expect(utcCalendarDay(before)).toBe("2026-12-31");
+    expect(seasonOn(utcCalendarDay(before))?.name).toBe("Preseason 2026");
+    expect(entryVintage(utcCalendarDay(before))).toBe(2026);
+
+    expect(utcCalendarDay(opens)).toBe("2027-01-01");
+    expect(saoPauloToday(opens)).toBe("2026-12-31");
+    expect(saoPauloToday(stillSaoPauloYearEnd)).toBe("2026-12-31");
+    expect(seasonOn(utcCalendarDay(opens))?.name).toBe("Season One");
+    expect(entryVintage(utcCalendarDay(opens))).toBe(2027);
+    expect(entryVintage(utcCalendarDay(stillSaoPauloYearEnd))).toBe(2027);
+  });
+
+  it("does not let a 2026-W53 entry submitted before 2027-01-01 00:00 UTC score on Season One", () => {
+    const early = new Date("2026-12-31T23:59:59.999Z");
+    const opens = new Date("2027-01-01T00:00:00.000Z");
+    const lastPartialDay = new Date("2027-01-03T23:59:59.999Z");
+
+    expect(isoWeek(new Date("2026-12-28T00:00:00.000Z"))).toEqual({ isoYear: 2026, isoWeek: 53 });
+    expect(isoWeek(early)).toEqual({ isoYear: 2026, isoWeek: 53 });
+    expect(isoWeek(opens)).toEqual({ isoYear: 2026, isoWeek: 53 });
+    expect(isoWeek(lastPartialDay)).toEqual({ isoYear: 2026, isoWeek: 53 });
+    expect(isoWeek(new Date("2027-01-04T00:00:00.000Z"))).toEqual({ isoYear: 2027, isoWeek: 1 });
+
+    expect(scoresOnOfficialTable({ vintage: 2027, countsForRanking: true, createdAt: early })).toBe(false);
+    expect(scoresOnOfficialTable({ vintage: 2027, countsForRanking: true, createdAt: opens })).toBe(true);
+    expect(scoresOnOfficialTable({ vintage: 2027, countsForRanking: true, createdAt: lastPartialDay })).toBe(true);
+    expect(scoresOnOfficialTable({ vintage: 2026, countsForRanking: false, createdAt: early })).toBe(false);
   });
 });
 
@@ -146,7 +185,7 @@ describe("Monday drop", () => {
       revealUrl: "https://gsr.surf/verdict",
     });
     expect(letter.subject).toContain("Monday");
-    expect(letter.text).toContain("noon, Brasília time");
+    expect(letter.text).toContain("12:00 São Paulo time");
     expect(letter.text).toContain("https://gsr.surf/verdict");
     const sent = await sendVerdictEmail({ apiKey: "", to: "a@gsr.surf", letter });
     expect(sent).toEqual({ sent: false, reason: "not_configured" });

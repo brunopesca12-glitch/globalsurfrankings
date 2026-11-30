@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
 
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-export const MAX_VIDEO_BYTES = 64 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = MAX_UPLOAD_BYTES;
 
 const PRIVATE_HOST = /(^|\.)local$|(^|\.)internal$|^localhost$/i;
 

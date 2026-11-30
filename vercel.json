@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/compliance",
       "schedule": "30 8 * * *"
+    },
+    {
+      "path": "/api/cron/purge-judge-access",
+      "schedule": "45 7 * * *"
     }
   ]
 }

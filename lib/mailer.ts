@@ -108,7 +108,7 @@ export function verdictLetter(input: {
     subject: "Monday's verdict is in",
     text: [
       `${input.name}, Monday's verdict is in.`,
-      "The boards drop at noon, Brasília time.",
+      "The boards drop at 12:00 São Paulo time.",
       "",
       body,
       "",

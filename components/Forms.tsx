@@ -9,8 +9,11 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
+import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
+import { copy } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale-path";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
 const button = "bg-ocean px-4 py-2 text-paper disabled:opacity-60";
@@ -71,7 +74,7 @@ export function CompleteProfileForm({ privateProfile = false }: { privateProfile
       <ErrorNote message={state.error} />
       {state.saved ? <p className="text-sm text-ocean">Profile saved. You can enter a wave.</p> : null}
       <label className="block text-sm">
-        Edition
+        Gender division
         <select className={field} name="sex" defaultValue="M">
           <option value="M">Men</option>
           <option value="W">Women</option>
@@ -100,34 +103,35 @@ export function CompleteProfileForm({ privateProfile = false }: { privateProfile
   );
 }
 
-export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
+export function LoginForm({ callbackUrl = "", locale = "en" }: { callbackUrl?: string; locale?: Locale }) {
   const [state, action, pending] = useActionState(login, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
+  const t = copy(locale);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
       {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
       <label className="block text-sm">
-        Email
+        {t.email}
         <input className={field} name="email" type="email" autoComplete="email" required />
       </label>
       <label className="block text-sm">
-        Password
+        {t.password}
         <input className={field} name="password" type="password" autoComplete="current-password" required />
       </label>
       <p className="text-sm">
         <Link href="/forgot-password" className="text-ocean">
-          Forgot password
+          {t.forgot}
         </Link>
       </p>
       <button className={button} type="submit" disabled={pending || locked}>
-        {pending || locked ? "Signing in…" : "Sign in"}
+        {pending || locked ? t.signingIn : t.signIn}
       </button>
     </form>
   );
 }
 
-export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
+export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; locale?: Locale }) {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
   const [birth, setBirth] = useState("");
@@ -135,26 +139,26 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
   const band = birth ? ageBand(birth, today) : null;
   const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
   const minor = minAge === 13 && (band === "13-15" || band === "16-17");
+  const t = copy(locale);
+  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
       <label className="block text-sm">
-        Nickname
+        {t.nickname}
         <input className={field} name="displayName" required minLength={2} maxLength={80} autoComplete="nickname" />
-        <span className="mt-1 block text-xs text-ink/60">
-          This is the name on the boards. A pseudonym is allowed. We do not ask for a legal name.
-        </span>
+        <span className="mt-1 block text-xs text-ink/60">{t.nicknameHelp}</span>
       </label>
       <label className="block text-sm">
-        Email
+        {t.email}
         <input className={field} name="email" type="email" autoComplete="email" required />
       </label>
       <label className="block text-sm">
-        Password
+        {t.password}
         <input className={field} name="password" type="password" autoComplete="new-password" minLength={8} required />
       </label>
       <label className="block text-sm">
-        Date of birth
+        {t.birth}
         <input
           className={field}
           name="birthDate"
@@ -164,9 +168,7 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
           onChange={(event) => setBirth(event.target.value)}
         />
         <span className="mt-1 block text-xs text-ink/60">
-          {band
-            ? "You cannot change this date later."
-            : "We use this date to place the account. You cannot change it later."}
+          {band ? t.birthLocked : t.birthHelp}
         </span>
       </label>
       {blocked ? (
@@ -174,80 +176,54 @@ export function RegisterForm({ minAge }: { minAge: MinimumAge }) {
       ) : null}
       {minor ? (
         <label className="block text-sm">
-          Guardian&apos;s email
+          {t.guardianEmail}
           <input className={field} name="guardianEmail" type="email" autoComplete="off" required />
-          <span className="mt-1 block text-xs text-ink/60">
-            A parent or guardian. It has to be different from your email. We send them one link to accept and one link
-            to delete the account. Until they accept, you can sign in and you cannot enter a wave.
-          </span>
+          <span className="mt-1 block text-xs text-ink/60">{t.guardianHelp}</span>
         </label>
       ) : null}
-      {minor || blocked ? null : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm">
-              Edition
-              <select className={field} name="sex" defaultValue="M">
-                <option value="M">Men</option>
-                <option value="W">Women</option>
-              </select>
-            </label>
-            <label className="block text-sm">
-              Country
-              <input className={field} name="country" defaultValue="BR" maxLength={2} required />
-            </label>
-          </div>
+      {band === "18+" && !blocked ? (
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">
-            City
-            <input className={field} name="city" maxLength={80} />
+            {t.gender}
+            <select className={field} name="sex" defaultValue="M">
+              <option value="M">{t.men}</option>
+              <option value="W">{t.women}</option>
+            </select>
           </label>
-          <fieldset className="space-y-3 border border-line px-3 py-3">
-            <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
-            <p className="text-xs text-ink/60">
-              Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
-              is blank.
-            </p>
-            <label className="block text-sm">
-              Network
-              <select className={field} name="walletNetwork" defaultValue="ethereum">
-                <option value="ethereum">Ethereum</option>
-                <option value="solana">Solana</option>
-                <option value="other">Other stablecoin network</option>
-              </select>
-            </label>
-            <label className="block text-sm">
-              Address
-              <input className={field} name="walletAddress" autoComplete="off" placeholder="Optional until a payout" />
-            </label>
-          </fieldset>
-        </>
-      )}
+          <label className="block text-sm">
+            {t.country}
+            <input className={field} name="country" defaultValue="BR" maxLength={2} required />
+          </label>
+        </div>
+      ) : null}
       <label className="flex items-start gap-2 text-sm">
         <input className="mt-1" type="checkbox" name="rules" required />
         <span>
-          I agree to the{" "}
-          <Link href="/rules" className="text-ocean">
-            competition rules
+          <Link href={href("/rules")} className="text-ocean">
+            {t.rulesBox}
           </Link>
-          .
         </span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input className="mt-1" type="checkbox" name="terms" required />
         <span>
-          I agree to the{" "}
-          <Link href="/terms" className="text-ocean">
-            Terms of Use
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-ocean">
-            Privacy Policy
-          </Link>
-          .
+          {minor ? (
+            <>
+              <Link href={href("/terms")} className="text-ocean">
+                {t.termsMinor}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href={href("/terms")} className="text-ocean">
+                {t.termsAdult}
+              </Link>
+            </>
+          )}
         </span>
       </label>
       <button className={button} type="submit" disabled={pending || locked}>
-        {pending || locked ? "Creating…" : "Create account"}
+        {pending || locked ? t.creating : t.create}
       </button>
     </form>
   );
@@ -262,7 +238,7 @@ export function ProfileForm({
   hashtags,
   walletNetwork,
   walletAddress,
-  showWallet = true,
+  showWallet = false,
   privateProfile = false,
 }: {
   displayName: string;
@@ -314,17 +290,14 @@ export function ProfileForm({
       ) : null}
       {showWallet ? (
         <fieldset className="space-y-3 border border-line px-3 py-3">
-          <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
-          <p className="text-xs text-ink/60">
-            Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
-            is blank.
-          </p>
+          <legend className="px-1 text-sm">Wallet</legend>
+          <p className="text-xs text-ink/60">Public address only. Never paste a seed phrase or a private key.</p>
           <label className="block text-sm">
             Network
             <select className={field} name="walletNetwork" defaultValue={walletNetwork || "ethereum"}>
               <option value="ethereum">Ethereum</option>
               <option value="solana">Solana</option>
-              <option value="other">Other stablecoin network</option>
+              <option value="other">Other network</option>
             </select>
           </label>
           <label className="block text-sm">
@@ -360,6 +333,8 @@ export function EntryForm({
   poolChoiceLabel,
   blobUpload = false,
   privateUpload = false,
+  locale = "en",
+  minor = false,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -368,10 +343,17 @@ export function EntryForm({
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
   privateUpload?: boolean;
+  locale?: Locale;
+  /** Under 18. The terms box is an acknowledgement, not acceptance. */
+  minor?: boolean;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [fileBlocked, setFileBlocked] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const uploadLimit = uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
@@ -383,11 +365,19 @@ export function EntryForm({
   const [terms, setTerms] = useState(false);
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
+  const t = copy(locale);
+  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     setLocalError(null);
     const form = event.currentTarget;
     const file = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
+    if (fileBlocked || (file && file.size > uploadLimit)) {
+      event.preventDefault();
+      setFileBlocked(true);
+      setLocalError(uploadTooLargeMessage(uploadLimit, locale));
+      return;
+    }
     if (!blobUpload || !file || file.size === 0) return;
     event.preventDefault();
     setLocalError(null);
@@ -395,13 +385,26 @@ export function EntryForm({
     try {
       const { upload } = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
-      const blob = await upload(`waves/${safeName}`, file, {
-        access: ORIGINAL_BLOB_ACCESS,
-        handleUploadUrl: "/api/video-upload",
-        contentType: file.type || "video/mp4",
-        multipart: file.size > 8 * 1024 * 1024,
-        clientPayload: JSON.stringify({ theme }),
-      });
+      let blob: { url: string } | null = null;
+      let lastError: unknown;
+      for (let tryNumber = 1; tryNumber <= 3 && !blob; tryNumber += 1) {
+        setAttempt(tryNumber);
+        setProgress(0);
+        try {
+          blob = await upload(`waves/${safeName}`, file, {
+            access: ORIGINAL_BLOB_ACCESS,
+            handleUploadUrl: "/api/video-upload",
+            contentType: file.type || "video/mp4",
+            multipart: true,
+            clientPayload: JSON.stringify({ theme }),
+            onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
+          });
+        } catch (error) {
+          lastError = error;
+          setProgress(null);
+        }
+      }
+      if (!blob) throw lastError;
       const data = new FormData(form);
       data.delete("video");
       data.set("blobUrl", blob.url);
@@ -409,15 +412,25 @@ export function EntryForm({
         action(data);
       });
     } catch {
-      setLocalError("The upload did not finish. Try the file again.");
+      const fileNow = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
+      setLocalError(
+        fileNow && fileNow.size > uploadLimit
+          ? uploadTooLargeMessage(uploadLimit, locale)
+          : locale === "pt"
+            ? "O envio não terminou. Tente o arquivo de novo."
+            : "The upload did not finish. Try the file again.",
+      );
     } finally {
       setUploading(false);
+      setProgress(null);
+      setAttempt(0);
     }
   }
 
   return (
     <form action={action} className="space-y-4" onSubmit={handleSubmit}>
       <ErrorNote message={localError ?? state.error} />
+      <input type="hidden" name="locale" value={locale} />
       {localError || state.error ? null : pendingBallots > 0 ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
           {dutyStatusLine(pendingBallots)}{" "}
@@ -452,7 +465,7 @@ export function EntryForm({
         ) : null}
       </label>
       <fieldset className="text-sm">
-        <legend className="mb-2">Environment</legend>
+        <legend className="mb-2">{t.environment}</legend>
         <label className="mr-4">
           <input
             className="mr-2"
@@ -462,7 +475,7 @@ export function EntryForm({
             checked={environment === "OCEAN"}
             onChange={() => setEnvironment("OCEAN")}
           />
-          Ocean · free
+          {t.ocean}
         </label>
         <label>
           <input
@@ -477,7 +490,7 @@ export function EntryForm({
         </label>
       </fieldset>
       <label className="block text-sm">
-        Video file
+        {t.videoFile}
         <input
           className={field}
           name="video"
@@ -485,18 +498,19 @@ export function EntryForm({
           accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file && file.size > 64 * 1024 * 1024) {
-              setLocalError("That video is too large. Keep it under 64 MB.");
+            if (file && file.size > uploadLimit) {
+              setFileBlocked(true);
+              setLocalError(uploadTooLargeMessage(uploadLimit, locale));
               event.target.value = "";
               return;
             }
+            setFileBlocked(false);
             setLocalError(null);
           }}
         />
       </label>
       <p className="text-xs text-ink/60">
-        The original file only. MP4, WebM, or MOV, up to 64 MB. YouTube, Instagram, and other links are not accepted.
-        The wave has to be unpublished and filmed this season. A copy of a wave already in GSR is refused.
+        {t.fileHelp} MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
         Break
@@ -511,7 +525,7 @@ export function EntryForm({
           checked={surfer}
           onChange={(event) => setSurfer(event.target.checked)}
         />
-        <span>I am the surfer in this wave.</span>
+        <span>{minor ? t.minorSurferFact : t.surferBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -522,7 +536,7 @@ export function EntryForm({
           checked={filmer}
           onChange={(event) => setFilmer(event.target.checked)}
         />
-        <span>I filmed it, or I have the filmer&apos;s permission. Authorship stays with the surfer and the filmer.</span>
+        <span>{minor ? t.minorFilmerFact : t.filmerBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -533,7 +547,7 @@ export function EntryForm({
           checked={unpublished}
           onChange={(event) => setUnpublished(event.target.checked)}
         />
-        <span>This wave has never been posted on any social network or platform.</span>
+        <span>{t.unpublishedBox}</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -545,15 +559,34 @@ export function EntryForm({
           onChange={(event) => setTerms(event.target.checked)}
         />
         <span>
-          I agree to the{" "}
-          <Link href="/terms" className="text-ocean">
-            Terms
-          </Link>
-          .
+          {minor ? (
+            t.minorEntryAck
+          ) : (
+            <Link href={href("/terms")} className="text-ocean">
+              {t.agreeTerms}
+            </Link>
+          )}
         </span>
       </label>
-      <button className={button} type="submit" disabled={busy || themes.length === 0}>
-        {busy ? "Checking the video…" : "Enter wave"}
+      {uploading ? (
+        <div>
+          <p className="text-sm" role="status">
+            Uploading{progress == null ? "" : ` ${progress}%`}
+            {attempt > 1 ? " · trying again" : ""}. Keep this page open. If the connection drops, the upload starts again.
+          </p>
+          <div
+            className="mt-2 h-1 bg-line"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress ?? 0}
+          >
+            <div className="h-1 bg-ocean" style={{ width: `${progress ?? 0}%` }} />
+          </div>
+        </div>
+      ) : null}
+      <button className={button} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
+        {busy ? t.checking : t.enterWave}
       </button>
     </form>
   );

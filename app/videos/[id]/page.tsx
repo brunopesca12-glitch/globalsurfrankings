@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CollegeVerdictLine } from "@/components/CollegeVerdict";
 import { FlagWave } from "@/components/FlagWave";
 import { WavePlayer } from "@/components/WavePlayer";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
-import { collegeVerdictMap, getVideo } from "@/lib/data";
-import { environmentLabel, ordinal, verificationLabel } from "@/lib/format";
+import { getVideo } from "@/lib/data";
+import { environmentLabel, publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
 import { worldBoardHref } from "@/lib/board-link";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
@@ -63,7 +62,10 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
   const session = await auth();
   const status = submissionStatus(video);
   const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";
-  const verdicts = video.placement ? await collegeVerdictMap([video.id]) : null;
+  const placeLabel = shownPlace({
+    place: video.placement?.place ?? null,
+    points: publishedWavePoints(video),
+  });
   const titleName = themeBySlug(video.theme.slug)?.name ?? video.theme.name;
   const title = `${video.athlete.displayName} · ${titleName}`;
 
@@ -79,7 +81,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
       <p className="mt-3 text-xs uppercase tracking-[0.18em] text-ink/50">Title</p>
       <p className="mt-1 text-lg text-ink/80">
         {titleName} · {CATEGORY_LABEL[video.category]} · {environmentLabel(video.environment)}
-        {video.placement ? ` · ${ordinal(video.placement.place)}` : " · waiting for a place"}
+        {placeLabel === "Awaiting verdict" ? " · waiting for a place" : ` · ${placeLabel}`}
         {video.spot ? ` · ${video.spot}` : ""}
       </p>
       {showNote ? (
@@ -95,16 +97,21 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
         <Link href={`/athlete/${video.athlete.slug}`} className="text-ocean">
           {video.athlete.displayName}
         </Link>
-        <span className="mx-2 text-ink/40">·</span>
-        {verificationLabel(video.athlete.verification)}
-        <span className="mx-2 text-ink/40">·</span>
+        {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt }) ? (
+          <>
+            <span className="mx-2 text-ink/40">·</span>
+            {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt })}
+            <span className="mx-2 text-ink/40">·</span>
+          </>
+        ) : (
+          <span className="mx-2 text-ink/40">·</span>
+        )}
         <Link href={worldBoardHref(video.theme.slug, video.category, video.sex)} className="text-ocean">
           World board
         </Link>
       </p>
-      {video.placement ? (
+      {video.placement && placeLabel !== "Awaiting verdict" ? (
         <>
-          <CollegeVerdictLine verdicts={verdicts?.get(video.id) ?? []} finalPlace={video.placement.place} />
           <p className="mt-4">
             <Link href={`/videos/${video.id}/share`} className="text-ocean">
               Instagram story card

@@ -325,7 +325,10 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     ballot: shown.ballot,
     accuracy: mean == null ? null : { mean, verdicts: pairs.length },
     rankedSealed,
-    streak: judgingStreak(sealedWeeks, new Date()),
+    streak:
+      (birth ? ageBand(birth.toISOString().slice(0, 10), saoPauloToday()) : "18+") === "18+"
+        ? judgingStreak(sealedWeeks, new Date())
+        : 0,
     onboarded: user.judgeOnboardedAt != null,
     namePublic:
       athleteAccess({

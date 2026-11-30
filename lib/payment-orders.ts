@@ -6,9 +6,6 @@ import type { CategoryCode } from "@/lib/category";
 import {
   EDITIONS,
   FOUNDING_WEEKS,
-  RANKED_BALLOT_USD,
-  SPONSORSHIP_USD,
-  THEME_TICKET_CENTS,
   allocateByWeights,
   editionSeasonTableCents,
   splitAffixedPurse,
@@ -24,20 +21,18 @@ import { parseWallet, type WalletNetwork } from "@/lib/wallet";
 /** Bump when the order math changes. Old hashes then stop matching. */
 export const RULES_VERSION = "gsr-orders-1";
 
-export const RANKED_BALLOT_CAP_CENTS = RANKED_BALLOT_USD * 100;
-
-const season = splitTicketCents(SPONSORSHIP_USD * 100);
+/** No dollar total is loaded into the builder. */
+const ANNOUNCED_PURSE_CENTS = 0;
+const season = splitTicketCents(ANNOUNCED_PURSE_CENTS);
 const seasonPurse = splitAffixedPurse(season.competitorCents);
-const ticket = splitTicketCents(THEME_TICKET_CENTS);
-const purse = splitAffixedPurse(ticket.competitorCents);
 
-/** Season weekly race, in cents (36% of the prize money). Split across every Monday on the calendar. */
+/** Season weekly race, in cents. Zero while no total is loaded. */
 export const SEASON_WEEKLY_RACE_CENTS = seasonPurse.weeklyCents;
-/** Season judges' fee, in cents (6%). Half Champions, half pro tour, each week. */
+/** Season judges' fee, in cents. Zero while no total is loaded. */
 export const SEASON_JUDGE_CENTS = season.judgeCents;
-/** One title's season table, in cents (its equal share of the 53%). */
-export const THEME_SEASON_TABLE_CENTS = purse.seasonTableCents;
-/** World champions' fund for the season, in cents (11%). */
+/** One title's season table, in cents. Zero while no total is loaded. */
+export const THEME_SEASON_TABLE_CENTS = 0;
+/** World champions' fund for the season, in cents. Zero while no total is loaded. */
 export const SEASON_CHAMPIONS_CENTS = seasonPurse.overallCents;
 
 export type SplitBasis =
@@ -302,7 +297,7 @@ export function buildPublication(input: PublicationInput, options?: { nestDemo?:
     weekCount: weeks.length,
     foundingWeekCount: FOUNDING_WEEKS,
     calendarNote:
-      "The printed purse divides the weekly race and the judges' fee by 52. This file divides both by every Monday from the season start through the season end, so the shares sum to the season totals.",
+      "Week files follow the Mondays from the season start through the season end. This file does not assign an amount.",
     periods,
     execution: CHAIN_EXECUTION,
     demo: options?.nestDemo === false ? emptyDemoSummary() : demoSummary(buildDemoSample()),
@@ -506,8 +501,7 @@ function judgePanelOrders(
   const orders: PaymentOrder[] = [];
   judges.forEach((judge, index) => {
     const equal = shares[index] ?? 0;
-    const capped = college === "RANKED" ? Math.min(equal, RANKED_BALLOT_CAP_CENTS * judge.ballots) : equal;
-    if (capped <= 0 || judge.row.minor) return;
+    if (equal <= 0 || judge.row.minor) return;
     orders.push(
       athleteOrder({
         id: `${RULES_VERSION}:${week.period}:${splitBasis}:${judge.row.userId}`,
@@ -523,7 +517,7 @@ function judgePanelOrders(
         recipientName: judge.row.displayName.trim() || "Judge",
         walletNetwork: judge.row.walletNetwork,
         walletAddress: judge.row.walletAddress,
-        amountCents: capped,
+        amountCents: equal,
         splitBasis,
         ruleRef: `${RULES_VERSION}#${splitBasis === "judges_champions" ? "judges-champions" : "judges-pro-tour"}`,
       }),

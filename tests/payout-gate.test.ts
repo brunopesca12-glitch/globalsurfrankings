@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GET as periodGet } from "@/app/api/payment-orders/[period]/route";
 import { GET as indexGet } from "@/app/api/payment-orders/route";
 import { PayoutsClosedError, loadPublication } from "@/lib/payment-publish";
-import { PAYOUTS_CLOSED, SEASON_ONE_PURSE, payoutsEnabled } from "@/lib/prize";
+import { payoutsClosedBody, payoutsEnabled } from "@/lib/prize";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 
 const closedEnv = {
@@ -17,9 +17,6 @@ describe("Season One payout gate", () => {
     expect(payoutsEnabled(closedEnv)).toBe(false);
     expect(payoutsEnabled({ ...closedEnv, GSR_PAYOUTS_ENABLED: "off" })).toBe(false);
     expect(payoutsEnabled({ ...closedEnv, GSR_PAYOUTS_ENABLED: "on" })).toBe(true);
-    expect(SEASON_ONE_PURSE).toBe(
-      "Season One: no prize money and no sponsor. The purse starts at zero and only grows (Art. 27).",
-    );
   });
 
   it("refuses to build a publication while payouts are off", async () => {
@@ -51,9 +48,10 @@ describe("Season One payout gate", () => {
     expect(index.status).toBe(200);
     expect(week.status).toBe(200);
     expect(demo.status).toBe(200);
-    expect(await index.json()).toEqual(PAYOUTS_CLOSED);
-    expect(await week.json()).toEqual(PAYOUTS_CLOSED);
-    expect(await demo.json()).toEqual(PAYOUTS_CLOSED);
+    expect(await index.json()).toEqual(payoutsClosedBody());
+    expect(await week.json()).toEqual(payoutsClosedBody());
+    expect(await demo.json()).toEqual(payoutsClosedBody());
+    expect(payoutsClosedBody()).not.toHaveProperty("note");
 
     if (previous === undefined) delete process.env.GSR_PAYOUTS_ENABLED;
     else process.env.GSR_PAYOUTS_ENABLED = previous;

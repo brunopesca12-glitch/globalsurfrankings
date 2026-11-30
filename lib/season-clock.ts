@@ -1,7 +1,7 @@
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
 import { isoWeek, weekKey } from "@/lib/iso-week";
-import { PRESEASON, SEASON_ONE, seasonOn, seasonWindow, type SeasonSpan } from "@/lib/seasons";
+import { PRESEASON, SEASON_ONE, seasonOn, seasonWindow, utcCalendarDay, type SeasonSpan } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
 
@@ -14,7 +14,7 @@ export type CircuitClock = {
 
 /** The public clock. Before opening day the calendar week is a demo week, not the circuit. */
 export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
-  const today = now.toISOString().slice(0, 10);
+  const today = utcCalendarDay(now);
   const week = isoWeek(now);
   const key = weekKey(week.isoYear, week.isoWeek);
   const window = seasonWindow(today);
@@ -23,7 +23,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: PRESEASON.name,
-      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at noon (Brasília time).`,
+      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 São Paulo time.`,
     };
   }
   if (window === "before") {
@@ -31,7 +31,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
-      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at noon (Brasília time).`,
+      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 São Paulo time.`,
     };
   }
   const active = season ?? seasonOn(today);
@@ -48,7 +48,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
     phase: "live",
     weekKey: key,
     headline: `This week ${key}`,
-    detail: "Verdicts publish Monday at noon (Brasília time).",
+    detail: "Verdicts publish Monday at 12:00 São Paulo time.",
   };
 }
 
@@ -66,7 +66,7 @@ export function daysUntilMonday(now: Date): number {
   return day === 1 ? 0 : (8 - day) % 7;
 }
 
-/** True once Monday noon has arrived in Brasília. */
+/** Monday noon America/Sao_Paulo. Vercel cron is a fixed UTC value (`0 15 * * 1`). Brazil has had no DST since 2019 (Decreto 9.772/2019). If DST returns (UTC−2), change the cron to `0 14 * * 1` so the drop stays at noon São Paulo; do not change the UTC week boundary. */
 export { isBoardDropOpen } from "@/lib/board-drop";
 
 /** Verdict copy in America/Sao_Paulo. After Monday noon the sentence is past tense. */
@@ -79,9 +79,6 @@ export type PurseMirror = {
   text: string;
 };
 
-/**
- * Prize money is not published. The mirror stays blank of amounts.
- */
 export function purseMirror(input: {
   college: "CHAMBER" | "RANKED" | "ATHLETES" | "UPPER" | "PUBLIC" | null;
   today: string;
@@ -90,18 +87,18 @@ export function purseMirror(input: {
   if (input.today < input.startsOn || !input.college) {
     return {
       tone: "none",
-      text: "Season One. Prize money is not published. Rankings are season points.",
+      text: "Season One. Rankings are season points.",
     };
   }
   if (input.college === "CHAMBER" || input.college === "RANKED") {
     return {
       tone: "pending",
-      text: "Champions and the pro tour. Prize money for judges is not published. Rankings are season points.",
+      text: "Rankings are season points.",
     };
   }
   return {
     tone: "unpaid",
-      text: "Your record is how close you sat to Monday. Prize money is not published.",
+      text: "Your record is how close you sat to Monday.",
   };
 }
 

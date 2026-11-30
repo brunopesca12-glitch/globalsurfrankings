@@ -5,14 +5,15 @@ import { auth } from "@/lib/auth";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
-import { SEASON_ONE } from "@/lib/seasons";
+import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
-import { formatUsd } from "@/lib/format";
-import { poolFeeCents } from "@/lib/pool-fee";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
+import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -36,7 +37,7 @@ export default async function EnterPage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = utcCalendarDay(new Date());
   const themes = visibleModalities(
     themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
@@ -47,7 +48,6 @@ export default async function EnterPage() {
       poolOnly: theme.poolOnly,
       oceanOnly: theme.oceanOnly,
     }));
-  const fee = poolFeeCents();
   const queue = await ensureWeeklyQueue(session.user.id);
   const week = isoWeek(new Date());
   const used = await prisma.entry.findMany({
@@ -55,26 +55,33 @@ export default async function EnterPage() {
     select: { theme: { select: { slug: true } } },
   });
   const usedSlugs = used.map((entry) => entry.theme.slug);
+  const locale = await getLocale();
+  const t = copy(locale);
+  const blobUpload = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const uploadLimit = uploadCeiling(blobUpload);
+  const themeOptions = themes.map((theme) => ({
+    ...theme,
+    name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
+  }));
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
-      <h1 className="mt-2 font-serif text-5xl">Enter a wave</h1>
+      <h1 className="mt-2 font-serif text-5xl">{t.enterTitle}</h1>
       <p className="mt-4 text-ink/75">
-        One wave per week in each modality. Wave Pool counts as its own modality. Biggest Paddle-In Wave is paddle-in
-        only, with no tow-in, judged on the biggest paddled wave, and open from age 18. Entry is free.
-        Upload the video file. The same file cannot be entered in two modalities, and the clip has to fit the title.
-        If the check is unsure, the wave still goes in and the desk reviews it. Current ISO week: {week.isoYear}-W
+        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.
       </p>
       <div className="mt-8">
         <EntryForm
-          themes={themes}
+          themes={themeOptions}
           pendingBallots={queue.pending}
           usedSlugs={usedSlugs}
-          poolChoiceLabel={fee > 0 ? `Pool · ${formatUsd(fee)}` : "Pool · free"}
-          blobUpload={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+          poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
+          blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
+          locale={locale}
+          minor={access.band === "13-15" || access.band === "16-17"}
         />
       </div>
     </div>

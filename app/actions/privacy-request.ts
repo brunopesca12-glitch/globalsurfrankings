@@ -28,7 +28,7 @@ export async function requestDataRights(_prev: RequestState, formData: FormData)
       `${user.name},`,
       "",
       `We received your ${kind.toLowerCase()} request.`,
-      "The desk will process it. This email confirms it was filed.",
+      "We will process it. This email confirms it was filed.",
       "",
       "GSR",
     ].join("\n"),

@@ -57,6 +57,7 @@ export async function seedQaMinors(prisma: PrismaClient, passwordHash: string): 
       birthDate: new Date(`${birth15}T00:00:00.000Z`),
       signedUpMinor: true,
       judgeNamePublic: false,
+      minorAcknowledgedAt: now,
       guardian: { create: { email: QA_GUARDIAN_EMAIL, signupBand: "13-15" } },
       guardianTokens: {
         create: [
@@ -79,8 +80,7 @@ export async function seedQaMinors(prisma: PrismaClient, passwordHash: string): 
       signedUpMinor: true,
       publicOptIn: false,
       judgeNamePublic: false,
-      termsVersion: TERMS_VERSION,
-      termsAcceptedAt: now,
+      minorAcknowledgedAt: now,
       guardian: {
         create: { email: QA_GUARDIAN_EMAIL, signupBand: "16-17", legalName: "QA Guardian", relationship: "parent" },
       },

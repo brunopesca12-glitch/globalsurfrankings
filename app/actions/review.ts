@@ -30,7 +30,7 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
       where: { id: ballotId, userId: user.id },
       select: { entryId: true },
     });
-    if (!ballot) return { error: "That wave is not on your desk.", sent: false };
+    if (!ballot) return { error: "That wave is not in your comparisons.", sent: false };
     entryId = ballot.entryId;
   }
   const entry = await prisma.entry.findUnique({ where: { id: entryId }, select: { id: true } });
@@ -58,9 +58,9 @@ export async function clearReview(formData: FormData) {
   const entryId = String(formData.get("entryId") ?? "");
   const entry = await prisma.entry.findUnique({ where: { id: entryId }, select: { modalityNote: true } });
   if (!entry) redirect("/admin/review?error=missing");
-  const note = entry.modalityNote.includes("Cleared by the desk.")
+  const note = entry.modalityNote.includes("Cleared.")
     ? entry.modalityNote
-    : `${entry.modalityNote} Cleared by the desk.`.trim();
+    : `${entry.modalityNote} Cleared.`.trim();
   await prisma.entry.update({
     where: { id: entryId },
     data: { reviewStatus: "CLEAR", modalityNote: note },

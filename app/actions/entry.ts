@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
-import { captureWindow, entryVintage } from "@/lib/seasons";
+import { captureWindow, entryVintage, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
@@ -16,7 +16,10 @@ import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
-import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+import { guardianLicenseCoversEntry } from "@/lib/guardian";
+import { copy } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale-path";
+import { SURFER_LICENSE, TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -30,17 +33,23 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
+import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
-  MAX_VIDEO_BYTES,
   mimeForUpload,
   sha256Hex,
 } from "@/lib/video-bytes";
 
 export type EntryState = { error: string | null };
 
-const TOO_BIG = "That video is too large. Keep it under 64 MB.";
+function formLocale(formData: FormData): Locale {
+  return formData.get("locale") === "pt" ? "pt" : "en";
+}
+
+function tooLarge(locale: Locale, bytes: number): string {
+  return uploadTooLargeMessage(bytes, locale);
+}
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
 const NEED_VIDEO = "Add the video file. Links are not accepted.";
@@ -50,13 +59,13 @@ type Intake =
   | { readable: true; bytes: Uint8Array; mime: string; sourceUrl: string | null; blobUrl: string | null }
   | { readable: false; bytes: null; mime: null; sourceUrl: string; blobUrl: null };
 
-async function readIntake(formData: FormData): Promise<{ error: string } | Intake> {
+async function readIntake(formData: FormData, locale: Locale): Promise<{ error: string } | Intake> {
   const file = formData.get("video");
   const blobUrl = String(formData.get("blobUrl") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
 
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_VIDEO_BYTES) return { error: TOO_BIG };
+    if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: tooLarge(locale, SERVER_INTAKE_MAX_BYTES) };
     if (!acceptedUpload(file.type, file.name)) return { error: BAD_TYPE };
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLikeVideoContainer(bytes)) return { error: UNREADABLE };
@@ -66,7 +75,7 @@ async function readIntake(formData: FormData): Promise<{ error: string } | Intak
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
     const fetched = await fetchPrivateOriginal(blobUrl);
-    if (fetched.kind === "too-big") return { error: TOO_BIG };
+    if (fetched.kind === "too-big") return { error: tooLarge(locale, MAX_UPLOAD_BYTES) };
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
@@ -87,6 +96,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     await discardBlob(postedBlob);
     return { error };
   };
+  const locale = formLocale(formData);
   const session = await auth();
   if (!session?.user) return stop("Sign in to enter a wave.");
 
@@ -103,6 +113,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const now = new Date();
   const day = saoPauloToday(now);
+  const seasonDay = utcCalendarDay(now);
   const access = athleteAccess(
     {
       birthDate: athlete.birthDate,
@@ -123,14 +134,14 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     modality: String(formData.get("theme") ?? ""),
   });
   if (!bigWave.ok) return stop(bigWave.error);
-  const vintage = entryVintage(day);
+  const vintage = entryVintage(seasonDay);
   const season = await prisma.season.findUnique({
     where: { vintage },
     include: { themes: true },
   });
   if (!season) {
     return {
-      error: vintage === 2026 ? "Preseason is not in the database yet." : "Season One is not in the database yet. Run the seed.",
+      error: vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.",
     };
   }
 
@@ -140,10 +151,21 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   if (!attestationGiven(formData.get("unpublished"))) {
     return stop("Tick the box to confirm this wave has never been posted on any social network or platform.");
   }
-  if (!termsBoxChecked(formData.get("surfer"))) return stop(SURFER_LICENSE);
-  if (!termsBoxChecked(formData.get("filmer"))) return stop(FILMER_LICENSE);
+  const minorEntrant = access.band === "13-15" || access.band === "16-17";
+  if (!termsBoxChecked(formData.get("surfer")) || !termsBoxChecked(formData.get("filmer"))) {
+    return stop(minorEntrant ? copy(locale).minorFactsRequired : SURFER_LICENSE);
+  }
   if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
-  const accepted = termsStamp();
+  if (minorEntrant) {
+    const consent = await prisma.guardianConsent.findFirst({
+      where: { userId: session.user.id, revokedAt: null },
+      orderBy: { acceptedAt: "desc" },
+      select: { licenseVersion: true },
+    });
+    if (!guardianLicenseCoversEntry(consent?.licenseVersion)) return stop(copy(locale).licenseReaccept);
+  }
+  const legal = entryLegalStamp(minorEntrant, now);
+  const facts = entryFactStamp(minorEntrant, now);
 
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
   const spot = access.publicProfile ? String(formData.get("spot") ?? "").trim().slice(0, 80) : "";
@@ -169,14 +191,14 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     })),
     isoYear: week.isoYear,
     isoWeek: week.isoWeek,
-    today: now.toISOString().slice(0, 10),
+    today: seasonDay,
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
     return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code]);
   }
 
-  const intake = await readIntake(formData);
+  const intake = await readIntake(formData, locale);
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;
@@ -199,7 +221,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   }
 
   const footage = parseFootageProbe(probeText);
-  const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(day)) : { outcome: "missing" as const };
+  const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(seasonDay)) : { outcome: "missing" as const };
   if (gate.outcome === "outside") {
     await discardBlob(intake.blobUrl);
     return { error: OUTSIDE_SEASON_MESSAGE };
@@ -271,17 +293,13 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             reviewStatus,
             modalityCheck: checked.modalityCheck,
             modalityNote,
-            termsAcceptedAt: accepted.termsAcceptedAt,
-            termsVersion: accepted.termsVersion,
+            ...legal.entry,
+            ...facts,
             capturedAt,
             captureDevice: null,
             captureLat: null,
             captureLng: null,
             metadataNote,
-            surferLicenseAt: accepted.termsAcceptedAt,
-            surferLicenseVersion: accepted.termsVersion,
-            filmerLicenseAt: accepted.termsAcceptedAt,
-            filmerLicenseVersion: accepted.termsVersion,
           },
         });
         if (intake.readable) {
@@ -307,15 +325,17 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
               data: {
                 videoUrl: `/media/entries/${created.id}`,
                 reviewStatus: "PENDING_REVIEW",
-                modalityNote: "The public copy could not be stripped of file metadata. The original is private until the desk publishes a clean file.",
+                modalityNote: "The public copy could not be stripped of file metadata. The original stays private until a clean file is published.",
               },
             });
           }
         }
-        await tx.user.update({
-          where: { id: athlete.userId },
-          data: { termsAcceptedAt: accepted.termsAcceptedAt, termsVersion: accepted.termsVersion },
-        });
+        if (legal.user) {
+          await tx.user.update({
+            where: { id: athlete.userId },
+            data: legal.user,
+          });
+        }
         if (jpegs.length > 0) {
           await tx.entryKeyframe.createMany({
             data: jpegs.slice(0, 6).map((frame, position) => ({

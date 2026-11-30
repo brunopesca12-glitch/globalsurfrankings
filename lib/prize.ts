@@ -3,10 +3,6 @@ import { formatUsd } from "@/lib/format";
 /** Shown in every prize-money column while no sponsor purse is published. */
 export const MONEY_BLANK = "—";
 
-/** The only sentence on the Season One purse page. */
-export const SEASON_ONE_PURSE =
-  "Season One: no prize money and no sponsor. The purse starts at zero and only grows (Art. 27).";
-
 /**
  * Prize-money figures are published only when GSR_PRIZE_MONEY is on.
  * Default is off: columns stay on screen and stay blank. No invented amounts.
@@ -30,11 +26,20 @@ export function payoutsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return flag === "on" || flag === "1" || flag === "true";
 }
 
+/** Allowed public clause. It does not say that a prize exists or that it does not. */
+export const NO_PAYMENT_RIGHT =
+  "Taking part does not create a right to a prize, a payment, or remuneration.";
+
 export const PAYOUTS_CLOSED = {
   published: false,
-  note: "Season One: no prize money and no sponsor. No payment orders are published.",
+  note: NO_PAYMENT_RIGHT,
   orders: [] as const,
 };
+
+/** Sent while payouts are off. The note stays on PAYOUTS_CLOSED so it can be restored. */
+export function payoutsClosedBody(): Pick<typeof PAYOUTS_CLOSED, "published" | "orders"> {
+  return { published: PAYOUTS_CLOSED.published, orders: PAYOUTS_CLOSED.orders };
+}
 
 export function formatMoneyColumn(cents: number | null | undefined): string {
   if (cents == null) return MONEY_BLANK;

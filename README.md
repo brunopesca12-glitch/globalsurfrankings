@@ -35,7 +35,7 @@ npm test
 | pedro.lima@gsr.surf | Same board. A new entry is refused until this week's judging queue is sealed |
 | desk@gsr.surf | Admin desk. The house has no athlete profile and does not compete |
 
-Open http://localhost:3000. Landing, the video gallery (`/videos`), the calendar, the Best Barrel world board (`/board/best-barrel`), the purse (`/purse`) and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
+Open http://localhost:3000. Landing, the video gallery (`/videos`), the calendar, the Best Barrel world board (`/board/best-barrel`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
 
 ## Production (Vercel)
 
@@ -111,24 +111,24 @@ A direct key is used first: `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GOOGLE_GENER
 
 Season vintage 2027, Season One, 1 Jan 2027 → 31 Oct 2027, champions crowned after 31 October 2027. From 1 Nov 2027 every season runs 1 November through 31 October. Seven modalities: Best Tube, Best Aerial, Biggest Paddle-In Wave (big wave), Best Small-Wave Performance, Frontside, Backside, Wave Pool. Four divisions per modality: Open and Masters 40+, men's and women's (28 weekly champions). Junior and Masters 50+ are retired; the enum values stay in the database so older rows still read. A season ranking is the sum of an athlete's best ten weekly scores in that modality and division. A weekly score does not add results from another modality.
 
-One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few other entries sit unplaced. Pool entry is free unless `GSR_POOL_FEE_CENTS` is set.
+One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few other entries sit unplaced. Those rows are board fixtures. They have no judges, and `verifiedAt` stays empty, so the site does not call them a final verdict or a verified athlete. Entry is free. `GSR_POOL_FEE_CENTS` stays off. Do not enable it. Constitution Art. 8.
 
 ## Rules encoded here
 
 Constitutional constants live in `lib/constitution.ts`.
 
-- Ocean entry is free. One wave per week in each modality, no banking. Wave Pool is a modality and uses the same cap. The ISO week is UTC (`weekKey` in `lib/iso-week.ts`). Brasília time does not move the week. The board drop is Monday noon Brasília time.
-- Pool toll is off (`GSR_POOL_FEE_CENTS` unset or 0). Set that variable to a positive number of cents to record a toll again. The app stores the toll in cents and does not collect it. Ocean entry stays free. COMPLIANCE: must not be enabled in production without prior written OK from GSR Compliance (conflicts with Constitution Art. 8, free entry; changes legal classification).
+- Entry is free. One wave per week in each modality, no banking. Wave Pool is a modality and uses the same cap. The ISO week is UTC (`weekKey` in `lib/iso-week.ts`). Brasília time does not move the week. The board drop is Monday noon Brasília time.
+- `GSR_POOL_FEE_CENTS` stays off. Do not enable it. COMPLIANCE: must not be enabled in production without prior written OK from GSR Compliance (conflicts with Constitution Art. 8, free entry; changes legal classification).
 - `GSR_PRIZE_MONEY` defaults off. Unset or off keeps every prize-money figure blank. Turning it on does not publish payment orders. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
 - `GSR_PAYOUTS_ENABLED` defaults off. Payment orders are not built or published unless it is on. `GSR_PRIZE_MONEY=on` does not open them. The order builder still divides a later file by Season One's 43 Mondays. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
-- The League purse in the printed book is US$ 5,000,000, split 78 / 6 / 16: US$ 3,900,000 competitors' prize money, US$ 300,000 judges (half Chamber, half Ranked), US$ 800,000 platform. The prize money splits 53% season tables (US$ 2,067,000), 36% weekly race (US$ 1,404,000, about US$ 27,000 on the printed 52 Mondays) and 11% world champions' fund (US$ 429,000), equally across the seven titles. Season One publishes none of that. The purse page says the purse starts at zero. The site mirrors the escrow and does not move the money.
+- The order builder does not load a dollar total. `/purse` is omitted from the nav, the footer, and the sitemap, and the page asks not to be indexed.
 - Division shares: pro-rata to each division's field; until a field exists the four divisions are weighted equally (25% each).
 - Paid places are the top 20% of an edition (`floor(0.2 × S)`, at least the winner). On a large field the podium six take 80% of the table on the curve 35 / 20 / 14 / 12 / 10 / 9, which is 28 / 16 / 11.2 / 9.6 / 8 / 7.2% of the table. Places 7 through the cutoff split the other 20% equally, and none is paid more than sixth; a short tail returns the excess to the podium. Six or fewer paid places receive the whole table on that curve. That law stays in the order builder. The Season One purse page does not show it. The white paper rounds a few of those cents to the dollar. The printed champion campaign in Annex B.2 is shown beside the law, labeled as printed.
 - Event points: podium 100 / 60 / 45 / 35 / 28 / 22 percent of the event base, then 12% through the rest of the top fifth (`floor(S/5)`), then 4% to every other entrant. The winner's base is `100 × √(S/100)`. A field of 400 pays twice a field of 100. A weekly score is that modality's points for the ISO week. The season ranking for a modality is the sum of its best ten weekly scores (Constitution Art. 20). Monday's verdict is inserted on that modality's board. Points stay provisional until a finale because S is the current entry count.
 - Ordinal placement is binary insertion (index 0 is best). A judge's ballot is sealed. Each college's public place is the median of its ballots, and the college abstains below three. The wave's place is the median of the colleges that voted; an even split resolves toward the Chamber of Champions. The desk runs that Monday verdict. It does not type a place.
 - One person sits in one college: a desk override, then Chamber, then Ranked, then the Upper Chamber (top 10 of a category ranking), then Athletes (anyone who entered that season), then the Public. A verified athlete with no higher claim is the Public. The desk, and an account with no athlete profile, do not judge unless invited. The rules live in `lib/eligibility.ts`. A judge never draws a wave in their own category or a declared clubmate's, and the ballot does not show the athlete.
 - An entry is refused while this ISO week's ballot queue is still open. Monday holds a wave when the week it was entered still has open ballots, so the new week does not pull last week's wave back out. The queue is at most 8 ballots (the paper's "about fifteen minutes"). The old duty checkbox is unused. Waves judged in the same week are compared with the board already published, not with each other.
-- The Ranked college is capped at US$ 6 a ballot. On the founding scenario the paper prints about US$ 3.30 for The Ranked and about US$ 4.80 for the Chamber. Nothing is paid. A judge sees their own mean deviation after Monday, and an eye score built from that deviation plus calibration accuracy. Upper Chamber membership is the top 10, not the paper's accuracy-promotion ladder. The eye score does not mint season points.
+- No per-ballot dollar cap is loaded. A judge sees their own mean deviation after Monday, and an eye score built from that deviation plus calibration accuracy. Upper Chamber membership is the top 10, not the paper's accuracy-promotion ladder. The eye score does not mint season points.
 - Hashboards filter a world board by hashtag and renumber. They do not judge or pay.
 - Verification is Verified or Verified Pro. Pro is a checkbox with no credential check. Tiers gate nothing at the door. Age bands are exclusive.
 
@@ -144,7 +144,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 - `/board/best-tube` demo world board; other event slugs work the same way
 - `/escrow` no published payment orders in Season One. `/api/payment-orders` returns an empty unpublished body while `GSR_PAYOUTS_ENABLED` is off.
 - `/ranking` 28 rankings: four divisions in each of the seven modalities
-- `/purse` Season One: no prize money and no sponsor. The purse starts at zero and only grows (Art. 27).
+- `/purse` is not linked and asks not to be indexed.
 - `/hashboards` an athlete's hashtag rankings; `/hashboards/[tag]` is one tag. `/t/[tag]` redirects there
 - `/sign-up`, `/sign-in`, `/profile`, `/enter`, `/my-waves`
 - `/athlete/[slug]` public placements
@@ -170,4 +170,4 @@ The names "GSR"™ and "Global Surf Rankings"™, and the GSR™ logos, are trad
 
 ## Not in v0.1
 
-On-chain payout execution, Pix, cards, KYC, transcoding, a ride-date field, public accuracy boards, the Golden Eye, accuracy promotion into the Upper Chamber, the media house, sponsor checkout, patron tools, WhatsApp, and any balance the application increments. Video files can be uploaded and are checked for duplicates and title fit. An unpublished-wave attestation is required. Social networks are not searched automatically. The site publishes payment orders. An outside bot pays them. The Ranked cap of US$ 6 is applied when those orders are built. No money moves through the platform. `/rules` states the published competition rules, including the fields the entry form does not collect yet.
+Pix, cards, KYC, transcoding, a ride-date field, public accuracy boards, the Golden Eye, accuracy promotion into the Upper Chamber, the media house, sponsor checkout, patron tools, WhatsApp, and any balance the application increments. Video files can be uploaded and are checked for duplicates and title fit. An unpublished-wave attestation is required. Social networks are not searched automatically. No money moves through the platform. `/rules` states the published competition rules, including the fields the entry form does not collect yet.

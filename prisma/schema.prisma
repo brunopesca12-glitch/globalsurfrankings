@@ -78,10 +78,12 @@ model User {
   judgeOnboardedAt DateTime?
   /// Opt in to appear by name on the college judge list.
   judgeNamePublic  Boolean   @default(false)
-  /// When this account accepted the Terms of Use.
+  /// When this account accepted the Terms of Use. Empty for a minor at signup.
   termsAcceptedAt  DateTime?
-  /// Version of the terms they accepted. See lib/legal.ts.
+  /// Version of the terms they accepted. See lib/legal.ts. Empty for a minor at signup.
   termsVersion     String?
+  /// When a minor ticked the signup box. An acknowledgement, not acceptance of the Terms.
+  minorAcknowledgedAt DateTime?
   /// PENDING_GUARDIAN until a parent accepts. Existing rows stay ACTIVE.
   accountStatus    AccountStatus @default(ACTIVE)
   /// Signup date of birth. The athlete cannot change it. The desk can.
@@ -113,6 +115,7 @@ model User {
   guardian         Guardian?
   guardianConsents GuardianConsent[]
   guardianTokens   GuardianToken[]
+  minorVideoAccess JudgeMinorVideoAccess[]
 }
 
 model Athlete {
@@ -122,6 +125,8 @@ model Athlete {
   displayName        String
   slug               String           @unique
   verification       VerificationTier @default(VERIFIED)
+  /// Set only when a real verification check is recorded. The tier alone does not show a badge.
+  verifiedAt         DateTime?
   sex                Sex
   birthDate          DateTime         @db.Date
   country            String           @default("BR")
@@ -206,10 +211,12 @@ model Entry {
   reviewStatus        ReviewStatus     @default(CLEAR)
   modalityCheck       ModalityCheck?
   modalityNote        String           @default("")
-  /// When the athlete agreed to the Terms of Use for this upload.
+  /// When an adult agreed to the Terms of Use for this upload. Empty for a minor.
   termsAcceptedAt     DateTime?
-  /// Version of the terms accepted for this upload.
+  /// Version of the terms an adult accepted for this upload. Empty for a minor.
   termsVersion        String?
+  /// When a minor ticked the entry box. An acknowledgement, not acceptance of the Terms.
+  minorAcknowledgedAt DateTime?
   /// Capture time read from the file, when the container had one.
   capturedAt          DateTime?
   captureDevice       String?
@@ -217,12 +224,17 @@ model Entry {
   captureLng          Float?
   /// Why the footage is in review, or empty when the file date sat inside the season.
   metadataNote        String           @default("")
-  /// 'I am the surfer in this wave.'
+  /// 'I am the surfer in this wave.' An adult's license. Empty for a minor.
   surferLicenseAt       DateTime?
   surferLicenseVersion  String?
-  /// 'I filmed it or have the filmer's permission.'
+  /// 'I filmed it or have the filmer's permission.' An adult's license. Empty for a minor.
   filmerLicenseAt       DateTime?
   filmerLicenseVersion  String?
+  /// The minor said they are the surfer. A fact, not a license.
+  surferAcknowledgedAt  DateTime?
+  /// The minor said they filmed it or have permission. A fact, not a license.
+  filmerAcknowledgedAt  DateTime?
+  minorVideoAccess JudgeMinorVideoAccess[]
   createdAt   DateTime     @default(now())
   placement   Placement?
   ballots     Ballot[]
@@ -328,6 +340,30 @@ model CollegeSeat {
   @@unique([userId, college])
 }
 
+/// A judge opened a minor's video while that wave was in an open pair on their queue.
+/// Deleting the minor's account or the entry nulls entryId and leaves entryHash, the judge, and the time.
+/// Deleting the judge's account nulls userId and leaves judgeHash. The daily cron deletes the row after five years.
+model JudgeMinorVideoAccess {
+  id         String    @id @default(cuid())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  entryId    String?
+  entry      Entry?    @relation(fields: [entryId], references: [id], onDelete: SetNull)
+  /// HMAC of the judge id. Stays after the account is deleted.
+  judgeHash  String?
+  /// HMAC of the entry id. Stays after the entry is deleted.
+  entryHash  String?
+  createdAt  DateTime  @default(now())
+  /// Five years after the view. The daily cron deletes the row after this.
+  purgeAfter DateTime?
+  /// Start of the 30-minute bucket. One row per judge and entry inside it.
+  windowStart DateTime?
+
+  @@unique([userId, entryId, windowStart])
+  @@index([userId, entryId])
+  @@index([purgeAfter])
+}
+
 /** One drawn wave. The place stays on this row and is never selected for a public page. */
 model Ballot {
   id            String             @id @default(cuid())
@@ -422,6 +458,13 @@ model GuardianConsent {
   choices          String    @default("")
   guardianName     String    @default("")
   relationship     String    @default("")
+  /// License the guardian granted for the minor's videos. Judging and ranking only.
+  licenseText      String?
+  licenseVersion   String?
+  /// en or pt. The locale of the text the guardian actually saw.
+  consentLocale    String?
+  /// The exact statements shown on the acceptance form.
+  shownText        String?
   /// Five years after acceptance. A cron deletes the row after this.
   purgeAfter       DateTime  @default(now())
   revokedAt        DateTime?

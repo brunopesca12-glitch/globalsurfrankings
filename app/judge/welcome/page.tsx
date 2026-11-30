@@ -6,7 +6,6 @@ import { eligibilityFor } from "@/lib/eligibility";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
-import { panelHeading } from "@/lib/panel";
 
 export const metadata: Metadata = { title: "Place the wave" };
 
@@ -34,15 +33,13 @@ export default async function WelcomePage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-14">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">
-        {panelHeading(queue.panel, queue.destination?.edition ?? null)}
-      </p>
-      <h1 className="mt-3 font-serif text-5xl leading-none">Rank the waves.</h1>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">Judges compare the waves</p>
+      <h1 className="mt-3 font-serif text-5xl leading-none">Compare the waves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
         {queue.destination
           ? `You're judging: ${queue.destination.event} · ${queue.destination.edition}.`
-          : "When waves are waiting, you rank them against each other."}{" "}
-        Best at the top. Names stay hidden. Monday at noon, Brasília time, publishes the week&apos;s results.
+          : "When waves are waiting, you compare them."}{" "}
+        Names stay hidden. Monday at 12:00 São Paulo time publishes the week&apos;s results.
       </p>
       <form action={finishOnboarding} className="mt-8">
         <input type="hidden" name="next" value="/judge/ballot" />

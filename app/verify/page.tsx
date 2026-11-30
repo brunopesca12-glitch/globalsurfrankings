@@ -16,7 +16,7 @@ export default function VerifyPage() {
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink/80">
         <p>
           A verdict receipt is public. Anyone can recompute it. Nothing here needs an account, and nothing is sent to a
-          chain. The weekly root is stored so it can be anchored later.
+          chain. The published hash is stored so it can be anchored later.
         </p>
         <p>The canonical line, in this order, separated by a vertical bar:</p>
         <p className="break-all border border-line bg-white px-3 py-3 font-mono text-xs">
@@ -29,15 +29,12 @@ export default function VerifyPage() {
           wave. The pepper that makes the code stays on the server.
         </p>
         <p>
-          The vote hash is SHA-256 of that line, as UTF-8, printed in hex. The weekly root sorts those hashes, then
+          The vote hash is SHA-256 of that line, as UTF-8, printed in hex. The published hash sorts those hashes, then
           folds them: the parent of two hashes is SHA-256 of <span className="font-mono">left|right</span>. A last hash
           with no partner is paired with itself. An empty week hashes the empty string. Checking the root checks that
           the votes were sealed. It does not name a judge.
         </p>
-        <p>
-          The same steps are in <span className="font-mono">scripts/verify-receipt.ts</span> and{" "}
-          <span className="font-mono">lib/receipt.ts</span>.
-        </p>
+        <p>Anyone can recompute the hash from that line. Checking the root does not name a judge.</p>
       </div>
       <VerifyDesk />
     </div>

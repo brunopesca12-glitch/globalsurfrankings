@@ -5,7 +5,21 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/", "/enter", "/my-waves", "/profile", "/judge", "/invite", "/guardian"],
+      disallow: [
+        "/admin",
+        "/api/",
+        "/enter",
+        "/my-waves",
+        "/profile",
+        "/judge",
+        "/invite",
+        "/guardian",
+        "/constitution",
+        "/regulamento",
+        "/documentos",
+        "/purse",
+        "/escrow",
+      ],
     },
     sitemap: "https://gsr.surf/sitemap.xml",
   };

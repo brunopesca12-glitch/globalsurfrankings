@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
-import { LegalDraft } from "@/components/LegalDraft";
+import Link from "next/link";
 import { TERMS_VERSION } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of Use" };
+export const metadata: Metadata = { title: "Terms of Use", alternates: languageAlternates("/terms") };
 
 export default function TermsPage() {
   const adultsOnly = readMinimumAge() === 18;
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <LegalDraft />
+      <p>Draft — under legal review; final version before launch</p>
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Terms of Use</h1>
       <p className="mt-4 text-sm text-ink/60">Version {TERMS_VERSION}. These terms govern gsr.surf and globalsurfrankings.com.</p>
@@ -18,9 +19,7 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">The service</h2>
         <p>
           Global Surf Rankings (&ldquo;GSR&rdquo;) is an asynchronous surf circuit. You enter a wave, peers place it,
-          and Monday publishes an ordinal place. Season points and ranking status are the prize. Season prize money
-          and career earnings are shown on every athlete. While no sponsor is affixed those amounts are blank. GSR
-          does not offer a cash prize, hold an escrow, or pay a wallet.
+          and Monday publishes an ordinal place. Season points and ranking status are published.
         </p>
       </section>
 
@@ -30,16 +29,15 @@ export default function TermsPage() {
           One person, one account. You give a nickname, email, password, and date of birth. The nickname is the name
           on the boards. A pseudonym is allowed for everyone. We do not ask for a legal name. We do not ask for an
           identity document to create an account or to enter a wave. You are responsible for keeping the password
-          confidential. From age 18 you may also save a country, city, club, short note, hashtags, and a public
-          stablecoin address. Never send a seed phrase or a private key. We will not ask for one.
+          confidential. From age 18 you may also save a country, city, club, short note, and hashtags.
         </p>
         <p>
           {adultsOnly
             ? "You must be 18 or older. If you are under 18, you cannot create an account."
             : "You must be 13 or older. If you are under 13, you cannot create an account."}{" "}
           We store the date of birth to check your age and to set your division (Open, or Masters 40+ from age 40,
-          men&apos;s and women&apos;s, on the last day of the season). You cannot change that date. The desk can
-          correct a mistake. We do not publish the date.
+          men&apos;s and women&apos;s, on the last day of the season). You cannot change that date. A mistake can
+          be corrected. We do not publish the date.
         </p>
         <p>
           Biggest Paddle-In Wave is paddle-in only, with no tow-in, and is judged on the biggest paddled wave. It is
@@ -52,16 +50,20 @@ export default function TermsPage() {
               yours. We email that guardian one link to accept these terms for you, and one link to delete the account.
               The accept link expires in 7 days and works once. Until they accept, you can sign in and see a waiting page.
               You cannot enter a wave, you have no public profile, and you are not on a board. We do not keep edition,
-              country, city, or a wallet until they accept.
+              country, or city until they accept. The box you tick at signup is an acknowledgement that the guardian
+              will accept these terms. It is not your acceptance. We store the time of that acknowledgement. We do not
+              store a terms acceptance or a terms version on your account at signup.
             </p>
             <p>
               After they accept, and while you are under 18, your waves can be judged and your nickname can appear on a
               board. There is no public video and no public profile. Those pages ask search engines not to index them.
-              You cannot follow or be followed, your judging name stays hidden, and we do not store a wallet. On your 18th
+              You cannot follow or be followed, and your judging name stays hidden. On your 18th
               birthday the age limits can end only after you opt in yourself. Nothing from the minor years is published
               on its own. The guardian&apos;s deletion link uses the same
-              deletion as any other account. We keep the acceptance record — the time, the network address, the browser,
-              the guardian&apos;s email, and the terms version — even if the account is later deleted.
+              deletion as any other account. The guardian accepts these terms. That acceptance is stored on the
+              guardian&apos;s consent record — the time, the network address, the browser, the guardian&apos;s email,
+              the guardian&apos;s name, the relationship, and the terms version — even if the account is later deleted.
+              We do not copy that acceptance onto your account.
             </p>
           </>
         )}
@@ -70,12 +72,11 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Entries</h2>
         <p>
-          Entry is free. Ocean and pool waves are not charged. A pool verification toll may be switched on later in
-          the season; while it is off, athletes pay nothing. One wave per week in each modality. Wave Pool is a
-          modality and uses the same cap. There is no banking of unused weeks.
+          Entry is free. One wave per week in each modality. Wave Pool is a modality and uses the same cap. There is
+          no banking of unused weeks.
         </p>
         <p>
-          Every upload must be your original footage of a wave ridden in the current season, and it must never have
+          Every upload must be your original footage. Submit your best wave each week, one per modality. It must never have
           been posted on any social network or other platform. You confirm that when you enter. The same wave cannot
           be entered twice, and it cannot be entered in a second modality, including a copy that was saved again,
           trimmed, or cropped. The clip has to fit the modality you chose.
@@ -83,40 +84,42 @@ export default function TermsPage() {
         <p>
           Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms and leads
           to a ban. GSR may refuse the entry, remove it, and close the account. A signed-in surfer or judge may
-          report a wave that was already published. The desk reviews that report.
+          report a wave that was already published. We review that report.
         </p>
         <p>
           When you upload, you tick two statements: that you are the surfer in the wave, and that you filmed it or
-          have the filmer&apos;s permission. Those ticks grant GSR a non-exclusive license to display, rank, and
-          promote the wave. Authorship stays with the surfer and the filmer. Each tick is stored with the time and the
-          terms version, as is your acceptance of these terms at signup and at upload.
+          have the filmer&apos;s permission. Authorship stays with the surfer and the filmer. If you are 18 or older,
+          those ticks grant GSR a non-exclusive license to display, rank, and promote the wave, and we store the time
+          and the version of that license on the entry. Your acceptance of these terms is recorded at signup and again
+          at each entry, on your account and on the entry. If you are 13 to 17, you do not accept these terms and you
+          do not grant that license. Your guardian accepted the terms and granted a license limited to judging and
+          ranking, with no public display or promotion. The boxes you tick at entry only declare the facts. We store
+          the time of those acknowledgements on the entry. The license fields stay empty. We do not store a terms
+          acceptance or a terms version on your account.
         </p>
       </section>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
-          To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s ballot queue is
-          complete. You place waves into your own list. You do not place your own division or a declared
-          clubmate&apos;s. The screen does not show the surfer. Monday takes the median of the panels that reached
-          three sealed places. A wave is ranked only when at least seven distinct calibrated judges, qualified for
-          that wave&apos;s title, have sealed a place. That number is seven unless GSR_VERDICT_QUORUM sets another
-          whole number. A wave that is short of the quorum is not ranked. It rolls to the next Monday and stays in
-          the queue. Once the quorum is in, that panel&apos;s verdict is final. It is the judges&apos; sole
-          prerogative. There is no second judgment, no appeal, and no reopening of the queue after the verdict. GSR
-          guarantees the process: that the quorum of qualified judges actually judged, and that the votes stay sealed
-          and can be checked. GSR does not judge the merit and does not replace the panel&apos;s place. Places become
-          season points on the published curve. Judges are not named. Each judged wave has a public receipt: a stable
-          pseudonym, the eye score at the time of the vote, the duel tallies, and the hashes anyone can recompute.
+          To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s queue is complete. You
+          compare waves. You do not compare your own division or a declared clubmate&apos;s. The screen does not show
+          the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
+          not ranked and waits until the next Monday. How a result stands will be set out in the{" "}
+          <Link href="/rules" className="text-ocean hover:underline">
+            Rules
+          </Link>{" "}
+          before the season opens. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
+          are not named. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
+          vote, the duel tallies, and the hashes anyone can recompute.
         </p>
       </section>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
-        <h2 className="font-serif text-3xl text-ink">Points and prize money</h2>
+        <h2 className="font-serif text-3xl text-ink">Points</h2>
         <p>
           Season points are calculated from published places and can change until the season closes, because the
-          field size changes. Prize-money fields stay in the product so a later sponsor can fill them. A blank is not
-          an amount you are owed. A published place is not corrected, re-judged, or replaced.
+          field size changes.
         </p>
       </section>
 
@@ -132,11 +135,9 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Suspension</h2>
         <p>
-          A report that a wave was seen before is a report, not proof. The desk may suspend the account while it is
-          reviewed. Suspension is preventive. We email notice and you have a written defense, seven days unless
-          GSR_DEFENSE_DAYS sets another window. A permanent ban is a later recorded decision with a written reason.
-          That decision is not final in the way a ranking is final. The ranking verdict stays the judges&apos; place
-          and is not reopened by a suspension or a ban.
+          A report that a wave was seen before is a report, not proof. We may suspend the account while it is
+          reviewed. Suspension is preventive. We email notice and you have a written defense of seven days. A
+          permanent ban is a later recorded decision with a written reason.
         </p>
       </section>
 

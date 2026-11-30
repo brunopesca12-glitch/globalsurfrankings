@@ -105,6 +105,31 @@ export const SEASON_ONE: SeasonSpan = span({
   countsForRanking: true,
 });
 
+/** Instant Season One opens (E-03). Nothing submitted earlier scores on its table. */
+export const SEASON_ONE_OPENS_AT = new Date("2027-01-01T00:00:00.000Z");
+
+/** UTC calendar day (YYYY-MM-DD). Pass this to seasonOn, entryVintage and captureWindow. */
+export function utcCalendarDay(now: Date): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/**
+ * Official-table gate. Preseason never counts. A Season One row created
+ * before 2027-01-01 00:00 UTC does not count, even if it sits in 2026-W53.
+ * Days 1–3 January 2027 stay a partial contest inside 2026-W53 and do count.
+ */
+export function scoresOnOfficialTable(input: {
+  vintage: number;
+  countsForRanking?: boolean;
+  createdAt: Date;
+}): boolean {
+  if (!countsTowardFounding(input)) return false;
+  if (input.vintage === SEASON_ONE.vintage && input.createdAt.getTime() < SEASON_ONE_OPENS_AT.getTime()) {
+    return false;
+  }
+  return true;
+}
+
 /** Official season by index. 1 is Season One. 2 starts 1 November 2027. */
 export function officialSeason(index: number): SeasonSpan {
   if (!Number.isInteger(index) || index < 1) {
@@ -128,7 +153,7 @@ export function officialSeasonByVintage(vintage: number): SeasonSpan | null {
   return season.vintage === vintage ? season : null;
 }
 
-/** The preseason or official season that contains `day` (YYYY-MM-DD). */
+/** The preseason or official season that contains `day`. `day` is the UTC calendar date (YYYY-MM-DD), not America/Sao_Paulo. */
 export function seasonOn(day: string): SeasonSpan | null {
   if (day >= PRESEASON.startsOn && day <= PRESEASON.endsOn) return PRESEASON;
   if (day < SEASON_ONE.startsOn) return null;
