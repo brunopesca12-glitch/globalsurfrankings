@@ -14,7 +14,7 @@ import {
   splitAffixedPurse,
   splitTicketCents,
 } from "@/lib/constitution";
-import { isoWeekKey } from "@/lib/iso-week";
+import { isoWeekKey, weekKey } from "@/lib/iso-week";
 import { editionLine } from "@/lib/panel";
 import { paidPlaceCount, payoutCents } from "@/lib/payout";
 import { placementPoints } from "@/lib/points";
@@ -224,7 +224,7 @@ export function verifyContentHash(document: { contentHash: string }): boolean {
 }
 
 export function periodKey(isoYear: number, week: number): string {
-  return `${isoYear}-W${String(week).padStart(2, "0")}`;
+  return weekKey(isoYear, week);
 }
 
 export function buildPublication(input: PublicationInput, options?: { nestDemo?: boolean }): Publication {

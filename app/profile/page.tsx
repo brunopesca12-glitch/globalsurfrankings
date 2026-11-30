@@ -9,6 +9,7 @@ import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/dat
 import { formatPoints, sexLabel, verificationLabel } from "@/lib/format";
 import { MONEY_BLANK } from "@/lib/prize";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { dutyStatusLine } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -51,6 +52,7 @@ export default async function ProfilePage() {
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       <p className="mt-3 text-sm">{dutyStatusLine(queue.pending)}</p>
       <p className="mt-2 text-sm text-ink/60">
         Sex and date of birth stay fixed after signup. The date is stored to check that you are 18 or older and to set the division. It is not published.

@@ -1,3 +1,5 @@
+import { weekKey } from "@/lib/iso-week";
+
 export type WorldRow = {
   athleteId: string;
   place: number;
@@ -18,6 +20,45 @@ export function normalizeHashtag(raw: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "");
+}
+
+/** One modality, one division. Monday inserts onto this contest and no other. */
+export function modalityContestKey(modalityKey: string, category: string, sex: string): string {
+  return `${modalityKey}:${category}:${sex}`;
+}
+
+export function groupByModalityContest<T extends { modalityKey: string; category: string; sex: string }>(
+  waves: readonly T[],
+): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const wave of waves) {
+    const key = modalityContestKey(wave.modalityKey, wave.category, wave.sex);
+    const list = groups.get(key) ?? [];
+    list.push(wave);
+    groups.set(key, list);
+  }
+  return groups;
+}
+
+/** A week's leaderboard for one modality. Waves from another modality stay on their own board. */
+export function weeklyContestKey(modalityKey: string, isoYear: number, isoWeek: number): string {
+  return `${modalityKey}:${weekKey(isoYear, isoWeek)}`;
+}
+
+export function groupWeeklyLeaderboard<T extends { modalityKey: string; isoYear: number; isoWeek: number; place: number }>(
+  waves: readonly T[],
+): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const wave of waves) {
+    const key = weeklyContestKey(wave.modalityKey, wave.isoYear, wave.isoWeek);
+    const list = groups.get(key) ?? [];
+    list.push(wave);
+    groups.set(key, list);
+  }
+  for (const list of groups.values()) {
+    list.sort((a, b) => a.place - b.place);
+  }
+  return groups;
 }
 
 /** A hashtag filters the world board and renumbers the members. Nothing is re-judged. */

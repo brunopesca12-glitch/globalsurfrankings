@@ -1,11 +1,15 @@
 /**
  * Constitution Art. 20. A season ranking is the sum of an athlete's best ten
- * weekly scores inside that division. A weekly score is the points from every
- * placed result in one ISO week (across titles). The per-week points curve is
- * unchanged.
+ * weekly scores inside one modality and division. A weekly score is that
+ * modality's points in one ISO week. The week identity is `weekKey` (UTC).
+ * The per-week points curve is unchanged.
  */
 
+import { weekKey } from "@/lib/iso-week";
+
 export const SEASON_COUNTING_WEEKS = 10;
+
+export const SEASON_POINTS_NOTE = "Season points add the ten best weeks of each modality.";
 
 export type WeeklyScore = {
   points: number;
@@ -17,10 +21,15 @@ export type SeasonScoreInput = {
   isoYear: number;
   isoWeek: number;
   points: number;
+  /** When set, this week stays inside that modality and does not add to another title. */
+  modalityKey?: string;
 };
 
-export function weekKey(isoYear: number, isoWeek: number): string {
-  return `${isoYear}-W${String(isoWeek).padStart(2, "0")}`;
+export { weekKey };
+
+function rankingWeekKey(row: Pick<SeasonScoreInput, "isoYear" | "isoWeek" | "modalityKey">): string {
+  const week = weekKey(row.isoYear, row.isoWeek);
+  return row.modalityKey ? `${row.modalityKey}:${week}` : week;
 }
 
 export function addWeeklyScore(weeks: Map<string, WeeklyScore>, key: string, points: number): void {
@@ -57,7 +66,7 @@ export function seasonRankingTotals(
   const byAthlete = new Map<string, Map<string, WeeklyScore>>();
   for (const row of rows) {
     const weeks = byAthlete.get(row.athleteId) ?? new Map<string, WeeklyScore>();
-    addWeeklyScore(weeks, weekKey(row.isoYear, row.isoWeek), row.points);
+    addWeeklyScore(weeks, rankingWeekKey(row), row.points);
     byAthlete.set(row.athleteId, weeks);
   }
   const totals = new Map<string, { points: number; results: number }>();

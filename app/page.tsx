@@ -41,41 +41,46 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {EDITIONS.map((edition) => {
-          const rows = topRows(board?.editions.get(`${edition.category}:${edition.sex}`), 3);
-          return (
-            <section key={edition.id} className="border border-line bg-white">
-              <h2 className="border-b border-line px-3 py-2 font-serif text-xl">
-                <Link href={`/ranking#${edition.id}`} className="hover:text-ocean">
-                  {edition.label}
-                </Link>
-              </h2>
-              {rows.length === 0 ? (
-                <p className="px-3 py-4 text-sm text-ink/55">No places yet.</p>
-              ) : (
-                <ol>
-                  {rows.map((row, index) => (
-                    <li key={row.athleteId} className="flex items-baseline justify-between gap-3 px-3 py-2 text-sm">
-                      <span className="min-w-0">
-                        <span className="mr-2 font-serif text-lg">{index + 1}</span>
-                        <Link href={`/athlete/${row.slug}`} className="hover:text-ocean">
-                          {row.displayName}
-                        </Link>
-                      </span>
-                      <span className="shrink-0 text-ink/70">{formatPoints(row.points)}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-          );
-        })}
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {THEMES.map((theme) => (
+          <section key={theme.slug} className="border border-line bg-white">
+            <h2 className="border-b border-line px-3 py-2 font-serif text-xl">
+              <Link href={`/board/${theme.slug}`} className="hover:text-ocean">
+                {theme.name}
+              </Link>
+            </h2>
+            <ul>
+              {EDITIONS.map((edition) => {
+                const leader = topRows(board?.editions.get(`${theme.slug}:${edition.category}:${edition.sex}`), 1)[0];
+                return (
+                  <li key={edition.id} className="flex items-baseline justify-between gap-3 px-3 py-2 text-sm">
+                    <span className="min-w-0">
+                      <Link href={`/ranking#${theme.slug}-${edition.id}`} className="text-ink/60 hover:text-ocean">
+                        {edition.label}
+                      </Link>
+                      {leader ? (
+                        <>
+                          {" · "}
+                          <Link href={`/athlete/${leader.slug}`} className="hover:text-ocean">
+                            {leader.displayName}
+                          </Link>
+                        </>
+                      ) : (
+                        <span className="text-ink/45"> · No place yet</span>
+                      )}
+                    </span>
+                    <span className="shrink-0 text-ink/70">{leader ? formatPoints(leader.points) : ""}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
 
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif text-4xl">Seven titles</h2>
+          <h2 className="font-serif text-4xl">Seven modalities</h2>
           <Link href="/ranking" className="text-sm text-ocean">
             Season points
           </Link>
@@ -109,7 +114,8 @@ export default async function HomePage() {
           </table>
         </div>
         <p className="mt-3 text-sm text-ink/60">
-          Seven titles, four divisions, 28 weekly champions. Your ten best weekly scores decide the season.
+          Seven modalities, four divisions, 28 weekly champions. One wave per week in each modality. Your ten best
+          weekly scores in that modality decide its season.
         </p>
       </section>
       </div>

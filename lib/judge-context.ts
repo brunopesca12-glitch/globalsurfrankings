@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import { SEASON_ONE } from "@/lib/seasons";
-import { clubKey, editionKey, upperAthleteIds } from "@/lib/tribunal";
+import { clubKey, upperAthleteIds } from "@/lib/tribunal";
 
 export type ContextAthlete = {
   id: string;
@@ -80,16 +80,17 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
 
   for (const entry of entries) {
     if (!entry.placement || !SEASON_SLUGS.includes(entry.theme.slug)) continue;
-    const edition = editionKey(entry.category, entry.sex);
+    const contest = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
     const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
-    const list = scored.get(edition) ?? [];
+    const list = scored.get(contest) ?? [];
     list.push({
       athleteId: entry.athleteId,
       isoYear: entry.isoYear,
       isoWeek: entry.isoWeek,
+      modalityKey: entry.theme.slug,
       points: placementPoints(entry.placement.place, entrants),
     });
-    scored.set(edition, list);
+    scored.set(contest, list);
   }
 
   const editions = [...scored.values()].map((rows) =>

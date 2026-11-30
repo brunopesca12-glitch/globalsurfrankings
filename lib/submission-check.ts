@@ -18,6 +18,7 @@ export type SubmissionDecision =
       modalityCheck: ModalityCheckName;
       modalityNote: string;
       contentSha256: string | null;
+      publicSha256: string | null;
       frameHashes: string[];
       attestationText: string;
     };
@@ -43,6 +44,7 @@ export function decideSubmission(input: {
   themeSlug: string;
   videoUrl: string | null;
   contentSha256: string | null;
+  publicSha256?: string | null;
   frameHashes: readonly string[] | null;
   readable: boolean;
   known: readonly KnownWave[];
@@ -53,6 +55,7 @@ export function decideSubmission(input: {
 
   const duplicate = findDuplicate({
     contentSha256: input.contentSha256,
+    publicSha256: input.publicSha256,
     frameHashes: input.frameHashes,
     videoUrl: input.videoUrl,
     known: input.known,
@@ -61,6 +64,7 @@ export function decideSubmission(input: {
 
   const base = {
     contentSha256: input.contentSha256,
+    publicSha256: input.publicSha256 ?? null,
     frameHashes: input.frameHashes ? [...input.frameHashes] : [],
     attestationText: UNPUBLISHED_ATTESTATION,
   };

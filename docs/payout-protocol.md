@@ -45,7 +45,7 @@ Season One has seven titles and four divisions. The League purse in the printed 
 
 **Season table.** Each event has its own table. Edition weights, then the same curve, indexed by board place. The field size is submitted plus placed waves. Places that are not filled yet are not orders, and their cents are not redistributed.
 
-**Champions' fund.** One order per edition, for the athlete with the most season points. Season points are the best ten weekly scores. A tie breaks to the lower athlete id. The order id is the edition slot, so a new leader keeps the same id and changes the file's hash.
+**Champions' fund.** One order per edition, for the athlete with the most season points. Season points are the best ten weekly scores. A tie breaks to the lower athlete id. The order id is the edition slot, so a new leader keeps the same id and changes the file's hash. The public leaderboard and Monday verdict are per modality. This unpublished file still names one champion per division across modalities.
 
 **Judges.** The week's judge cents are split in half. Each half is split equally across judges who sealed at least one ballot that week on a Season One title. The pro tour is then capped at US$ 6 times that judge's ballots. The capped remainder is not given to anyone else. Champions are not capped. Athletes, Top 10, and Everyone are not paid from this fee.
 

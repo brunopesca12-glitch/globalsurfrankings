@@ -8,7 +8,8 @@
 
 export const OCEAN_ENTRY_TOLL_CENTS = 0;
 export const POOL_TOLL_CENTS = 2_000;
-export const OCEAN_WAVES_PER_ISO_WEEK = 1;
+/** One wave per athlete, per modality, per ISO week. Wave Pool counts. The week is UTC (`weekKey`). */
+export const WAVES_PER_MODALITY_PER_ISO_WEEK = 1;
 
 /** 84% of a theme ticket, all of it to surfers: competitors plus surfer-judges. */
 export const SURFER_RAIL_BPS = 8_400;

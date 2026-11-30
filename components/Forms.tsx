@@ -237,13 +237,13 @@ export type ThemeOption = {
 export function EntryForm({
   themes,
   pendingBallots,
-  oceanUsed,
+  usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
-  oceanUsed: boolean;
+  usedSlugs: readonly string[];
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
@@ -252,6 +252,8 @@ export function EntryForm({
   const [localError, setLocalError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
+  const selected = themes.find((item) => item.slug === theme);
+  const modalityUsed = usedSlugs.includes(theme);
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
   const [spot, setSpot] = useState("");
   const [unpublished, setUnpublished] = useState(false);
@@ -302,9 +304,9 @@ export function EntryForm({
           </Link>
         </p>
       ) : null}
-      {localError || state.error ? null : oceanUsed ? (
+      {localError || state.error ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
-          This ISO week&apos;s ocean wave is already in. A pool wave can still enter.
+          You already entered a wave in {selected.name} this week.
         </p>
       ) : null}
       <label className="block text-sm">
@@ -315,6 +317,7 @@ export function EntryForm({
               {theme.name}
               {theme.poolOnly ? " · pool" : ""}
               {theme.oceanOnly ? " · ocean only" : ""}
+              {usedSlugs.includes(theme.slug) ? " · entered this week" : ""}
             </option>
           ))}
         </select>

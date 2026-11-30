@@ -68,8 +68,9 @@ export default async function BoardPage({
       ) : (
         <>
           <p className="mt-8 text-sm text-ink/70">
-            N = {board.placedAthletes} athletes placed · {CATEGORY_LABEL[category]} · {sexLabel(sex)}. Points use S ={" "}
-            {board.entrants} waves entered, base × √(S/100), until the season closes. Monday at noon, Brasília time, the results publish the places.
+            This modality is its own contest. Monday at noon, Brasília time, publishes its places on this board. N ={" "}
+            {board.placedAthletes} athletes placed · {CATEGORY_LABEL[category]} · {sexLabel(sex)}. Points use S ={" "}
+            {board.entrants} waves entered, base × √(S/100), until the season closes.
           </p>
           {board.placed.length === 0 && board.pending.length === 0 ? (
             <p className="mt-8 border border-line bg-white px-4 py-6 text-sm text-ink/60">

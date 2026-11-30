@@ -1,16 +1,15 @@
-import { OCEAN_ENTRY_TOLL_CENTS, OCEAN_WAVES_PER_ISO_WEEK } from "@/lib/constitution";
+import { OCEAN_ENTRY_TOLL_CENTS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { poolFeeCents } from "@/lib/pool-fee";
 import type { CategoryCode } from "@/lib/category";
 import { themeAllowsCategory, type ThemeDefinition } from "@/lib/catalogue";
+import { weekKey } from "@/lib/iso-week";
 
 export type Environment = "OCEAN" | "POOL";
 
 export type EntryDecision =
   | { ok: true; tollCents: number }
-  | {
-      ok: false;
-      code: "DUTY" | "QUOTA" | "THEME_CLOSED" | "CATEGORY" | "ENVIRONMENT" | "VIDEO";
-    };
+  | { ok: false; code: "DUTY" | "THEME_CLOSED" | "CATEGORY" | "ENVIRONMENT" | "VIDEO" }
+  | { ok: false; code: "QUOTA"; modalityName: string };
 
 export function themeIsOpen(finaleOn: string, today: string): boolean {
   return finaleOn >= today;
@@ -28,21 +27,32 @@ export function parseVideoUrl(raw: string): string | null {
   }
 }
 
-export function oceanWeekTaken(
-  existing: readonly { isoYear: number; isoWeek: number }[],
+export type WeekEntry = { themeSlug: string; isoYear: number; isoWeek: number };
+
+/** True when this athlete already has a wave in this modality for this UTC ISO week. */
+export function modalityWeekTaken(
+  existing: readonly WeekEntry[],
+  themeSlug: string,
   isoYear: number,
   isoWeek: number,
 ): boolean {
-  const taken = existing.filter((entry) => entry.isoYear === isoYear && entry.isoWeek === isoWeek).length;
-  return taken >= OCEAN_WAVES_PER_ISO_WEEK;
+  const key = weekKey(isoYear, isoWeek);
+  const taken = existing.filter(
+    (entry) => entry.themeSlug === themeSlug && weekKey(entry.isoYear, entry.isoWeek) === key,
+  ).length;
+  return taken >= WAVES_PER_MODALITY_PER_ISO_WEEK;
+}
+
+export function quotaMessage(modalityName: string): string {
+  return `You already entered a wave in ${modalityName} this week.`;
 }
 
 export function decideEntry(input: {
   dutyCurrent: boolean;
   environment: Environment;
-  theme: Pick<ThemeDefinition, "categories" | "finaleOn" | "oceanOnly" | "poolOnly">;
+  theme: Pick<ThemeDefinition, "slug" | "name" | "categories" | "finaleOn" | "oceanOnly" | "poolOnly">;
   category: CategoryCode;
-  existingOceanWeeks: readonly { isoYear: number; isoWeek: number }[];
+  existingWeeks: readonly WeekEntry[];
   isoYear: number;
   isoWeek: number;
   today: string;
@@ -58,11 +68,8 @@ export function decideEntry(input: {
   if (input.theme.poolOnly && input.environment !== "POOL") return { ok: false, code: "ENVIRONMENT" };
   if (input.theme.oceanOnly && input.environment !== "OCEAN") return { ok: false, code: "ENVIRONMENT" };
   if (parseVideoUrl(input.videoUrl) == null) return { ok: false, code: "VIDEO" };
-  if (
-    input.environment === "OCEAN" &&
-    oceanWeekTaken(input.existingOceanWeeks, input.isoYear, input.isoWeek)
-  ) {
-    return { ok: false, code: "QUOTA" };
+  if (modalityWeekTaken(input.existingWeeks, input.theme.slug, input.isoYear, input.isoWeek)) {
+    return { ok: false, code: "QUOTA", modalityName: input.theme.name };
   }
   const poolToll = input.poolTollCents ?? poolFeeCents();
   return {
@@ -73,7 +80,7 @@ export function decideEntry(input: {
 
 export const ENTRY_REJECTION: Record<Exclude<EntryDecision, { ok: true }>["code"], string> = {
   DUTY: "Judging duty is not current. A wave joins Monday's verdict only when the queue is up to date.",
-  QUOTA: "This ISO week's ocean wave has already been used. There is no banking and no rollover — one wave a week.",
+  QUOTA: "One wave per week in each modality.",
   THEME_CLOSED: "This event has closed. The finale has passed.",
   CATEGORY: "This event does not constitute your category's ranking.",
   ENVIRONMENT: "This wave's environment does not belong in this event.",

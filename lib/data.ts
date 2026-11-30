@@ -79,7 +79,7 @@ export async function getSeasonRankings() {
       status: { in: ["SUBMITTED", "PLACED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
     },
-    include: { athlete: true, placement: true },
+    include: { athlete: true, placement: true, theme: { select: { slug: true } } },
   });
 
   const field = new Map<string, number>();
@@ -92,16 +92,17 @@ export async function getSeasonRankings() {
   const identity = new Map<string, Omit<RankingRow, "points" | "results">>();
   for (const entry of entries) {
     if (!entry.placement) continue;
-    const editionKey = `${entry.category}:${entry.sex}`;
+    const contestKey = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
     const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
-    const list = scored.get(editionKey) ?? [];
+    const list = scored.get(contestKey) ?? [];
     list.push({
       athleteId: entry.athleteId,
       isoYear: entry.isoYear,
       isoWeek: entry.isoWeek,
+      modalityKey: entry.theme.slug,
       points: placementPoints(entry.placement.place, entrants),
     });
-    scored.set(editionKey, list);
+    scored.set(contestKey, list);
     if (!identity.has(entry.athleteId)) {
       identity.set(entry.athleteId, {
         athleteId: entry.athleteId,

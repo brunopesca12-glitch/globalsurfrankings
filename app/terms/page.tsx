@@ -41,14 +41,14 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">Entries</h2>
         <p>
           Entry is free. Ocean and pool waves are not charged. A pool verification toll may be switched on later in
-          the season; while it is off, athletes pay nothing. One ocean wave per ISO week. Pool waves do not use that
-          shot. There is no banking of unused weeks.
+          the season; while it is off, athletes pay nothing. One wave per week in each modality. Wave Pool is a
+          modality and uses the same cap. There is no banking of unused weeks.
         </p>
         <p>
           Every upload must be your original footage of a wave ridden in the current season, and it must never have
           been posted on any social network or other platform. You confirm that when you enter. The same wave cannot
-          be entered twice, including a copy that was saved again, trimmed, or cropped. The clip has to fit the title
-          you chose.
+          be entered twice, and it cannot be entered in a second modality, including a copy that was saved again,
+          trimmed, or cropped. The clip has to fit the modality you chose.
         </p>
         <p>
           Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms and leads

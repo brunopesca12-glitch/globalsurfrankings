@@ -170,8 +170,10 @@ model Entry {
   status      EntryStatus  @default(SUBMITTED)
   category    CategoryCode
   sex         Sex
-  /// SHA-256 of the video bytes. Null on rows entered before file checks, and on links we could not open.
+  /// SHA-256 of the uploaded original bytes. Null when the file was never hashed. Kept after the private original is deleted.
   contentSha256       String?
+  /// SHA-256 of the remuxed public file. Null when that copy was not made. Kept after the private original is deleted.
+  publicSha256        String?
   /// Perceptual hashes of sampled frames, full frame then a center crop. Empty when no frames were read.
   frameHashes         String[]         @default([])
   /// The athlete ticked the unpublished-wave statement.
@@ -221,6 +223,8 @@ model Entry {
   @@index([themeId, category, sex])
   @@index([reviewStatus])
   @@unique([contentSha256])
+  @@unique([publicSha256])
+  @@unique([athleteId, themeId, isoYear, isoWeek])
 }
 
 /// Bytes for a file uploaded on a host with no blob store. The public URL stays on Entry.videoUrl.

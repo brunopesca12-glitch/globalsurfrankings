@@ -20,10 +20,11 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven titles, each with four
-          divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each title runs{" "}
-          {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships; your ten best weekly scores
-          decide the season. Champions are crowned {SEASON_ONE.galaLabel}.
+          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with four
+          divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each modality is its own weekly contest and
+          runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
+          modality. Your ten best weekly scores in that modality decide its season. Champions are crowned{" "}
+          {SEASON_ONE.galaLabel}.
         </p>
         <ol className="mt-4 list-decimal space-y-2 pl-5">
           {THEMES.map((theme) => (
@@ -38,9 +39,10 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Enter a wave that has never been posted on any social network or platform. The same wave cannot be entered
-          twice. A file that matches an earlier entry is refused, including a copy that was saved again, trimmed, or
-          cropped. Each title has a shape: a pool wave belongs in Wave Pool, an ocean wave does not, a frontside line
+          Enter a wave that has never been posted on any social network or platform. One wave per week in each
+          modality, including Wave Pool. The same file cannot be entered in two modalities. A file that matches an
+          earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
+          shape: a pool wave belongs in Wave Pool, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, a big paddle-in wave has to be a big paddle-in, and a small-wave performance stays small. The
           site watches frames from the file. A clear miss is refused. An unsure read is accepted and marked for the
@@ -65,8 +67,9 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
-          other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is the points from that ISO week.
-          Your ten best weekly scores decide the season.
+          other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is that modality&apos;s points for
+          the ISO week. Your ten best weekly scores in that modality decide its season. Monday&apos;s verdict is
+          computed inside the modality.
         </p>
       </section>
 

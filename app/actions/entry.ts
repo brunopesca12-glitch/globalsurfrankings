@@ -11,7 +11,9 @@ import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFoot
 import { captureWindow, entryVintage } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
-import { decideEntry, ENTRY_REJECTION } from "@/lib/entry-rules";
+import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
+import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
+import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
@@ -117,8 +119,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const category = categoryFor(athlete.birthDate, season.ageAsOf);
   const week = isoWeek(now);
   const existing = await prisma.entry.findMany({
-    where: { athleteId: athlete.id, environment: "OCEAN", isoYear: week.isoYear, isoWeek: week.isoWeek },
-    select: { isoYear: true, isoWeek: true },
+    where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
+    select: { isoYear: true, isoWeek: true, theme: { select: { slug: true } } },
   });
   const queue = await ensureWeeklyQueue(session.user.id);
   const videoField = String(formData.get("videoUrl") ?? "").trim();
@@ -129,13 +131,21 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     environment,
     theme: catalogue,
     category,
-    existingOceanWeeks: existing,
+    existingWeeks: existing.map((entry) => ({
+      themeSlug: entry.theme.slug,
+      isoYear: entry.isoYear,
+      isoWeek: entry.isoWeek,
+    })),
     isoYear: week.isoYear,
     isoWeek: week.isoWeek,
     today: now.toISOString().slice(0, 10),
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
-  if (!decision.ok) return { error: ENTRY_REJECTION[decision.code] };
+  if (!decision.ok) {
+    return {
+      error: decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code],
+    };
+  }
 
   const intake = await readIntake(formData);
   if ("error" in intake) return intake;
@@ -175,6 +185,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   }
 
   const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
+  const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
+  const publicSha256 = stripped ? sha256Hex(stripped) : null;
   const keepUntil = retainUntil(new Date(), originalRetentionDays());
 
   let rejection: string | null = null;
@@ -182,14 +194,19 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     rejection = await prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('gsr-submission-originality'))`;
+        const taken = await tx.entry.count({
+          where: { athleteId: athlete.id, themeId: theme.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
+        });
+        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name);
         const known = await tx.entry.findMany({
-          select: { contentSha256: true, frameHashes: true, videoUrl: true },
+          select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
         });
         const checked = decideSubmission({
           attested: true,
           themeSlug: theme.slug,
           videoUrl: intake.sourceUrl,
-          contentSha256: intake.readable ? sha256Hex(intake.bytes) : null,
+          contentSha256,
+          publicSha256,
           frameHashes,
           readable: intake.readable,
           known,
@@ -214,6 +231,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             category,
             sex: athlete.sex,
             contentSha256: checked.contentSha256,
+            publicSha256: checked.publicSha256,
             frameHashes: checked.frameHashes,
             unpublishedAttested: true,
             attestationText: checked.attestationText,
@@ -278,7 +296,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   } catch (error) {
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return { error: "This video is already in Global Surf Rankings. The same wave cannot be entered twice." };
+      const target = JSON.stringify(error.meta?.target ?? "").toLowerCase();
+      if (target.includes("athleteid") && target.includes("themeid")) return { error: quotaMessage(theme.name) };
+      return { error: DUPLICATE_MESSAGE.exact };
     }
     throw error;
   }

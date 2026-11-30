@@ -24,7 +24,30 @@ describe("best ten weekly scores", () => {
     expect(totals.get("ada")).toEqual({ points: 75, results: 10 });
   });
 
-  it("adds two results in the same ISO week into one weekly score", () => {
+  it("adds two results in the same modality and ISO week into one weekly score", () => {
+    const rows = [
+      { athleteId: "ada", isoYear: 2027, isoWeek: 1, points: 10, modalityKey: "best-tube" },
+      { athleteId: "ada", isoYear: 2027, isoWeek: 1, points: 3, modalityKey: "best-tube" },
+    ];
+    expect(seasonRankingTotals(rows).get("ada")).toEqual({ points: 13, results: 2 });
+  });
+
+  it("keeps another modality in the same ISO week as its own weekly score", () => {
+    const rows = [
+      { athleteId: "ada", isoYear: 2027, isoWeek: 1, points: 10, modalityKey: "best-tube" },
+      { athleteId: "ada", isoYear: 2027, isoWeek: 1, points: 3, modalityKey: "best-aerial" },
+      ...Array.from({ length: 10 }, (_, index) => ({
+        athleteId: "ada",
+        isoYear: 2027,
+        isoWeek: index + 2,
+        points: 10,
+        modalityKey: "best-tube",
+      })),
+    ];
+    expect(seasonRankingTotals(rows).get("ada")).toEqual({ points: 100, results: 10 });
+  });
+
+  it("adds two results in the same ISO week into one weekly score when no modality is set", () => {
     const rows = [
       week("ada", 1, 10),
       week("ada", 1, 3),
