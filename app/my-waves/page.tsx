@@ -10,7 +10,7 @@ import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/dat
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { saoPauloToday } from "@/lib/age";
-import { preseasonPageTitle } from "@/lib/seasons";
+import { showClosedTestNotice } from "@/lib/seasons";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
@@ -24,7 +24,7 @@ export default async function MyEntriesPage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, suspendedAt: true },
+    select: { accountStatus: true, suspendedAt: true, email: true },
   });
   if (account?.suspendedAt) redirect("/account");
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
@@ -34,7 +34,7 @@ export default async function MyEntriesPage() {
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
   const t = copy(await getLocale());
-  const preseason = preseasonPageTitle(saoPauloToday());
+  const preseason = showClosedTestNotice(saoPauloToday(), account?.email ?? "");
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet

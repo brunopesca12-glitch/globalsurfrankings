@@ -45,6 +45,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import DefensePage, { generateMetadata } from "@/app/account/defense/page";
+import { EntryForm } from "@/components/Forms";
 import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 
 describe("a suspended account with no defense case", () => {
@@ -68,6 +69,8 @@ describe("a suspended account with no defense case", () => {
     account.open = { defenseDueAt: null, defenseAt: null };
     const openPt = renderToStaticMarkup(await DefensePage());
     expect(openPt).toContain("Uma denúncia não é uma conclusão.");
+    expect(openPt).toContain("Sua defesa");
+    expect(openPt).toContain("Enviar defesa");
     expect((await generateMetadata()).title).toBe("Escreva uma defesa");
     expect(readFileSync("app/pt/account/defense/page.tsx", "utf8")).toContain("generateMetadata");
   });
@@ -81,6 +84,26 @@ describe("privacy request form", () => {
     const en = renderToStaticMarkup(createElement(PrivacyRequestForm, { locale: "en" }));
     expect(en).toContain("Delete my account");
     expect(readFileSync("app/pt/account/page.tsx", "utf8")).toContain("AccountPage");
+    const enter = renderToStaticMarkup(
+      createElement(EntryForm, {
+        themes: [{ slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
+        pendingBallots: 0,
+        usedSlugs: [],
+        poolChoiceLabel: "Pool",
+        locale: "en",
+      }),
+    );
+    expect(enter).toContain("Use an MP4, WebM, or MOV file, up to 64 MB.");
+    const enterPt = renderToStaticMarkup(
+      createElement(EntryForm, {
+        themes: [{ slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
+        pendingBallots: 0,
+        usedSlugs: [],
+        poolChoiceLabel: "Pool",
+        locale: "pt",
+      }),
+    );
+    expect(enterPt).toContain("Use um arquivo MP4, WebM ou MOV, de até 64 MB.");
   });
 
   it("marks an open deletion after 15 days and any open request after 10 days", () => {

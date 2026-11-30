@@ -195,7 +195,8 @@ describe("ban notice and account gate", () => {
     expect(privacy).not.toContain("We answer within 15 days");
     expect(ptPrivacy).toContain("reclamar à ANPD (art. 18, § 1º).");
     expect(ptPrivacy).not.toContain("Respondemos em 15 dias");
-    expect(readFileSync("components/HomeExplainer.tsx", "utf8")).toContain("Season One is scheduled to begin on 1 January 2027");
-    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain("A Season One está prevista para começar em 1º de janeiro de 2027");
+    expect(readFileSync("components/HomeExplainer.tsx", "utf8")).toContain("Season One is scheduled to open on 1 January 2027");
+    expect(readFileSync("components/HomeExplainer.tsx", "utf8")).not.toContain("without a sponsor");
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain("A Season One está prevista para abrir em 1º de janeiro de 2027");
   });
 });

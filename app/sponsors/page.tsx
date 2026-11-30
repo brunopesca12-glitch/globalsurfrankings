@@ -37,8 +37,8 @@ export default function SponsorsPage() {
             ))}
           </ul>
           <p>
-            Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free, with no sponsor
-            at launch.
+            Season One is scheduled to open on 1 January 2027. It runs from {seasonRange}. It is the league&apos;s
+            first season: worldwide and free.
           </p>
         </div>
       </section>
@@ -73,7 +73,7 @@ export default function SponsorsPage() {
         <h2 className="font-serif text-3xl">Where the brand appears</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            Season One runs from 1 January to 31 October 2027. It is worldwide, free, and opens with no sponsor. No
+            Season One is scheduled to open on 1 January 2027. It runs through 31 October 2027. It is worldwide and free. No
             presentation seat has been sold. So today no presenter brand appears on the product.
           </p>
           <p>

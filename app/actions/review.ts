@@ -189,7 +189,7 @@ export async function suspendFromReport(formData: FormData) {
   });
   if (!flag) redirect("/admin/review?error=missing");
   const { defenseWindowDays } = await import("@/lib/retention");
-  const { sendConductNotice } = await import("@/lib/mailer");
+  const { noticeOrigin, sendConductNotice } = await import("@/lib/mailer");
   const { deliverConductNotice } = await import("@/lib/conduct-notice");
   const noticedAt = new Date();
   const due = new Date(noticedAt.getTime() + defenseWindowDays() * 86_400_000);
@@ -210,7 +210,7 @@ export async function suspendFromReport(formData: FormData) {
       defenseDueAt: null,
     },
   });
-  const origin = process.env.AUTH_URL?.replace(/\/$/, "") ?? "";
+  const origin = noticeOrigin();
   const mailed = await sendConductNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: flag.entry.athlete.user.email,

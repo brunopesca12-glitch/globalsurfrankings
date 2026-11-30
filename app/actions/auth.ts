@@ -50,6 +50,9 @@ async function signInAccount(
     if (error instanceof AuthError) return { error: failure };
     throw error;
   }
+  if (typeof prisma.user.updateMany === "function") {
+    await prisma.user.updateMany({ where: { email }, data: { locale } }).catch(() => undefined);
+  }
   redirect(next);
 }
 

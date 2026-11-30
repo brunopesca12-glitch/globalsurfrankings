@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
-import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
+import { MISSING_METADATA_NOTE, decideFootage, parseFootageProbe } from "@/lib/footage";
 import { captureWindow, entryVintage, preseasonGate } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
@@ -105,7 +105,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     select: { email: true, bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
   if (account?.bannedAt) return stop("This account is closed.");
-  if (account?.suspendedAt) return stop("This account is suspended while a report is reviewed.");
+  if (account?.suspendedAt) return stop(copy(locale).suspendedReview);
   if (account?.accountStatus === "PENDING_GUARDIAN") return stop(PENDING_UPLOAD_MESSAGE);
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
@@ -141,7 +141,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   });
   if (!season) {
     return {
-      error: vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.",
+      error: vintage === 2026 ? copy(locale).decemberClosed : "Season One is not open yet.",
     };
   }
 
@@ -224,7 +224,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(day)) : { outcome: "missing" as const };
   if (gate.outcome === "outside") {
     await discardBlob(intake.blobUrl);
-    return { error: OUTSIDE_SEASON_MESSAGE };
+    return { error: copy(locale).outsideSeason };
   }
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";
   const capturedAt = gate.outcome === "inside" ? new Date(`${gate.capturedOn}T00:00:00.000Z`) : null;

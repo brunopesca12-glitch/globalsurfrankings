@@ -12,6 +12,26 @@ export type FootageDecision =
 
 const DATE_VALUE = /(\d{4})-(\d{2})-(\d{2})/;
 
+/** Capture clock in the same zone as the December window. A date with no time is kept as written. */
+export function saoPauloDayFromCapture(value: string): string | null {
+  const trimmed = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const hasZone = /[Tt].*(?:Z|[+-]\d{2}:?\d{2})$/.test(trimmed);
+  if (!hasZone) {
+    const match = DATE_VALUE.exec(trimmed);
+    return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
+  }
+  const normalized = trimmed.replace(/(\.\d{3})\d+/, "$1");
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(parsed);
+}
+
 function clean(value: string): string {
   return value.trim().replace(/^['"]|['"]$/g, "");
 }
@@ -32,8 +52,8 @@ export function parseFootageProbe(text: string): FootageFacts {
     if (!value) continue;
 
     if (key === "creation_time" || key.endsWith("creationdate") || key.endsWith("creation_time")) {
-      const match = DATE_VALUE.exec(value);
-      if (match) dates.push(`${match[1]}-${match[2]}-${match[3]}`);
+      const day = saoPauloDayFromCapture(value);
+      if (day) dates.push(day);
     }
 
     if (

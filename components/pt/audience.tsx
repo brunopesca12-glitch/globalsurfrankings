@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BIG_WAVE_NOTE } from "@/lib/big-wave";
+import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { readMinimumAge } from "@/lib/min-age";
@@ -65,7 +65,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Patrocinador</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              A Season One está prevista para começar em 1º de janeiro de 2027, sem patrocinador. Founding Presenter é o nome da apresentação da GSR.
+              A Season One está prevista para abrir em 1º de janeiro de 2027. Founding Presenter é o nome da apresentação da GSR.
             </p>
             <Link href="/pt/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Conhecer o Founding Presenter
@@ -155,8 +155,8 @@ export function PtSponsors() {
             modalidade. {modality} A semana vai de {week}. Os quadros saem toda segunda às {clock}.
           </p>
           <p>
-            A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no
-            lançamento.
+            A Season One está prevista para abrir em 1º de janeiro de 2027. Vai de {seasonRange}. É a primeira temporada
+            da liga: mundial e gratuita.
           </p>
         </div>
       </section>
@@ -187,7 +187,8 @@ export function PtSponsors() {
         <h2 className="font-serif text-3xl">Onde a marca aparece</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            A Season One corre de 1º de janeiro a 31 de outubro de 2027. É mundial, gratuita, e abre sem patrocinador.
+            A Season One está prevista para abrir em 1º de janeiro de 2027. Corre até 31 de outubro de 2027. É mundial e
+            gratuita.
             Nenhum assento de apresentação foi vendido. Por isso, hoje, nenhuma marca de apresentador aparece no
             produto.
           </p>
@@ -373,7 +374,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Maior Onda Remada</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {BIG_WAVE_NOTE} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
+          {BIG_WAVE_NOTE_PT} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
           modalidade de onda grande.
         </p>
       </section>
