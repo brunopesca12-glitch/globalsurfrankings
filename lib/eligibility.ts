@@ -9,6 +9,7 @@ export type EligibilityInput = {
   upper: boolean;
   enteredThisSeason: boolean;
   override: College | null;
+  minor?: boolean;
 };
 
 export type CollegeClaim = {
@@ -62,6 +63,7 @@ export function eligibilityFor(input: EligibilityInput): Eligibility {
     enteredThisSeason: input.enteredThisSeason,
     override: input.override,
     hasAthlete: input.hasAthlete,
+    minor: input.minor,
   });
 
   const automatic: Record<College, boolean> = {

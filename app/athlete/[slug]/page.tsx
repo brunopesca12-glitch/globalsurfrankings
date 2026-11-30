@@ -5,17 +5,52 @@ import { worldBoardHref } from "@/lib/board-link";
 import { themeBySlug } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
+import { prisma } from "@/lib/db";
 import { getPublicAthlete, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
+import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { MONEY_BLANK } from "@/lib/prize";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 
-export const metadata: Metadata = { title: "Athlete" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const athlete = await prisma.athlete.findUnique({
+    where: { slug },
+    select: { birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
+  });
+  const privateProfile = athlete
+    ? !athleteAccess({
+        birthDate: athlete.birthDate,
+        accountStatus: athlete.user.accountStatus,
+        signedUpMinor: athlete.user.signedUpMinor,
+        publicOptIn: athlete.user.publicOptIn,
+      }).publicProfile
+    : false;
+  const graph = openGraphForPrivate();
+  return {
+    title: privateProfile ? "Ranked privately" : "Athlete",
+    robots: pageRobots(privateProfile),
+    openGraph: privateProfile
+      ? { title: "Global Surf Rankings", images: graph.images }
+      : undefined,
+  };
+}
 
 export default async function AthletePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const athlete = await getPublicAthlete(slug);
   if (!athlete) notFound();
+  const account = await prisma.user.findUnique({
+    where: { id: athlete.userId },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
+  });
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
+  });
+  if (!access.publicProfile) notFound();
   const category = categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
 

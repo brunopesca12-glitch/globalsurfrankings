@@ -1,3 +1,4 @@
+import { BIG_WAVE_NOTE } from "@/lib/big-wave";
 import type { CategoryCode } from "@/lib/category";
 import { SEASON_ONE } from "@/lib/seasons";
 
@@ -52,7 +53,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     oceanOnly: false,
     poolOnly: false,
     proposedDate: false,
-    note: "Big-wave title. Paddle-in only.",
+    note: BIG_WAVE_NOTE,
   },
   {
     slug: "best-small-wave",

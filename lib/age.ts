@@ -1,17 +1,99 @@
-import { parseDateOnly } from "@/lib/category";
+import { ageOn, parseDateOnly } from "@/lib/category";
+import { appNow } from "@/lib/qa-clock";
 
-export const MINIMUM_AGE = 18;
+/** Calendar day in Brasília. Brazil has no daylight saving, so this is UTC−3. */
+export function saoPauloToday(now = appNow()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
 
-export const UNDERAGE_MESSAGE = "You must be 18 or older to create an account.";
+/** Birth date that is exactly `years` old on `todayIso`, including that birthday. */
+export function birthIsoForAge(years: number, todayIso: string): string {
+  const year = Number(todayIso.slice(0, 4)) - years;
+  const iso = `${year}${todayIso.slice(4)}`;
+  if (parseDateOnly(iso)) return iso;
+  return `${year}-02-28`;
+}
+
+export const MINIMUM_AGE = 13;
+export const ADULT_AGE = 18;
+
+export const UNDERAGE_MESSAGE = "You must be 13 or older to create an account.";
+export const GUARDIAN_EMAIL_MESSAGE =
+  "Ages 13 to 17 need a guardian's email, and it has to be different from yours.";
+export const BIRTH_DATE_MESSAGE = "Enter a valid date of birth.";
+
+/** Signup and ongoing checks use these four bands. */
+export type AgeBand = "under-13" | "13-15" | "16-17" | "18+";
+
+/** Completed years on `todayIso`. Null when the date is missing or not in the past. */
+export function completedYears(birthIso: string, todayIso: string): number | null {
+  const birth = parseDateOnly(birthIso);
+  const today = parseDateOnly(todayIso);
+  if (!birth || !today) return null;
+  if (birthIso >= todayIso) return null;
+  return ageOn(birth, today);
+}
+
+/** Band of a person on `onIso`. Age 13, 16, and 18 begin on the birthday. */
+export function ageBand(birthIso: string, onIso: string): AgeBand | null {
+  const age = completedYears(birthIso, onIso);
+  if (age == null) return null;
+  if (age < MINIMUM_AGE) return "under-13";
+  if (age <= 15) return "13-15";
+  if (age < ADULT_AGE) return "16-17";
+  return "18+";
+}
+
+export function bandNeedsGuardian(band: AgeBand): boolean {
+  return band === "13-15" || band === "16-17";
+}
 
 /** True when the person is at least `years` old on `today` (YYYY-MM-DD). */
 export function meetsMinimumAge(birthIso: string, todayIso: string, years = MINIMUM_AGE): boolean {
-  const birth = parseDateOnly(birthIso);
-  const today = parseDateOnly(todayIso);
-  if (!birth || !today) return false;
-  if (birthIso >= todayIso) return false;
-  let age = today.getUTCFullYear() - birth.getUTCFullYear();
-  const month = today.getUTCMonth() - birth.getUTCMonth();
-  if (month < 0 || (month === 0 && today.getUTCDate() < birth.getUTCDate())) age -= 1;
-  return age >= years;
+  const age = completedYears(birthIso, todayIso);
+  return age != null && age >= years;
 }
+
+export function guardianEmailError(userEmail: string, guardianEmail: string): string | null {
+  const guardian = guardianEmail.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian) || guardian.length > 120) return GUARDIAN_EMAIL_MESSAGE;
+  if (guardian === userEmail.trim().toLowerCase()) return GUARDIAN_EMAIL_MESSAGE;
+  return null;
+}
+
+export type SignupDecision =
+  | { ok: true; band: "13-15" | "16-17"; pending: true; guardianEmail: string }
+  | { ok: true; band: "18+"; pending: false; guardianEmail: null }
+  | { ok: false; error: string };
+
+/**
+ * Age for signup is the age on `todayIso` (the signup date).
+ * 13–15 and 16–17 both need a guardian. Under 13 is refused. 18+ is a normal account.
+ */
+export function decideSignup(input: {
+  birthIso: string;
+  todayIso: string;
+  email: string;
+  guardianEmail?: string | null;
+}): SignupDecision {
+  const band = ageBand(input.birthIso, input.todayIso);
+  if (band == null) return { ok: false, error: BIRTH_DATE_MESSAGE };
+  if (band === "under-13") return { ok: false, error: UNDERAGE_MESSAGE };
+  if (band === "18+") return { ok: true, band: "18+", pending: false, guardianEmail: null };
+  const guardianError = guardianEmailError(input.email, input.guardianEmail ?? "");
+  if (guardianError) return { ok: false, error: guardianError };
+  return {
+    ok: true,
+    band,
+    pending: true,
+    guardianEmail: (input.guardianEmail ?? "").trim().toLowerCase(),
+  };
+}
+
+/** Fields stored before a guardian accepts. Nothing else from the form is kept. */
+export const MINOR_SIGNUP_FIELDS = ["email", "password", "birthDate", "nickname", "guardianEmail"] as const;

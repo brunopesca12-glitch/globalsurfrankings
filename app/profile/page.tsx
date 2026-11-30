@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ProfileForm } from "@/components/Forms";
+import { optInPublicProfile } from "@/app/actions/profile";
+import { CompleteProfileForm, ProfileForm } from "@/components/Forms";
 import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 import { auth } from "@/lib/auth";
 import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { formatPoints, sexLabel, verificationLabel } from "@/lib/format";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { MONEY_BLANK } from "@/lib/prize";
+import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { dutyStatusLine } from "@/lib/tribunal";
@@ -17,9 +20,37 @@ export const metadata: Metadata = { title: "Profile" };
 export default async function ProfilePage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
+  });
+  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await getAthleteByUser(session.user.id);
 
   if (!athlete) {
+    if (account?.role !== "ADMIN" && account?.birthDate) {
+      return (
+        <div className="mx-auto max-w-xl px-5 py-12">
+          <h1 className="font-serif text-5xl">Finish your profile</h1>
+          <p className="mt-4 text-ink/75">
+            Your guardian has accepted. Choose an edition to enter a wave. The date of birth from signup stays as it is.
+            The public name is your nickname.
+          </p>
+          <div className="mt-8">
+            <CompleteProfileForm
+              privateProfile={
+                !athleteAccess({
+                  birthDate: account.birthDate,
+                  accountStatus: "ACTIVE",
+                  signedUpMinor: account.signedUpMinor,
+                  publicOptIn: account.publicOptIn,
+                }).publicProfile
+              }
+            />
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">The house does not compete</h1>
@@ -30,6 +61,12 @@ export default async function ProfilePage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
+  });
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
 
@@ -55,7 +92,19 @@ export default async function ProfilePage() {
       <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       <p className="mt-3 text-sm">{dutyStatusLine(queue.pending)}</p>
       <p className="mt-2 text-sm text-ink/60">
-        Sex and date of birth stay fixed after signup. The date is stored to check that you are 18 or older and to set the division. It is not published.
+        Sex and date of birth stay fixed after signup. You cannot change the date. The desk can correct a mistake. It sets
+        the division and it is not published.
+        {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (
+          <form action={optInPublicProfile} className="mt-4">
+            <p>You are 18. Your profile and videos stay private until you opt in.</p>
+            <button className="mt-2 border border-ocean px-3 py-2 text-ocean" type="submit">
+              Make my profile and videos public
+            </button>
+          </form>
+        ) : null}
+        {access.visibility === "ranked-private"
+          ? " Until you turn 18 your waves are ranked under your nickname, with no public video and no public profile. Search engines are asked not to index those pages. Your guardian can delete the account from the link we emailed."
+          : ""}
       </p>
       <div className="mt-8">
         <ProfileForm
@@ -65,8 +114,10 @@ export default async function ProfilePage() {
           country={athlete.country}
           bio={athlete.bio ?? ""}
           hashtags={athlete.hashtags.join(", ")}
-        walletNetwork={athlete.walletNetwork ?? ""}
-        walletAddress={athlete.walletAddress ?? ""}
+          walletNetwork={athlete.walletNetwork ?? ""}
+          walletAddress={athlete.walletAddress ?? ""}
+          showWallet={access.wallet}
+          privateProfile={!access.publicProfile}
         />
       </div>
       <section className="mt-10">

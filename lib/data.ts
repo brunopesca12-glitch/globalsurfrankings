@@ -7,6 +7,7 @@ import { deriveLeaderboard } from "@/lib/leaderboard";
 import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { SEASON_ONE } from "@/lib/seasons";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
@@ -21,8 +22,12 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       category,
       sex,
       status: { in: ["SUBMITTED", "PLACED"] },
+      athlete: { user: { accountStatus: "ACTIVE" } },
     },
-    include: { athlete: true, placement: true },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      placement: true,
+    },
     orderBy: { createdAt: "asc" },
   });
 
@@ -58,6 +63,8 @@ export type RankingRow = {
   hashtags: string[];
   points: number;
   results: number;
+  /** False while the athlete is under 18. The nickname still ranks. */
+  publicProfile: boolean;
 };
 
 export function pointsForAthlete(
@@ -78,8 +85,13 @@ export async function getSeasonRankings() {
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
       status: { in: ["SUBMITTED", "PLACED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
+      athlete: { user: { accountStatus: "ACTIVE" } },
     },
-    include: { athlete: true, placement: true, theme: { select: { slug: true } } },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      placement: true,
+      theme: { select: { slug: true } },
+    },
   });
 
   const field = new Map<string, number>();
@@ -111,6 +123,12 @@ export async function getSeasonRankings() {
         verification: entry.athlete.verification,
         city: entry.athlete.city,
         hashtags: entry.athlete.hashtags,
+        publicProfile: athleteAccess({
+          birthDate: entry.athlete.birthDate,
+          accountStatus: entry.athlete.user.accountStatus,
+          signedUpMinor: entry.athlete.user.signedUpMinor,
+          publicOptIn: entry.athlete.user.publicOptIn,
+        }).publicProfile,
       });
     }
   }
@@ -169,10 +187,28 @@ const CURRENT_ENTRY = {
 };
 
 export async function listVideos() {
-  return prisma.entry.findMany({
-    where: { status: "PLACED", season: { vintage: SEASON_ONE.vintage, countsForRanking: true }, ...CURRENT_ENTRY },
-    include: { athlete: true, theme: true, placement: true },
+  const rows = await prisma.entry.findMany({
+    where: {
+      status: "PLACED",
+      season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
+      ...CURRENT_ENTRY,
+      athlete: { user: { accountStatus: "ACTIVE" } },
+    },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      theme: true,
+      placement: true,
+    },
     orderBy: { createdAt: "desc" },
+  });
+  return rows.filter((row) => {
+    const access = athleteAccess({
+      birthDate: row.athlete.birthDate,
+      accountStatus: row.athlete.user.accountStatus,
+      signedUpMinor: row.athlete.user.signedUpMinor,
+      publicOptIn: row.athlete.user.publicOptIn,
+    });
+    return access.publicVideo;
   });
 }
 
@@ -199,9 +235,22 @@ export async function getVideo(id: string) {
 }
 
 export async function listHashtags() {
-  const athletes = await prisma.athlete.findMany({ select: { hashtags: true } });
+  const athletes = await prisma.athlete.findMany({
+    select: {
+      hashtags: true,
+      birthDate: true,
+      user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+    },
+  });
   const tags = new Set<string>();
   for (const athlete of athletes) {
+    const access = athleteAccess({
+      birthDate: athlete.birthDate,
+      accountStatus: athlete.user.accountStatus,
+      signedUpMinor: athlete.user.signedUpMinor,
+      publicOptIn: athlete.user.publicOptIn,
+    });
+    if (!access.publicProfile) continue;
     for (const tag of athlete.hashtags) tags.add(tag);
   }
   return [...tags].sort();

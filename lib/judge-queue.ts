@@ -3,6 +3,8 @@ import { randomInt } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
+import { ageBand, saoPauloToday } from "@/lib/age";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { isoWeek } from "@/lib/iso-week";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
@@ -76,9 +78,16 @@ async function lockWeek(tx: Tx, userId: string, isoYear: number, isoWeekNumber: 
 export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSession> => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { seats: true, athlete: { select: { id: true } } },
+    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
   if (!user) return EMPTY;
+  if (user.accountStatus === "PENDING_GUARDIAN") {
+    return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
+  }
+  const openedBirth = user.athlete?.birthDate ?? user.birthDate;
+  const minor =
+    user.signedUpMinor ||
+    (openedBirth != null && ageBand(openedBirth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
 
   const ctx = await loadJudgeContext();
   const week = isoWeek(new Date());
@@ -100,6 +109,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
       override: fresh.collegeOverride,
       hasAthlete: athleteId != null,
+      minor,
     });
 
     const existing = await tx.ballot.findMany({
@@ -220,9 +230,16 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
 async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: number): Promise<JudgeSession> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { seats: true, athlete: { select: { id: true } } },
+    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
   if (!user) return EMPTY;
+  if (user.accountStatus === "PENDING_GUARDIAN") {
+    return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
+  }
+  const birth = user.athlete?.birthDate ?? user.birthDate;
+  const minor =
+    user.signedUpMinor ||
+    (birth != null && ageBand(birth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
   const college = resolveCollege({
@@ -233,10 +250,12 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
     override: user.collegeOverride,
     hasAthlete: athleteId != null,
+    minor,
   });
   const seat = eligibilityFor({
     role: user.role,
     hasAthlete: athleteId != null,
+    minor,
     seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
     seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
     upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
@@ -308,7 +327,14 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     rankedSealed,
     streak: judgingStreak(sealedWeeks, new Date()),
     onboarded: user.judgeOnboardedAt != null,
-    namePublic: user.judgeNamePublic,
+    namePublic:
+      athleteAccess({
+        birthDate: user.athlete?.birthDate ?? user.birthDate,
+        accountStatus: user.accountStatus,
+        signedUpMinor: user.signedUpMinor,
+        publicOptIn: user.publicOptIn,
+      }).judgeNamePublic &&
+      user.judgeNamePublic,
     panel: college ? panelName(college) : null,
     destination: shown.destination,
   };
@@ -579,9 +605,13 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
   if (!canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) return false;
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { seats: true, athlete: { select: { id: true } } },
+    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
-  if (!user) return false;
+  if (!user || user.accountStatus === "PENDING_GUARDIAN") return false;
+  const seatBirth = user.athlete?.birthDate ?? user.birthDate;
+  const minorSeat =
+    user.signedUpMinor ||
+    (seatBirth != null && ageBand(seatBirth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
   const college = resolveCollege({
@@ -591,6 +621,7 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
     upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
     enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
     override: user.collegeOverride,
+    minor: minorSeat,
     hasAthlete: athleteId != null,
   });
   const forbidden = forbiddenForAthlete(athleteId, ctx.athletes, ctx.entryEditions);

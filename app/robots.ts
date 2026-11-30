@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/", "/enter", "/my-waves", "/profile", "/judge", "/invite"],
+      disallow: ["/admin", "/api/", "/enter", "/my-waves", "/profile", "/judge", "/invite", "/guardian"],
     },
     sitemap: "https://gsr.surf/sitemap.xml",
   };

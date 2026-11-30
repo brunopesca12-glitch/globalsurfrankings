@@ -1,3 +1,4 @@
+import { ageBand, saoPauloToday } from "@/lib/age";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { payoutsEnabled } from "@/lib/prize";
 import { SEASON_ONE } from "@/lib/seasons";
@@ -69,6 +70,7 @@ export async function loadPublication(): Promise<Publication> {
       isoWeek: row.entry.isoWeek,
       walletNetwork: row.athlete.walletNetwork,
       walletAddress: row.athlete.walletAddress,
+      minor: personIsMinor(row.athlete.birthDate),
     });
   }
 
@@ -88,6 +90,7 @@ export async function loadPublication(): Promise<Publication> {
     isoWeek: ballot.isoWeek,
     walletNetwork: ballot.user.athlete?.walletNetwork ?? null,
     walletAddress: ballot.user.athlete?.walletAddress ?? null,
+    minor: personIsMinor(ballot.user.athlete?.birthDate ?? ballot.user.birthDate),
   }));
 
   return buildPublication({
@@ -103,6 +106,12 @@ export async function loadPublication(): Promise<Publication> {
     }),
     ballots: judgeBallots,
   });
+}
+
+function personIsMinor(birth: Date | null | undefined): boolean {
+  if (!birth) return false;
+  const band = ageBand(birth.toISOString().slice(0, 10), saoPauloToday());
+  return band != null && band !== "18+";
 }
 
 function judgeLabel(user: {

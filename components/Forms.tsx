@@ -5,7 +5,10 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { login, register, type FormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
-import { updateProfile, type ProfileState } from "@/app/actions/profile";
+import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
+import { ageBand, saoPauloToday } from "@/lib/age";
+import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
+import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { dutyStatusLine } from "@/lib/tribunal";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
@@ -30,6 +33,68 @@ function useSubmitLock(state: { error: string | null }) {
     submit(formData);
   }
   return { locked, guard };
+}
+
+export function BirthDateField() {
+  const [birth, setBirth] = useState("");
+  const today = saoPauloToday();
+  const band = birth ? ageBand(birth, today) : null;
+  return (
+    <label className="block text-sm">
+      Date of birth
+      <input
+        className={field}
+        name="birthDate"
+        type="date"
+        required
+        value={birth}
+        onChange={(event) => setBirth(event.target.value)}
+      />
+      <span className="mt-1 block text-xs text-ink/60">
+        {band === "13-15" || band === "16-17"
+          ? "Ages 13 to 17 need a guardian's email. You cannot change this date later."
+          : band === "under-13"
+            ? "You must be 13 or older to create an account."
+            : "We use this date to place the account. You cannot change it later."}
+      </span>
+    </label>
+  );
+}
+
+export function CompleteProfileForm({ privateProfile = false }: { privateProfile?: boolean }) {
+  const [state, action, pending] = useActionState(completeAthleteProfile, { error: null, saved: false } satisfies ProfileState);
+  return (
+    <form action={action} className="space-y-4">
+      <ErrorNote message={state.error} />
+      {state.saved ? <p className="text-sm text-ocean">Profile saved. You can enter a wave.</p> : null}
+      <label className="block text-sm">
+        Edition
+        <select className={field} name="sex" defaultValue="M">
+          <option value="M">Men</option>
+          <option value="W">Women</option>
+        </select>
+      </label>
+      <label className="block text-sm">
+        Country
+        <input className={field} name="country" defaultValue="BR" maxLength={2} required />
+      </label>
+      {privateProfile ? null : (
+        <>
+          <label className="block text-sm">
+            City
+            <input className={field} name="city" maxLength={80} />
+          </label>
+          <label className="block text-sm">
+            Club
+            <input className={field} name="club" maxLength={80} />
+          </label>
+        </>
+      )}
+      <button className={button} type="submit" disabled={pending}>
+        {pending ? "Saving…" : "Save profile"}
+      </button>
+    </form>
+  );
 }
 
 export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
@@ -62,12 +127,19 @@ export function LoginForm({ callbackUrl = "" }: { callbackUrl?: string }) {
 export function RegisterForm() {
   const [state, action, pending] = useActionState(register, { error: null } satisfies FormState);
   const { locked, guard } = useSubmitLock(state);
+  const [birth, setBirth] = useState("");
+  const today = saoPauloToday();
+  const band = birth ? ageBand(birth, today) : null;
+  const minor = band === "13-15" || band === "16-17";
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
       <ErrorNote message={state.error} />
       <label className="block text-sm">
-        Name
-        <input className={field} name="displayName" required minLength={2} maxLength={80} />
+        Nickname
+        <input className={field} name="displayName" required minLength={2} maxLength={80} autoComplete="nickname" />
+        <span className="mt-1 block text-xs text-ink/60">
+          This is the name on the boards. A pseudonym is allowed. We do not ask for a legal name.
+        </span>
       </label>
       <label className="block text-sm">
         Email
@@ -77,49 +149,77 @@ export function RegisterForm() {
         Password
         <input className={field} name="password" type="password" autoComplete="new-password" minLength={8} required />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          Edition
-          <select className={field} name="sex" defaultValue="M">
-            <option value="M">Men</option>
-            <option value="W">Women</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          Date of birth
-          <input className={field} name="birthDate" type="date" required />
-          <span className="mt-1 block text-xs text-ink/60">You must be 18 or older. We store the date only to check that and your division.</span>
-        </label>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          Country
-          <input className={field} name="country" defaultValue="BR" maxLength={2} required />
-        </label>
-        <label className="block text-sm">
-          City
-          <input className={field} name="city" maxLength={80} />
-        </label>
-      </div>
-      <fieldset className="space-y-3 border border-line px-3 py-3">
-        <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
-        <p className="text-xs text-ink/60">
-          Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column is
-          blank.
+      <label className="block text-sm">
+        Date of birth
+        <input
+          className={field}
+          name="birthDate"
+          type="date"
+          required
+          value={birth}
+          onChange={(event) => setBirth(event.target.value)}
+        />
+        <span className="mt-1 block text-xs text-ink/60">
+          {band
+            ? "You cannot change this date later."
+            : "We use this date to place the account. You cannot change it later."}
+        </span>
+      </label>
+      {band === "under-13" ? (
+        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">
+          You must be 13 or older to create an account.
         </p>
+      ) : null}
+      {minor ? (
         <label className="block text-sm">
-          Network
-          <select className={field} name="walletNetwork" defaultValue="ethereum">
-            <option value="ethereum">Ethereum</option>
-            <option value="solana">Solana</option>
-            <option value="other">Other stablecoin network</option>
-          </select>
+          Guardian&apos;s email
+          <input className={field} name="guardianEmail" type="email" autoComplete="off" required />
+          <span className="mt-1 block text-xs text-ink/60">
+            A parent or guardian. It has to be different from your email. We send them one link to accept and one link
+            to delete the account. Until they accept, you can sign in and you cannot enter a wave.
+          </span>
         </label>
-        <label className="block text-sm">
-          Address
-          <input className={field} name="walletAddress" autoComplete="off" placeholder="Optional until a payout" />
-        </label>
-      </fieldset>
+      ) : null}
+      {minor || band === "under-13" ? null : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              Edition
+              <select className={field} name="sex" defaultValue="M">
+                <option value="M">Men</option>
+                <option value="W">Women</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              Country
+              <input className={field} name="country" defaultValue="BR" maxLength={2} required />
+            </label>
+          </div>
+          <label className="block text-sm">
+            City
+            <input className={field} name="city" maxLength={80} />
+          </label>
+          <fieldset className="space-y-3 border border-line px-3 py-3">
+            <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
+            <p className="text-xs text-ink/60">
+              Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
+              is blank.
+            </p>
+            <label className="block text-sm">
+              Network
+              <select className={field} name="walletNetwork" defaultValue="ethereum">
+                <option value="ethereum">Ethereum</option>
+                <option value="solana">Solana</option>
+                <option value="other">Other stablecoin network</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              Address
+              <input className={field} name="walletAddress" autoComplete="off" placeholder="Optional until a payout" />
+            </label>
+          </fieldset>
+        </>
+      )}
       <label className="flex items-start gap-2 text-sm">
         <input className="mt-1" type="checkbox" name="rules" required />
         <span>
@@ -160,6 +260,8 @@ export function ProfileForm({
   hashtags,
   walletNetwork,
   walletAddress,
+  showWallet = true,
+  privateProfile = false,
 }: {
   displayName: string;
   city: string;
@@ -169,6 +271,8 @@ export function ProfileForm({
   hashtags: string;
   walletNetwork: string;
   walletAddress: string;
+  showWallet?: boolean;
+  privateProfile?: boolean;
 }) {
   const [state, action, pending] = useActionState(updateProfile, { error: null, saved: false } satisfies ProfileState);
   return (
@@ -176,50 +280,63 @@ export function ProfileForm({
       <ErrorNote message={state.error} />
       {state.saved ? <p className="text-sm text-ocean">Profile saved.</p> : null}
       <label className="block text-sm">
-        Name
+        Nickname
         <input className={field} name="displayName" defaultValue={displayName} required />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          City
-          <input className={field} name="city" defaultValue={city} />
-        </label>
-        <label className="block text-sm">
-          Club
-          <input className={field} name="club" defaultValue={club} />
-        </label>
-      </div>
+      {privateProfile ? null : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              City
+              <input className={field} name="city" defaultValue={city} />
+            </label>
+            <label className="block text-sm">
+              Club
+              <input className={field} name="club" defaultValue={club} />
+            </label>
+          </div>
+          <label className="block text-sm">
+            Hashtags
+            <input className={field} name="hashtags" defaultValue={hashtags} placeholder="ipanema, brazil" />
+          </label>
+        </>
+      )}
       <label className="block text-sm">
         Country
         <input className={field} name="country" defaultValue={country} maxLength={2} required />
       </label>
-      <label className="block text-sm">
-        Hashtags
-        <input className={field} name="hashtags" defaultValue={hashtags} placeholder="ipanema, brazil" />
-      </label>
-      <fieldset className="space-y-3 border border-line px-3 py-3">
-        <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
+      {privateProfile ? (
         <p className="text-xs text-ink/60">
-          Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column is
-          blank.
+          City, club, a note, and hashtags stay off a private profile. They are cleared until you opt in after you turn 18.
         </p>
+      ) : null}
+      {showWallet ? (
+        <fieldset className="space-y-3 border border-line px-3 py-3">
+          <legend className="px-1 text-sm">US dollar (stablecoin) wallet</legend>
+          <p className="text-xs text-ink/60">
+            Public address only. Never paste a seed phrase or a private key. Prize money is not paid while that column
+            is blank.
+          </p>
+          <label className="block text-sm">
+            Network
+            <select className={field} name="walletNetwork" defaultValue={walletNetwork || "ethereum"}>
+              <option value="ethereum">Ethereum</option>
+              <option value="solana">Solana</option>
+              <option value="other">Other stablecoin network</option>
+            </select>
+          </label>
+          <label className="block text-sm">
+            Address
+            <input className={field} name="walletAddress" defaultValue={walletAddress} autoComplete="off" />
+          </label>
+        </fieldset>
+      ) : null}
+      {privateProfile ? null : (
         <label className="block text-sm">
-          Network
-          <select className={field} name="walletNetwork" defaultValue={walletNetwork || "ethereum"}>
-            <option value="ethereum">Ethereum</option>
-            <option value="solana">Solana</option>
-            <option value="other">Other stablecoin network</option>
-          </select>
+          Note
+          <textarea className={field} name="bio" defaultValue={bio} rows={3} maxLength={280} />
         </label>
-        <label className="block text-sm">
-          Address
-          <input className={field} name="walletAddress" defaultValue={walletAddress} autoComplete="off" />
-        </label>
-      </fieldset>
-      <label className="block text-sm">
-        Note
-        <textarea className={field} name="bio" defaultValue={bio} rows={3} maxLength={280} />
-      </label>
+      )}
       <button className={button} type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save profile"}
       </button>
@@ -240,6 +357,7 @@ export function EntryForm({
   usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
+  privateUpload = false,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -247,6 +365,7 @@ export function EntryForm({
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
+  privateUpload?: boolean;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -275,10 +394,11 @@ export function EntryForm({
       const { upload } = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
       const blob = await upload(`waves/${safeName}`, file, {
-        access: "public",
+        access: ORIGINAL_BLOB_ACCESS,
         handleUploadUrl: "/api/video-upload",
         contentType: file.type || "video/mp4",
         multipart: file.size > 8 * 1024 * 1024,
+        clientPayload: JSON.stringify({ theme }),
       });
       const data = new FormData(form);
       data.delete("video");
@@ -321,6 +441,13 @@ export function EntryForm({
             </option>
           ))}
         </select>
+        {theme === BIG_WAVE_SLUG ? <span className="mt-1 block text-xs text-ink/60">{BIG_WAVE_NOTE}</span> : null}
+        {privateUpload ? (
+          <label className="mt-3 flex items-start gap-2 text-sm">
+            <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
+            <span>This video shows no coordinates, address, school, or names.</span>
+          </label>
+        ) : null}
       </label>
       <fieldset className="text-sm">
         <legend className="mb-2">Environment</legend>

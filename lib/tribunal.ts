@@ -48,13 +48,18 @@ export function resolveCollege(input: {
   override?: College | null;
   /** A verified athlete profile. Without one, only an invited seat or an override counts. */
   hasAthlete?: boolean;
+  /** Under 18. Paid colleges (Chamber, Ranked, Upper) stay closed. */
+  minor?: boolean;
 }): College | null {
-  if (input.override) return input.override;
-  if (input.seatedChamber) return "CHAMBER";
-  if (input.seatedRanked) return "RANKED";
+  const minor = input.minor === true;
+  if (input.override && !(minor && (input.override === "CHAMBER" || input.override === "RANKED" || input.override === "UPPER"))) {
+    return input.override;
+  }
+  if (!minor && input.seatedChamber) return "CHAMBER";
+  if (!minor && input.seatedRanked) return "RANKED";
   if (input.role === "ADMIN") return null;
   if (input.hasAthlete === false) return null;
-  if (input.upper) return "UPPER";
+  if (!minor && input.upper) return "UPPER";
   if (input.enteredThisSeason) return "ATHLETES";
   return "PUBLIC";
 }

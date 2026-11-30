@@ -22,6 +22,12 @@ export async function eraseAccount(userId: string): Promise<{ commitsKept: numbe
   });
   if (!user) return { commitsKept: 0, blobs: 0 };
 
+  const guardian = await prisma.guardian.findUnique({ where: { userId }, select: { email: true } });
+  const outboxTo = [user.email, guardian?.email].filter((email): email is string => Boolean(email));
+  if (outboxTo.length > 0) {
+    await prisma.emailOutbox.deleteMany({ where: { toEmail: { in: outboxTo } } });
+  }
+
   const entries = user.athlete?.entries ?? [];
   const blobs = blobUrlsToDelete(entries.map((entry) => entry.videoUrl));
   if (process.env.BLOB_READ_WRITE_TOKEN) {

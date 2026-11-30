@@ -4,6 +4,7 @@ import { THEMES } from "../lib/catalogue";
 import { PRESEASON, SEASON_ONE } from "../lib/seasons";
 import { isoWeek } from "../lib/iso-week";
 import { readSeedDemoPassword } from "./demo-password";
+import { seedQaMinors } from "./qa-fixtures";
 
 const prisma = new PrismaClient();
 
@@ -212,6 +213,12 @@ async function main() {
   await prisma.theme.deleteMany();
   await prisma.season.deleteMany();
   await prisma.athlete.deleteMany();
+  await prisma.guardianConsent.deleteMany();
+  await prisma.guardianToken.deleteMany();
+  await prisma.guardian.deleteMany();
+  await prisma.dobAudit.deleteMany();
+  await prisma.emailOutbox.deleteMany();
+  await prisma.passwordResetToken.deleteMany();
   await prisma.user.deleteMany();
 
   const week = isoWeek(dateOnly("2027-03-02"));
@@ -419,8 +426,10 @@ async function main() {
     });
   }
 
+  await seedQaMinors(prisma, passwordHash);
+
   console.log(
-    `Seeded Season ${SEASON_ONE.vintage}. Demo credentials are provided privately; never commit passwords.`,
+    `Seeded Season ${SEASON_ONE.vintage}. Demo credentials are provided privately; never commit passwords. QA ages: qa.pending@gsr.surf (15, waiting) and qa.accepted@gsr.surf (17, accepted). No under-13 account.`,
   );
 }
 

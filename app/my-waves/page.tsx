@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { worldBoardHref } from "@/lib/board-link";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
@@ -19,6 +20,11 @@ export const metadata: Metadata = { title: "My waves" };
 export default async function MyEntriesPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { accountStatus: true },
+  });
+  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await getAthleteByUser(session.user.id);
   if (!athlete) redirect("/profile");
 

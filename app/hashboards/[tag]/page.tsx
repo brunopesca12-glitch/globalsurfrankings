@@ -5,7 +5,9 @@ import { DEMO_THEME_SLUG, themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
 import { EDITIONS } from "@/lib/constitution";
 import { getHashtagBoard, listHashtags } from "@/lib/data";
+import { BoardName } from "@/components/BoardName";
 import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
+import { athleteAccess } from "@/lib/minor-privacy";
 import { normalizeHashtag } from "@/lib/leaderboard";
 
 export const metadata: Metadata = { title: "Hashboard" };
@@ -83,20 +85,28 @@ export default async function HashboardPage({
                 .
               </li>
             ) : (
-              board.rows.map((row) => (
+              board.rows.map((row) => {
+                const access = athleteAccess({
+                  birthDate: row.athlete.birthDate,
+                  accountStatus: row.athlete.user.accountStatus,
+                  signedUpMinor: row.athlete.user.signedUpMinor,
+                  publicOptIn: row.athlete.user.publicOptIn,
+                });
+                return (
                 <li key={row.athleteId} className="flex items-baseline justify-between gap-4 px-3 py-3 text-sm">
                   <span>
                     <span className="mr-3 font-serif text-2xl">{row.derivedPlace}</span>
-                    <Link href={`/athlete/${row.athlete.slug}`} className="hover:text-ocean">
-                      {row.athlete.displayName}
-                    </Link>
+                    <BoardName name={row.athlete.displayName} slug={row.athlete.slug} publicProfile={access.publicProfile} />
                     <span className="ml-2 text-xs uppercase tracking-wider text-ink/50">
-                      {verificationLabel(row.athlete.verification)} · world {ordinal(row.worldPlace)}
+                      {access.publicProfile
+                        ? `${verificationLabel(row.athlete.verification)} · world ${ordinal(row.worldPlace)}`
+                        : `Ranked privately · world ${ordinal(row.worldPlace)}`}
                     </span>
                   </span>
                   <span>{formatPoints(row.points)}</span>
                 </li>
-              ))
+                );
+              })
             )}
           </ol>
         </>

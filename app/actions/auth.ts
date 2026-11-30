@@ -6,11 +6,16 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeCallback } from "@/lib/auth-redirect";
-import { UNDERAGE_MESSAGE, meetsMinimumAge } from "@/lib/age";
+import { cookies } from "next/headers";
+import { BIRTH_DATE_MESSAGE, decideSignup, saoPauloToday, ageBand } from "@/lib/age";
+import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
+import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+
+const UNDERAGE_LOCK = "You must be 13 or older to create an account. Try again in an hour.";
 import { slugify } from "@/lib/slug";
 import { parseWallet } from "@/lib/wallet";
 
@@ -52,13 +57,19 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   if (!parsed.success) return { error: "Invalid email or password." };
 
   const email = parsed.data.email.toLowerCase();
-  const existing = await prisma.user.findUnique({ where: { email }, select: { bannedAt: true, passwordHash: true } });
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { bannedAt: true, passwordHash: true, accountStatus: true },
+  });
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
     if (matches) return { error: "This account is closed." };
   }
 
-  const redirectTo = safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
+  const redirectTo =
+    existing?.accountStatus === "PENDING_GUARDIAN"
+      ? "/guardian"
+      : safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
   return signInAccount(email, parsed.data.password, redirectTo);
 }
 
@@ -66,9 +77,9 @@ const signup = z.object({
   displayName: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(120),
   password: z.string().min(8).max(72),
-  sex: z.enum(["M", "W"]),
+  sex: z.enum(["M", "W"]).optional(),
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  country: z.string().trim().regex(/^[A-Za-z]{2}$/),
+  country: z.string().trim().max(2).optional(),
   city: z.string().trim().max(80).optional(),
   pro: z.boolean(),
   walletNetwork: z.string().optional(),
@@ -87,9 +98,9 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     displayName: formData.get("displayName"),
     email: formData.get("email"),
     password: formData.get("password"),
-    sex: formData.get("sex"),
+    sex: formData.get("sex") || undefined,
     birthDate: formData.get("birthDate"),
-    country: formData.get("country") || "BR",
+    country: String(formData.get("country") ?? ""),
     city: String(formData.get("city") ?? ""),
     pro: formData.get("pro") === "on",
     walletNetwork: String(formData.get("walletNetwork") ?? ""),
@@ -97,18 +108,46 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   });
   if (!parsed.success) return { error: "Check the fields. The password needs 8 characters." };
 
-  const walletText = parsed.data.walletAddress?.trim() ?? "";
+  const jar = await cookies();
+  if (jar.get("gsr-underage")?.value === "1") return { error: UNDERAGE_LOCK };
+  const birthDate = parseDateOnly(parsed.data.birthDate);
+  const today = saoPauloToday();
+  const decision = decideSignup({
+    birthIso: parsed.data.birthDate,
+    todayIso: today,
+    email: parsed.data.email,
+    guardianEmail: String(formData.get("guardianEmail") ?? ""),
+  });
+  if (!decision.ok) {
+    if (decision.error.includes("13 or older")) {
+      jar.set("gsr-underage", "1", { httpOnly: true, sameSite: "lax", maxAge: 60 * 60, path: "/" });
+    }
+    return { error: decision.error };
+  }
+  if (!birthDate) return { error: BIRTH_DATE_MESSAGE };
+  const nickname = decision.pending ? minorNickname(parsed.data.displayName) : parsed.data.displayName;
+  if (!nickname) return { error: NICKNAME_MESSAGE };
+  if (decision.pending) {
+    const guardianUser = await prisma.user.findUnique({
+      where: { email: decision.guardianEmail },
+      select: { birthDate: true },
+    });
+    const guardianBand = guardianUser?.birthDate ? ageBand(guardianUser.birthDate.toISOString().slice(0, 10), today) : null;
+    if (guardianBand && guardianBand !== "18+") {
+      return { error: "That guardian email belongs to an account under 18." };
+    }
+  }
+  const country = (parsed.data.country ?? "").toUpperCase();
+  if (!decision.pending) {
+    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose an edition." };
+    if (!/^[A-Z]{2}$/.test(country)) return { error: "Enter a two-letter country code." };
+  }
+
+  const walletText = decision.pending ? "" : (parsed.data.walletAddress?.trim() ?? "");
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
     return { error: "That wallet address does not match the network. Paste the public address only." };
   }
-
-  const birthDate = parseDateOnly(parsed.data.birthDate);
-  const today = new Date().toISOString().slice(0, 10);
-  if (!birthDate || parsed.data.birthDate >= today) {
-    return { error: "Enter a valid date of birth." };
-  }
-  if (!meetsMinimumAge(parsed.data.birthDate, today)) return { error: UNDERAGE_MESSAGE };
 
   if (formData.get("rules") !== "on") {
     return { error: "Tick the box to agree to the competition rules." };
@@ -121,46 +160,88 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (taken) {
     const samePassword = await compare(parsed.data.password, taken.passwordHash);
     if (!samePassword) return { error: "An account with that email already exists." };
-    return signInAccount(email, parsed.data.password, "/judge", "Account created, but sign-in failed. Try signing in.");
+    return signInAccount(
+      email,
+      parsed.data.password,
+      taken.accountStatus === "PENDING_GUARDIAN" ? "/guardian" : "/judge",
+      "Account created, but sign-in failed. Try signing in.",
+    );
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
-  const slug = await uniqueSlug(parsed.data.displayName);
   try {
-  await prisma.user.create({
-    data: {
-      email,
-      name: parsed.data.displayName,
-      passwordHash,
-      role: "ATHLETE",
-      termsAcceptedAt: accepted.termsAcceptedAt,
-      termsVersion: accepted.termsVersion,
-      athlete: {
-        create: {
-          displayName: parsed.data.displayName,
-          slug,
-          sex: parsed.data.sex,
+    if (decision.pending) {
+      const user = await prisma.user.create({
+        data: {
+          email,
+          name: nickname,
+          passwordHash,
+          role: "ATHLETE",
+          accountStatus: "PENDING_GUARDIAN",
           birthDate,
-          country: parsed.data.country.toUpperCase(),
-          city: parsed.data.city || null,
-          verification: parsed.data.pro ? "VERIFIED_PRO" : "VERIFIED",
-          walletNetwork: wallet?.network ?? null,
-          walletAddress: wallet?.address ?? null,
-          hashtags: [],
-          judgingDutyCurrent: true,
+          signedUpMinor: true,
+          judgeNamePublic: false,
+          termsAcceptedAt: accepted.termsAcceptedAt,
+          termsVersion: accepted.termsVersion,
+          guardian: { create: { email: decision.guardianEmail, signupBand: decision.band } },
         },
-      },
-    },
-  });
+      });
+      await sendGuardianConsentEmail({
+        userId: user.id,
+        nickname,
+        guardianEmail: decision.guardianEmail,
+        band: decision.band,
+      });
+    } else {
+      const slug = await uniqueSlug(nickname);
+      await prisma.user.create({
+        data: {
+          email,
+          name: nickname,
+          passwordHash,
+          role: "ATHLETE",
+          accountStatus: "ACTIVE",
+          birthDate,
+          signedUpMinor: false,
+          termsAcceptedAt: accepted.termsAcceptedAt,
+          termsVersion: accepted.termsVersion,
+          athlete: {
+            create: {
+              displayName: nickname,
+              slug,
+              sex: parsed.data.sex!,
+              birthDate,
+              country,
+              city: parsed.data.city || null,
+              verification: parsed.data.pro ? "VERIFIED_PRO" : "VERIFIED",
+              walletNetwork: wallet?.network ?? null,
+              walletAddress: wallet?.address ?? null,
+              hashtags: [],
+              judgingDutyCurrent: true,
+            },
+          },
+        },
+      });
+    }
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const existing = await prisma.user.findUnique({ where: { email } });
       const samePassword = existing ? await compare(parsed.data.password, existing.passwordHash) : false;
-      if (!samePassword) return { error: "An account with that email already exists." };
-      return signInAccount(email, parsed.data.password, "/judge", "Account created, but sign-in failed. Try signing in.");
+      if (!existing || !samePassword) return { error: "An account with that email already exists." };
+      return signInAccount(
+        email,
+        parsed.data.password,
+        existing.accountStatus === "PENDING_GUARDIAN" ? "/guardian" : "/judge",
+        "Account created, but sign-in failed. Try signing in.",
+      );
     }
     throw error;
   }
 
-  return signInAccount(email, parsed.data.password, "/judge", "Account created, but sign-in failed. Try signing in.");
+  return signInAccount(
+    email,
+    parsed.data.password,
+    decision.pending ? "/guardian" : "/judge",
+    "Account created, but sign-in failed. Try signing in.",
+  );
 }

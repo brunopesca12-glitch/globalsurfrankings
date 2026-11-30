@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { ordinal } from "@/lib/format";
+import { athleteAccess, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +10,41 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const entry = await prisma.entry.findFirst({
     where: { id, status: "PLACED", placement: { isNot: null } },
-    include: { athlete: true, theme: true, placement: true },
+    include: {
+      athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
+      theme: true,
+      placement: true,
+    },
   });
   if (!entry?.placement) return new Response("Not found", { status: 404 });
+  const access = athleteAccess({
+    birthDate: entry.athlete.birthDate,
+    accountStatus: entry.athlete.user.accountStatus,
+    signedUpMinor: entry.athlete.user.signedUpMinor,
+    publicOptIn: entry.athlete.user.publicOptIn,
+  });
+  if (!access.publicVideo) {
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+            background: "#0d3a48",
+            color: "#f4efe6",
+            padding: "72px",
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 28, letterSpacing: 6 }}>GLOBAL SURF RANKINGS</div>
+          <div style={{ display: "flex", fontSize: 64, marginTop: 18 }}>Ranked privately</div>
+        </div>
+      ),
+      { width: 1080, height: 1920, headers: { "X-Robots-Tag": X_ROBOTS_NOINDEX } },
+    );
+  }
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
   const place = ordinal(entry.placement.place);
 

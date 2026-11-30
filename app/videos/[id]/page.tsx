@@ -10,14 +10,56 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { collegeVerdictMap, getVideo } from "@/lib/data";
 import { environmentLabel, ordinal, verificationLabel } from "@/lib/format";
 import { worldBoardHref } from "@/lib/board-link";
+import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
+import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";
 
-export const metadata: Metadata = { title: "Watch" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const entry = await prisma.entry.findUnique({
+    where: { id },
+    select: {
+      athlete: {
+        select: { birthDate: true, user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } },
+      },
+    },
+  });
+  const access = entry
+    ? athleteAccess({
+        birthDate: entry.athlete.birthDate,
+        accountStatus: entry.athlete.user.accountStatus,
+        signedUpMinor: entry.athlete.user.signedUpMinor,
+        publicOptIn: entry.athlete.user.publicOptIn,
+      })
+    : null;
+  const graph = openGraphForPrivate();
+  if (!access?.noindex) return { title: "Watch", robots: pageRobots(false) };
+  return {
+    title: "Ranked privately",
+    robots: pageRobots(true),
+    openGraph: {
+      title: "Global Surf Rankings",
+      description: "This result is ranked privately.",
+      images: graph.images,
+    },
+  };
+}
 
 export default async function WatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const video = await getVideo(id);
   if (!video) notFound();
+  const account = await prisma.user.findUnique({
+    where: { id: video.athlete.userId },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
+  });
+  const access = athleteAccess({
+    birthDate: video.athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
+  });
+  if (!access.publicVideo) notFound();
   const session = await auth();
   const status = submissionStatus(video);
   const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";

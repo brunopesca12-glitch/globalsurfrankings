@@ -5,6 +5,30 @@ import path from "node:path";
 import { ffmpegPath } from "@/lib/video-frames";
 
 /**
+ * What is stripped from an upload, for every account.
+ *
+ * When the remux below succeeds, the stored public file and the retained private file are that remux.
+ * Container GPS (ISO 6709 and location tags), device make and model, and other container tags do not survive.
+ * The picture and audio streams are copied, not re-encoded, so coordinates drawn on the image are not removed.
+ *
+ * A direct upload lands in a private Blob. The address cannot be fetched without the store token,
+ * and it is never a public URL. The server reads the bytes, remuxes them, stores the remux,
+ * and deletes the Blob. Blob does not strip metadata before the bytes land.
+ * An abandoned private file is deleted within 24 hours. That is not a public window.
+ *
+ * When ffmpeg cannot remux the file, the original is kept only in private storage, it is not given a
+ * public URL, and the entry does not store latitude, longitude, or a device name. The wave stays in
+ * review until a clean public file exists.
+ */
+export const LOCATION_STRIPPING = {
+  strippedWhenRemuxSucceeds: ["container GPS", "device make and model", "other container tags"],
+  notStripped: ["coordinates burned into the picture", "a file that cannot be remuxed, kept private only"],
+  persistedOnEntry: { captureLat: null, captureLng: null, captureDevice: null },
+  originalAccess: "private",
+  publicWindowMs: 0,
+} as const;
+
+/**
  * Remux a copy with no container metadata. The picture and audio streams are copied, not re-encoded.
  * Location, device, and other tags do not survive. Returns null when ffmpeg cannot remux the file.
  */
@@ -27,6 +51,14 @@ export async function stripContainerMetadata(bytes: Uint8Array): Promise<Uint8Ar
       "copy",
       "-map_metadata",
       "-1",
+      "-map_metadata:s:v",
+      "-1",
+      "-map_metadata:s:a",
+      "-1",
+      "-map_chapters",
+      "-1",
+      "-fflags",
+      "+bitexact",
       output,
     ]);
     if (code !== 0) return null;

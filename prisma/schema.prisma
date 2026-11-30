@@ -12,6 +12,18 @@ enum UserRole {
   ADMIN
 }
 
+/// ACTIVE can use the circuit. PENDING_GUARDIAN can sign in and wait, and cannot enter.
+enum AccountStatus {
+  ACTIVE
+  PENDING_GUARDIAN
+}
+
+enum GuardianTokenPurpose {
+  ACCEPT
+  DELETE
+  MANAGE
+}
+
 enum VerificationTier {
   VERIFIED
   VERIFIED_PRO
@@ -70,6 +82,14 @@ model User {
   termsAcceptedAt  DateTime?
   /// Version of the terms they accepted. See lib/legal.ts.
   termsVersion     String?
+  /// PENDING_GUARDIAN until a parent accepts. Existing rows stay ACTIVE.
+  accountStatus    AccountStatus @default(ACTIVE)
+  /// Signup date of birth. The athlete cannot change it. The desk can.
+  birthDate        DateTime?     @db.Date
+  /// True when this account was opened under 18, or a desk correction put it there.
+  signedUpMinor    Boolean       @default(false)
+  /// After 18, a former minor stays private until they opt in.
+  publicOptIn      Boolean       @default(false)
   /// Preventive suspension while a report is reviewed. Not a permanent ban.
   suspendedAt      DateTime?
   suspensionReason String    @default("")
@@ -90,6 +110,9 @@ model User {
   voteCommits      VoteCommit[]
   conductCases     ConductCase[]
   dataRequests     DataRequest[]
+  guardian         Guardian?
+  guardianConsents GuardianConsent[]
+  guardianTokens   GuardianToken[]
 }
 
 model Athlete {
@@ -360,6 +383,95 @@ model JudgeInvite {
   acceptedById String?
 
   @@index([email])
+}
+
+/// Parent or guardian for a surfer who was 13–17 on the signup date.
+model Guardian {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email        String
+  /// Age band at signup: "13-15" or "16-17". Not recomputed when they turn 18.
+  signupBand   String
+  legalName    String   @default("")
+  relationship String   @default("")
+  createdAt    DateTime @default(now())
+  consents   GuardianConsent[]
+}
+
+/// Legal proof of guardian acceptance. Kept after the account is erased (LGPD art. 14).
+model GuardianConsent {
+  id               String    @id @default(cuid())
+  /// Null after the account is deleted. The proof columns stay.
+  userId           String?
+  user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guardianId       String?
+  guardian         Guardian? @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  guardianEmail    String
+  termsVersion     String
+  acceptedAt       DateTime
+  /// First address in x-forwarded-for, or "unknown".
+  ipAddress        String
+  userAgent        String
+  /// HMAC-SHA256 of the surfer's email. The key is GSR_CONSENT_HMAC_SECRET.
+  subjectEmailHash String
+  signupBand       String
+  /// HMAC of the consent text shown to the guardian.
+  consentTextHash  String    @default("")
+  /// Which specific statements they ticked.
+  choices          String    @default("")
+  guardianName     String    @default("")
+  relationship     String    @default("")
+  /// Five years after acceptance. A cron deletes the row after this.
+  purgeAfter       DateTime  @default(now())
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+  @@index([subjectEmailHash])
+  @@index([purgeAfter])
+}
+
+/// Single-use signed link for a guardian to accept or to delete the account.
+model GuardianToken {
+  id        String                @id @default(cuid())
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   GuardianTokenPurpose
+  tokenHash String                @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime              @default(now())
+
+  @@index([userId, purpose])
+}
+
+/// Desk correction of a date of birth. Kept after the account is erased.
+model DobAudit {
+  id            String   @id @default(cuid())
+  userId        String?
+  actorId       String
+  previousBirth String
+  nextBirth     String
+  reason        String
+  outcome       String
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Mail that could not be sent. The desk can send it later. Not a legal record.
+model EmailOutbox {
+  id        String    @id @default(cuid())
+  toEmail   String
+  subject   String
+  body      String
+  kind      String
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+  lastError String    @default("")
+
+  @@index([sentAt])
 }
 
 /** Single-use password reset. The raw token is emailed; only its hash is stored. */

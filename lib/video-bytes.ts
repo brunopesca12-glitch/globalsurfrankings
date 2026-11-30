@@ -51,7 +51,7 @@ export async function publicHttpUrl(raw: string): Promise<URL | null> {
 export function isVercelBlobUrl(raw: string): boolean {
   try {
     const url = new URL(raw);
-    return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com");
+    return url.protocol === "https:" && url.hostname.endsWith(".blob.vercel-storage.com");
   } catch {
     return false;
   }

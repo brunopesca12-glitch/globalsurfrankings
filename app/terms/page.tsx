@@ -25,15 +25,37 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Accounts</h2>
         <p>
-          One person, one account. You must give a name, email, password, sex, and date of birth. Date of birth sets
-          your division (Open, or Masters 40+ from age 40, men&apos;s and women&apos;s) and is not a public score. You
-          are responsible for keeping the password confidential. You may also save a country, city, club, short note,
-          hashtags, and a public stablecoin address. Never send a seed phrase or a private key. We will not ask for
-          one.
+          One person, one account. You give a nickname, email, password, and date of birth. The nickname is the name
+          on the boards. A pseudonym is allowed for everyone. We do not ask for a legal name. We do not ask for an
+          identity document to create an account or to enter a wave. You are responsible for keeping the password
+          confidential. From age 18 you may also save a country, city, club, short note, hashtags, and a public
+          stablecoin address. Never send a seed phrase or a private key. We will not ask for one.
         </p>
         <p>
-          You must be 18 or older. You give your date of birth at signup. We store that date to check your age and
-          to set your division. We do not publish it. If you are under 18, you cannot create an account.
+          You must be 13 or older. If you are under 13, you cannot create an account. We store the date of birth to
+          check your age and to set your division (Open, or Masters 40+ from age 40, men&apos;s and women&apos;s, on
+          the last day of the season). You cannot change that date. The desk can correct a mistake. We do not publish
+          the date.
+        </p>
+        <p>
+          Biggest Paddle-In Wave is paddle-in only, with no tow-in, and is judged on the biggest paddled wave. It is
+          open from age 18. A younger account cannot choose it or enter a wave in it.
+        </p>
+        <p>
+          If you are 13 to 15, or 16 or 17, you give a parent or guardian&apos;s email. It has to be different from
+          yours. We email that guardian one link to accept these terms for you, and one link to delete the account.
+          The accept link expires in 7 days and works once. Until they accept, you can sign in and see a waiting page.
+          You cannot enter a wave, you have no public profile, and you are not on a board. We do not keep edition,
+          country, city, or a wallet until they accept.
+        </p>
+        <p>
+          After they accept, and while you are under 18, your waves can be judged and your nickname can appear on a
+          board. There is no public video and no public profile. Those pages ask search engines not to index them.
+          You cannot follow or be followed, your judging name stays hidden, and we do not store a wallet. On your 18th
+          birthday the age limits can end only after you opt in yourself. Nothing from the minor years is published
+          on its own. The guardian&apos;s deletion link uses the same
+          deletion as any other account. We keep the acceptance record — the time, the network address, the browser,
+          the guardian&apos;s email, and the terms version — even if the account is later deleted.
         </p>
       </section>
 

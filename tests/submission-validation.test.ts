@@ -194,6 +194,7 @@ describe("vision provider", () => {
       aerial: "yes",
       size: "small",
       paddleIn: "yes",
+      overlay: "unknown",
       confidence: 0.91,
     });
     expect(parseObservation("{")).toBeNull();
@@ -225,6 +226,7 @@ describe("video intake helpers", () => {
     expect(isPrivateAddress("169.254.169.254")).toBe(true);
     expect(isPrivateAddress("8.8.8.8")).toBe(false);
     expect(isVercelBlobUrl("https://abc.public.blob.vercel-storage.com/waves/a.mp4")).toBe(true);
+    expect(isVercelBlobUrl("https://abc.private.blob.vercel-storage.com/waves/a.mp4")).toBe(true);
     expect(isVercelBlobUrl("https://cdn.example.com/a.mp4")).toBe(false);
     const mp4 = new Uint8Array(16);
     mp4.set([0, 0, 0, 24, 102, 116, 121, 112], 0);

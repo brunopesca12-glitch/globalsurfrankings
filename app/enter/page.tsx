@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
+import { athleteAccess } from "@/lib/minor-privacy";
+import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
@@ -18,15 +20,28 @@ export const maxDuration = 60;
 export default async function EnterPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
+  });
+  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
+  const access = athleteAccess({
+    birthDate: athlete.birthDate,
+    accountStatus: account?.accountStatus ?? "ACTIVE",
+    signedUpMinor: account?.signedUpMinor ?? false,
+    publicOptIn: account?.publicOptIn ?? false,
+  });
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
   const today = new Date().toISOString().slice(0, 10);
-  const themes = themesFor(category)
-    .filter((theme) => themeIsOpen(theme.finaleOn, today))
-    .map((theme) => ({
+  const themes = visibleModalities(
+    themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
+    athlete.birthDate.toISOString().slice(0, 10),
+    today,
+  ).map((theme) => ({
       slug: theme.slug,
       name: theme.name,
       poolOnly: theme.poolOnly,
@@ -46,7 +61,8 @@ export default async function EnterPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
       <h1 className="mt-2 font-serif text-5xl">Enter a wave</h1>
       <p className="mt-4 text-ink/75">
-        One wave per week in each modality. Wave Pool counts as its own modality. Entry is free.
+        One wave per week in each modality. Wave Pool counts as its own modality. Biggest Paddle-In Wave is paddle-in
+        only, with no tow-in, judged on the biggest paddled wave, and open from age 18. Entry is free.
         Upload the video file. The same file cannot be entered in two modalities, and the clip has to fit the title.
         If the check is unsure, the wave still goes in and the desk reviews it. Current ISO week: {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.
@@ -58,6 +74,7 @@ export default async function EnterPage() {
           usedSlugs={usedSlugs}
           poolChoiceLabel={fee > 0 ? `Pool · ${formatUsd(fee)}` : "Pool · free"}
           blobUpload={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+          privateUpload={!access.publicProfile}
         />
       </div>
     </div>

@@ -1,6 +1,10 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { saoPauloToday } from "@/lib/age";
+import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
+import { prisma } from "@/lib/db";
+import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 export const runtime = "nodejs";
@@ -17,9 +21,23 @@ export async function POST(request: Request): Promise<NextResponse> {
     const result = await handleUpload({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
+      onBeforeGenerateToken: async (pathname, clientPayload) => {
         const session = await auth();
         if (!session?.user) throw new Error("Sign in to upload a wave.");
+        const account = await prisma.user.findUnique({
+          where: { id: session.user.id },
+          select: { accountStatus: true, birthDate: true, athlete: { select: { id: true, birthDate: true } } },
+        });
+        if (account?.accountStatus === "PENDING_GUARDIAN") throw new Error(PENDING_UPLOAD_MESSAGE);
+        if (!account?.athlete) throw new Error("Finish your profile before you enter a wave.");
+        const birth = account.athlete.birthDate ?? account.birthDate;
+        const modality = modalityFromUpload(pathname, clientPayload);
+        const gate = bigWaveDecision({
+          birthIso: birth ? isoDate(birth) : "",
+          onIso: saoPauloToday(),
+          modality,
+        });
+        if (!gate.ok) throw new Error(gate.error);
         if (!/\.(mp4|webm|mov|m4v|ogg)$/i.test(pathname)) throw new Error("Use an MP4, WebM, or MOV file.");
         return {
           allowedContentTypes: [

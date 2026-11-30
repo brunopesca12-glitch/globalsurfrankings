@@ -23,8 +23,9 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">What we collect</h2>
         <p>When you create an account or enter a wave, we collect:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Name, email, and a hashed password. We do not store the password itself.</li>
-          <li>Date of birth and sex, so we can place you in a division.</li>
+          <li>A nickname, email, and a hashed password. We do not store the password itself, and we do not ask for a legal name.</li>
+          <li>Date of birth, so we can check the age bands and place you in a division. You cannot change it. The desk can.</li>
+          <li>For ages 13 to 17, a guardian&apos;s email. After they accept, we store the time, network address, browser, that email, and the terms version. That record stays if the account is deleted.</li>
           <li>Country, and optionally city, club, a short note, and hashtags.</li>
           <li>A public wallet network and address, if you choose to save one. Never a seed phrase or a private key.</li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
@@ -48,8 +49,9 @@ export default function PrivacyPage() {
           where we ask for it, including the terms tick and the unpublished-wave statement.
         </p>
         <p>
-          Date of birth is used for the division. It is not shown as a birth date on the public profile. The public
-          profile shows the division, name, and the fields you choose to display.
+          Date of birth is used for the age check and the division. It is not shown on a public page. From age 18 the
+          public profile shows the division, nickname, and the fields you choose to display. Under 18, after a guardian
+          accepts, the boards show the nickname only.
         </p>
       </section>
 
@@ -79,7 +81,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Vercel, for the application and, when configured, file storage.</li>
           <li>Neon, for the Postgres database.</li>
-          <li>Resend, to send password-reset email from no-reply@gsr.surf, when that mail is configured.</li>
+          <li>Resend, to send password-reset email and guardian email from no-reply@gsr.surf, when that mail is configured. If it is not sent, we keep the message to send later.</li>
           <li>A vision-model provider, only for the title check described above, when a key is set.</li>
         </ul>
         <p>
@@ -111,8 +113,37 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Children</h2>
         <p>
-          You must be 18 or older. We store the date of birth to check that and to set the division. We do not publish
-          the date. We do not open an account for anyone under 18.
+          You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 15 and ages 16 to 17 need
+          a guardian&apos;s acceptance before the account can enter a wave. Until that acceptance, the account can sign
+          in and cannot judge, enter a wave, or appear on a board. A pending account whose accept link has expired is
+          deleted by a daily job. The surfer can ask us to send a new link while the account is still pending.
+        </p>
+        <p>
+          After acceptance, the account is ranked under a nickname. There is no public video and no public profile.
+          Those pages are not in the sitemap. Search engines are asked not to index the card, the file, and the
+          guardian pages. City, club, a note, and hashtags are not kept for a minor, and the public name is a nickname,
+          not a full legal name. We do not store a wallet, and a minor is not paid and does not sit in a paid judging
+          college. On the 18th birthday the profile and videos stay private until the surfer opts in.
+        </p>
+        <p>
+          The guardian&apos;s acceptance is separate from the Terms of Use. It says that judges see the video, that the
+          public profile stays closed, and that the consent record is kept for five years and then deleted. The record
+          holds the time, the network address, the browser, the guardian&apos;s email, and a keyed hash of the
+          surfer&apos;s email. The guardian can revoke that acceptance or delete the account from the link in the email,
+          including after the one-year delete link has expired. Revocation removes the videos and returns the account
+          to waiting.
+        </p>
+        <p>
+          A large upload goes straight into private file storage. That address cannot be fetched without the store
+          token, and it is not a public link. The server reads it with that token, remuxes the file, and deletes it.
+          If the entry is refused, the file is deleted before the error is shown. If the upload is abandoned, a daily
+          job deletes those private files after 24 hours. They are never given a public URL, and there is no public
+          window. The remux is what we keep. It is served only through the site after an access check, or, for a
+          private original that must be handed out, through a signed link that lasts five minutes. We do not store
+          coordinates on the entry. Coordinates drawn on the picture are not removed; a minor must confirm the
+          picture has none, and a visible overlay is sent to review. If the remux cannot be made, the original stays
+          in private storage with no public URL. A minor&apos;s private original is kept for 30 days. Everyone
+          else&apos;s is kept for 90 days, unless GSR_ORIGINAL_RETENTION_DAYS sets another number.
         </p>
       </section>
 
