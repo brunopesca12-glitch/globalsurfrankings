@@ -58,6 +58,9 @@ describe("Portuguese public pages", () => {
     expect(pages[2]).toContain("As candidaturas de juiz serão anunciadas nesta página.");
     expect(pages[2]).toContain("conluio");
     expect(pages[1]).toContain("Uma modalidade é");
+    expect(pages[1]).toContain("O canal de parcerias será anunciado nesta página.");
+    expect(pages[1]).not.toContain("<form");
+    expect(pages[1]).not.toContain(">Enviar<");
     expect(pages[4]).toContain("O primeiro marca 100");
     expect(pages[5]).toContain("apenas informativo, ainda sem oferta nem canal de contato");
     expect(pages[2]).not.toMatch(/13 a 17/);
