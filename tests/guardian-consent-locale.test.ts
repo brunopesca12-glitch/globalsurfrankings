@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { guardianConsentBundle, validateGuardianConsentSubmission } from "@/lib/guardian";
+import { guardianConsentBundle, normalizeConsentNewlines, validateGuardianConsentSubmission } from "@/lib/guardian";
 import { minorHoldBlocksSave, minorQueueNotice } from "@/lib/judge-access-policy";
 import { guardianLinkLocale } from "@/lib/locale-path";
 
@@ -42,6 +42,23 @@ describe("guardian consent locale follows the link, not the cookie", () => {
         hash: portuguese.hash,
       }).ok,
     ).toBe(false);
+  });
+
+  it("accepts CRLF from the browser and stores LF", () => {
+    const shown = guardianConsentBundle("en");
+    const stored = validateGuardianConsentSubmission({
+      pathname: "/guardian/accept",
+      locale: shown.locale,
+      version: shown.version,
+      text: shown.text.replace(/\n/g, "\r\n"),
+      hash: shown.hash,
+    });
+    expect(stored.ok).toBe(true);
+    if (!stored.ok) return;
+    expect(stored.text).toBe(shown.text);
+    expect(stored.text).not.toContain("\r");
+    expect(stored.hash).toBe(shown.hash);
+    expect(normalizeConsentNewlines("a\rb")).toBe("a\nb");
   });
 
   it("rejects a tampered hash, text, or version", () => {
@@ -94,8 +111,8 @@ describe("minor video notice", () => {
     expect(minorHoldBlocksSave("secret", true)).toBe(false);
     const save = readFileSync("app/actions/ballot.ts", "utf8");
     const seat = readFileSync("app/actions/feed.ts", "utf8");
-    expect(save).toContain("minorVideoSaveRefused");
-    expect(seat).toContain("minorVideoSaveRefused");
+    expect(save).toContain("judgeMediaRefusesBallot");
+    expect(seat).toContain("judgeMediaRefusesBallot");
     expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("t.videoUnavailable");
     expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("if (videoHeld)");
   });
