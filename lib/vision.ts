@@ -13,13 +13,13 @@ export interface WaveVision {
 
 /**
  * Vision leaves this server only through the Vercel AI Gateway.
- * Provider: Google. Google processes the frames (Gemini 3.8 Flash).
- * `only` is Google, so the Gateway cannot fall back to another provider.
+ * Gemini 3.8 Flash may run on Google Vertex AI (`vertex`) or Google (`google`).
+ * `only` is those two slugs, so the Gateway cannot fall back to another provider.
  * google/gemini-2.5-flash leaves the Gateway catalogue on 1 December 2026.
  */
 export const VISION_GATEWAY = {
-  provider: "google",
   model: "google/gemini-3.8-flash",
+  only: ["vertex", "google"],
 } as const;
 
 export const DEFAULT_GATEWAY_MODEL = VISION_GATEWAY.model;
@@ -30,22 +30,23 @@ export function gatewayModelFromEnv(_env?: { [key: string]: string | undefined }
 
 /**
  * Gateway routing for one vision call.
- * `only` stays Google. Zero data retention and no prompt training are the
- * documented gateway filters: https://vercel.com/docs/ai-gateway/security-and-compliance/zdr
+ * `only` is Google Vertex AI and Google. Zero data retention and no prompt
+ * training are the documented gateway filters:
+ * https://vercel.com/docs/ai-gateway/security-and-compliance/zdr
  * and https://vercel.com/docs/ai-gateway/security-and-compliance/disallow-prompt-training
  * The ZDR provider table names Google Vertex AI. It does not name the `google` slug.
- * If Google cannot meet both filters, the Gateway fails the call.
+ * If neither provider can meet both filters, the Gateway fails the call.
  */
 export function visionGatewayOptions(): {
   gateway: {
-    only: readonly [typeof VISION_GATEWAY.provider];
+    only: readonly ["vertex", "google"];
     zeroDataRetention: true;
     disallowPromptTraining: true;
   };
 } {
   return {
     gateway: {
-      only: [VISION_GATEWAY.provider],
+      only: ["vertex", "google"],
       zeroDataRetention: true,
       disallowPromptTraining: true,
     },

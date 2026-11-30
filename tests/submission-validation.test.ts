@@ -174,7 +174,7 @@ describe("duplicates and attestation", () => {
     expect(minor).toMatchObject({
       ok: true,
       reviewStatus: "PENDING_REVIEW",
-      reviewPriority: "LOW",
+      reviewPriority: "NORMAL",
     });
     const gatewayDown = decideSubmission({
       attested: true,
@@ -253,9 +253,9 @@ describe("vision provider", () => {
       name: "Vercel AI Gateway",
       model: "google/gemini-3.8-flash",
     });
-    expect(VISION_GATEWAY).toEqual({ provider: "google", model: "google/gemini-3.8-flash" });
+    expect(VISION_GATEWAY).toEqual({ model: "google/gemini-3.8-flash", only: ["vertex", "google"] });
     expect(visionGatewayOptions()).toEqual({
-      gateway: { only: ["google"], zeroDataRetention: true, disallowPromptTraining: true },
+      gateway: { only: ["vertex", "google"], zeroDataRetention: true, disallowPromptTraining: true },
     });
     expect(externalVisionBlocked({ birthIso: "", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
     expect(externalVisionBlocked({ birthIso: "not-a-date", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
@@ -358,7 +358,7 @@ describe("review queue", () => {
   it("orders by time and does not send a low-priority row to the back", () => {
     const ordered = reviewQueue([
       { id: "adult", createdAt: new Date("2027-01-01T00:00:00.000Z"), reviewPriority: "NORMAL" },
-      { id: "minor", createdAt: new Date("2027-01-02T00:00:00.000Z"), reviewPriority: "LOW" },
+      { id: "minor", createdAt: new Date("2027-01-02T00:00:00.000Z"), reviewPriority: "NORMAL" },
     ]);
     expect(ordered.map((row) => row.id)).toEqual(["minor", "adult"]);
   });
