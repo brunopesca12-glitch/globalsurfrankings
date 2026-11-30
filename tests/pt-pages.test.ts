@@ -82,6 +82,7 @@ describe("Portuguese public pages", () => {
     expect(pages[8]).toContain("gsr-watch, é apagado");
     expect(pages[8]).not.toContain("vídeo de um menor");
     expect(pages[8]).not.toContain("conta do menor");
+    expect(pages[8]).not.toContain(">Crianças<");
     expect(pages[3]).not.toContain("vídeo de um menor");
     expect(readFileSync("app/pt/sign-up/page.tsx", "utf8")).toContain("18 anos ou mais");
     expect(readFileSync("app/pt/sign-up/page.tsx", "utf8")).not.toContain("De 13 a 17");

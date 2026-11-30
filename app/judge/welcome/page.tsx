@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { finishOnboarding } from "@/app/actions/judge-home";
 import { auth } from "@/lib/auth";
 import { eligibilityFor } from "@/lib/eligibility";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { readWeeklyQueue } from "@/lib/judge-queue";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 
@@ -29,7 +29,7 @@ export default async function WelcomePage() {
     override: user.collegeOverride,
   });
   if (!seat.college) redirect("/judge");
-  const queue = await ensureWeeklyQueue(session.user.id);
+  const queue = await readWeeklyQueue(session.user.id);
 
   return (
     <div className="mx-auto max-w-xl px-5 py-14">

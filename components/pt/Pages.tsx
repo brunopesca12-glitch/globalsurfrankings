@@ -334,7 +334,7 @@ export function PtPrivacy() {
       </section>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
-        <h2 className="font-serif text-3xl text-ink">Crianças</h2>
+        <h2 className="font-serif text-3xl text-ink">{adultsOnly ? "Idade" : "Crianças"}</h2>
         {adultsOnly ? (
           <p>Você precisa ter 18 anos ou mais. Não abrimos conta para quem tem menos de 18.</p>
         ) : (

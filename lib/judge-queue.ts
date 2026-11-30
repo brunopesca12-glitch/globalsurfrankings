@@ -228,6 +228,12 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
   return readJudgeSession(userId, week.isoYear, week.isoWeek);
 });
 
+/** The queue as it stands. Does not open ballots. Safe for a page render. */
+export async function readWeeklyQueue(userId: string): Promise<JudgeSession> {
+  const week = isoWeek(new Date());
+  return readJudgeSession(userId, week.isoYear, week.isoWeek);
+}
+
 async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: number): Promise<JudgeSession> {
   const user = await prisma.user.findUnique({
     where: { id: userId },

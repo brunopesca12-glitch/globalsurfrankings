@@ -206,6 +206,7 @@ describe("public audience pages", () => {
     expect(privacy).toContain("gsr-watch is cleared");
     expect(privacy).not.toContain("minor's video");
     expect(privacy).not.toContain("minor's account");
+    expect(privacy).not.toContain(">Children<");
     expect(surfers).not.toContain("minor's video");
     expect(privacy).toContain("The wait is 10 seconds");
     expect(privacy).not.toContain("durationMs");

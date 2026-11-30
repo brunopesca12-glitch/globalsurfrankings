@@ -28,7 +28,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { submitEntry } from "@/app/actions/entry";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { loadHeaderViewer } from "@/lib/header-viewer";
+import { ensureWeeklyQueue, readWeeklyQueue } from "@/lib/judge-queue";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -66,8 +67,48 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
         },
       },
     });
+    const other = await prisma.user.create({
+      data: {
+        email: `${prefix}-other@example.com`,
+        name: "Other",
+        passwordHash: hashSync("new-entry-test-only", 4),
+        role: "ATHLETE",
+        athlete: {
+          create: {
+            displayName: "Other",
+            slug: `${prefix}-other`,
+            sex: "W",
+            birthDate: new Date("1994-04-04"),
+            country: "BR",
+            verification: "VERIFIED",
+            hashtags: [],
+          },
+        },
+      },
+      include: { athlete: true },
+    });
+    const theme = season!.themes.find((item) => item.slug === "best-tube")!;
+    await prisma.entry.create({
+      data: {
+        athleteId: other.athlete!.id,
+        themeId: theme.id,
+        seasonId: season!.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/new-entry/${prefix}`,
+        isoYear: 2026,
+        isoWeek: 1,
+        tollCents: 0,
+        status: "SUBMITTED",
+        category: "OPEN",
+        sex: "W",
+      },
+    });
     session.id = user.id;
-    expect(await prisma.ballot.count({ where: { userId: user.id, status: "OPEN" } })).toBe(0);
+    const header = await loadHeaderViewer();
+    const enterQueue = await readWeeklyQueue(user.id);
+    expect(header.signedIn).toBe(true);
+    expect(enterQueue.pending).toBe(0);
+    expect(await prisma.ballot.count({ where: { userId: user.id } })).toBe(0);
 
     const bytes = new Uint8Array(16);
     bytes[4] = 102;
@@ -92,6 +133,6 @@ describe.skipIf(!local)("a new surfer can enter a wave", () => {
     const saved = await prisma.entry.count({ where: { athlete: { userId: user.id } } });
     expect(saved).toBe(1);
     const queue = await ensureWeeklyQueue(user.id);
-    expect(queue.pending).toBeGreaterThanOrEqual(0);
+    expect(queue.pending).toBeGreaterThan(0);
   });
 });
