@@ -103,12 +103,8 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Founding Season and age</h2>
+        <h2 className="font-serif text-3xl">Age</h2>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Anyone who creates a profile in Season One receives the Founding Season seal. It belongs to the founding
-          season: it cannot be transferred, and it is not issued after the season closes.
-        </p>
-        <p className="mt-3 leading-relaxed text-ink/80">
           The minimum age on the platform is 18. Under-18s cannot open an account in Season One.
         </p>
       </section>

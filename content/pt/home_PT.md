@@ -16,7 +16,7 @@ A GSR é o ranking mundial semanal do surfe por envio de vídeo.
 
 **Sublinha (para quem é):**
 
-Para surfistas a partir de 13 anos, em qualquer praia ou piscina. A Season One vai de 1º de janeiro a 31 de outubro de 2027: entrar e enviar sua onda é grátis.
+Para surfistas a partir dos 18 anos, em qualquer praia ou piscina. A Season One vai de 1º de janeiro a 31 de outubro de 2027: entrar e enviar sua onda é grátis.
 
 ## Três caminhos de entrada
 
@@ -72,15 +72,13 @@ A Season One tem sete modalidades. Cada uma é um campeonato próprio, toda sema
 - Backside
 - Piscina
 
-Há quatro divisões em cada modalidade, inclusive na Onda Grande: Open masculino, Open feminino, Masters 40+ masculino e Masters 40+ feminino. Open é aberto a partir de 13 anos — a idade mínima é de acesso, não uma divisão — salvo a Onda Grande, só 18+. Masters 40+ é a única divisão por idade.
+Há quatro divisões em cada modalidade, inclusive na Onda Grande: Open masculino, Open feminino, Masters 40+ masculino e Masters 40+ feminino. Open abre a partir dos 18 anos. Masters 40+ é a única divisão por idade.
 
 **Nota ao Dev:** use exatamente *Biggest Paddle-In Wave* como nome público da modalidade de onda grande (não “Best Big-Wave Surfer”). Não explique a regra por oposição a outro circuito ou marca.
 
-## Founding Season e menores
+## Idade
 
-**Founding Season:** Quem cria perfil na Season One recebe o selo Founding Season. O selo é da temporada de fundação: não se transfere e não se emite depois que a temporada fecha.
-
-**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18.
+**Idade:** A idade mínima na plataforma é 18 anos. Menores de 18 não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18.
 
 ## [POSICAO_DO_DUELO]
 

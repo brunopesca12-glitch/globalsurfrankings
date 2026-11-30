@@ -11,11 +11,12 @@ import { SEASON_ONE } from "@/lib/seasons";
 const AS_OF = SEASON_ONE.ageAsOf;
 
 describe("GSR_MIN_AGE", () => {
-  it("defaults to 13 and accepts only 13 or 18", () => {
+  it("defaults to 18 and accepts only 13 or 18", () => {
     const warnings: string[] = [];
     const warn = (message: string) => warnings.push(message);
-    expect(parseMinimumAge(undefined, warn)).toBe(13);
-    expect(parseMinimumAge("  ", warn)).toBe(13);
+    expect(parseMinimumAge(undefined, warn)).toBe(18);
+    expect(parseMinimumAge("", warn)).toBe(18);
+    expect(parseMinimumAge("  ", warn)).toBe(18);
     expect(parseMinimumAge("13", warn)).toBe(13);
     expect(parseMinimumAge("18", warn)).toBe(18);
     expect(warnings).toEqual([]);
@@ -57,6 +58,11 @@ describe("GSR_MIN_AGE", () => {
       error: underageMessage(18),
     });
     delete process.env.GSR_MIN_AGE;
+    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
+      ok: false,
+      error: underageMessage(18),
+    });
+    process.env.GSR_MIN_AGE = "13";
     expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
       ok: true,
       pending: true,

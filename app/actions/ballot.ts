@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { watchedEntryIds, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
+import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
 
 export async function castComparison(formData: FormData) {
@@ -13,7 +13,8 @@ export async function castComparison(formData: FormData) {
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
   const jar = await cookies();
-  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, session.user.id, ballotId, watchSecret());
+  clearLegacyWatch(jar);
+  const watched = jar.getAll() as WatchCookie[];
   const outcome = await applyBallotComparison(session.user.id, ballotId, raw, watched);
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
   if (outcome === "rejected") redirect("/judge/ballot?error=1");
@@ -24,7 +25,9 @@ export async function sealPlacement(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
-  const outcome = await sealFinishedBallot(session.user.id, ballotId);
+  const jar = await cookies();
+  clearLegacyWatch(jar);
+  const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
   redirect("/judge/ballot?error=1");
 }
@@ -34,7 +37,9 @@ export async function placeWave(formData: FormData) {
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
   const place = Number(formData.get("place"));
-  const outcome = await placeOnStack(session.user.id, ballotId, place);
+  const jar = await cookies();
+  clearLegacyWatch(jar);
+  const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
   if (outcome === "sealed") redirect(`/judge/ballot?sealed=1&place=${place}`);
   redirect("/judge/ballot?error=1");
 }
@@ -53,7 +58,9 @@ export async function saveRanking(formData: FormData) {
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
   const order = String(formData.get("order") ?? "");
-  const outcome = await saveRankingOrder(session.user.id, ballotId, order);
+  const jar = await cookies();
+  clearLegacyWatch(jar);
+  const outcome = await saveRankingOrder(session.user.id, ballotId, order, jar.getAll());
   if (outcome === "saved") redirect("/judge/ballot?sealed=1");
   redirect("/judge/ballot?error=1");
 }

@@ -645,6 +645,7 @@ model CalibrationAnswer {
   correct   Boolean
   createdAt DateTime        @default(now())
 
+  @@unique([duelId, userId])
   @@index([userId, createdAt])
   @@index([guestKey])
 }

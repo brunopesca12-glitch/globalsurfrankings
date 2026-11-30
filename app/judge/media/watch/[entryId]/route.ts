@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
-import { nextWatchCookie, watchCookieOptions, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
+import { rememberWatch, watchSecret } from "@/lib/judge-watch";
+import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
+import { ballotIdForRankedClip } from "@/lib/judge-queue";
 import { judgeVideoDecision, openPairEntryIds, PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
@@ -45,21 +47,34 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
     select: { id: true, status: true, entryId: true, boardEntryIds: true, lo: true, hi: true },
   });
   const decision = judgeVideoDecision({ entryId, minor, ballots });
-  if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
-  if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
-  if (decision.log) await recordJudgeMinorAccess(session.user.id, entryId);
-  const open = ballots.find((ballot) => ballot.status === "OPEN" && openPairEntryIds(ballot).includes(entryId));
-  if (open) {
-    const secret = watchSecret();
+  const openPairs = ballots.filter((ballot) => ballot.status === "OPEN" && openPairEntryIds(ballot).includes(entryId));
+  const asProbe = openPairs.find((ballot) => {
+    const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
+    return probe.kind === "probe" && ballot.boardEntryIds[probe.index] === entryId;
+  });
+  const asDrawn = openPairs.find((ballot) => ballot.entryId === entryId);
+  const openId = asProbe?.id ?? asDrawn?.id ?? openPairs[0]?.id ?? null;
+  const rankBallotId =
+    openId || decision.status === 200
+      ? null
+      : await ballotIdForRankedClip(
+          session.user.id,
+          entryId,
+          ballots.filter((ballot) => ballot.status === "OPEN").map((ballot) => ballot.id),
+        );
+  if (decision.status === 404 && !rankBallotId) return new Response("Not found", { status: 404, headers: decision.headers });
+  const logMinor = minor && (decision.status === 200 || Boolean(rankBallotId));
+  if (logMinor && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
+  if (logMinor) await recordJudgeMinorAccess(session.user.id, entryId);
+  const ballotId = openId ?? rankBallotId;
+  if (ballotId) {
     const jar = await cookies();
-    const token = nextWatchCookie({
-      existing: jar.get(WATCH_COOKIE)?.value,
+    rememberWatch(jar, {
       userId: session.user.id,
-      ballotId: open.id,
+      ballotId,
       entryId,
-      secret,
+      secret: watchSecret(),
     });
-    if (token) jar.set(WATCH_COOKIE, token, watchCookieOptions());
   }
   return withPrivate(await respondWithVideo(entry.videoUrl, request, entry.id));
 }

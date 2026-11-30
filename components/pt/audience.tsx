@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
+import { readMinimumAge } from "@/lib/min-age";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
@@ -123,12 +124,8 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         </p>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Founding Season e idade</h2>
+        <h2 className="font-serif text-3xl">Idade</h2>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Quem cria um perfil na Season One recebe o selo Founding Season. Ele pertence à temporada fundadora: não pode
-          ser transferido e não é emitido depois que a temporada fecha.
-        </p>
-        <p className="mt-3 leading-relaxed text-ink/80">
           A idade mínima na plataforma é 18 anos. Menores de 18 não abrem conta na Season One.
         </p>
       </section>
@@ -286,6 +283,7 @@ export function PtJudges() {
           <p>Há conflito, e a comparação deve ser recusada, quando a onda é:</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>sua. Na semana em que você compete, você só julga outras modalidades e outras divisões;</li>
+            <li>da sua equipe (crew), ou de um colega de clube declarado;</li>
             <li>filmada por você, ou creditada a você;</li>
             <li>de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo;</li>
             <li>de alguém com quem você tem patrocínio, emprego ou representação comercial.</li>
@@ -400,7 +398,8 @@ export function PtSurfers() {
           Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, o nível de olho no
           momento do voto, os totais das comparações e hashes que qualquer pessoa pode recalcular. O código muda a cada
           onda. Não é o nome do juiz. Você pode conferir um hash publicado na página de verificação. O nome do surfista
-          fica fora do recibo até a onda ser classificada. O vídeo de um menor não é público.
+          fica fora do recibo até a onda ser classificada.
+          {readMinimumAge() === 18 ? null : " O vídeo de um menor não é público."}
         </p>
       </section>
       <Nav />
@@ -452,8 +451,9 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Como
-          um resultado se confirma será publicado aqui antes da abertura da temporada. Você nunca coloca o próprio
-          evento, nem o de um colega de clube declarado. A tela não mostra o surfista.
+          um resultado se confirma será publicado aqui antes da abertura da temporada. Na semana em que você compete,
+          você só julga outras modalidades e outras divisões. Você não coloca a sua própria onda, uma onda da sua
+          equipe (crew), nem a de um colega de clube declarado. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -519,7 +519,7 @@ export function PtFaq() {
           ensaio não é um lugar publicado. A pontuação de olho vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não compara as ondas e não muda um veredito. O recibo usa
-          um código que muda a cada onda. Um surfista menor de 18 anos não é nomeado como juiz. Compare as ondas que
+          um código que muda a cada onda. Menor de 18 anos não é nomeado como juiz. Compare as ondas que
           são mostradas. Não use o cartão para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda já foi publicada não é prova. O surfista pode escrever uma defesa. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A pontuação de olho não muda o

@@ -4,16 +4,20 @@ import { redirect } from "next/navigation";
 import { resendGuardianLink } from "@/app/actions/guardian";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { refuseClosedGuardian, guardianPageMetadata } from "@/lib/guardian-gate";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "Waiting for your guardian", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return guardianPageMetadata({ locale: "en", title: "Waiting for your guardian" });
+}
 
 export default async function GuardianWaitingPage({
   searchParams,
 }: {
   searchParams: Promise<{ sent?: string }>;
 }) {
+  refuseClosedGuardian();
   const query = await searchParams;
   const session = await auth();
   if (!session?.user) redirect("/sign-in?callbackUrl=/guardian");

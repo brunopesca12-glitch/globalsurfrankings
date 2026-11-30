@@ -11,7 +11,7 @@ import { formatPoints, sexLabel, verificationBadge } from "@/lib/format";
 import { walletFieldEnabled } from "@/lib/wallet";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { readWeeklyQueue } from "@/lib/judge-queue";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -67,7 +67,7 @@ export default async function ProfilePage() {
     signedUpMinor: account?.signedUpMinor ?? false,
     publicOptIn: account?.publicOptIn ?? false,
   });
-  const queue = await ensureWeeklyQueue(session.user.id);
+  const queue = await readWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt });
 

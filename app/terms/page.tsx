@@ -91,11 +91,10 @@ export default function TermsPage() {
           have the filmer&apos;s permission. Authorship stays with the surfer and the filmer. If you are 18 or older,
           those ticks grant GSR a non-exclusive license to display, rank, and promote the wave, and we store the time
           and the version of that license on the entry. Your acceptance of these terms is recorded at signup and again
-          at each entry, on your account and on the entry. If you are 13 to 17, you do not accept these terms and you
-          do not grant that license. Your guardian accepted the terms and granted a license limited to judging and
-          ranking, with no public display or promotion. The boxes you tick at entry only declare the facts. We store
-          the time of those acknowledgements on the entry. The license fields stay empty. We do not store a terms
-          acceptance or a terms version on your account.
+          at each entry, on your account and on the entry.
+          {adultsOnly
+            ? null
+            : " If you are 13 to 17, you do not accept these terms and you do not grant that license. Your guardian accepted the terms and granted a license limited to judging and ranking, with no public display or promotion. The boxes you tick at entry only declare the facts. We store the time of those acknowledgements on the entry. The license fields stay empty. We do not store a terms acceptance or a terms version on your account."}
         </p>
       </section>
 
@@ -103,7 +102,8 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
           To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s queue is complete. You
-          compare waves. You do not compare your own division or a declared clubmate&apos;s. The screen does not show
+          compare waves. In a week you compete, you judge only other modalities and other divisions. You do not compare
+          your own wave, a wave from your crew, or a declared clubmate&apos;s. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
           not ranked and waits until the next Monday. How a result stands will be set out in the{" "}
           <Link href="/rules" className="text-ocean hover:underline">

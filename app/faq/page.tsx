@@ -106,7 +106,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Are judges anonymous?",
-        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. A surfer under 18 is not named as a judge.",
+        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. Under 18 is not named as a judge.",
       },
       {
         q: "What conduct is expected?",

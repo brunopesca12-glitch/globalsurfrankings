@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { acceptGuardianConsent } from "@/app/actions/guardian";
 import { consentStatements } from "@/lib/guardian";
+import { refuseClosedGuardian, guardianPageMetadata } from "@/lib/guardian-gate";
 import { copy } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/legal";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "Guardian acceptance", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return guardianPageMetadata({ locale: "en", title: "Guardian acceptance" });
+}
 
 export default async function GuardianAcceptPage({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string; error?: string; done?: string }>;
 }) {
+  refuseClosedGuardian();
   const query = await searchParams;
   const locale = await getLocale();
   const t = copy(locale);

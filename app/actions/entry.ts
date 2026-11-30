@@ -175,12 +175,12 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
     select: { isoYear: true, isoWeek: true, theme: { select: { slug: true } } },
   });
-  const queue = await ensureWeeklyQueue(session.user.id);
+  const openBefore = await prisma.ballot.count({ where: { userId: session.user.id, status: "OPEN" } });
   const videoField = String(formData.get("videoUrl") ?? "").trim();
   const hasFile = formData.get("video") instanceof File && (formData.get("video") as File).size > 0;
   const hasBlob = String(formData.get("blobUrl") ?? "").trim().length > 0;
   const decision = decideEntry({
-    dutyCurrent: dutyIsCurrent(queue.pending),
+    dutyCurrent: dutyIsCurrent(openBefore),
     environment,
     theme: catalogue,
     category,
@@ -363,6 +363,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     return { error: rejection };
   }
   await discardBlob(intake.blobUrl);
+  await ensureWeeklyQueue(session.user.id).catch(() => undefined);
 
   revalidatePath("/my-waves");
   revalidatePath(`/board/${theme.slug}`);

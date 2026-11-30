@@ -1,50 +1,10 @@
 import Link from "next/link";
 import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
 import { SignOutButton } from "@/components/SignOutButton";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
-import { ensureWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
+import { loadHeaderViewer } from "@/lib/header-viewer";
 import { getLocale } from "@/lib/locale";
 import { HEADER_LINKS } from "@/lib/public-site";
-
-type HeaderViewer =
-  | { signedIn: false }
-  | { signedIn: true; role: "ADMIN" | "ATHLETE"; judge: JudgeSession | null };
-
-async function readSession() {
-  try {
-    return await auth();
-  } catch {
-    return null;
-  }
-}
-
-async function loadViewer(): Promise<HeaderViewer> {
-  const session = await readSession();
-  const userId = session?.user?.id;
-  if (!userId) return { signedIn: false };
-
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { role: true },
-    });
-    // A cookie for a deleted account is not a session we can render.
-    if (!user) return { signedIn: false };
-    try {
-      return { signedIn: true, role: user.role, judge: await ensureWeeklyQueue(userId) };
-    } catch {
-      return { signedIn: true, role: user.role, judge: null };
-    }
-  } catch {
-    return {
-      signedIn: true,
-      role: session?.user?.role === "ADMIN" ? "ADMIN" : "ATHLETE",
-      judge: null,
-    };
-  }
-}
 
 const NAV_KEY = {
   "/lineup": "lineup",
@@ -62,7 +22,7 @@ const NAV_KEY = {
 export async function Header() {
   const locale = await getLocale();
   const t = copy(locale);
-  const viewer = await loadViewer();
+  const viewer = await loadHeaderViewer();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper">

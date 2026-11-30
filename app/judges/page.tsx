@@ -84,6 +84,7 @@ export default function JudgesPage() {
           <p>There is a conflict, and the comparison must be recused, when the wave is:</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>yours. In a week you compete, you judge only other modalities and other divisions;</li>
+            <li>from your crew, or a declared clubmate;</li>
             <li>filmed by you, or credited to you;</li>
             <li>from someone for whom you are a guardian, spouse, partner, or close relative;</li>
             <li>from someone with whom you have a sponsorship, employment, or commercial-representation relationship.</li>

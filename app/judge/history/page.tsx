@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { setJudgeNamePublic } from "@/app/actions/judge-home";
 import { auth } from "@/lib/auth";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { readWeeklyQueue } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
@@ -19,7 +19,7 @@ export default async function JudgeHistoryPage() {
   if (!session?.user) redirect("/sign-in");
   const locale = await getLocale();
   const t = copy(locale);
-  const queue = await ensureWeeklyQueue(session.user.id);
+  const queue = await readWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
 
   const [mine, shared, viewer] = await Promise.all([

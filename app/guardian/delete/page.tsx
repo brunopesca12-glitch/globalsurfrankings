@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { deleteMinorByGuardian } from "@/app/actions/guardian";
+import { refuseClosedGuardian, guardianPageMetadata } from "@/lib/guardian-gate";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "Delete a minor's account", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return guardianPageMetadata({ locale: "en", title: "Delete a minor's account" });
+}
 
 export default async function GuardianDeletePage({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string; error?: string; done?: string }>;
 }) {
+  refuseClosedGuardian();
   const query = await searchParams;
   const t = copy(await getLocale());
   if (query.done === "1") {

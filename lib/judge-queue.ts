@@ -10,7 +10,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
-import { comparisonWatchAllows, watchSecret } from "@/lib/judge-watch";
+import { comparisonWatchAllows, entryIdFromWatchSrc, setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
@@ -228,6 +228,12 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
   return readJudgeSession(userId, week.isoYear, week.isoWeek);
 });
 
+/** The queue as it stands. Does not open ballots. Safe for a page render. */
+export async function readWeeklyQueue(userId: string): Promise<JudgeSession> {
+  const week = isoWeek(new Date());
+  return readJudgeSession(userId, week.isoYear, week.isoWeek);
+}
+
 async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: number): Promise<JudgeSession> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -372,7 +378,8 @@ export async function applyBallotComparison(
   userId: string,
   ballotId: string,
   comparison: "better" | "worse",
-  watchedEntryIds: readonly string[] = [],
+  cookies: readonly WatchCookie[] = [],
+  now = Date.now(),
 ): Promise<"sealed" | "next" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
@@ -391,8 +398,7 @@ export async function applyBallotComparison(
       if (probe.kind !== "probe") return "rejected";
       const probeEntryId = ballot.boardEntryIds[probe.index];
       if (!probeEntryId) return "rejected";
-      const prior = await tx.ballotComparison.count({ where: { ballotId: ballot.id } });
-      if (!comparisonWatchAllows(prior, ballot.entryId, probeEntryId, watchedEntryIds, watchSecret())) return "rejected";
+      if (!comparisonWatchAllows(ballot.entryId, probeEntryId, ballot.id, userId, cookies, watchSecret(), now)) return "rejected";
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
@@ -425,7 +431,12 @@ export async function applyBallotComparison(
   }
 }
 
-export async function sealFinishedBallot(userId: string, ballotId: string): Promise<"sealed" | "rejected"> {
+export async function sealFinishedBallot(
+  userId: string,
+  ballotId: string,
+  cookies: readonly WatchCookie[] = [],
+  now = Date.now(),
+): Promise<"sealed" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
   try {
@@ -440,6 +451,7 @@ export async function sealFinishedBallot(userId: string, ballotId: string): Prom
       }
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
+      if (!setWatchAllows([{ ballotId: ballot.id, entryId: ballot.entryId }], cookies, userId, watchSecret(), now)) return "rejected";
       const updated = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: { status: "SEALED", place: probe.index + 1, sealedAt: new Date() },
@@ -481,6 +493,8 @@ export async function placeOnStack(
   userId: string,
   ballotId: string,
   place: number,
+  cookies: readonly WatchCookie[] = [],
+  now = Date.now(),
 ): Promise<"sealed" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
@@ -493,6 +507,8 @@ export async function placeOnStack(
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
       }
+      const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
+      if (probe.kind !== "done") return "rejected";
       const sealed = await tx.ballot.findMany({
         where: {
           userId,
@@ -512,14 +528,19 @@ export async function placeOnStack(
         place,
       );
       if (!next) return "rejected";
-      const now = new Date();
+      const pairs = [
+        { ballotId: ballot.id, entryId: ballot.entryId },
+        ...sealed.map((row) => ({ ballotId: row.id, entryId: row.entryId })),
+      ];
+      if (!setWatchAllows(pairs, cookies, userId, watchSecret(), now)) return "rejected";
+      const stamped = new Date();
       for (let index = 0; index < next.length; index += 1) {
         const id = next[index]!;
         const rank = index + 1;
         if (id === ballot.id) {
           await tx.ballot.update({
             where: { id },
-            data: { status: "SEALED", place: rank, sealedAt: now },
+            data: { status: "SEALED", place: rank, sealedAt: stamped },
           });
         } else {
           await tx.ballot.update({ where: { id }, data: { place: rank } });
@@ -745,11 +766,37 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
   };
 }
 
-export async function saveRankingOrder(userId: string, ballotId: string, rawOrder: string): Promise<"saved" | "rejected"> {
+export async function ballotIdForRankedClip(
+  userId: string,
+  entryId: string,
+  openBallotIds: readonly string[],
+): Promise<string | null> {
+  for (const ballotId of openBallotIds) {
+    const session = await loadRankSession(userId, ballotId);
+    if (session?.cards.some((card) => entryIdFromWatchSrc(card.src) === entryId)) return ballotId;
+  }
+  return null;
+}
+
+export async function saveRankingOrder(
+  userId: string,
+  ballotId: string,
+  rawOrder: string,
+  cookies: readonly WatchCookie[] = [],
+  now = Date.now(),
+): Promise<"saved" | "rejected"> {
   const order = parseRankOrder(rawOrder);
   if (!order) return "rejected";
   const session = await loadRankSession(userId, ballotId);
   if (!session) return "rejected";
+  const pairs = session.cards.map((card) => {
+    const entryId = entryIdFromWatchSrc(card.src);
+    if (!entryId) return null;
+    const ballotForClip = card.key.startsWith("b:") ? card.key.slice(2) : ballotId;
+    return { ballotId: ballotForClip, entryId };
+  });
+  if (pairs.some((pair) => !pair)) return "rejected";
+  if (!setWatchAllows(pairs as { ballotId: string; entryId: string }[], cookies, userId, watchSecret(), now)) return "rejected";
   const expected = new Set(session.cards.filter((card) => card.key.startsWith("b:")).map((card) => card.key.slice(2)));
   const peers = new Set(session.cards.filter((card) => card.key.startsWith("p:")).map((card) => card.key.slice(2)));
   const submitted = order.filter((token) => token.kind === "ballot");
