@@ -55,10 +55,19 @@ export function skipsVisitorGate(
   pathname: string,
   blobSignature: string | null,
   env: { [key: string]: string | undefined } = process.env,
+  authorization: string | null = null,
 ): boolean {
   if (pathname === "/api/vision-probe" && env.VERCEL_ENV === "preview") return true;
-  if (pathname === "/api/cron/monday-verdict" || pathname === "/api/cron/purge-footage" || pathname === "/api/cron/compliance") return true;
+  if (pathname === "/api/cron/monday-verdict" || pathname === "/api/cron/purge-footage") return true;
+  if (pathname === "/api/cron/compliance") return complianceBearerAllows(authorization, env.CRON_SECRET);
   return pathname === "/api/video-upload" && typeof blobSignature === "string" && blobSignature.length > 0;
+}
+
+/** Fail closed. An empty CRON_SECRET never lets /api/cron/compliance past the visitor gate. */
+export function complianceBearerAllows(authorization: string | null, secret: string | undefined): boolean {
+  const key = secret?.trim() ?? "";
+  if (key.length === 0) return false;
+  return safeEqual((authorization ?? "").trim(), `Bearer ${key}`);
 }
 
 export function siteGateResponse(authorization: string | null): Response | null {

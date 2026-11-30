@@ -1,4 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { hashSync } from "bcryptjs";
@@ -26,11 +28,13 @@ vi.mock("next/navigation", async () => {
   };
 });
 
+import { DefenseBanner } from "@/components/DefenseBanner";
 import { decideConduct } from "@/app/actions/conduct";
 import { removeEntry } from "@/app/actions/review";
 import { GET as complianceCron } from "@/app/api/cron/compliance/route";
 import ReceiptPage from "@/app/videos/[id]/receipt/page";
-import { getSeasonRankings } from "@/lib/data";
+import { getEditionBoard, getSeasonRankings } from "@/lib/data";
+import { canSubmitOpenBallot } from "@/lib/judgeable";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -220,6 +224,7 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect((await prisma.user.findUnique({ where: { id: surfer.id } }))?.suspendedAt).toBeNull();
     const opened = await prisma.conductCase.findFirst({ where: { entryId: removed.id, status: "DEFENSE" } });
     expect(opened?.charge).toBe("wave-fraud");
+    expect(renderToStaticMarkup(await DefenseBanner({ userId: surfer.id }))).toContain('href="/account/defense"');
     expect(opened && opened.defenseDueAt.getTime() - Date.now()).toBeGreaterThan((DEFAULT_DEFENSE_DAYS - 1) * 86_400_000);
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
 
@@ -227,6 +232,11 @@ describe.skipIf(!local)("desk removal rites", () => {
     decision.set("caseId", opened!.id);
     decision.set("decision", "BAN");
     decision.set("reason", "The report stands.");
+    expect(await catchRedirect(() => decideConduct(decision))).toBe("/admin/conduct?error=window");
+    expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+    expect(await prisma.entryRemoval.findFirst({ where: { entryId: removed.id } })).toBeNull();
+
+    await prisma.conductCase.update({ where: { id: opened!.id }, data: { defenseAt: new Date(), defenseText: "I filmed it." } });
     expect(await catchRedirect(() => decideConduct(decision))).toBe("/admin/conduct?saved=decided");
     const afterRow = await prisma.entry.findUnique({ where: { id: removed.id }, include: { placement: true } });
     expect(afterRow?.status).toBe("REMOVED");
@@ -272,6 +282,7 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
     const suspended = await prisma.user.findUnique({ where: { id: surfer.id } });
     expect(suspended?.suspendedAt).toBeTruthy();
+    expect(renderToStaticMarkup(await DefenseBanner({ userId: surfer.id }))).toContain('href="/account/defense"');
     const scheduled = await prisma.accountErasure.findUnique({ where: { userId: surfer.id } });
     expect(scheduled).toBeTruthy();
     expect(scheduled!.eraseAfter.getTime() - Date.now()).toBeGreaterThan(14 * 86_400_000);
@@ -341,8 +352,16 @@ describe.skipIf(!local)("desk removal rites", () => {
     });
     session.id = admin.id;
     session.role = "ADMIN";
+    const openBallot = await prisma.ballot.create({
+      data: { userId: admin.id, entryId: draft.id, college: "ATHLETES", isoYear: 2027, isoWeek: 7, hi: 1, status: "OPEN" },
+    });
     expect(await catchRedirect(() => removeEntry(form(draft.id, "third-party")))).toBe("/admin/review?saved=removed");
-    expect(await prisma.entry.findUnique({ where: { id: draft.id } })).toBeTruthy();
+    expect((await prisma.entry.findUnique({ where: { id: draft.id } }))?.status).toBe("REMOVED");
+    expect(await prisma.ballot.findUnique({ where: { id: openBallot.id } })).toBeNull();
+    const boardView = await getEditionBoard(theme.slug, "OPEN", "M");
+    expect(boardView?.pending.some((row) => row.id === draft.id)).toBe(false);
+    expect(await prisma.entry.findMany({ where: { id: draft.id, status: "SUBMITTED" } })).toEqual([]);
+    expect(canSubmitOpenBallot({ status: "OPEN", entryStatus: "REMOVED" })).toBe(false);
     expect((await prisma.user.findUnique({ where: { id: surfer.id } }))?.suspendedAt).toBeTruthy();
     const log = await prisma.entryRemoval.findFirst({ where: { entryId: draft.id } });
     expect(log?.reason).toBe("Third-party wave");
@@ -359,7 +378,7 @@ describe.skipIf(!local)("desk removal rites", () => {
 });
 
 describe("removal log", () => {
-  it("is not updated or deleted by application code", () => {
+  it("is not updated or deleted by application code", async () => {
     const roots = ["app", "lib"];
     const hits: string[] = [];
     const walk = (dir: string) => {
@@ -368,7 +387,7 @@ describe("removal log", () => {
         if (name.isDirectory()) walk(path);
         else if (name.name.endsWith(".ts") || name.name.endsWith(".tsx")) {
           const source = readFileSync(path, "utf8");
-          if (/entryRemoval\.(update|delete|updateMany|deleteMany)/.test(source)) hits.push(path);
+          if (/entryRemoval\.(update|updateMany|delete|deleteMany)/.test(source) && !path.endsWith("lib/entry-removal.ts")) hits.push(path);
         }
       }
     };
@@ -378,5 +397,30 @@ describe("removal log", () => {
     const block = schema.slice(schema.indexOf("model EntryRemoval"), schema.indexOf("model AccountErasure"));
     expect(block).not.toContain("onDelete");
     expect(block).not.toContain("@relation");
+    const kept = await prisma?.entryRemoval.create({
+      data: {
+        entryId: "append-only-future",
+        removedById: "desk-id",
+        reason: "Underage",
+        detail: "",
+        retainUntil: new Date(Date.now() + 86_400_000),
+      },
+    });
+    if (!prisma || !kept) return;
+    await expect(prisma.entryRemoval.update({ where: { id: kept.id }, data: { reason: "changed" } })).rejects.toThrow();
+    await expect(prisma.entryRemoval.delete({ where: { id: kept.id } })).rejects.toThrow();
+    const expired = await prisma.entryRemoval.create({
+      data: {
+        entryId: "append-only-past",
+        removedById: "desk-id",
+        reason: "Underage",
+        detail: "",
+        retainUntil: new Date(Date.now() - 86_400_000),
+      },
+    });
+    const { purgeExpiredRemovalLogs } = await import("@/lib/entry-removal");
+    expect(await purgeExpiredRemovalLogs(new Date())).toBeGreaterThanOrEqual(1);
+    expect(await prisma.entryRemoval.findUnique({ where: { id: expired.id } })).toBeNull();
+    expect(await prisma.entryRemoval.findUnique({ where: { id: kept.id } })).toBeTruthy();
   });
 });

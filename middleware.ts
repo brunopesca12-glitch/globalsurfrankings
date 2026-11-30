@@ -6,8 +6,9 @@ import { siteGateResponse, skipsVisitorGate } from "@/lib/site-gate";
 const auth = NextAuth(authConfig).auth as NextMiddleware;
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
-  if (!skipsVisitorGate(request.nextUrl.pathname, request.headers.get("x-vercel-signature"))) {
-    const gate = siteGateResponse(request.headers.get("authorization"));
+  const authorization = request.headers.get("authorization");
+  if (!skipsVisitorGate(request.nextUrl.pathname, request.headers.get("x-vercel-signature"), process.env, authorization)) {
+    const gate = siteGateResponse(authorization);
     if (gate) return gate;
   }
   return auth(request, event);

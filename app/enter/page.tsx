@@ -23,8 +23,9 @@ export default async function EnterPage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true, suspendedAt: true },
   });
+  if (account?.suspendedAt) redirect("/account");
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");

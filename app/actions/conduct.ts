@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { annulEntryPlacement } from "@/lib/entry-removal";
 import { removalRite, type RemovalReasonId } from "@/lib/removal-reasons";
+import { defenseDecisionAllowed } from "@/lib/retention";
 
 async function requireAdmin() {
   const session = await auth();
@@ -44,6 +45,7 @@ export async function decideConduct(formData: FormData) {
   }
   const row = await prisma.conductCase.findUnique({ where: { id: caseId } });
   if (!row || row.status === "DECIDED") redirect("/admin/conduct?error=decision");
+  if (!defenseDecisionAllowed(row)) redirect("/admin/conduct?error=window");
   await prisma.conductCase.update({
     where: { id: caseId },
     data: {

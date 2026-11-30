@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { annulEntryPlacement, removalRetainUntil } from "@/lib/entry-removal";
+import { annulEntryPlacement } from "@/lib/entry-removal";
 import { parseRemovalRequest, removalRite } from "@/lib/removal-reasons";
 import { ACCOUNT_ERASURE_DAYS, defenseWindowDays } from "@/lib/retention";
 
@@ -137,25 +137,12 @@ export async function removeEntry(formData: FormData) {
     redirect("/admin/review?saved=defense");
   }
 
-  const placed = entry.status === "PLACED" || entry.placement != null;
-  if (placed) {
-    await annulEntryPlacement({
-      entryId,
-      removedById: admin.id,
-      reason: parsed.label,
-      detail: parsed.detail,
-    });
-  } else {
-    await prisma.entryRemoval.create({
-      data: {
-        entryId,
-        removedById: admin.id,
-        reason: parsed.label,
-        detail: parsed.detail,
-        retainUntil: removalRetainUntil(new Date()),
-      },
-    });
-  }
+  await annulEntryPlacement({
+    entryId,
+    removedById: admin.id,
+    reason: parsed.label,
+    detail: parsed.detail,
+  });
   const eraseAfter = new Date(Date.now() + ACCOUNT_ERASURE_DAYS * 86_400_000);
   await prisma.user.update({
     where: { id: entry.athlete.userId },
@@ -168,6 +155,14 @@ export async function removeEntry(formData: FormData) {
     where: { userId: entry.athlete.userId },
     create: { userId: entry.athlete.userId, eraseAfter, reason: parsed.label },
     update: { eraseAfter, reason: parsed.label },
+  });
+  const { sendDefenseWindowNotice } = await import("@/lib/mailer");
+  await sendDefenseWindowNotice({
+    apiKey: process.env.RESEND_API_KEY,
+    to: entry.athlete.user.email,
+    name: entry.athlete.user.name,
+    due: eraseAfter,
+    kind: "takedown",
   });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");

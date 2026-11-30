@@ -26,6 +26,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
       boardEntryIds: true,
       entry: {
         select: {
+          status: true,
           videoUrl: true,
           athlete: {
             select: {
@@ -37,7 +38,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
       },
     },
   });
-  if (!ballot) return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  if (!ballot || ballot.entry.status === "REMOVED") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
   let videoUrl = ballot.entry.videoUrl;
   let watchedId = ballot.entryId;
   let subject = ballot.entry.athlete;
@@ -49,6 +50,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
     const probeEntry = await prisma.entry.findUnique({
       where: { id: probeEntryId },
       select: {
+        status: true,
         videoUrl: true,
         athlete: {
           select: {
@@ -58,7 +60,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
         },
       },
     });
-    if (!probeEntry) return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+    if (!probeEntry || probeEntry.status === "REMOVED") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
     videoUrl = probeEntry.videoUrl;
     watchedId = probeEntryId;
     subject = probeEntry.athlete;

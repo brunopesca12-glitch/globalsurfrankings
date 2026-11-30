@@ -12,6 +12,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     where: { id },
     select: {
       id: true,
+      status: true,
       athlete: {
         select: {
           userId: true,
@@ -21,7 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       },
     },
   });
-  if (!entry) return new Response("Not found", { status: 404 });
+  if (!entry || entry.status === "REMOVED") return new Response("Not found", { status: 404 });
   const access = athleteAccess({
     birthDate: entry.athlete.birthDate,
     accountStatus: entry.athlete.user.accountStatus,

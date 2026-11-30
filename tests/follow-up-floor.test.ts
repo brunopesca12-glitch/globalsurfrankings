@@ -6,6 +6,8 @@ import robots from "@/app/robots";
 import { FlagWave } from "@/components/FlagWave";
 import { PtJudges } from "@/components/pt/audience";
 import { signUpMetadata } from "@/lib/sign-up-meta";
+import { defenseNoticeMailOpen, sendDefenseWindowNotice } from "@/lib/mailer";
+import { complianceBearerAllows } from "@/lib/site-gate";
 
 vi.mock("@/lib/auth", () => ({
   auth: async () => null,
@@ -100,6 +102,39 @@ describe("follow-up age floor", () => {
     expect(en).not.toContain("you are a guardian");
     expect(pt).toContain("de um familiar, cônjuge ou parceiro");
     expect(pt).not.toContain("você é responsável");
+  });
+
+  it("keeps defense email off unless the scope lists defense-notice", async () => {
+    const saved = process.env.GSR_EMAIL_SCOPE;
+    delete process.env.GSR_EMAIL_SCOPE;
+    expect(defenseNoticeMailOpen()).toBe(false);
+    process.env.GSR_EMAIL_SCOPE = "all";
+    expect(defenseNoticeMailOpen()).toBe(false);
+    process.env.GSR_EMAIL_SCOPE = "defense-notice";
+    expect(defenseNoticeMailOpen()).toBe(true);
+    process.env.GSR_EMAIL_SCOPE = "reset,defense-notice";
+    expect(defenseNoticeMailOpen()).toBe(true);
+    delete process.env.GSR_EMAIL_SCOPE;
+    const fetchImpl = vi.fn();
+    const blocked = await sendDefenseWindowNotice({
+      apiKey: "key",
+      to: "a@example.com",
+      name: "Ada",
+      due: new Date("2027-03-01"),
+      kind: "takedown",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(blocked.sent).toBe(false);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    if (saved === undefined) delete process.env.GSR_EMAIL_SCOPE;
+    else process.env.GSR_EMAIL_SCOPE = saved;
+  });
+
+  it("lets the compliance cron past the visitor gate only with the bearer", () => {
+    expect(complianceBearerAllows(null, undefined)).toBe(false);
+    expect(complianceBearerAllows(null, "secret")).toBe(false);
+    expect(complianceBearerAllows("Bearer other", "secret")).toBe(false);
+    expect(complianceBearerAllows("Bearer secret", "secret")).toBe(true);
   });
 
   it("offers the closed reason list on the report form", () => {

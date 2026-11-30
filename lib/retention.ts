@@ -17,6 +17,12 @@ export function originalRetentionDays(env: NodeJS.ProcessEnv = process.env): num
   return value;
 }
 
+/** A ban, or annulling the wave, waits until the defense is filed or the window has ended. */
+export function defenseDecisionAllowed(row: { defenseDueAt: Date; defenseAt: Date | null }, now = new Date()): boolean {
+  if (row.defenseAt != null) return true;
+  return now.getTime() >= row.defenseDueAt.getTime();
+}
+
 export function defenseWindowDays(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env.GSR_DEFENSE_DAYS?.trim();
   if (!raw) return DEFAULT_DEFENSE_DAYS;

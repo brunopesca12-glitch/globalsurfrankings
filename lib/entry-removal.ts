@@ -37,8 +37,14 @@ export async function annulEntryPlacement(input: {
       },
     });
     if (entry.placement) await tx.placement.delete({ where: { id: entry.placement.id } });
-    if (entry.status === "PLACED" || entry.placement) {
-      await tx.entry.update({ where: { id: input.entryId }, data: { status: "REMOVED" } });
-    }
+    // Open ballots are the judging queue. Sealed ballots stay, so the week is not rejudged.
+    await tx.ballot.deleteMany({ where: { entryId: input.entryId, status: "OPEN" } });
+    await tx.entry.update({ where: { id: input.entryId }, data: { status: "REMOVED" } });
   });
+}
+
+/** Deletes log rows whose five-year retainUntil has passed. The database trigger rejects every other delete. */
+export async function purgeExpiredRemovalLogs(now: Date): Promise<number> {
+  const result = await prisma.entryRemoval.deleteMany({ where: { retainUntil: { lte: now } } });
+  return result.count;
 }

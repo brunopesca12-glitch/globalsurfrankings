@@ -16,6 +16,7 @@ import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { dutyStatusLine } from "@/lib/tribunal";
+import { DefenseBanner } from "@/components/DefenseBanner";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -24,16 +25,19 @@ export default async function ProfilePage() {
   if (!session?.user) redirect("/sign-in");
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
+    select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true, suspendedAt: true },
   });
+  if (account?.suspendedAt) redirect("/account");
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
   const t = copy(await getLocale());
+  const banner = <DefenseBanner userId={session.user.id} />;
   const athlete = await getAthleteByUser(session.user.id);
 
   if (!athlete) {
     if (account?.role !== "ADMIN" && account?.birthDate) {
       return (
         <div className="mx-auto max-w-xl px-5 py-12">
+          {banner}
           <h1 className="font-serif text-5xl">{t.finishProfile}</h1>
           <p className="mt-4 text-ink/75">{t.finishProfileBody}</p>
           <div className="mt-8">
@@ -53,6 +57,7 @@ export default async function ProfilePage() {
     }
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
+        {banner}
         <h1 className="font-serif text-5xl">The house does not compete</h1>
         <p className="mt-4 text-ink/75">This account is an operator account. It has no athlete profile and does not enter the rankings.</p>
       </div>
@@ -73,6 +78,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
+      {banner}
       {badge ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{badge}</p> : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
