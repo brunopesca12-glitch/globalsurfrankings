@@ -98,8 +98,8 @@ describe("public audience pages", () => {
     expect(surfers).toContain("raw, unpublished");
     expect(surfers).toContain("best 10");
     expect(surfers).toContain(longDate(SEASON_ONE.ageAsOf));
-    expect(surfers).toContain("Ages 13 to 17");
-    expect(surfers).toContain("Under 13");
+    expect(surfers).toContain("Under 18");
+    expect(surfers).not.toMatch(/Ages 13 to 17|Under 13/);
     expect(surfers).toContain("pseudonym");
     expect(surfers).toContain("no KYC");
     expect(surfers).toContain("Biggest Paddle-In Wave");
@@ -200,6 +200,13 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("Where the brand appears");
     expect(sponsors).not.toContain("The visibility");
     expect(sponsors).toContain("Sponsorship contracts will be signed only with a company yet to be incorporated.");
+    expect(sponsors).not.toContain("Founding Season seal");
+    expect(privacy).toContain("gsr-watch");
+    expect(privacy).toContain("2 hours");
+    expect(privacy).toContain("not stored in the database");
+    expect(faq).toContain("Under 18 cannot create an account");
+    expect(home).toContain("The minimum age on the platform is 18");
+    expect(judges).toContain("you judge only other modalities and other divisions");
     expect(sponsors).toContain("The seven modalities are");
     expect(sponsors).toContain("Wave Pool");
     expect(sponsors).toContain("modality");

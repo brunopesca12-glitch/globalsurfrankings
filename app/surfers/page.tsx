@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GuidePage, GuideSection } from "@/components/Guide";
 import { BIG_WAVE_NAME, BIG_WAVE_NOTE } from "@/lib/big-wave";
-import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
@@ -11,13 +10,12 @@ import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 export const metadata: Metadata = {
   title: "Surfers",
-  description: "How to enter Global Surf Rankings: one raw unpublished wave per week per modality, divisions, guardians, verdicts, and receipts.",
+  description: "How to enter Global Surf Rankings: one raw unpublished wave per week per modality, divisions, verdicts, and receipts.",
   alternates: languageAlternates("/surfers"),
 };
 
 export default function SurfersPage() {
   const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
-  const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
   return (
     <GuidePage
       eyebrow="How to enter"
@@ -31,8 +29,7 @@ export default function SurfersPage() {
             give a nickname, email, password, and date of birth.
           </li>
           <li>
-            From age 18 you also choose men&apos;s or women&apos;s and a country. Ages 13 to 17 give a parent or
-            guardian&apos;s email first. See the age rules below.
+            From age 18 you also choose men&apos;s or women&apos;s and a country. Under 18 cannot create an account.
           </li>
           <li>
             Sign in and open Enter a wave. Upload the original video file. A link is not an entry.
@@ -83,20 +80,8 @@ export default function SurfersPage() {
         <p>You cannot change the date of birth. A mistake can be corrected. The date is not published.</p>
       </GuideSection>
 
-      <GuideSection title="Age and a guardian">
-        <p>Under 13: you cannot create an account. No account is stored.</p>
-        <p>
-          Ages 13 to 17: you give a parent or guardian&apos;s email. It has to be different from yours. We email that
-          guardian a link to accept the terms for you, and a link to delete the account. The accept link expires in{" "}
-          {acceptDays} days and works once. Until they accept, you can sign in and see a waiting page. You cannot enter a wave, you
-          have no public profile, and you are not on a board.
-        </p>
-        <p>
-          After they accept, and while you are under 18, your waves can be judged. The name on a board is the nickname,
-          never a legal name. There is no public video and no public image by default, and no public profile. You
-          cannot follow or be followed. On your 18th birthday the profile and videos stay private until you opt in
-          yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
-        </p>
+      <GuideSection title="Age">
+        <p>Under 18: you cannot create an account. No account is stored.</p>
         <p>
           The site may send frames from an uploaded file to a vision model to check the modality. Details are in the{" "}
           <Link href="/privacy" className="text-ocean hover:underline">Privacy Policy</Link>.

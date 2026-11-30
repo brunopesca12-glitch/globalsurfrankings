@@ -62,8 +62,8 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
         a: `Age on ${longDate(SEASON_ONE.ageAsOf)}. Under 40 is Open. 40 or older is Masters 40+. Each is men's and women's. There is no Junior division. You cannot change the date of birth.`,
       },
       {
-        q: "I am 13 to 17, or under 13.",
-        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in.",
+        q: "I am under 18.",
+        a: "Under 18 cannot create an account. No account is stored.",
       },
       {
         q: "Can I use a pseudonym? Do you check identity?",

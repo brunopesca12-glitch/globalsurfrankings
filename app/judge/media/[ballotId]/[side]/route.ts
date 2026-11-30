@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
-import { mergeWatch, readWatch, signWatch, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
+import { nextWatchCookie, watchCookieOptions, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
@@ -78,15 +78,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
   if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
   if (decision.log) await recordJudgeMinorAccess(session.user.id, watchedId);
   const secret = watchSecret();
-  if (secret) {
-    const jar = await cookies();
-    const next = mergeWatch(readWatch(jar.get(WATCH_COOKIE)?.value, secret), {
-      userId: session.user.id,
-      ballotId,
-      entryId: watchedId,
-    });
-    jar.set(WATCH_COOKIE, signWatch(next, secret), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 2 });
-  }
+  const jar = await cookies();
+  const token = nextWatchCookie({
+    existing: jar.get(WATCH_COOKIE)?.value,
+    userId: session.user.id,
+    ballotId,
+    entryId: watchedId,
+    secret,
+  });
+  if (token) jar.set(WATCH_COOKIE, token, watchCookieOptions());
   const served = await respondWithVideo(videoUrl, request, `${ballotId}:${side}`);
   const headers = new Headers(served.headers);
   for (const [key, value] of Object.entries(decision.headers)) headers.set(key, value);

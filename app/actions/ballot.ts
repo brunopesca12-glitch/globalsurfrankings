@@ -13,7 +13,7 @@ export async function castComparison(formData: FormData) {
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
   const jar = await cookies();
-  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, ballotId, watchSecret());
+  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, session.user.id, ballotId, watchSecret());
   const outcome = await applyBallotComparison(session.user.id, ballotId, raw, watched);
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
   if (outcome === "rejected") redirect("/judge/ballot?error=1");

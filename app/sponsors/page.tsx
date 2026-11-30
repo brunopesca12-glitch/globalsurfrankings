@@ -98,7 +98,6 @@ export default function SponsorsPage() {
             board. Season One is the first season: there are no entrant, visit, or reach figures to publish yet, and
             this page does not show any.
           </p>
-          <p>Anyone who enters Season One receives the Founding Season seal. It is the ranking&apos;s founding season.</p>
         </div>
       </section>
 

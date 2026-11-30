@@ -11,7 +11,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
     <article className="mx-auto max-w-3xl px-5 py-10 md:py-14">
       <h1 className="font-serif text-4xl leading-tight md:text-6xl">{WHAT_IS_GSR.title}</h1>
       <p className="mt-6 text-lg leading-relaxed text-ink/80">
-        For surfers aged 13 and up, at any beach or wave pool. Season One runs from {seasonRange}: entering and
+        For surfers aged 18 and up, at any beach or wave pool. Season One runs from {seasonRange}: entering and
         submitting your wave is free.
       </p>
 
@@ -98,8 +98,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
           There are four divisions in each modality, including Biggest Paddle-In Wave: Men&apos;s Open, Women&apos;s
-          Open, Men&apos;s Masters 40+, and Women&apos;s Masters 40+. Open is open from age 13 — that minimum is an
-          access rule, not a division — except Biggest Paddle-In Wave, which is 18+ only.
+          Open, Men&apos;s Masters 40+, and Women&apos;s Masters 40+. Open is open from age 18.
         </p>
       </section>
 
@@ -110,9 +109,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           season: it cannot be transferred, and it is not issued after the season closes.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          The minimum age on the platform is 13. From 13 to 17, entry is only with a guardian&apos;s acceptance, and
-          the profile is protected and private by default. Under-13s cannot open an account in Season One. Biggest
-          Paddle-In Wave is open only to surfers 18 or older.
+          The minimum age on the platform is 18. Under-18s cannot open an account in Season One.
         </p>
       </section>
     </article>

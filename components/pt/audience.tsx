@@ -2,7 +2,6 @@ import Link from "next/link";
 import { BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
-import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
@@ -39,7 +38,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
     <article className="mx-auto max-w-3xl px-5 py-10 md:py-14">
       <h1 className="font-serif text-4xl leading-tight md:text-6xl">A GSR é o ranking mundial semanal do surfe por envio de vídeo.</h1>
       <p className="mt-6 text-lg leading-relaxed text-ink/80">
-        Para surfistas a partir de 13 anos, em qualquer praia ou piscina de ondas. A Season One vai de {seasonRange}:
+        Para surfistas a partir dos 18 anos, em qualquer praia ou piscina de ondas. A Season One vai de {seasonRange}:
         entrar e enviar a onda é gratuito.
       </p>
       <section className="mt-12">
@@ -120,8 +119,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
           Há quatro divisões em cada modalidade, inclusive Maior Onda Remada: Open masculino, Open feminino, Masters
-          40+ masculino e Masters 40+ feminino. Open abre a partir dos 13 anos — esse mínimo é uma regra de acesso, não
-          uma divisão — exceto Maior Onda Remada, que é só para 18 anos ou mais.
+          40+ masculino e Masters 40+ feminino. Open abre a partir dos 18 anos.
         </p>
       </section>
       <section className="mt-12">
@@ -131,9 +129,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           ser transferido e não é emitido depois que a temporada fecha.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada só acontece com o aceite do responsável, e o
-          perfil é protegido e privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é
-          aberta só para surfistas de 18 anos ou mais.
+          A idade mínima na plataforma é 18 anos. Menores de 18 não abrem conta na Season One.
         </p>
       </section>
       <section id="duel" className="mt-12 scroll-mt-24 border-t border-line pt-10">
@@ -218,7 +214,6 @@ export function PtSponsors() {
             segunda. A Season One é a primeira temporada: ainda não há números de inscritos, visitas ou alcance para
             publicar, e esta página não mostra nenhum.
           </p>
-          <p>Quem entra na Season One recebe o selo Founding Season. É a temporada fundadora do ranking.</p>
         </div>
       </section>
       <section className="mt-12">
@@ -290,7 +285,7 @@ export function PtJudges() {
           </p>
           <p>Há conflito, e a comparação deve ser recusada, quando a onda é:</p>
           <ul className="list-disc space-y-2 pl-5">
-            <li>sua, ou de uma disputa em que você compete na mesma semana;</li>
+            <li>sua. Na semana em que você compete, você só julga outras modalidades e outras divisões;</li>
             <li>filmada por você, ou creditada a você;</li>
             <li>de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo;</li>
             <li>de alguém com quem você tem patrocínio, emprego ou representação comercial.</li>
@@ -312,7 +307,6 @@ export function PtJudges() {
 
 export function PtSurfers() {
   const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
-  const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
   return (
     <article className="mx-auto max-w-3xl px-5 py-10">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Como inscrever</p>
@@ -329,8 +323,7 @@ export function PtSurfers() {
             data de nascimento.
           </li>
           <li>
-            A partir dos 18 anos você também escolhe masculino ou feminino e um país. De 13 a 17, primeiro informa o
-            e-mail de um pai, mãe ou responsável. Veja as regras de idade abaixo.
+            A partir dos 18 anos você também escolhe masculino ou feminino e um país. Menores de 18 não criam conta.
           </li>
           <li>Entre e abra Inscrever uma onda. Envie o arquivo original de vídeo. Um link não é uma inscrição.</li>
         </ol>
@@ -371,22 +364,11 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Idade e responsável</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">Menores de 13 não criam conta. Nenhuma conta é guardada.</p>
+        <h2 className="font-serif text-3xl">Idade</h2>
+        <p className="mt-3 leading-relaxed text-ink/80">Menores de 18 não criam conta. Nenhuma conta é guardada.</p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          De 13 a 17, você informa o e-mail de um pai, mãe ou responsável, diferente do seu. Enviamos um link para o
-          responsável aceitar os termos por você e um link para apagar a conta. O link de aceite expira em {acceptDays}{" "}
-          dias e funciona uma vez. Até o aceite, você pode entrar e ver uma página de espera. Não pode inscrever uma
-          onda, não tem perfil público e não está em um quadro. A caixa que você marca no cadastro é um reconhecimento,
-          não o seu aceite dos termos.
-        </p>
-        <p className="mt-3 leading-relaxed text-ink/80">
-          Depois do aceite, e enquanto tiver menos de 18 anos, as ondas podem ser julgadas. O nome no quadro é o
-          apelido, nunca um nome civil. Não há vídeo público nem imagem pública por padrão, nem perfil público. Você
-          não pode seguir nem ser seguido. No 18º aniversário o perfil e os vídeos ficam privados até você optar. O
-          responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. O site pode enviar quadros de um
-          arquivo a um modelo de visão para verificar a modalidade. Os detalhes estão na{" "}
-          <Link href="/pt/privacy">Política de privacidade</Link>.
+          O site pode enviar quadros de um arquivo a um modelo de visão para verificar a modalidade. Os detalhes estão
+          na <Link href="/pt/privacy">Política de privacidade</Link>.
         </p>
       </section>
       <section className="mt-10">
@@ -520,7 +502,7 @@ export function PtFaq() {
           semana vai de {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores resultados semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
-          divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. Um pseudônimo
+          divisão Junior. Menores de 18 não criam conta. Nenhuma conta é guardada. Um pseudônimo
           é permitido. Não há KYC. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de onda grande. O veredito sai toda segunda às {clock}. Como um resultado se confirma será
           publicado nas <Link href="/pt/rules">Regras</Link> antes da abertura. Uma onda classificada tem um recibo

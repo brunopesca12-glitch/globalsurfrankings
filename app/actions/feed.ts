@@ -42,7 +42,7 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
   const comparison = side === "left" ? "better" : "worse";
   const jar = await cookies();
-  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, ballotId, watchSecret());
+  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, session.user.id, ballotId, watchSecret());
   const outcome = await applyBallotComparison(session.user.id, ballotId, comparison, watched);
   if (outcome === "rejected") {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };

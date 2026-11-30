@@ -62,6 +62,15 @@ describe("Portuguese public pages", () => {
     expect(pages[1]).toContain("Onde a marca aparece");
     expect(pages[1]).not.toContain("A visibilidade");
     expect(pages[1]).toContain("Contratos de patrocínio só serão firmados com a empresa a ser constituída.");
+    expect(pages[1]).not.toContain("selo Founding Season");
+    expect(pages[0]).toContain("A idade mínima na plataforma é 18 anos");
+    expect(pages[3]).toContain("Menores de 18 não criam conta");
+    expect(pages[5]).toContain("Menores de 18 não criam conta");
+    expect(pages[2]).toContain("outras modalidades e outras divisões");
+    expect(pages[8]).toContain("gsr-watch");
+    expect(pages[8]).toContain("2 horas");
+    expect(readFileSync("content/pt/patrocinador_PT.md", "utf8")).toContain("Onde a marca aparece");
+    expect(readFileSync("content/pt/patrocinador_PT.md", "utf8")).not.toContain("A visibilidade");
     expect(pages[1]).toContain("Uma modalidade é");
     expect(pages[1]).toContain("O canal de parcerias será anunciado nesta página.");
     expect(pages[1]).not.toContain("<form");
