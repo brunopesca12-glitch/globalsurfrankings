@@ -64,11 +64,61 @@ describe.skipIf(!local)("desk removal rites", () => {
     await prisma.$disconnect();
   });
 
+  async function seasonAndTheme() {
+    if (!prisma) throw new Error("no database");
+    let season = await prisma.season.findUnique({ where: { vintage: 2027 }, include: { themes: true } });
+    if (!season) {
+      season = await prisma.season.create({
+        data: {
+          vintage: 2027,
+          name: "Season One",
+          startsOn: new Date("2027-01-01"),
+          endsOn: new Date("2027-10-31"),
+          ageAsOf: new Date("2027-10-31"),
+          themes: {
+            create: {
+              slug: "best-tube",
+              name: "Best Tube",
+              namePt: "Best Tube",
+              finaleOn: new Date("2027-10-31"),
+              sortOrder: 1,
+              open: true,
+              junior: false,
+              masters40: true,
+              masters50: false,
+              oceanOnly: false,
+              poolOnly: false,
+            },
+          },
+        },
+        include: { themes: true },
+      });
+    }
+    let theme = season.themes.find((item) => item.slug === "best-tube");
+    if (!theme) {
+      theme = await prisma.theme.create({
+        data: {
+          seasonId: season.id,
+          slug: "best-tube",
+          name: "Best Tube",
+          namePt: "Best Tube",
+          finaleOn: new Date("2027-10-31"),
+          sortOrder: 1,
+          open: true,
+          junior: false,
+          masters40: true,
+          masters50: false,
+          oceanOnly: false,
+          poolOnly: false,
+        },
+      });
+    }
+    return { season, theme };
+  }
+
   async function fixture(label: string) {
     if (!prisma) throw new Error("no database");
-    const season = await prisma.season.findUnique({ where: { vintage: 2027 }, include: { themes: true } });
-    const theme = season?.themes.find((item) => item.slug === "best-tube");
-    if (!season || !theme) throw new Error("missing season");
+    const { season, theme } = await seasonAndTheme();
     const admin = await prisma.user.create({
       data: { email: `${prefix}-${label}-desk@example.com`, name: "Desk", passwordHash: hashSync("x", 4), role: "ADMIN" },
     });
@@ -258,9 +308,7 @@ describe.skipIf(!local)("desk removal rites", () => {
 
   it("schedules erasure for an unpublished third-party wave instead of deleting the row", async () => {
     if (!prisma) return;
-    const season = await prisma.season.findUnique({ where: { vintage: 2027 }, include: { themes: true } });
-    const theme = season?.themes.find((item) => item.slug === "best-tube");
-    if (!season || !theme) return;
+    const { season, theme } = await seasonAndTheme();
     const admin = await prisma.user.create({
       data: { email: `${prefix}-draft-desk@example.com`, name: "Desk", passwordHash: hashSync("x", 4), role: "ADMIN" },
     });
