@@ -81,6 +81,7 @@ export function decideSubmission(input: {
       modalityCheck: "UNAVAILABLE",
       modalityNote: VISION_FAILED_NOTE,
       ...base,
+      reviewPriority: "LOW",
     };
   }
 

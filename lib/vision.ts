@@ -28,10 +28,31 @@ export function gatewayModelFromEnv(_env?: { [key: string]: string | undefined }
   return VISION_GATEWAY.model;
 }
 
-/** Options the Gateway applies before it chooses a provider. */
-export function visionGatewayOptions(): { gateway: { only: readonly [typeof VISION_GATEWAY.provider] } } {
-  return { gateway: { only: [VISION_GATEWAY.provider] } };
+/**
+ * Gateway routing for one vision call.
+ * `only` stays Google. Zero data retention and no prompt training are the
+ * documented gateway filters: https://vercel.com/docs/ai-gateway/security-and-compliance/zdr
+ * and https://vercel.com/docs/ai-gateway/security-and-compliance/disallow-prompt-training
+ * The ZDR provider table names Google Vertex AI. It does not name the `google` slug.
+ * If Google cannot meet both filters, the Gateway fails the call.
+ */
+export function visionGatewayOptions(): {
+  gateway: {
+    only: readonly [typeof VISION_GATEWAY.provider];
+    zeroDataRetention: true;
+    disallowPromptTraining: true;
+  };
+} {
+  return {
+    gateway: {
+      only: [VISION_GATEWAY.provider],
+      zeroDataRetention: true,
+      disallowPromptTraining: true,
+    },
+  };
 }
+
+export const VISION_GATEWAY_MAX_RETRIES = 1;
 
 /** A minor account, or any sign the person is under 18, never leaves this server for vision. */
 export function externalVisionBlocked(input: {
@@ -41,9 +62,10 @@ export function externalVisionBlocked(input: {
 }): boolean {
   if (input.signedUpMinor) return true;
   const band = ageBand(input.birthIso, input.todayIso);
-  if (band === "under-13" || band === "13-15" || band === "16-17") return true;
   const years = completedYears(input.birthIso, input.todayIso);
-  return years != null && years < 18;
+  if (band == null || years == null) return true;
+  if (band === "under-13" || band === "13-15" || band === "16-17") return true;
+  return years < 18;
 }
 
 export function gatewayConfigured(env: { [key: string]: string | undefined }): boolean {
@@ -125,6 +147,7 @@ export async function classifyGateway(frames: readonly VisionFrame[]): Promise<W
   const result = await generateText({
     model: gateway(VISION_GATEWAY.model),
     providerOptions: visionGatewayOptions(),
+    maxRetries: VISION_GATEWAY_MAX_RETRIES,
     temperature: 0,
     maxOutputTokens: 300,
     messages: [

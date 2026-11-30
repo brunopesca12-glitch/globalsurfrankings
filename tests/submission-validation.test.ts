@@ -174,6 +174,23 @@ describe("duplicates and attestation", () => {
     expect(minor).toMatchObject({
       ok: true,
       reviewStatus: "PENDING_REVIEW",
+      reviewPriority: "LOW",
+    });
+    const gatewayDown = decideSubmission({
+      attested: true,
+      themeSlug: "best-aerial",
+      videoUrl: null,
+      contentSha256: "file",
+      frameHashes: [],
+      readable: true,
+      known: [],
+      observation: null,
+      visionConfigured: true,
+    });
+    expect(gatewayDown).toMatchObject({
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNCERTAIN",
       reviewPriority: "NORMAL",
     });
   });
@@ -237,7 +254,13 @@ describe("vision provider", () => {
       model: "google/gemini-3.8-flash",
     });
     expect(VISION_GATEWAY).toEqual({ provider: "google", model: "google/gemini-3.8-flash" });
-    expect(visionGatewayOptions()).toEqual({ gateway: { only: ["google"] } });
+    expect(visionGatewayOptions()).toEqual({
+      gateway: { only: ["google"], zeroDataRetention: true, disallowPromptTraining: true },
+    });
+    expect(externalVisionBlocked({ birthIso: "", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "not-a-date", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2027-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2026-11-30", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
     expect(waveVisionFromEnv({ AI_GATEWAY_API_KEY: "  ", VERCEL_OIDC_TOKEN: "" })).toBeNull();
     expect(waveVisionFromEnv({ VERCEL: "1" })?.name).toBe("Vercel AI Gateway");
     expect(gatewayModelFromEnv({ AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toBe("google/gemini-3.8-flash");
