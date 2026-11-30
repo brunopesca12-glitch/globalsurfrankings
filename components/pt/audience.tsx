@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
+import { readMinimumAge } from "@/lib/min-age";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
@@ -397,7 +398,8 @@ export function PtSurfers() {
           Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, o nível de olho no
           momento do voto, os totais das comparações e hashes que qualquer pessoa pode recalcular. O código muda a cada
           onda. Não é o nome do juiz. Você pode conferir um hash publicado na página de verificação. O nome do surfista
-          fica fora do recibo até a onda ser classificada. O vídeo de um menor não é público.
+          fica fora do recibo até a onda ser classificada.
+          {readMinimumAge() === 18 ? null : " O vídeo de um menor não é público."}
         </p>
       </section>
       <Nav />
@@ -517,7 +519,7 @@ export function PtFaq() {
           ensaio não é um lugar publicado. A pontuação de olho vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não compara as ondas e não muda um veredito. O recibo usa
-          um código que muda a cada onda. Um surfista menor de 18 anos não é nomeado como juiz. Compare as ondas que
+          um código que muda a cada onda. Menor de 18 anos não é nomeado como juiz. Compare as ondas que
           são mostradas. Não use o cartão para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda já foi publicada não é prova. O surfista pode escrever uma defesa. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A pontuação de olho não muda o

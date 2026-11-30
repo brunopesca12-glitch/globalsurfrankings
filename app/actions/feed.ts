@@ -2,7 +2,7 @@
 
 import { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
-import { setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
+import { clearLegacyWatch, setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { auth } from "@/lib/auth";
 import { GUEST_DUELS } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
@@ -43,6 +43,7 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
   const comparison = side === "left" ? "better" : "worse";
   const jar = await cookies();
+  clearLegacyWatch(jar);
   const watched = jar.getAll() as WatchCookie[];
   const outcome = await applyBallotComparison(session.user.id, ballotId, comparison, watched);
   if (outcome === "rejected") {
@@ -64,6 +65,7 @@ export async function voteSeat(ballotId: string): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
   const jar = await cookies();
+  clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
   if (outcome !== "sealed") {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
@@ -90,6 +92,7 @@ export async function voteCalibration(duelId: string, side: "LEFT" | "RIGHT"): P
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }
   const jar = await cookies();
+  clearLegacyWatch(jar);
   if (
     !setWatchAllows(
       [

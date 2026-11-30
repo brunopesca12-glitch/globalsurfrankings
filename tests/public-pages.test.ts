@@ -202,7 +202,11 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("Sponsorship contracts will be signed only with a company yet to be incorporated.");
     expect(sponsors).not.toContain("Founding Season seal");
     expect(privacy).toContain("gsr-w-");
-    expect(privacy).toContain("At most 20");
+    expect(privacy).toContain("At most 40");
+    expect(privacy).toContain("gsr-watch is cleared");
+    expect(privacy).not.toContain("minor's video");
+    expect(privacy).not.toContain("minor's account");
+    expect(surfers).not.toContain("minor's video");
     expect(privacy).toContain("The wait is 10 seconds");
     expect(privacy).not.toContain("durationMs");
     expect(privacy).toContain("2 hours");

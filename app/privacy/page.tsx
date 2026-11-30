@@ -78,14 +78,17 @@ export default function PrivacyPage() {
           </li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
           <li>Reports that a wave was already published, and notes on that review.</li>
-          <li>When a judge opens a minor&apos;s video, the judge&apos;s account, the entry, and the time.</li>
+          {adultsOnly ? null : (
+            <li>When a judge opens a minor&apos;s video, the judge&apos;s account, the entry, and the time.</li>
+          )}
         </ul>
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
           host logs. Sign-in uses a session cookie. While you judge, each video that is served sets its own cookie.
           The name starts with gsr-w- and is an opaque code for your account, the ballot, and the clip. The value is
           the time that video was served, signed so it cannot be edited. It lasts 2 hours, is not stored in the
-          database, and is set only when that video is served. At most 20 of these cookies are kept. A comparison,
+          database, and is set only when that video is served. At most 40 of these cookies are kept. An older single
+          cookie named gsr-watch is cleared and is not used. A comparison,
           including the first, and a calibration duel wait until both clips were served and at least 10 seconds have
           passed since the later one. Saving a ranking, seating a finished ballot, or placing a finished ballot waits
           until every video in that set was served and at least 10 seconds have passed since the latest of them. The
@@ -156,7 +159,8 @@ export default function PrivacyPage() {
           the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
           email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
-          through that request. You can ask about the judge-access log; we delete it after 5 years, including after the minor&apos;s account, the entry, or the judge&apos;s account is deleted.
+          through that request. You can ask about the judge-access log; we delete it after 5 years, including after{" "}
+          {adultsOnly ? "the account" : "the minor's account"}, the entry, or the judge&apos;s account is deleted.
         </p>
       </section>
 

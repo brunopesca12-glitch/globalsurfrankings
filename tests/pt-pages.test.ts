@@ -78,7 +78,13 @@ describe("Portuguese public pages", () => {
     expect(pages[5]).toContain("Menores de 18 não criam conta");
     expect(pages[2]).toContain("outras modalidades e outras divisões");
     expect(pages[8]).toContain("gsr-w-");
-    expect(pages[8]).toContain("No máximo 20");
+    expect(pages[8]).toContain("No máximo 40");
+    expect(pages[8]).toContain("gsr-watch, é apagado");
+    expect(pages[8]).not.toContain("vídeo de um menor");
+    expect(pages[8]).not.toContain("conta do menor");
+    expect(pages[3]).not.toContain("vídeo de um menor");
+    expect(readFileSync("app/pt/sign-up/page.tsx", "utf8")).toContain("18 anos ou mais");
+    expect(readFileSync("app/pt/sign-up/page.tsx", "utf8")).not.toContain("De 13 a 17");
     expect(pages[8]).toContain("A espera é de 10 segundos");
     expect(pages[8]).not.toContain("duração do arquivo é usada");
     expect(pages[8]).toContain("2 horas");

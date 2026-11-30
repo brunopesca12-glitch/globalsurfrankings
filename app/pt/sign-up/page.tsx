@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Criar conta",
-  description: "Crie uma conta de atleta. A inscrição é gratuita. De 13 a 17, o responsável aceita os termos.",
+  description: "Crie uma conta de atleta. A inscrição é gratuita. É preciso ter 18 anos ou mais.",
   alternates: languageAlternates("/sign-up"),
 };
 

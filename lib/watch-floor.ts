@@ -16,8 +16,12 @@
  */
 export const WATCH_FLOOR_MS = 10_000;
 
-/** At most this many clip cookies. Past this, the oldest is dropped. */
-export const WATCH_CLIP_CAP = 20;
+/**
+ * At most this many clip cookies. Past this, the oldest is dropped.
+ * Each cookie is about 100 bytes in the request header, so 40 stay near 4 KB
+ * and leave room for the session cookie under an 8 KB header.
+ */
+export const WATCH_CLIP_CAP = 40;
 
 export function watchDwellMs(): number {
   return WATCH_FLOOR_MS;

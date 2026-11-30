@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { WATCH_CLIP_CAP, WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
 export const WATCH_COOKIE_PREFIX = "gsr-w-";
+/** Previous single cookie. Cleared with Max-Age 0 so a browser does not keep it. */
+export const LEGACY_WATCH_COOKIE = "gsr-watch";
 export { WATCH_CLIP_CAP, WATCH_FLOOR_MS, watchDwellMs } from "@/lib/watch-floor";
 
 export type WatchCookie = { name: string; value: string };
@@ -71,11 +73,16 @@ export type WatchJar = {
   set(name: string, value: string, options: ReturnType<typeof watchCookieOptions>): void;
 };
 
+export function clearLegacyWatch(jar: Pick<WatchJar, "set">): void {
+  jar.set(LEGACY_WATCH_COOKIE, "", { ...watchCookieOptions(), maxAge: 0 });
+}
+
 /** One cookie for this clip. Does not read or rewrite any other clip's cookie. */
 export function rememberWatch(
   jar: WatchJar,
   input: { userId: string; ballotId: string; entryId: string; secret: string; now?: number },
 ): void {
+  clearLegacyWatch(jar);
   if (!input.secret) return;
   const now = input.now ?? Date.now();
   const name = watchCookieName(input.secret, input.userId, input.ballotId, input.entryId);

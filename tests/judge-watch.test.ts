@@ -16,9 +16,11 @@ import {
 const secret = "watch-test-secret";
 const now = Date.parse("2026-11-30T12:00:00.000Z");
 
-function jar(): WatchJar & { all: () => { name: string; value: string }[] } {
+function jar(): WatchJar & { all: () => { name: string; value: string }[]; cleared: number[] } {
   const map = new Map<string, string>();
+  const cleared: number[] = [];
   return {
+    cleared,
     get(name) {
       const value = map.get(name);
       return value ? { value } : undefined;
@@ -26,8 +28,9 @@ function jar(): WatchJar & { all: () => { name: string; value: string }[] } {
     getAll() {
       return [...map.entries()].map(([name, value]) => ({ name, value }));
     },
-    set(name, value) {
-      if (!value) map.delete(name);
+    set(name, value, options?: { maxAge?: number }) {
+      if (name === "gsr-watch") cleared.push(options?.maxAge ?? -1);
+      if (!value || options?.maxAge === 0) map.delete(name);
       else map.set(name, value);
     },
     all() {
@@ -49,6 +52,7 @@ describe("one cookie per clip", () => {
       ),
     ]);
     expect(store.all()).toHaveLength(2);
+    expect(store.cleared).toContain(0);
     expect(store.all().every((cookie) => cookie.name.startsWith(WATCH_COOKIE_PREFIX))).toBe(true);
     expect(store.all().join(" ")).not.toContain("judge-1");
     expect(store.all().join(" ")).not.toContain("drawn");

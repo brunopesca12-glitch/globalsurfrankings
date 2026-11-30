@@ -245,14 +245,15 @@ export function PtPrivacy() {
           </li>
           <li>Cédulas de julgamento: quais ondas você comparou e a ordem que guardou. Cédulas individuais não são publicadas.</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
-          <li>Quando um juiz abre o vídeo de um menor, a conta do juiz, o envio e a hora.</li>
+          {adultsOnly ? null : <li>Quando um juiz abre o vídeo de um menor, a conta do juiz, o envio e a hora.</li>}
         </ul>
         <p>
           O servidor também recebe dados técnicos usuais: endereço IP, tipo de navegador e a hora do pedido, nos
           registros do hospedeiro. O acesso usa um cookie de sessão. Enquanto você julga, cada vídeo servido grava o
           próprio cookie. O nome começa com gsr-w- e é um código opaco da sua conta, da cédula e do clipe. O valor é a
           hora em que aquele vídeo foi servido, assinada para não poder ser alterada. Ele dura 2 horas, não fica no
-          banco de dados e só é gravado quando aquele vídeo é servido. No máximo 20 desses cookies são guardados. Uma
+          banco de dados e só é gravado quando aquele vídeo é servido. No máximo 40 desses cookies são guardados. O
+          cookie antigo, de nome gsr-watch, é apagado e não é usado. Uma
           comparação, inclusive a primeira, e um duelo de calibração esperam até os dois clipes terem sido servidos e
           terem passado pelo menos 10 segundos desde o mais tarde. Salvar um ranking, lacrar uma cédula já posicionada
           ou colocar uma cédula já posicionada espera até cada vídeo daquele conjunto ter sido servido e terem passado
@@ -326,7 +327,9 @@ export function PtPrivacy() {
           os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
           está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
-          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o apagamos depois de 5 anos, inclusive depois que a conta do menor, o envio ou a conta do juiz for apagada.
+          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o
+          apagamos depois de 5 anos, inclusive depois que {adultsOnly ? "a conta" : "a conta do menor"}, o envio ou a
+          conta do juiz for apagada.
         </p>
       </section>
 

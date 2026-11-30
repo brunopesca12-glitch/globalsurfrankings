@@ -6,6 +6,7 @@ import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 import { languageAlternates } from "@/lib/alternates";
+import { readMinimumAge } from "@/lib/min-age";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 export const metadata: Metadata = {
@@ -121,7 +122,10 @@ export default function SurfersPage() {
           It is not the judge&apos;s name. You can check a published hash at{" "}
           <Link href="/verify" className="text-ocean hover:underline">verify</Link>.
         </p>
-        <p>The surfer&apos;s name stays off the receipt until the wave is ranked. A minor&apos;s video is not public.</p>
+        <p>
+          The surfer&apos;s name stays off the receipt until the wave is ranked.
+          {readMinimumAge() === 18 ? null : " A minor's video is not public."}
+        </p>
       </GuideSection>
 
     </GuidePage>
