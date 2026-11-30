@@ -14,6 +14,7 @@ import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";
 import { portugueseStrings } from "@/lib/i18n";
+import { portugueseSignUpDescription } from "@/lib/sign-up-meta";
 
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
 
@@ -84,8 +85,8 @@ describe("Portuguese public pages", () => {
     expect(pages[8]).not.toContain("conta do menor");
     expect(pages[8]).not.toContain(">Crianças<");
     expect(pages[3]).not.toContain("vídeo de um menor");
-    expect(readFileSync("app/pt/sign-up/page.tsx", "utf8")).toContain("18 anos ou mais");
-    expect(readFileSync("app/pt/sign-up/page.tsx", "utf8")).not.toContain("De 13 a 17");
+    expect(portugueseSignUpDescription()).toContain("18 anos ou mais");
+    expect(portugueseSignUpDescription()).not.toContain("De 13 a 17");
     expect(pages[8]).toContain("A espera é de 10 segundos");
     expect(pages[8]).not.toContain("duração do arquivo é usada");
     expect(pages[8]).toContain("2 horas");
@@ -146,6 +147,20 @@ describe("Portuguese public pages", () => {
       const enWords = words(html(en));
       expect(ptWords, name).toBeGreaterThanOrEqual(Math.floor(enWords * 0.7));
     }
+  });
+
+  it("follows the age floor in the Portuguese sign-up description", async () => {
+    const saved = process.env.GSR_MIN_AGE;
+    process.env.GSR_MIN_AGE = "13";
+    const open = portugueseSignUpDescription();
+    expect(open).toContain("De 13 a 17");
+    expect(open).not.toContain("18 anos ou mais");
+    process.env.GSR_MIN_AGE = "18";
+    const closed = portugueseSignUpDescription();
+    expect(closed).toContain("É preciso ter 18 anos ou mais.");
+    expect(closed).not.toContain("De 13 a 17");
+    if (saved === undefined) delete process.env.GSR_MIN_AGE;
+    else process.env.GSR_MIN_AGE = saved;
   });
 
   it("keeps banned words out of the Portuguese interface strings", () => {

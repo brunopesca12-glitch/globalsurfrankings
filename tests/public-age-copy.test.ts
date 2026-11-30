@@ -21,7 +21,7 @@ import { metadata as ptJudgesMeta } from "@/app/pt/judges/page";
 import { metadata as ptPrivacyMeta } from "@/app/pt/privacy/page";
 import { metadata as ptRulesMeta } from "@/app/pt/rules/page";
 import { metadata as ptSignInMeta } from "@/app/pt/sign-in/page";
-import { metadata as ptSignUpMeta } from "@/app/pt/sign-up/page";
+import { generateMetadata as ptSignUpMeta } from "@/app/pt/sign-up/page";
 import { metadata as ptSponsorsMeta } from "@/app/pt/sponsors/page";
 import { metadata as ptSurfersMeta } from "@/app/pt/surfers/page";
 import { metadata as ptTermsMeta } from "@/app/pt/terms/page";
@@ -212,7 +212,7 @@ async function publicText(): Promise<string> {
     ptTermsMeta,
     ptAboutMeta,
     ptSignInMeta,
-    ptSignUpMeta,
+    await ptSignUpMeta(),
   ].map(metaText);
   return [...en, ...pt, ...metas, ...layoutDescriptions].join("\n");
 }

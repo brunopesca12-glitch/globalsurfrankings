@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Page from "../../guardian/page";
+import { guardianPageMetadata } from "@/lib/guardian-gate";
 
-export const metadata: Metadata = { title: "À espera do responsável", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return guardianPageMetadata({ locale: "pt", title: "À espera do responsável" });
+}
 
 export default Page;

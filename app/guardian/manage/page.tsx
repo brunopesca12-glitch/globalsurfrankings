@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { deleteByGuardianManage, guardianManageLicense, renewGuardianVideoLicense, revokeGuardianConsent } from "@/app/actions/guardian";
 import { licenseTextFor } from "@/lib/guardian";
+import { refuseClosedGuardian, guardianPageMetadata } from "@/lib/guardian-gate";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = {
-  title: "Guardian",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return guardianPageMetadata({ locale: "en", title: "Guardian", referrer: "no-referrer" });
+}
 
 export default async function GuardianManagePage({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string; error?: string; done?: string }>;
 }) {
+  refuseClosedGuardian();
   const query = await searchParams;
   const token = query.token ?? "";
   const locale = await getLocale();
