@@ -289,9 +289,10 @@ model PublicationFlag {
   @@index([resolvedAt])
 }
 
-/// Append-only desk log. The app does not update or delete these rows.
+/// Append-only desk log. Updates are refused. A delete before retainUntil is refused.
 /// removedById is the admin id as text, with no foreign key, so deleting that account does not remove the log.
-/// Rows are kept for five years from removedAt (retainUntil). Erasing the athlete does not remove them.
+/// The compliance cron deletes a row only after retainUntil and purgeAfter, and only with no open case or unresolved report.
+/// Erasing the athlete does not remove the hashes.
 model EntryRemoval {
   id          String   @id @default(cuid())
   entryId     String

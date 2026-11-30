@@ -95,6 +95,9 @@ export async function removeEntry(formData: FormData) {
     where: { id: entryId },
     select: {
       status: true,
+      contentSha256: true,
+      publicSha256: true,
+      frameHashes: true,
       placement: { select: { id: true } },
       athlete: { select: { userId: true, user: { select: { email: true, name: true } } } },
     },
@@ -148,6 +151,9 @@ export async function removeEntry(formData: FormData) {
     removedById: admin.id,
     reason: parsed.label,
     detail: parsed.detail,
+    contentSha256: entry.contentSha256,
+    publicSha256: entry.publicSha256,
+    frameHashes: entry.frameHashes,
   });
   const eraseAfter = new Date(Date.now() + ACCOUNT_ERASURE_DAYS * 86_400_000);
   await prisma.user.update({

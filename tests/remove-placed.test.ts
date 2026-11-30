@@ -259,6 +259,25 @@ describe.skipIf(!local)("desk removal rites", () => {
     missing.set("reason", "x".repeat(501));
     expect(await catchRedirect(() => decideConduct(missing))).toBe("/admin/conduct?error=decision");
     expect((await prisma.entry.findUnique({ where: { id: removed.id } }))?.status).toBe("PLACED");
+    await prisma.entry.update({ where: { id: removed.id }, data: { contentSha256: `${prefix}-fraud-hash`, publicSha256: `${prefix}-fraud-public`, frameHashes: [`${prefix}-fraud-frame`] } });
+    const second = await prisma.entry.create({
+      data: {
+        athleteId: surfer.athlete!.id,
+        themeId: removed.themeId,
+        seasonId: removed.seasonId,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/${prefix}/fraud/second`,
+        isoYear: 2027,
+        isoWeek: 7,
+        tollCents: 0,
+        status: "SUBMITTED",
+        category: "OPEN",
+        sex: "M",
+        contentSha256: `${prefix}-second-hash`,
+        publicSha256: `${prefix}-second-public`,
+        frameHashes: [`${prefix}-second-frame`],
+      },
+    });
     const decision = new FormData();
     decision.set("caseId", opened!.id);
     decision.set("decision", "BAN");
@@ -275,6 +294,10 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect(log?.removedById).toBe(admin.id);
     expect(log?.reason).toBe("Wave fraud");
     expect(log?.decisionNote).toBe("The report stands. The defense was read.");
+    expect(log?.contentSha256).toBe(`${prefix}-fraud-hash`);
+    const otherLog = await prisma.entryRemoval.findFirst({ where: { entryId: second.id } });
+    expect(otherLog?.contentSha256).toBe(`${prefix}-second-hash`);
+    expect(otherLog?.frameHashes).toEqual([`${prefix}-second-frame`]);
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
   });
 
@@ -302,6 +325,7 @@ describe.skipIf(!local)("desk removal rites", () => {
   it("takes an underage or third-party wave off the board now and erases the account on the cron", async () => {
     if (!prisma) return;
     const { surfer, other, removed, kept, ballot, placeB } = await fixture("underage");
+    await prisma.entry.update({ where: { id: removed.id }, data: { contentSha256: `${prefix}-underage-hash` } });
     const before = pointsForAthlete(await getSeasonRankings(), other.athlete!.id);
     expect(await catchRedirect(() => removeEntry(form(removed.id, "underage")))).toBe("/admin/review?saved=removed");
     expect((await prisma.entry.findUnique({ where: { id: removed.id }, include: { placement: true } }))?.status).toBe("REMOVED");
@@ -342,7 +366,8 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect(ran.status).toBe(200);
     expect(await prisma.user.findUnique({ where: { id: surfer.id } })).toBeNull();
     expect(await prisma.entry.findUnique({ where: { id: removed.id } })).toBeNull();
-    expect(await prisma.entryRemoval.findUnique({ where: { id: logId! } })).toBeTruthy();
+    const keptLog = await prisma.entryRemoval.findUnique({ where: { id: logId! } });
+    expect(keptLog?.contentSha256).toBe(`${prefix}-underage-hash`);
     expect((await prisma.entry.findUnique({ where: { id: kept.id }, include: { placement: true } }))?.placement?.place).toBe(placeB);
     if (previous === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = previous;
@@ -557,18 +582,48 @@ describe("removal log", () => {
     if (!prisma || !kept) return;
     await expect(prisma.entryRemoval.update({ where: { id: kept.id }, data: { reason: "changed" } })).rejects.toThrow();
     await expect(prisma.entryRemoval.delete({ where: { id: kept.id } })).rejects.toThrow();
-    const expired = await prisma.entryRemoval.create({
+    const { purgeExpiredRemovalLogs, removalRetainUntil } = await import("@/lib/entry-removal");
+    const decided = new Date("2027-03-01T12:00:00.000Z");
+    const until = removalRetainUntil(decided);
+    expect(until.toISOString()).toBe("2032-03-01T12:00:00.000Z");
+    const elapsed = new Date(Date.now() - 86_400_000);
+    const due = await prisma.entryRemoval.create({
       data: {
-        entryId: "append-only-past",
+        entryId: "append-only-due",
         removedById: "desk-id",
         reason: "Underage",
         detail: "",
-        retainUntil: new Date(Date.now() - 86_400_000),
+        decisionNote: "five years",
+        contentSha256: "due-hash",
+        retainUntil: elapsed,
+        purgeAfter: elapsed,
       },
     });
-    const { purgeExpiredRemovalLogs } = await import("@/lib/entry-removal");
-    expect(await purgeExpiredRemovalLogs(new Date())).toBe(0);
-    expect(await prisma.entryRemoval.findUnique({ where: { id: expired.id } })).toBeTruthy();
+    expect(await purgeExpiredRemovalLogs(new Date(elapsed.getTime() - 1000))).toBeGreaterThanOrEqual(0);
+    expect(await prisma.entryRemoval.findUnique({ where: { id: due.id } })).toBeTruthy();
+    const holder = await prisma.user.create({
+      data: { email: `${prefix}-hold@example.com`, name: "Hold", passwordHash: hashSync("x", 4) },
+    });
+    const held = await prisma.entryRemoval.create({
+      data: {
+        entryId: "append-only-open",
+        removedById: "desk-id",
+        reason: "Underage",
+        detail: "",
+        contentSha256: "open-hash",
+        retainUntil: elapsed,
+        purgeAfter: elapsed,
+      },
+    });
+    await prisma.conductCase.create({
+      data: { subjectUserId: holder.id, entryId: held.entryId, status: "OPEN", charge: "other" },
+    });
+    const removedCount = await purgeExpiredRemovalLogs(new Date());
+    expect(removedCount).toBeGreaterThanOrEqual(1);
+    expect(await prisma.entryRemoval.findUnique({ where: { id: due.id } })).toBeNull();
+    expect(await prisma.entryRemoval.findUnique({ where: { id: held.id } })).toBeTruthy();
     expect(await prisma.entryRemoval.findUnique({ where: { id: kept.id } })).toBeTruthy();
+    await prisma.conductCase.deleteMany({ where: { entryId: held.entryId } });
+    await prisma.entryRemoval.delete({ where: { id: held.id } });
   });
 });

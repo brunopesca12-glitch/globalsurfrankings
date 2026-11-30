@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
+import type { CaseClosePlan } from "@/lib/footage-hold";
 
-/** The desk log is kept for five years. The app does not update or delete those rows. */
+/** The desk log is kept for five calendar years. Only the compliance cron deletes a row, and only after that date. */
 export const ENTRY_REMOVAL_RETENTION_YEARS = 5;
 
 export function removalRetainUntil(from: Date): Date {
@@ -24,28 +25,32 @@ export async function annulEntryPlacement(input: {
   publicSha256?: string | null;
   frameHashes?: string[];
   purgeAfter?: Date;
+  /** Set when plan.removals was already written for this wave. */
+  skipLog?: boolean;
 }): Promise<void> {
+  const now = new Date();
   const entry = await prisma.entry.findUnique({
     where: { id: input.entryId },
     select: { status: true, placement: { select: { id: true } } },
   });
   if (!entry || entry.status === "REMOVED") return;
-  const now = new Date();
   await prisma.$transaction(async (tx) => {
-    await tx.entryRemoval.create({
-      data: {
-        entryId: input.entryId,
-        removedById: input.removedById,
-        reason: input.reason,
-        detail: input.detail,
-        decisionNote: input.decisionNote ?? "",
-        retainUntil: removalRetainUntil(now),
-        contentSha256: input.contentSha256 ?? null,
-        publicSha256: input.publicSha256 ?? null,
-        frameHashes: input.frameHashes ?? [],
-        purgeAfter: input.purgeAfter ?? removalRetainUntil(now),
-      },
-    });
+    if (!input.skipLog) {
+      await tx.entryRemoval.create({
+        data: {
+          entryId: input.entryId,
+          removedById: input.removedById,
+          reason: input.reason,
+          detail: input.detail,
+          decisionNote: input.decisionNote ?? "",
+          retainUntil: removalRetainUntil(now),
+          contentSha256: input.contentSha256 ?? null,
+          publicSha256: input.publicSha256 ?? null,
+          frameHashes: input.frameHashes ?? [],
+          purgeAfter: input.purgeAfter ?? removalRetainUntil(now),
+        },
+      });
+    }
     if (entry.placement) await tx.placement.delete({ where: { id: entry.placement.id } });
     // Open ballots are the judging queue. Sealed ballots stay, so the week is not rejudged.
     await tx.ballot.deleteMany({ where: { entryId: input.entryId, status: "OPEN" } });
@@ -53,7 +58,65 @@ export async function annulEntryPlacement(input: {
   });
 }
 
-/** The desk log stays. This does not delete rows, even after retainUntil. */
-export async function purgeExpiredRemovalLogs(_now: Date): Promise<number> {
-  return 0;
+/** Writes one append-only row per banned wave. Call this before any deletion. */
+export async function recordBanRemovals(input: {
+  rows: CaseClosePlan["removals"];
+  removedById: string;
+  reason: string;
+  detail: string;
+  decisionNote: string;
+}): Promise<void> {
+  if (input.rows.length === 0) return;
+  await prisma.entryRemoval.createMany({
+    data: input.rows.map((row) => ({
+      entryId: row.entryId,
+      removedById: input.removedById,
+      reason: input.reason,
+      detail: input.detail,
+      decisionNote: input.decisionNote,
+      retainUntil: row.purgeAfter,
+      purgeAfter: row.purgeAfter,
+      contentSha256: row.contentSha256,
+      publicSha256: row.publicSha256,
+      frameHashes: row.frameHashes,
+    })),
+  });
+}
+
+/**
+ * The cron is the only deleter. A row goes only after its five-year purgeAfter,
+ * and only when no open conduct case or unresolved report covers that wave or account.
+ * The database trigger still refuses a delete while retainUntil is in the future.
+ */
+export async function purgeExpiredRemovalLogs(now: Date): Promise<number> {
+  const [flags, cases] = await Promise.all([
+    prisma.publicationFlag.findMany({ where: { resolvedAt: null }, select: { entryId: true } }),
+    prisma.conductCase.findMany({
+      where: { status: { in: ["OPEN", "DEFENSE"] } },
+      select: { entryId: true, userId: true, subjectUserId: true },
+    }),
+  ]);
+  const blocked = new Set<string>();
+  const accountUsers = new Set<string>();
+  for (const flag of flags) blocked.add(flag.entryId);
+  for (const row of cases) {
+    if (row.entryId) blocked.add(row.entryId);
+    if (row.userId) accountUsers.add(row.userId);
+    if (row.subjectUserId) accountUsers.add(row.subjectUserId);
+  }
+  if (accountUsers.size > 0) {
+    const owned = await prisma.entry.findMany({
+      where: { athlete: { userId: { in: [...accountUsers] } } },
+      select: { id: true },
+    });
+    for (const entry of owned) blocked.add(entry.id);
+  }
+  const result = await prisma.entryRemoval.deleteMany({
+    where: {
+      purgeAfter: { lte: now },
+      retainUntil: { lte: now },
+      ...(blocked.size > 0 ? { entryId: { notIn: [...blocked] } } : {}),
+    },
+  });
+  return result.count;
 }
