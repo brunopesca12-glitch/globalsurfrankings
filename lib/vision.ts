@@ -1,4 +1,5 @@
 import { gateway, generateText } from "ai";
+import { ageBand, completedYears } from "@/lib/age";
 import { pickEvenly } from "@/lib/video-frames";
 import type { WaveAnswer, WaveObservation, WaveSetting, WaveSize, WaveStance } from "@/lib/modality";
 
@@ -10,11 +11,39 @@ export interface WaveVision {
   classify(frames: readonly VisionFrame[]): Promise<WaveObservation | null>;
 }
 
-/** Cheap vision model on the Vercel AI Gateway. Override with AI_GATEWAY_MODEL. */
-export const DEFAULT_GATEWAY_MODEL = "google/gemini-2.5-flash";
+/**
+ * Vision leaves this server only through the Vercel AI Gateway.
+ * Provider: Google. Google processes the frames (Gemini 3.8 Flash).
+ * `only` is Google, so the Gateway cannot fall back to another provider.
+ * google/gemini-2.5-flash leaves the Gateway catalogue on 1 December 2026.
+ */
+export const VISION_GATEWAY = {
+  provider: "google",
+  model: "google/gemini-3.8-flash",
+} as const;
 
-export function gatewayModelFromEnv(env: { [key: string]: string | undefined }): string {
-  return env.AI_GATEWAY_MODEL?.trim() || DEFAULT_GATEWAY_MODEL;
+export const DEFAULT_GATEWAY_MODEL = VISION_GATEWAY.model;
+
+export function gatewayModelFromEnv(_env?: { [key: string]: string | undefined }): string {
+  return VISION_GATEWAY.model;
+}
+
+/** Options the Gateway applies before it chooses a provider. */
+export function visionGatewayOptions(): { gateway: { only: readonly [typeof VISION_GATEWAY.provider] } } {
+  return { gateway: { only: [VISION_GATEWAY.provider] } };
+}
+
+/** A minor account, or any sign the person is under 18, never leaves this server for vision. */
+export function externalVisionBlocked(input: {
+  birthIso: string;
+  todayIso: string;
+  signedUpMinor: boolean;
+}): boolean {
+  if (input.signedUpMinor) return true;
+  const band = ageBand(input.birthIso, input.todayIso);
+  if (band === "under-13" || band === "13-15" || band === "16-17") return true;
+  const years = completedYears(input.birthIso, input.todayIso);
+  return years != null && years < 18;
 }
 
 export function gatewayConfigured(env: { [key: string]: string | undefined }): boolean {
@@ -71,110 +100,6 @@ export function parseObservation(raw: unknown): WaveObservation | null {
   };
 }
 
-function dataUrl(frame: VisionFrame): string {
-  return `data:${frame.mimeType};base64,${Buffer.from(frame.bytes).toString("base64")}`;
-}
-
-async function readJson(response: Response): Promise<unknown> {
-  if (!response.ok) return null;
-  return response.json() as Promise<unknown>;
-}
-
-function textFrom(value: unknown, path: readonly string[]): string | null {
-  let current: unknown = value;
-  for (const key of path) {
-    if (!current || typeof current !== "object" || !(key in current)) return null;
-    current = (current as Record<string, unknown>)[key];
-  }
-  return typeof current === "string" ? current : null;
-}
-
-async function classifyOpenAI(key: string, model: string, frames: readonly VisionFrame[]): Promise<WaveObservation | null> {
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    signal: AbortSignal.timeout(30_000),
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: PROMPT },
-            ...frames.map((frame) => ({ type: "image_url", image_url: { url: dataUrl(frame) } })),
-          ],
-        },
-      ],
-    }),
-  });
-  const body = await readJson(response);
-  return parseObservation(textFrom(body, ["choices", "0", "message", "content"]));
-}
-
-async function classifyGemini(key: string, model: string, frames: readonly VisionFrame[]): Promise<WaveObservation | null> {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-    {
-      method: "POST",
-      signal: AbortSignal.timeout(30_000),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: PROMPT },
-              ...frames.map((frame) => ({
-                inlineData: { mimeType: frame.mimeType, data: Buffer.from(frame.bytes).toString("base64") },
-              })),
-            ],
-          },
-        ],
-        generationConfig: { temperature: 0, responseMimeType: "application/json" },
-      }),
-    },
-  );
-  const body = await readJson(response);
-  const parts = (body as { candidates?: { content?: { parts?: { text?: string }[] } }[] } | null)?.candidates?.[0]?.content
-    ?.parts;
-  const text = parts?.map((part) => part.text ?? "").join("") ?? null;
-  return parseObservation(text);
-}
-
-async function classifyAnthropic(key: string, model: string, frames: readonly VisionFrame[]): Promise<WaveObservation | null> {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    signal: AbortSignal.timeout(30_000),
-    headers: {
-      "x-api-key": key,
-      "anthropic-version": "2023-06-01",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: 500,
-      temperature: 0,
-      messages: [
-        {
-          role: "user",
-          content: [
-            ...frames.map((frame) => ({
-              type: "image",
-              source: { type: "base64", media_type: frame.mimeType, data: Buffer.from(frame.bytes).toString("base64") },
-            })),
-            { type: "text", text: PROMPT },
-          ],
-        },
-      ],
-    }),
-  });
-  const body = await readJson(response);
-  const blocks = (body as { content?: { text?: string }[] } | null)?.content;
-  const text = blocks?.map((block) => block.text ?? "").join("") ?? null;
-  return parseObservation(text);
-}
-
 function provider(
   name: string,
   classify: (frames: readonly VisionFrame[]) => Promise<WaveObservation | null>,
@@ -196,9 +121,10 @@ function provider(
 }
 
 /** Sends stills through the AI SDK gateway. Throws on auth or request failure; callers treat that as pending review. */
-export async function classifyGateway(model: string, frames: readonly VisionFrame[]): Promise<WaveObservation | null> {
+export async function classifyGateway(frames: readonly VisionFrame[]): Promise<WaveObservation | null> {
   const result = await generateText({
-    model: gateway(model),
+    model: gateway(VISION_GATEWAY.model),
+    providerOptions: visionGatewayOptions(),
     temperature: 0,
     maxOutputTokens: 300,
     messages: [
@@ -218,36 +144,18 @@ export async function classifyGateway(model: string, frames: readonly VisionFram
   return parseObservation(result.text);
 }
 
-/** The first configured provider wins, so a wave is sent to one model. */
+/** The AI Gateway is the only vision provider. Direct provider keys do not send frames. */
 export function waveVisionFromEnv(env: { [key: string]: string | undefined }): WaveVision | null {
-  const openai = env.OPENAI_API_KEY?.trim();
-  if (openai) {
-    const model = env.OPENAI_VISION_MODEL?.trim() || "gpt-4o-mini";
-    return provider("OpenAI", (frames) => classifyOpenAI(openai, model, frames));
-  }
-  const gemini = env.GEMINI_API_KEY?.trim() || env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
-  if (gemini) {
-    const model = env.GEMINI_VISION_MODEL?.trim() || "gemini-2.5-flash";
-    return provider("Gemini", (frames) => classifyGemini(gemini, model, frames));
-  }
-  const anthropic = env.ANTHROPIC_API_KEY?.trim();
-  if (anthropic) {
-    const model = env.ANTHROPIC_VISION_MODEL?.trim() || "claude-haiku-4-5";
-    return provider("Anthropic", (frames) => classifyAnthropic(anthropic, model, frames));
-  }
-  if (gatewayConfigured(env)) {
-    const model = gatewayModelFromEnv(env);
-    return provider(
-      "Vercel AI Gateway",
-      async (frames) => {
-        try {
-          return await classifyGateway(model, frames);
-        } catch {
-          return null;
-        }
-      },
-      model,
-    );
-  }
-  return null;
+  if (!gatewayConfigured(env)) return null;
+  return provider(
+    "Vercel AI Gateway",
+    async (frames) => {
+      try {
+        return await classifyGateway(frames);
+      } catch {
+        return null;
+      }
+    },
+    VISION_GATEWAY.model,
+  );
 }
