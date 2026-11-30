@@ -299,6 +299,8 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect(otherLog?.contentSha256).toBe(`${prefix}-second-hash`);
     expect(otherLog?.frameHashes).toEqual([`${prefix}-second-frame`]);
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
+    expect(await catchRedirect(() => decideConduct(decision))).toBe("/admin/conduct?error=decision");
+    expect(await prisma.entryRemoval.count({ where: { entryId: { in: [removed.id, second.id] } } })).toBe(2);
   });
 
   it("does not annul a multiple-account report before the decision", async () => {

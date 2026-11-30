@@ -1,5 +1,8 @@
+import { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import type { CaseClosePlan } from "@/lib/footage-hold";
+
+type RemovalDb = Prisma.TransactionClient | PrismaClient;
 
 /** The desk log is kept for five calendar years. Only the compliance cron deletes a row, and only after that date. */
 export const ENTRY_REMOVAL_RETENTION_YEARS = 5;
@@ -27,14 +30,14 @@ export async function annulEntryPlacement(input: {
   purgeAfter?: Date;
   /** Set when plan.removals was already written for this wave. */
   skipLog?: boolean;
-}): Promise<void> {
-  const now = new Date();
-  const entry = await prisma.entry.findUnique({
-    where: { id: input.entryId },
-    select: { status: true, placement: { select: { id: true } } },
-  });
-  if (!entry || entry.status === "REMOVED") return;
-  await prisma.$transaction(async (tx) => {
+}, db?: RemovalDb): Promise<void> {
+  const run = async (tx: RemovalDb) => {
+    const now = new Date();
+    const entry = await tx.entry.findUnique({
+      where: { id: input.entryId },
+      select: { status: true, placement: { select: { id: true } } },
+    });
+    if (!entry || entry.status === "REMOVED") return;
     if (!input.skipLog) {
       await tx.entryRemoval.create({
         data: {
@@ -55,11 +58,16 @@ export async function annulEntryPlacement(input: {
     // Open ballots are the judging queue. Sealed ballots stay, so the week is not rejudged.
     await tx.ballot.deleteMany({ where: { entryId: input.entryId, status: "OPEN" } });
     await tx.entry.update({ where: { id: input.entryId }, data: { status: "REMOVED" } });
-  });
+  };
+  if (db) {
+    await run(db);
+    return;
+  }
+  await prisma.$transaction(run);
 }
 
 /** Writes one append-only row per banned wave. Call this before any deletion. */
-export async function recordBanRemovals(input: {
+export async function recordBanRemovals(db: RemovalDb, input: {
   rows: CaseClosePlan["removals"];
   removedById: string;
   reason: string;
@@ -67,7 +75,7 @@ export async function recordBanRemovals(input: {
   decisionNote: string;
 }): Promise<void> {
   if (input.rows.length === 0) return;
-  await prisma.entryRemoval.createMany({
+  await db.entryRemoval.createMany({
     data: input.rows.map((row) => ({
       entryId: row.entryId,
       removedById: input.removedById,

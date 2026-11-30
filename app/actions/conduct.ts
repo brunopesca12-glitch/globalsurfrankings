@@ -55,59 +55,72 @@ export async function decideConduct(formData: FormData) {
   }
   const row = await prisma.conductCase.findUnique({ where: { id: caseId } });
   if (!row || row.status === "DECIDED" || row.status === "ARCHIVED" || !row.userId) redirect("/admin/conduct?error=decision");
+  const subjectUserId = row.userId;
   if (!defenseDecisionAllowed(row)) redirect("/admin/conduct?error=window");
   const decidedAt = new Date();
-  const claimed = await prisma.conductCase.updateMany({
-    where: { id: caseId, status: { in: ["OPEN", "DEFENSE"] } },
-    data: {
-      status: "DECIDED",
-      decision,
-      decisionReason: reason,
-      decidedById: admin.id,
-      decidedAt,
-    },
-  });
-  if (!decisionClaimed(claimed.count)) redirect("/admin/conduct?saved=decided");
-  const entries = await prisma.entry.findMany({
-    where: { athlete: { userId: row.userId } },
-    select: { id: true, contentSha256: true, publicSha256: true, frameHashes: true },
-  });
-  const plan = planCaseClose({ decision: decision === "BAN" ? "BAN" : "RESTORE", decidedAt, entries });
-  if (decision === "BAN") {
-    const charge = row.charge as RemovalReasonId;
-    const reasonLabel =
-      charge === "other" ? "Other" : charge === "wave-fraud" ? "Wave fraud" : charge === "multiple-account" ? "Multiple account" : row.charge || "BAN";
-    await recordBanRemovals({
-      rows: plan.removals,
-      removedById: admin.id,
-      reason: reasonLabel,
-      detail: row.chargeDetail,
-      decisionNote: reason,
+  const outcome = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.conductCase.updateMany({
+      where: { id: caseId, status: { in: ["OPEN", "DEFENSE"] } },
+      data: {
+        status: "DECIDED",
+        decision,
+        decisionReason: reason,
+        decidedById: admin.id,
+        decidedAt,
+      },
     });
-  }
-  if (entries.length > 0) {
+    if (!decisionClaimed(claimed.count)) return "already" as const;
+    const entries = await tx.entry.findMany({
+      where: { athlete: { userId: subjectUserId } },
+      select: { id: true, contentSha256: true, publicSha256: true, frameHashes: true },
+    });
+    const plan = planCaseClose({ decision: decision === "BAN" ? "BAN" : "RESTORE", decidedAt, entries });
     const entryIds = entries.map((entry) => entry.id);
-    await prisma.privateFootage.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
-    await prisma.entryKeyframe.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
-  }
-  if (decision === "BAN") {
-    await prisma.user.update({
-      where: { id: row.userId },
-      data: { bannedAt: decidedAt, banReason: reason, suspendedAt: null },
-    });
-    const charge = row.charge as RemovalReasonId;
-    if (row.entryId && (charge === "wave-fraud" || charge === "multiple-account" || charge === "other") && removalRite(charge) === "defense") {
-      await annulEntryPlacement({
-        entryId: row.entryId,
+    if (decision === "BAN") {
+      const charge = row.charge as RemovalReasonId;
+      const reasonLabel =
+        charge === "other" ? "Other" : charge === "wave-fraud" ? "Wave fraud" : charge === "multiple-account" ? "Multiple account" : row.charge || "BAN";
+      await recordBanRemovals(tx, {
+        rows: plan.removals,
         removedById: admin.id,
-        reason: charge === "other" ? "Other" : charge === "wave-fraud" ? "Wave fraud" : "Multiple account",
+        reason: reasonLabel,
         detail: row.chargeDetail,
         decisionNote: reason,
-        skipLog: true,
+      });
+      if (entryIds.length > 0) {
+        await tx.privateFootage.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
+        await tx.entryKeyframe.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
+      }
+      await tx.user.update({
+        where: { id: subjectUserId },
+        data: { bannedAt: decidedAt, banReason: reason, suspendedAt: null },
+      });
+      if (row.entryId && (charge === "wave-fraud" || charge === "multiple-account" || charge === "other") && removalRite(charge) === "defense") {
+        await annulEntryPlacement({
+          entryId: row.entryId,
+          removedById: admin.id,
+          reason: reasonLabel,
+          detail: row.chargeDetail,
+          decisionNote: reason,
+          skipLog: true,
+        }, tx);
+      }
+    } else {
+      if (entryIds.length > 0) {
+        await tx.privateFootage.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
+        await tx.entryKeyframe.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
+      }
+      await tx.user.update({
+        where: { id: subjectUserId },
+        data: { suspendedAt: null, suspensionReason: "" },
       });
     }
+    return "decided" as const;
+  });
+  if (outcome === "already") redirect("/admin/conduct?saved=decided");
+  if (decision === "BAN") {
     const person = await prisma.user.findUnique({
-      where: { id: row.userId },
+      where: { id: subjectUserId },
       select: { email: true, name: true, locale: true },
     });
     if (person) {
@@ -125,11 +138,6 @@ export async function decideConduct(formData: FormData) {
         accountUrl: origin ? `${origin}${locale === "pt" ? "/pt/account" : "/account"}` : "",
       });
     }
-  } else {
-    await prisma.user.update({
-      where: { id: row.userId },
-      data: { suspendedAt: null, suspensionReason: "" },
-    });
   }
   revalidatePath("/admin/conduct");
   revalidatePath("/account/defense");

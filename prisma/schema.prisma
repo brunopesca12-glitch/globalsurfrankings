@@ -309,7 +309,7 @@ model EntryRemoval {
   contentSha256 String?
   publicSha256  String?
   frameHashes   String[] @default([])
-  /// Five calendar years after the decision. The row is not deleted when this passes.
+  /// Five calendar years after the decision. The compliance cron deletes the row after this date once retainUntil has also passed, and only when no open case or unresolved report covers the account or the wave.
   purgeAfter    DateTime?
 
   @@index([entryId])

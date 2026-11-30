@@ -251,9 +251,22 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           where: { athleteId: athlete.id, themeId: theme.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
         });
         if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name);
-        const known = await tx.entry.findMany({
+        const knownEntries = await tx.entry.findMany({
           select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
         });
+        const retainedHashes = await tx.entryRemoval.findMany({
+          where: { retainUntil: { gt: new Date() } },
+          select: { contentSha256: true, publicSha256: true, frameHashes: true },
+        });
+        const known = [
+          ...knownEntries,
+          ...retainedHashes.map((row) => ({
+            contentSha256: row.contentSha256,
+            publicSha256: row.publicSha256,
+            frameHashes: row.frameHashes,
+            videoUrl: "",
+          })),
+        ];
         const checked = decideSubmission({
           attested: true,
           themeSlug: theme.slug,
