@@ -28,7 +28,8 @@ export default async function ProfilePage() {
   });
   if (account?.suspendedAt) redirect("/account");
   if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
-  const t = copy(await getLocale());
+  const locale = await getLocale();
+  const t = copy(locale);
   const athlete = await getAthleteByUser(session.user.id);
 
   if (!athlete) {
@@ -118,7 +119,7 @@ export default async function ProfilePage() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">{t.yourData}</h2>
         <p className="mt-2 text-sm text-ink/70">{t.yourDataBody}</p>
-        <PrivacyRequestForm />
+        <PrivacyRequestForm locale={locale} />
         <p className="mt-4 text-sm">
           <a href="/account/defense" className="text-ocean">
             {t.defenseLink}

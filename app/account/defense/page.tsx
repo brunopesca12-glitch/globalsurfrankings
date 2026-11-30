@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { DefenseForm } from "@/components/DefenseForm";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 
 export const metadata: Metadata = { title: "Defense" };
 
@@ -28,14 +30,18 @@ export default async function DefensePage() {
     );
   }
 
+  const t = copy(await getLocale());
+  const suspendedOnly = !open && user?.suspendedAt;
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Review</p>
-      <h1 className="mt-2 font-serif text-5xl">Write a defense</h1>
-      <p className="mt-4 text-ink/75">
-        A report is not a finding. Suspension is preventive. A published ranking is not changed here. A permanent ban,
-        if one is made, is a separate recorded decision after this window.
-      </p>
+      <h1 className="mt-2 font-serif text-5xl">{open ? t.defensePageTitle : suspendedOnly ? t.suspendedOnlyTitle : t.noOpenReview}</h1>
+      {open ? (
+        <p className="mt-4 text-ink/75">
+          A report is not a finding. Suspension is preventive. A published ranking is not changed here. A permanent ban,
+          if one is made, is a separate recorded decision after this window.
+        </p>
+      ) : null}
       {user?.suspensionReason ? <p className="mt-4 text-sm">{user.suspensionReason}</p> : null}
       {open ? (
         <>
@@ -47,7 +53,10 @@ export default async function DefensePage() {
         </>
       ) : (
         <p className="mt-6 text-sm text-ink/70">
-          There is no open review. <Link href="/profile" className="text-ocean">Back to your profile</Link>
+          {suspendedOnly ? t.noDefenseCase : t.noOpenReview}{" "}
+          <Link href={suspendedOnly ? "/account" : "/profile"} className="text-ocean">
+            {suspendedOnly ? t.yourData : "Back to your profile"}
+          </Link>
         </p>
       )}
     </div>

@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { saoPauloDateTime } from "@/lib/retention";
 import { GUARDIAN_EMAIL_MESSAGE, MINOR_SIGNUP_FIELDS, UNDERAGE_MESSAGE, ageBand, decideSignup, meetsMinimumAge } from "@/lib/age";
 import { anonymizeCommit, blobUrlsToDelete } from "@/lib/erasure";
 import { abandonedUploadAgeMs } from "@/lib/cleanup";
@@ -550,17 +552,19 @@ describe("account erasure", () => {
 });
 
 describe("conduct dates", () => {
-  it("records notice, defense, and decision as dates", () => {
+  it("shows notice, defense, and decision in America/Sao_Paulo", () => {
     const notice = new Date("2026-11-28T12:00:00.000Z");
     const defense = new Date("2026-11-30T12:00:00.000Z");
     const decision = new Date("2026-12-02T12:00:00.000Z");
     const line = [
-      `Notice sent: ${notice.toISOString()}`,
-      `Defense received: ${defense.toISOString()}`,
-      `Decision: ${decision.toISOString()}`,
+      `Notice sent: ${saoPauloDateTime(notice)}`,
+      `Defense received: ${saoPauloDateTime(defense)}`,
+      `Decision: ${saoPauloDateTime(decision)}`,
     ];
-    expect(line[0]).toContain("2026-11-28");
-    expect(line[1]).toContain("2026-11-30");
-    expect(line[2]).toContain("2026-12-02");
+    expect(line[0]).toContain("09:00");
+    expect(line[0]).not.toContain(notice.toISOString());
+    expect(line[1]).toContain("09:00");
+    expect(line[2]).toContain("09:00");
+    expect(readFileSync("app/admin/conduct/page.tsx", "utf8")).not.toContain("toISOString");
   });
 });

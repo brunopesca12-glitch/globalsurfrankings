@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { decideConduct } from "@/app/actions/conduct";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { saoPauloDateTime } from "@/lib/retention";
 
 export const metadata: Metadata = { title: "Conduct" };
 
@@ -47,12 +48,12 @@ export default async function ConductPage({
         {cases.map((row) => (
           <li key={row.id} className="border border-line bg-white px-4 py-4">
             <p>
-              {row.user.name} <span className="text-ink/50">{row.user.email}</span>
+              {row.user?.name ?? "Account removed"} <span className="text-ink/50">{row.user?.email ?? row.subjectUserId}</span>
             </p>
             <dl className="mt-2 grid gap-1 text-sm text-ink/75">
-              <div>Notice sent: {row.noticeSentAt ? row.noticeSentAt.toISOString() : "Not sent"}</div>
-              <div>Defense received: {row.defenseAt ? row.defenseAt.toISOString() : "Not received"}</div>
-              <div>Decision: {row.decidedAt ? row.decidedAt.toISOString() : "Not decided"}</div>
+              <div>Notice sent: {row.noticeSentAt ? saoPauloDateTime(row.noticeSentAt) : "Not sent"}</div>
+              <div>Defense received: {row.defenseAt ? saoPauloDateTime(row.defenseAt) : "Not received"}</div>
+              <div>Decision: {row.decidedAt ? saoPauloDateTime(row.decidedAt) : "Not decided"}</div>
               <div>
                 Defense due{" "}
                 {row.defenseDueAt

@@ -10,12 +10,13 @@ export const metadata: Metadata = { title: "Account" };
 export default async function AccountPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in?callbackUrl=/account");
-  const t = copy(await getLocale());
+  const locale = await getLocale();
+  const t = copy(locale);
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
       <h1 className="font-serif text-5xl">{t.yourData}</h1>
       <p className="mt-2 text-sm text-ink/70">{t.yourDataBody}</p>
-      <PrivacyRequestForm />
+      <PrivacyRequestForm locale={locale} />
     </div>
   );
 }

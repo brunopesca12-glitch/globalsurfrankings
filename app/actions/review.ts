@@ -110,6 +110,7 @@ export async function removeEntry(formData: FormData) {
     const created = await prisma.conductCase.create({
       data: {
         userId: entry.athlete.userId,
+        subjectUserId: entry.athlete.userId,
         entryId,
         status: "DEFENSE",
         defenseDueAt: null,
@@ -189,7 +190,9 @@ export async function suspendFromReport(formData: FormData) {
   if (!flag) redirect("/admin/review?error=missing");
   const { defenseWindowDays } = await import("@/lib/retention");
   const { sendConductNotice } = await import("@/lib/mailer");
-  const due = new Date(Date.now() + defenseWindowDays() * 86_400_000);
+  const { deliverConductNotice } = await import("@/lib/conduct-notice");
+  const noticedAt = new Date();
+  const due = new Date(noticedAt.getTime() + defenseWindowDays() * 86_400_000);
   await prisma.user.update({
     where: { id: flag.entry.athlete.userId },
     data: {
@@ -197,13 +200,14 @@ export async function suspendFromReport(formData: FormData) {
       suspensionReason: "A report says this wave was seen before. The report is not a finding.",
     },
   });
-  await prisma.conductCase.create({
+  const created = await prisma.conductCase.create({
     data: {
       userId: flag.entry.athlete.userId,
+      subjectUserId: flag.entry.athlete.userId,
       entryId: flag.entryId,
       flagId: flag.id,
       status: "DEFENSE",
-      defenseDueAt: due,
+      defenseDueAt: null,
     },
   });
   const mailed = await sendConductNotice({
@@ -213,9 +217,10 @@ export async function suspendFromReport(formData: FormData) {
     due,
   });
   if (mailed.sent) {
+    await deliverConductNotice(created.id, noticedAt);
     await prisma.conductCase.updateMany({
-      where: { userId: flag.entry.athlete.userId, status: "DEFENSE", noticeSentAt: null },
-      data: { noticeSentAt: new Date() },
+      where: { id: created.id, noticeSentAt: null },
+      data: { noticeSentAt: noticedAt },
     });
   }
   revalidatePath("/admin/review");

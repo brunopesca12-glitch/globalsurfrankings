@@ -299,6 +299,8 @@ model EntryRemoval {
   reason      String
   /// Required short text when the reason is Other. Empty otherwise.
   detail      String   @default("")
+  /// Decision note copied when a BAN annuls the wave. Empty on a takedown. Written once, with the row.
+  decisionNote String  @default("")
   retainUntil DateTime
 
   @@index([entryId])
@@ -715,10 +717,13 @@ enum ConductDecision {
 }
 
 /// A report is not proof. Suspension is preventive. A ban is a later recorded decision.
+/// subjectUserId is the account id as text. Deleting the user sets userId null and leaves this row.
 model ConductCase {
   id             String           @id @default(cuid())
-  userId         String
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The account id, kept after the user row is gone. Not a foreign key.
+  subjectUserId  String
   entryId        String?
   flagId         String?
   status         ConductStatus    @default(OPEN)
@@ -764,6 +769,8 @@ model DataRequest {
   emailSent  Boolean           @default(false)
   createdAt  DateTime          @default(now())
   resolvedAt DateTime?
+  /// Set by the compliance cron when an open deletion request passes 15 days. No email is sent.
+  overdueRecordedAt DateTime?
 
   @@index([status])
   @@index([userId])

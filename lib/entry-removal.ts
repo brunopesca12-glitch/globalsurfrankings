@@ -19,6 +19,7 @@ export async function annulEntryPlacement(input: {
   removedById: string;
   reason: string;
   detail: string;
+  decisionNote?: string;
 }): Promise<void> {
   const entry = await prisma.entry.findUnique({
     where: { id: input.entryId },
@@ -33,6 +34,7 @@ export async function annulEntryPlacement(input: {
         removedById: input.removedById,
         reason: input.reason,
         detail: input.detail,
+        decisionNote: input.decisionNote ?? "",
         retainUntil: removalRetainUntil(now),
       },
     });

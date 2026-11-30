@@ -53,7 +53,7 @@ export async function decideConduct(formData: FormData) {
     redirect("/admin/conduct?error=decision");
   }
   const row = await prisma.conductCase.findUnique({ where: { id: caseId } });
-  if (!row || row.status === "DECIDED") redirect("/admin/conduct?error=decision");
+  if (!row || row.status === "DECIDED" || !row.userId) redirect("/admin/conduct?error=decision");
   if (!defenseDecisionAllowed(row)) redirect("/admin/conduct?error=window");
   await prisma.conductCase.update({
     where: { id: caseId },
@@ -77,6 +77,7 @@ export async function decideConduct(formData: FormData) {
         removedById: admin.id,
         reason: charge === "other" ? "Other" : charge === "wave-fraud" ? "Wave fraud" : "Multiple account",
         detail: row.chargeDetail,
+        decisionNote: reason,
       });
     }
   } else {

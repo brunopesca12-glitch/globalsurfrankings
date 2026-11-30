@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { cronAuthorized } from "@/lib/monday";
 import { eraseDueAccounts } from "@/lib/account-erasure";
 import { purgeExpiredRemovalLogs } from "@/lib/entry-removal";
+import { recordOverdueDeletionRequests } from "@/lib/privacy-clock";
 import { eraseAccount } from "@/lib/erasure";
 import { OUTBOX_TTL_MS, abandonedUploadAgeMs } from "@/lib/cleanup";
 
@@ -35,6 +36,7 @@ export async function GET(request: Request) {
 
   accounts += await eraseDueAccounts(now);
   const removalLogs = await purgeExpiredRemovalLogs(now);
+  const overdueRequests = await recordOverdueDeletionRequests(now);
 
   let blobs = 0;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -47,5 +49,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, removalLogs });
+  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, removalLogs, overdueRequests });
 }

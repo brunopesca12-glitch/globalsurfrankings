@@ -31,7 +31,8 @@ vi.mock("next/navigation", async () => {
 
 import { DefenseBanner } from "@/components/DefenseBanner";
 import { decideConduct } from "@/app/actions/conduct";
-import { removeEntry } from "@/app/actions/review";
+import { removeEntry, suspendFromReport } from "@/app/actions/review";
+import { deliverConductNotice } from "@/lib/conduct-notice";
 import { GET as complianceCron } from "@/app/api/cron/compliance/route";
 import ReceiptPage from "@/app/videos/[id]/receipt/page";
 import { getEditionBoard, getSeasonRankings } from "@/lib/data";
@@ -62,6 +63,8 @@ describe.skipIf(!local)("desk removal rites", () => {
     if (!prisma) return;
     const users = await prisma.user.findMany({ where: { email: { startsWith: prefix } }, select: { id: true } });
     const ids = users.map((user) => user.id);
+    await prisma.conductCase.deleteMany({ where: { OR: [{ userId: { in: ids } }, { subjectUserId: { in: ids } }] } });
+    await prisma.dataRequest.deleteMany({ where: { userId: { in: ids } } });
     await prisma.placement.deleteMany({ where: { athlete: { userId: { in: ids } } } });
     await prisma.accountErasure.deleteMany({ where: { userId: { in: ids } } });
     await prisma.ballot.deleteMany({ where: { OR: [{ userId: { in: ids } }, { entry: { athlete: { userId: { in: ids } } } }] } });
@@ -270,6 +273,7 @@ describe.skipIf(!local)("desk removal rites", () => {
     const log = await prisma.entryRemoval.findFirst({ where: { entryId: removed.id } });
     expect(log?.removedById).toBe(admin.id);
     expect(log?.reason).toBe("Wave fraud");
+    expect(log?.decisionNote).toBe("The report stands. The defense was read.");
     expect(await prisma.ballot.findUnique({ where: { id: ballot.id } })).toBeTruthy();
   });
 
@@ -401,6 +405,97 @@ describe.skipIf(!local)("desk removal rites", () => {
     if (previous === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = previous;
   });
+
+  it("starts the seen-before clock only when the notice email is sent", async () => {
+    if (!prisma) return;
+    const { admin, surfer, removed } = await fixture("seen");
+    const flag = await prisma.publicationFlag.create({ data: { entryId: removed.id, userId: admin.id } });
+    const data = new FormData();
+    data.set("flagId", flag.id);
+    const previousScope = process.env.GSR_EMAIL_SCOPE;
+    const previousKey = process.env.RESEND_API_KEY;
+    delete process.env.GSR_EMAIL_SCOPE;
+    process.env.RESEND_API_KEY = "test-key";
+    expect(await catchRedirect(() => suspendFromReport(data))).toBe("/admin/review?saved=suspended");
+    const closed = await prisma.conductCase.findFirst({ where: { flagId: flag.id } });
+    expect(closed?.defenseDueAt).toBeNull();
+    expect(closed?.noticeDeliveredAt).toBeNull();
+    expect(closed?.noticeSentAt).toBeNull();
+    expect(closed?.subjectUserId).toBe(surfer.id);
+    await prisma.conductCase.delete({ where: { id: closed!.id } });
+
+    process.env.GSR_EMAIL_SCOPE = "defense-notice";
+    vi.stubGlobal("fetch", async () => new Response("ok", { status: 200 }));
+    try {
+      expect(await catchRedirect(() => suspendFromReport(data))).toBe("/admin/review?saved=suspended");
+    } finally {
+      vi.unstubAllGlobals();
+      if (previousScope === undefined) delete process.env.GSR_EMAIL_SCOPE;
+      else process.env.GSR_EMAIL_SCOPE = previousScope;
+      if (previousKey === undefined) delete process.env.RESEND_API_KEY;
+      else process.env.RESEND_API_KEY = previousKey;
+    }
+    const opened = await prisma.conductCase.findFirst({ where: { flagId: flag.id } });
+    expect(opened?.noticeSentAt).toBeTruthy();
+    expect(opened?.noticeDeliveredAt).toBeTruthy();
+    expect(opened!.defenseDueAt!.getTime() - opened!.noticeDeliveredAt!.getTime()).toBeGreaterThan((DEFAULT_DEFENSE_DAYS - 1) * 86_400_000);
+    const later = new Date(opened!.noticeDeliveredAt!.getTime() + 3 * 86_400_000);
+    await deliverConductNotice(opened!.id, later);
+    const still = await prisma.conductCase.findUnique({ where: { id: opened!.id } });
+    expect(still?.noticeDeliveredAt?.toISOString()).toBe(opened!.noticeDeliveredAt!.toISOString());
+    expect(still?.defenseDueAt?.toISOString()).toBe(opened!.defenseDueAt!.toISOString());
+  });
+
+  it("keeps a decided conduct case after the user row is deleted", async () => {
+    if (!prisma) return;
+    const user = await prisma.user.create({
+      data: { email: `${prefix}-gone@example.com`, name: "Gone", passwordHash: hashSync("x", 4) },
+    });
+    const row = await prisma.conductCase.create({
+      data: {
+        userId: user.id,
+        subjectUserId: user.id,
+        status: "DECIDED",
+        decision: "BAN",
+        decisionReason: "The defense was read.",
+        decidedAt: new Date(),
+      },
+    });
+    await prisma.user.delete({ where: { id: user.id } });
+    const kept = await prisma.conductCase.findUnique({ where: { id: row.id } });
+    expect(kept?.userId).toBeNull();
+    expect(kept?.subjectUserId).toBe(user.id);
+    expect(kept?.decisionReason).toBe("The defense was read.");
+    await prisma.conductCase.delete({ where: { id: row.id } });
+  });
+
+  it("records an overdue deletion request on the compliance cron and leaves a newer one", async () => {
+    if (!prisma) return;
+    const user = await prisma.user.create({
+      data: { email: `${prefix}-privacy@example.com`, name: "Ada", passwordHash: hashSync("x", 4) },
+    });
+    const old = await prisma.dataRequest.create({
+      data: { userId: user.id, kind: "DELETION", createdAt: new Date(Date.now() - 16 * 86_400_000) },
+    });
+    const recent = await prisma.dataRequest.create({
+      data: { userId: user.id, kind: "DELETION", createdAt: new Date(Date.now() - 2 * 86_400_000) },
+    });
+    const watched = await prisma.dataRequest.create({
+      data: { userId: user.id, kind: "ACCESS", createdAt: new Date(Date.now() - 12 * 86_400_000) },
+    });
+    const previous = process.env.CRON_SECRET;
+    process.env.CRON_SECRET = "rite-cron-secret";
+    const ran = await complianceCron(
+      new Request("http://localhost/api/cron/compliance", { headers: { authorization: "Bearer rite-cron-secret" } }),
+    );
+    const body = (await ran.json()) as { overdueRequests: number };
+    expect(body.overdueRequests).toBeGreaterThanOrEqual(1);
+    expect((await prisma.dataRequest.findUnique({ where: { id: old.id } }))?.overdueRecordedAt).toBeTruthy();
+    expect((await prisma.dataRequest.findUnique({ where: { id: recent.id } }))?.overdueRecordedAt).toBeNull();
+    expect((await prisma.dataRequest.findUnique({ where: { id: watched.id } }))?.overdueRecordedAt).toBeNull();
+    if (previous === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previous;
+  });
 });
 
 describe("removal log", () => {
@@ -423,6 +518,11 @@ describe("removal log", () => {
     const block = schema.slice(schema.indexOf("model EntryRemoval"), schema.indexOf("model AccountErasure"));
     expect(block).not.toContain("onDelete");
     expect(block).not.toContain("@relation");
+    expect(block).toContain("decisionNote");
+    const conduct = schema.slice(schema.indexOf("model ConductCase"), schema.indexOf("enum DataRequestKind"));
+    expect(conduct).toContain("onDelete: SetNull");
+    expect(conduct).toContain("subjectUserId");
+    expect(conduct).not.toContain("Cascade");
     const kept = await prisma?.entryRemoval.create({
       data: {
         entryId: "append-only-future",

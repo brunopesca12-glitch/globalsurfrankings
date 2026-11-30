@@ -46,14 +46,14 @@ vi.mock("next/headers", () => ({
 }));
 
 import { login } from "@/app/actions/auth";
-import { placeWave, saveRanking } from "@/app/actions/ballot";
+import { castComparison, placeWave, saveRanking, sealPlacement, undoPlacement } from "@/app/actions/ballot";
 import { voteCalibration, voteLive, voteSeat } from "@/app/actions/feed";
 import EnterPage from "@/app/enter/page";
 import EyePage from "@/app/eye/page";
 import JudgePage from "@/app/judge/page";
 import BallotPage from "@/app/judge/ballot/page";
 import { loadHeaderViewer } from "@/lib/header-viewer";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { ensureWeeklyQueue, undoStackPlacement } from "@/lib/judge-queue";
 
 async function redirectOf(run: () => Promise<unknown>): Promise<string> {
   try {
@@ -94,6 +94,17 @@ describe("a suspended account", () => {
     ranking.set("ballotId", "ballot");
     ranking.set("order", "1");
     expect(await redirectOf(() => saveRanking(ranking))).toBe("/account");
+    const undo = new FormData();
+    undo.set("ballotId", "ballot");
+    expect(await redirectOf(() => undoPlacement(undo))).toBe("/account");
+    expect(await undoStackPlacement("surfer", "ballot")).toBe("rejected");
+    const comparison = new FormData();
+    comparison.set("ballotId", "ballot");
+    comparison.set("comparison", "better");
+    expect(await redirectOf(() => castComparison(comparison))).toBe("/account");
+    const seal = new FormData();
+    seal.set("ballotId", "ballot");
+    expect(await redirectOf(() => sealPlacement(seal))).toBe("/account");
     expect(await redirectOf(() => EyePage())).toBe("/account");
     expect(await redirectOf(() => BallotPage({ searchParams: Promise.resolve({}) }))).toBe("/account");
 

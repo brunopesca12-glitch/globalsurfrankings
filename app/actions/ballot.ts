@@ -10,6 +10,7 @@ import { judgingClosed } from "@/lib/suspension";
 export async function castComparison(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  if (await judgingClosed(session.user.id)) redirect("/account");
   const ballotId = String(formData.get("ballotId") ?? "");
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
@@ -25,6 +26,7 @@ export async function castComparison(formData: FormData) {
 export async function sealPlacement(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  if (await judgingClosed(session.user.id)) redirect("/account");
   const ballotId = String(formData.get("ballotId") ?? "");
   const jar = await cookies();
   clearLegacyWatch(jar);
@@ -49,6 +51,7 @@ export async function placeWave(formData: FormData) {
 export async function undoPlacement(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
+  if (await judgingClosed(session.user.id)) redirect("/account");
   const ballotId = String(formData.get("ballotId") ?? "");
   const outcome = await undoStackPlacement(session.user.id, ballotId);
   if (outcome === "rejected") redirect("/judge/ballot?error=1");

@@ -557,6 +557,7 @@ export async function placeOnStack(
 }
 
 export async function undoStackPlacement(userId: string, ballotId: string): Promise<"undone" | "rejected"> {
+  if (await judgingClosed(userId)) return "rejected";
   try {
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
