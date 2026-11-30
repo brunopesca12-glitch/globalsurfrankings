@@ -208,9 +208,12 @@ describe("public audience pages", () => {
     expect(home).toContain("The minimum age on the platform is 18");
     expect(home).not.toContain("Founding Season seal");
     expect(rules).toContain("other modalities and other divisions");
-    expect(rules).toContain("film crew");
+    expect(rules).toContain("your crew");
     expect(terms).toContain("other modalities and other divisions");
-    expect(terms).toContain("film crew");
+    expect(terms).toContain("your crew");
+    expect(judges).toContain("from your crew, or a declared clubmate");
+    expect(privacy).toContain("every video in that set");
+    expect(privacy).not.toContain("shorter clip");
     expect(judges).toContain("you judge only other modalities and other divisions");
     expect(sponsors).toContain("The seven modalities are");
     expect(sponsors).toContain("Wave Pool");

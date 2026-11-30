@@ -104,7 +104,7 @@ export default function TermsPage() {
         <p>
           To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s queue is complete. You
           compare waves. In a week you compete, you judge only other modalities and other divisions. You do not compare
-          your own wave, a wave from your film crew, or a declared clubmate&apos;s. The screen does not show
+          your own wave, a wave from your crew, or a declared clubmate&apos;s. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
           not ranked and waits until the next Monday. How a result stands will be set out in the{" "}
           <Link href="/rules" className="text-ocean hover:underline">

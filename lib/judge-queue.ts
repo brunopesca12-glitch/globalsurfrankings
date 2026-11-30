@@ -392,8 +392,7 @@ export async function applyBallotComparison(
       if (probe.kind !== "probe") return "rejected";
       const probeEntryId = ballot.boardEntryIds[probe.index];
       if (!probeEntryId) return "rejected";
-      const prior = await tx.ballotComparison.count({ where: { ballotId: ballot.id } });
-      if (!comparisonWatchAllows(prior, ballot.entryId, probeEntryId, watchedClips, watchSecret(), now)) return "rejected";
+      if (!comparisonWatchAllows(ballot.entryId, probeEntryId, watchedClips, watchSecret(), now)) return "rejected";
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
@@ -426,7 +425,12 @@ export async function applyBallotComparison(
   }
 }
 
-export async function sealFinishedBallot(userId: string, ballotId: string): Promise<"sealed" | "rejected"> {
+export async function sealFinishedBallot(
+  userId: string,
+  ballotId: string,
+  clips: readonly WatchClip[] = [],
+  now = Date.now(),
+): Promise<"sealed" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
   try {
@@ -441,6 +445,7 @@ export async function sealFinishedBallot(userId: string, ballotId: string): Prom
       }
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
+      if (!setWatchAllows([ballot.entryId], clips, watchSecret(), now)) return "rejected";
       const updated = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: { status: "SEALED", place: probe.index + 1, sealedAt: new Date() },
@@ -482,6 +487,8 @@ export async function placeOnStack(
   userId: string,
   ballotId: string,
   place: number,
+  clips: readonly WatchClip[] = [],
+  now = Date.now(),
 ): Promise<"sealed" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
@@ -513,14 +520,16 @@ export async function placeOnStack(
         place,
       );
       if (!next) return "rejected";
-      const now = new Date();
+      const watchedIds = [ballot.entryId, ...sealed.map((row) => row.entryId)];
+      if (!setWatchAllows(watchedIds, clips, watchSecret(), now)) return "rejected";
+      const stamped = new Date();
       for (let index = 0; index < next.length; index += 1) {
         const id = next[index]!;
         const rank = index + 1;
         if (id === ballot.id) {
           await tx.ballot.update({
             where: { id },
-            data: { status: "SEALED", place: rank, sealedAt: now },
+            data: { status: "SEALED", place: rank, sealedAt: stamped },
           });
         } else {
           await tx.ballot.update({ where: { id }, data: { place: rank } });

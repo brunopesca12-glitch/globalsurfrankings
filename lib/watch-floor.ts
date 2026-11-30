@@ -1,17 +1,15 @@
 /**
- * Watch floor for a comparison or a ranking.
+ * Watch floor for every judge action that records a result.
  *
- * The signed cookie records when each clip was served, and the clip length
- * when the server knows it. A vote is refused until every clip in the set was
- * served and this long has passed since the latest of those serves:
- * the shorter known length, and never more than 10 seconds. If any length is
- * unknown, the wait is 10 seconds.
+ * The signed cookie records when each clip was served. It keeps clips from
+ * every ballot, not one. A comparison (including the first), a calibration
+ * duel, a finished seat, a stack placement, and a saved ranking are refused
+ * until every clip in that set was served and 10 seconds have passed since
+ * the latest serve. The server does not know the clip length, so the wait is
+ * always 10 seconds.
  */
 export const WATCH_FLOOR_MS = 10_000;
 
-export function watchDwellMs(durationsMs: readonly (number | null | undefined)[]): number {
-  if (durationsMs.length === 0) return WATCH_FLOOR_MS;
-  const known = durationsMs.every((value) => typeof value === "number" && Number.isFinite(value) && value > 0);
-  if (!known) return WATCH_FLOOR_MS;
-  return Math.min(WATCH_FLOOR_MS, ...(durationsMs as number[]));
+export function watchDwellMs(): number {
+  return WATCH_FLOOR_MS;
 }

@@ -77,17 +77,16 @@ describe("feed watch route", () => {
     expect(probe.status).toBe(200);
     expect(jar.value).not.toContain("probe");
 
-    const watched = watchedClips(jar.value, "judge-1", "ballot-1", secret, Date.now() + 60_000);
+    const watched = watchedClips(jar.value, "judge-1", secret, Date.now() + 60_000);
     const servedAt = Math.max(...watched.map((clip) => clip.at));
-    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret, servedAt)).toBe(false);
-    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret, servedAt + WATCH_FLOOR_MS - 1)).toBe(false);
-    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret, servedAt + WATCH_FLOOR_MS)).toBe(true);
-    expect(watchedClips(jar.value, "other-judge", "ballot-1", secret, Date.now() + 60_000)).toEqual([]);
-    expect(watchedClips(jar.value, "judge-1", "other-ballot", secret, Date.now() + 60_000)).toEqual([]);
+    expect(comparisonWatchAllows("drawn", "probe", watched, secret, servedAt)).toBe(false);
+    expect(comparisonWatchAllows("drawn", "probe", watched, secret, servedAt + WATCH_FLOOR_MS - 1)).toBe(false);
+    expect(comparisonWatchAllows("drawn", "probe", watched, secret, servedAt + WATCH_FLOOR_MS)).toBe(true);
+    expect(watchedClips(jar.value, "other-judge", secret, Date.now() + 60_000)).toEqual([]);
     expect(WATCH_COOKIE).toBe("gsr-watch");
   });
 
   it("refuses the second vote when the feed videos were not served", () => {
-    expect(comparisonWatchAllows(1, "drawn", "probe", [], secret)).toBe(false);
+    expect(comparisonWatchAllows("drawn", "probe", [], secret)).toBe(false);
   });
 });

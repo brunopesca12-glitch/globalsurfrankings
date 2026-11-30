@@ -282,6 +282,7 @@ export function PtJudges() {
           <p>Há conflito, e a comparação deve ser recusada, quando a onda é:</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>sua. Na semana em que você compete, você só julga outras modalidades e outras divisões;</li>
+            <li>da sua equipe (crew), ou de um colega de clube declarado;</li>
             <li>filmada por você, ou creditada a você;</li>
             <li>de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo;</li>
             <li>de alguém com quem você tem patrocínio, emprego ou representação comercial.</li>
@@ -450,7 +451,7 @@ export function PtRules() {
           Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Como
           um resultado se confirma será publicado aqui antes da abertura da temporada. Na semana em que você compete,
           você só julga outras modalidades e outras divisões. Você não coloca a sua própria onda, uma onda da sua
-          equipe de filmagem, nem a de um colega de clube declarado. A tela não mostra o surfista.
+          equipe (crew), nem a de um colega de clube declarado. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">

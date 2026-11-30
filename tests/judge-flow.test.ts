@@ -148,7 +148,7 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
         now: servedAt,
       }) ?? undefined;
     }
-    const clips = watchedClips(token, judge.id, desk.ballot!.id, secret);
+    const clips = watchedClips(token, judge.id, secret);
     const saved = await saveRankingOrder(judge.id, desk.ballot!.id, order, clips);
     expect(saved).toBe("saved");
     const sealed = await prisma.ballot.count({

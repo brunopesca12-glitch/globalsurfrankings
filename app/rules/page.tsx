@@ -60,7 +60,7 @@ export default function RulesPage() {
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           In a week you compete, you judge only other modalities and other divisions. You do not place your own wave, a
-          wave from your film crew, or a declared clubmate&apos;s. The screen does not show the surfer.
+          wave from your crew, or a declared clubmate&apos;s. The screen does not show the surfer.
         </p>
       </section>
 

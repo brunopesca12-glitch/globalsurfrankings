@@ -105,7 +105,7 @@ export function PtTerms() {
         <p>
           Para ser julgado, você julga. Um envio entra no veredito de segunda quando a fila da semana está completa.
           Você compara ondas. Na semana em que você compete, você só julga outras modalidades e outras divisões. Você
-          não compara a sua própria onda, uma onda da sua equipe de filmagem, nem a de um colega de clube declarado. A
+          não compara a sua própria onda, uma onda da sua equipe (crew), nem a de um colega de clube declarado. A
           tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. Como um resultado se confirma será publicado nas{" "}
@@ -252,10 +252,12 @@ export function PtPrivacy() {
         <p>
           O servidor também recebe dados técnicos usuais: endereço IP, tipo de navegador e a hora do pedido, nos
           registros do hospedeiro. O acesso usa um cookie de sessão. Enquanto você julga, um cookie chamado gsr-watch
-          registra que um vídeo de comparação foi servido ao seu navegador, e a hora em que foi servido. Ele dura 2
-          horas, não fica no banco de dados e só é gravado quando o vídeo é servido. O voto espera até cada clipe do
-          par ter sido servido e terem passado pelo menos 10 segundos desde o mais tarde, ou a duração do clipe mais
-          curto quando essa duração é conhecida e menor que 10 segundos.
+          registra que um vídeo foi servido ao seu navegador, e a hora em que foi servido. Ele dura 2 horas, não fica
+          no banco de dados e só é gravado quando o vídeo é servido. Ele guarda os clipes de todas as cédulas que você
+          está julgando. Uma comparação, inclusive a primeira, e um duelo de calibração esperam até os dois clipes
+          terem sido servidos e terem passado pelo menos 10 segundos desde o mais tarde. Salvar um ranking, lacrar uma
+          cédula já posicionada ou colocar uma onda espera até cada vídeo daquele conjunto ter sido servido e terem
+          passado pelo menos 10 segundos desde o mais recente.
         </p>
       </section>
 

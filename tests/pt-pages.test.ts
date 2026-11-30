@@ -66,8 +66,14 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).toContain("A idade mínima na plataforma é 18 anos");
     expect(pages[0]).not.toContain("selo Founding Season");
     expect(pages[4]).toContain("outras modalidades e outras divisões");
-    expect(pages[4]).toContain("equipe de filmagem");
-    expect(pages[7]).toContain("equipe de filmagem");
+    expect(pages[4]).toContain("equipe (crew)");
+    expect(pages[7]).toContain("equipe (crew)");
+    expect(pages[2]).toContain("equipe (crew)");
+    expect(pages[2]).toContain("colega de clube");
+    expect(pages[8]).toContain("cada vídeo daquele conjunto");
+    expect(pages[8]).not.toContain("clipe mais curto");
+    expect(readFileSync("content/pt/home_PT.md", "utf8")).not.toContain("selo Founding Season");
+    expect(readFileSync("content/pt/home_PT.md", "utf8")).toContain("A idade mínima na plataforma é 18 anos");
     expect(pages[3]).toContain("Menores de 18 não criam conta");
     expect(pages[5]).toContain("Menores de 18 não criam conta");
     expect(pages[2]).toContain("outras modalidades e outras divisões");

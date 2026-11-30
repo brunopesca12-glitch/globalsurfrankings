@@ -1,6 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextWatchCookie, WATCH_FLOOR_MS } from "@/lib/judge-watch";
 
 const answers = vi.hoisted(() => ({ rows: [] as { duelId: string; userId: string }[] }));
+const jar = vi.hoisted(() => ({ value: undefined as string | undefined }));
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: () => (jar.value ? { value: jar.value } : undefined),
+    set: (_name: string, value: string) => {
+      jar.value = value;
+    },
+  }),
+}));
 
 vi.mock("@/lib/auth", () => ({
   auth: async () => ({ user: { id: "judge-1" } }),
@@ -9,7 +20,7 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/db", () => ({
   prisma: {
     calibrationDuel: {
-      findFirst: async () => ({ id: "duel-1", higher: "LEFT" }),
+      findFirst: async () => ({ id: "duel-1", higher: "LEFT", leftEntryId: "left", rightEntryId: "right" }),
     },
     calibrationAnswer: {
       findFirst: async ({ where }: { where: { duelId: string; userId: string } }) =>
@@ -51,13 +62,42 @@ vi.mock("@/lib/judge-queue", () => ({
 import { voteCalibration } from "@/app/actions/feed";
 import { touchEyeDay } from "@/lib/eye-record";
 
+const secret = "cal-watch-secret";
+
+function watchedPair(at: number) {
+  const left = nextWatchCookie({
+    existing: undefined,
+    userId: "judge-1",
+    ballotId: "eye:duel-1",
+    entryId: "left",
+    secret,
+    now: at,
+  });
+  return nextWatchCookie({
+    existing: left ?? undefined,
+    userId: "judge-1",
+    ballotId: "eye:duel-1",
+    entryId: "right",
+    secret,
+    now: at,
+  });
+}
+
 describe("calibration answers", () => {
   beforeEach(() => {
     answers.rows = [];
+    jar.value = undefined;
+    process.env.AUTH_SECRET = secret;
     vi.mocked(touchEyeDay).mockClear();
   });
 
-  it("refuses a second answer for the same duel", async () => {
+  it("refuses a calibration vote that was not watched, and a repeated answer", async () => {
+    const unwatched = await voteCalibration("duel-1", "LEFT");
+    expect(unwatched.ok).toBe(false);
+    expect(answers.rows).toHaveLength(0);
+
+    const servedAt = Date.now() - WATCH_FLOOR_MS;
+    jar.value = watchedPair(servedAt) ?? undefined;
     const first = await voteCalibration("duel-1", "LEFT");
     expect(first.ok).toBe(true);
     expect(first.correct).toBe(true);
