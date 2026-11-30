@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { resolveDataRequest } from "@/app/actions/privacy-request";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+
+export const metadata: Metadata = { title: "Privacy requests" };
+
+export default async function PrivacyDeskPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const session = await auth();
+  if (!session?.user) redirect("/sign-in");
+  if (session.user.role !== "ADMIN") {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-12">
+        <h1 className="font-serif text-5xl">Desk only</h1>
+      </div>
+    );
+  }
+  const query = await searchParams;
+  const rows = await prisma.dataRequest.findMany({
+    include: { user: { select: { name: true, email: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+  return (
+    <div className="mx-auto max-w-3xl px-5 py-12">
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">
+        <Link href="/admin/review" className="hover:text-ocean">
+          Desk
+        </Link>
+      </p>
+      <h1 className="mt-2 font-serif text-5xl">Privacy requests</h1>
+      <p className="mt-4 text-ink/75">Access, correction, and deletion. Mark a row done after it is carried out.</p>
+      {query.saved ? <p className="mt-4 text-sm text-ocean">Marked done.</p> : null}
+      <ul className="mt-8 space-y-3">
+        {rows.length === 0 ? <li className="text-sm text-ink/60">No requests.</li> : null}
+        {rows.map((row) => (
+          <li key={row.id} className="border border-line bg-white px-4 py-4 text-sm">
+            <p>
+              {row.kind} · {row.user.name} · {row.user.email}
+            </p>
+            <p className="mt-1 text-ink/70">{row.note || "No note."} {row.emailSent ? "Confirmation emailed." : "Confirmation email was not sent."}</p>
+            <p className="mt-1 text-ink/50">{row.status}</p>
+            {row.status === "OPEN" ? (
+              <form action={resolveDataRequest} className="mt-2">
+                <input type="hidden" name="id" value={row.id} />
+                <button className="border border-line px-3 py-2" type="submit">
+                  Mark done
+                </button>
+              </form>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FUTURE_THEMES, SEASON_2027, THEMES } from "@/lib/catalogue";
+import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
+import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
 import { EDITIONS } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
@@ -15,8 +16,8 @@ export default async function AboutPage() {
       <section className="bg-ocean text-paper">
         <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
           <p className="text-xs uppercase tracking-[0.28em] text-sand">
-            Founding Season · {formatDate(SEASON_2027.startsOn)} – {formatDate(SEASON_2027.endsOn)} · gala{" "}
-            {SEASON_2027.galaLabel}
+            Season One · {formatDate(SEASON_ONE.startsOn)} – {formatDate(SEASON_ONE.endsOn)} · crowned{" "}
+            {SEASON_ONE.galaLabel}
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
@@ -44,7 +45,7 @@ export default async function AboutPage() {
         <div className="mx-auto grid max-w-6xl md:grid-cols-3">
           {[
             ["Free", "Ocean and pool entry. No membership, no banked waves. Athletes do not pay."],
-            ["Points", "Season points and ranking status are the prize. Your ten best results decide the season."],
+            ["Points", "Season points and ranking status are the prize. Your ten best weekly scores decide the season."],
             [MONEY_BLANK, "Season prize money and career earnings stay on the profile and stay blank until a sponsor is affixed."],
           ].map(([title, body]) => (
             <div key={title} className="border-line px-5 py-10 md:border-r md:last:border-r-0">
@@ -60,8 +61,8 @@ export default async function AboutPage() {
           <h2 className="font-serif text-4xl">A title is not a beach on a day.</h2>
           <p className="mt-4 leading-relaxed text-ink/80">
             At GSR, a title is a tournament: one dimension of surfing, with its own world board and its own points, open
-            every week from {formatDate(SEASON_2027.startsOn)} to {formatDate(SEASON_2027.endsOn)}. Your ten best
-            results decide the season. The wave may have been ridden
+            every week from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Your ten best
+            weekly scores decide the season. The wave may have been ridden
             anywhere. What is measured is not who won the heat. It is who rode the best wave of the year.
           </p>
           <p className="mt-4 leading-relaxed text-ink/80">
@@ -89,7 +90,9 @@ export default async function AboutPage() {
           <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {THEMES.map((theme) => (
               <li key={theme.slug} className="border border-line bg-paper px-4 py-3">
-                <p className="text-xs uppercase tracking-widest text-gold">52 weeks</p>
+                <p className="text-xs uppercase tracking-widest text-gold">
+                  {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weeks
+                </p>
                 <p className="mt-1 font-medium">{theme.name}</p>
               </li>
             ))}

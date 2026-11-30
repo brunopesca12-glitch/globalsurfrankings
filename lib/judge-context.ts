@@ -1,9 +1,11 @@
 import { cache } from "react";
 import type { CategoryCode, Sex } from "@prisma/client";
-import { SEASON_2027, SEASON_SLUGS } from "@/lib/catalogue";
+import { SEASON_SLUGS } from "@/lib/catalogue";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { placementPoints } from "@/lib/points";
+import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { SEASON_ONE } from "@/lib/seasons";
 import { clubKey, editionKey, upperAthleteIds } from "@/lib/tribunal";
 
 export type ContextAthlete = {
@@ -23,8 +25,8 @@ export type JudgeContext = {
 };
 
 export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
-  const season = await prisma.season.findUnique({ where: { vintage: SEASON_2027.vintage } });
-  const ageAsOf = season?.ageAsOf ?? parseDateOnly(SEASON_2027.ageAsOf)!;
+  const season = await prisma.season.findUnique({ where: { vintage: SEASON_ONE.vintage } });
+  const ageAsOf = season?.ageAsOf ?? parseDateOnly(SEASON_ONE.ageAsOf)!;
   if (!season) {
     return {
       seasonId: null,
@@ -46,6 +48,8 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
         category: true,
         sex: true,
         themeId: true,
+        isoYear: true,
+        isoWeek: true,
         theme: { select: { slug: true } },
         placement: { select: { place: true } },
       },
@@ -63,7 +67,7 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
   const enteredAthleteIds = new Set<string>();
   const entryEditions = new Map<string, { category: string; sex: string }[]>();
   const field = new Map<string, number>();
-  const points = new Map<string, Map<string, number>>();
+  const scored = new Map<string, SeasonScoreInput[]>();
 
   for (const entry of entries) {
     enteredAthleteIds.add(entry.athleteId);
@@ -78,14 +82,18 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
     if (!entry.placement || !SEASON_SLUGS.includes(entry.theme.slug)) continue;
     const edition = editionKey(entry.category, entry.sex);
     const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
-    const bucket = points.get(edition) ?? new Map<string, number>();
-    const next = (bucket.get(entry.athleteId) ?? 0) + placementPoints(entry.placement.place, entrants);
-    bucket.set(entry.athleteId, Math.round(next * 100) / 100);
-    points.set(edition, bucket);
+    const list = scored.get(edition) ?? [];
+    list.push({
+      athleteId: entry.athleteId,
+      isoYear: entry.isoYear,
+      isoWeek: entry.isoWeek,
+      points: placementPoints(entry.placement.place, entrants),
+    });
+    scored.set(edition, list);
   }
 
-  const editions = [...points.values()].map((bucket) =>
-    [...bucket.entries()].map(([athleteId, total]) => ({ athleteId, points: total })),
+  const editions = [...scored.values()].map((rows) =>
+    [...seasonRankingTotals(rows).entries()].map(([athleteId, total]) => ({ athleteId, points: total.points })),
   );
 
   return {

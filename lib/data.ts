@@ -1,15 +1,17 @@
 import type { CategoryCode, Sex, VerificationTier } from "@prisma/client";
-import { DEMO_THEME_SLUG, SEASON_2027, SEASON_SLUGS } from "@/lib/catalogue";
+import { DEMO_THEME_SLUG, SEASON_SLUGS } from "@/lib/catalogue";
 import { placedAthleteCount } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
 import { isoWeek } from "@/lib/iso-week";
 import { deriveLeaderboard } from "@/lib/leaderboard";
 import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
+import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { SEASON_ONE } from "@/lib/seasons";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
   const theme = await prisma.theme.findFirst({
-    where: { slug, season: { vintage: SEASON_2027.vintage } },
+    where: { slug, season: { vintage: SEASON_ONE.vintage } },
   });
   if (!theme) return null;
 
@@ -73,7 +75,7 @@ export function pointsForAthlete(
 export async function getSeasonRankings() {
   const entries = await prisma.entry.findMany({
     where: {
-      season: { vintage: SEASON_2027.vintage },
+      season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
       status: { in: ["SUBMITTED", "PLACED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
     },
@@ -86,28 +88,39 @@ export async function getSeasonRankings() {
     field.set(key, (field.get(key) ?? 0) + 1);
   }
 
-  const editions = new Map<string, Map<string, RankingRow>>();
+  const scored = new Map<string, SeasonScoreInput[]>();
+  const identity = new Map<string, Omit<RankingRow, "points" | "results">>();
   for (const entry of entries) {
     if (!entry.placement) continue;
     const editionKey = `${entry.category}:${entry.sex}`;
     const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
-    const points = placementPoints(entry.placement.place, entrants);
-    const bucket = editions.get(editionKey) ?? new Map<string, RankingRow>();
-    const current = bucket.get(entry.athleteId);
-    if (!current) {
-      bucket.set(entry.athleteId, {
+    const list = scored.get(editionKey) ?? [];
+    list.push({
+      athleteId: entry.athleteId,
+      isoYear: entry.isoYear,
+      isoWeek: entry.isoWeek,
+      points: placementPoints(entry.placement.place, entrants),
+    });
+    scored.set(editionKey, list);
+    if (!identity.has(entry.athleteId)) {
+      identity.set(entry.athleteId, {
         athleteId: entry.athleteId,
         displayName: entry.athlete.displayName,
         slug: entry.athlete.slug,
         verification: entry.athlete.verification,
         city: entry.athlete.city,
         hashtags: entry.athlete.hashtags,
-        points,
-        results: 1,
       });
-    } else {
-      current.points = Math.round((current.points + points) * 100) / 100;
-      current.results += 1;
+    }
+  }
+
+  const editions = new Map<string, Map<string, RankingRow>>();
+  for (const [editionKey, rows] of scored) {
+    const bucket = new Map<string, RankingRow>();
+    for (const [athleteId, total] of seasonRankingTotals(rows)) {
+      const row = identity.get(athleteId);
+      if (!row) continue;
+      bucket.set(athleteId, { ...row, points: total.points, results: total.results });
     }
     editions.set(editionKey, bucket);
   }
@@ -120,7 +133,7 @@ export async function getHomeRankings() {
   const week = isoWeek(new Date());
   const wavesThisWeek = await prisma.entry.count({
     where: {
-      season: { vintage: SEASON_2027.vintage },
+      season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
       isoYear: week.isoYear,
       isoWeek: week.isoWeek,
     },
@@ -148,7 +161,7 @@ export async function getHashtagBoard(tag: string, category: CategoryCode, sex: 
   };
 }
 
-/** Only the seven Founding Season titles and the four current divisions are shown. */
+/** Only the seven Season One titles and the four current divisions are shown. */
 const CURRENT_ENTRY = {
   theme: { slug: { in: [...SEASON_SLUGS] } },
   category: { in: ["OPEN", "MASTERS_40"] as CategoryCode[] },
@@ -156,7 +169,7 @@ const CURRENT_ENTRY = {
 
 export async function listVideos() {
   return prisma.entry.findMany({
-    where: { season: { vintage: SEASON_2027.vintage }, ...CURRENT_ENTRY },
+    where: { status: "PLACED", season: { vintage: SEASON_ONE.vintage, countsForRanking: true }, ...CURRENT_ENTRY },
     include: { athlete: true, theme: true, placement: true },
     orderBy: { createdAt: "desc" },
   });
@@ -179,7 +192,7 @@ export async function collegeVerdictMap(entryIds: string[]) {
 
 export async function getVideo(id: string) {
   return prisma.entry.findFirst({
-    where: { id, ...CURRENT_ENTRY },
+    where: { id, status: "PLACED", ...CURRENT_ENTRY },
     include: { athlete: true, theme: true, placement: true },
   });
 }

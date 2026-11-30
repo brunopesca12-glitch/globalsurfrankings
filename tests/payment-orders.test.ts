@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FOUNDING_WEEKS, allocateByWeights } from "@/lib/constitution";
+import { SEASON_ONE } from "@/lib/seasons";
 import { payoutCents } from "@/lib/payout";
 import {
   RULES_VERSION,
@@ -18,7 +19,7 @@ import {
 
 const ETH = "0x1111111111111111111111111111111111111111";
 
-const weeks = seasonWeeks("2027-03-01", "2028-02-29");
+const weeks = seasonWeeks(SEASON_ONE.startsOn, SEASON_ONE.endsOn);
 const first = weeks[0]!;
 const firstYear = Number(first.period.slice(0, 4));
 const firstWeek = Number(first.period.slice(6));
@@ -56,10 +57,10 @@ function ballot(overrides: Partial<OrderBallot> = {}): OrderBallot {
 
 describe("payment orders", () => {
   it("uses every Monday from opening day through the finale", () => {
-    expect(weeks).toHaveLength(53);
+    expect(weeks).toHaveLength(43);
     expect(weeks).not.toHaveLength(FOUNDING_WEEKS);
-    expect(weeks[0]).toMatchObject({ weekMonday: "2027-03-01", payOn: "2027-03-08" });
-    expect(weeks[weeks.length - 1]).toMatchObject({ weekMonday: "2028-02-28", payOn: "2028-03-06" });
+    expect(weeks[0]).toMatchObject({ weekMonday: "2027-01-04", payOn: "2027-01-11" });
+    expect(weeks[weeks.length - 1]).toMatchObject({ weekMonday: "2027-10-25", payOn: "2027-11-01" });
     for (const week of weeks) {
       expect(new Date(`${week.weekMonday}T00:00:00.000Z`).getUTCDay()).toBe(1);
     }
@@ -68,15 +69,15 @@ describe("payment orders", () => {
   it("splits the season weekly race and the judges' fee across those Mondays", () => {
     const publication = buildPublication({ placements: [], fields: [], ballots: [] });
     const weeklyFiles = publication.files.filter((file) => file.clock === "monday");
-    expect(weeklyFiles).toHaveLength(53);
+    expect(weeklyFiles).toHaveLength(43);
     expect(weeklyFiles.reduce((sum, file) => sum + file.weeklyRaceCents, 0)).toBe(SEASON_WEEKLY_RACE_CENTS);
     expect(weeklyFiles.reduce((sum, file) => sum + file.judgeCents, 0)).toBe(SEASON_JUDGE_CENTS);
     for (const file of weeklyFiles) {
-      expect(Math.abs(file.weeklyRaceCents - Math.floor(SEASON_WEEKLY_RACE_CENTS / 53))).toBeLessThanOrEqual(1);
+      expect(Math.abs(file.weeklyRaceCents - Math.floor(SEASON_WEEKLY_RACE_CENTS / 43))).toBeLessThanOrEqual(1);
     }
     expect(publication.files.find((file) => file.period === "2027-season")).toMatchObject({
       clock: "season_close",
-      payOn: "2028-02-29",
+      payOn: "2027-10-31",
       orders: [],
     });
   });
@@ -245,7 +246,7 @@ describe("payment orders", () => {
     expect(publication.files.some((file) => file.period === "demo")).toBe(false);
   });
 
-  it("ignores waves and ballots outside Season 1", () => {
+  it("ignores waves and ballots outside Season One", () => {
     const publication = buildPublication({
       placements: [
         placed({

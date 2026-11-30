@@ -1,4 +1,6 @@
-import { SEASON_2027, SEASON_SLUGS } from "@/lib/catalogue";
+import { SEASON_SLUGS } from "@/lib/catalogue";
+import { payoutsEnabled } from "@/lib/prize";
+import { SEASON_ONE } from "@/lib/seasons";
 import type { CategoryCode } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import {
@@ -8,13 +10,22 @@ import {
   type Publication,
 } from "@/lib/payment-orders";
 
+export class PayoutsClosedError extends Error {
+  constructor() {
+    super("Season One does not publish payment orders.");
+    this.name = "PayoutsClosedError";
+  }
+}
+
 /**
  * Reads verdicts and registered wallets and publishes payment orders.
  * It does not sign, transfer, or call a payments API.
+ * Season One refuses before any order is built unless GSR_PAYOUTS_ENABLED is on.
  */
 export async function loadPublication(): Promise<Publication> {
+  if (!payoutsEnabled()) throw new PayoutsClosedError();
   const themes = await prisma.theme.findMany({
-    where: { season: { vintage: SEASON_2027.vintage }, slug: { in: [...SEASON_SLUGS] } },
+    where: { season: { vintage: SEASON_ONE.vintage }, slug: { in: [...SEASON_SLUGS] } },
     select: { id: true, slug: true, name: true },
   });
   const themeById = new Map(themes.map((theme) => [theme.id, theme]));
@@ -43,7 +54,7 @@ export async function loadPublication(): Promise<Publication> {
   for (const row of placed) {
     const theme = themeById.get(row.entry.themeId);
     if (!theme) continue;
-    // Junior and Masters 50+ are retired for the Founding Season; older rows are not paid.
+    // Junior and Masters 50+ are retired for Season One; older rows are not paid.
     if (row.entry.category !== "OPEN" && row.entry.category !== "MASTERS_40") continue;
     placements.push({
       entryId: row.entryId,

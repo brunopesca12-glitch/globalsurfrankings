@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, categoryForAge } from "@/lib/category";
-import { SEASON_2027, THEMES, themesFor } from "@/lib/catalogue";
+import { ageOn, categoryForAge, parseDateOnly } from "@/lib/category";
+import { THEMES, themesFor } from "@/lib/catalogue";
 import { decideEntry, themeIsOpen } from "@/lib/entry-rules";
 import { isoWeek } from "@/lib/iso-week";
+import { SEASON_ONE } from "@/lib/seasons";
 
 const tube = THEMES.find((theme) => theme.slug === "best-tube")!;
 const air = THEMES.find((theme) => theme.slug === "best-aerial")!;
@@ -22,7 +23,7 @@ const base = {
 };
 
 describe("catalogue", () => {
-  it("gives the Founding Season seven titles, each open to both divisions", () => {
+  it("gives Season One seven titles, each open to both divisions", () => {
     expect(THEMES).toHaveLength(7);
     expect(new Set(THEMES.map((theme) => theme.slug)).size).toBe(7);
     expect(themesFor("OPEN")).toHaveLength(7);
@@ -31,21 +32,23 @@ describe("catalogue", () => {
     expect(themesFor("MASTERS_50")).toHaveLength(0);
   });
 
-  it("dates the Founding Season from 1 Mar 2027 to 29 Feb 2028", () => {
-    expect(SEASON_2027.startsOn).toBe("2027-03-01");
-    expect(SEASON_2027.endsOn).toBe("2028-02-29");
-    expect(small.finaleOn).toBe("2028-02-29");
-    expect(tube.finaleOn).toBe("2028-02-29");
-    expect(air.finaleOn).toBe("2028-02-29");
+  it("dates Season One from 1 Jan 2027 to 31 Oct 2027", () => {
+    expect(SEASON_ONE.startsOn).toBe("2027-01-01");
+    expect(SEASON_ONE.endsOn).toBe("2027-10-31");
+    expect(SEASON_ONE.ageAsOf).toBe("2027-10-31");
+    expect(SEASON_ONE.name).toBe("Season One");
+    expect(small.finaleOn).toBe("2027-10-31");
+    expect(tube.finaleOn).toBe("2027-10-31");
+    expect(air.finaleOn).toBe("2027-10-31");
     expect(air.proposedDate).toBe(false);
     expect(air.oceanOnly).toBe(true);
     expect(pool.poolOnly).toBe(true);
-    expect(pool.finaleOn).toBe("2028-02-29");
+    expect(pool.finaleOn).toBe("2027-10-31");
   });
 });
 
 describe("category", () => {
-  const asOf = new Date("2027-09-30T00:00:00.000Z");
+  const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
 
   it("assigns exclusive age bands", () => {
     expect(categoryForAge(18)).toBe("OPEN");
@@ -57,8 +60,8 @@ describe("category", () => {
   });
 
   it("counts completed years on the season's age date", () => {
-    expect(ageOn(new Date("2009-09-30T00:00:00.000Z"), asOf)).toBe(18);
-    expect(ageOn(new Date("2009-10-01T00:00:00.000Z"), asOf)).toBe(17);
+    expect(ageOn(new Date("2009-10-31T00:00:00.000Z"), asOf)).toBe(18);
+    expect(ageOn(new Date("2009-11-01T00:00:00.000Z"), asOf)).toBe(17);
   });
 });
 
@@ -100,7 +103,8 @@ describe("entry gate", () => {
       ok: true,
       tollCents: 2_000,
     });
-    expect(decideEntry({ ...base, today: "2028-03-01" })).toEqual({ ok: false, code: "THEME_CLOSED" });
+    expect(decideEntry({ ...base, today: SEASON_ONE.endsOn })).toEqual({ ok: true, tollCents: 0 });
+    expect(decideEntry({ ...base, today: "2027-11-01" })).toEqual({ ok: false, code: "THEME_CLOSED" });
     expect(decideEntry({ ...base, videoUrl: "nota-video" })).toEqual({ ok: false, code: "VIDEO" });
     expect(themeIsOpen("2027-09-30", "2027-09-30")).toBe(true);
   });

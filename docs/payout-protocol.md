@@ -29,9 +29,9 @@ An order is a pure function of the current verdicts and the rules in `lib/consti
 ## Two clocks
 
 1. **Monday.** Period is the ISO week just finished. `payOn` is the Monday after that week. The file holds the weekly race for waves entered that week, and the judges' fee for Champions and pro tour ballots sealed that week.
-2. **Season close.** Period is `2027-season`. `payOn` is the season's last day, 30 September 2027. The file holds season tables and the world champions' fund. The bot must not pay it before that date. The hash moves as standings move. Pay the hash published at season close.
+2. **Season close.** Period is `2027-season`. `payOn` is the season's last day, 31 October 2027. The file holds season tables and the world champions' fund. The bot must not pay it before that date. The hash moves as standings move. Pay the hash published at season close.
 
-The season runs 1 March 2027 through 29 February 2028. That span contains 53 Mondays. The printed purse divides the weekly race by 52 (about US$ 27,000 a Monday). The order file divides the weekly race and the judges' fee by those 53 Mondays, so every share is an integer number of cents and the shares sum to the season totals. The index field `foundingWeekCount` records the printed 52.
+Season One runs 1 January 2027 through 31 October 2027. That span contains 43 Mondays. The League purse in the printed book still divides the weekly race by 52 (about US$ 27,000 a Monday). The order builder divides the weekly race and the judges' fee by those 43 Mondays, so every share is an integer number of cents and the shares sum to the season totals. The index field `foundingWeekCount` records the printed 52. The champions' fund follows the season ranking: each athlete's best ten weekly scores. Season One does not publish this file. `GSR_PAYOUTS_ENABLED` defaults off, and the API and `loadPublication` refuse before any order is built.
 
 A week with no places publishes an empty file. Its money is not moved onto another week.
 
@@ -39,23 +39,23 @@ A week with no places publishes an empty file. Its money is not moved onto anoth
 
 Rules version: `gsr-orders-1`.
 
-The Founding Season has seven titles and four divisions. The founding sponsorship is US$ 5,000,000: 78% athletes, 6% judges, 16% platform. Of the 78%: season tables 53%, weekly race 36%, world champions' fund 11%, split equally across the seven titles. The judges' 6% is half Champions, half pro tour.
+Season One has seven titles and four divisions. The League purse in the printed book is US$ 5,000,000: 78% athletes, 6% judges, 16% platform. Of the 78%: season tables 53%, weekly race 36%, world champions' fund 11%, split equally across the seven titles. The judges' 6% is half Champions, half pro tour. None of these figures are shown on the Season One purse page.
 
 **Weekly race.** The week's cents are split across the eight editions by the published edition weights. An edition with no wave that week publishes nothing for its share. Inside an edition, the cents are split across boards in proportion to how many waves were placed, then along the payout curve for that week's field, ordered by current board place. The top fifth is paid. Six or fewer paid places take the whole board slice on 35 / 20 / 14 / 12 / 10 / 9.
 
 **Season table.** Each event has its own table. Edition weights, then the same curve, indexed by board place. The field size is submitted plus placed waves. Places that are not filled yet are not orders, and their cents are not redistributed.
 
-**Champions' fund.** One order per edition, for the athlete with the most season points. A tie breaks to the lower athlete id. The order id is the edition slot, so a new leader keeps the same id and changes the file's hash.
+**Champions' fund.** One order per edition, for the athlete with the most season points. Season points are the best ten weekly scores. A tie breaks to the lower athlete id. The order id is the edition slot, so a new leader keeps the same id and changes the file's hash.
 
-**Judges.** The week's judge cents are split in half. Each half is split equally across judges who sealed at least one ballot that week on a Season 1 event. The pro tour is then capped at US$ 6 times that judge's ballots. The capped remainder is not given to anyone else. Champions are not capped. Athletes, Top 10, and Everyone are not paid from this fee.
+**Judges.** The week's judge cents are split in half. Each half is split equally across judges who sealed at least one ballot that week on a Season One title. The pro tour is then capped at US$ 6 times that judge's ballots. The capped remainder is not given to anyone else. Champions are not capped. Athletes, Top 10, and Everyone are not paid from this fee.
 
-Only Season 1 events are included. A missing wallet, or an address `lib/wallet.ts` rejects, sets `awaiting_wallet` and clears the address.
+Only Season One titles are included. A missing wallet, or an address `lib/wallet.ts` rejects, sets `awaiting_wallet` and clears the address.
 
 ## Files
 
-- `GET /api/payment-orders` — index of every week plus the season file. Each row has `payOn`, the order count, the content hash, and `href`.
-- `GET /api/payment-orders/{period}` — one file. Unknown periods return 404.
-- `GET /api/payment-orders/demo` — a sample file. `demo` is true and `payable` is false. Every order in it has `demo: true`. The executor must not pay it. It exists so a person can check the shape before the season has verdicts. Week files do not contain these rows.
+- `GET /api/payment-orders` — while `GSR_PAYOUTS_ENABLED` is off, `{ published: false, orders: [] }` and no order file is built. When the flag is on, the index of every week plus the season file. Each row has `payOn`, the order count, the content hash, and `href`.
+- `GET /api/payment-orders/{period}` — the same closed body while the flag is off, including `demo`. When the flag is on, one file. Unknown periods return 404.
+- `GET /api/payment-orders/demo` — served only when payouts are enabled. `demo` is true and `payable` is false. Every order in it has `demo: true`. The executor must not pay it. It exists so a person can check the shape before the season has verdicts. Week files do not contain these rows.
 
 While the site preview password is on, these URLs ask for that same password. They do not ask for a signed-in user.
 

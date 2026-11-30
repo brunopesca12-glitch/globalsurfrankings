@@ -1,7 +1,7 @@
 import { publicationResponse } from "@/app/api/payment-orders/respond";
 import { loadPublication } from "@/lib/payment-publish";
 import { buildDemoSample, fileByPeriod } from "@/lib/payment-orders";
-import { prizeMoneyPublished } from "@/lib/prize";
+import { PAYOUTS_CLOSED, payoutsEnabled } from "@/lib/prize";
 
 export const dynamic = "force-dynamic";
 
@@ -9,12 +9,8 @@ const PERIOD = /^\d{4}-W\d{2}$|^\d{4}-season$/;
 
 export async function GET(request: Request, context: { params: Promise<{ period: string }> }) {
   const { period } = await context.params;
-  if (!prizeMoneyPublished()) {
-    return Response.json({
-      published: false,
-      note: "Prize money is not published. Rankings are season points. No amounts are listed.",
-      orders: [],
-    });
+  if (!payoutsEnabled()) {
+    return Response.json(PAYOUTS_CLOSED);
   }
   if (period === "demo") {
     const demo = buildDemoSample();

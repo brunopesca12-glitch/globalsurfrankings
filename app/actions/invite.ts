@@ -5,6 +5,7 @@ import { hash } from "bcryptjs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
+import { meetsMinimumAge } from "@/lib/age";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
@@ -108,6 +109,7 @@ export async function registerFromInvite(formData: FormData) {
   if (invite.email && invite.email !== email) redirect(`/invite/${token}?error=1`);
   if (sex !== "M" && sex !== "W") redirect(`/invite/${token}?error=1`);
   if (!parseDateOnly(birthDate)) redirect(`/invite/${token}?error=1`);
+  if (!meetsMinimumAge(birthDate, new Date().toISOString().slice(0, 10))) redirect(`/invite/${token}?error=age`);
   if (!termsBoxChecked(formData.get("terms"))) redirect(`/invite/${token}?error=terms`);
   const accepted = termsStamp();
   const taken = await prisma.user.findUnique({ where: { email } });
