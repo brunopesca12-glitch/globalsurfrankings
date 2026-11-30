@@ -137,6 +137,7 @@ export async function sendConductNotice(input: {
   to: string;
   name: string;
   due: Date;
+  accountUrl?: string;
   fetchImpl?: typeof fetch;
 }): Promise<ResetMailResult> {
   if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
@@ -150,13 +151,32 @@ export async function sendConductNotice(input: {
       "",
       "A report says a wave on your account was seen before. A report is not a finding.",
       "Your account is suspended while that is reviewed. You can sign in and write a defense.",
-      "https://gsr.surf/account/defense",
+      input.accountUrl ?? "",
       `The defense window closes ${saoPauloDateTime(input.due)}.`,
       "",
       "A published ranking is not changed by this review.",
       "",
       "GSR",
     ].join("\n"),
+  });
+}
+
+/** Short note after a ban. Uses the same scope gate as the defense notice. */
+export async function sendBanDecisionNotice(input: {
+  apiKey: string | undefined;
+  to: string;
+  name: string;
+  reason: string;
+  accountUrl: string;
+  fetchImpl?: typeof fetch;
+}): Promise<ResetMailResult> {
+  if (!defenseNoticeMailOpen()) return { sent: false, reason: "not_configured" };
+  return sendPlainEmail({
+    apiKey: input.apiKey,
+    to: input.to,
+    fetchImpl: input.fetchImpl,
+    subject: "A decision was recorded on your GSR account",
+    text: [`${input.name},`, "", "A decision closed this account.", input.reason, input.accountUrl, "", "GSR"].join("\n"),
   });
 }
 

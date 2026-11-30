@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
-import { captureWindow, entryVintage, utcCalendarDay } from "@/lib/seasons";
+import { captureWindow, decemberEntryRefused, entryVintage, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
@@ -33,7 +33,7 @@ import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
 import { waveVisionFromEnv } from "@/lib/vision";
-import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { SERVER_INTAKE_MAX_BYTES, maxUploadBytes, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
   looksLikeVideoContainer,
@@ -75,7 +75,7 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
   if (blobUrl) {
     if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
     const fetched = await fetchPrivateOriginal(blobUrl);
-    if (fetched.kind === "too-big") return { error: tooLarge(locale, MAX_UPLOAD_BYTES) };
+    if (fetched.kind === "too-big") return { error: tooLarge(locale, maxUploadBytes()) };
     if (fetched.kind !== "file") return { error: UNREADABLE };
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
@@ -134,6 +134,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     modality: String(formData.get("theme") ?? ""),
   });
   if (!bigWave.ok) return stop(bigWave.error);
+  if (decemberEntryRefused(seasonDay)) return stop(copy(locale).decemberClosed);
   const vintage = entryVintage(seasonDay);
   const season = await prisma.season.findUnique({
     where: { vintage },

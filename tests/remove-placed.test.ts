@@ -33,6 +33,7 @@ import { DefenseBanner } from "@/components/DefenseBanner";
 import { decideConduct } from "@/app/actions/conduct";
 import { removeEntry, suspendFromReport } from "@/app/actions/review";
 import { deliverConductNotice } from "@/lib/conduct-notice";
+import { eraseAccount } from "@/lib/erasure";
 import { GET as complianceCron } from "@/app/api/cron/compliance/route";
 import ReceiptPage from "@/app/videos/[id]/receipt/page";
 import { getEditionBoard, getSeasonRankings } from "@/lib/data";
@@ -469,6 +470,23 @@ describe.skipIf(!local)("desk removal rites", () => {
     await prisma.conductCase.delete({ where: { id: row.id } });
   });
 
+  it("archives an open case when the account is deleted during the window", async () => {
+    if (!prisma) return;
+    const user = await prisma.user.create({
+      data: { email: `${prefix}-archive@example.com`, name: "Ada", passwordHash: hashSync("x", 4) },
+    });
+    const row = await prisma.conductCase.create({
+      data: { userId: user.id, subjectUserId: user.id, status: "DEFENSE", defenseDueAt: null },
+    });
+    await eraseAccount(user.id);
+    const kept = await prisma.conductCase.findUnique({ where: { id: row.id } });
+    expect(kept?.status).toBe("ARCHIVED");
+    expect(kept?.userId).toBeNull();
+    expect(kept?.subjectUserId).toBe(user.id);
+    expect(await prisma.user.findUnique({ where: { id: user.id } })).toBeNull();
+    await prisma.conductCase.delete({ where: { id: row.id } });
+  });
+
   it("records an overdue deletion request on the compliance cron and leaves a newer one", async () => {
     if (!prisma) return;
     const user = await prisma.user.create({
@@ -483,6 +501,9 @@ describe.skipIf(!local)("desk removal rites", () => {
     const watched = await prisma.dataRequest.create({
       data: { userId: user.id, kind: "ACCESS", createdAt: new Date(Date.now() - 12 * 86_400_000) },
     });
+    const correction = await prisma.dataRequest.create({
+      data: { userId: user.id, kind: "CORRECTION", createdAt: new Date(Date.now() - 16 * 86_400_000) },
+    });
     const previous = process.env.CRON_SECRET;
     process.env.CRON_SECRET = "rite-cron-secret";
     const ran = await complianceCron(
@@ -493,6 +514,7 @@ describe.skipIf(!local)("desk removal rites", () => {
     expect((await prisma.dataRequest.findUnique({ where: { id: old.id } }))?.overdueRecordedAt).toBeTruthy();
     expect((await prisma.dataRequest.findUnique({ where: { id: recent.id } }))?.overdueRecordedAt).toBeNull();
     expect((await prisma.dataRequest.findUnique({ where: { id: watched.id } }))?.overdueRecordedAt).toBeNull();
+    expect((await prisma.dataRequest.findUnique({ where: { id: correction.id } }))?.overdueRecordedAt).toBeTruthy();
     if (previous === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = previous;
   });

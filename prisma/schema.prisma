@@ -709,6 +709,8 @@ enum ConductStatus {
   OPEN
   DEFENSE
   DECIDED
+  /// The account was deleted while this case was still open. The row stays.
+  ARCHIVED
 }
 
 enum ConductDecision {

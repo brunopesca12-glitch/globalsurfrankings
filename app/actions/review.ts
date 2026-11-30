@@ -154,7 +154,7 @@ export async function removeEntry(formData: FormData) {
     where: { id: entry.athlete.userId },
     data: {
       suspendedAt: new Date(),
-      suspensionReason: "This account is suspended. The account and its video are deleted within 15 days.",
+      suspensionReason: (await import("@/lib/i18n")).copy("en").takedownSuspension,
     },
   });
   await prisma.accountErasure.upsert({
@@ -210,11 +210,13 @@ export async function suspendFromReport(formData: FormData) {
       defenseDueAt: null,
     },
   });
+  const origin = process.env.AUTH_URL?.replace(/\/$/, "") ?? "";
   const mailed = await sendConductNotice({
     apiKey: process.env.RESEND_API_KEY,
     to: flag.entry.athlete.user.email,
     name: flag.entry.athlete.user.name,
     due,
+    accountUrl: origin ? `${origin}/account/defense` : "",
   });
   if (mailed.sent) {
     await deliverConductNotice(created.id, noticedAt);

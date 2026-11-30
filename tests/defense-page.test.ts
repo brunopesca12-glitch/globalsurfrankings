@@ -9,6 +9,7 @@ const account = vi.hoisted(() => ({
   suspendedAt: new Date("2027-02-01") as Date | null,
   bannedAt: null as Date | null,
   open: null as { defenseDueAt: Date | null; defenseAt: Date | null } | null,
+  reason: "Suspended.",
 }));
 
 vi.mock("next-auth", () => ({
@@ -25,7 +26,7 @@ vi.mock("@/lib/db", () => ({
       findUnique: async () => ({
         suspendedAt: account.suspendedAt,
         bannedAt: account.bannedAt,
-        suspensionReason: "Suspended.",
+        suspensionReason: account.reason,
       }),
     },
     conductCase: { findFirst: async () => account.open },
@@ -43,7 +44,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import DefensePage from "@/app/account/defense/page";
+import DefensePage, { generateMetadata } from "@/app/account/defense/page";
 import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 
 describe("a suspended account with no defense case", () => {
@@ -55,10 +56,20 @@ describe("a suspended account with no defense case", () => {
     expect(html).toContain(">This account is suspended<");
     expect(html).not.toContain(">Write a defense<");
     expect(html).toContain("There is no defense on this account.");
+    expect((await generateMetadata()).title).toBe("This account is suspended");
     locale.value = "pt";
     const pt = renderToStaticMarkup(await DefensePage());
     expect(pt).toContain(">Esta conta está suspensa<");
     expect(pt).not.toContain(">Escreva uma defesa<");
+    expect((await generateMetadata()).title).toBe("Esta conta está suspensa");
+    account.reason = "This account is suspended. The account and its video are deleted within 15 days.";
+    const takedown = renderToStaticMarkup(await DefensePage());
+    expect(takedown).toContain("Esta conta está suspensa. A conta e o vídeo são apagados em 15 dias.");
+    account.open = { defenseDueAt: null, defenseAt: null };
+    const openPt = renderToStaticMarkup(await DefensePage());
+    expect(openPt).toContain("Uma denúncia não é uma conclusão.");
+    expect((await generateMetadata()).title).toBe("Escreva uma defesa");
+    expect(readFileSync("app/pt/account/defense/page.tsx", "utf8")).toContain("generateMetadata");
   });
 });
 
@@ -77,6 +88,8 @@ describe("privacy request form", () => {
     expect(dataRequestMark({ kind: "DELETION", status: "OPEN", createdAt: new Date("2027-03-18T12:00:00.000Z") }, now)).toBe("open");
     expect(dataRequestMark({ kind: "ACCESS", status: "OPEN", createdAt: new Date("2027-03-08T12:00:00.000Z") }, now)).toBe("watch");
     expect(dataRequestMark({ kind: "DELETION", status: "OPEN", createdAt: new Date("2027-03-05T12:00:00.000Z") }, now)).toBe("overdue");
+    expect(dataRequestMark({ kind: "ACCESS", status: "OPEN", createdAt: new Date("2027-03-05T12:00:00.000Z") }, now)).toBe("overdue");
+    expect(dataRequestMark({ kind: "CORRECTION", status: "OPEN", createdAt: new Date("2027-03-05T12:00:00.000Z") }, now)).toBe("overdue");
     expect(dataRequestMark({ kind: "DELETION", status: "DONE", createdAt: new Date("2027-03-01T12:00:00.000Z") }, now)).toBe("done");
   });
 });

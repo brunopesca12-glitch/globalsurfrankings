@@ -5,7 +5,7 @@ import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
-import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
+import { UPLOAD_CONTENT_TYPES, maxUploadBytes, uploadPathAllowed } from "@/lib/upload-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -41,16 +41,10 @@ export async function POST(request: Request): Promise<NextResponse> {
           modality,
         });
         if (!gate.ok) throw new Error(gate.error);
-        if (!/\.(mp4|webm|mov|m4v|ogg)$/i.test(pathname)) throw new Error("Use an MP4, WebM, or MOV file.");
+        if (!uploadPathAllowed(pathname)) throw new Error("Use an MP4, WebM, or MOV file.");
         return {
-          allowedContentTypes: [
-            "video/mp4",
-            "video/webm",
-            "video/quicktime",
-            "video/ogg",
-            "application/octet-stream",
-          ],
-          maximumSizeInBytes: MAX_UPLOAD_BYTES,
+          allowedContentTypes: [...UPLOAD_CONTENT_TYPES],
+          maximumSizeInBytes: maxUploadBytes(),
           addRandomSuffix: true,
           tokenPayload: session.user.id,
         };

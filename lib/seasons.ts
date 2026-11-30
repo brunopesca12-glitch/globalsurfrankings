@@ -84,6 +84,26 @@ function span(input: Omit<SeasonSpan, "ageAsOf" | "galaLabel">): SeasonSpan {
   };
 }
 
+/**
+ * December 2026 stays on the calendar unless GSR_PRESEASON_ENABLED is exactly "0".
+ * Absent and "1" keep the current preseason. Any other value also keeps it.
+ */
+export function preseasonEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.GSR_PRESEASON_ENABLED?.trim() !== "0";
+}
+
+/** The word shown on the lineup, my waves, the verdict, and judging history. Null when the switch is off or the day is outside December 2026. */
+export function preseasonPageTitle(day: string, env: NodeJS.ProcessEnv = process.env): "Preseason" | null {
+  if (!preseasonEnabled(env)) return null;
+  if (day >= PRESEASON.startsOn && day <= PRESEASON.endsOn) return "Preseason";
+  return null;
+}
+
+/** A 2026-season submission is refused when the December switch is off. */
+export function decemberEntryRefused(day: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  return !preseasonEnabled(env) && day >= PRESEASON.startsOn && day <= PRESEASON.endsOn;
+}
+
 /** December 2026. Points never enter an official season. */
 export const PRESEASON: SeasonSpan = {
   index: 0,
@@ -155,7 +175,7 @@ export function officialSeasonByVintage(vintage: number): SeasonSpan | null {
 
 /** The preseason or official season that contains `day`. `day` is the UTC calendar date (YYYY-MM-DD), not America/Sao_Paulo. */
 export function seasonOn(day: string): SeasonSpan | null {
-  if (day >= PRESEASON.startsOn && day <= PRESEASON.endsOn) return PRESEASON;
+  if (preseasonEnabled() && day >= PRESEASON.startsOn && day <= PRESEASON.endsOn) return PRESEASON;
   if (day < SEASON_ONE.startsOn) return null;
   if (day <= SEASON_ONE.endsOn) return SEASON_ONE;
   const year = Number(day.slice(0, 4));
@@ -167,7 +187,7 @@ export function seasonOn(day: string): SeasonSpan | null {
 
 export function seasonWindow(day: string): SeasonWindow {
   if (day < PRESEASON.startsOn) return "before";
-  if (day <= PRESEASON.endsOn) return "preseason";
+  if (day <= PRESEASON.endsOn) return preseasonEnabled() ? "preseason" : "before";
   return "season";
 }
 

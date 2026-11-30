@@ -50,6 +50,10 @@ export async function eraseAccount(userId: string): Promise<{ commitsKept: numbe
   if (entries.length > 0) {
     await prisma.entry.deleteMany({ where: { id: { in: entries.map((entry) => entry.id) } } });
   }
+  await prisma.conductCase.updateMany({
+    where: { OR: [{ userId }, { subjectUserId: userId }], status: { in: ["OPEN", "DEFENSE"] } },
+    data: { status: "ARCHIVED" },
+  });
   await prisma.user.delete({ where: { id: userId } });
   return { commitsKept: commits.length, blobs: blobs.length };
 }

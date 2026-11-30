@@ -332,6 +332,7 @@ export function EntryForm({
   usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
+  uploadBytes,
   privateUpload = false,
   locale = "en",
   minor = false,
@@ -342,6 +343,8 @@ export function EntryForm({
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
   blobUpload?: boolean;
+  /** Server cap. The browser uses it before the multipart Blob upload. */
+  uploadBytes?: number;
   privateUpload?: boolean;
   locale?: Locale;
   /** Under 18. The terms box is an acknowledgement, not acceptance. */
@@ -353,7 +356,7 @@ export function EntryForm({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const uploadLimit = uploadCeiling(blobUpload);
+  const uploadLimit = uploadBytes ?? uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);

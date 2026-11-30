@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { copy } from "@/lib/i18n";
 import { readMinimumAge } from "@/lib/min-age";
 
 export { PtAbout, PtFaq, PtHome, PtJudges, PtRules, PtSponsors, PtSurfers } from "@/components/pt/audience";
@@ -327,7 +328,7 @@ export function PtPrivacy() {
           os hashes que impedem que uma onda banida seja inscrita de novo. O pedido fica registrado e, quando o correio
           está configurado, enviamos um e-mail de confirmação. Depois atendemos cada pedido. Escreva também para privacy@gsr.surf. Sexo
           e data de nascimento permanecem fixos depois do cadastro porque definem a divisão; a correção de um erro
-          continua disponível por esse pedido. Você pode pedir informação sobre o registro de acesso do juiz; nós o
+          continua disponível por esse pedido. {copy("pt").anpdRight} Você pode pedir informação sobre o registro de acesso do juiz; nós o
           apagamos depois de 5 anos, inclusive depois que {adultsOnly ? "a conta" : "a conta do menor"}, o envio ou a
           conta do juiz for apagada.
         </p>

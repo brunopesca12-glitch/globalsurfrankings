@@ -5,7 +5,7 @@ import { defenseWindowDays } from "@/lib/retention";
 export async function deliverConductNotice(caseId: string, at = new Date()): Promise<Date | null> {
   const defenseDueAt = new Date(at.getTime() + defenseWindowDays() * 86_400_000);
   await prisma.conductCase.updateMany({
-    where: { id: caseId, status: { not: "DECIDED" }, noticeDeliveredAt: null },
+    where: { id: caseId, status: { in: ["OPEN", "DEFENSE"] }, noticeDeliveredAt: null },
     data: { noticeDeliveredAt: at, defenseDueAt },
   });
   const row = await prisma.conductCase.findUnique({

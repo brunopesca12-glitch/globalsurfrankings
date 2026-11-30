@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
+import { copy } from "@/lib/i18n";
 import { readMinimumAge } from "@/lib/min-age";
 
 export const metadata: Metadata = { title: "Privacy Policy", alternates: languageAlternates("/privacy") };
@@ -159,7 +160,7 @@ export default function PrivacyPage() {
           the hashes that stop a banned wave from being entered again. That files a request and sends a confirmation
           email when mail is configured. We work the list. Email privacy@gsr.surf as well. Sex and date of
           birth stay fixed after signup because they define the division; a correction of a mistake is still available
-          through that request. You can ask about the judge-access log; we delete it after 5 years, including after{" "}
+          through that request. {copy("en").anpdRight} You can ask about the judge-access log; we delete it after 5 years, including after{" "}
           {adultsOnly ? "the account" : "the minor's account"}, the entry, or the judge&apos;s account is deleted.
         </p>
       </section>
