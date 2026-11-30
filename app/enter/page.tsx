@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
-import { SEASON_2027, themesFor } from "@/lib/catalogue";
+import { themesFor } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
@@ -20,7 +21,7 @@ export default async function EnterPage() {
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
 
-  const asOf = parseDateOnly(SEASON_2027.ageAsOf)!;
+  const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
   const today = new Date().toISOString().slice(0, 10);
   const themes = themesFor(category)

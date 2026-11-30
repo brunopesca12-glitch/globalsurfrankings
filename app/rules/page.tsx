@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { FUTURE_THEMES, SEASON_2027, THEMES } from "@/lib/catalogue";
+import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
 import { MONEY_BLANK } from "@/lib/prize";
+import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Rules" };
 
@@ -17,11 +18,12 @@ export default function RulesPage() {
       </p>
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Founding Season</h2>
+        <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {formatDate(SEASON_2027.startsOn)} to {formatDate(SEASON_2027.endsOn)}. Seven titles, each with four
-          divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each title runs 52 weekly championships; your
-          ten best results decide the season. Champions are crowned in {SEASON_2027.galaLabel}.
+          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven titles, each with four
+          divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each title runs{" "}
+          {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships; your ten best weekly scores
+          decide the season. Champions are crowned {SEASON_ONE.galaLabel}.
         </p>
         <ol className="mt-4 list-decimal space-y-2 pl-5">
           {THEMES.map((theme) => (
@@ -63,8 +65,8 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
-          other entrant. The winner&apos;s base is 100 × √(S/100). A division ranking is the sum of those points. Your
-          ten best results decide the season.
+          other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is the points from that ISO week.
+          Your ten best weekly scores decide the season.
         </p>
       </section>
 

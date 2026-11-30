@@ -133,7 +133,7 @@ async function main() {
   readSeedDemoPassword();
   const season = await prisma.season.findUnique({ where: { vintage: 2027 } });
   if (!season) {
-    throw new Error("Season 2027 is not in the database. This script does not seed the season and does not delete anything.");
+    throw new Error("Season One is not in the database. This script does not seed the season and does not delete anything.");
   }
   const themes = await prisma.theme.findMany({ where: { seasonId: season.id } });
   const themeId = (slug: string) => {

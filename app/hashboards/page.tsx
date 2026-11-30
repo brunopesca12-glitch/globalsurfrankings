@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { SEASON_2027 } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getHashtagBoard, listHashtags } from "@/lib/data";
 import { formatPoints, ordinal } from "@/lib/format";
@@ -12,7 +12,7 @@ export default async function HashboardsPage() {
   const session = await auth();
   const athlete = session?.user ? await getAthleteByUser(session.user.id) : null;
   const tags = await listHashtags();
-  const category = athlete ? categoryFor(athlete.birthDate, parseDateOnly(SEASON_2027.ageAsOf)!) : null;
+  const category = athlete ? categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!) : null;
   const yours = athlete && category
     ? await Promise.all(
         athlete.hashtags.map(async (tag) => ({

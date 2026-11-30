@@ -1,21 +1,30 @@
 import Link from "next/link";
-import { SEASON_2027, THEMES } from "@/lib/catalogue";
+import { GuestEye } from "@/components/DuelStage";
+import { THEMES } from "@/lib/catalogue";
+import { SEASON_ONE } from "@/lib/seasons";
 import { EDITIONS } from "@/lib/constitution";
 import { getHomeRankings, type RankingRow } from "@/lib/data";
 import { formatDate, formatPoints } from "@/lib/format";
+import { GUEST_DUELS } from "@/lib/calibration";
+import { loadGuestDuels } from "@/lib/feed";
 import { MONEY_BLANK } from "@/lib/prize";
 import { circuitClock } from "@/lib/season-clock";
+import { auth } from "@/lib/auth";
 
 export default async function HomePage() {
+  const session = await auth().catch(() => null);
   const board = await loadBoard();
   const clock = circuitClock(new Date());
+  const guest = session?.user ? null : await loadGuestDuels(GUEST_DUELS).catch(() => []);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 md:py-14">
+    <div>
+      {guest ? <GuestEye duels={guest} /> : null}
+      <div className="mx-auto max-w-6xl px-5 py-10 md:py-14">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-gold">
-            Founding Season · {formatDate(SEASON_2027.startsOn)} – {formatDate(SEASON_2027.endsOn)}
+            Season One · {formatDate(SEASON_ONE.startsOn)} – {formatDate(SEASON_ONE.endsOn)}
           </p>
           <h1 className="mt-3 font-serif text-5xl leading-none md:text-7xl">World rankings</h1>
         </div>
@@ -100,9 +109,10 @@ export default async function HomePage() {
           </table>
         </div>
         <p className="mt-3 text-sm text-ink/60">
-          Seven titles, four divisions, 28 weekly champions. Your ten best results decide the season.
+          Seven titles, four divisions, 28 weekly champions. Your ten best weekly scores decide the season.
         </p>
       </section>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalDraft } from "@/components/LegalDraft";
+import { TERMS_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of Use" };
 
@@ -9,7 +10,7 @@ export default function TermsPage() {
       <LegalDraft />
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Terms of Use</h1>
-      <p className="mt-4 text-sm text-ink/60">Version 2026-11-26. These terms govern gsr.surf and globalsurfrankings.com.</p>
+      <p className="mt-4 text-sm text-ink/60">Version {TERMS_VERSION}. These terms govern gsr.surf and globalsurfrankings.com.</p>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">The service</h2>
@@ -31,8 +32,8 @@ export default function TermsPage() {
           one.
         </p>
         <p>
-          If you are under 18 you may use GSR only with a parent or guardian who accepts these terms for you. The
-          service is not directed at children under 13.
+          You must be 18 or older. You give your date of birth at signup. We store that date to check your age and
+          to set your division. We do not publish it. If you are under 18, you cannot create an account.
         </p>
       </section>
 
@@ -55,8 +56,10 @@ export default function TermsPage() {
           report a wave that was already published. The desk reviews that report.
         </p>
         <p>
-          You grant GSR a non-exclusive licence to host, transcode, display, and judge the video for the circuit, the
-          rankings, and the operation of the site. You keep ownership of the footage.
+          When you upload, you tick two statements: that you are the surfer in the wave, and that you filmed it or
+          have the filmer&apos;s permission. Those ticks grant GSR a non-exclusive license to display, rank, and
+          promote the wave. Authorship stays with the surfer and the filmer. Each tick is stored with the time and the
+          terms version, as is your acceptance of these terms at signup and at upload.
         </p>
       </section>
 
@@ -66,8 +69,15 @@ export default function TermsPage() {
           To be judged, you judge. An entry joins Monday&apos;s verdict when this week&apos;s ballot queue is
           complete. You place waves into your own list. You do not place your own division or a declared
           clubmate&apos;s. The screen does not show the surfer. Monday takes the median of the panels that reached
-          three sealed places. Places become season points on the published curve. Individual ballots are not a
-          public scoreboard.
+          three sealed places. A wave is ranked only when at least seven distinct calibrated judges, qualified for
+          that wave&apos;s title, have sealed a place. That number is seven unless GSR_VERDICT_QUORUM sets another
+          whole number. A wave that is short of the quorum is not ranked. It rolls to the next Monday and stays in
+          the queue. Once the quorum is in, that panel&apos;s verdict is final. It is the judges&apos; sole
+          prerogative. There is no second judgment, no appeal, and no reopening of the queue after the verdict. GSR
+          guarantees the process: that the quorum of qualified judges actually judged, and that the votes stay sealed
+          and can be checked. GSR does not judge the merit and does not replace the panel&apos;s place. Places become
+          season points on the published curve. Judges are not named. Each judged wave has a public receipt: a stable
+          pseudonym, the eye score at the time of the vote, the duel tallies, and the hashes anyone can recompute.
         </p>
       </section>
 
@@ -76,7 +86,7 @@ export default function TermsPage() {
         <p>
           Season points are calculated from published places and can change until the season closes, because the
           field size changes. Prize-money fields stay in the product so a later sponsor can fill them. A blank is not
-          an amount you are owed. GSR may correct a place that was produced by a rules breach.
+          an amount you are owed. A published place is not corrected, re-judged, or replaced.
         </p>
       </section>
 
@@ -92,9 +102,11 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Suspension</h2>
         <p>
-          We may remove a wave or suspend or close an account for a breach, including a published or out-of-season
-          upload, a duplicate, or judging abuse. Where we can, we will say why. A ban for reposting old or published
-          footage can be permanent.
+          A report that a wave was seen before is a report, not proof. The desk may suspend the account while it is
+          reviewed. Suspension is preventive. We email notice and you have a written defense, seven days unless
+          GSR_DEFENSE_DAYS sets another window. A permanent ban is a later recorded decision with a written reason.
+          That decision is not final in the way a ranking is final. The ranking verdict stays the judges&apos; place
+          and is not reopened by a suspension or a ban.
         </p>
       </section>
 

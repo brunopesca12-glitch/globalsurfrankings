@@ -1,4 +1,5 @@
 import type { CategoryCode } from "@/lib/category";
+import { SEASON_ONE } from "@/lib/seasons";
 
 export type ThemeDefinition = {
   slug: string;
@@ -13,11 +14,11 @@ export type ThemeDefinition = {
 };
 
 const ALL = ["OPEN", "MASTERS_40"] as const satisfies readonly CategoryCode[];
-const SEASON_END = "2028-02-29";
+const SEASON_END = SEASON_ONE.endsOn;
 
 /**
- * Founding Season: seven titles, four divisions each, 1 March 2027 – 29 February 2028.
- * Every title runs all 52 weeks; champions are crowned in March 2028.
+ * Season One: seven titles, four divisions each, 1 January 2027 – 31 October 2027.
+ * Every title runs the whole season. Champions are crowned after 31 October 2027.
  */
 export const THEMES: readonly ThemeDefinition[] = [
   {
@@ -99,7 +100,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   },
 ];
 
-/** Former catalogue events. They are not judged or ranked in Season 1. */
+/** Former catalogue events. They are not judged or ranked in Season One. */
 export const FUTURE_THEMES = [
   "Best Beachbreak",
   "Best Cutback",
@@ -109,15 +110,6 @@ export const FUTURE_THEMES = [
 ] as const;
 
 export const SEASON_SLUGS: readonly string[] = THEMES.map((theme) => theme.slug);
-
-export const SEASON_2027 = {
-  vintage: 2027,
-  name: "Founding Season 2027–28",
-  startsOn: "2027-03-01",
-  endsOn: SEASON_END,
-  ageAsOf: SEASON_END,
-  galaLabel: "March 2028",
-} as const;
 
 export const DEMO_THEME_SLUG = "best-tube";
 

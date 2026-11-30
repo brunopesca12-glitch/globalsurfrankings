@@ -101,18 +101,18 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Your rights</h2>
         <p>
-          Depending on where you live, you can ask for access, correction, deletion, or a copy of your data, and you
-          can object to a use or complain to a data-protection authority. Email privacy@gsr.surf. We may need to
-          confirm it is your account before we change it. Sex and date of birth stay fixed after signup because they
-          define the division; a correction of a mistake is still available through that email.
+          You can ask for access, correction, or deletion from your profile. That files a request and sends a
+          confirmation email when mail is configured. The desk works the list. Email privacy@gsr.surf as well. Sex
+          and date of birth stay fixed after signup because they define the division; a correction of a mistake is
+          still available through that request.
         </p>
       </section>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Children</h2>
         <p>
-          We collect date of birth because the circuit has age divisions. We do not knowingly open an account for a
-          child under 13. If we learn that we have, we will delete it. Athletes under 18 need a parent or guardian.
+          You must be 18 or older. We store the date of birth to check that and to set the division. We do not publish
+          the date. We do not open an account for anyone under 18.
         </p>
       </section>
 
@@ -122,6 +122,35 @@ export default function PrivacyPage() {
           Hosts may process data outside your country, including in the United States, under their own terms and
           safeguards. We will update this policy when the practice changes, and we will change the version date at
           the top. The session cookie is essential for sign-in. We do not use it for advertising.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-3 border border-stamp px-4 py-4 leading-relaxed text-ink/85">
+        <p className="text-xs uppercase tracking-[0.22em] text-stamp">Draft</p>
+        <h2 className="font-serif text-3xl text-ink">Controller</h2>
+        <p>
+          DRAFT. The controller&apos;s legal name, registration, and address will be written here before launch. Until
+          that text is approved, privacy@gsr.surf is the contact.
+        </p>
+        <h2 className="font-serif text-3xl text-ink">Encarregado (DPO)</h2>
+        <p>DRAFT. The encarregado&apos;s name and a dedicated contact will be published here. Interim contact: privacy@gsr.surf.</p>
+        <h2 className="font-serif text-3xl text-ink">Retention</h2>
+        <p>
+          DRAFT. Account data is kept while the account is open and for the period a deletion request needs. A private
+          original video, which may contain location, is kept for 90 days (GSR_ORIGINAL_RETENTION_DAYS) and is not on a
+          public URL. The public copy has no location metadata. Published places and the receipt hashes are kept as the
+          ranking record.
+        </p>
+        <h2 className="font-serif text-3xl text-ink">International transfer</h2>
+        <p>
+          DRAFT. The application is hosted on Vercel and the database on Neon, in the United States. That is an
+          international transfer under LGPD article 33. The lawful basis and the safeguards will be named here before
+          launch.
+        </p>
+        <h2 className="font-serif text-3xl text-ink">How to ask</h2>
+        <p>
+          DRAFT. Access, correction, and deletion start on your profile. You can also email privacy@gsr.surf. The desk
+          list is the queue that carries the request out.
         </p>
       </section>
     </div>

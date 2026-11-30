@@ -16,16 +16,16 @@ async function ensureSeason() {
   return prisma.season.create({
     data: {
       vintage: 2027,
-      name: "Founding Season 2027–28",
-      startsOn: new Date("2027-03-01"),
-      endsOn: new Date("2028-02-29"),
-      ageAsOf: new Date("2028-02-29"),
+      name: "Season One",
+      startsOn: new Date("2027-01-01"),
+      endsOn: new Date("2027-10-31"),
+      ageAsOf: new Date("2027-10-31"),
       themes: {
         create: {
           slug: "best-tube",
           name: "Best Tube",
           namePt: "Best Tube",
-          finaleOn: new Date("2028-02-29"),
+          finaleOn: new Date("2027-10-31"),
           sortOrder: 1,
           open: true,
           junior: false,
@@ -81,6 +81,7 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
     const judge = await surfer("judge", "W");
     const left = await surfer("left", "M");
     const right = await surfer("right", "M");
+    const ranked = await surfer("ranked", "M");
     for (const athlete of [left, right]) {
       await prisma.entry.create({
         data: {
@@ -92,17 +93,33 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
           isoYear: 2026,
           isoWeek: 48,
           tollCents: 0,
-          status: "PLACED",
+          status: "SUBMITTED",
           category: "OPEN",
           sex: "M",
         },
       });
     }
+    const published = await prisma.entry.create({
+      data: {
+        athleteId: ranked.athlete!.id,
+        themeId: theme!.id,
+        seasonId: season!.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/demo/flow/${ranked.id}`,
+        isoYear: 2026,
+        isoWeek: 48,
+        tollCents: 0,
+        status: "PLACED",
+        category: "OPEN",
+        sex: "M",
+      },
+    });
 
     const assigned = await openFreshComparison(judge.email);
     expect(assigned.ok).toBe(true);
     if (!assigned.ok) return;
     expect(assigned.created).toBeGreaterThanOrEqual(2);
+    expect(assigned.entryIds).not.toContain(published.id);
 
     const desk = await ensureWeeklyQueue(judge.id);
     expect(desk.pending).toBeGreaterThanOrEqual(2);

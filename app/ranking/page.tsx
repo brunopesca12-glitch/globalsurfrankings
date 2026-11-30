@@ -15,10 +15,11 @@ export default async function RankingPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Four world rankings per title</p>
       <h1 className="mt-2 font-serif text-5xl">Season championship</h1>
       <p className="mt-4 max-w-2xl text-ink/80">
-        A division ranking is the sum of title points. Each title uses the curve 100 / 60 / 45 / 35 / 28 / 22 percent of
-        the base, and the winner&apos;s base is 100 × √(S/100). N is the number of athletes already placed in the edition.
-        Points stay provisional until the season closes. Season prize money and career earnings stay blank until a
-        sponsor is affixed.
+        A division ranking is the sum of an athlete&apos;s best ten weekly scores. A weekly score is that ISO
+        week&apos;s points, across titles. Each title uses the curve 100 / 60 / 45 / 35 / 28 / 22 percent of the base,
+        and the winner&apos;s base is 100 × √(S/100). N is the number of athletes already placed in the edition. Points
+        stay provisional until the season closes. Season prize money and career earnings stay blank until a sponsor is
+        affixed.
       </p>
       <div className="mt-10 space-y-10">
         {EDITIONS.map((edition) => {

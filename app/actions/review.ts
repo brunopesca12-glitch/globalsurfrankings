@@ -97,3 +97,48 @@ export async function removeEntry(formData: FormData) {
   revalidatePath("/ranking");
   redirect("/admin/review?saved=removed");
 }
+
+export async function suspendFromReport(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) redirect("/sign-in");
+  const flagId = String(formData.get("flagId") ?? "");
+  const flag = await prisma.publicationFlag.findUnique({
+    where: { id: flagId },
+    include: { entry: { include: { athlete: { include: { user: true } } } } },
+  });
+  if (!flag) redirect("/admin/review?error=missing");
+  const { defenseWindowDays } = await import("@/lib/retention");
+  const { sendConductNotice } = await import("@/lib/mailer");
+  const due = new Date(Date.now() + defenseWindowDays() * 86_400_000);
+  await prisma.user.update({
+    where: { id: flag.entry.athlete.userId },
+    data: {
+      suspendedAt: new Date(),
+      suspensionReason: "A report says this wave was seen before. The report is not a finding.",
+    },
+  });
+  await prisma.conductCase.create({
+    data: {
+      userId: flag.entry.athlete.userId,
+      entryId: flag.entryId,
+      flagId: flag.id,
+      status: "DEFENSE",
+      defenseDueAt: due,
+    },
+  });
+  const mailed = await sendConductNotice({
+    apiKey: process.env.RESEND_API_KEY,
+    to: flag.entry.athlete.user.email,
+    name: flag.entry.athlete.user.name,
+    due,
+  });
+  if (mailed.sent) {
+    await prisma.conductCase.updateMany({
+      where: { userId: flag.entry.athlete.userId, status: "DEFENSE", noticeSentAt: null },
+      data: { noticeSentAt: new Date() },
+    });
+  }
+  revalidatePath("/admin/review");
+  revalidatePath("/admin/conduct");
+  redirect("/admin/review?saved=suspended");
+}

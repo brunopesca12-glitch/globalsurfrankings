@@ -6,6 +6,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeCallback } from "@/lib/auth-redirect";
+import { UNDERAGE_MESSAGE, meetsMinimumAge } from "@/lib/age";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
@@ -50,8 +51,15 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   });
   if (!parsed.success) return { error: "Invalid email or password." };
 
+  const email = parsed.data.email.toLowerCase();
+  const existing = await prisma.user.findUnique({ where: { email }, select: { bannedAt: true, passwordHash: true } });
+  if (existing?.bannedAt) {
+    const matches = await compare(parsed.data.password, existing.passwordHash);
+    if (matches) return { error: "This account is closed." };
+  }
+
   const redirectTo = safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
-  return signInAccount(parsed.data.email.toLowerCase(), parsed.data.password, redirectTo);
+  return signInAccount(email, parsed.data.password, redirectTo);
 }
 
 const signup = z.object({
@@ -100,6 +108,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (!birthDate || parsed.data.birthDate >= today) {
     return { error: "Enter a valid date of birth." };
   }
+  if (!meetsMinimumAge(parsed.data.birthDate, today)) return { error: UNDERAGE_MESSAGE };
 
   if (formData.get("rules") !== "on") {
     return { error: "Tick the box to agree to the competition rules." };
