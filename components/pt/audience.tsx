@@ -123,12 +123,8 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         </p>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Founding Season e idade</h2>
+        <h2 className="font-serif text-3xl">Idade</h2>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Quem cria um perfil na Season One recebe o selo Founding Season. Ele pertence à temporada fundadora: não pode
-          ser transferido e não é emitido depois que a temporada fecha.
-        </p>
-        <p className="mt-3 leading-relaxed text-ink/80">
           A idade mínima na plataforma é 18 anos. Menores de 18 não abrem conta na Season One.
         </p>
       </section>
@@ -452,8 +448,9 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Como
-          um resultado se confirma será publicado aqui antes da abertura da temporada. Você nunca coloca o próprio
-          evento, nem o de um colega de clube declarado. A tela não mostra o surfista.
+          um resultado se confirma será publicado aqui antes da abertura da temporada. Na semana em que você compete,
+          você só julga outras modalidades e outras divisões. Você não coloca a sua própria onda, uma onda da sua
+          equipe de filmagem, nem a de um colega de clube declarado. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">

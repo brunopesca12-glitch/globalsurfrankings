@@ -64,6 +64,10 @@ describe("Portuguese public pages", () => {
     expect(pages[1]).toContain("Contratos de patrocínio só serão firmados com a empresa a ser constituída.");
     expect(pages[1]).not.toContain("selo Founding Season");
     expect(pages[0]).toContain("A idade mínima na plataforma é 18 anos");
+    expect(pages[0]).not.toContain("selo Founding Season");
+    expect(pages[4]).toContain("outras modalidades e outras divisões");
+    expect(pages[4]).toContain("equipe de filmagem");
+    expect(pages[7]).toContain("equipe de filmagem");
     expect(pages[3]).toContain("Menores de 18 não criam conta");
     expect(pages[5]).toContain("Menores de 18 não criam conta");
     expect(pages[2]).toContain("outras modalidades e outras divisões");
@@ -86,9 +90,11 @@ describe("Portuguese public pages", () => {
     expect(privacy.indexOf(notice)).toBeLessThan(privacy.indexOf("<h1"));
     expect(privacy).toContain("{{CONTROLADOR_NOME}}");
     expect(privacy).toContain("art. 33");
-    expect(privacy).toContain("nome do responsável");
-    expect(privacy).toContain("vínculo");
+    expect(privacy).toContain("Você precisa ter 18 anos ou mais");
     expect(privacy).toContain("Divisão de gênero e país");
+    const privacySource = readFileSync("components/pt/Pages.tsx", "utf8");
+    expect(privacySource).toContain("nome do responsável");
+    expect(privacySource).toContain("vínculo");
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
     expect(pages[4]).toContain("arquivo original da câmera, inteiro, sem cortes");
     const enTerms = html(createElement(TermsPage));
@@ -97,7 +103,8 @@ describe("Portuguese public pages", () => {
     expect(headings(terms)).toBe(headings(enTerms));
     expect(headings(privacy)).toBe(headings(enPrivacy));
     expect(enPrivacy.indexOf("Draft — under legal review; final version before launch")).toBeLessThan(enPrivacy.indexOf("<h1"));
-    expect(enPrivacy).toContain("the relationship");
+    expect(enPrivacy).toContain("You must be 18 or older");
+    expect(readFileSync("app/privacy/page.tsx", "utf8")).toContain("the relationship");
   });
 
   it("keeps each Portuguese page at least 70 percent as long as English", async () => {

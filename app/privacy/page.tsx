@@ -82,8 +82,10 @@ export default function PrivacyPage() {
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
           host logs. Sign-in uses a session cookie. While you judge, a cookie named gsr-watch records that a
-          comparison video was served to your browser. It lasts 2 hours, is not stored in the database, and is set
-          only when the video is served.
+          comparison video was served to your browser, and the time it was served. It lasts 2 hours, is not stored in
+          the database, and is set only when the video is served. A vote waits until every clip in the pair was served
+          and at least 10 seconds have passed since the later one, or the shorter clip&apos;s length when that length
+          is known and under 10 seconds.
         </p>
       </section>
 

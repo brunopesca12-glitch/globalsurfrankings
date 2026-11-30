@@ -10,7 +10,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
-import { comparisonWatchAllows, watchSecret } from "@/lib/judge-watch";
+import { comparisonWatchAllows, entryIdFromWatchSrc, setWatchAllows, watchSecret, type WatchClip } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
@@ -372,7 +372,8 @@ export async function applyBallotComparison(
   userId: string,
   ballotId: string,
   comparison: "better" | "worse",
-  watchedEntryIds: readonly string[] = [],
+  watchedClips: readonly WatchClip[] = [],
+  now = Date.now(),
 ): Promise<"sealed" | "next" | "rejected"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
@@ -392,7 +393,7 @@ export async function applyBallotComparison(
       const probeEntryId = ballot.boardEntryIds[probe.index];
       if (!probeEntryId) return "rejected";
       const prior = await tx.ballotComparison.count({ where: { ballotId: ballot.id } });
-      if (!comparisonWatchAllows(prior, ballot.entryId, probeEntryId, watchedEntryIds, watchSecret())) return "rejected";
+      if (!comparisonWatchAllows(prior, ballot.entryId, probeEntryId, watchedClips, watchSecret(), now)) return "rejected";
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
@@ -745,11 +746,32 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
   };
 }
 
-export async function saveRankingOrder(userId: string, ballotId: string, rawOrder: string): Promise<"saved" | "rejected"> {
+export async function ballotIdForRankedClip(
+  userId: string,
+  entryId: string,
+  openBallotIds: readonly string[],
+): Promise<string | null> {
+  for (const ballotId of openBallotIds) {
+    const session = await loadRankSession(userId, ballotId);
+    if (session?.cards.some((card) => entryIdFromWatchSrc(card.src) === entryId)) return ballotId;
+  }
+  return null;
+}
+
+export async function saveRankingOrder(
+  userId: string,
+  ballotId: string,
+  rawOrder: string,
+  clips: readonly WatchClip[] = [],
+  now = Date.now(),
+): Promise<"saved" | "rejected"> {
   const order = parseRankOrder(rawOrder);
   if (!order) return "rejected";
   const session = await loadRankSession(userId, ballotId);
   if (!session) return "rejected";
+  const entryIds = session.cards.map((card) => entryIdFromWatchSrc(card.src));
+  if (entryIds.some((id) => !id)) return "rejected";
+  if (!setWatchAllows(entryIds as string[], clips, watchSecret(), now)) return "rejected";
   const expected = new Set(session.cards.filter((card) => card.key.startsWith("b:")).map((card) => card.key.slice(2)));
   const peers = new Set(session.cards.filter((card) => card.key.startsWith("p:")).map((card) => card.key.slice(2)));
   const submitted = order.filter((token) => token.kind === "ballot");

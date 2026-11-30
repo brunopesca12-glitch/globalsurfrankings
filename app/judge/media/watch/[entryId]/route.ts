@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { nextWatchCookie, watchCookieOptions, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
+import { ballotIdForRankedClip } from "@/lib/judge-queue";
 import { judgeVideoDecision, openPairEntryIds, PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
@@ -45,17 +46,27 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
     select: { id: true, status: true, entryId: true, boardEntryIds: true, lo: true, hi: true },
   });
   const decision = judgeVideoDecision({ entryId, minor, ballots });
-  if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
-  if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
-  if (decision.log) await recordJudgeMinorAccess(session.user.id, entryId);
   const open = ballots.find((ballot) => ballot.status === "OPEN" && openPairEntryIds(ballot).includes(entryId));
-  if (open) {
+  const rankBallotId =
+    open || decision.status === 200
+      ? null
+      : await ballotIdForRankedClip(
+          session.user.id,
+          entryId,
+          ballots.filter((ballot) => ballot.status === "OPEN").map((ballot) => ballot.id),
+        );
+  if (decision.status === 404 && !rankBallotId) return new Response("Not found", { status: 404, headers: decision.headers });
+  const logMinor = minor && (decision.status === 200 || Boolean(rankBallotId));
+  if (logMinor && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
+  if (logMinor) await recordJudgeMinorAccess(session.user.id, entryId);
+  const ballotId = open?.id ?? rankBallotId;
+  if (ballotId) {
     const secret = watchSecret();
     const jar = await cookies();
     const token = nextWatchCookie({
       existing: jar.get(WATCH_COOKIE)?.value,
       userId: session.user.id,
-      ballotId: open.id,
+      ballotId,
       entryId,
       secret,
     });

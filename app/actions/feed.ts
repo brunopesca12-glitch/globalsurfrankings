@@ -1,7 +1,8 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
-import { watchedEntryIds, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
+import { watchedClips, watchSecret, WATCH_COOKIE } from "@/lib/judge-watch";
 import { auth } from "@/lib/auth";
 import { GUEST_DUELS } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
@@ -42,7 +43,7 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
   const comparison = side === "left" ? "better" : "worse";
   const jar = await cookies();
-  const watched = watchedEntryIds(jar.get(WATCH_COOKIE)?.value, session.user.id, ballotId, watchSecret());
+  const watched = watchedClips(jar.get(WATCH_COOKIE)?.value, session.user.id, ballotId, watchSecret());
   const outcome = await applyBallotComparison(session.user.id, ballotId, comparison, watched);
   if (outcome === "rejected") {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
@@ -85,9 +86,21 @@ export async function voteCalibration(duelId: string, side: "LEFT" | "RIGHT"): P
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }
   const correct = duel.higher === side;
-  await prisma.calibrationAnswer.create({
-    data: { duelId, userId: session.user.id, higher: side, correct },
+  const prior = await prisma.calibrationAnswer.findFirst({
+    where: { duelId, userId: session.user.id },
+    select: { id: true },
   });
+  if (prior) {
+    return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
+  }
+  try {
+    await prisma.calibrationAnswer.create({
+      data: { duelId, userId: session.user.id, higher: side, correct },
+    });
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+    return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
+  }
   await touchEyeDay(session.user.id, { calibrations: 1, calibrationHits: correct ? 1 : 0 });
   return {
     ok: true,

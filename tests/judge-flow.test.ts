@@ -3,6 +3,7 @@ import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { openFreshComparison } from "@/lib/fresh-ballot";
 import { ensureWeeklyQueue, loadRankSession, saveRankingOrder } from "@/lib/judge-queue";
+import { entryIdFromWatchSrc, nextWatchCookie, watchedClips, watchSecret } from "@/lib/judge-watch";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -130,7 +131,25 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
     expect(ranking).not.toBeNull();
     const ballots = ranking!.cards.filter((card) => card.key.startsWith("b:"));
     expect(ballots.length).toBeGreaterThanOrEqual(2);
-    const saved = await saveRankingOrder(judge.id, desk.ballot!.id, ballots.map((card) => card.key).join(","));
+    const order = ballots.map((card) => card.key).join(",");
+    expect(await saveRankingOrder(judge.id, desk.ballot!.id, order)).toBe("rejected");
+    const secret = watchSecret();
+    const servedAt = Date.now() - 20_000;
+    let token: string | undefined;
+    for (const card of ranking!.cards) {
+      const entryId = entryIdFromWatchSrc(card.src);
+      expect(entryId).toBeTruthy();
+      token = nextWatchCookie({
+        existing: token,
+        userId: judge.id,
+        ballotId: desk.ballot!.id,
+        entryId: entryId!,
+        secret,
+        now: servedAt,
+      }) ?? undefined;
+    }
+    const clips = watchedClips(token, judge.id, desk.ballot!.id, secret);
+    const saved = await saveRankingOrder(judge.id, desk.ballot!.id, order, clips);
     expect(saved).toBe("saved");
     const sealed = await prisma.ballot.count({
       where: { userId: judge.id, status: "SEALED", id: { in: ballots.map((card) => card.key.slice(2)) } },

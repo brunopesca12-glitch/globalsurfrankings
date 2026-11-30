@@ -51,7 +51,7 @@ vi.mock("@/lib/record-judge-access", () => ({
 }));
 
 import { GET } from "@/app/judge/media/watch/[entryId]/route";
-import { comparisonWatchAllows, watchedEntryIds, WATCH_COOKIE } from "@/lib/judge-watch";
+import { comparisonWatchAllows, watchedClips, WATCH_COOKIE, WATCH_FLOOR_MS } from "@/lib/judge-watch";
 
 const secret = "route-watch-secret";
 
@@ -77,8 +77,13 @@ describe("feed watch route", () => {
     expect(probe.status).toBe(200);
     expect(jar.value).not.toContain("probe");
 
-    const watched = watchedEntryIds(jar.value, "judge-1", "ballot-1", secret);
-    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret)).toBe(true);
+    const watched = watchedClips(jar.value, "judge-1", "ballot-1", secret, Date.now() + 60_000);
+    const servedAt = Math.max(...watched.map((clip) => clip.at));
+    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret, servedAt)).toBe(false);
+    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret, servedAt + WATCH_FLOOR_MS - 1)).toBe(false);
+    expect(comparisonWatchAllows(1, "drawn", "probe", watched, secret, servedAt + WATCH_FLOOR_MS)).toBe(true);
+    expect(watchedClips(jar.value, "other-judge", "ballot-1", secret, Date.now() + 60_000)).toEqual([]);
+    expect(watchedClips(jar.value, "judge-1", "other-ballot", secret, Date.now() + 60_000)).toEqual([]);
     expect(WATCH_COOKIE).toBe("gsr-watch");
   });
 

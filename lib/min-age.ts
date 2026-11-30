@@ -5,16 +5,16 @@ export const UNDERAGE_AT_13 = "You must be 13 or older to create an account.";
 export const UNDERAGE_AT_18 = "You must be 18 or older to create an account.";
 
 /**
- * Unset means 13, so current behaviour stays. Only 13 and 18 are accepted.
- * Anything else fails safe to 18 and logs a warning.
+ * Unset means 18. Only 13 and 18 are accepted.
+ * Set GSR_MIN_AGE=13 to keep the guardian flow. Anything else fails safe to 18.
  */
 export function parseMinimumAge(
   raw: string | undefined | null,
   warn: (message: string) => void = console.warn,
 ): MinimumAge {
   const text = (raw ?? "").trim();
-  if (text === "" || text === "13") return 13;
-  if (text === "18") return 18;
+  if (text === "13") return 13;
+  if (text === "" || text === "18") return 18;
   warn(`GSR_MIN_AGE must be 13 or 18. "${text}" is not allowed, so the minimum age is 18.`);
   return 18;
 }

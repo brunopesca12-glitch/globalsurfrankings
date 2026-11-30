@@ -59,7 +59,8 @@ export default function RulesPage() {
           How a result stands will be published here before the season opens.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          You never place your own event, or a declared clubmate&apos;s. The screen does not show the surfer.
+          In a week you compete, you judge only other modalities and other divisions. You do not place your own wave, a
+          wave from your film crew, or a declared clubmate&apos;s. The screen does not show the surfer.
         </p>
       </section>
 

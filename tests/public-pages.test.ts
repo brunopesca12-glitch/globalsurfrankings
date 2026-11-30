@@ -206,6 +206,11 @@ describe("public audience pages", () => {
     expect(privacy).toContain("not stored in the database");
     expect(faq).toContain("Under 18 cannot create an account");
     expect(home).toContain("The minimum age on the platform is 18");
+    expect(home).not.toContain("Founding Season seal");
+    expect(rules).toContain("other modalities and other divisions");
+    expect(rules).toContain("film crew");
+    expect(terms).toContain("other modalities and other divisions");
+    expect(terms).toContain("film crew");
     expect(judges).toContain("you judge only other modalities and other divisions");
     expect(sponsors).toContain("The seven modalities are");
     expect(sponsors).toContain("Wave Pool");
