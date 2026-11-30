@@ -15,6 +15,7 @@ describe("GSR_MIN_AGE", () => {
     const warnings: string[] = [];
     const warn = (message: string) => warnings.push(message);
     expect(parseMinimumAge(undefined, warn)).toBe(18);
+    expect(parseMinimumAge("", warn)).toBe(18);
     expect(parseMinimumAge("  ", warn)).toBe(18);
     expect(parseMinimumAge("13", warn)).toBe(13);
     expect(parseMinimumAge("18", warn)).toBe(18);

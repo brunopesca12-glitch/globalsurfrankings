@@ -49,7 +49,7 @@ A candidatura a juiz será anunciada nesta página.
 
 ## Quem pode se candidatar
 
-A porta não é só para quem compete. Menores de 13 anos não abrem conta na Season One. Se você julga surfe com independência e pode cumprir a fila da semana, pode se candidatar.
+A porta não é só para quem compete. Menores de 18 anos não abrem conta na Season One. Se você julga surfe com independência e pode cumprir a fila da semana, pode se candidatar.
 
 ## Rodapé desta página
 
