@@ -13,7 +13,7 @@ import { eraseAccount } from "@/lib/erasure";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { slugify } from "@/lib/slug";
-import { parseWallet } from "@/lib/wallet";
+import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type ProfileState = { error: string | null; saved: boolean };
 
@@ -62,7 +62,8 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const displayName = access.publicProfile ? parsed.data.displayName : minorNickname(parsed.data.displayName);
   if (!displayName) return { error: NICKNAME_MESSAGE, saved: false };
 
-  const walletText = access.wallet ? (parsed.data.walletAddress?.trim() ?? "") : "";
+  const saveWallet = access.wallet && walletFieldEnabled();
+  const walletText = saveWallet ? (parsed.data.walletAddress?.trim() ?? "") : "";
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
     return { error: "That wallet address does not match the network. Paste the public address only.", saved: false };
@@ -81,8 +82,12 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
       country: parsed.data.country.toUpperCase(),
       bio: access.publicProfile ? parsed.data.bio || null : null,
       hashtags,
-      walletNetwork: access.wallet ? (wallet?.network ?? null) : null,
-      walletAddress: access.wallet ? (wallet?.address ?? null) : null,
+      ...(saveWallet
+        ? {
+            walletNetwork: wallet?.network ?? null,
+            walletAddress: wallet?.address ?? null,
+          }
+        : {}),
     },
   });
   await prisma.user.update({
@@ -116,7 +121,7 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
   if (!user) return { error: "Sign in to edit your profile.", saved: false };
   if (user.accountStatus === "PENDING_GUARDIAN") return { error: "Your guardian has not accepted yet.", saved: false };
   if (user.athlete) return { error: "Your profile is already open.", saved: false };
-  if (!user.birthDate) return { error: "Date of birth is missing. Ask the desk.", saved: false };
+  if (!user.birthDate) return { error: "Date of birth is missing.", saved: false };
   const access = athleteAccess({
     birthDate: user.birthDate,
     accountStatus: "ACTIVE",
@@ -130,7 +135,7 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     city: String(formData.get("city") ?? ""),
     club: String(formData.get("club") ?? ""),
   });
-  if (!parsed.success) return { error: "Choose an edition and a two-letter country.", saved: false };
+  if (!parsed.success) return { error: "Choose a gender division (Men / Women) and a two-letter country.", saved: false };
 
   const base = slugify(user.name);
   const taken = await prisma.athlete.findUnique({ where: { slug: base } });

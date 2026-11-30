@@ -1,7 +1,7 @@
 import { publicationResponse } from "@/app/api/payment-orders/respond";
 import { loadPublication } from "@/lib/payment-publish";
 import { buildDemoSample, fileByPeriod } from "@/lib/payment-orders";
-import { PAYOUTS_CLOSED, payoutsEnabled } from "@/lib/prize";
+import { payoutsClosedBody, payoutsEnabled } from "@/lib/prize";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ const PERIOD = /^\d{4}-W\d{2}$|^\d{4}-season$/;
 export async function GET(request: Request, context: { params: Promise<{ period: string }> }) {
   const { period } = await context.params;
   if (!payoutsEnabled()) {
-    return Response.json(PAYOUTS_CLOSED);
+    return Response.json(payoutsClosedBody());
   }
   if (period === "demo") {
     const demo = buildDemoSample();

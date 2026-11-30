@@ -22,16 +22,12 @@ export const CHAMBER_RAIL_BPS = 300;
 export const RANKED_RAIL_BPS = 300;
 export const PLATFORM_RAIL_BPS = 1_600;
 
-/** League purse for the whole league. The printed book still uses this figure. It is not published in Season One. */
-export const SPONSORSHIP_USD = 5_000_000;
 /** Seven titles, judged all season. */
 export const FOUNDING_THEME_COUNT = 7;
-/** One title's equal share of the League purse, in cents (floor; the 1-cent residue stays in escrow). */
-export const THEME_TICKET_CENTS = Math.floor((SPONSORSHIP_USD * 100) / FOUNDING_THEME_COUNT);
-export const THEME_TICKET_USD = THEME_TICKET_CENTS / 100;
 /**
- * Printed purse divides the weekly race by 52 (about US$ 27,000 a Monday).
- * Season One's own Mondays are counted from the calendar, not from this constant.
+ * Printed week count, used only as a calendar index.
+ * Season One's Mondays are counted from the calendar, not from this constant.
+ * This constant is a week count, not an amount.
  */
 export const FOUNDING_WEEKS = 52;
 
@@ -42,7 +38,6 @@ export const PURSE_WEIGHTS = {
   overall: 1_100,
 } as const;
 
-export const RANKED_BALLOT_USD = 6;
 /** Sealed ballots a college needs on a wave. Below this, that college abstains. */
 export const COLLEGE_QUORUM = 3;
 /** Annex B.3 names the same threshold for the Ranked payroll. */
@@ -160,34 +155,3 @@ export function editionSeasonTableCents(seasonTableCents: number, shareBps: numb
   }
   return Math.floor((seasonTableCents * shareBps) / 10_000);
 }
-
-export const FOUNDING = (() => {
-  const seasonCents = SPONSORSHIP_USD * 100;
-  const season = splitTicketCents(seasonCents);
-  const seasonPurse = splitAffixedPurse(season.competitorCents);
-  const perTheme = splitTicketCents(THEME_TICKET_CENTS);
-  return {
-    sponsorshipUsd: SPONSORSHIP_USD,
-    titles: FOUNDING_THEME_COUNT,
-    ticketUsd: THEME_TICKET_USD,
-    titleCompetitorUsd: perTheme.competitorCents / 100,
-    seasonAthleteUsd: season.athleteCents / 100,
-    seasonCompetitorUsd: season.competitorCents / 100,
-    seasonJudgeUsd: season.judgeCents / 100,
-    seasonChamberUsd: season.chamberCents / 100,
-    seasonRankedUsd: season.rankedCents / 100,
-    seasonPlatformUsd: season.platformCents / 100,
-    seasonTableUsd: seasonPurse.seasonTableCents / 100,
-    weeklyUsd: seasonPurse.weeklyCents / 100,
-    overallUsd: seasonPurse.overallCents / 100,
-    weeklyPerMondayUsd: seasonPurse.weeklyCents / 100 / FOUNDING_WEEKS,
-    /**
-     * Whole dollars per title. They differ by at most one dollar and sum to the
-     * surfers' purse, so seven rounded shares do not invent an extra dollar.
-     */
-    titleShares: allocateByWeights(
-      season.competitorCents / 100,
-      Array.from({ length: FOUNDING_THEME_COUNT }, () => 1),
-    ),
-  };
-})();

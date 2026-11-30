@@ -25,7 +25,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   {
     slug: "best-tube",
     name: "Best Tube",
-    namePt: "Best Tube",
+    namePt: "Melhor Tubo",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: false,
@@ -36,7 +36,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   {
     slug: "best-aerial",
     name: "Best Aerial",
-    namePt: "Best Aerial",
+    namePt: "Melhor Aéreo",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: true,
@@ -47,7 +47,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   {
     slug: "biggest-paddle-in",
     name: "Biggest Paddle-In Wave",
-    namePt: "Biggest Paddle-In Wave",
+    namePt: "Maior Onda Remada",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: false,
@@ -58,7 +58,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   {
     slug: "best-small-wave",
     name: "Best Small-Wave Performance",
-    namePt: "Best Small-Wave Performance",
+    namePt: "Melhor Performance em Onda Pequena",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: false,
@@ -69,7 +69,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   {
     slug: "frontside",
     name: "Frontside Lines",
-    namePt: "Frontside Lines",
+    namePt: "Linhas de Frontside",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: false,
@@ -80,7 +80,7 @@ export const THEMES: readonly ThemeDefinition[] = [
   {
     slug: "backside",
     name: "Backside Lines",
-    namePt: "Backside Lines",
+    namePt: "Linhas de Backside",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: false,

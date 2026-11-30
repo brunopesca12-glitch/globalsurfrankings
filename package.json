@@ -2,6 +2,7 @@
   "name": "globalsurfrankings",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && node scripts/migrate-if-safe.mjs && next build",
@@ -29,6 +30,7 @@
     "next-auth": "^5.0.0-beta.29",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "server-only": "^0.0.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -1,0 +1,40 @@
+import { probeInsertion } from "@/lib/binary-insertion";
+
+export const PRIVATE_NO_STORE = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+} as const;
+
+export type OpenPairBallot = {
+  status: "OPEN" | "SEALED";
+  entryId: string;
+  boardEntryIds: readonly string[];
+  lo: number;
+  hi: number;
+};
+
+/** The drawn wave and the current comparison, only while the ballot is open. */
+export function openPairEntryIds(ballot: OpenPairBallot): string[] {
+  if (ballot.status !== "OPEN") return [];
+  const ids = [ballot.entryId];
+  const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
+  if (probe.kind === "probe") {
+    const paired = ballot.boardEntryIds[probe.index];
+    if (paired) ids.push(paired);
+  }
+  return ids;
+}
+
+/**
+ * A judge may watch a wave only when it is in a pair still open on their queue.
+ * A minor view is logged. An adult view is not. A refusal is never logged.
+ */
+export function judgeVideoDecision(input: {
+  entryId: string;
+  minor: boolean;
+  ballots: readonly OpenPairBallot[];
+}): { status: 200 | 404; log: boolean; headers: typeof PRIVATE_NO_STORE } {
+  const allowed = input.ballots.some((ballot) => openPairEntryIds(ballot).includes(input.entryId));
+  if (!allowed) return { status: 404, log: false, headers: PRIVATE_NO_STORE };
+  return { status: 200, log: input.minor, headers: PRIVATE_NO_STORE };
+}

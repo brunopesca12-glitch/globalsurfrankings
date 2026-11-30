@@ -8,7 +8,7 @@ import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import { athleteAccess } from "@/lib/minor-privacy";
-import { SEASON_ONE } from "@/lib/seasons";
+import { SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
   const theme = await prisma.theme.findFirst({
@@ -22,6 +22,7 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       category,
       sex,
       status: { in: ["SUBMITTED", "PLACED"] },
+      createdAt: { gte: SEASON_ONE_OPENS_AT },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
     include: {
@@ -59,6 +60,8 @@ export type RankingRow = {
   displayName: string;
   slug: string;
   verification: VerificationTier;
+  /** Null until a real verification check is recorded. The tier alone is not a badge. */
+  verifiedAt: Date | null;
   city: string | null;
   hashtags: string[];
   points: number;
@@ -83,6 +86,7 @@ export async function getSeasonRankings() {
   const entries = await prisma.entry.findMany({
     where: {
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
+      createdAt: { gte: SEASON_ONE_OPENS_AT },
       status: { in: ["SUBMITTED", "PLACED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
       athlete: { user: { accountStatus: "ACTIVE" } },
@@ -121,6 +125,7 @@ export async function getSeasonRankings() {
         displayName: entry.athlete.displayName,
         slug: entry.athlete.slug,
         verification: entry.athlete.verification,
+        verifiedAt: entry.athlete.verifiedAt,
         city: entry.athlete.city,
         hashtags: entry.athlete.hashtags,
         publicProfile: athleteAccess({
@@ -153,6 +158,7 @@ export async function getHomeRankings() {
   const wavesThisWeek = await prisma.entry.count({
     where: {
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
+      createdAt: { gte: SEASON_ONE_OPENS_AT },
       isoYear: week.isoYear,
       isoWeek: week.isoWeek,
     },
@@ -191,6 +197,7 @@ export async function listVideos() {
     where: {
       status: "PLACED",
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
+      createdAt: { gte: SEASON_ONE_OPENS_AT },
       ...CURRENT_ENTRY,
       athlete: { user: { accountStatus: "ACTIVE" } },
     },

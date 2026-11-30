@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { prisma } from "@/lib/db";
-import { ordinal } from "@/lib/format";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { isoWeek } from "@/lib/iso-week";
 import { playbackFor } from "@/lib/playback";
 import { mondayCountdown } from "@/lib/season-clock";
@@ -126,7 +126,10 @@ export default async function LineupPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#07161c] via-[#07161c]/20 to-transparent" />
             <div className="relative px-5 pb-10">
               <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">
-                {entry.placement ? ordinal(entry.placement.place) : ""} · {title}
+                {publishedWavePoints(entry) > 0
+                  ? shownPlace({ place: entry.placement?.place ?? null, points: publishedWavePoints(entry) })
+                  : ""}{" "}
+                · {title}
               </p>
               <h2 className="mt-2 font-serif text-4xl">
                 <BoardName

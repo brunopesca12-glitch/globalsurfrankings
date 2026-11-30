@@ -6,7 +6,7 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { EDITIONS } from "@/lib/constitution";
 import { getHashtagBoard, listHashtags } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
-import { formatPoints, ordinal, sexLabel, verificationLabel } from "@/lib/format";
+import { formatPoints, ordinal, sexLabel, verificationBadge } from "@/lib/format";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { normalizeHashtag } from "@/lib/leaderboard";
 
@@ -53,7 +53,8 @@ export default async function HashboardPage({
         ))}
         {tags.length === 0 ? <span className="text-ink/60">No hashtags on the circuit yet.</span> : null}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      <p className="mt-4 text-xs uppercase tracking-wider text-ink/55">Division · gender division</p>
+      <div className="mt-2 flex flex-wrap gap-2 text-sm">
         {EDITIONS.filter((edition) => theme.categories.includes(edition.category)).map((edition) => (
           <Link
             key={edition.id}
@@ -99,7 +100,7 @@ export default async function HashboardPage({
                     <BoardName name={row.athlete.displayName} slug={row.athlete.slug} publicProfile={access.publicProfile} />
                     <span className="ml-2 text-xs uppercase tracking-wider text-ink/50">
                       {access.publicProfile
-                        ? `${verificationLabel(row.athlete.verification)} · world ${ordinal(row.worldPlace)}`
+                        ? `${verificationBadge({ tier: row.athlete.verification, verifiedAt: row.athlete.verifiedAt }) ? `${verificationBadge({ tier: row.athlete.verification, verifiedAt: row.athlete.verifiedAt })} · ` : ""}world ${ordinal(row.worldPlace)}`
                         : `Ranked privately · world ${ordinal(row.worldPlace)}`}
                     </span>
                   </span>

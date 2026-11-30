@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ordinal } from "@/lib/format";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { ordinalMedian } from "@/lib/median";
 import { athleteAccess, pageRobots, surfaceIsOpen } from "@/lib/minor-privacy";
 import {
@@ -13,6 +13,7 @@ import {
   holdCopy,
   isOutlier,
   verdictQuorum,
+  agreementCopy,
   waveAgreement,
 } from "@/lib/receipt";
 import { canonicalFromCommit } from "@/lib/vote-commit";
@@ -84,6 +85,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const unsure = entry.voteCommits.filter((commit) => commit.confidence === "UNSURE").length;
   const marked = confident + unsure;
   const hold = holdCopy(entry.holdReason, quorum);
+  const verdictLine = finalLine(distinct, quorum);
+  const placeLabel = shownPlace({
+    place: entry.placement?.place ?? null,
+    points: publishedWavePoints(entry),
+  });
   const rootByWeek = new Map(roots.map((root) => [`${root.isoYear}-${root.isoWeek}`, root]));
 
   return (
@@ -98,32 +104,31 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         ) : (
           "The surfer stays unnamed until Monday ranks the wave."
         )}
-        {ranked && entry.placement ? ` · ${ordinal(entry.placement.place)}` : " · not ranked"}
+        {ranked && placeLabel !== "Awaiting verdict" ? ` · ${placeLabel}` : " · not ranked"}
       </p>
-      {ranked ? (
-        <p className="mt-4 font-serif text-3xl">{finalLine(distinct)}</p>
-      ) : null}
-      {ranked ? (
-        <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          The place is the panel&apos;s decision, and it is final. GSR records that these judges judged, and that the votes are sealed and can be checked. GSR does not review the merit.
-        </p>
+      {ranked && verdictLine ? (
+        <>
+          <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/75">
+            Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time. GSR records that these judges judged, and that the votes are sealed and can be checked.
+          </p>
+        </>
       ) : null}
       {hold && !ranked ? <p className="mt-4 border border-line bg-white px-4 py-3 text-sm leading-relaxed">{hold}</p> : null}
 
       <section className="mt-8 border border-line bg-white px-4 py-4">
-        <h2 className="font-serif text-3xl">Quorum</h2>
+        <h2 className="font-serif text-3xl">Judges who compared this wave</h2>
         <p className="mt-2 text-3xl font-serif">
           {distinct}
-          <span className="text-lg text-ink/50"> / {quorum}</span>
         </p>
         <p className="mt-2 text-sm text-ink/70">
-          Calibrated judges qualified for {title}. A judge counts once. The number is {quorum} unless GSR_VERDICT_QUORUM
-          says otherwise. Short of that, the wave is not ranked and rolls to the next Monday.
+          Judges compare the waves. A judge counts once. Short of that, the wave is not ranked and rolls to the next
+          Monday. The verdict is published on Monday at 12:00 São Paulo time.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="font-serif text-3xl">The panel</h2>
+        <h2 className="font-serif text-3xl">Who compared it</h2>
         <p className="mt-2 text-sm text-ink/70">
           Codes change with every wave. Eye scores are totals, not a score next to a vote. A single vote is not a public identity.
         </p>
@@ -134,7 +139,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             <li key={judge.pseudonym} className="border border-line bg-white px-3 py-3 text-sm">
               <p className="font-serif text-2xl">{judge.pseudonym}</p>
               <p className="mt-1 text-ink/70">
-                {judge.calibrated && judge.qualified ? "Counted toward the quorum." : "Not counted toward the quorum."}
+                {judge.calibrated && judge.qualified ? "Counted." : "Not counted."}
                 {judge.outlier ? " Outlier on the place." : ""}
               </p>
             </li>
@@ -145,7 +150,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <section className="mt-8">
         <h2 className="font-serif text-3xl">Deciding duels</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Agreement {Math.round(agreement * 100)}%. {marked === 0 ? "No confidence marks yet." : `${confident} confident, ${unsure} unsure, of ${marked} marks.`}
+          {agreementCopy(places.length, agreement)} {marked === 0 ? "No confidence marks yet." : `${confident} confident, ${unsure} unsure, of ${marked} marks.`}
         </p>
         <ul className="mt-4 space-y-2">
           {duels.map((duel) => (
@@ -154,7 +159,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                 {duel.agree}/{duel.total} agreed
               </p>
               <p className="mt-1 text-ink/70">
-                The new wave {duel.majority === "BETTER" ? "goes higher" : "sits lower"} than the wave it was compared with.
+                Judges compare the waves.
                 {duel.total >= 2 && duel.agree / duel.total < 0.6 ? " Split." : ""}
               </p>
             </li>
@@ -165,8 +170,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <section className="mt-8">
         <h2 className="font-serif text-3xl">Check the hashes</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          Each vote is SHA-256 of one line: vote id, the two waves, the choice, the judge code, the time, and a nonce,
-          separated by <span className="font-mono">|</span>. The weekly root is a Merkle tree of those hashes, sorted,
+          Each vote is SHA-256 of one line: vote id, the subject wave, the other wave, the choice, the time, and a
+          nonce, separated by <span className="font-mono">|</span>. The line has no judge id and no judge code. The
+          published hash is a Merkle tree of those hashes, sorted,
           parent <span className="font-mono">SHA-256(left|right)</span>, odd leaf paired with itself.{" "}
           <Link href="/verify" className="text-ocean">
             Verify a line
@@ -195,7 +201,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                 </p>
                 <p className="mt-2 break-all font-mono text-ink/80">{commit.payloadHash}</p>
                 <p className="mt-2 break-all font-mono text-ink/55">{line}</p>
-                <p className="mt-2 text-ink/60">{root ? "Inside the weekly root." : "Waiting for the weekly root."}</p>
+                <p className="mt-2 text-ink/60">{root ? "Inside the published hash." : "Waiting for the published hash."}</p>
               </li>
             );
           })}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ordinal } from "@/lib/format";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { groupWeeklyLeaderboard } from "@/lib/leaderboard";
 import { weekKey } from "@/lib/iso-week";
 import { mondayCountdown } from "@/lib/season-clock";
@@ -40,8 +40,8 @@ export default async function VerdictPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Monday drop</p>
       <h1 className="mt-3 font-serif text-5xl leading-none">The verdict.</h1>
       <p className="mt-4 text-ink/75">
-        {mondayCountdown(new Date())} Each modality is its own contest. Places are the median of the colleges inside
-        that modality.
+        {mondayCountdown(new Date())} Each modality is its own contest. Judges compare the waves. The verdict is
+        published on Monday at 12:00 São Paulo time.
       </p>
       {rows.length === 0 ? (
         <p className="mt-10 text-ink/60">Nothing has been published yet.</p>
@@ -68,7 +68,12 @@ export default async function VerdictPage() {
                   <ol className="mt-3 space-y-3">
                     {waves.map((wave) => (
                       <li key={wave.id} className="border border-line bg-white px-4 py-4">
-                        <p className="font-serif text-3xl">{ordinal(wave.place)}</p>
+                        <p className="font-serif text-3xl">
+                          {shownPlace({
+                            place: wave.place,
+                            points: publishedWavePoints(wave.verdict.entry),
+                          })}
+                        </p>
                         <p className="mt-1">
                           <Link href={`/athlete/${wave.verdict.entry.athlete.slug}`} className="hover:text-ocean">
                             {wave.verdict.entry.athlete.displayName}

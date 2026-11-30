@@ -91,7 +91,7 @@ export default async function DeskPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Monday verdict</h2>
         <p className="mt-2 text-sm text-ink/70">
-          The weekly boards drop every Monday at noon, Brasília time. This button is only a manual rerun.{" "}
+          The weekly boards drop every Monday at 12:00 São Paulo time. This button is only a manual rerun.{" "}
           {desk.waiting === 1 ? "1 wave is waiting." : `${desk.waiting} waves are waiting.`} An entry is held when its
           athlete still has open ballots for that week, or when every panel is short of three ballots.
         </p>
@@ -165,11 +165,11 @@ export default async function DeskPage({
         <form action={createInvite} className="mt-4 grid gap-3 sm:grid-cols-[1fr_12rem_auto]">
           <input className="border border-line bg-white px-3 py-2" name="email" type="email" placeholder="Email, optional" />
           <select className="border border-line bg-white px-3 py-2" name="college" defaultValue="CHAMBER">
-            <option value="CHAMBER">Chamber of Champions</option>
-            <option value="RANKED">The Ranked</option>
-            <option value="UPPER">Upper Chamber</option>
+            <option value="CHAMBER">Champions</option>
+            <option value="RANKED">Circuit ranking</option>
+            <option value="UPPER">Board leaders</option>
             <option value="ATHLETES">Athletes</option>
-            <option value="PUBLIC">The Public</option>
+            <option value="PUBLIC">Everyone</option>
           </select>
           <button className="bg-ocean px-4 py-2 text-paper" type="submit">
             Create invite

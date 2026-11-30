@@ -50,7 +50,7 @@ export function BallotDesk({
 
   return (
     <div className="pb-28">
-      <p className="text-sm text-ink/60">Comparison {step}. The athlete and the category stay hidden.</p>
+      <p className="text-sm text-ink/60">Comparison {step}. The athlete and the modality stay hidden.</p>
       {mode === "compare" ? (
         <div className="mt-4 flex gap-2 md:hidden">
           <button

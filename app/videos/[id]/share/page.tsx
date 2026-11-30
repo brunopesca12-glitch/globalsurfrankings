@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ordinal } from "@/lib/format";
+import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -54,12 +54,16 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   });
   if (!access.publicVideo) notFound();
   const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
+  const placeLabel = shownPlace({
+    place: entry.placement.place,
+    points: publishedWavePoints(entry),
+  });
 
   return (
     <div className="mx-auto max-w-sm px-5 py-8">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Stories</p>
       <h1 className="mt-2 font-serif text-4xl">
-        {ordinal(entry.placement.place)} · {title}
+        {placeLabel === "Awaiting verdict" ? title : `${placeLabel} · ${title}`}
       </h1>
       <p className="mt-2 text-sm text-ink/70">{entry.athlete.displayName}. Save the card, then add it to an Instagram story.</p>
       <img

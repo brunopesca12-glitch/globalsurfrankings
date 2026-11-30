@@ -86,6 +86,12 @@ export function duelAgreements(pairs: readonly PairTally[]): DuelAgreement[] {
  * Lowest agreement among duels seen by two or more judges.
  * With no shared duel, the share of judges who landed on the median place.
  */
+/** Zero votes must not read as full agreement. */
+export function agreementCopy(voteCount: number, agreement: number): string {
+  if (!Number.isFinite(voteCount) || voteCount <= 0) return "Agreement —.";
+  return `Agreement ${Math.round(agreement * 100)}%.`;
+}
+
 export function waveAgreement(duels: readonly DuelAgreement[], places: readonly number[]): number {
   const shared = duels.filter((duel) => duel.total >= 2);
   if (shared.length > 0) {
@@ -162,16 +168,18 @@ export function merkleRoot(leaves: readonly string[]): string {
   return layer[0]!;
 }
 
-export function holdCopy(reason: "NONE" | "QUORUM", quorum: number): string | null {
+export function holdCopy(reason: "NONE" | "QUORUM", _quorum: number): string | null {
   if (reason === "QUORUM") {
-    return `This wave did not reach ${quorum} calibrated judges for its title. It is not ranked and rolls to next Monday.`;
+    return "This wave is not ranked yet. It rolls to next Monday.";
   }
   return null;
 }
 
-export function finalLine(judges: number): string {
+/** "Verdict final" only after the quorum of qualified judges is in. */
+export function finalLine(judges: number, quorum = DEFAULT_VERDICT_QUORUM): string | null {
+  if (!Number.isInteger(judges) || judges < quorum) return null;
   const noun = judges === 1 ? "judge" : "judges";
-  return `Judged by ${judges} qualified ${noun}. Verdict final.`;
+  return `Judged by ${judges} qualified ${noun}.`;
 }
 
 export function levelName(score: number): EyeLevel {

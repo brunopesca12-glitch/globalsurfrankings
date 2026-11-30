@@ -25,17 +25,19 @@ export default async function EyePage() {
       <p className="mt-4 text-ink/75">
         The eye score mixes how close you sit to Monday with your calibration hits. Season points still come only from the Monday verdict.
       </p>
-      <dl className="mt-8 grid grid-cols-2 gap-3 text-sm">
-        <div className="border border-line bg-white px-3 py-3">
-          <dt className="text-xs uppercase tracking-wider text-ink/55">Daily streak</dt>
-          <dd className="mt-1 font-serif text-3xl">{eye.daily}</dd>
-          <p className="mt-1 text-ink/60">One Flat Day freeze each week.</p>
-        </div>
-        <div className="border border-line bg-white px-3 py-3">
-          <dt className="text-xs uppercase tracking-wider text-ink/55">Weekly streak</dt>
-          <dd className="mt-1 font-serif text-3xl">{eye.weekly}</dd>
-        </div>
-      </dl>
+      {eye.streaksOpen ? (
+        <dl className="mt-8 grid grid-cols-2 gap-3 text-sm">
+          <div className="border border-line bg-white px-3 py-3">
+            <dt className="text-xs uppercase tracking-wider text-ink/55">Daily streak</dt>
+            <dd className="mt-1 font-serif text-3xl">{eye.daily}</dd>
+            <p className="mt-1 text-ink/60">One Flat Day freeze each week.</p>
+          </div>
+          <div className="border border-line bg-white px-3 py-3">
+            <dt className="text-xs uppercase tracking-wider text-ink/55">Weekly streak</dt>
+            <dd className="mt-1 font-serif text-3xl">{eye.weekly}</dd>
+          </div>
+        </dl>
+      ) : null}
       <p className="mt-6 text-sm text-ink/60">
         Shorebreak, Lineup, Channel, Tower, Golden Eye.
         {eye.calibrations > 0 ? ` Calibration ${eye.calibrationHits}/${eye.calibrations}.` : ""}

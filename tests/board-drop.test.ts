@@ -29,10 +29,10 @@ describe("Monday board drop", () => {
     expect(isBoardDropOpen(atNoon)).toBe(true);
     expect(isSaoPauloMonday(tuesday)).toBe(false);
     expect(isBoardDropOpen(tuesday)).toBe(false);
-    expect(mondayCountdown(beforeNoon)).toBe("Monday's verdict publishes today at noon (Brasília time).");
-    expect(mondayCountdown(atNoon)).toBe("Monday's verdict published today at noon (Brasília time).");
+    expect(mondayCountdown(beforeNoon)).toBe("Monday's verdict publishes today at 12:00 São Paulo time.");
+    expect(mondayCountdown(atNoon)).toBe("Monday's verdict published today at 12:00 São Paulo time.");
     expect(mondayCountdown(new Date("2026-10-18T15:00:00.000Z"))).toBe(
-      "Monday's verdict publishes tomorrow at noon (Brasília time).",
+      "Monday's verdict publishes tomorrow at 12:00 São Paulo time.",
     );
   });
 
@@ -40,5 +40,7 @@ describe("Monday board drop", () => {
     expect(cronAuthorized(null, undefined)).toBe(false);
     expect(cronAuthorized("Bearer secret", "secret")).toBe(true);
     expect(cronAuthorized("Bearer other", "secret")).toBe(false);
+    expect(cronAuthorized("Bearer secret-extra", "secret")).toBe(false);
+    expect(() => cronAuthorized("nope", "secret")).not.toThrow();
   });
 });

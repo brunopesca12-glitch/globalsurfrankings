@@ -7,6 +7,8 @@ import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat
 import { flagPublished, type FlagState } from "@/app/actions/review";
 import type { EyeSnapshot } from "@/lib/eye-record";
 import type { FeedCard, GuestDuel } from "@/lib/feed";
+import { copy } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale-path";
 
 type Side = "LEFT" | "RIGHT";
 
@@ -56,11 +58,14 @@ function VoteButtons({
   unlocked,
   busy,
   onPick,
+  places = false,
 }: {
   unlocked: boolean;
   busy: boolean;
   onPick: (side: Side) => void;
+  places?: boolean;
 }) {
+  const higher = places ? "Wave" : "Wave";
   return (
     <div className="grid grid-cols-2 gap-2">
       {(["LEFT", "RIGHT"] as const).map((side) => (
@@ -71,7 +76,7 @@ function VoteButtons({
           onClick={() => onPick(side)}
           className="min-h-14 bg-[#f4efe6] text-lg text-[#07161c] disabled:bg-[#f4efe6]/25 disabled:text-[#f4efe6]/70"
         >
-          {side === "LEFT" ? "A goes higher" : "B goes higher"}
+          {side === "LEFT" ? `${higher} A` : `${higher} B`}
         </button>
       ))}
     </div>
@@ -80,7 +85,7 @@ function VoteButtons({
 
 function ReportWave({ ballotId }: { ballotId: string }) {
   const [state, action, pending] = useActionState(flagPublished, { error: null, sent: false } satisfies FlagState);
-  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">Sent to the desk.</p>;
+  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">Sent for review.</p>;
   return (
     <form action={action} className="text-center">
       <input type="hidden" name="ballotId" value={ballotId} />
@@ -116,12 +121,15 @@ function Chrome({
 export function JudgeFeed({
   initial,
   eye,
-  quorum = 7,
+  quorum: _quorum = 7,
+  locale = "en",
 }: {
   initial: FeedCard;
   eye: EyeSnapshot | null;
   quorum?: number;
+  locale?: Locale;
 }) {
+  const t = copy(locale);
   const [card, setCard] = useState(initial);
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
@@ -194,10 +202,10 @@ export function JudgeFeed({
         <Chrome eye={score} label="Judge" />
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Nothing assigned</p>
-          <h1 className="mt-3 font-serif text-5xl leading-none">The water is quiet.</h1>
-          <p className="mt-4 max-w-sm text-[#f4efe6]/75">No unjudged wave is on your desk. Come back when the next one lands, or watch the waves that already have a verdict.</p>
+          <h1 className="mt-3 font-serif text-5xl leading-none">{t.quiet}</h1>
+          <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>
           <Link href="/lineup" className="mt-8 inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
-            Open The Lineup
+            {t.openLineup}
           </Link>
         </div>
       </section>
@@ -230,14 +238,14 @@ export function JudgeFeed({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07161c]/80 to-transparent" />
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
         <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs uppercase tracking-[0.22em] text-[#f4efe6]/80">
-          {card.kind === "calibration" ? "Which wave goes higher?" : "Which wave goes higher?"}
+          {t.compare}
         </p>
       </div>
       <div className="space-y-2 px-3 pb-5 pt-3">
         {note ? <p className="text-center font-serif text-2xl text-[#e6d3b0]">{note}</p> : null}
         {!unlocked ? (
           <p className="text-center text-xs text-[#f4efe6]/60">
-            {showing === "A" ? "Watch A through." : "Watch B through. Then the vote opens."}
+            {showing === "A" ? t.watchA : t.watchB}
           </p>
         ) : null}
         {confidence ? (
@@ -254,7 +262,7 @@ export function JudgeFeed({
           </>
         ) : card.kind === "seat" ? (
           <button type="button" disabled={!unlocked || busy} onClick={seat} className="min-h-14 w-full bg-[#f4efe6] text-[#07161c] disabled:opacity-40">
-            Place it first
+            {t.saveComparison}
           </button>
         ) : (
           <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} />
@@ -271,14 +279,17 @@ export function JudgeFeed({
           </div>
         ) : null}
         <p className="text-center text-[11px] text-[#f4efe6]/45">
-          {card.pending} still on your desk. Monday ranks a wave after {quorum} calibrated judges in its title.
+          {card.pending} {t.waiting}
         </p>
       </div>
     </section>
   );
 }
 
-export function GuestEye({ duels }: { duels: GuestDuel[] }) {
+export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?: Locale }) {
+  const t = copy(locale);
+  const prefix = locale === "pt" ? "/pt" : "";
+  const guestShell = "relative flex min-h-[70vh] flex-col bg-[#07161c] text-[#f4efe6]";
   const [index, setIndex] = useState(0);
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
@@ -299,12 +310,12 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (duels.length === 0) {
     return (
-      <section className="fixed inset-0 z-50 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
-        <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Try your eye</p>
-        <h1 className="mt-3 font-serif text-5xl leading-none">The key is still being set.</h1>
+      <section className={`${guestShell} justify-end px-6 pb-16`}>
+        <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.tryEye}</p>
+        <p className="mt-3 font-serif text-5xl leading-none">{t.keySet}</p>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.</p>
-        <Link href="/sign-up" className="mt-8 inline-flex min-h-12 w-fit items-center bg-[#f4efe6] px-5 text-[#07161c]">
-          Sign up
+        <Link href={`${prefix}/sign-up`} className="mt-8 inline-flex min-h-12 w-fit items-center bg-[#f4efe6] px-5 text-[#07161c]">
+          {t.signUp}
         </Link>
       </section>
     );
@@ -312,22 +323,22 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
 
   if (result?.done) {
     return (
-      <section className="fixed inset-0 z-50 flex flex-col justify-end bg-[#07161c] px-6 pb-16 text-[#f4efe6]">
+      <section className={`${guestShell} justify-end px-6 pb-16`}>
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Your eye</p>
-        <h1 className="mt-3 font-serif text-6xl leading-none">{result.score}</h1>
+        <p className="mt-3 font-serif text-6xl leading-none">{result.score}</p>
         <p className="mt-2 font-serif text-3xl text-[#e6d3b0]">{result.level}</p>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">
-          {result.answered} duels. {result.score >= 70 ? "You can see the difference." : "The water will teach the rest."} Sign up and the unjudged waves are waiting.
+          {result.answered} duels. {result.score >= 70 ? t.higher : t.other} {t.signUpJudge}
         </p>
         <div className="mt-8 flex flex-col gap-3">
-          <Link href="/sign-up" className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]">
-            Sign up and judge
+          <Link href={`${prefix}/sign-up`} className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]">
+            {t.signUpJudge}
           </Link>
-          <Link href="/sign-in" className="text-center text-sm text-[#e6d3b0]">
-            I already have an account
+          <Link href={`${prefix}/sign-in`} className="text-center text-sm text-[#e6d3b0]">
+            {t.haveAccount}
           </Link>
           <button type="button" className="text-center text-sm text-[#f4efe6]/70" onClick={() => setDismissed(true)}>
-            See the rankings
+            {t.seeRankings}
           </button>
         </div>
       </section>
@@ -357,7 +368,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
   }
 
   return (
-    <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
+    <section className={guestShell}>
       <div className="flex items-center justify-between px-4 pt-4 text-xs uppercase tracking-[0.18em]">
         <button type="button" className="text-[#e6d3b0]" onClick={() => setDismissed(true)}>
           Rankings
@@ -365,7 +376,7 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
         <span>
           {index + 1} / {duels.length}
         </span>
-        <Link href="/sign-up">Sign up</Link>
+        <Link href={`${prefix}/sign-up`}>{t.signUp}</Link>
       </div>
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0">
@@ -375,10 +386,10 @@ export function GuestEye({ duels }: { duels: GuestDuel[] }) {
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
       </div>
       <div className="space-y-2 px-3 pb-6 pt-3">
-        <p className="text-center font-serif text-2xl">Which wave goes higher?</p>
+        <p className="text-center font-serif text-2xl">{t.compare}</p>
         {note ? <p className="text-center text-sm text-[#e6d3b0]">{note}</p> : null}
-        {!unlocked ? <p className="text-center text-xs text-[#f4efe6]/60">{showing === "A" ? "Watch A through." : "Watch B through."}</p> : null}
-        <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} />
+        {!unlocked ? <p className="text-center text-xs text-[#f4efe6]/60">{showing === "A" ? t.watchA : t.watchBShort}</p> : null}
+        <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} places />
       </div>
     </section>
   );

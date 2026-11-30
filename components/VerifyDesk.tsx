@@ -37,7 +37,7 @@ export function VerifyDesk() {
           void rootFromHashes(hashes).then(setRoot);
         }}
       >
-        <h2 className="font-serif text-3xl">Weekly root</h2>
+        <h2 className="font-serif text-3xl">Published hash</h2>
         <label className="block text-sm">
           One hash per line
           <textarea className={field} rows={6} value={hashes} onChange={(event) => setHashes(event.target.value)} />

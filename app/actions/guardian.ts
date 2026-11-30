@@ -8,11 +8,18 @@ import { publicOrigin } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
 import {
-  CONSENT_STATEMENTS,
+  consentStatements,
+  guardianManageNotice,
+  licenseTextFor,
+  renewalConsentFields,
+  shownConsentText,
+  type ConsentLocale,
   assessStoredGuardianToken,
+  guardianLicenseCoversEntry,
   consentText,
   consentTextHash,
   consentPurgeAfter,
+  guardianConsentFields,
   guardianConsentLetter,
   guardianSecret,
   hashGuardianToken,
@@ -23,6 +30,8 @@ import {
   type GuardianPurpose,
 } from "@/lib/guardian";
 import { TERMS_VERSION, termsBoxChecked } from "@/lib/legal";
+import { actionLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { sendPlainEmail } from "@/lib/mailer";
 import { emailDeliveryPlan } from "@/lib/outbox";
 
@@ -101,12 +110,14 @@ async function consumeGuardianToken(token: string, purpose: GuardianPurpose) {
 
 export async function acceptGuardianConsent(formData: FormData) {
   requireGuardianFlow();
+  const locale = await actionLocale();
+  const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
-  const back = `/guardian/accept?token=${encodeURIComponent(token)}`;
+  const back = go(`/guardian/accept?token=${encodeURIComponent(token)}`);
   if (!termsBoxChecked(formData.get("terms"))) redirect(`${back}&error=terms`);
   const guardianName = String(formData.get("guardianName") ?? "").trim();
   const relationship = String(formData.get("relationship") ?? "");
-  const statements = ["authority", "account", "judges", "closed", "record"] as const;
+  const statements = ["account", "judges", "license", "closed", "record"] as const;
   if (guardianName.length < 2 || (relationship !== "parent" && relationship !== "guardian")) {
     redirect(`${back}&error=guardian`);
   }
@@ -127,21 +138,28 @@ export async function acceptGuardianConsent(formData: FormData) {
   const ipAddress = requestClientIp(headerList.get("x-forwarded-for"));
   const userAgent = (headerList.get("user-agent") ?? "unknown").slice(0, 300);
   const acceptedAt = new Date();
-  const choices = statements.map((key) => CONSENT_STATEMENTS[key]).join("\n");
-  const proof = {
-    userId: user.id,
-    guardianId: user.guardian.id,
+  const shown = consentStatements(locale);
+  const choices = statements.map((key) => shown[key]).join("\n");
+  const acceptance = guardianConsentFields({
     guardianEmail: user.guardian.email,
+    guardianName,
+    relationship,
     termsVersion: TERMS_VERSION,
     acceptedAt,
     ipAddress,
     userAgent,
+  });
+  const proof = {
+    userId: user.id,
+    guardianId: user.guardian.id,
+    ...acceptance,
     subjectEmailHash: subjectEmailHash(user.email),
     signupBand: user.guardian.signupBand,
-    consentTextHash: consentTextHash(consentText()),
+    consentTextHash: consentTextHash(consentText(locale)),
     choices,
-    guardianName,
-    relationship,
+    licenseText: licenseTextFor(locale),
+    consentLocale: locale,
+    shownText: shownConsentText(locale),
     purgeAfter: consentPurgeAfter(acceptedAt),
   };
 
@@ -162,13 +180,15 @@ export async function acceptGuardianConsent(formData: FormData) {
   } catch {
     redirect(`${back}&error=invalid`);
   }
-  redirect("/guardian/accept?done=1");
+  redirect(go("/guardian/accept?done=1"));
 }
 
 export async function deleteMinorByGuardian(formData: FormData) {
   requireGuardianFlow();
+  const locale = await actionLocale();
+  const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
-  const back = `/guardian/delete?token=${encodeURIComponent(token)}`;
+  const back = go(`/guardian/delete?token=${encodeURIComponent(token)}`);
   if (formData.get("confirm") !== "yes") redirect(`${back}&error=confirm`);
   const consumed = await consumeGuardianToken(token, "DELETE");
   if (!consumed) redirect(`${back}&error=invalid`);
@@ -181,18 +201,20 @@ export async function deleteMinorByGuardian(formData: FormData) {
   });
   if (updated.count !== 1) redirect(`${back}&error=invalid`);
   await eraseAccount(user.id);
-  redirect("/guardian/delete?done=1");
+  redirect(go("/guardian/delete?done=1"));
 }
 
 export async function resendGuardianLink(): Promise<void> {
   requireGuardianFlow();
+  const locale = await actionLocale();
+  const go = (path: string) => keepPtPath(path, locale);
   const session = await auth();
-  if (!session?.user) redirect("/sign-in?callbackUrl=/guardian");
+  if (!session?.user) redirect(go("/sign-in?callbackUrl=/guardian"));
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { id: true, name: true, accountStatus: true, guardian: { select: { email: true, signupBand: true } } },
   });
-  if (!user || user.accountStatus !== "PENDING_GUARDIAN" || !user.guardian) redirect("/guardian");
+  if (!user || user.accountStatus !== "PENDING_GUARDIAN" || !user.guardian) redirect(go("/guardian"));
   const band = user.guardian.signupBand === "13-15" ? "13-15" : "16-17";
   await sendGuardianConsentEmail({
     userId: user.id,
@@ -200,7 +222,7 @@ export async function resendGuardianLink(): Promise<void> {
     guardianEmail: user.guardian.email,
     band,
   });
-  redirect("/guardian?sent=1");
+  redirect(go("/guardian?sent=1"));
 }
 
 async function manageUser(token: string) {
@@ -212,10 +234,60 @@ async function manageUser(token: string) {
   });
 }
 
+export async function guardianManageLicense(token: string): Promise<"current" | "renew" | "revoked"> {
+  const user = await manageUser(token);
+  if (!user) return "revoked";
+  const latest = await prisma.guardianConsent.findFirst({
+    where: { userId: user.id },
+    orderBy: { acceptedAt: "desc" },
+    select: { licenseVersion: true, revokedAt: true },
+  });
+  return guardianManageNotice(latest);
+}
+
+export async function renewGuardianVideoLicense(formData: FormData) {
+  requireGuardianFlow();
+  const locale: ConsentLocale = await actionLocale();
+  const go = (path: string) => keepPtPath(path, locale);
+  const token = String(formData.get("token") ?? "");
+  const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
+  if (formData.get("license") !== "on") redirect(`${back}&error=license`);
+  const user = await manageUser(token);
+  if (!user) redirect(`${back}&error=invalid`);
+  const previous = await prisma.guardianConsent.findFirst({
+    where: { userId: user.id, revokedAt: null },
+    orderBy: { acceptedAt: "desc" },
+  });
+  if (!previous) redirect(`${back}&error=invalid`);
+  if (guardianLicenseCoversEntry(previous.licenseVersion)) redirect(`${back}&done=licensed`);
+  const headerList = await headers();
+  const renewed = renewalConsentFields(locale);
+  await prisma.guardianConsent.create({
+    data: {
+      userId: user.id,
+      guardianId: previous.guardianId,
+      guardianEmail: previous.guardianEmail,
+      termsVersion: previous.termsVersion,
+      acceptedAt: new Date(),
+      ipAddress: requestClientIp(headerList.get("x-forwarded-for")),
+      userAgent: (headerList.get("user-agent") ?? "unknown").slice(0, 300),
+      subjectEmailHash: previous.subjectEmailHash,
+      signupBand: previous.signupBand,
+      guardianName: previous.guardianName,
+      relationship: previous.relationship,
+      ...renewed,
+      purgeAfter: consentPurgeAfter(new Date()),
+    },
+  });
+  redirect(`${back}&done=licensed`);
+}
+
 export async function revokeGuardianConsent(formData: FormData) {
   requireGuardianFlow();
+  const locale = await actionLocale();
+  const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
-  const back = `/guardian/manage?token=${encodeURIComponent(token)}`;
+  const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
   const user = await manageUser(token);
   if (!user) redirect(`${back}&error=invalid`);
   await prisma.guardianConsent.updateMany({
@@ -229,11 +301,13 @@ export async function revokeGuardianConsent(formData: FormData) {
 
 export async function deleteByGuardianManage(formData: FormData) {
   requireGuardianFlow();
+  const locale = await actionLocale();
+  const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
-  const back = `/guardian/manage?token=${encodeURIComponent(token)}`;
+  const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
   if (formData.get("confirm") !== "yes") redirect(`${back}&error=confirm`);
   const user = await manageUser(token);
   if (!user) redirect(`${back}&error=invalid`);
   await eraseAccount(user.id);
-  redirect("/guardian/delete?done=1");
+  redirect(go("/guardian/delete?done=1"));
 }

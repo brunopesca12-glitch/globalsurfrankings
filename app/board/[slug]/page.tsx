@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readBoardDivision } from "@/lib/board-link";
-import { MONEY_BLANK } from "@/lib/prize";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_CODES, CATEGORY_LABEL } from "@/lib/category";
 import { getEditionBoard } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
-import { CollegeVerdictLine } from "@/components/CollegeVerdict";
-import { environmentLabel, formatDate, formatPoints, sexLabel, verificationLabel } from "@/lib/format";
+import { environmentLabel, formatDate, formatPoints, sexLabel, shownPlace, verificationBadge } from "@/lib/format";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 export const metadata: Metadata = { title: "Board" };
@@ -42,7 +40,8 @@ export default async function BoardPage({
       </p>
       {catalogue.note ? <p className="mt-3 max-w-2xl text-sm text-ink/75">{catalogue.note}</p> : null}
 
-      <div className="mt-6 flex flex-wrap gap-2 text-sm">
+      <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-ink/60">Division</span>
         {catalogue.categories.map((item) => (
           <Link
             key={item}
@@ -52,6 +51,7 @@ export default async function BoardPage({
             {CATEGORY_LABEL[item]}
           </Link>
         ))}
+        <span className="ml-2 text-ink/60">Gender division</span>
         {(["M", "W"] as const).map((item) => (
           <Link
             key={item}
@@ -70,7 +70,7 @@ export default async function BoardPage({
       ) : (
         <>
           <p className="mt-8 text-sm text-ink/70">
-            This modality is its own contest. Monday at noon, Brasília time, publishes its places on this board. N ={" "}
+            This modality is its own contest. Monday at 12:00 São Paulo time publishes its places on this board. N ={" "}
             {board.placedAthletes} athletes placed · {CATEGORY_LABEL[category]} · {sexLabel(sex)}. Points use S ={" "}
             {board.entrants} waves entered, base × √(S/100), until the season closes.
           </p>
@@ -89,7 +89,6 @@ export default async function BoardPage({
                   <th className="px-3 py-2">Place</th>
                   <th className="px-3 py-2">Athlete</th>
                   <th className="px-3 py-2">Points</th>
-                  <th className="px-3 py-2">Prize</th>
                   <th className="px-3 py-2">Wave</th>
                 </tr>
               </thead>
@@ -103,23 +102,24 @@ export default async function BoardPage({
                     });
                     return (
                     <tr key={row.entryId} className="border-b border-line last:border-b-0">
-                      <td className="px-3 py-3 font-serif text-2xl">{row.place}</td>
+                      <td className="px-3 py-3 font-serif text-2xl">{shownPlace({ place: row.place, points: row.points })}</td>
                       <td className="px-3 py-3">
                         <BoardName name={row.athlete.displayName} slug={row.athlete.slug} publicProfile={access.publicProfile} />
                         <span className="mt-1 block text-xs uppercase tracking-wider text-ink/55">
                           {access.publicProfile ? (
                             <>
-                              {verificationLabel(row.athlete.verification)}
+                              {verificationBadge({
+                                tier: row.athlete.verification,
+                                verifiedAt: row.athlete.verifiedAt,
+                              })}
                               {row.athlete.city ? ` · ${row.athlete.city}` : ""}
                             </>
                           ) : (
                             "Ranked privately"
                           )}
                         </span>
-                        <CollegeVerdictLine verdicts={row.verdicts} finalPlace={row.place} />
                       </td>
                       <td className="px-3 py-3">{formatPoints(row.points)}</td>
-                      <td className="px-3 py-3">{MONEY_BLANK}</td>
                       <td className="px-3 py-3">
                         <span className="block">{environmentLabel(row.environment)}</span>
                         {access.publicProfile ? <span className="text-ink/60">{row.spot}</span> : null}

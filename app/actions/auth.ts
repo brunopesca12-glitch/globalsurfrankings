@@ -14,10 +14,12 @@ import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
-import { TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
+import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
+import { rememberAuthLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 
 import { slugify } from "@/lib/slug";
-import { parseWallet } from "@/lib/wallet";
+import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type FormState = { error: string | null };
 
@@ -32,12 +34,14 @@ async function signInAccount(
   redirectTo: string,
   failure = "Invalid email or password.",
 ): Promise<FormState> {
+  const locale = await rememberAuthLocale();
+  const next = keepPtPath(redirectTo, locale);
   try {
     const destination = await signIn("credentials", {
       email,
       password,
       redirect: false,
-      redirectTo,
+      redirectTo: next,
     });
     if (typeof destination !== "string" || /[?&]error=/.test(destination)) {
       return { error: failure };
@@ -46,7 +50,7 @@ async function signInAccount(
     if (error instanceof AuthError) return { error: failure };
     throw error;
   }
-  redirect(redirectTo);
+  redirect(next);
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -141,11 +145,11 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
   const country = (parsed.data.country ?? "").toUpperCase();
   if (!decision.pending) {
-    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose an edition." };
+    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose a gender division (Men / Women)." };
     if (!/^[A-Z]{2}$/.test(country)) return { error: "Enter a two-letter country code." };
   }
 
-  const walletText = decision.pending ? "" : (parsed.data.walletAddress?.trim() ?? "");
+  const walletText = decision.pending || !walletFieldEnabled() ? "" : (parsed.data.walletAddress?.trim() ?? "");
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
     return { error: "That wallet address does not match the network. Paste the public address only." };
@@ -155,7 +159,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Tick the box to agree to the competition rules." };
   }
   if (!termsBoxChecked(formData.get("terms"))) return { error: TERMS_REQUIRED };
-  const accepted = termsStamp();
+  const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
 
   const email = parsed.data.email.toLowerCase();
   const taken = await prisma.user.findUnique({ where: { email } });
@@ -183,8 +187,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
           birthDate,
           signedUpMinor: true,
           judgeNamePublic: false,
-          termsAcceptedAt: accepted.termsAcceptedAt,
-          termsVersion: accepted.termsVersion,
+          ...record,
           guardian: { create: { email: decision.guardianEmail, signupBand: decision.band } },
         },
       });
@@ -205,8 +208,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
           accountStatus: "ACTIVE",
           birthDate,
           signedUpMinor: false,
-          termsAcceptedAt: accepted.termsAcceptedAt,
-          termsVersion: accepted.termsVersion,
+          ...record,
           athlete: {
             create: {
               displayName: nickname,

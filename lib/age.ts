@@ -94,10 +94,10 @@ export function decideSignup(input: {
   todayIso: string;
   email: string;
   guardianEmail?: string | null;
-  /** From `readMinimumAge`. Omitted means 13, which is the default flag. */
+  /** From `readMinimumAge`. Omitted reads the flag, so the floor is not hardcoded. */
   minAge?: MinimumAge;
 }): SignupDecision {
-  const minAge = input.minAge ?? 13;
+  const minAge = input.minAge ?? readMinimumAge();
   const years = completedYears(input.birthIso, input.todayIso);
   if (years == null) return { ok: false, error: BIRTH_DATE_MESSAGE };
   if (years < minAge) return { ok: false, error: underageMessage(minAge) };

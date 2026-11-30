@@ -48,6 +48,24 @@ describe("GSR_MIN_AGE", () => {
     });
   });
 
+  it("uses readMinimumAge when decideSignup is not given a floor", () => {
+    const previous = process.env.GSR_MIN_AGE;
+    const turned17 = birthIsoForAge(17, AS_OF);
+    process.env.GSR_MIN_AGE = "18";
+    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
+      ok: false,
+      error: underageMessage(18),
+    });
+    delete process.env.GSR_MIN_AGE;
+    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
+      ok: true,
+      pending: true,
+      band: "16-17",
+    });
+    if (previous === undefined) delete process.env.GSR_MIN_AGE;
+    else process.env.GSR_MIN_AGE = previous;
+  });
+
   it("blocks everyone under 18 when the floor is 18, and Biggest Paddle-In Wave stays 18+", () => {
     const turned17 = birthIsoForAge(17, AS_OF);
     const turned18 = birthIsoForAge(18, AS_OF);
