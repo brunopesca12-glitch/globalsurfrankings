@@ -71,7 +71,7 @@ export function decideSubmission(input: {
     publicSha256: input.publicSha256 ?? null,
     frameHashes: input.frameHashes ? [...input.frameHashes] : [],
     attestationText: UNPUBLISHED_ATTESTATION,
-    reviewPriority: (input.minorHold ? "LOW" : "NORMAL") as ReviewPriorityName,
+    reviewPriority: "NORMAL" as ReviewPriorityName,
   };
 
   if (input.minorHold) {
@@ -81,7 +81,6 @@ export function decideSubmission(input: {
       modalityCheck: "UNAVAILABLE",
       modalityNote: VISION_FAILED_NOTE,
       ...base,
-      reviewPriority: "LOW",
     };
   }
 

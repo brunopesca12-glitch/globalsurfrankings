@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { THEMES } from "@/lib/catalogue";
 import { findDuplicate } from "@/lib/duplicates";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
+import { reviewQueue } from "@/lib/review-queue";
 import { dHashFromGray, hammingHex, informativeHash, isNearDuplicate } from "@/lib/perceptual-hash";
 import { playbackFor, playsAsFile } from "@/lib/playback";
 import { skipsVisitorGate } from "@/lib/site-gate";
@@ -173,7 +174,7 @@ describe("duplicates and attestation", () => {
     expect(minor).toMatchObject({
       ok: true,
       reviewStatus: "PENDING_REVIEW",
-      reviewPriority: "LOW",
+      reviewPriority: "NORMAL",
     });
   });
 });
@@ -195,6 +196,9 @@ describe("title fit", () => {
       expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe("unfit");
       expect(judgeModality(slug, observed({ ...row.fit, confidence: 0.4 })).outcome, slug).toBe("uncertain");
     }
+    const miss = judgeModality("best-tube", observed({ tube: "no" }));
+    expect(miss.note).not.toContain("was not entered");
+    expect(miss.note).toContain("desk will review");
     expect(judgeModality("best-tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("unfit");
     expect(judgeModality("biggest-paddle-in", observed({ size: "medium", paddleIn: "yes" })).outcome).toBe("uncertain");
     expect(judgeModality("biggest-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("unfit");
@@ -325,4 +329,14 @@ describe("sampled frames", () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 60_000);
+});
+
+describe("review queue", () => {
+  it("orders by time and does not send a low-priority row to the back", () => {
+    const ordered = reviewQueue([
+      { id: "adult", createdAt: new Date("2027-01-01T00:00:00.000Z"), reviewPriority: "NORMAL" },
+      { id: "minor", createdAt: new Date("2027-01-02T00:00:00.000Z"), reviewPriority: "LOW" },
+    ]);
+    expect(ordered.map((row) => row.id)).toEqual(["minor", "adult"]);
+  });
 });
