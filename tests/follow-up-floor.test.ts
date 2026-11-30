@@ -1,0 +1,117 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import JudgesPage from "@/app/judges/page";
+import robots from "@/app/robots";
+import { FlagWave } from "@/components/FlagWave";
+import { PtJudges } from "@/components/pt/audience";
+import { signUpMetadata } from "@/lib/sign-up-meta";
+
+vi.mock("@/lib/auth", () => ({
+  auth: async () => null,
+  signIn: async () => undefined,
+  signOut: async () => undefined,
+  handlers: {},
+}));
+
+vi.mock("next-auth", () => ({
+  AuthError: class AuthError extends Error {},
+}));
+
+vi.mock("next/navigation", async () => {
+  const actual = await vi.importActual<typeof import("next/navigation")>("next/navigation");
+  return {
+    ...actual,
+    redirect: () => {
+      throw new Error("REDIRECT");
+    },
+  };
+});
+
+vi.mock("next/headers", () => ({
+  headers: async () => ({ get: () => null }),
+  cookies: async () => ({ get: () => undefined, getAll: () => [], set: () => undefined }),
+}));
+
+import { guardianManageLicense } from "@/app/actions/guardian";
+
+const previous = process.env.GSR_MIN_AGE;
+
+afterEach(() => {
+  if (previous === undefined) delete process.env.GSR_MIN_AGE;
+  else process.env.GSR_MIN_AGE = previous;
+});
+
+function isNotFound(error: unknown): boolean {
+  const digest = error instanceof Error ? String((error as { digest?: string }).digest ?? error.message) : "";
+  return digest.includes("404");
+}
+
+describe("follow-up age floor", () => {
+  it("disallows both guardian trees in robots.txt", () => {
+    const rule = robots().rules;
+    const disallow = Array.isArray(rule) ? rule.flatMap((item) => item.disallow ?? []) : (rule.disallow ?? []);
+    const paths = Array.isArray(disallow) ? disallow : [disallow];
+    expect(paths).toContain("/guardian");
+    expect(paths).toContain("/pt/guardian");
+  });
+
+  it("uses the same floor sentence for description, open graph, and twitter", () => {
+    process.env.GSR_MIN_AGE = "18";
+    const en = signUpMetadata("en");
+    const pt = signUpMetadata("pt");
+    for (const meta of [en, pt]) {
+      const description = String(meta.description);
+      expect(meta.openGraph && "description" in meta.openGraph ? meta.openGraph.description : "").toBe(description);
+      expect(meta.twitter && "description" in meta.twitter ? meta.twitter.description : "").toBe(description);
+    }
+    expect(en.description).toContain("You must be 18 or older.");
+    expect(en.description).not.toContain("13 to 17");
+    expect(pt.description).toContain("É preciso ter 18 anos ou mais.");
+    expect(pt.description).not.toContain("De 13 a 17");
+
+    process.env.GSR_MIN_AGE = "13";
+    const enOpen = signUpMetadata("en");
+    const ptOpen = signUpMetadata("pt");
+    expect(enOpen.description).toContain("Ages 13 to 17");
+    expect(enOpen.openGraph && "description" in enOpen.openGraph ? enOpen.openGraph.description : "").toContain("Ages 13 to 17");
+    expect(enOpen.twitter && "description" in enOpen.twitter ? enOpen.twitter.description : "").toContain("Ages 13 to 17");
+    expect(String(enOpen.description)).not.toContain("18 or older");
+    expect(ptOpen.description).toContain("De 13 a 17");
+    expect(ptOpen.openGraph && "description" in ptOpen.openGraph ? ptOpen.openGraph.description : "").toContain("De 13 a 17");
+    expect(ptOpen.twitter && "description" in ptOpen.twitter ? ptOpen.twitter.description : "").toContain("De 13 a 17");
+    expect(String(ptOpen.description)).not.toContain("18 anos ou mais");
+  });
+
+  it("calls the guardian floor check before reading a manage token", async () => {
+    process.env.GSR_MIN_AGE = "18";
+    try {
+      await guardianManageLicense("not-a-token");
+      throw new Error("expected notFound()");
+    } catch (error) {
+      expect(isNotFound(error)).toBe(true);
+    }
+  });
+
+  it("states the 18-floor conflict without a guardian account", () => {
+    const en = renderToStaticMarkup(createElement(JudgesPage));
+    const pt = renderToStaticMarkup(createElement(PtJudges));
+    expect(en).toContain("from a family member, spouse or partner");
+    expect(en).not.toContain("you are a guardian");
+    expect(pt).toContain("de um familiar, cônjuge ou parceiro");
+    expect(pt).not.toContain("você é responsável");
+  });
+
+  it("offers the closed reason list on the report form", () => {
+    const en = renderToStaticMarkup(createElement(FlagWave, { entryId: "entry", locale: "en" }));
+    const pt = renderToStaticMarkup(createElement(FlagWave, { entryId: "entry", locale: "pt" }));
+    expect(en).toContain('name="reason"');
+    expect(en).not.toContain('name="note"');
+    for (const label of ["Wave fraud", "Third-party wave", "Underage", "Multiple account", "Other"]) {
+      expect(en).toContain(label);
+    }
+    for (const label of ["Fraude de onda", "Onda de terceiro", "Menor de idade", "Conta múltipla", "Outro"]) {
+      expect(pt).toContain(label);
+    }
+  });
+});

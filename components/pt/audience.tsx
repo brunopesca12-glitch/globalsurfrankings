@@ -285,7 +285,7 @@ export function PtJudges() {
             <li>sua. Na semana em que você compete, você só julga outras modalidades e outras divisões;</li>
             <li>da sua equipe (crew), ou de um colega de clube declarado;</li>
             <li>filmada por você, ou creditada a você;</li>
-            <li>de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo;</li>
+            <li>de um familiar, cônjuge ou parceiro;</li>
             <li>de alguém com quem você tem patrocínio, emprego ou representação comercial.</li>
           </ul>
           <p>

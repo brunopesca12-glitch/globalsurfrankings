@@ -49,6 +49,8 @@ enum Environment {
 enum EntryStatus {
   SUBMITTED
   PLACED
+  /// Taken off the public board by the desk. The row, its ballots, and the field size stay.
+  REMOVED
 }
 
 /// CLEAR has passed the automatic checks, or the desk has accepted it.
@@ -116,6 +118,7 @@ model User {
   guardianConsents GuardianConsent[]
   guardianTokens   GuardianToken[]
   minorVideoAccess JudgeMinorVideoAccess[]
+  entryRemovals    EntryRemoval[]
 }
 
 model Athlete {
@@ -283,6 +286,19 @@ model PublicationFlag {
 
   @@unique([entryId, userId])
   @@index([resolvedAt])
+}
+
+/// Desk record that a wave was taken off the board. The entry id is kept even if the row is later deleted.
+model EntryRemoval {
+  id          String   @id @default(cuid())
+  entryId     String
+  removedById String
+  removedBy   User     @relation(fields: [removedById], references: [id], onDelete: Cascade)
+  removedAt   DateTime @default(now())
+  /// One short label from the closed reason list.
+  reason      String
+
+  @@index([entryId])
 }
 
 model Board {

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { removalReasonText } from "@/lib/removal-reasons";
 
 export type FlagState = { error: string | null; sent: boolean };
 
@@ -22,7 +23,8 @@ async function requireAdmin() {
 export async function flagPublished(_prev: FlagState, formData: FormData): Promise<FlagState> {
   const user = await requireUser();
   if (!user) return { error: "Sign in to report a wave.", sent: false };
-  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  const note = removalReasonText(String(formData.get("reason") ?? ""));
+  if (!note) return { error: "Choose a reason.", sent: false };
   let entryId = String(formData.get("entryId") ?? "");
   const ballotId = String(formData.get("ballotId") ?? "");
   if (ballotId) {
@@ -84,13 +86,23 @@ export async function removeEntry(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) redirect("/sign-in");
   const entryId = String(formData.get("entryId") ?? "");
+  const reason = removalReasonText(String(formData.get("reason") ?? ""));
+  if (!reason) redirect("/admin/review?error=reason");
   const entry = await prisma.entry.findUnique({
     where: { id: entryId },
     select: { status: true, placement: { select: { id: true } } },
   });
-  if (!entry) redirect("/admin/review?error=missing");
-  if (entry.status === "PLACED" || entry.placement) redirect("/admin/review?error=placed");
-  await prisma.entry.delete({ where: { id: entryId } });
+  if (!entry || entry.status === "REMOVED") redirect("/admin/review?error=missing");
+  const placed = entry.status === "PLACED" || entry.placement != null;
+  await prisma.$transaction(async (tx) => {
+    await tx.entryRemoval.create({ data: { entryId, removedById: admin.id, reason } });
+    if (placed) {
+      if (entry.placement) await tx.placement.delete({ where: { id: entry.placement.id } });
+      await tx.entry.update({ where: { id: entryId }, data: { status: "REMOVED" } });
+    } else {
+      await tx.entry.delete({ where: { id: entryId } });
+    }
+  });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");
   revalidatePath("/videos");

@@ -38,7 +38,7 @@ Há conflito, e a comparação deve ser recusada, quando a onda for:
 
 - sua, ou de uma bateria em que você compete na mesma semana;
 - filmada por você, ou com crédito seu;
-- de alguém de quem você é responsável, cônjuge, companheiro ou parente próximo;
+- de um familiar, cônjuge ou parceiro;
 - de alguém com quem você tem relação de patrocínio, emprego ou representação comercial.
 
 Julgar sabendo do conflito é irregular. Se a tela não mostrar o vínculo e você o reconhecer, recuse.

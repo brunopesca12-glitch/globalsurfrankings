@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { REMOVAL_REASONS } from "@/lib/removal-reasons";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { submissionStatus } from "@/lib/submission-check";
@@ -10,6 +11,18 @@ import { waveVisionFromEnv } from "@/lib/vision";
 export const metadata: Metadata = { title: "Review waves" };
 
 const button = "border border-line px-3 py-2 text-sm";
+
+function RemovalReason() {
+  return (
+    <select name="reason" required className="border border-line bg-white px-2 py-2 text-sm" defaultValue="wave-fraud">
+      {REMOVAL_REASONS.map((reason) => (
+        <option key={reason.id} value={reason.id}>
+          {reason.en}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 export default async function ReviewPage({
   searchParams,
@@ -74,6 +87,7 @@ export default async function ReviewPage({
       {query.error === "placed" ? (
         <p className="mt-4 text-sm text-stamp">That wave already has a place, so it was left on the board.</p>
       ) : null}
+      {query.error === "reason" ? <p className="mt-4 text-sm text-stamp">Choose a reason from the list.</p> : null}
       {query.error === "missing" ? <p className="mt-4 text-sm text-stamp">That wave is not on the site.</p> : null}
 
       <section className="mt-10">
@@ -114,8 +128,9 @@ export default async function ReviewPage({
                       Mark checked
                     </button>
                   </form>
-                  <form action={removeEntry}>
+                  <form action={removeEntry} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="entryId" value={entry.id} />
+                    <RemovalReason />
                     <button className={button} type="submit">
                       Remove this wave
                     </button>
@@ -153,8 +168,9 @@ export default async function ReviewPage({
                     Close report
                   </button>
                 </form>
-                <form action={removeEntry}>
+                <form action={removeEntry} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="entryId" value={flag.entryId} />
+                  <RemovalReason />
                   <button className={button} type="submit">
                     Remove this wave
                   </button>

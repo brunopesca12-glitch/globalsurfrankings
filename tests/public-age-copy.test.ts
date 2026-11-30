@@ -113,8 +113,6 @@ const KEPT = [
   /Menor de 18 anos não é nomeado como juiz/,
   /Você é responsável por manter a senha em sigilo/,
   /não torna a GSR responsável por como/,
-  /de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo/,
-  /from someone for whom you are a guardian, spouse, partner, or close relative/,
   /the parent of two hashes is SHA-256/,
 ];
 

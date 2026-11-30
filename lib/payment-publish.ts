@@ -38,7 +38,7 @@ export async function loadPublication(): Promise<Publication> {
       include: { athlete: true, entry: true },
     }),
     prisma.entry.findMany({
-      where: { themeId: { in: themeIds }, status: { in: ["SUBMITTED", "PLACED"] } },
+      where: { themeId: { in: themeIds }, status: { in: ["SUBMITTED", "PLACED", "REMOVED"] } },
       select: { themeId: true, category: true, sex: true },
     }),
     prisma.ballot.findMany({
