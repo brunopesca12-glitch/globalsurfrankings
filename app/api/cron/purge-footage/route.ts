@@ -1,16 +1,20 @@
 import { prisma } from "@/lib/db";
+import { dueFootageWhere } from "@/lib/footage-hold";
+import { loadHeldFootageIds } from "@/lib/held-footage";
 import { resolveKeyframeClock } from "@/lib/keyframe-retention";
 import { cronAuthorized } from "@/lib/monday";
 
 export const dynamic = "force-dynamic";
 
-/** Deletes private originals and keyframes whose retention date has passed. Public copies and content hashes stay. */
+/** Deletes private originals and keyframes whose retention date has passed. An open case, an unresolved flag, and a wave in review stay. Public copies and content hashes stay. */
 export async function GET(request: Request) {
   if (!cronAuthorized(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return Response.json({ ok: false, reason: "unauthorized" }, { status: 401 });
   }
   const now = new Date();
-  const removed = await prisma.privateFootage.deleteMany({ where: { retainUntil: { lte: now } } });
+  const held = await loadHeldFootageIds();
+  const due = dueFootageWhere(now, held);
+  const removed = await prisma.privateFootage.deleteMany({ where: due });
   const open = await prisma.entryKeyframe.findMany({
     where: { retainUntil: null },
     select: {
@@ -39,6 +43,12 @@ export async function GET(request: Request) {
     await prisma.entryKeyframe.update({ where: { id: row.id }, data: { retainUntil: clock.retainUntil } });
     stamped += 1;
   }
-  const frames = await prisma.entryKeyframe.deleteMany({ where: { retainUntil: { lte: now } } });
-  return Response.json({ ok: true, removed: removed.count, keyframes: frames.count, stamped });
+  const frames = await prisma.entryKeyframe.deleteMany({ where: due });
+  return Response.json({
+    ok: true,
+    removed: removed.count,
+    keyframes: frames.count,
+    stamped,
+    held: held.length,
+  });
 }

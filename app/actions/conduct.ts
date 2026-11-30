@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { annulEntryPlacement } from "@/lib/entry-removal";
+import { annulEntryPlacement, removalRetainUntil } from "@/lib/entry-removal";
+import { decisionClaimed, planCaseClose } from "@/lib/footage-hold";
 import { REMOVAL_REASONS, removalRite, type RemovalReasonId } from "@/lib/removal-reasons";
 import { defenseDecisionAllowed } from "@/lib/retention";
 
@@ -55,22 +56,41 @@ export async function decideConduct(formData: FormData) {
   const row = await prisma.conductCase.findUnique({ where: { id: caseId } });
   if (!row || row.status === "DECIDED" || row.status === "ARCHIVED" || !row.userId) redirect("/admin/conduct?error=decision");
   if (!defenseDecisionAllowed(row)) redirect("/admin/conduct?error=window");
-  await prisma.conductCase.update({
-    where: { id: caseId },
+  const decidedAt = new Date();
+  const claimed = await prisma.conductCase.updateMany({
+    where: { id: caseId, status: { in: ["OPEN", "DEFENSE"] } },
     data: {
       status: "DECIDED",
       decision,
       decisionReason: reason,
       decidedById: admin.id,
-      decidedAt: new Date(),
+      decidedAt,
     },
   });
+  if (!decisionClaimed(claimed.count)) redirect("/admin/conduct?saved=decided");
+  const entries = await prisma.entry.findMany({
+    where: row.entryId ? { id: row.entryId } : { athlete: { userId: row.userId } },
+    select: { id: true, contentSha256: true, publicSha256: true, frameHashes: true },
+  });
+  const plan = planCaseClose({ decision: decision === "BAN" ? "BAN" : "RESTORE", decidedAt, entries });
+  if (entries.length > 0) {
+    const entryIds = entries.map((entry) => entry.id);
+    await prisma.privateFootage.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
+    await prisma.entryKeyframe.updateMany({ where: { entryId: { in: entryIds } }, data: { retainUntil: plan.retainUntil } });
+  }
   if (decision === "BAN") {
     await prisma.user.update({
       where: { id: row.userId },
-      data: { bannedAt: new Date(), banReason: reason, suspendedAt: null },
+      data: { bannedAt: decidedAt, banReason: reason, suspendedAt: null },
     });
     const charge = row.charge as RemovalReasonId;
+    const hashed = entries.find((entry) => entry.id === row.entryId) ?? entries[0];
+    const removalHashes = {
+      contentSha256: hashed?.contentSha256 ?? null,
+      publicSha256: hashed?.publicSha256 ?? null,
+      frameHashes: hashed?.frameHashes ?? [],
+      purgeAfter: removalRetainUntil(decidedAt),
+    };
     if (row.entryId && (charge === "wave-fraud" || charge === "multiple-account" || charge === "other") && removalRite(charge) === "defense") {
       await annulEntryPlacement({
         entryId: row.entryId,
@@ -78,6 +98,7 @@ export async function decideConduct(formData: FormData) {
         reason: charge === "other" ? "Other" : charge === "wave-fraud" ? "Wave fraud" : "Multiple account",
         detail: row.chargeDetail,
         decisionNote: reason,
+        ...removalHashes,
       });
     }
     const person = await prisma.user.findUnique({

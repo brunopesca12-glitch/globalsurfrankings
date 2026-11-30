@@ -20,6 +20,10 @@ export async function annulEntryPlacement(input: {
   reason: string;
   detail: string;
   decisionNote?: string;
+  contentSha256?: string | null;
+  publicSha256?: string | null;
+  frameHashes?: string[];
+  purgeAfter?: Date;
 }): Promise<void> {
   const entry = await prisma.entry.findUnique({
     where: { id: input.entryId },
@@ -36,6 +40,10 @@ export async function annulEntryPlacement(input: {
         detail: input.detail,
         decisionNote: input.decisionNote ?? "",
         retainUntil: removalRetainUntil(now),
+        contentSha256: input.contentSha256 ?? null,
+        publicSha256: input.publicSha256 ?? null,
+        frameHashes: input.frameHashes ?? [],
+        purgeAfter: input.purgeAfter ?? removalRetainUntil(now),
       },
     });
     if (entry.placement) await tx.placement.delete({ where: { id: entry.placement.id } });
@@ -45,8 +53,7 @@ export async function annulEntryPlacement(input: {
   });
 }
 
-/** Deletes log rows whose five-year retainUntil has passed. The database trigger rejects every other delete. */
-export async function purgeExpiredRemovalLogs(now: Date): Promise<number> {
-  const result = await prisma.entryRemoval.deleteMany({ where: { retainUntil: { lte: now } } });
-  return result.count;
+/** The desk log stays. This does not delete rows, even after retainUntil. */
+export async function purgeExpiredRemovalLogs(_now: Date): Promise<number> {
+  return 0;
 }

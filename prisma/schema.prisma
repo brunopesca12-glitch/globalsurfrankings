@@ -304,8 +304,15 @@ model EntryRemoval {
   /// Decision note copied when a BAN annuls the wave. Empty on a takedown. Written once, with the row.
   decisionNote String  @default("")
   retainUntil DateTime
+  /// Hashes of the banned wave. The picture itself is not stored here.
+  contentSha256 String?
+  publicSha256  String?
+  frameHashes   String[] @default([])
+  /// Five calendar years after the decision. The row is not deleted when this passes.
+  purgeAfter    DateTime?
 
   @@index([entryId])
+  @@index([purgeAfter])
 }
 
 /// Account and video deletion scheduled for the compliance cron. Not the removal log.

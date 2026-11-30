@@ -567,8 +567,8 @@ describe("removal log", () => {
       },
     });
     const { purgeExpiredRemovalLogs } = await import("@/lib/entry-removal");
-    expect(await purgeExpiredRemovalLogs(new Date())).toBeGreaterThanOrEqual(1);
-    expect(await prisma.entryRemoval.findUnique({ where: { id: expired.id } })).toBeNull();
+    expect(await purgeExpiredRemovalLogs(new Date())).toBe(0);
+    expect(await prisma.entryRemoval.findUnique({ where: { id: expired.id } })).toBeTruthy();
     expect(await prisma.entryRemoval.findUnique({ where: { id: kept.id } })).toBeTruthy();
   });
 });

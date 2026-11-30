@@ -13,7 +13,7 @@ export type KeyframeClock = {
 /** A minor account, or a person under 18 on the stored day, keeps frames for 30 days. An adult keeps them for 90. */
 export function keyframeIsMinor(input: { birthIso: string | null; signedUpMinor: boolean; onIso: string }): boolean {
   if (input.signedUpMinor) return true;
-  if (!input.birthIso) return false;
+  if (!input.birthIso) return true;
   const band = ageBand(input.birthIso, input.onIso);
   if (band === "under-13" || band === "13-15" || band === "16-17") return true;
   const years = completedYears(input.birthIso, input.onIso);

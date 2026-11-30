@@ -11,6 +11,7 @@ describe("keyframe retention", () => {
     expect(keyframeIsMinor({ birthIso: "2000-01-01", signedUpMinor: false, onIso: "2026-01-01" })).toBe(false);
     expect(keyframeIsMinor({ birthIso: "2010-06-01", signedUpMinor: false, onIso: "2026-01-01" })).toBe(true);
     expect(keyframeIsMinor({ birthIso: "2000-01-01", signedUpMinor: true, onIso: "2026-01-01" })).toBe(true);
+    expect(keyframeIsMinor({ birthIso: null, signedUpMinor: false, onIso: "2026-01-01" })).toBe(true);
     expect(keyframeDeadline(stored, false).getTime() - stored.getTime()).toBe(90 * day);
     expect(keyframeDeadline(stored, true).getTime() - stored.getTime()).toBe(30 * day);
 
