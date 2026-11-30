@@ -33,6 +33,7 @@ describe("site gate", () => {
     expect(response?.status).toBe(401);
     expect(header).toContain('realm="GSR - private preview"');
     expect([...header].every((char) => char.charCodeAt(0) <= 255)).toBe(true);
+    expect(response?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
   });
 
   it("honors SITE_GATE_USER and rejects a wrong password", () => {
@@ -47,9 +48,20 @@ describe("site gate", () => {
     ).toBe("deny");
   });
 
-  it("lets the preview vision probe through the visitor gate", () => {
-    expect(skipsVisitorGate("/api/vision-probe", null, { VERCEL_ENV: "preview" })).toBe(true);
-    expect(skipsVisitorGate("/api/vision-probe", null, { VERCEL_ENV: "production" })).toBe(false);
-    expect(skipsVisitorGate("/enter", null, { VERCEL_ENV: "preview" })).toBe(false);
+  it("skips only cron and a signed Blob callback", () => {
+    expect(skipsVisitorGate("/api/cron/purge-footage", null)).toBe(true);
+    expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(true);
+    expect(skipsVisitorGate("/api/cron/compliance", null)).toBe(true);
+    expect(skipsVisitorGate("/api/cron/purge-judge-access", null)).toBe(true);
+    expect(skipsVisitorGate("/api/video-upload", "v1,signature")).toBe(true);
+    expect(skipsVisitorGate("/api/video-upload", null)).toBe(false);
+    expect(skipsVisitorGate("/api/video-upload", "")).toBe(false);
+    expect(skipsVisitorGate("/api/vision-probe", null)).toBe(false);
+    expect(skipsVisitorGate("/", null)).toBe(false);
+    expect(skipsVisitorGate("/favicon.ico", null)).toBe(false);
+    expect(skipsVisitorGate("/_next/static/x.js", null)).toBe(false);
+    expect(skipsVisitorGate("/_next/image/x", null)).toBe(false);
+    expect(skipsVisitorGate("/robots.txt", null)).toBe(false);
+    expect(skipsVisitorGate("/api/health", null)).toBe(false);
   });
 });

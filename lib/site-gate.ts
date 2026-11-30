@@ -47,18 +47,30 @@ export function decideSiteGate(input: {
   return "deny";
 }
 
+/** Sent on every response while the visitor gate is on, including the 401. */
+export const GATE_ROBOTS = "noindex, nofollow";
+
+export function siteGateConfigured(env: { [key: string]: string | undefined } = process.env): boolean {
+  return (env.SITE_GATE_PASSWORD ?? "").length > 0;
+}
+
 /**
- * Vercel Blob tells us an upload finished with a signed callback. That request
- * does not carry the visitor password. The upload route checks the signature.
+ * The matcher runs this middleware on every path, including favicon and
+ * `/_next/static`. Two callers cannot send the visitor password:
+ *
+ * - `/api/cron/*` — Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`.
+ *   Each cron route checks that secret before it does any work.
+ * - `/api/video-upload` with `x-vercel-signature` — the Blob callback does not
+ *   carry the visitor password. The upload route verifies the signature.
  */
-export function skipsVisitorGate(
-  pathname: string,
-  blobSignature: string | null,
-  env: { [key: string]: string | undefined } = process.env,
-): boolean {
-  if (pathname === "/api/vision-probe" && env.VERCEL_ENV === "preview") return true;
-  if (pathname === "/api/cron/monday-verdict" || pathname === "/api/cron/purge-footage") return true;
+export function skipsVisitorGate(pathname: string, blobSignature: string | null): boolean {
+  if (pathname === "/api/cron" || pathname.startsWith("/api/cron/")) return true;
   return pathname === "/api/video-upload" && typeof blobSignature === "string" && blobSignature.length > 0;
+}
+
+export function stampGateRobots<T extends Response>(response: T, env: { [key: string]: string | undefined } = process.env): T {
+  if (siteGateConfigured(env)) response.headers.set("X-Robots-Tag", GATE_ROBOTS);
+  return response;
 }
 
 export function siteGateResponse(authorization: string | null): Response | null {
@@ -73,6 +85,7 @@ export function siteGateResponse(authorization: string | null): Response | null 
     headers: {
       "WWW-Authenticate": REALM,
       "Cache-Control": "no-store",
+      "X-Robots-Tag": GATE_ROBOTS,
     },
   });
 }
