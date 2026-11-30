@@ -59,6 +59,11 @@ export function minorVideoMayBeServed(secret: string | null): boolean {
   return secret !== null;
 }
 
+/** The hold notice is for a queue that contains a minor. An adults-only list stays quiet. */
+export function minorQueueNotice(secret: string | null, minorCount: number): boolean {
+  return secret === null && minorCount > 0;
+}
+
 export function judgeAccessPurgeAfter(createdAt: Date): Date {
   return new Date(createdAt.getTime() + JUDGE_ACCESS_RETENTION_MS);
 }

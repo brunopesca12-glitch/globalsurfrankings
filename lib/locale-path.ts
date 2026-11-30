@@ -27,6 +27,22 @@ export function isPtPath(path: string): boolean {
   return path === "/pt" || path.startsWith("/pt/");
 }
 
+/**
+ * Guardian links carry their language in the URL. /pt wins. An English link stays English
+ * even when the gsr-locale cookie says pt, and the reverse.
+ */
+export function guardianLinkLocale(pathname: string): Locale {
+  let path = pathname.split("?")[0] || "/";
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    try {
+      path = new URL(pathname).pathname;
+    } catch {
+      path = "/";
+    }
+  }
+  return isPtPath(path) ? "pt" : "en";
+}
+
 /** Path selects the locale. Other screens keep the cookie, so /judge stays Portuguese after /pt. */
 export function pathLocale(pathname: string, cookie: string | undefined): Locale {
   if (isPtPath(pathname)) return "pt";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { deleteByGuardianManage, guardianManageLicense, renewGuardianVideoLicense, revokeGuardianConsent } from "@/app/actions/guardian";
 import { licenseTextFor } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
-import { getLocale } from "@/lib/locale";
+import { guardianPageLocale } from "@/lib/locale";
 
 export const metadata: Metadata = {
   title: "Guardian",
@@ -17,7 +17,7 @@ export default async function GuardianManagePage({
 }) {
   const query = await searchParams;
   const token = query.token ?? "";
-  const locale = await getLocale();
+  const locale = await guardianPageLocale();
   const t = copy(locale);
   const licenseState = token ? await guardianManageLicense(token) : null;
   const showRenew = licenseState === "renew" && query.done !== "revoked";
@@ -34,6 +34,7 @@ export default async function GuardianManagePage({
         <form action={renewGuardianVideoLicense} className="mt-8 space-y-3 border border-line bg-white px-4 py-4">
           <p className="text-sm text-ink/80">{t.renewLicenseBody}</p>
           <input type="hidden" name="token" value={token} />
+          <input type="hidden" name="consentLocale" value={locale} />
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="license" value="on" required />
             <span>{licenseTextFor(locale)}</span>
