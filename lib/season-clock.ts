@@ -59,6 +59,7 @@ export function daysUntilMonday(now: Date): number {
   return day === 1 ? 0 : (8 - day) % 7;
 }
 
+/** Verdict copy in America/Sao_Paulo. After Monday noon the sentence is past tense. */
 export function mondayCountdown(now: Date): string {
   return boardDropCountdown(now);
 }
@@ -69,8 +70,7 @@ export type PurseMirror = {
 };
 
 /**
- * Before the season opens there is no escrowed purse. Paid colleges then see a
- * pending mirror. This site never pays it.
+ * Prize money is not published. The mirror stays blank of amounts.
  */
 export function purseMirror(input: {
   college: "CHAMBER" | "RANKED" | "ATHLETES" | "UPPER" | "PUBLIC" | null;
@@ -80,18 +80,18 @@ export function purseMirror(input: {
   if (input.today < input.startsOn || !input.college) {
     return {
       tone: "none",
-      text: "Founding season, no purse yet. Monday's payment orders publish from the rules.",
+      text: "Founding season. Prize money is not published. Rankings are season points.",
     };
   }
   if (input.college === "CHAMBER" || input.college === "RANKED") {
     return {
       tone: "pending",
-      text: "Champions and the pro tour share the judges' fund. This site publishes the order. It does not pay it.",
+      text: "Champions and the pro tour. Prize money for judges is not published. Rankings are season points.",
     };
   }
   return {
     tone: "unpaid",
-      text: "This panel is unpaid. The judges' fund goes to Champions and the pro tour. Your record is how close you sat to Monday.",
+      text: "Your record is how close you sat to Monday. Prize money is not published.",
   };
 }
 
