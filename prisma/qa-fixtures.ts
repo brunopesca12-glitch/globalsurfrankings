@@ -1,4 +1,5 @@
 import { birthIsoForAge, saoPauloToday } from "../lib/age";
+import { readMinimumAge, type MinimumAge } from "../lib/min-age";
 import {
   consentPurgeAfter,
   consentText,
@@ -20,7 +21,24 @@ export const QA_DELETE_TOKEN = "qa-pending-delete";
 export const QA_MANAGE_TOKEN = "qa-pending-manage";
 export const QA_ACCEPTED_MANAGE_TOKEN = "qa-accepted-manage";
 
+/** The 15- and 17-year-old fixtures exist only while the floor is 13. */
+export function qaFixturePlan(minAge: MinimumAge = readMinimumAge()): { create: boolean; lines: string[] } {
+  if (minAge !== 18) return { create: true, lines: [] };
+  return {
+    create: false,
+    lines: [
+      `Skipped ${QA_PENDING_EMAIL}: age 15, pending guardian. No account and no guardian row.`,
+      `Skipped ${QA_ACCEPTED_EMAIL}: age 17, accepted consent. No account, no judge duty, and no guardian row.`,
+    ],
+  };
+}
+
 export async function seedQaMinors(prisma: PrismaClient, passwordHash: string): Promise<void> {
+  const plan = qaFixturePlan();
+  if (!plan.create) {
+    for (const line of plan.lines) console.log(line);
+    return;
+  }
   const today = saoPauloToday();
   const now = appNow();
   const birth15 = birthIsoForAge(15, today);

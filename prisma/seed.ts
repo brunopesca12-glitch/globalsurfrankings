@@ -3,6 +3,9 @@ import { CategoryCode, Environment, PrismaClient, Sex, VerificationTier } from "
 import { THEMES } from "../lib/catalogue";
 import { PRESEASON, SEASON_ONE } from "../lib/seasons";
 import { isoWeek } from "../lib/iso-week";
+import { saoPauloToday } from "../lib/age";
+import { readMinimumAge } from "../lib/min-age";
+import { seedRoster, skipSeedLine } from "../lib/seed-roster";
 import { readSeedDemoPassword } from "./demo-password";
 import { seedQaMinors } from "./qa-fixtures";
 
@@ -297,8 +300,13 @@ async function main() {
     themes.set(theme.slug, created.id);
   }
 
+  const minAge = readMinimumAge();
+  const todayIso = saoPauloToday();
+  const roster = seedRoster(athletes, todayIso, minAge);
+  for (const skipped of roster.skipped) console.log(skipSeedLine(skipped));
+
   const bySlug = new Map<string, { id: string; sex: Sex }>();
-  for (const athlete of athletes) {
+  for (const athlete of roster.kept) {
     const user = await prisma.user.create({
       data: {
         email: athlete.email,
@@ -407,7 +415,11 @@ async function main() {
   ];
 
   for (const extra of extras) {
-    const athlete = bySlug.get(extra.slug)!;
+    const athlete = bySlug.get(extra.slug);
+    if (!athlete) {
+      console.log(`Skipped wave for ${extra.slug}: the account is under the minimum age.`);
+      continue;
+    }
     await prisma.entry.create({
       data: {
         athleteId: athlete.id,
@@ -428,8 +440,12 @@ async function main() {
 
   await seedQaMinors(prisma, passwordHash);
 
+  const qaNote =
+    minAge === 18
+      ? "Under-18 accounts, waves, judge duties, and guardian rows were skipped."
+      : "QA ages: qa.pending@gsr.surf (15, waiting) and qa.accepted@gsr.surf (17, accepted). No under-13 account.";
   console.log(
-    `Seeded Season ${SEASON_ONE.vintage}. Demo credentials are provided privately; never commit passwords. QA ages: qa.pending@gsr.surf (15, waiting) and qa.accepted@gsr.surf (17, accepted). No under-13 account.`,
+    `Seeded Season ${SEASON_ONE.vintage}. Demo credentials are provided privately; never commit passwords. ${qaNote}`,
   );
 }
 

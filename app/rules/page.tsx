@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { FUTURE_THEMES, THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
+import { readMinimumAge } from "@/lib/min-age";
 import { MONEY_BLANK } from "@/lib/prize";
 import { SEASON_ONE, mondayCount } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Rules" };
 
 export default function RulesPage() {
+  const adultsOnly = readMinimumAge() === 18;
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
@@ -23,7 +25,11 @@ export default function RulesPage() {
           {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with four
           divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
-          modality. Surfers under 18 enter six of the seven. Biggest Paddle-In Wave is open from age 18. Your ten best
+          modality.{" "}
+          {adultsOnly
+            ? "Biggest Paddle-In Wave is open from age 18."
+            : "Surfers under 18 enter six of the seven. Biggest Paddle-In Wave is open from age 18."}{" "}
+          Your ten best
           weekly scores in that modality decide its season. Champions are crowned{" "}
           {SEASON_ONE.galaLabel}.
         </p>

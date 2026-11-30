@@ -1,4 +1,5 @@
 import { ageOn, parseDateOnly } from "@/lib/category";
+import { readMinimumAge, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { appNow } from "@/lib/qa-clock";
 
 /** Calendar day in Brasília. Brazil has no daylight saving, so this is UTC−3. */
@@ -22,7 +23,7 @@ export function birthIsoForAge(years: number, todayIso: string): string {
 export const MINIMUM_AGE = 13;
 export const ADULT_AGE = 18;
 
-export const UNDERAGE_MESSAGE = "You must be 13 or older to create an account.";
+export const UNDERAGE_MESSAGE = underageMessage(13);
 export const GUARDIAN_EMAIL_MESSAGE =
   "Ages 13 to 17 need a guardian's email, and it has to be different from yours.";
 export const BIRTH_DATE_MESSAGE = "Enter a valid date of birth.";
@@ -53,8 +54,21 @@ export function bandNeedsGuardian(band: AgeBand): boolean {
   return band === "13-15" || band === "16-17";
 }
 
-/** True when the person is at least `years` old on `today` (YYYY-MM-DD). */
-export function meetsMinimumAge(birthIso: string, todayIso: string, years = MINIMUM_AGE): boolean {
+/** Entry and upload both use this. Pass `minAge` in tests; otherwise the flag is read. */
+export function accountAgeGate(input: {
+  birthIso: string;
+  todayIso: string;
+  minAge?: MinimumAge;
+}): { ok: true } | { ok: false; error: string } {
+  const minAge = input.minAge ?? readMinimumAge();
+  if (!meetsMinimumAge(input.birthIso, input.todayIso, minAge)) {
+    return { ok: false, error: underageMessage(minAge) };
+  }
+  return { ok: true };
+}
+
+/** True when the person is at least `years` old on `today` (YYYY-MM-DD). Omitted years use `readMinimumAge`. */
+export function meetsMinimumAge(birthIso: string, todayIso: string, years: number = readMinimumAge()): boolean {
   const age = completedYears(birthIso, todayIso);
   return age != null && age >= years;
 }
@@ -80,11 +94,16 @@ export function decideSignup(input: {
   todayIso: string;
   email: string;
   guardianEmail?: string | null;
+  /** From `readMinimumAge`. Omitted means 13, which is the default flag. */
+  minAge?: MinimumAge;
 }): SignupDecision {
+  const minAge = input.minAge ?? 13;
+  const years = completedYears(input.birthIso, input.todayIso);
+  if (years == null) return { ok: false, error: BIRTH_DATE_MESSAGE };
+  if (years < minAge) return { ok: false, error: underageMessage(minAge) };
+  if (minAge === 18 || years >= ADULT_AGE) return { ok: true, band: "18+", pending: false, guardianEmail: null };
   const band = ageBand(input.birthIso, input.todayIso);
-  if (band == null) return { ok: false, error: BIRTH_DATE_MESSAGE };
-  if (band === "under-13") return { ok: false, error: UNDERAGE_MESSAGE };
-  if (band === "18+") return { ok: true, band: "18+", pending: false, guardianEmail: null };
+  if (band !== "13-15" && band !== "16-17") return { ok: false, error: underageMessage(minAge) };
   const guardianError = guardianEmailError(input.email, input.guardianEmail ?? "");
   if (guardianError) return { ok: false, error: guardianError };
   return {

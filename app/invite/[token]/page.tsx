@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { acceptInvite, registerFromInvite } from "@/app/actions/invite";
 import { BirthDateField } from "@/components/Forms";
+import { readMinimumAge, underageMessage } from "@/lib/min-age";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { panelName } from "@/lib/panel";
@@ -32,6 +33,7 @@ export default async function InvitePage({
   }
 
   const session = await auth();
+  const minAge = readMinimumAge();
   const label = panelName(invite.college as College);
 
   return (
@@ -49,12 +51,12 @@ export default async function InvitePage({
         <p className="mt-4 text-sm text-stamp">Tick the box to agree to the Terms of Use.</p>
       ) : null}
       {query.error === "age" ? (
-        <p className="mt-4 text-sm text-stamp">You must be 13 or older to create an account.</p>
+        <p className="mt-4 text-sm text-stamp">{underageMessage(minAge)}</p>
       ) : null}
       {query.error === "bigwave" ? (
         <p className="mt-4 text-sm text-stamp">Biggest Paddle-In Wave is for surfers who are 18 or older.</p>
       ) : null}
-      {query.error === "guardian" ? (
+      {minAge === 13 && query.error === "guardian" ? (
         <p className="mt-4 text-sm text-stamp">
           Ages 13 to 17 need a guardian&apos;s email, and it has to be different from yours.
         </p>
@@ -96,15 +98,17 @@ export default async function InvitePage({
                 <option value="W">Women</option>
               </select>
             </label>
-            <BirthDateField />
+            <BirthDateField minAge={minAge} />
           </div>
-          <label className="block text-sm">
-            Guardian&apos;s email
-            <input className={field} name="guardianEmail" type="email" autoComplete="off" />
-            <span className="mt-1 block text-xs text-ink/60">
-              Required if you are 13 to 17. It must be different from your email. Edition is chosen after they accept.
-            </span>
-          </label>
+          {minAge === 13 ? (
+            <label className="block text-sm">
+              Guardian&apos;s email
+              <input className={field} name="guardianEmail" type="email" autoComplete="off" />
+              <span className="mt-1 block text-xs text-ink/60">
+                Required if you are 13 to 17. It must be different from your email. Edition is chosen after they accept.
+              </span>
+            </label>
+          ) : null}
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="terms" required />
             <span>

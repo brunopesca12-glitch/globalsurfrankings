@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { cookies } from "next/headers";
-import { UNDERAGE_MESSAGE, decideSignup, saoPauloToday, ageBand } from "@/lib/age";
+import { decideSignup, saoPauloToday, ageBand } from "@/lib/age";
+import { readMinimumAge, underageMessage } from "@/lib/min-age";
 import { minorNickname } from "@/lib/nickname";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
@@ -118,6 +119,7 @@ export async function registerFromInvite(formData: FormData) {
   const sex = String(formData.get("sex") ?? "");
   const birthDate = String(formData.get("birthDate") ?? "");
   const today = saoPauloToday();
+  const minAge = readMinimumAge();
   const jar = await cookies();
   if (jar.get("gsr-underage")?.value === "1") redirect(`/invite/${token}?error=age`);
   if (displayName.length < 2 || !email.includes("@") || password.length < 8) {
@@ -130,9 +132,10 @@ export async function registerFromInvite(formData: FormData) {
     todayIso: today,
     email,
     guardianEmail: String(formData.get("guardianEmail") ?? ""),
+    minAge,
   });
   if (!decision.ok) {
-    if (decision.error === UNDERAGE_MESSAGE) {
+    if (decision.error === underageMessage(minAge)) {
       jar.set("gsr-underage", "1", { httpOnly: true, sameSite: "lax", maxAge: 60 * 60, path: "/" });
       redirect(`/invite/${token}?error=age`);
     }

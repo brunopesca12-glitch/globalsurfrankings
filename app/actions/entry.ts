@@ -18,7 +18,7 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 import { FILMER_LICENSE, SURFER_LICENSE, TERMS_REQUIRED, termsBoxChecked, termsStamp } from "@/lib/legal";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
-import { saoPauloToday } from "@/lib/age";
+import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
@@ -112,6 +112,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     },
     now,
   );
+  const ageGate = accountAgeGate({ birthIso: athlete.birthDate.toISOString().slice(0, 10), todayIso: day });
+  if (!ageGate.ok) return stop(ageGate.error);
   if (!access.publicProfile && formData.get("clearPicture") !== "on") {
     return stop("Confirm the video shows no coordinates, address, school, or names.");
   }
