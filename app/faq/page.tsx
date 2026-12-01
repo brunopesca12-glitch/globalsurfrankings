@@ -51,7 +51,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How many waves?",
-        a: "Submit your best wave each week, one per modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). You cannot bank a week you skip. The same file cannot be entered in two modalities.",
+        a: "Submit your best wave each week, one per modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). You cannot bank a week you skip. The same file cannot be entered in two modalities.",
       },
       {
         q: "Which weeks count?",

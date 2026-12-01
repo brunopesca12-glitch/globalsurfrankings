@@ -53,7 +53,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
             <span className="font-medium text-ink">You submit a wave.</span> Submit your best wave each week, one per
-            modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). The file is what the camera saw — no cuts, no music,
+            modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). The file is what the camera saw — no cuts, no music,
             no on-screen lettering. The same wave cannot be entered in two modalities.
           </li>
           <li>
@@ -73,7 +73,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
       </section>
 
       <p className="mt-12 border border-line bg-foam px-4 py-4 text-lg leading-relaxed">
-        A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00 São Paulo time.
+        A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop every Monday at 12:00 São Paulo time.
       </p>
 
       <section className="mt-12">

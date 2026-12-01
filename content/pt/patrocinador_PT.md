@@ -10,7 +10,7 @@ Founding Presenter — apresentar a Global Surf Rankings
 
 ## O que é a GSR
 
-A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir de 13 anos, o surfista entra de graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18. Masters 40+ é a única divisão por idade. As ondas são julgadas por comparação, à cega. A semana de competição corre em UTC: no Brasil, de domingo às 21h até o domingo seguinte às 20h59. Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília.
+A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir de 13 anos, o surfista entra de graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18. Masters 40+ é a única divisão por idade. As ondas são julgadas por comparação, à cega. A semana de competição corre de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00). Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília.
 
 A Season One corre de 1º de janeiro a 31 de outubro de 2027. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no lançamento.
 

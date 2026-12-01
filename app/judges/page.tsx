@@ -30,7 +30,7 @@ export default function JudgesPage() {
             not attributed in public.
           </p>
           <p>
-            A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop every Monday at 12:00 São Paulo time.
+            A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop every Monday at 12:00 São Paulo time.
           </p>
         </div>
       </section>

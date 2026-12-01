@@ -102,8 +102,11 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("How a result stands");
     expect(surfers).not.toContain("may be asked to place waves");
     expect(surfers).not.toMatch(/enter \d+ of the \d+ modalities/);
-    expect(surfers).toContain("Monday to Sunday, UTC");
-    expect(surfers).toContain("Sunday 21:00 to Sunday 20:59, São Paulo time");
+    expect(surfers).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)");
+    expect(surfers).not.toContain("Sunday 21:00 to Sunday 20:59");
+    expect(surfers).toContain("Sunday 20:59 (São Paulo time)");
+    expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
+    expect(faq).not.toContain("Onda Grande entries are 18+");
     expect(surfers).not.toMatch(/Preseason|1 December 2026/);
     expect(surfers).toContain("receipt");
     expect(surfers).toContain('href="/verify"');
@@ -111,8 +114,6 @@ describe("public audience pages", () => {
     expect(faq).toContain("best 10");
     expect(faq).toContain('href="/rules"');
     expect(faq).toContain("the Rules");
-    expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
-    expect(faq).not.toContain("Onda Grande entries are 18+");
   });
 
   it("points judges at the Rules and does not name a panel model", () => {
@@ -174,7 +175,7 @@ describe("public audience pages", () => {
     expect(enter).toContain("<details");
     expect(enter).toContain("t.enterLead");
     expect(enter).toContain("t.recordHint");
-    expect(enter).toContain("Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time):");
+    expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00):");
     expect(enter).toContain("t.oneWaveWeek");
     expect(enter).toContain('href="/judge/ballot"');
     expect(enter).toContain("afterStepOne");
@@ -213,6 +214,12 @@ describe("public audience pages", () => {
     const terms = html(createElement(TermsPage));
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));
+    expect(privacy).toContain("Biggest Paddle-In Wave is open from age 18");
+    expect(privacy).not.toContain("Onda Grande entries are 18+");
+    expect(home).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(rules).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(judges).toContain("Sunday 20:59 (São Paulo time)");
+    expect(judges).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
       expect(page).not.toMatch(JUDGING_MODEL);
       expect(page).not.toMatch(/<div hidden>[\s\S]*DRAFT|pending legal review/i);

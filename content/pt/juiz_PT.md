@@ -14,7 +14,7 @@ Na GSR, uma onda não recebe nota: recebe um lugar. O juiz compara ondas da mesm
 
 O julgamento é cego: a tela não mostra o nome do surfista. O juiz nunca julga a própria onda, nem a de alguém com quem tenha vínculo. Só o resultado agregado é publicado; o voto individual não é atribuído em público.
 
-A semana de competição corre em UTC: no Brasil, de domingo às 21h até o domingo seguinte às 20h59. Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília, a partir dessas comparações.
+A semana de competição corre de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00). Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília, a partir dessas comparações.
 
 ## O painel
 

@@ -77,7 +77,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
           other entrant. The winner&apos;s base is 100 × √(S/100). Weekly points are that modality&apos;s points for
-          the week (Monday to Sunday, UTC, which is Sunday 21:00 to Sunday 20:59, São Paulo time). Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
+          the week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
       </section>

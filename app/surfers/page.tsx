@@ -43,7 +43,7 @@ export default function SurfersPage() {
 
       <GuideSection title="The wave">
         <p>
-          One raw, unpublished wave. Submit your best wave each week, one per modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). The cap is{" "}
+          One raw, unpublished wave. Submit your best wave each week, one per modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). The cap is{" "}
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
@@ -63,8 +63,7 @@ export default function SurfersPage() {
 
       <GuideSection title="What counts">
         <p>
-          Weekly points are that modality&apos;s points for that week (Monday to Sunday, UTC, which is Sunday 21:00 to
-          Sunday 20:59, São Paulo time). The season ranking is the sum of your best{" "}
+          Weekly points are that modality&apos;s points for that week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). The season ranking is the sum of your best{" "}
           {SEASON_COUNTING_WEEKS} weekly points in that modality and division. A week from another modality is not
           added in. Points from before Season One are not added in.
         </p>
