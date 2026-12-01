@@ -1,15 +1,14 @@
 import Link from "next/link";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { ModalityTabs } from "@/components/TopFive";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import type { RankingRow } from "@/lib/data";
-import { WHAT_IS_GSR } from "@/lib/home-copy";
+import { editionDivision, waveSubmitHref } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 import { seasonStatus } from "@/lib/season-status";
 import { fiveRows } from "@/lib/top-five";
-
-const PT_TITLE = "A GSR é o ranking mundial semanal do surfe por envio de vídeo.";
 
 export function HomeBoard({
   locale,
@@ -23,63 +22,43 @@ export function HomeBoard({
   const t = copy(locale);
   const status = seasonStatus(new Date(), locale);
   const featured = EDITIONS[0]!;
-  const submitHref = locale === "pt" ? (signedIn ? "/pt/enter" : "/pt/sign-up") : signedIn ? "/enter" : "/sign-up";
+  const submitHref = waveSubmitHref(locale, signedIn);
   const aboutHref = locale === "pt" ? "/pt/about" : "/about";
   const boards = THEMES.map((theme) => ({
     slug: theme.slug,
     name: locale === "pt" ? theme.namePt : theme.name,
     rows: fiveRows(editions.get(`${theme.slug}:${featured.category}:${featured.sex}`)?.values()),
   }));
-  const title = locale === "pt" ? PT_TITLE : WHAT_IS_GSR.title;
+  const seasonLine = status.open
+    ? t.seasonOpen
+    : locale === "pt"
+      ? `A Season One abre em ${status.date} · Dezembro é um teste fechado`
+      : `Season One opens ${status.date} · December is a closed test`;
 
   return (
     <>
       <section className="md:grid md:min-h-[calc(100vh-4.5rem)] md:grid-cols-2">
-        <div className="relative">
-          <div className="relative h-40 md:absolute md:inset-0 md:h-auto">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0d3a48] via-[#14343a] to-[#07161c]" />
-            <video
-              className="absolute inset-0 h-full w-full object-cover"
-              src="/demo-waves/ocean.mp4"
-              poster="/demo-waves/ocean.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-            <svg className="absolute inset-x-0 bottom-0 h-16 w-full text-foam/90 md:h-24" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-              <path fill="currentColor" d="M0 180c160-70 280-70 440 0s280 70 440 0 280-70 440 0 120 50 120 50v90H0z" />
-              <path className="text-paper/30" fill="currentColor" d="M0 230c180-50 300-50 460 0s280 50 460 0 280-50 460 0 40 20 60 20v70H0z" />
-            </svg>
-          </div>
-          <div className="relative px-5 py-4 md:flex md:h-full md:items-end md:px-10 md:pb-36 md:pt-14">
-            <div className="md:text-[#f4efe6]">
-              <h1 className="max-w-xl font-serif text-3xl leading-tight text-ink md:text-5xl md:text-[#f4efe6]">{title}</h1>
-              <p className="mt-2 text-sm text-ink/75 md:text-[#f4efe6]/85">
-                {status.open
-                  ? t.seasonOpen
-                  : locale === "pt"
-                    ? `A Season One abre em ${status.date}. ${t.closedTest}`
-                    : `Season One opens ${status.date}. ${t.closedTest}`}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link href={submitHref} className="inline-flex min-h-12 items-center bg-ocean px-5 text-paper">
-                  {locale === "pt" ? "Enviar sua onda" : "Submit your wave"}
-                </Link>
-                <Link
-                  href="/judge"
-                  className="inline-flex min-h-12 items-center border border-ocean px-5 text-ocean md:border-[#f4efe6] md:text-[#f4efe6]"
-                >
-                  {t.judge}
-                </Link>
-              </div>
+        <div className="relative min-h-72 overflow-hidden bg-[#0d3a48] text-[#f4efe6] md:min-h-full">
+          <HeroBackdrop />
+          <div className="relative flex h-full flex-col justify-center px-5 py-8 md:px-10 md:py-14">
+            <h1 className="max-w-xl font-serif text-4xl leading-tight md:text-6xl">{t.homeHook}</h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#f4efe6]/90">{t.homeSupport}</p>
+            <p className="mt-3 text-xs tracking-wide text-[#e6d3b0]">{seasonLine}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={submitHref} className="inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
+                {t.submitWave}
+              </Link>
+              {/* /pt/judge does not exist. The English judge route stays. */}
+              <Link href="/judge" className="inline-flex min-h-12 items-center border border-[#f4efe6] bg-[#07161c]/75 px-5 text-[#f4efe6]">
+                {t.judge}
+              </Link>
             </div>
           </div>
         </div>
-        <div className="bg-paper px-5 pb-4 pt-2 md:px-8 md:py-10">
+        <div className="bg-paper px-5 py-4 md:px-8 md:py-10">
           <ModalityTabs
             boards={boards}
-            division={featured.label}
+            division={editionDivision(featured, locale)}
             slotOpen={t.slotOpen}
             beFirst={t.beFirst}
             submitHref={submitHref}

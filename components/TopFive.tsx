@@ -30,27 +30,27 @@ export function FiveList({
         <p className="text-sm text-ink/60">{division}</p>
       </header>
       <ol>
-        {rows.map((row) => (
-          <li key={row.place} className="flex min-h-12 items-center justify-between gap-3 border-t border-line px-4 first:border-t-0">
-            {row.name ? (
-              <>
-                <span className="min-w-0">
-                  <span className="mr-3 font-serif text-xl text-ocean">#{row.place}</span>
-                  <BoardName name={row.name} slug={row.slug ?? ""} publicProfile={row.publicProfile} />
-                </span>
-                <span className="shrink-0 font-serif text-xl">{row.points}</span>
-              </>
-            ) : row.place === 1 ? (
-              <Link href={submitHref} className="text-ocean">
+        {rows.map((row) =>
+          row.name ? (
+            <li key={row.place} className="flex min-h-12 items-center justify-between gap-3 border-t border-line px-4 first:border-t-0">
+              <span className="min-w-0">
+                <span className="mr-3 font-serif text-xl text-ocean">#{row.place}</span>
+                <BoardName name={row.name} slug={row.slug ?? ""} publicProfile={row.publicProfile} />
+              </span>
+              <span className="shrink-0 font-serif text-xl">{row.points}</span>
+            </li>
+          ) : row.place === 1 ? (
+            <li key={row.place} className="border-t border-line first:border-t-0">
+              <Link href={submitHref} className="flex min-h-12 w-full items-center px-4 text-ocean">
                 #1 {slotOpen} {beFirst}
               </Link>
-            ) : (
-              <span className="text-ink/45">
-                #{row.place} {slotOpen}
-              </span>
-            )}
-          </li>
-        ))}
+            </li>
+          ) : (
+            <li key={row.place} className="flex min-h-12 items-center border-t border-line px-4 text-ink/45 first:border-t-0">
+              #{row.place} {slotOpen}
+            </li>
+          ),
+        )}
       </ol>
     </section>
   );

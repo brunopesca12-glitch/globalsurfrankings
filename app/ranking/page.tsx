@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FiveList } from "@/components/TopFive";
+import { auth } from "@/lib/auth";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
+import { editionDivision, waveSubmitHref } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { seasonStatus } from "@/lib/season-status";
@@ -20,11 +22,14 @@ async function rankings(): Promise<Map<string, Map<string, RankingRow>>> {
 }
 
 export default async function RankingPage() {
-  const editions = await rankings();
-  const locale = await getLocale();
+  const [editions, locale, session] = await Promise.all([
+    rankings(),
+    getLocale(),
+    auth().catch(() => null),
+  ]);
   const t = copy(locale);
   const status = seasonStatus(new Date(), locale);
-  const submitHref = locale === "pt" ? "/pt/enter" : "/enter";
+  const submitHref = waveSubmitHref(locale, Boolean(session?.user));
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:py-12">
@@ -51,7 +56,7 @@ export default async function RankingPage() {
                   <FiveList
                     rows={fiveRows(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values())}
                     title={locale === "pt" ? theme.namePt : theme.name}
-                    division={edition.label}
+                    division={editionDivision(edition, locale)}
                     slotOpen={t.slotOpen}
                     beFirst={t.beFirst}
                     submitHref={submitHref}

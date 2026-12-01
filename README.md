@@ -37,6 +37,8 @@ npm test
 
 Open http://localhost:3000. Landing, the video gallery (`/videos`), the calendar, the Best Barrel world board (`/board/best-barrel`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
 
+The home hero draws a gradient and a wave until a real clip is added. Put the file at `public/hero/hero.mp4` and a still at `public/hero/hero.jpg`, then rebuild. The video plays muted, inline, and on a loop. `prefers-reduced-motion` shows only the still.
+
 ## Production (Vercel)
 
 The production build script is `prisma generate && node scripts/migrate-if-safe.mjs && next build`. `postinstall` also runs `prisma generate`. A Production deploy (`VERCEL_ENV=production`) applies committed migrations to `DATABASE_URL` before `next build`. A Preview deploy does not migrate `DATABASE_URL`. It migrates only when `PREVIEW_DATABASE_URL` is set, different from `DATABASE_URL`, and not the `database.invalid` placeholder. `DATABASE_URL` must already be set in the Vercel Production environment (Neon). It is not stored in this repo. The Preview environment needs its own `DATABASE_URL` (a separate Neon branch). Sharing the production URL with Preview lets preview code read and write production even when migrate is skipped.
