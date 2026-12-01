@@ -66,21 +66,21 @@ A Season One tem sete modalidades. Cada uma é um campeonato próprio, toda sema
 
 - Tubo
 - Aéreo
-- Onda grande — *Biggest Paddle-In Wave*: uma só categoria (a maior onda remada), apenas por remada, sem reboque; disputada nas quatro divisões, só para maiores de 18 anos.
+- Maior Onda Remada — *Biggest Paddle-In Wave*: uma só categoria (a maior onda remada), apenas por remada, sem reboque; disputada nas quatro divisões, só para maiores de 18 anos.
 - Onda pequena
 - Frontside
 - Backside
 - Piscina
 
-Há quatro divisões em cada modalidade, inclusive na Onda Grande: Open masculino, Open feminino, Masters 40+ masculino e Masters 40+ feminino. Open é aberto a partir de 13 anos — a idade mínima é de acesso, não uma divisão — salvo a Onda Grande, só 18+. Masters 40+ é a única divisão por idade.
+Há quatro divisões em cada modalidade, inclusive na Maior Onda Remada: Open masculino, Open feminino, Masters 40+ masculino e Masters 40+ feminino. Open é aberto a partir de 13 anos — a idade mínima é de acesso, não uma divisão — salvo a Maior Onda Remada, só 18+. Masters 40+ é a única divisão por idade.
 
-**Nota ao Dev:** use exatamente *Biggest Paddle-In Wave* como nome público da modalidade de onda grande (não “Best Big-Wave Surfer”). Não explique a regra por oposição a outro circuito ou marca.
+**Nota ao Dev:** use exatamente *Biggest Paddle-In Wave* como nome público da Maior Onda Remada (não “Best Big-Wave Surfer”). Não explique a regra por oposição a outro circuito ou marca.
 
 ## Founding Season e menores
 
 **Founding Season:** Quem cria perfil na Season One recebe o selo Founding Season. O selo é da temporada de fundação: não se transfere e não se emite depois que a temporada fecha.
 
-**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Onda Grande (*Biggest Paddle-In Wave*) é só para maiores de 18.
+**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. A Maior Onda Remada (*Biggest Paddle-In Wave*) é só para maiores de 18.
 
 ## [POSICAO_DO_DUELO]
 
