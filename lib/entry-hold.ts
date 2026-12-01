@@ -16,6 +16,32 @@ export function waveHeldForJudging(index: number, sealedJudgments: number): bool
   return sealedJudgments < (index + 1) * JUDGMENTS_PER_WAVE;
 }
 
+/** Judgments still required before this wave, oldest first, leaves the hold. */
+export function judgmentsStillRequired(index: number, sealedJudgments: number): number {
+  if (index < 0) return JUDGMENTS_PER_WAVE;
+  return Math.max(0, (index + 1) * JUDGMENTS_PER_WAVE - sealedJudgments);
+}
+
+/** The my-waves label and countdown. Quorum copy stays in lib/receipt.ts. */
+export function judgingHoldCopy(
+  remaining: number,
+  locale: "en" | "pt",
+): { label: string | null; counter: string } {
+  if (remaining <= 0) {
+    return { label: null, counter: locale === "pt" ? "Sua onda entrou." : "Your wave is in." };
+  }
+  const label = locale === "pt" ? "Retida até julgar." : "Held until you judge.";
+  const counter =
+    remaining === 1
+      ? locale === "pt"
+        ? "Falta 1."
+        : "1 left."
+      : locale === "pt"
+        ? `Faltam ${remaining}.`
+        : `${remaining} left.`;
+  return { label, counter };
+}
+
 export function heldSubmissionIds<T extends { id: string }>(
   submissionsOldestFirst: readonly T[],
   sealedJudgments: number,
@@ -40,6 +66,27 @@ export async function sealedJudgmentCounts(db: HoldDb, userIds: readonly string[
     counts.set(ballot.userId, (counts.get(ballot.userId) ?? 0) + 1);
   }
   return counts;
+}
+
+export async function judgingHoldByEntry(
+  db: HoldDb,
+  userId: string,
+): Promise<Map<string, { held: boolean; remaining: number }>> {
+  const [waves, counts] = await Promise.all([
+    db.entry.findMany({
+      where: { athlete: { userId }, status: { in: ["SUBMITTED", "PLACED"] } },
+      select: { id: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    sealedJudgmentCounts(db, [userId]),
+  ]);
+  const sealed = counts.get(userId) ?? 0;
+  const states = new Map<string, { held: boolean; remaining: number }>();
+  waves.forEach((wave, index) => {
+    const remaining = judgmentsStillRequired(index, sealed);
+    states.set(wave.id, { held: remaining > 0, remaining });
+  });
+  return states;
 }
 
 export async function loadHeldSubmissionIds(db: HoldDb = prisma, userIds: readonly string[]): Promise<Set<string>> {

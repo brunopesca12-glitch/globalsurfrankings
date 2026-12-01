@@ -10,7 +10,7 @@ import { isoWeek } from "@/lib/iso-week";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
-import { comparisonWatchAllows, entryIdFromWatchSrc, setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
+import { comparisonWatchAllows, entryIdFromWatchSrc, rankWatchBallotId, setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
@@ -793,7 +793,8 @@ export async function ballotIdForRankedClip(
 ): Promise<string | null> {
   for (const ballotId of openBallotIds) {
     const session = await loadRankSession(userId, ballotId);
-    if (session?.cards.some((card) => entryIdFromWatchSrc(card.src) === entryId)) return ballotId;
+    const card = session?.cards.find((item) => entryIdFromWatchSrc(item.src) === entryId);
+    if (card) return rankWatchBallotId(card.key, ballotId);
   }
   return null;
 }
@@ -812,8 +813,7 @@ export async function saveRankingOrder(
   const pairs = session.cards.map((card) => {
     const entryId = entryIdFromWatchSrc(card.src);
     if (!entryId) return null;
-    const ballotForClip = card.key.startsWith("b:") ? card.key.slice(2) : ballotId;
-    return { ballotId: ballotForClip, entryId };
+    return { ballotId: rankWatchBallotId(card.key, ballotId), entryId };
   });
   if (pairs.some((pair) => !pair)) return "rejected";
   if (!setWatchAllows(pairs as { ballotId: string; entryId: string }[], cookies, userId, watchSecret(), now)) return "rejected";

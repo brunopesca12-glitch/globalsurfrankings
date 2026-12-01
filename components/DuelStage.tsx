@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat, type GuestAnswer } from "@/app/actions/feed";
 import { flagPublished, type FlagState } from "@/app/actions/review";
+import { SignOutButton } from "@/components/SignOutButton";
 import type { EyeSnapshot } from "@/lib/eye-record";
 import type { FeedCard, GuestDuel } from "@/lib/feed";
 import { feedWatchToken } from "@/lib/duel-token";
@@ -12,20 +13,26 @@ import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
+const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col bg-[#07161c] text-[#f4efe6]";
+
 type Side = "LEFT" | "RIGHT";
 
 function Clip({
   src,
   active,
   onDone,
+  onFail,
 }: {
   src: string;
   active: boolean;
   onDone: () => void;
+  onFail: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const done = useRef(onDone);
+  const fail = useRef(onFail);
   done.current = onDone;
+  fail.current = onFail;
 
   useEffect(() => {
     const node = ref.current;
@@ -39,10 +46,11 @@ function Clip({
   return (
     <video
       ref={ref}
-      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
-      src={src}
+      className={`absolute inset-0 h-full w-full bg-black object-contain ${active ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}
+      src={src || undefined}
       muted
       playsInline
+      controls={active}
       autoPlay={active}
       preload="auto"
       onEnded={() => {
@@ -50,6 +58,7 @@ function Clip({
       }}
       onError={() => {
         if (!active) return;
+        fail.current();
         window.setTimeout(() => done.current(), 2800);
       }}
     />
@@ -103,19 +112,25 @@ function ReportWave({ ballotId }: { ballotId: string }) {
 function Chrome({
   eye,
   label,
+  locale,
 }: {
   eye: EyeSnapshot | null;
   label: string;
+  locale: Locale;
 }) {
+  const t = copy(locale);
   return (
     <div className="flex items-center justify-between gap-3 px-4 pt-4 text-xs uppercase tracking-[0.18em]">
       <Link href="/lineup" className="text-[#e6d3b0]">
         The Lineup
       </Link>
       <p>{label}</p>
-      <Link href="/eye" className="text-[#f4efe6]/80">
-        {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : "Eye"}
-      </Link>
+      <div className="flex items-center gap-3">
+        <Link href="/eye" className="text-[#f4efe6]/80">
+          {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : "Eye"}
+        </Link>
+        <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="uppercase tracking-[0.18em] text-[#f4efe6]" />
+      </div>
     </div>
   );
 }
@@ -135,21 +150,21 @@ export function JudgeFeed({
   const [card, setCard] = useState(initial);
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
-  const [seenB, setSeenB] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [score, setScore] = useState(eye);
   const [confidence, setConfidence] = useState<{ commitId: string; card: FeedCard } | null>(null);
   const [dwell, setDwell] = useState(false);
+  const [failed, setFailed] = useState<"A" | "B" | null>(null);
 
   const token = feedWatchToken(card);
 
   useEffect(() => {
     setShowing("A");
     setSeenA(false);
-    setSeenB(false);
     setNote(null);
     setDwell(false);
+    setFailed(null);
     const timer = window.setTimeout(() => setDwell(true), WATCH_FLOOR_MS);
     return () => window.clearTimeout(timer);
   }, [token]);
@@ -160,6 +175,10 @@ export function JudgeFeed({
     try {
       if (card.kind === "live") {
         const result = await voteLive(card.ballotId, side === "LEFT" ? "left" : "right");
+        if (!result.ok) {
+          setNote(t.notSaved);
+          return;
+        }
         if (result.eye) setScore(result.eye);
         if (result.commitId) setConfidence({ commitId: result.commitId, card: result.card });
         else {
@@ -168,6 +187,10 @@ export function JudgeFeed({
         }
       } else if (card.kind === "calibration") {
         const result = await voteCalibration(card.duelId, side);
+        if (!result.ok) {
+          setNote(t.notSaved);
+          return;
+        }
         setNote(result.correct ? "That's the higher wave." : "The key says the other one.");
         if (result.eye) setScore(result.eye);
         window.setTimeout(() => setCard(result.card), 700);
@@ -194,8 +217,12 @@ export function JudgeFeed({
     setBusy(true);
     try {
       const result = await voteSeat(card.ballotId);
+      if (!result.ok) {
+        setNote(t.notSaved);
+        return;
+      }
       if (result.eye) setScore(result.eye);
-      setNote(result.sealed ? "First place. Sealed." : "That place was not saved.");
+      setNote(result.sealed ? "First place. Sealed." : t.notSaved);
       setCard(result.card);
     } finally {
       setBusy(false);
@@ -204,8 +231,8 @@ export function JudgeFeed({
 
   if (card.kind === "idle") {
     return (
-      <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
-        <Chrome eye={score} label="Judge" />
+      <section className={feedShell}>
+        <Chrome eye={score} label="Judge" locale={locale} />
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Nothing assigned</p>
           <h1 className="mt-3 font-serif text-5xl leading-none">{t.quiet}</h1>
@@ -220,15 +247,17 @@ export function JudgeFeed({
 
   const leftSrc = card.kind === "seat" ? card.src : card.leftSrc;
   const rightSrc = card.kind === "live" || card.kind === "calibration" ? card.rightSrc : "";
-  const unlocked = (card.kind === "seat" ? seenA : seenA && seenB) && dwell;
+  // The server opens a vote 10 seconds after the clips are served. It does not wait for the file to end.
+  const unlocked = dwell;
 
   return (
-    <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
-      <Chrome eye={score} label={card.kind === "calibration" ? "Eye check" : "Blind"} />
-      <div className="relative min-h-0 flex-1">
+    <section className={feedShell}>
+      <Chrome eye={score} label={card.kind === "calibration" ? "Eye check" : "Blind"} locale={locale} />
+      <div className="relative min-h-[52vh] flex-1">
         <Clip
           src={leftSrc}
           active={showing === "A"}
+          onFail={() => setFailed("A")}
           onDone={() => {
             setSeenA(true);
             if (card.kind !== "seat") setShowing("B");
@@ -238,8 +267,14 @@ export function JudgeFeed({
           <Clip
             src={rightSrc}
             active={showing === "B"}
-            onDone={() => setSeenB(true)}
+            onFail={() => setFailed("B")}
+            onDone={() => undefined}
           />
+        ) : null}
+        {failed === showing ? (
+          <p className="absolute inset-x-6 top-1/2 z-20 -translate-y-1/2 text-center text-sm text-[#f4efe6]" role="status">
+            {t.videoUnavailable}
+          </p>
         ) : null}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07161c]/80 to-transparent" />
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
@@ -386,8 +421,8 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
       </div>
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0">
-          <Clip src={duel.leftSrc} active={showing === "A"} onDone={() => { setSeenA(true); setShowing("B"); }} />
-          <Clip src={duel.rightSrc} active={showing === "B"} onDone={() => setSeenB(true)} />
+          <Clip src={duel.leftSrc} active={showing === "A"} onFail={() => undefined} onDone={() => { setSeenA(true); setShowing("B"); }} />
+          <Clip src={duel.rightSrc} active={showing === "B"} onFail={() => undefined} onDone={() => setSeenB(true)} />
         </div>
         <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
       </div>
