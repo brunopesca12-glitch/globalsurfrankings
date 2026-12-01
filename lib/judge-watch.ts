@@ -162,3 +162,11 @@ export function entryIdFromWatchSrc(src: string): string | null {
   const match = /^\/judge\/media\/watch\/([A-Za-z0-9_-]+)$/.exec(src);
   return match?.[1] ?? null;
 }
+
+/**
+ * The ballot id a ranking save looks up for this card.
+ * A ballot card uses its own id. A peer uses the open ballot on the page.
+ */
+export function rankWatchBallotId(cardKey: string, anchorBallotId: string): string {
+  return cardKey.startsWith("b:") ? cardKey.slice(2) : anchorBallotId;
+}

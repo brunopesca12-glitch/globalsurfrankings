@@ -3,6 +3,7 @@ import {
   comparisonWatchAllows,
   rememberWatch,
   setWatchAllows,
+  rankWatchBallotId,
   watchCookieName,
   watchCookieOptions,
   watchRequired,
@@ -90,5 +91,7 @@ describe("one cookie per clip", () => {
     expect(watchCookieOptions().path).toBe("/");
     expect(watchCookieOptions().maxAge).toBe(2 * 60 * 60);
     expect(watchCookieName(secret, "judge-1", "ballot-1", "drawn").startsWith(WATCH_COOKIE_PREFIX)).toBe(true);
+    expect(rankWatchBallotId("b:sealed-1", "open-1")).toBe("sealed-1");
+    expect(rankWatchBallotId("p:peer-1", "open-1")).toBe("open-1");
   });
 });

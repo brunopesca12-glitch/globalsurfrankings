@@ -54,27 +54,27 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
   });
   const asDrawn = openPairs.find((ballot) => ballot.entryId === entryId);
   const openId = asProbe?.id ?? asDrawn?.id ?? openPairs[0]?.id ?? null;
-  const rankBallotId =
-    openId || decision.status === 200
-      ? null
-      : await ballotIdForRankedClip(
-          session.user.id,
-          entryId,
-          ballots.filter((ballot) => ballot.status === "OPEN").map((ballot) => ballot.id),
-        );
-  if (decision.status === 404 && !rankBallotId) return new Response("Not found", { status: 404, headers: decision.headers });
-  const logMinor = minor && (decision.status === 200 || Boolean(rankBallotId));
+  const drawnHere = asDrawn?.id != null && asDrawn.id === openId;
+  const rankBallotId = drawnHere
+    ? null
+    : await ballotIdForRankedClip(
+        session.user.id,
+        entryId,
+        ballots.filter((ballot) => ballot.status === "OPEN").map((ballot) => ballot.id),
+      );
+  if (decision.status === 404 && !openId && !rankBallotId) {
+    return new Response("Not found", { status: 404, headers: decision.headers });
+  }
+  const logMinor = minor && (decision.status === 200 || Boolean(rankBallotId) || Boolean(openId));
   if (logMinor && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);
   if (logMinor) await recordJudgeMinorAccess(session.user.id, entryId);
-  const ballotId = openId ?? rankBallotId;
-  if (ballotId) {
-    const jar = await cookies();
-    rememberWatch(jar, {
-      userId: session.user.id,
-      ballotId,
-      entryId,
-      secret: watchSecret(),
-    });
+  const jar = await cookies();
+  const secret = watchSecret();
+  if (openId) {
+    rememberWatch(jar, { userId: session.user.id, ballotId: openId, entryId, secret });
+  }
+  if (rankBallotId && rankBallotId !== openId) {
+    rememberWatch(jar, { userId: session.user.id, ballotId: rankBallotId, entryId, secret });
   }
   return withPrivate(await respondWithVideo(entry.videoUrl, request, entry.id));
 }

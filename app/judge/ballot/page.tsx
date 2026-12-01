@@ -26,6 +26,12 @@ export default async function BallotPage({
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
   if (!queue.onboarded) redirect("/judge/welcome");
+  const saveError =
+    query.error === "1" ? (
+      <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
+        {t.notSaved}
+      </p>
+    ) : null;
 
   if (query.sealed === "1") {
     const latest = await prisma.ballot.findFirst({
@@ -68,6 +74,7 @@ export default async function BallotPage({
   if (!queue.ballot) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
+        {saveError}
         <h1 className="font-serif text-5xl">{t.nothing}</h1>
         <p className="mt-4 text-lg text-ink/75">{t.nothingBody}</p>
         <Link href="/judge" className="mt-6 inline-block text-ocean">
@@ -82,6 +89,7 @@ export default async function BallotPage({
   if (!ranking || ranking.cards.length < 2) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
+        {saveError}
         <h1 className="font-serif text-5xl">{only ? t.onlyOne : t.nothing}</h1>
         {only && !judgeAccessSecret() ? (
           <p className="mt-4 border border-line bg-white px-3 py-3 text-sm" role="status">
@@ -108,7 +116,7 @@ export default async function BallotPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
-      {query.error === "1" ? <p className="mb-4 text-sm text-stamp">{t.notSaved}</p> : null}
+      {saveError}
       {judgeAccessSecret() ? null : (
         <p className="mb-4 border border-line bg-white px-3 py-3 text-sm" role="status">
           {minorVideoUnavailableMessage(locale)}
