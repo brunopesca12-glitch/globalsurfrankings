@@ -25,7 +25,7 @@ describe("contest notice", () => {
     expect(place).toBeGreaterThan(-1);
     expect(place).toBeLessThan(contest);
     expect(contest).toBeLessThan(points);
-    expect(rules).toContain("How a result stands will be published here before the season opens.");
+    expect(rules).not.toContain("How a result stands will be published here before the season opens.");
     expect(rules).toContain("You cannot appeal a place because you disagree with how the waves were compared.");
     expect(rules).toContain("You then have seven days to write a defense at /account/defense, also linked from your profile.");
     expect(rules).toContain("A published place is not re-judged.");
@@ -39,7 +39,7 @@ describe("contest notice", () => {
     expect(place).toBeGreaterThan(-1);
     expect(place).toBeLessThan(contest);
     expect(contest).toBeLessThan(points);
-    expect(rules).toContain("Como um resultado se confirma será publicado aqui antes da abertura da temporada.");
+    expect(rules).not.toContain("Como um resultado se confirma será publicado aqui antes da abertura da temporada.");
     expect(rules).toContain("Não cabe recurso contra um lugar porque você discorda de como as ondas foram comparadas.");
     expect(rules).toContain("Uma penalidade sem registro não vale.");
   });
@@ -75,7 +75,8 @@ describe("contest notice", () => {
     const pt = html(createElement(PtConstitutionPage));
     expect(en).toContain("The public version will be v1.2.");
     expect(en).toContain('href="/rules"');
-    expect(en).toContain('href="/documentos"');
+    expect(en).not.toContain('href="/documentos"');
+    expect(pt).not.toContain('href="/documentos"');
     expect(en).toContain(">Rules</a>.");
     expect(pt).toContain("em 1º de janeiro de 2027.");
     expect(pt).toContain('href="/pt/rules"');

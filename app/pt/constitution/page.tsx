@@ -15,13 +15,6 @@ export default function PtConstitutionPage() {
           Até lá, as regras que valem no site estão em{" "}
           <Link href="/pt/rules" className="text-ocean hover:underline">Regras</Link>.
         </p>
-        <p>
-          Os documentos complementares aparecerão em{" "}
-          <Link href="/documentos" className="text-ocean hover:underline">
-            /documentos
-          </Link>{" "}
-          quando tiverem sido aprovados para publicação.
-        </p>
       </div>
     </div>
   );

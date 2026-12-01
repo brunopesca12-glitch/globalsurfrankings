@@ -55,7 +55,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Which weeks count?",
-        a: `Your best ${SEASON_COUNTING_WEEKS} weekly scores in that modality and division. Points from before Season One do not count. A week from another modality is not added in.`,
+        a: `Your best ${SEASON_COUNTING_WEEKS} weekly points in that modality and division. Points from before Season One do not count. A week from another modality is not added in.`,
       },
       {
         q: "How is my division chosen?",
@@ -75,7 +75,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is the verdict?",
-        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday. How a result stands will be set out in the Rules before the season opens.",
+        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday.",
       },
       {
         q: "Can I contest a result?",
@@ -102,7 +102,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What are the Eye levels?",
-        a: `The score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the check comparisons weigh 40%. The eye score does not change the season ranking.`,
+        a: `The eye score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the check comparisons weigh 40%. The eye score does not change the season ranking.`,
       },
       {
         q: "Who hosts Monday?",

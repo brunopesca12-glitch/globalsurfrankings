@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
+import { controllerLabel } from "@/lib/public-site";
 
 export const metadata: Metadata = { title: "Privacy Policy", alternates: languageAlternates("/privacy") };
 
 export default function PrivacyPage() {
   const adultsOnly = readMinimumAge() === 18;
+  const controller = controllerLabel("en");
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
       <p>Draft — under legal review; final version before launch</p>
@@ -24,7 +26,7 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">Controller</h2>
         <p>
           GSR — Global Surf Rankings (gsr.surf, globalsurfrankings.com and related domains) is operated in his own name
-          by the individual {"{{CONTROLADOR_NOME}}"}, resident in Brazil. He is the controller of the personal data
+          by the individual {controller}, resident in Brazil. He is the controller of the personal data
           described here (LGPD, art. 5, VI). There is no company yet. &ldquo;GSR&rdquo; and &ldquo;Global Surf
           Rankings&rdquo; are not a company.
         </p>
@@ -33,7 +35,7 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Encarregado (DPO)</h2>
         <p>
-          The operator himself, {"{{CONTROLADOR_NOME}}"}, acts as encarregado. Channel: privacy@gsr.surf.
+          The operator himself, {controller}, acts as encarregado. Channel: privacy@gsr.surf.
         </p>
       </section>
 
@@ -104,10 +106,10 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Video checks</h2>
         <p>
-          Frames from an upload may be sent to a vision model to see whether the clip fits the title. A clear miss is
-          refused. An unsure read is kept and marked pending review. If that check is not configured, the wave is
-          still accepted and marked pending review. We do not use the frames to train a public model of our own. The
-          provider processes the frames to answer that check.
+          Every wave is accepted and goes to human review. An automatic check of frames from the file will be turned
+          on later. If that check is not configured, the wave is still accepted and marked pending review. We do not
+          use the frames to train a public model of our own. When that check is on, the provider processes the frames
+          to answer it.
         </p>
       </section>
 

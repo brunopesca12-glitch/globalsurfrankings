@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
-import Link from "next/link";
 import { TERMS_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of Use", alternates: languageAlternates("/terms") };
@@ -102,11 +101,7 @@ export default function TermsPage() {
           Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). You
           compare waves. You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a wave from your own crew or a declared clubmate, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
-          not ranked and waits until the next Monday. How a result stands will be set out in the{" "}
-          <Link href="/rules" className="text-ocean hover:underline">
-            Rules
-          </Link>{" "}
-          before the season opens. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
+          not ranked and waits until the next Monday. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
           are not named. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
           vote, the duel tallies, and the hashes anyone can recompute.
         </p>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { THEMES } from "@/lib/catalogue";
-import { SEASON_ONE, mondayCount } from "@/lib/seasons";
+import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
 import { EDITIONS } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
@@ -45,7 +45,7 @@ export default async function AboutPage() {
         <div className="mx-auto grid max-w-6xl md:grid-cols-2">
           {[
             ["Free", "Entry is free. No membership and no banked waves."],
-            ["Points", "Season points and ranking status are what a surfer can see today. Your ten best weekly scores decide the season."],
+            ["Points", "Season points and ranking status are what a surfer can see today. Your ten best weekly points decide the season."],
           ].map(([title, body]) => (
             <div key={title} className="border-line px-5 py-10 md:border-r md:last:border-r-0">
               <p className="font-serif text-5xl text-ocean">{title}</p>
@@ -61,7 +61,7 @@ export default async function AboutPage() {
           <p className="mt-4 leading-relaxed text-ink/80">
             At GSR, a modality is a tournament: one dimension of surfing, with its own board and its own points, open
             every week from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. One wave per week in
-            each modality. Submit your best wave each week, one per modality. Your ten best weekly scores in that
+            each modality. Submit your best wave each week, one per modality. Your ten best weekly points in that
             modality decide its season. The wave may have been ridden anywhere.
           </p>
           <p className="mt-4 leading-relaxed text-ink/80">
@@ -71,7 +71,7 @@ export default async function AboutPage() {
         <blockquote className="border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;A wave does not receive a score. It receives a place.&rdquo;</p>
           <p className="mt-4 text-sm text-ink/70">
-            Judges compare waves. How a result stands will be set out in the Rules before the season opens.
+            Judges compare waves.
           </p>
         </blockquote>
       </section>
@@ -107,7 +107,7 @@ export default async function AboutPage() {
       <section className="mx-auto max-w-6xl px-5 py-16">
         <h2 className="font-serif text-4xl">Points first.</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-          Season points are live. Your ten best weekly scores in a modality decide that season.
+          Season points open on {longDate(SEASON_ONE.startsOn)}. Your ten best weekly points in a modality decide that season.
         </p>
         <Link href="/ranking" className="mt-6 inline-block border border-ocean px-4 py-2 text-ocean">
           See the rankings

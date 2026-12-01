@@ -8,6 +8,15 @@ export function operatorName(env: NodeJS.ProcessEnv = process.env): string {
   return (env.GSR_OPERATOR_NAME ?? "").trim();
 }
 
+/** Visible controller name. The env value wins; otherwise the page shows that the name is still open. */
+export function controllerLabel(locale: "en" | "pt", env: NodeJS.ProcessEnv = process.env): string {
+  const name = operatorName(env);
+  if (name) return name;
+  return locale === "pt"
+    ? "[Nome do controlador a confirmar antes do lançamento]"
+    : "[Controller name to be confirmed before launch]";
+}
+
 /** Kept so an old flag cannot turn a form back on. The sponsors page does not read it. */
 export function sponsorFormEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   const flag = (env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED ?? "").trim().toLowerCase();

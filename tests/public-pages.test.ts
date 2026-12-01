@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { AUDIENCE_LINKS, FOOTER_LINKS, HEADER_LINKS, staticSitemapPaths } from "@/lib/public-site";
+import { AUDIENCE_LINKS, FOOTER_LINKS, HEADER_LINKS, controllerLabel, staticSitemapPaths } from "@/lib/public-site";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 import FaqPage from "@/app/faq/page";
 import JudgesPage from "@/app/judges/page";
@@ -121,7 +121,8 @@ describe("public audience pages", () => {
     expect(judges).not.toMatch(/\b7\b/);
     expect(judges).not.toContain("streak");
     expect(judges).not.toContain("8 ballots");
-    expect(faq).toContain("before the season opens");
+    expect(faq).toContain("it waits until the next Monday.");
+    expect(faq).not.toContain("before the season opens");
     expect(faq).toContain("Monday host");
     expect(faq).toContain("Shorebreak");
     expect(faq).toContain("Golden Eye");
@@ -229,7 +230,8 @@ describe("public audience pages", () => {
     }
     expect(privacy).toContain("Version 2026-11-29");
     expect(privacy).not.toContain("2026-11-26");
-    expect(privacy).toContain("{{CONTROLADOR_NOME}}");
+    expect(privacy).toContain(controllerLabel("en"));
+    expect(privacy).not.toContain("{{CONTROLADOR_NOME}}");
     expect(privacy).toContain("acts as encarregado");
     expect(privacy).toContain("LGPD art. 33");
     expect(privacy).toContain("The lawful basis and safeguards will be named here before launch.");

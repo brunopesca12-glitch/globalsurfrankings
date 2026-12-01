@@ -23,7 +23,7 @@ export default function RulesPage() {
           divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. Biggest Paddle-In Wave is open from age 18. Your ten best
-          weekly scores in that modality decide its season. Champions are crowned{" "}
+          weekly points in that modality decide its season. Champions are crowned{" "}
           {SEASON_ONE.galaLabel}.
         </p>
         <ol className="mt-4 list-decimal space-y-2 pl-5">
@@ -45,9 +45,9 @@ export default function RulesPage() {
           shape: a Wave Pool entry belongs in Wave Pool, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
-          wave by surfers who are 18 or older, and a small-wave performance stays small. The
-          site watches frames from the file. A clear miss is refused. An unsure read is accepted and marked for
-          review. If that check is not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
+          wave by surfers who are 18 or older, and a small-wave performance stays small. Every wave is accepted and
+          goes to human review. An automatic check of frames from the file will be turned on later. If that check is
+          not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
           current-season footage. Reposting an old or already published wave leads to a ban.
         </p>
       </section>
@@ -56,7 +56,6 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Place, then points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time.
-          How a result stands will be published here before the season opens.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a wave from your own crew or a declared clubmate, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show the surfer.
@@ -77,8 +76,8 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
-          other entrant. The winner&apos;s base is 100 × √(S/100). A weekly score is that modality&apos;s points for
-          the week (Monday to Sunday, UTC, which is Sunday 21:00 to Sunday 20:59, São Paulo time). Your ten best weekly scores in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
+          other entrant. The winner&apos;s base is 100 × √(S/100). Weekly points are that modality&apos;s points for
+          the week (Monday to Sunday, UTC, which is Sunday 21:00 to Sunday 20:59, São Paulo time). Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
       </section>
