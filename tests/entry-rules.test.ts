@@ -11,7 +11,6 @@ const small = THEMES.find((theme) => theme.slug === "best-small-wave")!;
 const pool = THEMES.find((theme) => theme.slug === "wave-pool")!;
 
 const base = {
-  dutyCurrent: true,
   environment: "OCEAN" as const,
   theme: tube,
   category: "OPEN" as const,
@@ -66,8 +65,8 @@ describe("category", () => {
 });
 
 describe("entry gate", () => {
-  it("blocks an athlete whose judging duty is not current", () => {
-    expect(decideEntry({ ...base, dutyCurrent: false })).toEqual({ ok: false, code: "DUTY" });
+  it("accepts a wave while judging ballots are still open", () => {
+    expect(decideEntry(base).ok).toBe(true);
   });
 
   it("allows one wave per modality per ISO week, and Wave Pool uses the same cap", () => {

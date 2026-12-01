@@ -8,6 +8,7 @@ import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
@@ -31,13 +32,18 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
     },
     orderBy: { createdAt: "asc" },
   });
+  const held = await loadHeldSubmissionIds(
+    prisma,
+    entries.map((entry) => entry.athlete.userId),
+  );
+  const visible = entries.filter((entry) => !held.has(entry.id));
 
-  const entrants = entries.length;
+  const entrants = visible.length;
   const placedAthletes = placedAthleteCount(
     entries.map((entry) => ({ athleteId: entry.athleteId, placed: entry.placement != null })),
   );
-  const verdicts = await collegeVerdictMap(entries.filter((entry) => entry.placement).map((entry) => entry.id));
-  const placed = entries
+  const verdicts = await collegeVerdictMap(visible.filter((entry) => entry.placement).map((entry) => entry.id));
+  const placed = visible
     .filter((entry) => entry.placement)
     .sort((a, b) => a.placement!.place - b.placement!.place)
     .map((entry) => ({
@@ -51,7 +57,7 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       verdicts: verdicts.get(entry.id) ?? [],
     }));
 
-  const pending = entries.filter((entry) => !entry.placement);
+  const pending = visible.filter((entry) => !entry.placement);
   return { theme, entrants, placedAthletes, placed, pending };
 }
 
@@ -97,16 +103,21 @@ export async function getSeasonRankings() {
       theme: { select: { slug: true } },
     },
   });
+  const held = await loadHeldSubmissionIds(
+    prisma,
+    entries.map((entry) => entry.athlete.userId),
+  );
+  const visible = entries.filter((entry) => !held.has(entry.id));
 
   const field = new Map<string, number>();
-  for (const entry of entries) {
+  for (const entry of visible) {
     const key = `${entry.themeId}:${entry.category}:${entry.sex}`;
     field.set(key, (field.get(key) ?? 0) + 1);
   }
 
   const scored = new Map<string, SeasonScoreInput[]>();
   const identity = new Map<string, Omit<RankingRow, "points" | "results">>();
-  for (const entry of entries) {
+  for (const entry of visible) {
     if (!entry.placement) continue;
     const contestKey = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
     const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;

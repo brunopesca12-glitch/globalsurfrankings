@@ -14,7 +14,6 @@ const tube = THEMES[0]!;
 const pool = THEMES.find((theme) => theme.slug === "wave-pool")!;
 
 const openEntry = {
-  dutyCurrent: true,
   environment: "OCEAN" as const,
   theme: tube,
   category: "OPEN" as const,
