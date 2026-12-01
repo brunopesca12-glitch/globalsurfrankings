@@ -446,6 +446,7 @@ export function EntryForm({
           You already entered a wave in {selected.name} this week.
         </p>
       ) : null}
+      <p className="font-serif text-3xl">1</p>
       <label className="block text-sm">
         Title in your division
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
@@ -491,6 +492,7 @@ export function EntryForm({
           {poolChoiceLabel}
         </label>
       </fieldset>
+      <p className="font-serif text-3xl">2</p>
       <label className="block text-sm">
         {t.videoFile}
         <input
@@ -518,6 +520,7 @@ export function EntryForm({
         Break
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
+      <p className="font-serif text-3xl">3</p>
       <label className="flex items-start gap-2 text-sm">
         <input
           className="mt-1"
@@ -598,7 +601,7 @@ export function EntryForm({
           </div>
         </div>
       ) : null}
-      <button className={button} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
+      <button className={`${button} min-h-12 w-full text-base`} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
         {busy ? t.checking : t.enterWave}
       </button>
     </form>

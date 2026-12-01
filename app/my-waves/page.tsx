@@ -58,6 +58,9 @@ export default async function MyEntriesPage() {
         <Link href="/enter" className="text-ocean">
           Enter a wave
         </Link>
+        <Link href="/judge" className="ml-4 text-ocean">
+          {t.judgeNow}
+        </Link>
       </p>
       <ul className="mt-8 space-y-3">
         {athlete.entries.map((entry) => {

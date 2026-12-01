@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
@@ -66,8 +67,22 @@ export default async function EnterPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
+      <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Enter">
+        <Link href="/ranking" className="text-ocean">{t.rankings}</Link>
+        <Link href="/lineup" className="text-ocean">{t.lineup}</Link>
+        <Link href="/judge" className="text-ocean">{t.judge}</Link>
+      </nav>
+      <p className="mt-6 text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
       <h1 className="mt-2 font-serif text-5xl">{t.enterTitle}</h1>
+      <aside className="mt-6 border border-line bg-white px-4 py-4">
+        <p className="font-serif text-2xl">{t.judge}</p>
+        <p className="mt-2 text-sm text-ink/75">
+          {queue.pending === 1 ? t.leftOne : `${queue.pending} ${t.leftMany}`}
+        </p>
+        <Link href="/judge/ballot" className="mt-3 inline-flex min-h-12 items-center text-ocean">
+          {t.judgeNow}
+        </Link>
+      </aside>
       <p className="mt-4 text-ink/75">
         {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
         {String(week.isoWeek).padStart(2, "0")}.

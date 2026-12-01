@@ -148,6 +148,25 @@ describe("public audience pages", () => {
     expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
   });
 
+  it("keeps the enter page fields and adds the judging card", () => {
+    const enter = readFileSync("app/enter/page.tsx", "utf8");
+    const form = readFileSync("components/Forms.tsx", "utf8");
+    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    expect(enter).toContain('href="/ranking"');
+    expect(enter).toContain('href="/lineup"');
+    expect(enter).toContain('href="/judge"');
+    expect(enter).toContain('href="/judge/ballot"');
+    expect(enter).toContain("t.judgeNow");
+    expect(form).toContain("min-h-12 w-full");
+    expect(form).toContain(">1</p>");
+    expect(form).toContain(">2</p>");
+    expect(form).toContain(">3</p>");
+    expect(form).toContain('name="theme"');
+    expect(form).toContain('name="video"');
+    expect(waves).toContain("t.judgeNow");
+    expect(waves).toContain('href="/enter"');
+  });
+
   it("puts the home definition first and the duel below it", () => {
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     const page = readFileSync("app/page.tsx", "utf8");
