@@ -16,7 +16,7 @@ function longDatePt(iso: string): string {
 }
 
 const seasonRange = `${longDatePt(SEASON_ONE.startsOn).replace(/ de \d{4}$/, "")} a ${longDatePt(SEASON_ONE.endsOn)}`;
-const week = "segunda a domingo, UTC (domingo 21:00 a domingo 20:59, horário de São Paulo)";
+const week = "de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00)";
 const clock = "12:00, horário de São Paulo";
 const free = "A inscrição é gratuita.";
 const modality =
@@ -77,7 +77,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
             <span className="font-medium text-ink">Você envia uma onda.</span> Envie sua melhor onda a cada semana, uma
-            por modalidade. A semana vai de {week}. O arquivo é o que a câmera viu — sem cortes, sem música, sem letra
+            por modalidade. A semana corre {week}. O arquivo é o que a câmera viu — sem cortes, sem música, sem letra
             na tela. A mesma onda não pode entrar em duas modalidades. {camera}
           </li>
           <li>
@@ -96,7 +96,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         </ol>
       </section>
       <p className="mt-12 border border-line bg-foam px-4 py-4 text-lg leading-relaxed">
-        A semana vai de {week}. Os quadros saem toda segunda às {clock}.
+        A semana corre {week}. Os quadros saem toda segunda às {clock}.
       </p>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Sete modalidades, quatro divisões</h2>
@@ -159,7 +159,7 @@ export function PtSponsors() {
             graça, com o filme de uma onda. {free} De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
             privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
             surfistas de 18 anos ou mais. Juízes comparam as ondas. Envie sua melhor onda a cada semana, uma por
-            modalidade. {modality} A semana vai de {week}. Os quadros saem toda segunda às {clock}.
+            modalidade. {modality} A semana corre {week}. Os quadros saem toda segunda às {clock}.
           </p>
           <p>
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no
@@ -236,7 +236,7 @@ export function PtJudges() {
             em público.
           </p>
           <p>
-            A semana vai de {week}. Os quadros saem toda segunda às {clock}.
+            A semana corre {week}. Os quadros saem toda segunda às {clock}.
           </p>
         </div>
       </section>
@@ -305,7 +305,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">A onda</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda crua, não publicada. Envie sua melhor onda a cada semana, uma por modalidade. A semana vai de {week}.
+          Uma onda crua, não publicada. Envie sua melhor onda a cada semana, uma por modalidade. A semana corre {week}.
           O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV, até{" "}
           {maxMb} MB. O mesmo arquivo não pode ser inscrito duas vezes, nem numa segunda modalidade, inclusive uma cópia
           salva de novo, cortada ou recortada.
@@ -477,7 +477,7 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
           piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. A
-          semana vai de {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
+          semana corre {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores pontos semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
           divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. Um pseudônimo

@@ -24,7 +24,7 @@ export default function SponsorsPage() {
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
             film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
             private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A week runs Monday to Sunday, UTC (Sunday 21:00 to Sunday 20:59, São Paulo time). Boards drop
+            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop
             every Monday at 12:00 São Paulo time.
           </p>
           <p>

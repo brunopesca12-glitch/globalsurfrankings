@@ -87,7 +87,7 @@ export default async function EnterPage() {
       <details className="mt-3 text-sm text-ink/75">
         <summary className="cursor-pointer text-ink">{t.details}</summary>
         <p className="mt-2">
-          {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
+          {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00): {week.isoYear}-W
           {String(week.isoWeek).padStart(2, "0")}.
         </p>
       </details>
