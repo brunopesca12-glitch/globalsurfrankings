@@ -131,11 +131,24 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/lineup", "/judge", "/about"]);
+    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Submissions", "Judge", "How It Works"]);
+    const header = readFileSync("components/Header.tsx", "utf8");
+    expect(header).not.toContain('href="/enter"');
+    expect(header).toContain("md:hidden");
+    expect(header).toContain("min-h-11");
+    expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-16");
+    expect(readFileSync("next.config.ts", "utf8")).toContain('"/lineup"');
+    expect(readFileSync("next.config.ts", "utf8")).toContain('"/judge"');
     for (const link of AUDIENCE_LINKS) {
-      expect(HEADER_LINKS.map((item) => item.href)).toContain(link.href);
+      expect(HEADER_LINKS.map((item) => item.href)).not.toContain(link.href);
       expect(footer).toContain(`href="${link.href}"`);
       expect(FOOTER_LINKS.map((item) => item.href)).toContain(link.href);
       expect(staticSitemapPaths([])).toContain(link.href);
+    }
+    for (const href of ["/videos", "/calendar", "/hashboards"]) {
+      expect(footer).toContain(`href="${href}"`);
+      expect(staticSitemapPaths([])).toContain(href);
     }
     expect(footer).toContain('href="/terms"');
     expect(footer).toContain('href="/privacy"');

@@ -21,18 +21,17 @@ export const AUDIENCE_LINKS = [
   { href: "/faq", label: "FAQ" },
 ] as const;
 
-const CIRCUIT_LINKS = [
-  { href: "/lineup", label: "Lineup" },
-  { href: "/videos", label: "Videos" },
-  { href: "/calendar", label: "Calendar" },
+export const HEADER_LINKS = [
   { href: "/ranking", label: "Rankings" },
-  { href: "/hashboards", label: "Hashboards" },
-  { href: "/about", label: "About" },
+  { href: "/lineup", label: "Submissions" },
+  { href: "/judge", label: "Judge" },
+  { href: "/about", label: "How It Works" },
 ] as const;
 
-export const HEADER_LINKS = [...CIRCUIT_LINKS, ...AUDIENCE_LINKS] as const;
-
 export const FOOTER_LINKS = [
+  { href: "/videos", label: "Videos" },
+  { href: "/calendar", label: "Calendar" },
+  { href: "/hashboards", label: "Hashboards" },
   ...AUDIENCE_LINKS,
   { href: "/about", label: "About" },
   { href: "/rules", label: "Rules" },
