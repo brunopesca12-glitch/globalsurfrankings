@@ -180,7 +180,7 @@ describe("public audience pages", () => {
     expect(form).toContain('name="video"');
     expect(waves).toContain('queue.pending > 0');
     expect(waves).toContain('href="/judge/ballot"');
-    expect(waves).toContain('href="/enter"');
+    expect(waves).toContain('keepPtPath("/enter", locale)');
   });
 
   it("puts the home definition first and the duel below it", () => {
