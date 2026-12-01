@@ -40,9 +40,16 @@ function unsure(slug: string, detail: string): ModalityDecision {
   };
 }
 
+function held(detail: string): ModalityDecision {
+  return {
+    outcome: "unfit",
+    note: `${detail} It is in, and the desk will review it.`,
+  };
+}
+
 /**
  * Turns a frame reading into a title decision.
- * A clear miss is refused. Anything short of a clear read waits for the desk.
+ * A clear miss stays in the title and waits for the desk. It is not a refusal.
  */
 export function judgeModality(themeSlug: string, observation: WaveObservation): ModalityDecision {
   if (!themeBySlug(themeSlug)) {
@@ -53,16 +60,10 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
   }
 
   if (observation.setting === "pool" && themeSlug !== "wave-pool") {
-    return {
-      outcome: "unfit",
-      note: "This looks like a wave-pool wave. Pool waves can only be entered in Wave Pool, so this one was not entered.",
-    };
+    return held("This looks like a wave-pool wave. Pool waves belong in Wave Pool.");
   }
   if (observation.setting === "ocean" && themeSlug === "wave-pool") {
-    return {
-      outcome: "unfit",
-      note: "This looks like an ocean wave. Wave Pool only takes waves ridden in a pool, so this one was not entered.",
-    };
+    return held("This looks like an ocean wave. Wave Pool takes waves ridden in a pool.");
   }
 
   const specific = specificRule(themeSlug, observation);
@@ -78,62 +79,41 @@ function specificRule(themeSlug: string, observation: WaveObservation): Modality
   switch (themeSlug) {
     case "best-tube":
       if (observation.tube === "no") {
-        return {
-          outcome: "unfit",
-          note: "No tube shows in this clip, so it cannot enter Best Tube. It was not entered.",
-        };
+        return held("No tube shows in this clip, so it may not fit Best Tube.");
       }
       if (observation.tube !== "yes") return unsure(themeSlug, "We could not see a tube.");
       return null;
     case "best-aerial":
       if (observation.aerial === "no") {
-        return {
-          outcome: "unfit",
-          note: "No aerial shows in this clip, so it cannot enter Best Aerial. It was not entered.",
-        };
+        return held("No aerial shows in this clip, so it may not fit Best Aerial.");
       }
       if (observation.aerial !== "yes") return unsure(themeSlug, "We could not see an aerial.");
       return null;
     case "biggest-paddle-in":
       if (observation.size === "small") {
-        return {
-          outcome: "unfit",
-          note: "This wave is too small for Biggest Paddle-In Wave. It was not entered.",
-        };
+        return held("This wave is small for Biggest Paddle-In Wave.");
       }
       if (observation.paddleIn === "no") {
-        return {
-          outcome: "unfit",
-          note: "This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in. It was not entered.",
-        };
+        return held("This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in.");
       }
       if (observation.size !== "large") return unsure(themeSlug, "This does not clearly look like a big wave.");
       if (observation.paddleIn !== "yes") return unsure(themeSlug, "We could not see a paddle-in takeoff.");
       return null;
     case "best-small-wave":
       if (observation.size === "large") {
-        return {
-          outcome: "unfit",
-          note: "This wave is too big for Best Small-Wave Performance. It was not entered.",
-        };
+        return held("This wave is large for Best Small-Wave Performance.");
       }
       if (observation.size !== "small") return unsure(themeSlug, "This may be above waist-high.");
       return null;
     case "frontside":
       if (observation.stance === "backside") {
-        return {
-          outcome: "unfit",
-          note: "This looks backside. It cannot enter Frontside Lines. It was not entered.",
-        };
+        return held("This looks backside, so it may not fit Frontside Lines.");
       }
       if (observation.stance !== "frontside") return unsure(themeSlug, "We could not tell frontside from backside.");
       return null;
     case "backside":
       if (observation.stance === "frontside") {
-        return {
-          outcome: "unfit",
-          note: "This looks frontside. It cannot enter Backside Lines. It was not entered.",
-        };
+        return held("This looks frontside, so it may not fit Backside Lines.");
       }
       if (observation.stance !== "backside") return unsure(themeSlug, "We could not tell frontside from backside.");
       return null;

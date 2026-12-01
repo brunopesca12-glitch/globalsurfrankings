@@ -58,11 +58,16 @@ enum ReviewStatus {
   PENDING_REVIEW
 }
 
-/// UNFIT waves are refused and are not stored.
+/// A clear miss is stored for a person to review. It is not refused at the door.
 enum ModalityCheck {
   FIT
   UNCERTAIN
   UNAVAILABLE
+}
+
+enum ReviewPriority {
+  LOW
+  NORMAL
 }
 
 model User {
@@ -209,6 +214,7 @@ model Entry {
   /// The exact statement they agreed to. Empty on older rows.
   attestationText     String           @default("")
   reviewStatus        ReviewStatus     @default(CLEAR)
+  reviewPriority      ReviewPriority   @default(NORMAL)
   modalityCheck       ModalityCheck?
   modalityNote        String           @default("")
   /// When an adult agreed to the Terms of Use for this upload. Empty for a minor.

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { THEMES } from "@/lib/catalogue";
 import { findDuplicate } from "@/lib/duplicates";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
+import { reviewQueue } from "@/lib/review-queue";
 import { dHashFromGray, hammingHex, informativeHash, isNearDuplicate } from "@/lib/perceptual-hash";
 import { playbackFor, playsAsFile } from "@/lib/playback";
 import { skipsVisitorGate } from "@/lib/site-gate";
@@ -19,7 +20,7 @@ import {
   looksLikeVideoContainer,
   sha256Hex,
 } from "@/lib/video-bytes";
-import { gatewayModelFromEnv, parseObservation, waveVisionFromEnv } from "@/lib/vision";
+import { externalVisionBlocked, gatewayModelFromEnv, parseObservation, visionGatewayOptions, waveVisionFromEnv, VISION_GATEWAY } from "@/lib/vision";
 
 function observed(partial: Partial<WaveObservation>): WaveObservation {
   return {
@@ -169,8 +170,47 @@ describe("duplicates and attestation", () => {
       observation: observed({ aerial: "no" }),
       visionConfigured: true,
     });
-    expect(unfit.ok).toBe(false);
-    if (!unfit.ok) expect(unfit.error).toContain("Best Aerial");
+    expect(unfit).toMatchObject({
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNCERTAIN",
+      reviewPriority: "NORMAL",
+    });
+    if (unfit.ok) expect(unfit.modalityNote).toContain("Best Aerial");
+    const minor = decideSubmission({
+      attested: true,
+      themeSlug: "best-aerial",
+      videoUrl: null,
+      contentSha256: "file",
+      frameHashes: [],
+      readable: true,
+      known: [],
+      observation: observed({ aerial: "yes" }),
+      visionConfigured: true,
+      minorHold: true,
+    });
+    expect(minor).toMatchObject({
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      reviewPriority: "NORMAL",
+    });
+    const gatewayDown = decideSubmission({
+      attested: true,
+      themeSlug: "best-aerial",
+      videoUrl: null,
+      contentSha256: "file",
+      frameHashes: [],
+      readable: true,
+      known: [],
+      observation: null,
+      visionConfigured: true,
+    });
+    expect(gatewayDown).toMatchObject({
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNCERTAIN",
+      reviewPriority: "NORMAL",
+    });
   });
 });
 
@@ -191,6 +231,9 @@ describe("title fit", () => {
       expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe("unfit");
       expect(judgeModality(slug, observed({ ...row.fit, confidence: 0.4 })).outcome, slug).toBe("uncertain");
     }
+    const miss = judgeModality("best-tube", observed({ tube: "no" }));
+    expect(miss.note).not.toContain("was not entered");
+    expect(miss.note).toContain("desk will review");
     expect(judgeModality("best-tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("unfit");
     expect(judgeModality("biggest-paddle-in", observed({ size: "medium", paddleIn: "yes" })).outcome).toBe("uncertain");
     expect(judgeModality("biggest-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("unfit");
@@ -217,22 +260,31 @@ describe("vision provider", () => {
     });
     expect(parseObservation("{")).toBeNull();
     expect(waveVisionFromEnv({})).toBeNull();
-    expect(waveVisionFromEnv({ OPENAI_API_KEY: "sk-test" })?.name).toBe("OpenAI");
-    expect(waveVisionFromEnv({ GEMINI_API_KEY: "g", OPENAI_API_KEY: "" })?.name).toBe("Gemini");
-    expect(waveVisionFromEnv({ ANTHROPIC_API_KEY: "a" })?.name).toBe("Anthropic");
-    expect(waveVisionFromEnv({ VERCEL_OIDC_TOKEN: "oidc", OPENAI_API_KEY: "sk-test" })?.name).toBe("OpenAI");
-    expect(waveVisionFromEnv({ VERCEL_OIDC_TOKEN: "oidc" })).toMatchObject({
+    expect(waveVisionFromEnv({ OPENAI_API_KEY: "sk-test" })).toBeNull();
+    expect(waveVisionFromEnv({ GEMINI_API_KEY: "g" })).toBeNull();
+    expect(waveVisionFromEnv({ ANTHROPIC_API_KEY: "a" })).toBeNull();
+    expect(waveVisionFromEnv({ VERCEL_OIDC_TOKEN: "oidc", OPENAI_API_KEY: "sk-test" })).toMatchObject({
       name: "Vercel AI Gateway",
-      model: "google/gemini-2.5-flash",
+      model: VISION_GATEWAY.model,
     });
     expect(waveVisionFromEnv({ AI_GATEWAY_API_KEY: "gw", AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toMatchObject({
       name: "Vercel AI Gateway",
-      model: "openai/gpt-4o-mini",
+      model: "google/gemini-3.8-flash",
     });
+    expect(VISION_GATEWAY).toEqual({ model: "google/gemini-3.8-flash", only: ["vertex", "google"] });
+    expect(visionGatewayOptions()).toEqual({
+      gateway: { only: ["vertex", "google"], zeroDataRetention: true, disallowPromptTraining: true },
+    });
+    expect(externalVisionBlocked({ birthIso: "", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "not-a-date", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2027-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2026-11-30", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
     expect(waveVisionFromEnv({ AI_GATEWAY_API_KEY: "  ", VERCEL_OIDC_TOKEN: "" })).toBeNull();
     expect(waveVisionFromEnv({ VERCEL: "1" })?.name).toBe("Vercel AI Gateway");
-    expect(waveVisionFromEnv({ VERCEL: "1", OPENAI_API_KEY: "sk-test" })?.name).toBe("OpenAI");
-    expect(gatewayModelFromEnv({})).toBe("google/gemini-2.5-flash");
+    expect(gatewayModelFromEnv({ AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toBe("google/gemini-3.8-flash");
+    expect(externalVisionBlocked({ birthIso: "2010-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: true })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
   });
 });
 
@@ -318,4 +370,14 @@ describe("sampled frames", () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 60_000);
+});
+
+describe("review queue", () => {
+  it("orders by time and does not send a low-priority row to the back", () => {
+    const ordered = reviewQueue([
+      { id: "adult", createdAt: new Date("2027-01-01T00:00:00.000Z"), reviewPriority: "NORMAL" },
+      { id: "minor", createdAt: new Date("2027-01-02T00:00:00.000Z"), reviewPriority: "NORMAL" },
+    ]);
+    expect(ordered.map((row) => row.id)).toEqual(["minor", "adult"]);
+  });
 });

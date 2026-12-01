@@ -7,14 +7,13 @@ const nextConfig: NextConfig = {
     "/enter": ["./node_modules/ffmpeg-static/ffmpeg"],
   },
   async headers() {
+    const guardian = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+    ];
     return [
-      {
-        source: "/guardian/:path*",
-        headers: [
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          { key: "Referrer-Policy", value: "no-referrer" },
-        ],
-      },
+      { source: "/guardian/:path*", headers: guardian },
+      { source: "/pt/guardian/:path*", headers: guardian },
     ];
   },
   experimental: {

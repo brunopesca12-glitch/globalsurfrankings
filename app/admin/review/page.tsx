@@ -5,6 +5,7 @@ import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/
 import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { REVIEW_QUEUE_ORDER } from "@/lib/review-queue";
 import { submissionStatus } from "@/lib/submission-check";
 import { waveVisionFromEnv } from "@/lib/vision";
 
@@ -38,7 +39,7 @@ export default async function ReviewPage({
         theme: true,
         keyframes: { select: { id: true, position: true }, orderBy: { position: "asc" } },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: REVIEW_QUEUE_ORDER,
       take: 50,
     }),
     prisma.publicationFlag.findMany({

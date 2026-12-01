@@ -28,7 +28,7 @@ export async function GET() {
   }
   const model = gatewayModelFromEnv(process.env);
   try {
-    const observation = await classifyGateway(model, [
+    const observation = await classifyGateway([
       { mimeType: "image/jpeg", bytes: Buffer.from(PROBE_FRAME_BASE64, "base64") },
     ]);
     if (!observation) {
