@@ -36,7 +36,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How do I get in touch?",
-        a: "The partnerships channel will be announced on this page.",
+        a: "Partnerships: partnerships@gsr.surf",
       },
     ],
   },

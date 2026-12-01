@@ -474,8 +474,8 @@ export function PtFaq() {
           A GSR é um circuito de surfe assíncrono. Surfistas inscrevem uma onda. Juízes comparam as ondas. O site
           publica o resultado toda segunda. Os pontos da temporada e a situação no ranking são o que está no ar hoje.
           Não publicamos contagem de visitantes, de seguidores nem um recorte demográfico. A Season One não tem
-          patrocinador. Esta página não vende um pacote e não lista preço, posição nem exclusividade. O canal de
-          parcerias será anunciado nesta página.
+          patrocinador. Esta página não vende um pacote e não lista preço, posição nem exclusividade. Parcerias:
+          partnerships@gsr.surf.
         </p>
       </section>
       <section className="mt-12">
@@ -555,8 +555,8 @@ export function PtAbout() {
           <div className="px-5 py-10">
             <p className="font-serif text-5xl text-ocean">Pontos</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/75">
-              Os pontos da temporada e a situação no ranking são o que um surfista pode ver hoje. Os dez melhores
-              pontos semanais decidem a temporada.
+              Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}. Os dez melhores pontos semanais
+              decidem a temporada.
             </p>
           </div>
         </div>
