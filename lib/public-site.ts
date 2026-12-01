@@ -8,7 +8,7 @@ export function operatorName(env: NodeJS.ProcessEnv = process.env): string {
   return (env.GSR_OPERATOR_NAME ?? "").trim();
 }
 
-/** Off until partners@gsr.surf exists and the privacy notice can go out with the form. */
+/** Kept so an old flag cannot turn a form back on. The sponsors page does not read it. */
 export function sponsorFormEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   const flag = (env.NEXT_PUBLIC_SPONSOR_FORM_ENABLED ?? "").trim().toLowerCase();
   return flag === "1" || flag === "true" || flag === "on";

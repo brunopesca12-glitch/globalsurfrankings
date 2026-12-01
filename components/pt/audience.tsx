@@ -165,6 +165,8 @@ export function PtSponsors() {
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no
             lançamento.
           </p>
+          <p>A Season One não tem patrocinador. Nada nesta página é uma oferta. Não há preço, posicionamento nem exclusividade.
+          </p>
         </div>
       </section>
       <section className="mt-12">
@@ -186,12 +188,11 @@ export function PtSponsors() {
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
             modalidades, nas quatro divisões, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site. Se houver uma gala de fim de temporada — só se puder ser financiada e confirmada — o
-            apresentador também aparece nessa noite.
+            apresentação do site.
           </p>
           <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
-            para nenhum patrocinador. A filmagem da onda continua do atleta e de quem filmou; a liga não concede a um
+            para nenhum patrocinador. A filmagem da onda continua do atleta; a liga não concede a um
             patrocinador uma licença avulsa de publicidade sobre a imagem de um atleta.
           </p>
         </div>

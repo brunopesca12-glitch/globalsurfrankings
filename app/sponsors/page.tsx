@@ -32,6 +32,8 @@ export default function SponsorsPage() {
             Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free, with no sponsor
             at launch.
           </p>
+          <p>Season One has no sponsor. Nothing here is an offer. There is no price, placement or exclusivity.
+          </p>
         </div>
       </section>
 
@@ -56,12 +58,11 @@ export default function SponsorsPage() {
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
             the seven modalities, the four divisions, the World&apos;s Best Surfer crown, the Monday board, and the
-            site&apos;s presentation. If there is an end-of-season gala — only if it can be funded and confirmed — the
-            presenter appears that night as well.
+            site&apos;s presentation.
           </p>
           <p>
             A sponsor does not receive registration or athlete data. That data is not a commercial benefit for any
-            sponsor. The wave footage remains the athlete&apos;s and the filmer&apos;s; the league does not grant a
+            sponsor. The wave footage remains the athlete&apos;s; the league does not grant a
             sponsor a stand-alone advertising licence over an athlete&apos;s image.
           </p>
         </div>
