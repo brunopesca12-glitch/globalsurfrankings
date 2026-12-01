@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
+import { rememberWatch, watchSecret } from "@/lib/judge-watch";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
@@ -75,6 +77,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
   if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, watchedId);
   if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
   if (decision.log) await recordJudgeMinorAccess(session.user.id, watchedId);
+  const jar = await cookies();
+  rememberWatch(jar, {
+    userId: session.user.id,
+    ballotId,
+    entryId: watchedId,
+    secret: watchSecret(),
+  });
   const served = await respondWithVideo(videoUrl, request, `${ballotId}:${side}`);
   const headers = new Headers(served.headers);
   for (const [key, value] of Object.entries(decision.headers)) headers.set(key, value);

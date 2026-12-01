@@ -7,8 +7,10 @@ import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat
 import { flagPublished, type FlagState } from "@/app/actions/review";
 import type { EyeSnapshot } from "@/lib/eye-record";
 import type { FeedCard, GuestDuel } from "@/lib/feed";
+import { feedWatchToken } from "@/lib/duel-token";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
+import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
 type Side = "LEFT" | "RIGHT";
 
@@ -112,7 +114,7 @@ function Chrome({
       </Link>
       <p>{label}</p>
       <Link href="/eye" className="text-[#f4efe6]/80">
-        {eye ? `${eye.level} · ${eye.score}` : "Eye"}
+        {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : "Eye"}
       </Link>
     </div>
   );
@@ -138,14 +140,18 @@ export function JudgeFeed({
   const [note, setNote] = useState<string | null>(null);
   const [score, setScore] = useState(eye);
   const [confidence, setConfidence] = useState<{ commitId: string; card: FeedCard } | null>(null);
+  const [dwell, setDwell] = useState(false);
 
-  const token = card.kind === "idle" ? "idle" : card.kind === "seat" ? card.ballotId : card.kind === "live" ? `${card.ballotId}:${card.leftSrc}` : card.duelId;
+  const token = feedWatchToken(card);
 
   useEffect(() => {
     setShowing("A");
     setSeenA(false);
     setSeenB(false);
     setNote(null);
+    setDwell(false);
+    const timer = window.setTimeout(() => setDwell(true), WATCH_FLOOR_MS);
+    return () => window.clearTimeout(timer);
   }, [token]);
 
   async function pick(side: Side) {
@@ -214,7 +220,7 @@ export function JudgeFeed({
 
   const leftSrc = card.kind === "seat" ? card.src : card.leftSrc;
   const rightSrc = card.kind === "live" || card.kind === "calibration" ? card.rightSrc : "";
-  const unlocked = card.kind === "seat" ? seenA : seenA && seenB;
+  const unlocked = (card.kind === "seat" ? seenA : seenA && seenB) && dwell;
 
   return (
     <section className="fixed inset-0 z-50 flex flex-col bg-[#07161c] text-[#f4efe6]">
