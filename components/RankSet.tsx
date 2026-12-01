@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveRanking } from "@/app/actions/ballot";
-import { shiftRankKeys, type RankCard } from "@/lib/comparison";
+import { rankDragStep, shiftRankKeys, type RankCard } from "@/lib/comparison";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 
@@ -56,7 +56,7 @@ export function RankSet({
       </p>
       <input type="hidden" name="ballotId" value={ballotId} />
       <input type="hidden" name="order" value={order.join(",")} />
-      <ol className="mt-6 grid gap-4 lg:grid-cols-2">
+      <ol className="mt-6 grid max-w-xl gap-4">
         {order.map((key, index) => {
           const card = byKey.get(key);
           if (!card) return null;
@@ -67,15 +67,16 @@ export function RankSet({
               onPointerDown={(event) => {
                 if (event.button !== 0) return;
                 if ((event.target as HTMLElement).closest("button, video, a")) return;
+                event.preventDefault();
                 event.currentTarget.setPointerCapture(event.pointerId);
                 drag.current = { key, y: event.clientY };
               }}
               onPointerMove={(event) => {
                 const current = drag.current;
                 if (!current || current.key !== key) return;
-                const delta = event.clientY - current.y;
-                if (Math.abs(delta) < 36) return;
-                shift(key, delta < 0 ? -1 : 1);
+                const step = rankDragStep(event.clientY - current.y);
+                if (step === 0) return;
+                shift(key, step);
                 current.y = event.clientY;
               }}
               onPointerUp={() => {

@@ -13,6 +13,16 @@ export function eventTitle(themeSlug: string, fallback: string): string {
 
 export type RankCard = { key: string; label: string; src: string };
 
+/**
+ * Pointer movement while ranking. Up is a better place. Down is a worse place.
+ * A short move does not change the order.
+ */
+export function rankDragStep(deltaY: number, threshold = 36): -1 | 0 | 1 {
+  if (deltaY <= -threshold) return -1;
+  if (deltaY >= threshold) return 1;
+  return 0;
+}
+
 /** Move one ranked card up or down. The list is unchanged at either end. */
 export function shiftRankKeys(order: readonly string[], key: string, direction: -1 | 1): string[] {
   const index = order.indexOf(key);
