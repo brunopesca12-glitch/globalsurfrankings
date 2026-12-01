@@ -58,7 +58,7 @@ export default function SurfersPage() {
         </p>
         <p>
           The clip has to fit the modality. The site may send frames from the file to a vision model to check the
-          modality. A clear miss is refused. An unsure read is accepted and marked for review. If that check is not configured, the wave is still accepted and marked pending review.
+          modality. A clear miss is refused. An unsure read is accepted and marked for review.
         </p>
         <p>Points from before Season One do not count toward Season One.</p>
       </GuideSection>
