@@ -472,7 +472,7 @@ export function PtFaq() {
         <h2 className="font-serif text-3xl">Patrocinadores</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           A GSR é um circuito de surfe assíncrono. Surfistas inscrevem uma onda. Juízes comparam as ondas. O site
-          publica o resultado toda segunda. Os pontos da temporada e a situação no ranking são o que está no ar hoje.
+          publica o resultado toda segunda. Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}.
           Não publicamos contagem de visitantes, de seguidores nem um recorte demográfico. A Season One não tem
           patrocinador. Esta página não vende um pacote e não lista preço, posição nem exclusividade. Parcerias:
           partnerships@gsr.surf.
