@@ -70,13 +70,19 @@ function VoteButtons({
   busy,
   onPick,
   places = false,
+  leftLabel,
+  rightLabel,
 }: {
   unlocked: boolean;
   busy: boolean;
   onPick: (side: Side) => void;
   places?: boolean;
+  leftLabel?: string;
+  rightLabel?: string;
 }) {
   const higher = places ? "Wave" : "Wave";
+  const left = leftLabel ?? `${higher} A`;
+  const right = rightLabel ?? `${higher} B`;
   return (
     <div className="grid grid-cols-2 gap-2">
       {(["LEFT", "RIGHT"] as const).map((side) => (
@@ -87,7 +93,7 @@ function VoteButtons({
           onClick={() => onPick(side)}
           className="min-h-14 bg-[#f4efe6] text-lg text-[#07161c] disabled:bg-[#f4efe6]/25 disabled:text-[#f4efe6]/70"
         >
-          {side === "LEFT" ? `${higher} A` : `${higher} B`}
+          {side === "LEFT" ? left : right}
         </button>
       ))}
     </div>
@@ -354,7 +360,7 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
       <section className={`${guestShell} justify-end px-6 pb-16`}>
         <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.tryEye}</p>
         <p className="mt-3 font-serif text-5xl leading-none">{t.keySet}</p>
-        <p className="mt-4 max-w-sm text-[#f4efe6]/75">Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.</p>
+        <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.guestQuiet}</p>
         <Link href={`${prefix}/sign-up`} className="mt-8 inline-flex min-h-12 w-fit items-center bg-[#f4efe6] px-5 text-[#07161c]">
           {t.signUp}
         </Link>
@@ -365,11 +371,11 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
   if (result?.done) {
     return (
       <section className={`${guestShell} justify-end px-6 pb-16`}>
-        <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Your eye</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.yourEye}</p>
         <p className="mt-3 font-serif text-6xl leading-none">{result.score}</p>
         <p className="mt-2 font-serif text-3xl text-[#e6d3b0]">{result.level}</p>
         <p className="mt-4 max-w-sm text-[#f4efe6]/75">
-          {result.answered} duels. {result.score >= 70 ? t.higher : t.other} {t.signUpJudge}
+          {t.duelsCounted.replace("{answered}", String(result.answered))} {result.score >= 70 ? t.higher : t.other} {t.signUpJudge}
         </p>
         <div className="mt-8 flex flex-col gap-3">
           <Link href={`${prefix}/sign-up`} className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]">
@@ -395,7 +401,7 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
     try {
       const answer = await answerGuestDuel(duel.id, side);
       if (!answer) return;
-      setNote(answer.correct ? "That's the higher wave." : "The key says the other one.");
+      setNote(answer.correct ? t.higher : t.other);
       setResult(answer);
       if (!answer.done) {
         window.setTimeout(() => {
@@ -412,7 +418,7 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
     <section className={guestShell}>
       <div className="flex items-center justify-between px-4 pt-4 text-xs uppercase tracking-[0.18em]">
         <button type="button" className="text-[#e6d3b0]" onClick={() => setDismissed(true)}>
-          Rankings
+          {t.rankings}
         </button>
         <span>
           {index + 1} / {duels.length}
@@ -430,7 +436,7 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
         <p className="text-center font-serif text-2xl">{t.compare}</p>
         {note ? <p className="text-center text-sm text-[#e6d3b0]">{note}</p> : null}
         {!unlocked ? <p className="text-center text-xs text-[#f4efe6]/60">{showing === "A" ? t.watchA : t.watchBShort}</p> : null}
-        <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} places />
+        <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} places leftLabel={t.waveA} rightLabel={t.waveB} />
       </div>
     </section>
   );
