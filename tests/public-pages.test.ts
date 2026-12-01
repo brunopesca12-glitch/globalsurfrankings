@@ -152,18 +152,21 @@ describe("public audience pages", () => {
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     const form = readFileSync("components/Forms.tsx", "utf8");
     const waves = readFileSync("app/my-waves/page.tsx", "utf8");
-    expect(enter).toContain('href="/ranking"');
-    expect(enter).toContain('href="/lineup"');
-    expect(enter).toContain('href="/judge"');
+    expect(enter).toContain("<details");
+    expect(enter).toContain("t.enterLead");
+    expect(enter).toContain("t.recordHint");
+    expect(enter).toContain("Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time):");
+    expect(enter).toContain("t.oneWaveWeek");
     expect(enter).toContain('href="/judge/ballot"');
-    expect(enter).toContain("t.judgeNow");
+    expect(enter).toContain("afterStepOne");
     expect(form).toContain("min-h-12 w-full");
     expect(form).toContain(">1</p>");
     expect(form).toContain(">2</p>");
     expect(form).toContain(">3</p>");
     expect(form).toContain('name="theme"');
     expect(form).toContain('name="video"');
-    expect(waves).toContain("t.judgeNow");
+    expect(waves).toContain('queue.pending > 0');
+    expect(waves).toContain('href="/judge/ballot"');
     expect(waves).toContain('href="/enter"');
   });
 

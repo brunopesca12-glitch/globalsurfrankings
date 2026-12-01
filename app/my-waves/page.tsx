@@ -13,6 +13,7 @@ import { judgingHoldByEntry, judgingHoldCopy } from "@/lib/entry-hold";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
+import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
 import { submissionStatus } from "@/lib/submission-check";
 
@@ -34,6 +35,7 @@ export default async function MyEntriesPage() {
   const locale = await getLocale();
   const t = copy(locale);
   const judgingHolds = await judgingHoldByEntry(prisma, session.user.id);
+  const queue = await ensureWeeklyQueue(session.user.id);
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -58,9 +60,11 @@ export default async function MyEntriesPage() {
         <Link href="/enter" className="text-ocean">
           Enter a wave
         </Link>
-        <Link href="/judge" className="ml-4 text-ocean">
-          {t.judgeNow}
-        </Link>
+        {queue.pending > 0 ? (
+          <Link href="/judge/ballot" className="ml-4 text-ocean">
+            {t.judgeNow}
+          </Link>
+        ) : null}
       </p>
       <ul className="mt-8 space-y-3">
         {athlete.entries.map((entry) => {

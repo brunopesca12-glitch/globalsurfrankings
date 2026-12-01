@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { login, register, type FormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
@@ -336,6 +336,7 @@ export function EntryForm({
   privateUpload = false,
   locale = "en",
   minor = false,
+  afterStepOne = null,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -347,6 +348,7 @@ export function EntryForm({
   locale?: Locale;
   /** Under 18. The terms box is an acknowledgement, not acceptance. */
   minor?: boolean;
+  afterStepOne?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -446,7 +448,7 @@ export function EntryForm({
           You already entered a wave in {selected.name} this week.
         </p>
       ) : null}
-      <p className="font-serif text-3xl">1</p>
+      <p className="font-serif text-lg leading-none">1</p>
       <label className="block text-sm">
         Title in your division
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
@@ -492,7 +494,8 @@ export function EntryForm({
           {poolChoiceLabel}
         </label>
       </fieldset>
-      <p className="font-serif text-3xl">2</p>
+      {afterStepOne}
+      <p className="font-serif text-lg leading-none">2</p>
       <label className="block text-sm">
         {t.videoFile}
         <input
@@ -520,7 +523,7 @@ export function EntryForm({
         Break
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
-      <p className="font-serif text-3xl">3</p>
+      <p className="font-serif text-lg leading-none">3</p>
       <label className="flex items-start gap-2 text-sm">
         <input
           className="mt-1"
