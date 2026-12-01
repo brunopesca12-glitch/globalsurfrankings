@@ -78,7 +78,8 @@ describe("public audience pages", () => {
   it("shows the partnerships address as a mailto and no form", () => {
     expect(sponsors).toContain("Partnerships:");
     expect(sponsors).toContain('href="mailto:partnerships@gsr.surf"');
-    expect(faq).toContain("The partnerships channel will be announced on this page.");
+    expect(faq).toContain("Partnerships: partnerships@gsr.surf");
+    expect(faq).not.toContain("The partnerships channel will be announced on this page.");
     expect(faq).not.toContain("mailto:");
     expect(sponsors).not.toContain("<form");
     expect(sponsors).not.toContain("never an auction");
@@ -292,7 +293,8 @@ describe("public audience pages", () => {
     }
     const about = readFileSync("app/about/page.tsx", "utf8");
     const rules = readFileSync("app/rules/page.tsx", "utf8");
-    expect(about).toContain("Season points and ranking status are what a surfer can see today.");
+    expect(about).toContain("Season points open on ${longDate(SEASON_ONE.startsOn)}");
+    expect(about).not.toContain("what a surfer can see today");
     expect(rules).toContain("The ranking is season points and ranking status.");
   });
 });

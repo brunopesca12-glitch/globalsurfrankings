@@ -124,7 +124,7 @@ export default function PrivacyPage() {
             {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf, when that mail is configured. If it is
             not sent, we keep the message to send later.
           </li>
-          <li>A vision-model provider, only for the title check described above, when a key is set.</li>
+          <li>A vision-model provider, only for the automatic check of frames described above, when that check is on.</li>
         </ul>
         <p>
           We do not sell personal data. We share it if the law requires, or to investigate a ban for a published or

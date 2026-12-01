@@ -285,7 +285,7 @@ export function PtPrivacy() {
             {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf, quando esse correio está
             configurado. Se não for enviado, guardamos a mensagem para enviar depois.
           </li>
-          <li>Um provedor de modelo de visão, só para a verificação de título descrita acima, quando uma chave está definida.</li>
+          <li>Um provedor de modelo de visão, só para a checagem automática dos quadros descrita acima, quando essa checagem estiver ligada.</li>
         </ul>
         <p>
           Não vendemos dados pessoais. Nós os compartilhamos se a lei exigir, ou para investigar um banimento por onda
