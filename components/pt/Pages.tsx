@@ -13,7 +13,7 @@ export function PtTerms() {
       <p>{draft}</p>
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Termos de uso</h1>
-      <p className="mt-4 text-sm text-ink/60">Versão 2026-11-29. Estes termos regem gsr.surf e globalsurfrankings.com.</p>
+      <p className="mt-4 text-sm text-ink/60">Versão 2026-12-01. Estes termos regem gsr.surf e globalsurfrankings.com.</p>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">O serviço</h2>
@@ -86,8 +86,7 @@ export function PtTerms() {
           autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos essa denúncia.
         </p>
         <p>
-          Ao enviar, você marca duas declarações: que você é o surfista na onda, e que você a filmou ou tem a permissão
-          de quem filmou. A autoria permanece com o surfista e com quem filmou. Se você tem 18 anos ou mais, essas
+          Ao enviar, você confirma: Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas
           marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a onda, e guardamos a
           hora e a versão dessa licença no envio. O seu aceite destes termos é registrado no cadastro e de novo em cada
           envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos e não concede essa

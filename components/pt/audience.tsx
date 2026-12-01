@@ -165,6 +165,8 @@ export function PtSponsors() {
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no
             lançamento.
           </p>
+          <p>A Season One não tem patrocinador. Nada nesta página é uma oferta. Não há preço, posicionamento nem exclusividade.
+          </p>
         </div>
       </section>
       <section className="mt-12">
@@ -186,12 +188,11 @@ export function PtSponsors() {
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
             modalidades, nas quatro divisões, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site. Se houver uma gala de fim de temporada — só se puder ser financiada e confirmada — o
-            apresentador também aparece nessa noite.
+            apresentação do site.
           </p>
           <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
-            para nenhum patrocinador. A filmagem da onda continua do atleta e de quem filmou; a liga não concede a um
+            para nenhum patrocinador. A filmagem da onda continua do atleta; a liga não concede a um
             patrocinador uma licença avulsa de publicidade sobre a imagem de um atleta.
           </p>
         </div>
@@ -209,7 +210,12 @@ export function PtSponsors() {
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Como falar com a gente</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">O canal de parcerias será anunciado nesta página.</p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          Parcerias:{" "}
+          <a className="text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+            partnerships@gsr.surf
+          </a>
+        </p>
       </section>
       <Nav />
     </article>
@@ -312,8 +318,7 @@ export function PtSurfers() {
           salva de novo, cortada ou recortada.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Você confirma três coisas: que é o surfista na onda, que filmou ou tem a permissão de quem filmou, e que a
-          onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
+          Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
           publicada, pode encerrar a conta. O clipe tem de caber na modalidade. O site pode enviar quadros do arquivo a
           um modelo de visão para verificar a modalidade. Um erro claro é recusado. Uma leitura incerta é aceita e
           marcada para análise. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Pontos de antes da Season One não entram na Season One.
