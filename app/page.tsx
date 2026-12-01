@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { GuestEye } from "@/components/DuelStage";
-import { HomeExplainer } from "@/components/HomeExplainer";
+import { HomeBoard } from "@/components/HomeBoard";
 import { auth } from "@/lib/auth";
 import { GUEST_DUELS } from "@/lib/calibration";
+import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { loadGuestDuels } from "@/lib/feed";
 import { languageAlternates } from "@/lib/alternates";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
@@ -13,13 +14,22 @@ export const metadata: Metadata = {
   alternates: languageAlternates("/"),
 };
 
+async function rankings(): Promise<Map<string, Map<string, RankingRow>>> {
+  try {
+    return await getSeasonRankings();
+  } catch {
+    return new Map();
+  }
+}
+
 export default async function HomePage() {
   const session = await auth().catch(() => null);
   const guest = session?.user ? null : await loadGuestDuels(GUEST_DUELS).catch(() => []);
+  const editions = await rankings();
 
   return (
     <>
-      <HomeExplainer signedIn={Boolean(session?.user)} />
+      <HomeBoard locale="en" signedIn={Boolean(session?.user)} editions={editions} />
       {guest ? (
         <section id="duel" className="scroll-mt-24 border-t border-line">
           <div className="mx-auto max-w-3xl px-5 pt-10">
