@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { applyBallotComparison, placeOnStack, sealFinishedBallot } from "@/lib/judge-queue";
 import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
@@ -14,7 +14,8 @@ async function ensureSeason() {
   if (!prisma) return;
   const existing = await prisma.season.findUnique({ where: { vintage: 2027 } });
   if (existing) return existing;
-  return prisma.season.create({
+  try {
+  return await prisma.season.create({
     data: {
       vintage: 2027,
       name: "Season One",
@@ -38,6 +39,12 @@ async function ensureSeason() {
       },
     },
   });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return prisma.season.findUnique({ where: { vintage: 2027 } });
+    }
+    throw error;
+  }
 }
 
 describe.skipIf(!local)("sealing a ballot on a local database", () => {

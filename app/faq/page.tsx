@@ -78,6 +78,10 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
         a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday. How a result stands will be set out in the Rules before the season opens.",
       },
       {
+        q: "Can I contest a result?",
+        a: "You cannot appeal a Monday place because you disagree with how the waves were compared. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that was already published, from the wave's page or from a comparison. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
+      },
+      {
         q: "What is a receipt?",
         a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a published hash on the verify page.",
       },
@@ -110,7 +114,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What conduct is expected?",
-        a: "Compare the waves you are shown. Do not use the card to find out who rode them. Do not share an account. A report that a wave was already published is not proof. The surfer can write a defense.",
+        a: "Compare the waves you are shown. Do not use the card to find out who rode them. Do not share an account. A report that a wave was already published is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
       },
     ],
   },

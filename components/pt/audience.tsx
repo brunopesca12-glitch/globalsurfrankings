@@ -448,6 +448,15 @@ export function PtRules() {
         </p>
       </section>
       <section className="mt-12">
+        <h2 className="font-serif text-3xl">Como contestar um resultado</h2>
+        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+          <p>O veredito de segunda é a comparação dos juízes. Não cabe recurso contra um lugar porque você discorda de como as ondas foram comparadas. Essa decisão permanece.</p>
+          <p>O que você pode suscitar é uma questão de integridade: uma onda que já tenha sido publicada, editada, gerada ou inscrita sem o direito de inscrevê-la, ou mais de uma conta para a mesma pessoa.</p>
+          <p>Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou numa comparação. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. A suspensão é preventiva. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Uma penalidade sem registro não vale.</p>
+          <p>Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda.</p>
+        </div>
+      </section>
+      <section className="mt-12">
         <h2 className="font-serif text-3xl">Pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Os pontos do evento usam 100 / 60 / 45 / 35 / 28 / 22 no pódio, depois 12% até o quinto superior, depois 4%
@@ -493,7 +502,7 @@ export function PtFaq() {
           segunda modalidade de onda grande. O veredito sai toda segunda às {clock}. Como um resultado se confirma será
           publicado nas <Link href="/pt/rules">Regras</Link> antes da abertura. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, o nível de olho, como as comparações saíram e hashes que você
-          pode recalcular. O código não é o nome do juiz.
+          pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de como as ondas foram comparadas. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou numa comparação. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
       </section>
       <section className="mt-12">
@@ -506,7 +515,7 @@ export function PtFaq() {
           pessoa é quem apresenta a segunda. Quem apresenta não compara as ondas e não muda um veredito. O recibo usa
           um código que muda a cada onda. Contas são para pessoas a partir de 13 anos. A Onda Grande é 18+. Compare as ondas que
           são mostradas. Não use o cartão para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
-          uma onda já foi publicada não é prova. O surfista pode escrever uma defesa. Quando as duas partes existem, a
+          uma onda já foi publicada não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A pontuação de olho não muda o
           ranking da temporada. O recibo usa um código que muda a cada onda. A comparação não mostra quem surfou.
         </p>

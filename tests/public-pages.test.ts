@@ -253,7 +253,9 @@ describe("public audience pages", () => {
     expect(home).toContain(WHAT_IS_GSR.title);
     expect(readFileSync("app/page.tsx", "utf8")).toContain("WHAT_IS_GSR");
     expect(readFileSync("app/regulamento/page.tsx", "utf8")).toContain("notFound()");
-    expect(readFileSync("app/constitution/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/constitution/page.tsx", "utf8")).not.toContain("notFound()");
+    expect(readFileSync("app/constitution/page.tsx", "utf8")).toContain("robots: { index: false, follow: false }");
+    expect(readFileSync("app/constitution/page.tsx", "utf8")).not.toContain("LEGAL_SLOTS");
     expect(readFileSync("app/documentos/page.tsx", "utf8")).toContain("notFound()");
     expect(readFileSync("app/robots.ts", "utf8")).toContain('"/regulamento"');
     expect(readFileSync("app/escrow/page.tsx", "utf8")).toContain(

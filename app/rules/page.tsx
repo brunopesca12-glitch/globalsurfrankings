@@ -64,6 +64,16 @@ export default function RulesPage() {
       </section>
 
       <section className="mt-12">
+        <h2 className="font-serif text-3xl">How to contest a result</h2>
+        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+          <p>The Monday verdict is the judges&apos; comparison. You cannot appeal a place because you disagree with how the waves were compared. That decision stands.</p>
+          <p>What you can raise is an integrity issue: a wave that was already published, edited, generated, or entered without the right to enter it, or more than one account for the same person.</p>
+          <p>Anyone signed in can report a wave that was already published, from the wave&apos;s page or from a comparison. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. Suspension is preventive. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A penalty without a record is not valid.</p>
+          <p>A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven.</p>
+        </div>
+      </section>
+
+      <section className="mt-12">
         <h2 className="font-serif text-3xl">Points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
