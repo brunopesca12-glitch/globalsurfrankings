@@ -215,7 +215,7 @@ describe("public audience pages", () => {
     expect(rules).toContain("Judges compare the waves.");
     expect(rules).toContain("12:00 São Paulo time");
     expect(terms).toContain(TERMS_VERSION);
-    expect(TERMS_VERSION).toBe("2026-11-29");
+    expect(TERMS_VERSION).toBe("2026-12-01");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
     const notice = "Draft — under legal review; final version before launch";
     for (const page of [terms, privacy]) {
