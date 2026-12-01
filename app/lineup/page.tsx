@@ -10,6 +10,7 @@ import { playbackFor } from "@/lib/playback";
 import { mondayCountdown } from "@/lib/season-clock";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
+import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 function playableSrc(url: string): string | null {
@@ -69,6 +70,11 @@ export default async function LineupPage() {
         })
       : null,
   ]);
+  const held = await loadHeldSubmissionIds(
+    prisma,
+    locked.map((entry) => entry.athlete.userId),
+  );
+  const waiting = locked.filter((entry) => !held.has(entry.id));
   const viewerAccess = viewer
     ? athleteAccess({
         birthDate: viewer.athlete?.birthDate ?? viewer.birthDate,
@@ -90,7 +96,7 @@ export default async function LineupPage() {
         <Link href={userId ? "/judge" : "/sign-in"}>{userId ? "Judge" : "Sign in"}</Link>
       </header>
 
-      {locked.map((entry) => (
+      {waiting.map((entry) => (
         <article key={entry.id} className="flex min-h-[100dvh] snap-start flex-col justify-end px-6 pb-16">
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Unlocks Monday</p>
           <h2 className="mt-3 font-serif text-5xl leading-none">{entry.athlete.displayName}</h2>
@@ -99,7 +105,7 @@ export default async function LineupPage() {
         </article>
       ))}
 
-      {placed.length === 0 && locked.length === 0 ? (
+      {placed.length === 0 && waiting.length === 0 ? (
         <article className="flex min-h-[100dvh] snap-start flex-col justify-end px-6 pb-16">
           <h2 className="font-serif text-5xl leading-none">No verdict yet.</h2>
           <p className="mt-4 max-w-sm text-[#f4efe6]/75">Waves appear here after Monday. Until then they stay blind.</p>

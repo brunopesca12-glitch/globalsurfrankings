@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { isoWeek } from "@/lib/iso-week";
 import { calibrationMinimum, merkleRoot, mondayGate, verdictQuorum, type QuorumJudge } from "@/lib/receipt";
 import { groupByModalityContest } from "@/lib/leaderboard";
+import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import {
   collegeVerdictsFromBallots,
   finalPlaceFromCollegeVerdicts,
@@ -15,9 +16,9 @@ type Tx = Prisma.TransactionClient;
 export type VerdictResult = { placed: number; held: number };
 
 /**
- * Publish every submitted wave whose athlete has finished the queue for the
- * week of that entry. Places follow `nextBoard`: worst equal-median first, so
- * the better wave ends in front.
+ * Publish a submitted wave once the surfer has three sealed ballots on other
+ * people's waves for each wave they have sent, oldest first. Places follow
+ * `nextBoard`: worst equal-median first, so the better wave ends in front.
  */
 export async function runMondayVerdict(now = new Date()): Promise<VerdictResult> {
   const week = isoWeek(now);
@@ -36,11 +37,7 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
       if (submitted.length === 0) return { placed: 0, held: 0 };
 
       const userIds = [...new Set(submitted.map((entry) => entry.athlete.userId))];
-      const open = await tx.ballot.findMany({
-        where: { userId: { in: userIds }, status: "OPEN", entry: { status: "SUBMITTED" } },
-        select: { userId: true, isoYear: true, isoWeek: true },
-      });
-      const blocked = new Set(open.map((ballot) => `${ballot.userId}:${ballot.isoYear}:${ballot.isoWeek}`));
+      const heldIds = await loadHeldSubmissionIds(tx, userIds);
 
       const entryIds = submitted.map((entry) => entry.id);
       const sealed = await tx.ballot.findMany({
@@ -87,8 +84,7 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
       let held = 0;
 
       for (const entry of submitted) {
-        const key = `${entry.athlete.userId}:${entry.isoYear}:${entry.isoWeek}`;
-        if (blocked.has(key)) {
+        if (heldIds.has(entry.id)) {
           held += 1;
           continue;
         }
