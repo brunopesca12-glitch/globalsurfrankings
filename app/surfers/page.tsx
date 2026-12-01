@@ -52,8 +52,7 @@ export default function SurfersPage() {
           or cropped.
         </p>
         <p>
-          You confirm three things: you are the surfer in the wave, you filmed it or you have the filmer&apos;s
-          permission, and the wave has never been posted on any social network or other platform. Reposting an old
+          You confirm three things: you are the surfer in the wave, you confirm you have the right to submit this footage, and the wave has never been posted on any social network or other platform. Reposting an old
           wave, or a wave that was already published, can close the account.
         </p>
         <p>

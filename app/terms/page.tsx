@@ -86,7 +86,7 @@ export default function TermsPage() {
         </p>
         <p>
           When you upload, you tick two statements: that you are the surfer in the wave, and that you filmed it or
-          have the filmer&apos;s permission. Authorship stays with the surfer and the filmer. If you are 18 or older,
+          have the filmer&apos;s permission. Authorship stays with the surfer. If you are 18 or older,
           those ticks grant GSR a non-exclusive license to display, rank, and promote the wave, and we store the time
           and the version of that license on the entry. Your acceptance of these terms is recorded at signup and again
           at each entry, on your account and on the entry. If you are 13 to 17, you do not accept these terms and you

@@ -87,7 +87,7 @@ export function PtTerms() {
         </p>
         <p>
           Ao enviar, você marca duas declarações: que você é o surfista na onda, e que você a filmou ou tem a permissão
-          de quem filmou. A autoria permanece com o surfista e com quem filmou. Se você tem 18 anos ou mais, essas
+          de quem filmou. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas
           marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a onda, e guardamos a
           hora e a versão dessa licença no envio. O seu aceite destes termos é registrado no cadastro e de novo em cada
           envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos e não concede essa

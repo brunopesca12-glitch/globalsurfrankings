@@ -328,7 +328,7 @@ export function PtSurfers() {
           salva de novo, cortada ou recortada.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Você confirma três coisas: que é o surfista na onda, que filmou ou tem a permissão de quem filmou, e que a
+          Você confirma três coisas: que é o surfista na onda, você confirma que tem o direito de enviar esta imagem, e que a
           onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
           publicada, pode encerrar a conta. O clipe tem de caber na modalidade. O site pode enviar quadros do arquivo a
           um modelo de visão para verificar a modalidade. Um erro claro é recusado. Uma leitura incerta é aceita e
