@@ -266,7 +266,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         frameHashes = null;
       } else {
         await discardBlob(intake.blobUrl);
-        return { error: UNREADABLE };
+        return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
       }
     }
   }

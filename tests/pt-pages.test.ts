@@ -97,7 +97,8 @@ describe("Portuguese public pages", () => {
     const forms = readFileSync("components/Forms.tsx", "utf8");
     expect(enter).toContain("Semana atual, de segunda 00:00 UTC até a segunda seguinte 00:00 UTC");
     expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC");
-    expect(forms).toContain("Título na sua divisão");
+    expect(forms).toContain("Modalidade na sua divisão");
+    expect(forms).not.toContain("Título na sua divisão");
     expect(forms).toContain("Title in your division");
     expect(forms).toContain("MP4, WebM ou MOV, até");
     expect(forms).toContain("MP4, WebM, or MOV, up to");

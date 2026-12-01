@@ -40,11 +40,13 @@ export function formatDate(iso: string): string {
   return `${name} ${Number(day)}, ${year}`;
 }
 
-export function sexLabel(sex: "M" | "W"): string {
+export function sexLabel(sex: "M" | "W", locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return sex === "M" ? "Masculino" : "Feminino";
   return sex === "M" ? "Men" : "Women";
 }
 
-export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO"): string {
+export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO", locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return tier === "VERIFIED_PRO" ? "Verificado Pro" : "Verificado";
   return tier === "VERIFIED_PRO" ? "Verified Pro" : "Verified";
 }
 
@@ -52,9 +54,10 @@ export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO"): string {
 export function verificationBadge(input: {
   tier: "VERIFIED" | "VERIFIED_PRO";
   verifiedAt: Date | null;
+  locale?: "en" | "pt";
 }): string | null {
   if (!input.verifiedAt) return null;
-  return verificationLabel(input.tier);
+  return verificationLabel(input.tier, input.locale ?? "en");
 }
 
 export function environmentLabel(environment: "OCEAN" | "POOL", locale: "en" | "pt" = "en"): string {

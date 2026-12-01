@@ -110,7 +110,12 @@ export function dutyIsCurrent(pendingBallots: number): boolean {
   return pendingBallots <= 0;
 }
 
-export function dutyStatusLine(pendingBallots: number): string {
+export function dutyStatusLine(pendingBallots: number, locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") {
+    if (pendingBallots <= 0) return "Seu dever está em dia. Suas inscrições estão elegíveis para a segunda.";
+    if (pendingBallots === 1) return "Complete 1 comparação para manter suas inscrições elegíveis.";
+    return `Complete ${pendingBallots} comparações para manter suas inscrições elegíveis.`;
+  }
   if (pendingBallots <= 0) return "Your duty is current. Your entries are eligible for Monday.";
   const noun = pendingBallots === 1 ? "ballot" : "ballots";
   return `Complete ${pendingBallots} ${noun} to keep your entries eligible.`;

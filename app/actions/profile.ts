@@ -18,6 +18,14 @@ import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type ProfileState = { error: string | null; saved: boolean };
 
+function formLocale(formData: FormData): "en" | "pt" {
+  return formData.get("locale") === "pt" ? "pt" : "en";
+}
+
+function say(locale: "en" | "pt", en: string, pt: string): string {
+  return locale === "pt" ? pt : en;
+}
+
 const profileSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
   city: z.string().trim().max(80),
@@ -30,10 +38,11 @@ const profileSchema = z.object({
 });
 
 export async function updateProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const locale = formLocale(formData);
   const session = await auth();
-  if (!session?.user) return { error: "Sign in to edit your profile.", saved: false };
+  if (!session?.user) return { error: say(locale, "Sign in to edit your profile.", "Entre para editar seu perfil."), saved: false };
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
-  if (!athlete) return { error: "The house does not compete.", saved: false };
+  if (!athlete) return { error: say(locale, "The house does not compete.", "A casa não compete."), saved: false };
 
   const parsed = profileSchema.safeParse({
     displayName: formData.get("displayName"),
@@ -45,7 +54,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     walletNetwork: String(formData.get("walletNetwork") ?? ""),
     walletAddress: String(formData.get("walletAddress") ?? ""),
   });
-  if (!parsed.success) return { error: "Check the fields.", saved: false };
+  if (!parsed.success) return { error: say(locale, "Check the fields.", "Confira os campos."), saved: false };
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -58,16 +67,28 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     publicOptIn: account?.publicOptIn ?? false,
   });
   if (account?.accountStatus === "PENDING_GUARDIAN") {
-    return { error: "Your guardian has not accepted yet.", saved: false };
+    return { error: say(locale, "Your guardian has not accepted yet.", "Seu responsável ainda não aceitou."), saved: false };
   }
   const displayName = access.publicProfile ? parsed.data.displayName : minorNickname(parsed.data.displayName);
-  if (!displayName) return { error: NICKNAME_MESSAGE, saved: false };
+  if (!displayName) {
+    return {
+      error: say(locale, NICKNAME_MESSAGE, "Use um apelido: um nome, ou um nome e uma inicial. Não um nome civil completo."),
+      saved: false,
+    };
+  }
 
   const saveWallet = access.wallet && walletFieldEnabled();
   const walletText = saveWallet ? (parsed.data.walletAddress?.trim() ?? "") : "";
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
-    return { error: "That wallet address does not match the network. Paste the public address only.", saved: false };
+    return {
+      error: say(
+        locale,
+        "That wallet address does not match the network. Paste the public address only.",
+        "Esse endereço de carteira não corresponde à rede. Cole só o endereço público.",
+      ),
+      saved: false,
+    };
   }
 
   const hashtags = access.publicProfile
@@ -113,16 +134,19 @@ const completeSchema = z.object({
 
 /** Edition and country, after a guardian has accepted. Date of birth is copied, not chosen again. */
 export async function completeAthleteProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const locale = formLocale(formData);
   const session = await auth();
-  if (!session?.user) return { error: "Sign in to edit your profile.", saved: false };
+  if (!session?.user) return { error: say(locale, "Sign in to edit your profile.", "Entre para editar seu perfil."), saved: false };
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { id: true, name: true, accountStatus: true, birthDate: true, signedUpMinor: true, publicOptIn: true, athlete: { select: { id: true } } },
   });
-  if (!user) return { error: "Sign in to edit your profile.", saved: false };
-  if (user.accountStatus === "PENDING_GUARDIAN") return { error: "Your guardian has not accepted yet.", saved: false };
-  if (user.athlete) return { error: "Your profile is already open.", saved: false };
-  if (!user.birthDate) return { error: "Date of birth is missing.", saved: false };
+  if (!user) return { error: say(locale, "Sign in to edit your profile.", "Entre para editar seu perfil."), saved: false };
+  if (user.accountStatus === "PENDING_GUARDIAN") {
+    return { error: say(locale, "Your guardian has not accepted yet.", "Seu responsável ainda não aceitou."), saved: false };
+  }
+  if (user.athlete) return { error: say(locale, "Your profile is already open.", "Seu perfil já está aberto."), saved: false };
+  if (!user.birthDate) return { error: say(locale, "Date of birth is missing.", "Falta a data de nascimento."), saved: false };
   const access = athleteAccess({
     birthDate: user.birthDate,
     accountStatus: "ACTIVE",
@@ -136,7 +160,16 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     city: String(formData.get("city") ?? ""),
     club: String(formData.get("club") ?? ""),
   });
-  if (!parsed.success) return { error: "Choose a gender division (Men / Women) and a two-letter country.", saved: false };
+  if (!parsed.success) {
+    return {
+      error: say(
+        locale,
+        "Choose a gender division (Men / Women) and a two-letter country.",
+        "Escolha uma divisão de gênero (Masculino / Feminino) e um código de país de duas letras.",
+      ),
+      saved: false,
+    };
+  }
 
   const base = slugify(user.name);
   const taken = await prisma.athlete.findUnique({ where: { slug: base } });

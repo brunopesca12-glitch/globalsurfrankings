@@ -13,22 +13,24 @@ import { walletFieldEnabled } from "@/lib/wallet";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
-import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
+import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { dutyStatusLine } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
-  const t = copy(await getLocale());
+  if (account?.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
+  const t = copy(locale);
   const athlete = await getAthleteByUser(session.user.id);
 
   if (!athlete) {
@@ -39,6 +41,7 @@ export default async function ProfilePage() {
           <p className="mt-4 text-ink/75">{t.finishProfileBody}</p>
           <div className="mt-8">
             <CompleteProfileForm
+              locale={locale}
               privateProfile={
                 !athleteAccess({
                   birthDate: account.birthDate,
@@ -54,8 +57,8 @@ export default async function ProfilePage() {
     }
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
-        <h1 className="font-serif text-5xl">The house does not compete</h1>
-        <p className="mt-4 text-ink/75">This account is an operator account. It has no athlete profile and does not enter the rankings.</p>
+        <h1 className="font-serif text-5xl">{t.houseTitle}</h1>
+        <p className="mt-4 text-ink/75">{t.houseBody}</p>
       </div>
     );
   }
@@ -70,14 +73,14 @@ export default async function ProfilePage() {
   });
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
-  const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt });
+  const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt, locale });
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
       {badge ? <p className="text-xs uppercase tracking-[0.22em] text-gold">{badge}</p> : null}
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
-        {CATEGORY_LABEL[category]}. Gender division {sexLabel(athlete.sex)}.
+        {CATEGORY_LABEL[category]}. {t.genderLine} {sexLabel(athlete.sex, locale)}.
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[[t.seasonPoints, formatPoints(points)]].map(([label, value]) => (
@@ -87,8 +90,8 @@ export default async function ProfilePage() {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{dutyStatusLine(queue.pending)}</p>
+      <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
+      <p className="mt-3 text-sm">{dutyStatusLine(queue.pending, locale)}</p>
       <p className="mt-2 text-sm text-ink/60">
         {t.fixedBirth}
         {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (
@@ -113,12 +116,13 @@ export default async function ProfilePage() {
           walletAddress={athlete.walletAddress ?? ""}
           showWallet={access.wallet && walletFieldEnabled()}
           privateProfile={!access.publicProfile}
+          locale={locale}
         />
       </div>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">{t.yourData}</h2>
         <p className="mt-2 text-sm text-ink/70">{t.yourDataBody}</p>
-        <PrivacyRequestForm />
+        <PrivacyRequestForm locale={locale} />
         <p className="mt-4 text-sm">
           <Link href="/account/defense" className="text-ocean">
             {t.defenseLink}
