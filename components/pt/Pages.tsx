@@ -33,9 +33,7 @@ export function PtTerms() {
           18 anos você também pode guardar país, cidade, clube, uma nota curta e hashtags.
         </p>
         <p>
-          {adultsOnly
-            ? "Você precisa ter 18 anos ou mais. Se tiver menos de 18, não pode criar uma conta."
-            : "Você precisa ter 13 anos ou mais. Se tiver menos de 13, não pode criar uma conta."}{" "}
+          {adultsOnly ? null : "Você precisa ter 13 anos ou mais. Se tiver menos de 13, não pode criar uma conta. "}
           Guardamos a data de nascimento para verificar a idade e definir a divisão (Open, ou Masters 40+ a partir dos
           40 anos, masculina e feminina, no último dia da temporada). Você não pode alterar essa data. Um erro pode ser
           corrigido. Não publicamos a data.
@@ -325,9 +323,7 @@ export function PtPrivacy() {
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Crianças</h2>
-        {adultsOnly ? (
-          <p>Você precisa ter 18 anos ou mais. Não abrimos conta para quem tem menos de 18.</p>
-        ) : (
+        {adultsOnly ? null : (
           <>
             <p>
               Você precisa ter 13 anos ou mais. Não abrimos conta para quem tem menos de 13. Idades de 13 a 15 e de 16
