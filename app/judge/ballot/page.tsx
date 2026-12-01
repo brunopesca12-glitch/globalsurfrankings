@@ -40,15 +40,14 @@ export default async function BallotPage({
     const latest = await prisma.ballot.findFirst({
       where: { userId: session.user.id, status: "SEALED", place: { not: null } },
       orderBy: { sealedAt: "desc" },
-      select: { id: true, place: true, reversalCount: true, isoYear: true, isoWeek: true },
+      select: { id: true, place: true, reversalCount: true, sealedAt: true },
     });
     const place = latest?.place ?? Number(query.place);
     const undoOpen =
       latest != null &&
       canReverseSeal({
         reversalCount: latest.reversalCount,
-        isoYear: latest.isoYear,
-        isoWeek: latest.isoWeek,
+        sealedAt: latest.sealedAt,
         now: appNow(),
       });
     return (

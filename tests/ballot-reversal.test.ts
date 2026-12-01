@@ -12,19 +12,31 @@ const prefix = `reversal-${Date.now()}`;
 
 describe("one reversal of a sealed ballot", () => {
   it("allows the first reversal and refuses every later one", () => {
+    const sealedAt = new Date("2026-12-06T20:00:00.000Z");
     const now = new Date("2026-12-06T23:59:20.000Z");
-    const week = isoWeek(now);
-    expect(canReverseSeal({ reversalCount: 0, isoYear: week.isoYear, isoWeek: week.isoWeek, now })).toBe(true);
-    expect(canReverseSeal({ reversalCount: 1, isoYear: week.isoYear, isoWeek: week.isoWeek, now })).toBe(false);
-    expect(canReverseSeal({ reversalCount: 2, isoYear: week.isoYear, isoWeek: week.isoWeek, now })).toBe(false);
-    const closed = new Date("2026-12-07T00:00:20.000Z");
-    expect(canReverseSeal({ reversalCount: 0, isoYear: week.isoYear, isoWeek: week.isoWeek, now: closed })).toBe(false);
+    const last = new Date("2026-12-06T23:59:59.999Z");
+    const turned = new Date("2026-12-07T00:00:00.000Z");
+    expect(canReverseSeal({ reversalCount: 0, sealedAt, now })).toBe(true);
+    expect(canReverseSeal({ reversalCount: 0, sealedAt, now: last })).toBe(true);
+    expect(canReverseSeal({ reversalCount: 0, sealedAt, now: turned })).toBe(false);
+    expect(canReverseSeal({ reversalCount: 1, sealedAt, now })).toBe(false);
+    expect(canReverseSeal({ reversalCount: 2, sealedAt, now })).toBe(false);
+    const tuesdayWeek10 = new Date("2026-03-03T15:00:00.000Z");
+    const endWeek10 = new Date("2026-03-08T23:59:59.999Z");
+    const week11 = new Date("2026-03-09T00:00:00.000Z");
+    expect(isoWeek(tuesdayWeek10).isoWeek).toBe(10);
+    expect(isoWeek(endWeek10).isoWeek).toBe(10);
+    expect(isoWeek(week11).isoWeek).toBe(11);
+    expect(canReverseSeal({ reversalCount: 0, sealedAt: tuesdayWeek10, now: endWeek10 })).toBe(true);
+    expect(canReverseSeal({ reversalCount: 0, sealedAt: tuesdayWeek10, now: week11 })).toBe(false);
+    expect(canReverseSeal({ reversalCount: 0, sealedAt: new Date("2026-03-01T15:00:00.000Z"), now: tuesdayWeek10 })).toBe(false);
   });
 
   it("claims the reversal only while the stored count is still zero", () => {
     const source = readFileSync("lib/judge-queue.ts", "utf8");
-    expect(source).toContain("isoYear: ballot.isoYear");
-    expect(source).toContain("isoWeek: ballot.isoWeek");
+    expect(source).toContain("isoWeek(ballot.sealedAt)");
+    expect(source).toContain("sealedAt: { gte: sealWeek.start, lt: sealWeek.end }");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("sealedAt: latest.sealedAt");
     expect(source).toContain("reversalCount: 0");
     expect(source).toContain("reversalCount: { increment: 1 }");
     expect(source).toContain("reopened.count !== 1");
@@ -122,7 +134,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
         status: "SEALED",
         hi: 1,
         place: 1,
-        sealedAt: new Date(),
+        sealedAt: new Date("2027-02-08T12:00:00.000Z"),
       },
     });
     const during = new Date("2027-02-08T12:00:00.000Z");
@@ -133,7 +145,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
     expect(once?.reversalCount).toBe(1);
     await prisma.ballot.update({
       where: { id: ballot.id },
-      data: { status: "SEALED", place: 1, sealedAt: new Date() },
+      data: { status: "SEALED", place: 1, sealedAt: during },
     });
     expect(await undoStackPlacement(judge.id, ballot.id, during)).toBe("used");
     expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.reversalCount).toBe(1);
@@ -256,5 +268,109 @@ describe.skipIf(!local)("one reversal against postgres", () => {
     expect(kept?.status).toBe("SEALED");
     expect(kept?.place).toBe(1);
     expect(kept?.reversalCount).toBe(0);
+  });
+
+  it("undoes a week-9 ballot sealed on Tuesday of week 10 until that Sunday", async () => {
+    if (!prisma) return;
+    const season = await prisma.season.upsert({
+      where: { vintage: 2026 },
+      update: {},
+      create: {
+        vintage: 2026,
+        name: "Preseason",
+        startsOn: new Date("2026-01-01"),
+        endsOn: new Date("2026-12-31"),
+        ageAsOf: new Date("2026-12-31"),
+      },
+    });
+    const theme = await prisma.theme.upsert({
+      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      update: {},
+      create: {
+        seasonId: season.id,
+        slug: "best-tube",
+        name: "Best Tube",
+        namePt: "Best Tube",
+        finaleOn: new Date("2026-12-31"),
+        sortOrder: 1,
+        open: true,
+        junior: false,
+        masters40: true,
+        masters50: false,
+        oceanOnly: false,
+        poolOnly: false,
+      },
+    });
+    const judge = await prisma.user.create({
+      data: { email: `${prefix}-seal-week@example.com`, name: "Seal Week", passwordHash: hashSync("x", 4) },
+    });
+    async function athlete(tag: string) {
+      const user = await prisma!.user.create({
+        data: {
+          email: `${prefix}-seal-${tag}@example.com`,
+          name: tag,
+          passwordHash: hashSync("x", 4),
+          athlete: {
+            create: {
+              displayName: tag,
+              slug: `${prefix}-seal-${tag}`,
+              sex: "M",
+              birthDate: new Date("1996-04-04"),
+              country: "BR",
+              verification: "VERIFIED",
+              hashtags: [],
+            },
+          },
+        },
+        include: { athlete: true },
+      });
+      return user.athlete!.id;
+    }
+    const sealedAt = new Date("2026-03-03T15:00:00.000Z");
+    async function ballotFor(tag: string) {
+      const entry = await prisma!.entry.create({
+        data: {
+          athleteId: await athlete(tag),
+          themeId: theme.id,
+          seasonId: season.id,
+          environment: "OCEAN",
+          videoUrl: `https://video.gsr.surf/${prefix}/${tag}`,
+          isoYear: 2026,
+          isoWeek: 9,
+          tollCents: 0,
+          status: "SUBMITTED",
+          category: "OPEN",
+          sex: "M",
+        },
+      });
+      return prisma!.ballot.create({
+        data: {
+          userId: judge.id,
+          entryId: entry.id,
+          college: "ATHLETES",
+          isoYear: 2026,
+          isoWeek: 9,
+          status: "SEALED",
+          hi: 1,
+          place: 1,
+          sealedAt,
+        },
+      });
+    }
+    const last = new Date("2026-03-08T23:59:59.999Z");
+    const open = await ballotFor("open");
+    expect(canReverseSeal({ reversalCount: open.reversalCount, sealedAt: open.sealedAt, now: last })).toBe(true);
+    expect(await undoStackPlacement(judge.id, open.id, last)).toBe("undone");
+    const reopened = await prisma.ballot.findUnique({ where: { id: open.id } });
+    expect(reopened?.status).toBe("OPEN");
+    expect(reopened?.isoWeek).toBe(9);
+    expect(reopened?.reversalCount).toBe(1);
+    const shut = await ballotFor("shut");
+    const before = await prisma.ballot.findUnique({ where: { id: shut.id } });
+    const after = new Date("2026-03-09T00:00:00.000Z");
+    expect(canReverseSeal({ reversalCount: shut.reversalCount, sealedAt: shut.sealedAt, now: after })).toBe(false);
+    expect(await undoStackPlacement(judge.id, shut.id, after)).toBe("closed");
+    const kept = await prisma.ballot.findUnique({ where: { id: shut.id } });
+    expect(kept).toEqual(before);
   });
 });

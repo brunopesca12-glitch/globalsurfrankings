@@ -75,7 +75,7 @@ describe("Portuguese public pages", () => {
     expect(pages[2]).toContain("Julgar faz parte de participar.");
     expect(pages[2]).toContain("Juízes comparam as ondas, sem ver o nome.");
     expect(pages[2]).not.toContain("O julgamento é cego");
-    const undo = "Cada julgamento pode ser desfeito uma vez, até domingo às 20h59. Depois disso, ele fica definitivo.";
+    const undo = "Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo.";
     expect(pages[2]).toContain(undo);
     expect(pages[4]).toContain(undo);
     expect(pages[7]).toContain(undo);
