@@ -53,6 +53,7 @@ export async function undoPlacement(formData: FormData) {
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
   const outcome = await undoStackPlacement(session.user.id, ballotId);
+  if (outcome === "used") redirect("/judge/ballot?error=undo");
   if (outcome === "rejected") redirect("/judge/ballot?error=1");
   redirect("/judge/ballot");
 }

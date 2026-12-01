@@ -567,7 +567,7 @@ export function canReverseSeal(reversalCount: number): boolean {
   return reversalCount < 1;
 }
 
-export async function undoStackPlacement(userId: string, ballotId: string): Promise<"undone" | "rejected"> {
+export async function undoStackPlacement(userId: string, ballotId: string): Promise<"undone" | "rejected" | "used"> {
   try {
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
@@ -593,13 +593,13 @@ export async function undoStackPlacement(userId: string, ballotId: string): Prom
         return rowAt >= bestAt ? row : best;
       }, sealed[0]);
       if (!latest || latest.id !== ballot.id) return "rejected";
-      if (!canReverseSeal(ballot.reversalCount)) return "rejected";
+      if (!canReverseSeal(ballot.reversalCount)) return "used";
       const rest = sealed.filter((row) => row.id !== ballot.id);
       const reopened = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "SEALED", reversalCount: 0 },
         data: { status: "OPEN", place: null, sealedAt: null, reversalCount: { increment: 1 } },
       });
-      if (reopened.count !== 1) return "rejected";
+      if (reopened.count !== 1) return ballot.reversalCount >= 1 ? "used" : "rejected";
       for (let index = 0; index < rest.length; index += 1) {
         await tx.ballot.update({ where: { id: rest[index]!.id }, data: { place: index + 1 } });
       }

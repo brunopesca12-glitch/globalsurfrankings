@@ -104,7 +104,7 @@ export function PtTerms() {
           Você compara ondas. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
-          podem ser conferidos. Os juízes não são nomeados. Você pode desfazer um julgamento uma vez. Depois disso, ele fica definitivo. Cada onda julgada tem um recibo público: um pseudônimo
+          podem ser conferidos. Os juízes não são nomeados. Cada julgamento pode ser desfeito uma vez. Depois disso, ele fica definitivo. Cada onda julgada tem um recibo público: um pseudônimo
           estável, a nota do juiz no momento do voto, os totais das comparações e os hashes que qualquer pessoa
           pode recalcular. A nota do juiz (eye score) é a pontuação do juiz, não da onda.
         </p>
