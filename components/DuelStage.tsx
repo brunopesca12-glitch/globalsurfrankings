@@ -208,7 +208,7 @@ export function JudgeFeed({
         <Chrome eye={score} label="Judge" />
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Nothing assigned</p>
-          <h1 className="mt-3 font-serif text-5xl leading-none">{t.quiet}</h1>
+          <h1 className="mt-3 font-serif text-5xl leading-none">{t.noWavesNow}</h1>
           <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>
           <Link href="/lineup" className="mt-8 inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
             {t.openLineup}

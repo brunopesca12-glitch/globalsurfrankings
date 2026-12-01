@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { probeInsertion } from "@/lib/binary-insertion";
@@ -41,7 +41,13 @@ async function ensureSeason() {
 }
 
 describe.skipIf(!local)("sealing a ballot on a local database", () => {
+  const previousNow = process.env.GSR_TEST_NOW;
+  beforeAll(() => {
+    process.env.GSR_TEST_NOW = "2027-06-15T15:00:00.000Z";
+  });
   afterAll(async () => {
+    if (previousNow == null) delete process.env.GSR_TEST_NOW;
+    else process.env.GSR_TEST_NOW = previousNow;
     if (!prisma) return;
     await prisma.user.deleteMany({ where: { email: { startsWith: prefix } } });
     await prisma.$disconnect();

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GUEST_DUELS, isCalibrationSlot, keyFromVotes } from "@/lib/calibration";
 import { dailyStreak, eyeBadges, eyeLevel, eyeScore, weeklyStreak } from "@/lib/eye";
@@ -45,6 +46,12 @@ describe("preseason", () => {
     expect(seasonWindow("2027-10-31")).toBe("season");
     expect(seasonWindow("2027-11-01")).toBe("season");
     expect(entryVintage("2026-12-15")).toBe(2026);
+    expect(readFileSync("lib/judge-context.ts", "utf8")).toContain("entryVintage(saoPauloToday())");
+    const copy = readFileSync("lib/i18n.ts", "utf8");
+    expect(copy).toContain('noWavesNow: "No waves to judge right now."');
+    expect(copy).toContain('noWavesNow: "Sem ondas para julgar agora."');
+    expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("{t.noWavesNow}");
+    expect(readFileSync("lib/entry-rules.ts", "utf8")).not.toContain("DUTY");
     expect(entryVintage("2026-11-26")).toBe(2027);
     expect(entryVintage("2027-06-01")).toBe(2027);
     expect(entryVintage("2027-11-15")).toBe(2028);
