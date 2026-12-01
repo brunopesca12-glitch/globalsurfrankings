@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         "/invite",
         "/guardian",
         "/constitution",
+        "/pt/constitution",
         "/regulamento",
         "/documentos",
         "/purse",

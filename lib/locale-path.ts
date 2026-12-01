@@ -5,6 +5,7 @@ export const LOCALE_PATHS = [
   "/",
   "/about",
   "/rules",
+  "/constitution",
   "/terms",
   "/privacy",
   "/sponsors",
