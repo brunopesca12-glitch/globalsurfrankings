@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveRanking } from "@/app/actions/ballot";
-import type { RankCard } from "@/lib/comparison";
+import { shiftRankKeys, type RankCard } from "@/lib/comparison";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 
@@ -38,16 +38,10 @@ export function RankSet({
   const [order, setOrder] = useState(cards.map((card) => card.key));
   const [failed, setFailed] = useState<Record<string, "unavailable" | "private">>({});
   const byKey = new Map(cards.map((card) => [card.key, card]));
+  const drag = useRef<{ key: string; y: number } | null>(null);
 
-  function move(index: number, direction: -1 | 1) {
-    const next = index + direction;
-    if (next < 0 || next >= order.length) return;
-    setOrder((current) => {
-      const copy = [...current];
-      const [item] = copy.splice(index, 1);
-      copy.splice(next, 0, item!);
-      return copy;
-    });
+  function shift(key: string, direction: -1 | 1) {
+    setOrder((current) => shiftRankKeys(current, key, direction));
   }
 
   return (
@@ -67,7 +61,30 @@ export function RankSet({
           const card = byKey.get(key);
           if (!card) return null;
           return (
-            <li key={key} className="border border-line bg-white">
+            <li
+              key={key}
+              className="border border-line bg-white touch-none"
+              onPointerDown={(event) => {
+                if (event.button !== 0) return;
+                if ((event.target as HTMLElement).closest("button, video, a")) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = { key, y: event.clientY };
+              }}
+              onPointerMove={(event) => {
+                const current = drag.current;
+                if (!current || current.key !== key) return;
+                const delta = event.clientY - current.y;
+                if (Math.abs(delta) < 36) return;
+                shift(key, delta < 0 ? -1 : 1);
+                current.y = event.clientY;
+              }}
+              onPointerUp={() => {
+                drag.current = null;
+              }}
+              onPointerCancel={() => {
+                drag.current = null;
+              }}
+            >
               <div className="flex items-center justify-between gap-3 px-3 py-2">
                 <p className="font-serif text-2xl">
                   #{index + 1} <span className="text-base text-ink/70">{card.label}</span>
@@ -77,7 +94,7 @@ export function RankSet({
                     className="min-h-11 border border-line px-3 text-sm disabled:opacity-40"
                     type="button"
                     disabled={index === 0}
-                    onClick={() => move(index, -1)}
+                    onClick={() => shift(key, -1)}
                   >
                     {t.better}
                   </button>
@@ -85,7 +102,7 @@ export function RankSet({
                     className="min-h-11 border border-line px-3 text-sm disabled:opacity-40"
                     type="button"
                     disabled={index === order.length - 1}
-                    onClick={() => move(index, 1)}
+                    onClick={() => shift(key, 1)}
                   >
                     {t.worse}
                   </button>
