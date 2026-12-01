@@ -13,6 +13,17 @@ export function eventTitle(themeSlug: string, fallback: string): string {
 
 export type RankCard = { key: string; label: string; src: string };
 
+/** Move one ranked card up or down. The list is unchanged at either end. */
+export function shiftRankKeys(order: readonly string[], key: string, direction: -1 | 1): string[] {
+  const index = order.indexOf(key);
+  const next = index + direction;
+  if (index < 0 || next < 0 || next >= order.length) return [...order];
+  const copy = [...order];
+  const [item] = copy.splice(index, 1);
+  copy.splice(next, 0, item!);
+  return copy;
+}
+
 export type RankToken = { kind: "ballot" | "peer"; id: string };
 
 /** `b:<ballotId>,p:<entryId>`. Ballot ids are the waves this judge is placing. */
