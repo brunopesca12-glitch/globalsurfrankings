@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { THEMES } from "@/lib/catalogue";
-import { findDuplicate } from "@/lib/duplicates";
+import { WITHHELD_FOOTAGE_MESSAGE, findDuplicate } from "@/lib/duplicates";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
 import { reviewQueue } from "@/lib/review-queue";
 import { dHashFromGray, hammingHex, informativeHash, isNearDuplicate } from "@/lib/perceptual-hash";
@@ -79,6 +79,34 @@ describe("duplicates and attestation", () => {
       })?.kind,
     ).toBe("link");
     expect(findDuplicate({ contentSha256: "other", frameHashes: ["aaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbb", "cccccccccccccccc", "dddddddddddddddd"], videoUrl: "https://cdn.example.com/new.mp4", known: [known] })).toBeNull();
+  });
+
+  it("refuses a removed wave's picture with the neutral sentence", () => {
+    const withheld = { ...known, contentSha256: "gone", videoUrl: "", withheld: true };
+    expect(findDuplicate({ contentSha256: "gone", frameHashes: [], videoUrl: null, known: [withheld] })?.kind).toBe("withheld");
+    expect(
+      findDuplicate({
+        contentSha256: "abc",
+        frameHashes: [],
+        videoUrl: null,
+        known: [known, { ...withheld, contentSha256: "abc" }],
+      })?.kind,
+    ).toBe("exact");
+    const base = {
+      attested: true,
+      themeSlug: "best-tube",
+      videoUrl: null,
+      contentSha256: "gone",
+      frameHashes: [] as string[],
+      readable: true,
+      known: [withheld],
+      observation: observed({ tube: "yes" }),
+      visionConfigured: true,
+    };
+    expect(decideSubmission(base)).toEqual({ ok: false, error: WITHHELD_FOOTAGE_MESSAGE.en });
+    expect(decideSubmission({ ...base, locale: "pt" })).toEqual({ ok: false, error: WITHHELD_FOOTAGE_MESSAGE.pt });
+    expect(WITHHELD_FOOTAGE_MESSAGE.en).toBe("This footage can't be entered.");
+    expect(WITHHELD_FOOTAGE_MESSAGE.pt).toBe("Estas imagens não podem ser inscritas.");
   });
 
   it("requires the unpublished attestation and stores its wording", () => {

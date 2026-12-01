@@ -1,4 +1,4 @@
-import { DUPLICATE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
+import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
 import { CONFIRMATION_2_EN, CONFIRMATION_2_PT } from "@/lib/entry-confirmations";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
 
@@ -67,7 +67,12 @@ export function decideSubmission(input: {
     videoUrl: input.videoUrl,
     known: input.known,
   });
-  if (duplicate) return { ok: false, error: DUPLICATE_MESSAGE[duplicate.kind] };
+  if (duplicate) {
+    if (duplicate.kind === "withheld") {
+      return { ok: false, error: WITHHELD_FOOTAGE_MESSAGE[input.locale === "pt" ? "pt" : "en"] };
+    }
+    return { ok: false, error: DUPLICATE_MESSAGE[duplicate.kind] };
+  }
 
   const base = {
     contentSha256: input.contentSha256,
