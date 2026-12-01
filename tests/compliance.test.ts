@@ -435,24 +435,28 @@ describe("compliance follow-up", () => {
     ]) {
       expect(readFileSync(file, "utf8")).toContain("bandNeedsGuardian");
     }
+    const underFloor = {
+      previousIso: "2000-01-01",
+      nextIso: "2015-01-01",
+      todayIso: TODAY,
+      hasGuardianConsent: true,
+      reason: "wrong date",
+    };
+    expect(readFileSync("app/actions/profile.ts", "utf8")).toContain("minAge: readMinimumAge()");
+    expect(planDobCorrection({ ...underFloor, minAge: 13 }).outcome).toBe("erase");
+    expect(planDobCorrection({ ...underFloor, minAge: 18 }).outcome).toBe("erase");
+    expect(planDobCorrection({ ...underFloor, minAge: 0, hasGuardianConsent: false }).outcome).toBe("pending");
+    expect(planDobCorrection({ ...underFloor, minAge: 0 })).toEqual({ outcome: "keep", signedUpMinor: true });
     expect(
       planDobCorrection({
         previousIso: "2000-01-01",
-        nextIso: "2015-01-01",
-        todayIso: TODAY,
-        hasGuardianConsent: false,
-        reason: "wrong date",
-      }).outcome,
-    ).toBe("pending");
-    expect(
-      planDobCorrection({
-        previousIso: "2000-01-01",
-        nextIso: "2015-01-01",
+        nextIso: "2010-11-28",
         todayIso: TODAY,
         hasGuardianConsent: true,
         reason: "wrong date",
-      }),
-    ).toEqual({ outcome: "keep", signedUpMinor: true });
+        minAge: 18,
+      }).outcome,
+    ).toBe("erase");
     expect(
       planDobCorrection({
         previousIso: "2000-01-01",
