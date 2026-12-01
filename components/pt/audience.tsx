@@ -381,9 +381,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Vereditos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Uma onda é classificada quando os juízes
-          daquela modalidade a compararam. Um juiz conta uma vez. Sem isso, a onda não é classificada e espera até a
-          segunda seguinte. Como um resultado se confirma será publicado nas <Link href="/pt/rules">Regras</Link> antes
+          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Como um resultado se confirma será publicado nas <Link href="/pt/rules">Regras</Link> antes
           da abertura da temporada.
         </p>
       </section>
@@ -501,13 +499,12 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Cadastre-se. Comparar ondas na página inicial antes de ter uma conta é só um ensaio. Quem pode julgar será
-          publicado nas Regras antes da abertura. Uma comparação de verificação é um par de ondas cuja resposta já é
+          Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Uma comparação de verificação é um par de ondas cuja resposta já é
           conhecida. Ela não muda o lugar de um surfista. A página inicial oferece três comparações sem conta. Esse
           ensaio não é um lugar publicado. A pontuação de olho vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não compara as ondas e não muda um veredito. O recibo usa
-          um código que muda a cada onda. Um surfista menor de 18 anos não é nomeado como juiz. Compare as ondas que
+          um código que muda a cada onda. Contas são para pessoas a partir de 13 anos. A Onda Grande é 18+. Compare as ondas que
           são mostradas. Não use o cartão para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda já foi publicada não é prova. O surfista pode escrever uma defesa. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A pontuação de olho não muda o

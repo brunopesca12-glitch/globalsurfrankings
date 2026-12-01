@@ -336,7 +336,7 @@ export function PtPrivacy() {
               Depois do aceite, a conta é classificada sob um apelido. Não há vídeo público nem perfil público. Essas
               páginas não estão no mapa do site. Pede-se aos mecanismos de busca que não indexem o cartão, o arquivo e
               as páginas do responsável. Cidade, clube, uma nota e hashtags não são guardados para um menor, e o nome
-              público é um apelido, não um nome civil completo. Um menor não é nomeado como juiz. No 18º aniversário o
+              público é um apelido, não um nome civil completo. Contas são para pessoas a partir de 13 anos. A Onda Grande é 18+. No 18º aniversário o
               perfil e os vídeos permanecem privados até o surfista optar.
             </p>
             <p>
