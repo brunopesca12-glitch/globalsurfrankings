@@ -101,6 +101,22 @@ export function shouldSetAuthLocaleCookie(headerList: { get(name: string): strin
   return path === "" && headerList.get("x-gsr-locale") === "pt";
 }
 
+/**
+ * Unsigned visits from a Portuguese page sign in on /pt.
+ * A /pt path wins. The cookie and the referer cover /judge and /lineup, which have no /pt twin.
+ */
+export function signInHref(input: { pathname: string; cookie?: string | null; referer?: string | null }): string {
+  if (isPtPath(input.pathname) || input.cookie === "pt") return "/pt/sign-in";
+  if (input.referer) {
+    try {
+      if (isPtPath(new URL(input.referer).pathname)) return "/pt/sign-in";
+    } catch {
+      return "/sign-in";
+    }
+  }
+  return "/sign-in";
+}
+
 /** Guardian confirmations stay on /pt. Other signed-in paths keep their URL and use the cookie. */
 export function keepPtPath(path: string, locale: Locale): string {
   if (locale !== "pt") return path;

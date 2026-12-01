@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import { publicOrigin, safeCallback } from "@/lib/auth-redirect";
-import { barePath, pathLocale } from "@/lib/locale-path";
+import { barePath, pathLocale, signInHref } from "@/lib/locale-path";
 
 const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge"];
 
@@ -34,7 +34,14 @@ export const authConfig = {
         host: request.headers.get("host"),
         fallbackOrigin: request.nextUrl.origin,
       });
-      const url = new URL("/sign-in", origin);
+      const url = new URL(
+        signInHref({
+          pathname,
+          cookie: request.cookies.get("gsr-locale")?.value,
+          referer: request.headers.get("referer"),
+        }),
+        origin,
+      );
       url.searchParams.set("callbackUrl", safeCallback(`${pathname}${search}`, pathname));
       return NextResponse.redirect(url);
     },

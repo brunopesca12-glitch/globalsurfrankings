@@ -29,7 +29,9 @@ function signupRefusal(message: string | null, locale: Locale): string | null {
   return message
     .replace(UNDERAGE_AT_13, "Você precisa ter 13 anos ou mais para criar uma conta.")
     .replace(UNDERAGE_AT_18, "Você precisa ter 18 anos ou mais para criar uma conta.")
-    .replace(" Try again in an hour.", " Tente de novo em uma hora.");
+    .replace(" Try again in an hour.", " Tente de novo em uma hora.")
+    .replace("An account with that email already exists.", "Já existe uma conta com esse e-mail.")
+    .replace("Invalid email or password.", "E-mail ou senha inválidos.");
 }
 
 function useSubmitLock(state: { error: string | null }) {
@@ -76,37 +78,39 @@ export function BirthDateField({ minAge }: { minAge: MinimumAge }) {
   );
 }
 
-export function CompleteProfileForm({ privateProfile = false }: { privateProfile?: boolean }) {
+export function CompleteProfileForm({ privateProfile = false, locale = "en" }: { privateProfile?: boolean; locale?: Locale }) {
   const [state, action, pending] = useActionState(completeAthleteProfile, { error: null, saved: false } satisfies ProfileState);
+  const t = copy(locale);
   return (
     <form action={action} className="space-y-4">
-      <ErrorNote message={state.error} />
-      {state.saved ? <p className="text-sm text-ocean">Profile saved. You can enter a wave.</p> : null}
+      <input type="hidden" name="locale" value={locale} />
+      <ErrorNote message={signupRefusal(state.error, locale)} />
+      {state.saved ? <p className="text-sm text-ocean">{t.profileSavedEnter}</p> : null}
       <label className="block text-sm">
-        Gender division
+        {t.gender}
         <select className={field} name="sex" defaultValue="M">
-          <option value="M">Men</option>
-          <option value="W">Women</option>
+          <option value="M">{t.men}</option>
+          <option value="W">{t.women}</option>
         </select>
       </label>
       <label className="block text-sm">
-        Country
+        {t.country}
         <input className={field} name="country" defaultValue="BR" maxLength={2} required />
       </label>
       {privateProfile ? null : (
         <>
           <label className="block text-sm">
-            City
+            {t.city}
             <input className={field} name="city" maxLength={80} />
           </label>
           <label className="block text-sm">
-            Club
+            {t.club}
             <input className={field} name="club" maxLength={80} />
           </label>
         </>
       )}
       <button className={button} type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save profile"}
+        {pending ? t.saving : t.saveProfile}
       </button>
     </form>
   );
@@ -118,7 +122,7 @@ export function LoginForm({ callbackUrl = "", locale = "en" }: { callbackUrl?: s
   const t = copy(locale);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
-      <ErrorNote message={state.error} />
+      <ErrorNote message={signupRefusal(state.error, locale)} />
       {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
       <label className="block text-sm">
         {t.email}
@@ -249,6 +253,7 @@ export function ProfileForm({
   walletAddress,
   showWallet = false,
   privateProfile = false,
+  locale = "en",
 }: {
   displayName: string;
   city: string;
@@ -260,69 +265,70 @@ export function ProfileForm({
   walletAddress: string;
   showWallet?: boolean;
   privateProfile?: boolean;
+  locale?: Locale;
 }) {
   const [state, action, pending] = useActionState(updateProfile, { error: null, saved: false } satisfies ProfileState);
+  const t = copy(locale);
   return (
     <form action={action} className="space-y-4">
-      <ErrorNote message={state.error} />
-      {state.saved ? <p className="text-sm text-ocean">Profile saved.</p> : null}
+      <input type="hidden" name="locale" value={locale} />
+      <ErrorNote message={signupRefusal(state.error, locale)} />
+      {state.saved ? <p className="text-sm text-ocean">{t.profileSaved}</p> : null}
       <label className="block text-sm">
-        Nickname
+        {t.nickname}
         <input className={field} name="displayName" defaultValue={displayName} required />
       </label>
       {privateProfile ? null : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
-              City
+              {t.city}
               <input className={field} name="city" defaultValue={city} />
             </label>
             <label className="block text-sm">
-              Club
+              {t.club}
               <input className={field} name="club" defaultValue={club} />
             </label>
           </div>
           <label className="block text-sm">
-            Hashtags
+            {t.hashtags}
             <input className={field} name="hashtags" defaultValue={hashtags} placeholder="ipanema, brazil" />
           </label>
         </>
       )}
       <label className="block text-sm">
-        Country
+        {t.country}
         <input className={field} name="country" defaultValue={country} maxLength={2} required />
       </label>
       {privateProfile ? (
-        <p className="text-xs text-ink/60">
-          City, club, a note, and hashtags stay off a private profile. They are cleared until you opt in after you turn 18.
-        </p>
+        <p className="text-xs text-ink/60">{t.privateFields}</p>
       ) : null}
       {showWallet ? (
         <fieldset className="space-y-3 border border-line px-3 py-3">
-          <legend className="px-1 text-sm">Wallet</legend>
-          <p className="text-xs text-ink/60">Public address only. Never paste a seed phrase or a private key.</p>
+          <legend className="px-1 text-sm">{t.wallet}</legend>
+          <p className="text-xs text-ink/60">{t.walletHelp}</p>
           <label className="block text-sm">
-            Network
+            {t.network}
             <select className={field} name="walletNetwork" defaultValue={walletNetwork || "ethereum"}>
               <option value="ethereum">Ethereum</option>
               <option value="solana">Solana</option>
-              <option value="other">Other network</option>
+              <option value="other">{t.otherNetwork}</option>
             </select>
           </label>
           <label className="block text-sm">
-            Address
+            {t.address}
             <input className={field} name="walletAddress" defaultValue={walletAddress} autoComplete="off" />
           </label>
         </fieldset>
       ) : null}
       {privateProfile ? null : (
         <label className="block text-sm">
-          Note
+          {t.note}
           <textarea className={field} name="bio" defaultValue={bio} rows={3} maxLength={280} />
         </label>
       )}
       <button className={button} type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save profile"}
+        {pending ? t.saving : t.saveProfile}
       </button>
     </form>
   );
@@ -450,7 +456,7 @@ export function EntryForm({
       ) : null}
       <p className="font-serif text-lg leading-none">1</p>
       <label className="block text-sm">
-        {locale === "pt" ? "Título na sua divisão" : "Title in your division"}
+        {locale === "pt" ? "Modalidade na sua divisão" : "Title in your division"}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>

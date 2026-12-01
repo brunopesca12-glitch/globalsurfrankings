@@ -7,6 +7,18 @@ import { rankDragStep, shiftRankKeys, type RankCard } from "@/lib/comparison";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 
+/** English labels from lib/judge-queue.ts: "Your #", "New wave", "Other wave". */
+function rankLabel(label: string, locale: Locale): string {
+  if (locale !== "pt") return label;
+  const t = copy("pt");
+  if (label.startsWith("Your #")) return t.yourPlaceNumber.replace("{place}", label.slice("Your #".length));
+  if (label === "New wave") return t.newWave;
+  if (label.startsWith("New wave ")) return `${t.newWave} ${label.slice("New wave ".length)}`;
+  if (label === "Other wave") return t.otherWave;
+  if (label.startsWith("Other wave ")) return `${t.otherWave} ${label.slice("Other wave ".length)}`;
+  return label;
+}
+
 function SaveButton({ locale }: { locale: Locale }) {
   const { pending } = useFormStatus();
   const t = copy(locale);
@@ -49,10 +61,12 @@ export function RankSet({
       <p className="text-sm text-ink/70">{eventLine}</p>
       <h1 className="mt-1 font-serif text-4xl">{t.rankWaves}</h1>
       <p className="mt-3 max-w-2xl text-ink/75">
-        {t.rankHelp}
-        {fresh === 1 ? " 1 new wave." : ` ${fresh} new waves.`}
-        {already > 0 ? ` ${already} you already ranked ${already === 1 ? "is" : "are"} in the list.` : ""}
-        {compared > 0 ? " The other waves are here so you can compare. They are not yours to keep." : ""}
+        {t.rankHelp}{" "}
+        {fresh === 1 ? t.newWaveOne : t.newWaveMany.replace("{n}", String(fresh))}
+        {already > 0
+          ? ` ${already === 1 ? t.alreadyRankedOne : t.alreadyRankedMany.replace("{n}", String(already))}`
+          : ""}
+        {compared > 0 ? ` ${t.otherWaves}` : ""}
       </p>
       <input type="hidden" name="ballotId" value={ballotId} />
       <input type="hidden" name="order" value={order.join(",")} />
@@ -88,7 +102,7 @@ export function RankSet({
             >
               <div className="flex items-center justify-between gap-3 px-3 py-2">
                 <p className="font-serif text-2xl">
-                  #{index + 1} <span className="text-base text-ink/70">{card.label}</span>
+                  #{index + 1} <span className="text-base text-ink/70">{rankLabel(card.label, locale)}</span>
                 </p>
                 <div className="flex gap-2">
                   <button

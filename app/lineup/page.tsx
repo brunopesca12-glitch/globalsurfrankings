@@ -7,11 +7,14 @@ import { prisma } from "@/lib/db";
 import { publishedWavePoints, shownPlace } from "@/lib/format";
 import { isoWeek } from "@/lib/iso-week";
 import { playbackFor } from "@/lib/playback";
-import { mondayCountdown } from "@/lib/season-clock";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
+import { mondayCountdown } from "@/lib/season-clock";
 
 function playableSrc(url: string): string | null {
   if (isUnplayableHost(url)) return `/demo-waves/${demoClipFor(url)}`;
@@ -23,6 +26,8 @@ export const metadata: Metadata = { title: "The Lineup" };
 
 export default async function LineupPage() {
   const session = await auth();
+  const locale = await getLocale();
+  const t = copy(locale);
   const userId = session?.user?.id ?? null;
   const week = isoWeek(new Date());
   const follows = userId
@@ -89,31 +94,32 @@ export default async function LineupPage() {
   return (
     <div className="fixed inset-0 z-40 overflow-y-auto bg-[#07161c] text-[#f4efe6] snap-y snap-mandatory">
       <header className="sticky top-0 z-10 flex items-center justify-between bg-[#07161c]/80 px-4 py-3 text-xs uppercase tracking-[0.18em] backdrop-blur">
-        <Link href="/" className="font-serif text-lg tracking-normal normal-case">
+        <Link href={locale === "pt" ? "/pt" : "/"} className="font-serif text-lg tracking-normal normal-case">
           GSR
         </Link>
-        <span className="text-[#e6d3b0]">The Lineup</span>
-        <Link href={userId ? "/judge" : "/sign-in"}>{userId ? "Judge" : "Sign in"}</Link>
+        <span className="text-[#e6d3b0]">{t.lineupName}</span>
+        <Link href={userId ? "/judge" : keepPtPath("/sign-in", locale)}>{userId ? t.judge : t.signIn}</Link>
       </header>
 
       {waiting.map((entry) => (
         <article key={entry.id} className="flex min-h-[100dvh] snap-start flex-col justify-end px-6 pb-16">
-          <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Unlocks Monday</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.unlocksMonday}</p>
           <h2 className="mt-3 font-serif text-5xl leading-none">{entry.athlete.displayName}</h2>
-          <p className="mt-3 text-[#f4efe6]/75">{themeBySlug(entry.theme.slug)?.name ?? entry.theme.name}</p>
-          <p className="mt-2 max-w-xs text-sm text-[#f4efe6]/60">{mondayCountdown(new Date())} The clip stays hidden until the verdict.</p>
+          <p className="mt-3 text-[#f4efe6]/75">{locale === "pt" ? themeBySlug(entry.theme.slug)?.namePt ?? entry.theme.name : themeBySlug(entry.theme.slug)?.name ?? entry.theme.name}</p>
+          <p className="mt-2 max-w-xs text-sm text-[#f4efe6]/60">{mondayCountdown(new Date(), locale)} {t.clipHidden}</p>
         </article>
       ))}
 
       {placed.length === 0 && waiting.length === 0 ? (
         <article className="flex min-h-[100dvh] snap-start flex-col justify-end px-6 pb-16">
-          <h2 className="font-serif text-5xl leading-none">No verdict yet.</h2>
-          <p className="mt-4 max-w-sm text-[#f4efe6]/75">Waves appear here after Monday. Until then they stay blind.</p>
+          <h2 className="font-serif text-5xl leading-none">{t.noVerdict}</h2>
+          <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.wavesAfterMonday}</p>
         </article>
       ) : null}
 
       {placed.map((entry) => {
-        const title = themeBySlug(entry.theme.slug)?.name ?? entry.theme.name;
+        const theme = themeBySlug(entry.theme.slug);
+        const title = (locale === "pt" ? theme?.namePt : theme?.name) ?? entry.theme.name;
         const shakaOn = entry.shakas.length > 0;
         const access = athleteAccess({
           birthDate: entry.athlete.birthDate,
@@ -133,7 +139,7 @@ export default async function LineupPage() {
             <div className="relative px-5 pb-10">
               <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">
                 {publishedWavePoints(entry) > 0
-                  ? shownPlace({ place: entry.placement?.place ?? null, points: publishedWavePoints(entry) })
+                  ? shownPlace({ place: entry.placement?.place ?? null, points: publishedWavePoints(entry) }, locale)
                   : ""}{" "}
                 · {title}
               </p>
@@ -146,7 +152,7 @@ export default async function LineupPage() {
                 />
               </h2>
               {access.publicProfile && entry.spot ? <p className="mt-1 text-sm text-[#f4efe6]/70">{entry.spot}</p> : null}
-              {!access.publicVideo ? <p className="mt-1 text-sm text-[#f4efe6]/70">No public video.</p> : null}
+              {!access.publicVideo ? <p className="mt-1 text-sm text-[#f4efe6]/70">{t.noPublicVideo}</p> : null}
               <LineupActions
                 entryId={entry.id}
                 athleteId={entry.athlete.id}
@@ -155,6 +161,7 @@ export default async function LineupPage() {
                 following={following.has(entry.athlete.id)}
                 self={mine?.id === entry.athlete.id}
                 signedIn={userId != null}
+                locale={locale}
                 allowFollow={Boolean(viewerAccess?.follow && access.follow)}
                 shareHref={access.publicVideo ? `/videos/${entry.id}/share` : ""}
               />

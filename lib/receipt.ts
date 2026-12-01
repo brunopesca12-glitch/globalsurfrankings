@@ -168,9 +168,11 @@ export function merkleRoot(leaves: readonly string[]): string {
   return layer[0]!;
 }
 
-export function holdCopy(reason: "NONE" | "QUORUM", _quorum: number): string | null {
+export function holdCopy(reason: "NONE" | "QUORUM", _quorum: number, locale: "en" | "pt" = "en"): string | null {
   if (reason === "QUORUM") {
-    return "This wave is not ranked yet. It rolls to next Monday.";
+    return locale === "pt"
+      ? "Esta onda ainda não tem colocação. Ela passa para a próxima segunda."
+      : "This wave is not ranked yet. It rolls to next Monday.";
   }
   return null;
 }

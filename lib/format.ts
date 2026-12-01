@@ -40,11 +40,13 @@ export function formatDate(iso: string): string {
   return `${name} ${Number(day)}, ${year}`;
 }
 
-export function sexLabel(sex: "M" | "W"): string {
+export function sexLabel(sex: "M" | "W", locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return sex === "M" ? "Masculino" : "Feminino";
   return sex === "M" ? "Men" : "Women";
 }
 
-export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO"): string {
+export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO", locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return tier === "VERIFIED_PRO" ? "Verificado Pro" : "Verificado";
   return tier === "VERIFIED_PRO" ? "Verified Pro" : "Verified";
 }
 
@@ -52,18 +54,21 @@ export function verificationLabel(tier: "VERIFIED" | "VERIFIED_PRO"): string {
 export function verificationBadge(input: {
   tier: "VERIFIED" | "VERIFIED_PRO";
   verifiedAt: Date | null;
+  locale?: "en" | "pt";
 }): string | null {
   if (!input.verifiedAt) return null;
-  return verificationLabel(input.tier);
+  return verificationLabel(input.tier, input.locale ?? "en");
 }
 
-export function environmentLabel(environment: "OCEAN" | "POOL"): string {
+export function environmentLabel(environment: "OCEAN" | "POOL", locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return environment === "OCEAN" ? "Oceano" : "Piscina";
   return environment === "OCEAN" ? "Ocean" : "Pool";
 }
 
 /** A place number is shown only after the wave has points. Zero points, or no place yet, is still waiting. */
-export function shownPlace(input: { place: number | null; points: number }): string {
-  if (input.place == null || input.points <= 0) return "Awaiting verdict";
+export function shownPlace(input: { place: number | null; points: number }, locale: "en" | "pt" = "en"): string {
+  if (input.place == null || input.points <= 0) return locale === "pt" ? "À espera do veredito" : "Awaiting verdict";
+  if (locale === "pt") return `${input.place}º`;
   return ordinal(input.place);
 }
 

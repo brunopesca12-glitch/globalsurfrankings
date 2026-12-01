@@ -8,8 +8,10 @@ import { auth } from "@/lib/auth";
 import { ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
+import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Place the wave" };
 
@@ -19,9 +21,9 @@ export default async function BallotPage({
   searchParams: Promise<{ sealed?: string; error?: string; place?: string }>;
 }) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
-  const query = await searchParams;
   const locale = await getLocale();
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
@@ -45,8 +47,8 @@ export default async function BallotPage({
         <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.placed}</p>
         <h1 className="mt-3 font-serif text-5xl">{t.placed}</h1>
         <p className="mt-4 text-lg text-ink/75">
-          {Number.isInteger(place) ? `The last wave you moved is #${place}. ` : ""}
-          That ranking is in your list.
+          {Number.isInteger(place) ? `${t.lastMoved.replace("{place}", String(place))} ` : ""}
+          {t.rankingInList}
         </p>
         <div className="mt-8 flex flex-col gap-3">
           {latest && latest.reversalCount < 1 ? (
@@ -128,7 +130,7 @@ export default async function BallotPage({
       </p>
       <RankSet
         ballotId={queue.ballot.id}
-        eventLine={`${t.judging} ${ranking.event} · ${ranking.edition}`}
+        eventLine={`${t.judging} ${shownEvent(ranking.event, locale)} · ${shownEdition(ranking.edition, locale)}`}
         cards={ranking.cards}
         fresh={ranking.fresh}
         already={ranking.already}

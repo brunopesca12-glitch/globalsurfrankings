@@ -15,19 +15,21 @@ import { isoWeek } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
 
 export default async function EnterPage() {
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
+  if (account?.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
   const access = athleteAccess({
@@ -57,7 +59,6 @@ export default async function EnterPage() {
     select: { theme: { select: { slug: true } } },
   });
   const usedSlugs = used.map((entry) => entry.theme.slug);
-  const locale = await getLocale();
   const t = copy(locale);
   const blobUpload = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
   const uploadLimit = uploadCeiling(blobUpload);

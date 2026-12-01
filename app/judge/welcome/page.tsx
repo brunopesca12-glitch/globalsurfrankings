@@ -3,20 +3,25 @@ import { redirect } from "next/navigation";
 import { finishOnboarding } from "@/app/actions/judge-home";
 import { auth } from "@/lib/auth";
 import { eligibilityFor } from "@/lib/eligibility";
+import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Place the wave" };
 
 export default async function WelcomePage() {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  const locale = await getLocale();
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: { seats: true, athlete: { select: { id: true } } },
   });
-  if (!user) redirect("/sign-in");
+  if (!user) redirect(keepPtPath("/sign-in", locale));
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
   const seat = eligibilityFor({
@@ -30,27 +35,28 @@ export default async function WelcomePage() {
   });
   if (!seat.college) redirect("/judge");
   const queue = await ensureWeeklyQueue(session.user.id);
+  const t = copy(locale);
+  const destination = queue.destination
+    ? `${t.judgingNow} ${shownEvent(queue.destination.event, locale)} · ${shownEdition(queue.destination.edition, locale)}.`
+    : t.whenWaiting;
 
   return (
     <div className="mx-auto max-w-xl px-5 py-14">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Judges compare the waves</p>
-      <h1 className="mt-3 font-serif text-5xl leading-none">Compare the waves.</h1>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.compare}</p>
+      <h1 className="mt-3 font-serif text-5xl leading-none">{t.compareTitle}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        {queue.destination
-          ? `You're judging: ${queue.destination.event} · ${queue.destination.edition}.`
-          : "When waves are waiting, you compare them."}{" "}
-        Names stay hidden. Monday at 12:00 São Paulo time publishes the week&apos;s results.
+        {destination} {t.namesHiddenMonday}
       </p>
       <form action={finishOnboarding} className="mt-8">
         <input type="hidden" name="next" value="/judge/ballot" />
         <button className="min-h-12 w-full bg-ocean px-4 py-3 text-paper" type="submit">
-          Start
+          {t.start}
         </button>
       </form>
       <form action={finishOnboarding} className="mt-3">
         <input type="hidden" name="next" value="/judge" />
         <button className="min-h-12 w-full text-sm text-ink/60" type="submit">
-          Skip
+          {t.skip}
         </button>
       </form>
     </div>

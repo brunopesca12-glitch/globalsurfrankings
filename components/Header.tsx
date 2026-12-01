@@ -83,9 +83,9 @@ export async function Header() {
           <div className="flex shrink-0 items-center gap-3 text-sm">
             {viewer.signedIn ? (
               <>
-                <Link href="/profile" className="hover:text-ocean">
+                <LocaleHref href="/profile" className="hover:text-ocean">
                   {t.profile}
-                </Link>
+                </LocaleHref>
                 {viewer.role === "ADMIN" ? (
                   <>
                     <Link href="/admin/judge" className="hover:text-ocean">

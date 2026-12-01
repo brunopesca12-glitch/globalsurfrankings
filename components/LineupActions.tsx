@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toggleFollow, toggleShaka } from "@/app/actions/lineup";
+import { copy } from "@/lib/i18n";
+import { keepPtPath, type Locale } from "@/lib/locale-path";
 
 export function LineupActions({
   entryId,
@@ -14,6 +16,7 @@ export function LineupActions({
   signedIn,
   allowFollow,
   shareHref,
+  locale = "en",
 }: {
   entryId: string;
   athleteId: string;
@@ -24,7 +27,9 @@ export function LineupActions({
   signedIn: boolean;
   allowFollow: boolean;
   shareHref: string;
+  locale?: Locale;
 }) {
+  const t = copy(locale);
   const [shaka, setShaka] = useState({ on: shakaOn, count: shakaCount });
   const [follow, setFollow] = useState(following);
   const [busy, setBusy] = useState(false);
@@ -32,7 +37,7 @@ export function LineupActions({
   if (!signedIn) {
     return (
       <div className="mt-5 flex items-center gap-3 text-sm">
-        <Link href="/sign-in" className="min-h-11 border border-[#f4efe6]/40 px-4 py-2">
+        <Link href={keepPtPath("/sign-in", locale)} className="min-h-11 border border-[#f4efe6]/40 px-4 py-2">
           Shaka
         </Link>
         {shareHref ? (
@@ -75,7 +80,7 @@ export function LineupActions({
               .finally(() => setBusy(false));
           }}
         >
-          {follow ? "Following" : "Follow"}
+          {follow ? t.following : t.follow}
         </button>
       )}
       {shareHref ? (

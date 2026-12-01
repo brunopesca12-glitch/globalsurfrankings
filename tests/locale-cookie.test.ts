@@ -4,6 +4,7 @@ import { POST } from "@/app/api/locale/route";
 import {
   isPrefetchRequest,
   keepPtPath,
+  signInHref,
   localeFromRoute,
   localeSwitchTarget,
   shouldSetAuthLocaleCookie,
@@ -71,6 +72,11 @@ describe("sign-in locale", () => {
     expect(keepPtPath("/guardian/delete?done=1", "pt")).toBe("/pt/guardian/delete?done=1");
     expect(keepPtPath("/guardian/manage?token=abc&done=revoked", "pt")).toBe("/pt/guardian/manage?token=abc&done=revoked");
     expect(keepPtPath("/judge", "pt")).toBe("/judge");
+    expect(signInHref({ pathname: "/pt/enter", cookie: undefined })).toBe("/pt/sign-in");
+    expect(signInHref({ pathname: "/judge", cookie: "pt" })).toBe("/pt/sign-in");
+    expect(signInHref({ pathname: "/judge", referer: "https://gsr.surf/pt" })).toBe("/pt/sign-in");
+    expect(signInHref({ pathname: "/judge" })).toBe("/sign-in");
+    expect(signInHref({ pathname: "/lineup", cookie: "pt" })).toBe("/pt/sign-in");
     expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("rememberAuthLocale");
     expect(readFileSync("app/actions/guardian.ts", "utf8")).not.toContain('formData.get("locale")');
     expect(readFileSync("app/guardian/manage/page.tsx", "utf8")).toContain("guardianDeleteConfirm");
