@@ -32,7 +32,7 @@ import { attestationGiven, decideSubmission } from "@/lib/submission-check";
 import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
-import { waveVisionFromEnv } from "@/lib/vision";
+import { externalVisionBlocked, waveVisionFromEnv } from "@/lib/vision";
 import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
@@ -229,7 +229,12 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";
   const capturedAt = gate.outcome === "inside" ? new Date(`${gate.capturedOn}T00:00:00.000Z`) : null;
 
-  const vision = waveVisionFromEnv(process.env);
+  const minorHold = externalVisionBlocked({
+    birthIso: athlete.birthDate.toISOString().slice(0, 10),
+    todayIso: day,
+    signedUpMinor: account?.signedUpMinor ?? false,
+  });
+  const vision = minorHold ? null : waveVisionFromEnv(process.env);
   let observation: WaveObservation | null = null;
   if (vision && jpegs.length > 0) {
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
@@ -265,6 +270,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           known,
           observation,
           visionConfigured: vision != null,
+          minorHold,
         });
         if (!checked.ok) return checked.error;
         const overlay = observation && "overlay" in observation && observation.overlay === "yes";
@@ -291,6 +297,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             unpublishedAttested: true,
             attestationText: checked.attestationText,
             reviewStatus,
+            reviewPriority: checked.reviewPriority,
             modalityCheck: checked.modalityCheck,
             modalityNote,
             ...legal.entry,

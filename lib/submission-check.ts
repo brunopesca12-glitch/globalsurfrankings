@@ -9,6 +9,7 @@ export const ATTESTATION_REQUIRED =
 
 export type ReviewStatusName = "CLEAR" | "PENDING_REVIEW";
 export type ModalityCheckName = "FIT" | "UNCERTAIN" | "UNAVAILABLE";
+export type ReviewPriorityName = "LOW" | "NORMAL";
 
 export type SubmissionDecision =
   | { ok: false; error: string }
@@ -17,6 +18,7 @@ export type SubmissionDecision =
       reviewStatus: ReviewStatusName;
       modalityCheck: ModalityCheckName;
       modalityNote: string;
+      reviewPriority: ReviewPriorityName;
       contentSha256: string | null;
       publicSha256: string | null;
       frameHashes: string[];
@@ -50,6 +52,8 @@ export function decideSubmission(input: {
   known: readonly KnownWave[];
   observation: WaveObservation | null;
   visionConfigured: boolean;
+  /** Under 18, or a minor account. Frames were not sent to a vision API. */
+  minorHold?: boolean;
 }): SubmissionDecision {
   if (!input.attested) return { ok: false, error: ATTESTATION_REQUIRED };
 
@@ -67,7 +71,19 @@ export function decideSubmission(input: {
     publicSha256: input.publicSha256 ?? null,
     frameHashes: input.frameHashes ? [...input.frameHashes] : [],
     attestationText: UNPUBLISHED_ATTESTATION,
+    reviewPriority: "NORMAL" as ReviewPriorityName,
   };
+
+  if (input.minorHold) {
+    return {
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNAVAILABLE",
+      modalityNote: VISION_FAILED_NOTE,
+      ...base,
+      reviewPriority: "NORMAL",
+    };
+  }
 
   if (!input.readable) {
     return {
@@ -110,7 +126,15 @@ export function decideSubmission(input: {
   }
 
   const modality = judgeModality(input.themeSlug, input.observation);
-  if (modality.outcome === "unfit") return { ok: false, error: modality.note };
+  if (modality.outcome === "unfit") {
+    return {
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNCERTAIN",
+      modalityNote: modality.note,
+      ...base,
+    };
+  }
   if (modality.outcome === "uncertain") {
     return {
       ok: true,
