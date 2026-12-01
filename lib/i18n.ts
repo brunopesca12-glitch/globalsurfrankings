@@ -176,7 +176,7 @@ const en = {
   allDivisions: "All divisions",
   rankingTitle: "Season championship",
   rankingBody:
-    "Each modality is its own contest. A division ranking is the sum of an athlete's best ten weekly scores in that modality. A weekly score is that modality's points for the week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time). The curve is 100 / 60 / 45 / 35 / 28 / 22 percent of the base, and the winner's base is 100 × √(S/100). Season points add the ten best weeks of each modality. N is the number of athletes already placed in the division. Points stay provisional until the season closes.",
+    "Each modality is its own contest. A division ranking is the sum of an athlete's best ten weekly points in that modality. Weekly points are that modality's points for the week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time). The curve is 100 / 60 / 45 / 35 / 28 / 22 percent of the base, and the winner's base is 100 × √(S/100). Season points add the ten best weeks of each modality. N is the number of athletes already placed in the division. Points stay provisional until the season closes.",
   noResults: "No judged results in this modality.",
   rankedPrivately: "Ranked privately",
   result: "result",
@@ -413,7 +413,7 @@ const pt: typeof en = {
   allDivisions: "Todas as divisões",
   rankingTitle: "Campeonato da temporada",
   rankingBody:
-    "Cada modalidade é a própria disputa. O ranking de uma divisão é a soma dos dez melhores resultados semanais do atleta nessa modalidade. Um resultado semanal são os pontos daquela modalidade na semana (segunda a domingo, UTC, domingo 21:00 a domingo 20:59, horário de São Paulo). A curva é 100 / 60 / 45 / 35 / 28 / 22 por cento da base, e a base do vencedor é 100 × √(S/100). Os pontos da temporada somam as dez melhores semanas de cada modalidade. N é o número de atletas já colocados na divisão. Os pontos ficam provisórios até a temporada fechar.",
+    "Cada modalidade é a própria disputa. O ranking de uma divisão é a soma dos dez melhores pontos semanais do atleta nessa modalidade. Os pontos semanais são os daquela modalidade na semana (segunda a domingo, UTC, domingo 21:00 a domingo 20:59, horário de São Paulo). A curva é 100 / 60 / 45 / 35 / 28 / 22 por cento da base, e a base do vencedor é 100 × √(S/100). Os pontos da temporada somam as dez melhores semanas de cada modalidade. N é o número de atletas já colocados na divisão. Os pontos ficam provisórios até a temporada fechar.",
   noResults: "Nenhum resultado julgado nesta modalidade.",
   rankedPrivately: "Classificado em privado",
   result: "resultado",

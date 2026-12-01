@@ -319,16 +319,16 @@ export function PtSurfers() {
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
-          publicada, pode encerrar a conta. O clipe tem de caber na modalidade. O site pode enviar quadros do arquivo a
-          um modelo de visão para verificar a modalidade. Um erro claro é recusado. Uma leitura incerta é aceita e
-          marcada para análise. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Pontos de antes da Season One não entram na Season One.
+          publicada, pode encerrar a conta. O clipe tem de caber na modalidade. Toda onda é aceita e vai para revisão
+          humana. Uma checagem automática dos quadros do arquivo será ligada depois. Se essa verificação não estiver
+          configurada, a onda ainda é aceita e marcada para análise. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">O que conta</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Um resultado semanal são os pontos daquela modalidade naquela semana ({week}). O ranking da temporada é a
-          soma dos seus melhores {SEASON_COUNTING_WEEKS} resultados semanais nessa modalidade e divisão. Uma semana de
+          Os pontos semanais são os daquela modalidade naquela semana ({week}). O ranking da temporada é a
+          soma dos seus melhores {SEASON_COUNTING_WEEKS} pontos semanais nessa modalidade e divisão. Uma semana de
           outra modalidade não entra. Pontos de antes da Season One não entram. A classificação atualiza toda segunda.
         </p>
       </section>
@@ -410,7 +410,7 @@ export function PtRules() {
           {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com quatro
           divisões: Open e Masters 40+, masculina e feminina. {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
-          dos 18 anos. Os dez melhores resultados semanais nessa modalidade decidem a temporada. Os campeões são
+          dos 18 anos. Os dez melhores pontos semanais nessa modalidade decidem a temporada. Os campeões são
           coroados depois de {longDatePt(SEASON_ONE.endsOn)}.
         </p>
         <ol className="mt-4 list-decimal space-y-2 pl-5">
@@ -429,16 +429,15 @@ export function PtRules() {
           uma linha de frontside fica em Linhas de Frontside; uma linha de backside fica em Linhas de Backside; um
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
-          pequena. O site observa quadros do arquivo. Um erro claro é recusado. Uma leitura incerta é aceita e marcada
-          para análise. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser originais e
+          pequena. Toda onda é aceita e vai para revisão humana. Uma checagem automática dos quadros do arquivo será
+          ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser originais e
           não publicados. Republicar uma onda antiga ou já publicada leva a um banimento.
         </p>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Como
-          um resultado se confirma será publicado aqui antes da abertura da temporada. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -454,8 +453,8 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Os pontos do evento usam 100 / 60 / 45 / 35 / 28 / 22 no pódio, depois 12% até o quinto superior, depois 4%
-          para cada outro inscrito. A base do vencedor é 100 × √(S/100). Um resultado semanal são os pontos daquela
-          modalidade na semana ({week}). Os dez melhores resultados semanais nessa modalidade decidem a temporada. A
+          para cada outro inscrito. A base do vencedor é 100 × √(S/100). Os pontos semanais são os daquela
+          modalidade na semana ({week}). Os dez melhores pontos semanais nessa modalidade decidem a temporada. A
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
       </section>
@@ -489,12 +488,11 @@ export function PtFaq() {
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
           piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. A
           semana vai de {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
-          melhores resultados semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
+          melhores pontos semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
           divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. Um pseudônimo
           é permitido. Não há KYC. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
-          segunda modalidade de onda grande. O veredito sai toda segunda às {clock}. Como um resultado se confirma será
-          publicado nas <Link href="/pt/rules">Regras</Link> antes da abertura. Uma onda classificada tem um recibo
+          segunda modalidade de onda grande. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, o nível de olho, como as comparações saíram e hashes que você
           pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de como as ondas foram comparadas. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou numa comparação. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
@@ -504,13 +502,13 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Uma comparação de verificação é um par de ondas cuja resposta já é
           conhecida. Ela não muda o lugar de um surfista. A página inicial oferece três comparações sem conta. Esse
-          ensaio não é um lugar publicado. A pontuação de olho vai de 0 a 100 e não muda o ranking da temporada. Juízes
+          ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não compara as ondas e não muda um veredito. O recibo usa
           um código que muda a cada onda. Contas são para pessoas a partir de 13 anos. A Onda Grande é 18+. Compare as ondas que
           são mostradas. Não use o cartão para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda já foi publicada não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
-          proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A pontuação de olho não muda o
+          proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A nota do juiz não muda o
           ranking da temporada. O recibo usa um código que muda a cada onda. A comparação não mostra quem surfou.
         </p>
       </section>
@@ -562,7 +560,7 @@ export function PtAbout() {
             <p className="font-serif text-5xl text-ocean">Pontos</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/75">
               Os pontos da temporada e a situação no ranking são o que um surfista pode ver hoje. Os dez melhores
-              resultados semanais decidem a temporada.
+              pontos semanais decidem a temporada.
             </p>
           </div>
         </div>
@@ -572,15 +570,14 @@ export function PtAbout() {
         <p className="mt-4 leading-relaxed text-ink/80">
           Na GSR, uma modalidade é um torneio: uma dimensão do surfe, com o próprio quadro e os próprios pontos, aberta
           toda semana de {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Uma onda por semana em
-          cada modalidade. Envie sua melhor onda a cada semana, uma por modalidade. Os dez melhores resultados semanais
+          cada modalidade. Envie sua melhor onda a cada semana, uma por modalidade. Os dez melhores pontos semanais
           nessa modalidade decidem a temporada. A onda pode ter sido surfada em qualquer lugar. {modality} Juízes
           comparam as ondas.
         </p>
         <blockquote className="mt-8 border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;Uma onda não recebe uma nota. Ela recebe um lugar.&rdquo;</p>
           <p className="mt-4 text-sm text-ink/70">
-            Juízes comparam as ondas. Como um resultado se confirma será publicado nas Regras antes da abertura da
-            temporada.
+            Juízes comparam as ondas.
           </p>
         </blockquote>
       </section>
@@ -607,7 +604,7 @@ export function PtAbout() {
       <section className="mx-auto max-w-6xl px-5 py-16">
         <h2 className="font-serif text-4xl">Pontos primeiro.</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-          Os pontos da temporada estão no ar. Os dez melhores resultados semanais de uma modalidade decidem essa
+          Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}. Os dez melhores pontos semanais de uma modalidade decidem essa
           temporada.
         </p>
         <Link href="/pt/ranking" className="mt-6 inline-block border border-ocean px-4 py-2 text-ocean">

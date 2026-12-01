@@ -56,17 +56,17 @@ export default function SurfersPage() {
           wave, or a wave that was already published, can close the account.
         </p>
         <p>
-          The clip has to fit the modality. The site may send frames from the file to a vision model to check the
-          modality. A clear miss is refused. An unsure read is accepted and marked for review. If that check is not configured, the wave is still accepted and marked pending review.
+          The clip has to fit the modality. Every wave is accepted and goes to human review. An automatic check of
+          frames from the file will be turned on later. If that check is not configured, the wave is still accepted and marked pending review.
         </p>
         <p>Points from before Season One do not count toward Season One.</p>
       </GuideSection>
 
       <GuideSection title="What counts">
         <p>
-          A weekly score is that modality&apos;s points for that week (Monday to Sunday, UTC, which is Sunday 21:00 to
+          Weekly points are that modality&apos;s points for that week (Monday to Sunday, UTC, which is Sunday 21:00 to
           Sunday 20:59, São Paulo time). The season ranking is the sum of your best{" "}
-          {SEASON_COUNTING_WEEKS} weekly scores in that modality and division. A week from another modality is not
+          {SEASON_COUNTING_WEEKS} weekly points in that modality and division. A week from another modality is not
           added in. Points from before Season One are not added in.
         </p>
         <p>

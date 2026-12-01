@@ -14,6 +14,7 @@ import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";
 import { portugueseStrings } from "@/lib/i18n";
+import { controllerLabel } from "@/lib/public-site";
 
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
 
@@ -63,7 +64,8 @@ describe("Portuguese public pages", () => {
     expect(terms.indexOf(notice)).toBeGreaterThanOrEqual(0);
     expect(terms.indexOf(notice)).toBeLessThan(terms.indexOf("<h1"));
     expect(privacy.indexOf(notice)).toBeLessThan(privacy.indexOf("<h1"));
-    expect(privacy).toContain("{{CONTROLADOR_NOME}}");
+    expect(privacy).toContain(controllerLabel("pt"));
+    expect(privacy).not.toContain("{{CONTROLADOR_NOME}}");
     expect(privacy).toContain("art. 33");
     expect(privacy).toContain("nome do responsável");
     expect(privacy).toContain("vínculo");

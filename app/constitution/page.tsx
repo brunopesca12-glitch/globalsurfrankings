@@ -15,13 +15,6 @@ export default function ConstitutionPage() {
           Until then, the rules that run on the site are in the{" "}
           <Link href="/rules" className="text-ocean hover:underline">Rules</Link>.
         </p>
-        <p>
-          Companion documents will appear at{" "}
-          <Link href="/documentos" className="text-ocean hover:underline">
-            /documentos
-          </Link>{" "}
-          when they have been approved for publication.
-        </p>
       </div>
     </div>
   );

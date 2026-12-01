@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { readMinimumAge } from "@/lib/min-age";
+import { controllerLabel } from "@/lib/public-site";
 
 export { PtAbout, PtFaq, PtHome, PtJudges, PtRules, PtSponsors, PtSurfers } from "@/components/pt/audience";
 
@@ -103,13 +103,9 @@ export function PtTerms() {
           Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
           Você compara ondas. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
-          não é classificada e espera até a segunda seguinte. Como um resultado se confirma será publicado nas{" "}
-          <Link href="/pt/rules" className="text-ocean hover:underline">
-            Regras
-          </Link>{" "}
-          antes da abertura da temporada. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
+          não é classificada e espera até a segunda seguinte. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
           podem ser conferidos. Os juízes não são nomeados. Cada onda julgada tem um recibo público: um pseudônimo
-          estável, a pontuação de olho no momento do voto, os totais das comparações e os hashes que qualquer pessoa
+          estável, a nota do juiz no momento do voto, os totais das comparações e os hashes que qualquer pessoa
           pode recalcular.
         </p>
       </section>
@@ -171,6 +167,7 @@ export function PtTerms() {
 
 export function PtPrivacy() {
   const adultsOnly = readMinimumAge() === 18;
+  const controller = controllerLabel("pt");
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
       <p>{draft}</p>
@@ -187,7 +184,7 @@ export function PtPrivacy() {
         <h2 className="font-serif text-3xl text-ink">Controlador</h2>
         <p>
           GSR — Global Surf Rankings (gsr.surf, globalsurfrankings.com e domínios relacionados) é operada em nome
-          próprio pela pessoa {"{{CONTROLADOR_NOME}}"}, residente no Brasil. Ele é o controlador dos dados pessoais
+          próprio pela pessoa {controller}, residente no Brasil. Ele é o controlador dos dados pessoais
           descritos aqui (LGPD, art. 5, VI). Ainda não há empresa. &ldquo;GSR&rdquo; e &ldquo;Global Surf Rankings&rdquo;
           não são uma empresa.
         </p>
@@ -196,7 +193,7 @@ export function PtPrivacy() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Encarregado</h2>
         <p>
-          O próprio operador, {"{{CONTROLADOR_NOME}}"}, atua como encarregado. Canal: privacy@gsr.surf.
+          O próprio operador, {controller}, atua como encarregado. Canal: privacy@gsr.surf.
         </p>
       </section>
 
@@ -270,10 +267,10 @@ export function PtPrivacy() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Verificação dos vídeos</h2>
         <p>
-          Quadros de um envio podem ser mandados a um modelo de visão para ver se o clipe cabe no título. Um erro claro
-          é recusado. Uma leitura incerta é mantida e marcada para análise. Se essa verificação não estiver
-          configurada, a onda ainda é aceita e marcada para análise. Não usamos os quadros para treinar um modelo
-          público nosso. O provedor processa os quadros para responder a essa verificação.
+          Toda onda é aceita e vai para revisão humana. Uma checagem automática dos quadros do arquivo será ligada
+          depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Não
+          usamos os quadros para treinar um modelo público nosso. Quando essa checagem estiver ligada, o provedor
+          processa os quadros para responder a ela.
         </p>
       </section>
 
