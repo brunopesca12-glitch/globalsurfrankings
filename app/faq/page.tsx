@@ -90,7 +90,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Sign up. Comparing waves on the home page before you have an account is only a trial. Who may judge will be set out in the Rules before the season opens.",
+        a: "Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released.",
       },
       {
         q: "What is a check comparison?",
@@ -106,7 +106,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Are judges anonymous?",
-        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. A surfer under 18 is not named as a judge.",
+        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. Accounts are for people aged 13 or older. Onda Grande entries are 18+.",
       },
       {
         q: "What conduct is expected?",

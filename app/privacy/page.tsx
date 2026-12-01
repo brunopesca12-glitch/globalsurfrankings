@@ -168,7 +168,7 @@ export default function PrivacyPage() {
               After acceptance, the account is ranked under a nickname. There is no public video and no public profile.
               Those pages are not in the sitemap. Search engines are asked not to index the card, the file, and the
               guardian pages. City, club, a note, and hashtags are not kept for a minor, and the public name is a nickname,
-              not a full legal name. A minor is not named as a judge. On the 18th birthday the profile
+              not a full legal name. Accounts are for people aged 13 or older. Onda Grande entries are 18+. On the 18th birthday the profile
               and videos stay private until the surfer opts in.
             </p>
             <p>

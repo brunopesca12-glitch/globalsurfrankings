@@ -119,9 +119,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. A wave is ranked when the judges for that
-          modality have compared it. A judge counts once. Short of that, the wave is not ranked and waits until the next
-          Monday. How a result stands will be set out in{" "}
+          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. How a result stands will be set out in{" "}
           <Link href="/rules" className="text-ocean hover:underline">the Rules</Link> before the season opens.
         </p>
         <p>
