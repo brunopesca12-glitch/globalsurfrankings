@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: { absolute: "Julgamento na GSR" },
-  description: "O que um juiz da GSR faz. Juízes comparam as ondas. As candidaturas serão anunciadas nesta página.",
+  description: "O que um juiz da GSR faz. Juízes comparam as ondas.",
   alternates: languageAlternates("/judges"),
 };
 

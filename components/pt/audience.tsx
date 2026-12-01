@@ -269,9 +269,6 @@ export function PtJudges() {
           <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa.</p>
         </div>
       </section>
-      <section className="mt-12">
-        <h2 className="font-serif text-3xl">Como se candidatar</h2>
-      </section>
       <Nav />
     </article>
   );
