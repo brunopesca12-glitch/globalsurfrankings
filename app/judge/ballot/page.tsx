@@ -29,9 +29,9 @@ export default async function BallotPage({
   if (!queue.college) redirect("/judge");
   if (!queue.onboarded) redirect("/judge/welcome");
   const saveError =
-    query.error === "1" ? (
+    query.error === "undo" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
-        {t.notSaved}
+        {query.error === "undo" ? t.undoUsed : t.notSaved}
       </p>
     ) : null;
 

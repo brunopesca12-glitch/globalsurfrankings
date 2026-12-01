@@ -36,7 +36,7 @@ export default function JudgesPage() {
           <p>
             Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
           </p>
-          <p>You can undo a judgment once. After that, it is final.</p>
+          <p>Each judgment can be undone once. After that, it is final.</p>
         </div>
       </section>
 

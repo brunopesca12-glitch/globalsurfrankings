@@ -128,7 +128,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       where: { id: ballot.id },
       data: { status: "SEALED", place: 1, sealedAt: new Date() },
     });
-    expect(await undoStackPlacement(judge.id, ballot.id)).toBe("rejected");
+    expect(await undoStackPlacement(judge.id, ballot.id)).toBe("used");
     expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.reversalCount).toBe(1);
   });
 });

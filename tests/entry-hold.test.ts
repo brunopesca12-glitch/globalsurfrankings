@@ -25,7 +25,8 @@ describe("a wave is held until three judgments each", () => {
     expect(readFileSync("lib/entry-rules.ts", "utf8")).not.toContain('code: "DUTY"');
     expect(readFileSync("app/actions/entry.ts", "utf8")).not.toContain("dutyIsCurrent");
     expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain('role="alert"');
-    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("{t.notSaved}");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("t.notSaved");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("t.undoUsed");
   });
 
   it("holds a new surfer's wave until three sealed ballots, then releases it", () => {
