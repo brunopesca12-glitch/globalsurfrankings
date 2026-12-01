@@ -74,7 +74,7 @@ export function ModalityTabs({
   if (!board) return null;
   return (
     <div>
-      <div className="mb-3 flex gap-2 overflow-x-auto" role="tablist">
+      <div className="mb-3 flex flex-wrap gap-2" role="tablist">
         {boards.map((item) => {
           const on = item.slug === board.slug;
           return (
@@ -83,7 +83,7 @@ export function ModalityTabs({
               type="button"
               role="tab"
               aria-selected={on}
-              className={`min-h-11 shrink-0 border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
+              className={`inline-flex min-h-11 items-center border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
               onClick={() => setSlug(item.slug)}
             >
               {item.name}

@@ -32,8 +32,8 @@ export function HomeBoard({
   const seasonLine = status.open
     ? t.seasonOpen
     : locale === "pt"
-      ? `A Season One abre em ${status.date} · Dezembro é um teste fechado`
-      : `Season One opens ${status.date} · December is a closed test`;
+      ? `A Season One abre em ${status.date}`
+      : `Season One opens ${status.date}`;
 
   return (
     <>
