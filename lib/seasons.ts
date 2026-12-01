@@ -171,6 +171,46 @@ export function seasonWindow(day: string): SeasonWindow {
   return "season";
 }
 
+export type PreseasonEnv = {
+  GSR_PRESEASON_ENABLED?: string;
+  GSR_PRESEASON_INVITES?: string;
+};
+
+function preseasonEnv(env?: PreseasonEnv): PreseasonEnv {
+  return (
+    env ?? {
+      GSR_PRESEASON_ENABLED: process.env.GSR_PRESEASON_ENABLED,
+      GSR_PRESEASON_INVITES: process.env.GSR_PRESEASON_INVITES,
+    }
+  );
+}
+
+/** On only when the variable is exactly `true`. Missing, `1`, or any other value stays off. */
+export function preseasonSwitchOn(env?: PreseasonEnv): boolean {
+  return preseasonEnv(env).GSR_PRESEASON_ENABLED?.trim() === "true";
+}
+
+/** Comma-separated emails, trimmed and compared without regard to case. */
+export function preseasonInviteEmails(env?: PreseasonEnv): string[] {
+  return (preseasonEnv(env).GSR_PRESEASON_INVITES ?? "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => item.length > 0);
+}
+
+/**
+ * December entry gate. While the switch is off, December stays open for every account,
+ * which is the behavior without these variables. While it is on, only a listed email
+ * may enter, and an empty list lets nobody enter. Outside December the gate does not apply.
+ */
+export function preseasonEntryAllowed(day: string, email: string, env?: PreseasonEnv): boolean {
+  if (seasonWindow(day) !== "preseason") return true;
+  if (!preseasonSwitchOn(env)) return true;
+  const wanted = email.trim().toLowerCase();
+  if (!wanted) return false;
+  return preseasonInviteEmails(env).includes(wanted);
+}
+
 /** The season a new entry is filed in. Before preseason the scaffold is Season One. */
 export function entryVintage(day: string): number {
   if (seasonWindow(day) === "preseason") return PRESEASON.vintage;

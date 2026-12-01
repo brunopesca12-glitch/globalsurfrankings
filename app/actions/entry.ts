@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
-import { captureWindow, entryVintage, utcCalendarDay } from "@/lib/seasons";
+import { captureWindow, entryVintage, preseasonEntryAllowed, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
@@ -133,6 +133,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     modality: String(formData.get("theme") ?? ""),
   });
   if (!bigWave.ok) return stop(bigWave.error);
+  if (!preseasonEntryAllowed(seasonDay, session.user.email ?? "")) {
+    return stop("Preseason is not open yet.");
+  }
   const vintage = entryVintage(seasonDay);
   const season = await prisma.season.findUnique({
     where: { vintage },
