@@ -148,6 +148,28 @@ describe("public audience pages", () => {
     expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
   });
 
+  it("keeps the enter page fields and adds the judging card", () => {
+    const enter = readFileSync("app/enter/page.tsx", "utf8");
+    const form = readFileSync("components/Forms.tsx", "utf8");
+    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    expect(enter).toContain("<details");
+    expect(enter).toContain("t.enterLead");
+    expect(enter).toContain("t.recordHint");
+    expect(enter).toContain("Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time):");
+    expect(enter).toContain("t.oneWaveWeek");
+    expect(enter).toContain('href="/judge/ballot"');
+    expect(enter).toContain("afterStepOne");
+    expect(form).toContain("min-h-12 w-full");
+    expect(form).toContain(">1</p>");
+    expect(form).toContain(">2</p>");
+    expect(form).toContain(">3</p>");
+    expect(form).toContain('name="theme"');
+    expect(form).toContain('name="video"');
+    expect(waves).toContain('queue.pending > 0');
+    expect(waves).toContain('href="/judge/ballot"');
+    expect(waves).toContain('href="/enter"');
+  });
+
   it("puts the home definition first and the duel below it", () => {
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     const page = readFileSync("app/page.tsx", "utf8");

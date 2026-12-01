@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { rankDragStep, shiftRankKeys } from "@/lib/comparison";
 import { judgeVideoDecision, PRIVATE_NO_STORE, type OpenPairBallot } from "@/lib/judge-video";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { LOCAL_INTAKE_BYTES, MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadCeiling, uploadTooLargeMessage } from "@/lib/upload-limit";
@@ -65,6 +66,19 @@ describe("upload limit", () => {
     expect(SERVER_INTAKE_MAX_BYTES).toBe(LOCAL_INTAKE_BYTES);
     expect(uploadTooLargeMessage(LOCAL_INTAKE_BYTES, "en")).toBe("That video is too large. Keep it under 10 MB.");
     expect(uploadTooLargeMessage(LOCAL_INTAKE_BYTES, "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 10 MB.");
+    expect(rankDragStep(-36)).toBe(-1);
+    expect(rankDragStep(36)).toBe(1);
+    expect(rankDragStep(10)).toBe(0);
+    expect(shiftRankKeys(["a", "b", "c"], "a", 1)).toEqual(["b", "a", "c"]);
+    expect(shiftRankKeys(["a", "b", "c"], "b", -1)).toEqual(["b", "a", "c"]);
+    expect(shiftRankKeys(["a", "b", "c"], "b", 1)).toEqual(["a", "c", "b"]);
+    expect(shiftRankKeys(["a", "b"], "b", 1)).toEqual(["a", "b"]);
+    expect(shiftRankKeys(["a", "b"], "a", -1)).toEqual(["a", "b"]);
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("src={only.src}");
+    const ranking = readFileSync("components/RankSet.tsx", "utf8");
+    expect(ranking).toContain("setPointerCapture");
+    expect(ranking).toContain("{t.better}");
+    expect(ranking).toContain("{t.worse}");
     const form = readFileSync("components/Forms.tsx", "utf8");
     expect(form).toContain("disabled={busy || fileBlocked || themes.length === 0}");
     expect(form).toContain("uploadTooLargeMessage(uploadLimit, locale)");

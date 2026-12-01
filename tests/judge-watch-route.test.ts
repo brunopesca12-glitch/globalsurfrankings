@@ -51,6 +51,7 @@ vi.mock("@/lib/db", () => ({
           hi: 2,
         },
       ],
+      findFirst: async () => null,
     },
   },
 }));

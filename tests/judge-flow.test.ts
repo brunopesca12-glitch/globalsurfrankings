@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { openFreshComparison } from "@/lib/fresh-ballot";
@@ -41,7 +41,13 @@ async function ensureSeason() {
 }
 
 describe.skipIf(!local)("judge assignment on a local database", () => {
+  const previousNow = process.env.GSR_TEST_NOW;
+  beforeAll(() => {
+    process.env.GSR_TEST_NOW = "2027-06-15T15:00:00.000Z";
+  });
   afterAll(async () => {
+    if (previousNow == null) delete process.env.GSR_TEST_NOW;
+    else process.env.GSR_TEST_NOW = previousNow;
     if (!prisma) return;
     await prisma.user.deleteMany({ where: { email: { startsWith: prefix } } });
     await prisma.$disconnect();
@@ -159,5 +165,60 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
       where: { userId: judge.id, status: "SEALED", id: { in: ballots.map((card) => card.key.slice(2)) } },
     });
     expect(sealed).toBe(ballots.length);
+
+    const anchor = await prisma.ballot.findFirst({
+      where: { id: desk.ballot!.id },
+      select: { college: true, isoYear: true, isoWeek: true },
+    });
+    const soloEntry = await prisma.entry.create({
+      data: {
+        athleteId: ranked.athlete!.id,
+        themeId: theme!.id,
+        seasonId: season!.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/demo/flow/solo-${ranked.id}`,
+        isoYear: anchor!.isoYear,
+        isoWeek: anchor!.isoWeek,
+        tollCents: 0,
+        status: "SUBMITTED",
+        category: "MASTERS_40",
+        sex: "W",
+      },
+    });
+    const solo = await prisma.ballot.create({
+      data: {
+        userId: judge.id,
+        entryId: soloEntry.id,
+        college: anchor!.college,
+        isoYear: anchor!.isoYear,
+        isoWeek: anchor!.isoWeek,
+        hi: 0,
+      },
+    });
+    const alone = await loadRankSession(judge.id, solo.id);
+    expect(alone?.cards).toHaveLength(1);
+    const soloOrder = alone!.cards[0]!.key;
+    expect(await saveRankingOrder(judge.id, solo.id, soloOrder)).toBe("rejected");
+    const soloStore: WatchJar = {
+      get(name) {
+        const value = map.get(name);
+        return value ? { value } : undefined;
+      },
+      getAll: () => [...map.entries()].map(([name, value]) => ({ name, value })),
+      set(name, value) {
+        if (!value) map.delete(name);
+        else map.set(name, value);
+      },
+    };
+    const soloEntryId = entryIdFromWatchSrc(alone!.cards[0]!.src);
+    rememberWatch(soloStore, {
+      userId: judge.id,
+      ballotId: solo.id,
+      entryId: soloEntryId!,
+      secret,
+      now: servedAt,
+    });
+    expect(await saveRankingOrder(judge.id, solo.id, soloOrder, soloStore.getAll(), servedAt + 20_000)).toBe("saved");
+    expect(await prisma.ballot.findUnique({ where: { id: solo.id }, select: { status: true } })).toEqual({ status: "SEALED" });
   });
 });

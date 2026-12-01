@@ -35,7 +35,13 @@ export default async function PrivacyDeskPage({ searchParams }: { searchParams: 
       </p>
       <h1 className="mt-2 font-serif text-5xl">Privacy requests</h1>
       <p className="mt-4 text-ink/75">Access, correction, and deletion. Mark a row done after it is carried out.</p>
-      {query.saved ? <p className="mt-4 text-sm text-ocean">Marked done.</p> : null}
+      {query.saved === "erased" ? (
+        <p className="mt-4 text-sm text-stamp" role="status">
+          The account was deleted. The new date of birth is below the minimum age.
+        </p>
+      ) : query.saved ? (
+        <p className="mt-4 text-sm text-ocean">Marked done.</p>
+      ) : null}
       <form action={correctBirthDate} className="mt-8 space-y-3 border border-line bg-white px-4 py-4 text-sm">
         <h2 className="font-serif text-2xl">Date of birth</h2>
         <p className="text-ink/70">The athlete cannot change this. Only the desk can.</p>

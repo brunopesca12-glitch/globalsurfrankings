@@ -9,9 +9,11 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
+import { judgingHoldByEntry, judgingHoldCopy } from "@/lib/entry-hold";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
+import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
 import { submissionStatus } from "@/lib/submission-check";
 
@@ -30,7 +32,10 @@ export default async function MyEntriesPage() {
 
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
-  const t = copy(await getLocale());
+  const locale = await getLocale();
+  const t = copy(locale);
+  const judgingHolds = await judgingHoldByEntry(prisma, session.user.id);
+  const queue = await ensureWeeklyQueue(session.user.id);
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -55,10 +60,18 @@ export default async function MyEntriesPage() {
         <Link href="/enter" className="text-ocean">
           Enter a wave
         </Link>
+        {queue.pending > 0 ? (
+          <Link href="/judge/ballot" className="ml-4 text-ocean">
+            {t.judgeNow}
+          </Link>
+        ) : null}
       </p>
       <ul className="mt-8 space-y-3">
         {athlete.entries.map((entry) => {
           const status = submissionStatus(entry);
+          const judging = judgingHolds.has(entry.id)
+            ? judgingHoldCopy(judgingHolds.get(entry.id)!.remaining, locale)
+            : null;
           return (
           <li key={entry.id} className="border border-line bg-white px-4 py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -96,6 +109,16 @@ export default async function MyEntriesPage() {
             </p>
             {holdCopy(entry.holdReason, quorum) ? (
               <p className="mt-2 text-sm text-ink/75">{holdCopy(entry.holdReason, quorum)}</p>
+            ) : null}
+            {judging ? (
+              <p className="mt-2 text-sm text-ink/80">
+                {judging.label ? (
+                  <span className="mr-2 border border-line px-2 py-0.5 text-xs uppercase tracking-wider">
+                    {judging.label}
+                  </span>
+                ) : null}
+                {judging.counter}
+              </p>
             ) : null}
           </li>
           );

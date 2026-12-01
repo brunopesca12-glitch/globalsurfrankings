@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { login, register, type FormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
-import { ageBand, saoPauloToday } from "@/lib/age";
+import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
@@ -45,7 +45,7 @@ export function BirthDateField({ minAge }: { minAge: MinimumAge }) {
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
   const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
-  const needsGuardian = minAge !== 18 && band != null && band !== "18+";
+  const needsGuardian = signupCollectsGuardian(band, minAge);
   return (
     <label className="block text-sm">
       Date of birth
@@ -139,7 +139,7 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
   const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
-  const minor = minAge !== 18 && band != null && band !== "18+";
+  const minor = signupCollectsGuardian(band, minAge);
   const t = copy(locale);
   const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   return (
@@ -223,7 +223,7 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
           )}
         </span>
       </label>
-      <button className={button} type="submit" disabled={pending || locked}>
+      <button className={button} type="submit" disabled={pending || locked || blocked}>
         {pending || locked ? t.creating : t.create}
       </button>
     </form>
@@ -336,6 +336,7 @@ export function EntryForm({
   privateUpload = false,
   locale = "en",
   minor = false,
+  afterStepOne = null,
 }: {
   themes: ThemeOption[];
   pendingBallots: number;
@@ -347,6 +348,7 @@ export function EntryForm({
   locale?: Locale;
   /** Under 18. The terms box is an acknowledgement, not acceptance. */
   minor?: boolean;
+  afterStepOne?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -446,6 +448,7 @@ export function EntryForm({
           You already entered a wave in {selected.name} this week.
         </p>
       ) : null}
+      <p className="font-serif text-lg leading-none">1</p>
       <label className="block text-sm">
         Title in your division
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
@@ -491,6 +494,8 @@ export function EntryForm({
           {poolChoiceLabel}
         </label>
       </fieldset>
+      {afterStepOne}
+      <p className="font-serif text-lg leading-none">2</p>
       <label className="block text-sm">
         {t.videoFile}
         <input
@@ -518,6 +523,7 @@ export function EntryForm({
         Break
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
+      <p className="font-serif text-lg leading-none">3</p>
       <label className="flex items-start gap-2 text-sm">
         <input
           className="mt-1"
@@ -598,7 +604,7 @@ export function EntryForm({
           </div>
         </div>
       ) : null}
-      <button className={button} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
+      <button className={`${button} min-h-12 w-full text-base`} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
         {busy ? t.checking : t.enterWave}
       </button>
     </form>

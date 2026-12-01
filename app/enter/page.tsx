@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
-import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
+import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
@@ -65,15 +66,32 @@ export default async function EnterPage() {
     name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
   }));
 
+  const weekCode = `${week.isoYear}-W${String(week.isoWeek).padStart(2, "0")}`;
+  const facts = [
+    { icon: "wave", text: t.oneWaveWeek },
+    { icon: "video", text: t.recordLimit },
+    { icon: "week", text: `${t.thisWeek} ${weekCode}` },
+  ] as const;
+
   return (
-    <div className="mx-auto max-w-xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">{CATEGORY_LABEL[category]}</p>
-      <h1 className="mt-2 font-serif text-5xl">{t.enterTitle}</h1>
-      <p className="mt-4 text-ink/75">
-        {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
-        {String(week.isoWeek).padStart(2, "0")}.
-      </p>
-      <div className="mt-8">
+    <div className="mx-auto max-w-xl px-5 py-4">
+      <h1 className="font-serif text-3xl">{t.enterTitle}</h1>
+      <ul className="mt-3 space-y-1 text-sm">
+        {facts.map((fact) => (
+          <li key={fact.icon} className="flex items-center gap-2">
+            <FactIcon name={fact.icon} />
+            <span>{fact.text}</span>
+          </li>
+        ))}
+      </ul>
+      <details className="mt-3 text-sm text-ink/75">
+        <summary className="cursor-pointer text-ink">{t.details}</summary>
+        <p className="mt-2">
+          {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}. Current week (Monday to Sunday, UTC, Sunday 21:00 to Sunday 20:59, São Paulo time): {week.isoYear}-W
+          {String(week.isoWeek).padStart(2, "0")}.
+        </p>
+      </details>
+      <div className="mt-4">
         <EntryForm
           themes={themeOptions}
           pendingBallots={queue.pending}
@@ -83,8 +101,42 @@ export default async function EnterPage() {
           privateUpload={!access.publicProfile}
           locale={locale}
           minor={access.band != null && bandNeedsGuardian(access.band)}
+          afterStepOne={
+            <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
+              <span className="font-serif text-lg">{t.judge}</span>
+              <span className="text-ink/70">{queue.pending === 1 ? t.leftOne : `${queue.pending} ${t.leftMany}`}</span>
+              <Link href="/judge/ballot" className="text-ocean">
+                {t.judgeNow}
+              </Link>
+            </p>
+          }
         />
       </div>
     </div>
+  );
+}
+
+function FactIcon({ name }: { name: "wave" | "video" | "week" }) {
+  const common = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true as const, className: "shrink-0 text-ocean" };
+  if (name === "wave") {
+    return (
+      <svg {...common}>
+        <path d="M1 10c2-3 3-3 5 0s3 3 5 0 3-3 4 0" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  if (name === "video") {
+    return (
+      <svg {...common}>
+        <rect x="1.5" y="3.5" width="9" height="9" rx="1" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M10.5 7.5 14 5.5v5l-3.5-2" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <rect x="2" y="3" width="12" height="11" rx="1" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2 6.5h12M5 2v2M11 2v2" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }

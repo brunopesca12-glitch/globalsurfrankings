@@ -6,7 +6,7 @@ import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
-import { SEASON_ONE } from "@/lib/seasons";
+import { entryVintage, SEASON_ONE } from "@/lib/seasons";
 import { upperAthleteIds, type ContestSlot } from "@/lib/tribunal";
 
 export type ContextAthlete = {
@@ -25,7 +25,8 @@ export type JudgeContext = {
 };
 
 export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
-  const season = await prisma.season.findUnique({ where: { vintage: SEASON_ONE.vintage } });
+  // December uses the preseason row. Season One stays the pool from 1 January.
+  const season = await prisma.season.findUnique({ where: { vintage: entryVintage(saoPauloToday()) } });
   const ageAsOf = season?.ageAsOf ?? parseDateOnly(SEASON_ONE.ageAsOf)!;
   if (!season) {
     return {

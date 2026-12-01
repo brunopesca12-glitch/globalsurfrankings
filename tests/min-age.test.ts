@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountAgeGate, birthIsoForAge, decideSignup } from "@/lib/age";
+import { accountAgeGate, birthIsoForAge, decideSignup, signupCollectsGuardian } from "@/lib/age";
 import { bigWaveDecision, BIG_WAVE_SLUG, BIG_WAVE_UNDERAGE_MESSAGE } from "@/lib/big-wave";
 import { verdictMailAllowed } from "@/lib/monday";
 import { guardiansOpen, parseMinimumAge, underageMessage } from "@/lib/min-age";
@@ -33,6 +33,23 @@ describe("GSR_MIN_AGE", () => {
     expect(guardiansOpen(0)).toBe(true);
     expect(guardiansOpen(13)).toBe(true);
     expect(guardiansOpen(18)).toBe(false);
+  });
+
+  it("refuses an under-13 signup at floor 13 and does not ask for a guardian", () => {
+    const child = birthIsoForAge(12, AS_OF);
+    const teen = birthIsoForAge(15, AS_OF);
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 })).toEqual({
+      ok: false,
+      error: underageMessage(13),
+    });
+    expect(signupCollectsGuardian("under-13", 13)).toBe(false);
+    expect(signupCollectsGuardian("13-15", 13)).toBe(true);
+    expect(
+      decideSignup({ birthIso: teen, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 }),
+    ).toMatchObject({ ok: true, pending: true, band: "13-15" });
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", minAge: 18 }).ok).toBe(false);
+    expect(signupCollectsGuardian("under-13", 18)).toBe(false);
+    expect(signupCollectsGuardian("under-13", 0)).toBe(true);
   });
 
   it("keeps ages 13 to 17 on the guardian path when the floor is 13, measured on 31 October 2027", () => {
