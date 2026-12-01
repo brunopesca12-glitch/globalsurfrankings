@@ -11,19 +11,21 @@ import { SEASON_ONE } from "@/lib/seasons";
 const AS_OF = SEASON_ONE.ageAsOf;
 
 describe("GSR_MIN_AGE", () => {
-  it("defaults to 13 and accepts only 13 or 18", () => {
+  it("treats empty and 0 as no floor, and an invalid value as 18", () => {
     const warnings: string[] = [];
     const warn = (message: string) => warnings.push(message);
-    expect(parseMinimumAge(undefined, warn)).toBe(13);
-    expect(parseMinimumAge("  ", warn)).toBe(13);
+    expect(parseMinimumAge(undefined, warn)).toBe(0);
+    expect(parseMinimumAge("", warn)).toBe(0);
+    expect(parseMinimumAge("  ", warn)).toBe(0);
+    expect(parseMinimumAge("0", warn)).toBe(0);
     expect(parseMinimumAge("13", warn)).toBe(13);
     expect(parseMinimumAge("18", warn)).toBe(18);
     expect(warnings).toEqual([]);
     expect(parseMinimumAge("17", warn)).toBe(18);
-    expect(parseMinimumAge("0", warn)).toBe(18);
     expect(parseMinimumAge("abc", warn)).toBe(18);
-    expect(warnings).toHaveLength(3);
+    expect(warnings).toHaveLength(2);
     expect(warnings[0]).toMatch(/GSR_MIN_AGE/);
+    expect(guardiansOpen(0)).toBe(true);
     expect(guardiansOpen(13)).toBe(true);
     expect(guardiansOpen(18)).toBe(false);
   });
@@ -85,6 +87,15 @@ describe("GSR_MIN_AGE", () => {
       ok: false,
       error: BIG_WAVE_UNDERAGE_MESSAGE,
     });
+    expect(bigWaveDecision({ birthIso: turned18, onIso: AS_OF, modality: BIG_WAVE_SLUG })).toEqual({ ok: true });
+    const child = birthIsoForAge(8, AS_OF);
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 0 })).toMatchObject({
+      ok: true,
+      pending: true,
+      band: "under-13",
+    });
+    expect(accountAgeGate({ birthIso: child, todayIso: AS_OF, minAge: 0 })).toEqual({ ok: true });
+    expect(bigWaveDecision({ birthIso: child, onIso: AS_OF, modality: BIG_WAVE_SLUG }).ok).toBe(false);
     expect(bigWaveDecision({ birthIso: turned18, onIso: AS_OF, modality: BIG_WAVE_SLUG })).toEqual({ ok: true });
   });
 });

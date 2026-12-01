@@ -54,7 +54,7 @@ export async function sendGuardianConsentEmail(input: {
   userId: string;
   nickname: string;
   guardianEmail: string;
-  band: "13-15" | "16-17";
+  band: "under-13" | "13-15" | "16-17";
 }): Promise<"sent" | "outbox"> {
   if (!guardiansOpen(readMinimumAge())) return "outbox";
   const secret = guardianSecret();

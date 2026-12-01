@@ -44,8 +44,8 @@ export function BirthDateField({ minAge }: { minAge: MinimumAge }) {
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
-  const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
-  const needsGuardian = minAge === 13 && (band === "13-15" || band === "16-17");
+  const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const needsGuardian = minAge !== 18 && band != null && band !== "18+";
   return (
     <label className="block text-sm">
       Date of birth
@@ -138,8 +138,8 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
-  const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
-  const minor = minAge === 13 && (band === "13-15" || band === "16-17");
+  const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const minor = minAge !== 18 && band != null && band !== "18+";
   const t = copy(locale);
   const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   return (
