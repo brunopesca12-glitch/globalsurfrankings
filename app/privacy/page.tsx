@@ -159,7 +159,7 @@ export default function PrivacyPage() {
         {adultsOnly ? null : (
           <>
             <p>
-              You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 15 and ages 16 to 17 need
+              You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 17 need
               a guardian&apos;s acceptance before the account can enter a wave. Until that acceptance, the account can sign
               in and cannot judge, enter a wave, or appear on a board. A pending account whose accept link has expired is
               deleted by a daily job. The surfer can ask us to send a new link while the account is still pending.

@@ -1,7 +1,7 @@
 /** Public paths a visitor can open without an account. */
 
-/** English contact. The mailbox has to exist before launch. Portuguese later: parcerias@gsr.surf. */
-export const PARTNER_EMAIL = "partners@gsr.surf";
+/** Address shown on /sponsors. */
+export const PARTNER_EMAIL = "partnerships@gsr.surf";
 
 /** Empty means the footer prints no operator line. Never a placeholder token. */
 export function operatorName(env: NodeJS.ProcessEnv = process.env): string {

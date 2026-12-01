@@ -30,7 +30,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Judge</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Judges compare the waves. Judge applications will be announced on the judges page.
+              Judges compare the waves.
             </p>
             <Link href="/judges" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Judges

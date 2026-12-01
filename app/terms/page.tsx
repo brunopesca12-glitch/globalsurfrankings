@@ -43,7 +43,7 @@ export default function TermsPage() {
         {adultsOnly ? null : (
           <>
             <p>
-              If you are 13 to 15, or 16 or 17, you give a parent or guardian&apos;s email. It has to be different from
+              If you are 13 to 17, you give a parent or guardian&apos;s email. It has to be different from
               yours. We email that guardian one link to accept these terms for you, and one link to delete the account.
               The accept link expires in 7 days and works once. Until they accept, you can sign in and see a waiting page.
               You cannot enter a wave, you have no public profile, and you are not on a board. We do not keep edition,
@@ -99,7 +99,7 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
           Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). You
-          compare waves. You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a wave from your own crew or a declared clubmate, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show
+          compare waves. You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
           not ranked and waits until the next Monday. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
           are not named. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the

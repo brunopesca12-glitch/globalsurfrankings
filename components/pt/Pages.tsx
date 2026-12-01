@@ -45,7 +45,7 @@ export function PtTerms() {
         {adultsOnly ? null : (
           <>
             <p>
-              Se você tem de 13 a 15, ou 16 ou 17, informa o e-mail de um pai, mãe ou responsável. Tem de ser diferente
+              Se você tem de 13 a 17, informa o e-mail de um pai, mãe ou responsável. Tem de ser diferente
               do seu. Enviamos a esse responsável um link para aceitar estes termos por você, e um link para apagar a
               conta. O link de aceite expira em 7 dias e funciona uma vez. Até o aceite, você pode entrar e ver uma
               página de espera. Não pode inscrever uma onda, não tem perfil público e não está em um quadro. Não
@@ -101,7 +101,7 @@ export function PtTerms() {
         <h2 className="font-serif text-3xl text-ink">Julgamento</h2>
         <p>
           Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
-          Você compara ondas. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não
+          Você compara ondas. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
           podem ser conferidos. Os juízes não são nomeados. Cada onda julgada tem um recibo público: um pseudônimo
@@ -322,8 +322,8 @@ export function PtPrivacy() {
         {adultsOnly ? null : (
           <>
             <p>
-              Você precisa ter 13 anos ou mais. Não abrimos conta para quem tem menos de 13. Idades de 13 a 15 e de 16
-              a 17 precisam do aceite de um responsável antes que a conta possa inscrever uma onda. Até esse aceite, a
+              Você precisa ter 13 anos ou mais. Não abrimos conta para quem tem menos de 13. Idades de 13 a 17
+              precisam do aceite de um responsável antes que a conta possa inscrever uma onda. Até esse aceite, a
               conta pode entrar e não pode julgar, inscrever uma onda nem aparecer em um quadro. Uma conta pendente
               cujo link de aceite expirou é apagada por uma tarefa diária. O surfista pode pedir que enviemos um novo
               link enquanto a conta ainda estiver pendente.
