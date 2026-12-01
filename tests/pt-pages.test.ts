@@ -13,10 +13,23 @@ import SponsorsPage from "@/app/sponsors/page";
 import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";
-import { portugueseStrings } from "@/lib/i18n";
+import { GuestEye } from "@/components/DuelStage";
+import { copy, portugueseStrings } from "@/lib/i18n";
 import { controllerLabel } from "@/lib/public-site";
 
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
+
+vi.mock("@/app/actions/feed", () => ({
+  answerGuestDuel: async () => null,
+  setVoteConfidence: async () => false,
+  voteCalibration: async () => ({ ok: false }),
+  voteLive: async () => ({ ok: false }),
+  voteSeat: async () => ({ ok: false }),
+}));
+
+vi.mock("@/app/actions/review", () => ({
+  flagPublished: async () => ({ error: null, sent: false }),
+}));
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) =>
@@ -106,6 +119,64 @@ describe("Portuguese public pages", () => {
       const enWords = words(html(en));
       expect(ptWords, name).toBeGreaterThanOrEqual(Math.floor(enWords * 0.7));
     }
+  });
+
+  it("translates the guest eye card and keeps the English lines", () => {
+    const quiet = "Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.";
+    const en = copy("en");
+    const pt = copy("pt");
+    expect(en.guestQuiet).toBe(quiet);
+    expect(en.yourEye).toBe("Your eye");
+    expect(en.duelsCounted).toBe("{answered} duels.");
+    expect(en.higher).toBe("That's the higher wave.");
+    expect(en.other).toBe("The key says the other one.");
+    expect(en.rankings).toBe("Rankings");
+    expect(en.waveA).toBe("Wave A");
+    expect(en.waveB).toBe("Wave B");
+    expect(pt.guestQuiet).toBe(
+      "Três duelos, cerca de vinte segundos, assim que os profissionais travarem uma resposta. Você ainda pode criar uma conta.",
+    );
+    expect(pt.yourEye).toBe("Seu olho");
+    expect(pt.duelsCounted).toBe("{answered} duelos.");
+    expect(pt.higher).toBe("Essa é a onda mais alta.");
+    expect(pt.other).toBe("O gabarito diz que é a outra.");
+    expect(pt.rankings).toBe("Rankings");
+    expect(pt.waveA).toBe("Onda A");
+    expect(pt.waveB).toBe("Onda B");
+    expect(pt.guestQuiet).not.toContain("Three duels");
+    expect(pt.yourEye).not.toContain("Your eye");
+
+    const enEmpty = html(createElement(GuestEye, { duels: [], locale: "en" }));
+    const ptEmpty = html(createElement(GuestEye, { duels: [], locale: "pt" }));
+    expect(enEmpty).toContain(quiet);
+    expect(ptEmpty).toContain(pt.guestQuiet);
+    expect(ptEmpty).not.toContain("Three duels");
+    expect(ptEmpty).not.toContain("Your eye");
+
+    const duel = { id: "duel-1", leftSrc: "/a.mp4", rightSrc: "/b.mp4" };
+    const enDuel = html(createElement(GuestEye, { duels: [duel], locale: "en" }));
+    const ptDuel = html(createElement(GuestEye, { duels: [duel], locale: "pt" }));
+    expect(enDuel).toContain("Rankings");
+    expect(enDuel).toContain("Wave A");
+    expect(enDuel).toContain("Wave B");
+    expect(ptDuel).toContain("Rankings");
+    expect(ptDuel).toContain("Onda A");
+    expect(ptDuel).toContain("Onda B");
+    expect(ptDuel).not.toContain("Three duels");
+    expect(ptDuel).not.toContain("Your eye");
+    expect(ptDuel).not.toContain("Wave A");
+
+    const source = readFileSync("components/DuelStage.tsx", "utf8");
+    const guest = source.slice(source.indexOf("export function GuestEye"));
+    expect(guest).not.toContain("Three duels");
+    expect(guest).not.toContain("Your eye");
+    expect(guest).not.toContain("That's the higher wave.");
+    expect(guest).not.toContain("The key says the other one.");
+    expect(guest).toContain("t.yourEye");
+    expect(guest).toContain("t.duelsCounted");
+    expect(guest).toContain("t.higher");
+    expect(guest).toContain("t.other");
+    expect(guest).toContain("t.rankings");
   });
 
   it("keeps banned words out of the Portuguese interface strings", () => {
