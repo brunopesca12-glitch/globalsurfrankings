@@ -48,9 +48,10 @@ export default async function RankingPage() {
             <div className="mt-5 grid gap-6 md:grid-cols-2">
               {EDITIONS.map((edition) => (
                 <section key={edition.id} id={`${theme.slug}-${edition.id}`}>
-                  <h3 className="mb-2 font-serif text-xl">{edition.label}</h3>
                   <FiveList
                     rows={fiveRows(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values())}
+                    title={locale === "pt" ? theme.namePt : theme.name}
+                    division={edition.label}
                     slotOpen={t.slotOpen}
                     beFirst={t.beFirst}
                     submitHref={submitHref}

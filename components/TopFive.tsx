@@ -9,23 +9,37 @@ export type { FiveRow };
 
 export function FiveList({
   rows,
+  title,
+  division,
   slotOpen,
   beFirst,
   submitHref,
 }: {
   rows: FiveRow[];
+  title: string;
+  division: string;
   slotOpen: string;
   beFirst: string;
   submitHref: string;
 }) {
   return (
-    <ol className="divide-y divide-line border border-line bg-white">
-      {rows.map((row) => (
-        <li key={row.place} className="flex min-h-12 items-center justify-between gap-3 px-3 py-2">
-          <span className="min-w-0">
-            <span className="mr-3 font-serif text-2xl">{row.place}</span>
+    <section className="border border-line bg-white">
+      <header className="border-b border-line bg-foam px-4 py-3">
+        <p className="text-xs uppercase tracking-[0.18em] text-gold">Top 5</p>
+        <h3 className="font-serif text-2xl leading-tight">{title}</h3>
+        <p className="text-sm text-ink/60">{division}</p>
+      </header>
+      <ol>
+        {rows.map((row) => (
+          <li key={row.place} className="flex min-h-12 items-center justify-between gap-3 border-t border-line px-4 first:border-t-0">
             {row.name ? (
-              <BoardName name={row.name} slug={row.slug ?? ""} publicProfile={row.publicProfile} />
+              <>
+                <span className="min-w-0">
+                  <span className="mr-3 font-serif text-xl text-ocean">#{row.place}</span>
+                  <BoardName name={row.name} slug={row.slug ?? ""} publicProfile={row.publicProfile} />
+                </span>
+                <span className="shrink-0 font-serif text-xl">{row.points}</span>
+              </>
             ) : row.place === 1 ? (
               <Link href={submitHref} className="text-ocean">
                 #1 {slotOpen} {beFirst}
@@ -35,48 +49,56 @@ export function FiveList({
                 #{row.place} {slotOpen}
               </span>
             )}
-          </span>
-          {row.points ? <span className="shrink-0 font-serif text-xl">{row.points}</span> : null}
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
 export function ModalityTabs({
   boards,
+  division,
   slotOpen,
   beFirst,
   submitHref,
-  topFive,
 }: {
   boards: { slug: string; name: string; rows: FiveRow[] }[];
+  division: string;
   slotOpen: string;
   beFirst: string;
   submitHref: string;
-  topFive: string;
 }) {
   const [slug, setSlug] = useState(boards[0]?.slug ?? "");
   const board = boards.find((item) => item.slug === slug) ?? boards[0];
   if (!board) return null;
   return (
     <div>
-      <div className="flex gap-2 overflow-x-auto pb-3" role="tablist">
-        {boards.map((item) => (
-          <button
-            key={item.slug}
-            type="button"
-            role="tab"
-            aria-selected={item.slug === board.slug}
-            className={`min-h-11 shrink-0 border px-3 text-sm ${item.slug === board.slug ? "border-ocean bg-ocean text-paper" : "border-line bg-white"}`}
-            onClick={() => setSlug(item.slug)}
-          >
-            {item.name}
-          </button>
-        ))}
+      <div className="mb-3 flex gap-2 overflow-x-auto" role="tablist">
+        {boards.map((item) => {
+          const on = item.slug === board.slug;
+          return (
+            <button
+              key={item.slug}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              className={`min-h-11 shrink-0 border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
+              onClick={() => setSlug(item.slug)}
+            >
+              {item.name}
+            </button>
+          );
+        })}
       </div>
-      <p className="mb-2 text-xs uppercase tracking-[0.18em] text-ink/55">{topFive}</p>
-      <FiveList rows={board.rows} slotOpen={slotOpen} beFirst={beFirst} submitHref={submitHref} />
+      <FiveList
+        rows={board.rows}
+        title={board.name}
+        division={division}
+        slotOpen={slotOpen}
+        beFirst={beFirst}
+        submitHref={submitHref}
+      />
     </div>
   );
 }
