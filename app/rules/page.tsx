@@ -47,7 +47,7 @@ export default function RulesPage() {
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
           wave by surfers who are 18 or older, and a small-wave performance stays small. The
           site watches frames from the file. A clear miss is refused. An unsure read is accepted and marked for
-          review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
+          review. If that check is not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
           current-season footage. Reposting an old or already published wave leads to a ban.
         </p>
       </section>

@@ -326,7 +326,7 @@ export function PtSurfers() {
           onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
           publicada, pode encerrar a conta. O clipe tem de caber na modalidade. O site pode enviar quadros do arquivo a
           um modelo de visão para verificar a modalidade. Um erro claro é recusado. Uma leitura incerta é aceita e
-          marcada para análise. Pontos de antes da Season One não entram na Season One.
+          marcada para análise. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">
@@ -435,7 +435,7 @@ export function PtRules() {
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
           pequena. O site observa quadros do arquivo. Um erro claro é recusado. Uma leitura incerta é aceita e marcada
-          para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser originais e
+          para análise. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser originais e
           não publicados. Republicar uma onda antiga ou já publicada leva a um banimento.
         </p>
       </section>
