@@ -1,7 +1,9 @@
 export const RESET_FROM = "GSR <no-reply@gsr.surf>";
 export const VERDICT_FROM = RESET_FROM;
 
-export type ResetMailResult = { sent: true } | { sent: false; reason: "not_configured" | "rejected" };
+export type ResetMailResult =
+  | { sent: true }
+  | { sent: false; reason: "not_configured" | "rejected"; errorType?: string };
 
 /**
  * Password reset is the only mail that sends unless this is exactly `all`.
@@ -41,10 +43,11 @@ export async function sendResetEmail(input: {
         ].join("\n"),
       }),
     });
-    if (!response.ok) return { sent: false, reason: "rejected" };
+    if (!response.ok) return { sent: false, reason: "rejected", errorType: `http_${response.status}` };
     return { sent: true };
-  } catch {
-    return { sent: false, reason: "rejected" };
+  } catch (error) {
+    const errorType = error instanceof Error ? error.name : "Error";
+    return { sent: false, reason: "rejected", errorType };
   }
 }
 

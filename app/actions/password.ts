@@ -13,7 +13,6 @@ export type ResetState = { error: string | null; notice: string | null };
 const NOT_CONFIGURED =
   "Password reset email is not available right now. RESEND_API_KEY is not set, so no message was sent.";
 const SENT = "If that email has an account, we sent a reset link. It expires in 60 minutes and works once.";
-const SEND_FAILED = "The reset email could not be sent. Try again later.";
 
 async function siteOrigin(): Promise<string> {
   const headerList = await headers();
@@ -49,7 +48,9 @@ export async function requestPasswordReset(_prev: ResetState, formData: FormData
   const mailed = await sendResetEmail({ apiKey, to: email, resetUrl });
   if (!mailed.sent) {
     await prisma.passwordResetToken.deleteMany({ where: { tokenHash: issued.tokenHash } });
-    return { error: mailed.reason === "not_configured" ? NOT_CONFIGURED : SEND_FAILED, notice: null };
+    if (mailed.reason === "not_configured") return { error: NOT_CONFIGURED, notice: null };
+    console.error("password reset send failed", { userId: user.id, errorType: mailed.errorType ?? mailed.reason });
+    return { error: null, notice: SENT };
   }
   return { error: null, notice: SENT };
 }
