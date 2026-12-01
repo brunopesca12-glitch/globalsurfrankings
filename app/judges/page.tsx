@@ -36,16 +36,9 @@ export default function JudgesPage() {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">How a result stands</h2>
+        <h2 className="font-serif text-3xl">How judging works</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>
-            Judges compare the waves, blind. How many judges compare a wave, and the rule for when a result stands,
-            will be published in the{" "}
-            <Link href="/rules" className="text-ocean hover:underline">
-              Rules
-            </Link>{" "}
-            before opening.
-          </p>
+          <p>Judges compare the waves, blind.</p>
           <p>
             Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). This page is for
             anyone who wants to apply to judge, whether or not they compete.

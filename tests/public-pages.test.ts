@@ -95,9 +95,9 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Biggest Paddle-In Wave");
     expect(surfers).toContain("Paddle-in only");
     expect(surfers).toContain("18");
-    expect(surfers).toContain('href="/rules"');
-    expect(surfers).toContain("the Rules");
-    expect(surfers).toContain("vision model");
+    expect(surfers).toContain("Every wave is accepted and goes to human review.");
+    expect(surfers).not.toContain("vision model");
+    expect(surfers).not.toContain("How a result stands");
     expect(surfers).not.toContain("may be asked to place waves");
     expect(surfers).not.toMatch(/enter \d+ of the \d+ modalities/);
     expect(surfers).toContain("Monday to Sunday, UTC");
@@ -113,10 +113,12 @@ describe("public audience pages", () => {
 
   it("points judges at the Rules and does not name a panel model", () => {
     expect(judges).toContain("Judge applications will be announced on this page.");
+    expect(judges).toContain("How judging works");
     expect(judges).toContain("Judges compare the waves, blind.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
-    expect(judges).toContain("before opening");
+    expect(judges).not.toContain("before opening");
+    expect(judges).not.toContain("How many judges");
     expect(judges).not.toMatch(/Chamber of Champions|Upper Chamber|Athletes' College|the published quorum|reconsideration/i);
     expect(judges).not.toMatch(/\b7\b/);
     expect(judges).not.toContain("streak");
@@ -214,7 +216,7 @@ describe("public audience pages", () => {
     expect(faq).not.toContain("What is the quorum?");
     expect(faq).not.toMatch(/seat|slice/i);
     expect(surfers).not.toContain("in the the Rules");
-    expect(surfers).toContain("the Rules");
+    expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges compare the waves.");
     expect(rules).toContain("12:00 São Paulo time");
     expect(terms).toContain(TERMS_VERSION);

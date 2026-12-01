@@ -97,8 +97,8 @@ export default function SurfersPage() {
           yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
         </p>
         <p>
-          The site may send frames from an uploaded file to a vision model to check the modality. Details are in the{" "}
-          <Link href="/privacy" className="text-ocean hover:underline">Privacy Policy</Link>.
+          Every wave is accepted and goes to human review. An automatic check of frames from the file will be turned
+          on later. If that check is not configured, the wave is still accepted and marked pending review.
         </p>
       </GuideSection>
 
@@ -118,8 +118,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). How a result stands will be set out in{" "}
-          <Link href="/rules" className="text-ocean hover:underline">the Rules</Link> before the season opens.
+          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released.           To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.

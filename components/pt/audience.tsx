@@ -241,12 +241,9 @@ export function PtJudges() {
         </div>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Como um resultado se confirma</h2>
+        <h2 className="font-serif text-3xl">Como funciona o julgamento</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>
-            Juízes comparam as ondas, sem ver o nome. Quantos juízes comparam uma onda, e a regra de quando um
-            resultado se confirma, serão publicados nas <Link href="/pt/rules">Regras</Link> antes da abertura.
-          </p>
+          <p>Juízes comparam as ondas, sem ver o nome.</p>
           <p>
             Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Esta página é
             para quem quer se candidatar a julgar, compita ou não.
@@ -354,9 +351,9 @@ export function PtSurfers() {
           Depois do aceite, e enquanto tiver menos de 18 anos, as ondas podem ser julgadas. O nome no quadro é o
           apelido, nunca um nome civil. Não há vídeo público nem imagem pública por padrão, nem perfil público. Você
           não pode seguir nem ser seguido. No 18º aniversário o perfil e os vídeos ficam privados até você optar. O
-          responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. O site pode enviar quadros de um
-          arquivo a um modelo de visão para verificar a modalidade. Os detalhes estão na{" "}
-          <Link href="/pt/privacy">Política de privacidade</Link>.
+          responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Toda onda é aceita e vai para
+          revisão humana. Uma checagem automática dos quadros do arquivo será ligada depois. Se essa verificação não
+          estiver configurada, a onda ainda é aceita e marcada para análise.
         </p>
       </section>
       <section className="mt-10">
@@ -376,8 +373,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Vereditos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Como um resultado se confirma será publicado nas <Link href="/pt/rules">Regras</Link> antes
-          da abertura da temporada.
+          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada.           Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
         </p>
       </section>
       <section className="mt-10">
