@@ -9,6 +9,10 @@ export const BIG_WAVE_NAME = "Biggest Paddle-In Wave";
 export const BIG_WAVE_NOTE =
   "Paddle-in only. No tow-in. Judged on the biggest paddled wave. 18 or older.";
 
+/** Portuguese of BIG_WAVE_NOTE. The English constant stays for the English pages. */
+export const BIG_WAVE_NOTE_PT =
+  "Só por remada. Sem reboque. Julgada pela maior onda remada. 18 anos ou mais.";
+
 export const BIG_WAVE_UNDERAGE_MESSAGE = "Biggest Paddle-In Wave is for surfers who are 18 or older.";
 
 export function isBigWaveModality(slug: string | null | undefined): boolean {

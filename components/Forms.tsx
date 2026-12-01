@@ -7,10 +7,10 @@ import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
-import { underageMessage, type MinimumAge } from "@/lib/min-age";
+import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
-import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
+import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { confirmationLabel } from "@/lib/entry-confirmations";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
@@ -21,6 +21,15 @@ const button = "bg-ocean px-4 py-2 text-paper disabled:opacity-60";
 function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{message}</p>;
+}
+
+/** The signup refusal stays English in the action. /pt only changes what the form shows. */
+function signupRefusal(message: string | null, locale: Locale): string | null {
+  if (!message || locale !== "pt") return message;
+  return message
+    .replace(UNDERAGE_AT_13, "Você precisa ter 13 anos ou mais para criar uma conta.")
+    .replace(UNDERAGE_AT_18, "Você precisa ter 18 anos ou mais para criar uma conta.")
+    .replace(" Try again in an hour.", " Tente de novo em uma hora.");
 }
 
 function useSubmitLock(state: { error: string | null }) {
@@ -143,7 +152,7 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
   const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
-      <ErrorNote message={state.error} />
+      <ErrorNote message={signupRefusal(state.error, locale)} />
       <label className="block text-sm">
         {t.nickname}
         <input className={field} name="displayName" required minLength={2} maxLength={80} autoComplete="nickname" />
@@ -172,7 +181,7 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
         </span>
       </label>
       {blocked ? (
-        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{underageMessage(minAge)}</p>
+        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{signupRefusal(underageMessage(minAge), locale)}</p>
       ) : null}
       {minor ? (
         <label className="block text-sm">
@@ -434,27 +443,35 @@ export function EntryForm({
       <input type="hidden" name="locale" value={locale} />
       {localError || state.error ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
-          You already entered a wave in {selected.name} this week.
+          {locale === "pt"
+            ? `Você já inscreveu uma onda em ${selected.name} nesta semana.`
+            : `You already entered a wave in ${selected.name} this week.`}
         </p>
       ) : null}
       <p className="font-serif text-lg leading-none">1</p>
       <label className="block text-sm">
-        Title in your division
+        {locale === "pt" ? "Título na sua divisão" : "Title in your division"}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>
               {theme.name}
-              {theme.poolOnly ? " · pool" : ""}
-              {theme.oceanOnly ? " · ocean only" : ""}
-              {usedSlugs.includes(theme.slug) ? " · entered this week" : ""}
+              {theme.poolOnly ? (locale === "pt" ? " · piscina" : " · pool") : ""}
+              {theme.oceanOnly ? (locale === "pt" ? " · só oceano" : " · ocean only") : ""}
+              {usedSlugs.includes(theme.slug) ? (locale === "pt" ? " · inscrita nesta semana" : " · entered this week") : ""}
             </option>
           ))}
         </select>
-        {theme === BIG_WAVE_SLUG ? <span className="mt-1 block text-xs text-ink/60">{BIG_WAVE_NOTE}</span> : null}
+        {theme === BIG_WAVE_SLUG ? (
+          <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
+        ) : null}
         {privateUpload ? (
           <label className="mt-3 flex items-start gap-2 text-sm">
             <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
-            <span>This video shows no coordinates, address, school, or names.</span>
+            <span>
+              {locale === "pt"
+                ? "Este vídeo não mostra coordenadas, endereço, escola nem nomes."
+                : "This video shows no coordinates, address, school, or names."}
+            </span>
           </label>
         ) : null}
       </label>
@@ -506,10 +523,10 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} MP4, WebM, or MOV, up to {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV, até" : "MP4, WebM, or MOV, up to"} {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
-        Break
+        {locale === "pt" ? t.breakName : "Break"}
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
       <p className="font-serif text-lg leading-none">3</p>
@@ -579,8 +596,12 @@ export function EntryForm({
       {uploading ? (
         <div>
           <p className="text-sm" role="status">
-            Uploading{progress == null ? "" : ` ${progress}%`}
-            {attempt > 1 ? " · trying again" : ""}. Keep this page open. If the connection drops, the upload starts again.
+            {locale === "pt" ? "Enviando" : "Uploading"}
+            {progress == null ? "" : ` ${progress}%`}
+            {attempt > 1 ? (locale === "pt" ? " · tentando de novo" : " · trying again") : ""}.{" "}
+            {locale === "pt"
+              ? "Mantenha esta página aberta. Se a conexão cair, o envio recomeça."
+              : "Keep this page open. If the connection drops, the upload starts again."}
           </p>
           <div
             className="mt-2 h-1 bg-line"

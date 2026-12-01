@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BIG_WAVE_NOTE } from "@/lib/big-wave";
+import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
@@ -353,7 +353,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Maior Onda Remada</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {BIG_WAVE_NOTE} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
+          {BIG_WAVE_NOTE_PT} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
           Maior Onda Remada.
         </p>
       </section>
