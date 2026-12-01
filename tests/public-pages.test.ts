@@ -187,7 +187,9 @@ describe("public audience pages", () => {
     const header = readFileSync("components/Header.tsx", "utf8");
     const duel = readFileSync("components/DuelStage.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
-    expect(page.indexOf("<HomeExplainer")).toBeLessThan(page.indexOf("<GuestEye"));
+    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<GuestEye"));
+    expect(page).toContain("WHAT_IS_GSR");
+    expect(page).not.toContain("Three doors");
     expect(page).toContain("Meanwhile, compare two waves.");
     expect(page).toContain("Judges compare the waves.");
     expect(page).not.toContain("Which one places higher?");
