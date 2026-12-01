@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BIG_WAVE_NOTE } from "@/lib/big-wave";
+import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
@@ -353,8 +353,8 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Maior Onda Remada</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {BIG_WAVE_NOTE} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
-          Maior Onda Remada.
+          {BIG_WAVE_NOTE_PT} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
+          modalidade de Maior Onda Remada.
         </p>
       </section>
       <section className="mt-10">
@@ -482,7 +482,7 @@ export function PtFaq() {
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
           divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. Um pseudônimo
           é permitido. Não há KYC. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
-          segunda Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
+          segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, como as comparações saíram e hashes que você
           pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de como as ondas foram comparadas. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou numa comparação. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
@@ -495,7 +495,7 @@ export function PtFaq() {
           ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não compara as ondas e não muda um veredito. O recibo usa
-          um código que muda a cada onda. Contas são para pessoas a partir de 13 anos. A Maior Onda Remada é aberta a partir dos 18 anos. Compare as ondas que
+          um código que muda a cada onda. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Compare as ondas que
           são mostradas. Não use o cartão para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda já foi publicada não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as comparações de verificação pesam 40%. A nota do juiz não muda o

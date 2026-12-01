@@ -175,7 +175,7 @@ describe("public audience pages", () => {
     expect(enter).toContain("<details");
     expect(enter).toContain("t.enterLead");
     expect(enter).toContain("t.recordHint");
-    expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00):");
+    expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)");
     expect(enter).toContain("t.oneWaveWeek");
     expect(enter).toContain('href="/judge/ballot"');
     expect(enter).toContain("afterStepOne");
