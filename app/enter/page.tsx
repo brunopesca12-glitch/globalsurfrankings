@@ -94,7 +94,6 @@ export default async function EnterPage() {
       <div className="mt-4">
         <EntryForm
           themes={themeOptions}
-          pendingBallots={queue.pending}
           usedSlugs={usedSlugs}
           poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
           blobUpload={blobUpload}
