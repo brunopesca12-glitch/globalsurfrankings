@@ -53,10 +53,16 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
 }
 
 /** An entry week recorded before the season, or outside the live season, is labelled a demo week. */
-export function entryWeekLabel(isoYear: number, isoWeekNumber: number, now: Date, season?: SeasonSpan): string {
+export function entryWeekLabel(
+  isoYear: number,
+  isoWeekNumber: number,
+  now: Date,
+  season?: SeasonSpan,
+  locale: "en" | "pt" = "en",
+): string {
   const key = weekKey(isoYear, isoWeekNumber);
   const clock = circuitClock(now, season);
-  if (clock.phase !== "live") return `Week ${key}`;
+  if (clock.phase !== "live") return locale === "pt" ? `Semana ${key}` : `Week ${key}`;
   return key;
 }
 
@@ -70,8 +76,8 @@ export function daysUntilMonday(now: Date): number {
 export { isBoardDropOpen } from "@/lib/board-drop";
 
 /** Verdict copy in America/Sao_Paulo. After Monday noon the sentence is past tense. */
-export function mondayCountdown(now: Date): string {
-  return boardDropCountdown(now);
+export function mondayCountdown(now: Date, locale: "en" | "pt" = "en"): string {
+  return boardDropCountdown(now, locale);
 }
 
 export type PurseMirror = {

@@ -11,6 +11,8 @@ export const SEASON_COUNTING_WEEKS = 10;
 
 export const SEASON_POINTS_NOTE = "Season points add the ten best weeks of each modality.";
 
+export const SEASON_POINTS_NOTE_PT = "Os pontos da temporada somam as dez melhores semanas de cada modalidade.";
+
 export type WeeklyScore = {
   points: number;
   results: number;

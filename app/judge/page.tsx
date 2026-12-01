@@ -11,18 +11,19 @@ import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Judge" };
 
 export default async function JudgeHomePage() {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  const locale = await getLocale();
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: { seats: true, athlete: { select: { id: true } } },
   });
-  if (!user) redirect("/sign-in");
-  const locale = await getLocale();
+  if (!user) redirect(keepPtPath("/sign-in", locale));
   const t = copy(locale);
   if (user.bannedAt) {
     return (
@@ -63,7 +64,7 @@ export default async function JudgeHomePage() {
           {user.role === "ADMIN" ? t.adminJudge : t.notJudgingBody}
         </p>
         <Link href="/lineup" className="mt-6 inline-block text-ocean">
-          The Lineup
+          {t.lineupName}
         </Link>
       </div>
     );

@@ -100,16 +100,17 @@ function VoteButtons({
   );
 }
 
-function ReportWave({ ballotId }: { ballotId: string }) {
+function ReportWave({ ballotId, locale }: { ballotId: string; locale: Locale }) {
   const [state, action, pending] = useActionState(flagPublished, { error: null, sent: false } satisfies FlagState);
-  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">Sent for review.</p>;
+  const t = copy(locale);
+  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">{t.sentForReview}</p>;
   return (
     <form action={action} className="text-center">
       <input type="hidden" name="ballotId" value={ballotId} />
       <input type="hidden" name="note" value="Seen this wave before" />
       {state.error ? <p className="mb-1 text-xs text-[#e7b4b4]">{state.error}</p> : null}
       <button className="text-xs tracking-wide text-[#f4efe6]/70 underline-offset-4 hover:underline" type="submit" disabled={pending}>
-        Seen this wave before
+        {t.seenBefore}
       </button>
     </form>
   );
@@ -128,12 +129,12 @@ function Chrome({
   return (
     <div className="flex items-center justify-between gap-3 px-4 pt-4 text-xs uppercase tracking-[0.18em]">
       <Link href="/lineup" className="text-[#e6d3b0]">
-        The Lineup
+        {t.lineupName}
       </Link>
       <p>{label}</p>
       <div className="flex items-center gap-3">
         <Link href="/eye" className="text-[#f4efe6]/80">
-          {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : "Eye"}
+          {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : locale === "pt" ? "Olho" : "Eye"}
         </Link>
         <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="uppercase tracking-[0.18em] text-[#f4efe6]" />
       </div>
@@ -188,7 +189,7 @@ export function JudgeFeed({
         if (result.eye) setScore(result.eye);
         if (result.commitId) setConfidence({ commitId: result.commitId, card: result.card });
         else {
-          if (result.sealed) setNote("In your list.");
+          if (result.sealed) setNote(t.inYourList);
           setCard(result.card);
         }
       } else if (card.kind === "calibration") {
@@ -197,7 +198,7 @@ export function JudgeFeed({
           setNote(t.notSaved);
           return;
         }
-        setNote(result.correct ? "That's the higher wave." : "The key says the other one.");
+        setNote(result.correct ? t.higher : t.other);
         if (result.eye) setScore(result.eye);
         window.setTimeout(() => setCard(result.card), 700);
       }
@@ -228,7 +229,7 @@ export function JudgeFeed({
         return;
       }
       if (result.eye) setScore(result.eye);
-      setNote(result.sealed ? "First place. Sealed." : t.notSaved);
+      setNote(result.sealed ? t.firstPlaceSealed : t.notSaved);
       setCard(result.card);
     } finally {
       setBusy(false);
@@ -238,9 +239,9 @@ export function JudgeFeed({
   if (card.kind === "idle") {
     return (
       <section className={feedShell}>
-        <Chrome eye={score} label="Judge" locale={locale} />
+        <Chrome eye={score} label={t.judge} locale={locale} />
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
-          <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">Nothing assigned</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.nothingAssigned}</p>
           <h1 className="mt-3 font-serif text-5xl leading-none">{t.noWavesNow}</h1>
           <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>
           <Link href="/lineup" className="mt-8 inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
@@ -258,7 +259,7 @@ export function JudgeFeed({
 
   return (
     <section className={feedShell}>
-      <Chrome eye={score} label={card.kind === "calibration" ? "Eye check" : "Blind"} locale={locale} />
+      <Chrome eye={score} label={card.kind === "calibration" ? t.eyeCheck : t.blind} locale={locale} />
       <div className="relative min-h-[52vh] flex-1">
         <Clip
           src={leftSrc}
@@ -297,13 +298,13 @@ export function JudgeFeed({
         ) : null}
         {confidence ? (
           <>
-            <p className="text-center font-serif text-2xl">How sure was that?</p>
+            <p className="text-center font-serif text-2xl">{t.sure}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={busy} onClick={() => mark("CONFIDENT")} className="min-h-14 bg-[#f4efe6] text-[#07161c]">
-                Confident
+                {t.confident}
               </button>
               <button type="button" disabled={busy} onClick={() => mark("UNSURE")} className="min-h-14 border border-[#f4efe6]/50">
-                Unsure
+                {t.unsure}
               </button>
             </div>
           </>
@@ -312,16 +313,16 @@ export function JudgeFeed({
             {t.saveComparison}
           </button>
         ) : (
-          <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} />
+          <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} leftLabel={t.waveA} rightLabel={t.waveB} />
         )}
-        {card.kind === "live" ? <ReportWave ballotId={card.ballotId} /> : null}
+        {card.kind === "live" ? <ReportWave ballotId={card.ballotId} locale={locale} /> : null}
         {card.kind !== "seat" ? (
           <div className="flex justify-center gap-4 text-xs text-[#f4efe6]/60">
             <button type="button" onClick={() => setShowing("A")}>
-              Replay A
+              {t.replayA}
             </button>
             <button type="button" onClick={() => seenA && setShowing("B")}>
-              Replay B
+              {t.replayB}
             </button>
           </div>
         ) : null}

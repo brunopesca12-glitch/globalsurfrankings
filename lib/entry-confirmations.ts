@@ -47,6 +47,7 @@ export function entryConfirmationDecision(fields: {
   owner: Field;
   window: Field;
   filmer?: Field;
+  locale?: "en" | "pt";
 }): { ok: true } | { ok: false; message: string } {
   const surfer = termsBoxChecked(fields.surfer);
   const unpublished = termsBoxChecked(fields.unpublished);
@@ -54,8 +55,21 @@ export function entryConfirmationDecision(fields: {
   const window = termsBoxChecked(fields.window);
   if (surfer && unpublished && owner && window) return { ok: true };
   const filmerOnly = termsBoxChecked(fields.filmer) && !owner && !window;
-  if (filmerOnly) return { ok: false, message: OLD_ENTRY_FORM_REFUSAL };
-  return { ok: false, message: CONFIRMATIONS_REQUIRED };
+  const pt = fields.locale === "pt";
+  if (filmerOnly) {
+    return {
+      ok: false,
+      message: pt
+        ? "Este formulário de inscrição está desatualizado. Confirme que você é o surfista, que a onda é inédita, que a imagem é sua e que foi surfada nesta janela do campeonato. A caixa antiga de quem filmou não basta."
+        : OLD_ENTRY_FORM_REFUSAL,
+    };
+  }
+  return {
+    ok: false,
+    message: pt
+      ? "Marque as quatro confirmações antes de inscrever a onda."
+      : CONFIRMATIONS_REQUIRED,
+  };
 }
 
 export function confirmationLabel(input: {

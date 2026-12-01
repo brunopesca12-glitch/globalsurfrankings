@@ -49,6 +49,10 @@ function formLocale(formData: FormData): Locale {
 function tooLarge(locale: Locale, bytes: number): string {
   return uploadTooLargeMessage(bytes, locale);
 }
+
+function say(locale: Locale, en: string, pt: string): string {
+  return locale === "pt" ? pt : en;
+}
 const BAD_TYPE = "Use an MP4, WebM, or MOV file.";
 const UNREADABLE = "We could not read that video. Export it as an MP4 and try again.";
 const NEED_VIDEO = "Add the video file. Links are not accepted.";
@@ -65,23 +69,37 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
 
   if (file instanceof File && file.size > 0) {
     if (file.size > SERVER_INTAKE_MAX_BYTES) return { error: tooLarge(locale, SERVER_INTAKE_MAX_BYTES) };
-    if (!acceptedUpload(file.type, file.name)) return { error: BAD_TYPE };
+    if (!acceptedUpload(file.type, file.name)) return { error: say(locale, BAD_TYPE, "Use um arquivo MP4, WebM ou MOV.") };
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!looksLikeVideoContainer(bytes)) return { error: UNREADABLE };
+    if (!looksLikeVideoContainer(bytes)) {
+      return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+    }
     return { readable: true, bytes, mime: mimeForUpload(file.type, file.name), sourceUrl: null, blobUrl: null };
   }
 
   if (blobUrl) {
-    if (!isPrivateBlobUrl(blobUrl)) return { error: "That upload link is not valid. Try the file again." };
+    if (!isPrivateBlobUrl(blobUrl)) {
+      return { error: say(locale, "That upload link is not valid. Try the file again.", "Esse link de envio não é válido. Tente o arquivo de novo.") };
+    }
     const fetched = await fetchPrivateOriginal(blobUrl);
     if (fetched.kind === "too-big") return { error: tooLarge(locale, MAX_UPLOAD_BYTES) };
-    if (fetched.kind !== "file") return { error: UNREADABLE };
+    if (fetched.kind !== "file") {
+      return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+    }
     return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
   }
 
-  if (videoUrl) return { error: FILE_ONLY_MESSAGE };
+  if (videoUrl) {
+    return {
+      error: say(
+        locale,
+        FILE_ONLY_MESSAGE,
+        "Envie o arquivo de vídeo da câmera. YouTube, Instagram e outros links não são aceitos. A imagem tem de ser inédita e desta temporada.",
+      ),
+    };
+  }
 
-  return { error: NEED_VIDEO };
+  return { error: say(locale, NEED_VIDEO, "Adicione o arquivo de vídeo. Links não são aceitos.") };
 }
 
 async function discardBlob(url: string | null) {
@@ -97,18 +115,28 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   };
   const locale = formLocale(formData);
   const session = await auth();
-  if (!session?.user) return stop("Sign in to enter a wave.");
+  if (!session?.user) return stop(say(locale, "Sign in to enter a wave.", "Entre para inscrever uma onda."));
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.bannedAt) return stop("This account is closed.");
-  if (account?.suspendedAt) return stop("This account is suspended while a report is reviewed.");
-  if (account?.accountStatus === "PENDING_GUARDIAN") return stop(PENDING_UPLOAD_MESSAGE);
+  if (account?.bannedAt) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
+  if (account?.suspendedAt) {
+    return stop(say(locale, "This account is suspended while a report is reviewed.", "Esta conta está suspensa enquanto uma denúncia é analisada."));
+  }
+  if (account?.accountStatus === "PENDING_GUARDIAN") {
+    return stop(
+      say(
+        locale,
+        PENDING_UPLOAD_MESSAGE,
+        "Seu responsável ainda não aceitou. Você pode entrar, e não pode inscrever uma onda até o aceite.",
+      ),
+    );
+  }
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
-  if (!athlete) return stop("The house does not compete in its own rankings.");
+  if (!athlete) return stop(say(locale, "The house does not compete in its own rankings.", "A casa não compete nos próprios rankings."));
 
   const now = new Date();
   const day = saoPauloToday(now);
@@ -125,16 +153,24 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const ageGate = accountAgeGate({ birthIso: athlete.birthDate.toISOString().slice(0, 10), todayIso: day });
   if (!ageGate.ok) return stop(ageGate.error);
   if (!access.publicProfile && formData.get("clearPicture") !== "on") {
-    return stop("Confirm the video shows no coordinates, address, school, or names.");
+    return stop(
+      say(
+        locale,
+        "Confirm the video shows no coordinates, address, school, or names.",
+        "Confirme que o vídeo não mostra coordenadas, endereço, escola nem nomes.",
+      ),
+    );
   }
   const bigWave = bigWaveDecision({
     birthIso: athlete.birthDate.toISOString().slice(0, 10),
     onIso: day,
     modality: String(formData.get("theme") ?? ""),
   });
-  if (!bigWave.ok) return stop(bigWave.error);
+  if (!bigWave.ok) {
+    return stop(say(locale, bigWave.error, "Maior Onda Remada é para surfistas de 18 anos ou mais."));
+  }
   if (!preseasonEntryAllowed(seasonDay, session.user.email ?? "")) {
-    return stop("Preseason is not open yet.");
+    return stop(say(locale, "Preseason is not open yet.", "A pré-temporada ainda não está aberta."));
   }
   const vintage = entryVintage(seasonDay);
   const season = await prisma.season.findUnique({
@@ -149,7 +185,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
   const catalogue = theme ? themeBySlug(theme.slug) : undefined;
-  if (!theme || !catalogue) return stop("Choose an event from the season.");
+  if (!theme || !catalogue) return stop(say(locale, "Choose an event from the season.", "Escolha um evento da temporada."));
   const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
   const confirmed = entryConfirmationDecision({
     surfer: formData.get("surfer"),
@@ -157,9 +193,12 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     owner: formData.get("owner"),
     window: formData.get("window"),
     filmer: formData.get("filmer"),
+    locale,
   });
   if (!confirmed.ok) return stop(confirmed.message);
-  if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
+  if (!termsBoxChecked(formData.get("terms"))) {
+    return stop(say(locale, TERMS_REQUIRED, "Marque a caixa para concordar com os Termos de uso."));
+  }
   if (minorEntrant) {
     const consent = await prisma.guardianConsent.findFirst({
       where: { userId: session.user.id, revokedAt: null },
@@ -197,7 +236,17 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     videoUrl: hasFile || hasBlob ? PLACEHOLDER_URL : videoField,
   });
   if (!decision.ok) {
-    return stop(decision.code === "QUOTA" ? quotaMessage(decision.modalityName) : ENTRY_REJECTION[decision.code]);
+    return stop(
+      decision.code === "QUOTA"
+        ? quotaMessage(locale === "pt" ? catalogue.namePt : decision.modalityName, locale)
+        : say(locale, ENTRY_REJECTION[decision.code], {
+            QUOTA: "Uma onda por semana em cada modalidade.",
+            THEME_CLOSED: "Este evento fechou. A final já passou.",
+            CATEGORY: "Este evento não compõe o ranking da sua categoria.",
+            ENVIRONMENT: "O ambiente desta onda não pertence a este evento.",
+            VIDEO: "Esse link precisa começar com http:// ou https://.",
+          }[decision.code]),
+    );
   }
 
   const intake = await readIntake(formData, locale);
@@ -226,7 +275,13 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(seasonDay)) : { outcome: "missing" as const };
   if (gate.outcome === "outside") {
     await discardBlob(intake.blobUrl);
-    return { error: OUTSIDE_SEASON_MESSAGE };
+    return {
+      error: say(
+        locale,
+        OUTSIDE_SEASON_MESSAGE,
+        "Esta imagem está datada fora da temporada atual. Republicar uma onda antiga não é permitido.",
+      ),
+    };
   }
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";
   const capturedAt = gate.outcome === "inside" ? new Date(`${gate.capturedOn}T00:00:00.000Z`) : null;
@@ -257,7 +312,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         const taken = await tx.entry.count({
           where: { athleteId: athlete.id, themeId: theme.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
         });
-        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(theme.name);
+        if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(locale === "pt" ? catalogue.namePt : theme.name, locale);
         const known = await tx.entry.findMany({
           select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
         });
@@ -364,8 +419,12 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = JSON.stringify(error.meta?.target ?? "").toLowerCase();
-      if (target.includes("athleteid") && target.includes("themeid")) return { error: quotaMessage(theme.name) };
-      return { error: DUPLICATE_MESSAGE.exact };
+      if (target.includes("athleteid") && target.includes("themeid")) {
+        return { error: quotaMessage(locale === "pt" ? catalogue.namePt : theme.name, locale) };
+      }
+      return {
+        error: say(locale, DUPLICATE_MESSAGE.exact, "Esta onda já está inscrita em outra modalidade."),
+      };
     }
     throw error;
   }

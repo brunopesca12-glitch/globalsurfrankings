@@ -57,13 +57,15 @@ export function verificationBadge(input: {
   return verificationLabel(input.tier);
 }
 
-export function environmentLabel(environment: "OCEAN" | "POOL"): string {
+export function environmentLabel(environment: "OCEAN" | "POOL", locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return environment === "OCEAN" ? "Oceano" : "Piscina";
   return environment === "OCEAN" ? "Ocean" : "Pool";
 }
 
 /** A place number is shown only after the wave has points. Zero points, or no place yet, is still waiting. */
-export function shownPlace(input: { place: number | null; points: number }): string {
-  if (input.place == null || input.points <= 0) return "Awaiting verdict";
+export function shownPlace(input: { place: number | null; points: number }, locale: "en" | "pt" = "en"): string {
+  if (input.place == null || input.points <= 0) return locale === "pt" ? "À espera do veredito" : "Awaiting verdict";
+  if (locale === "pt") return `${input.place}º`;
   return ordinal(input.place);
 }
 

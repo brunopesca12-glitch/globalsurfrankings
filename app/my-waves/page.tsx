@@ -11,7 +11,7 @@ import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from 
 import { entryWeekLabel } from "@/lib/season-clock";
 import { judgingHoldByEntry, judgingHoldCopy } from "@/lib/entry-hold";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
-import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
+import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
@@ -56,10 +56,10 @@ export default async function MyEntriesPage() {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
+      <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
       <p className="mt-3">
         <Link href={keepPtPath("/enter", locale)} className="text-ocean">
-          Enter a wave
+          {t.enter}
         </Link>
         {queue.pending > 0 ? (
           <Link href="/judge/ballot" className="ml-4 text-ocean">
@@ -69,7 +69,7 @@ export default async function MyEntriesPage() {
       </p>
       <ul className="mt-8 space-y-3">
         {athlete.entries.map((entry) => {
-          const status = submissionStatus(entry);
+          const status = submissionStatus(entry, locale);
           const judging = judgingHolds.has(entry.id)
             ? judgingHoldCopy(judgingHolds.get(entry.id)!.remaining, locale)
             : null;
@@ -81,19 +81,22 @@ export default async function MyEntriesPage() {
                   href={worldBoardHref(entry.theme.slug, entry.category, athlete.sex)}
                   className="hover:text-ocean"
                 >
-                  {themeBySlug(entry.theme.slug)?.name ?? entry.theme.name}
+                  {(locale === "pt" ? themeBySlug(entry.theme.slug)?.namePt : themeBySlug(entry.theme.slug)?.name) ?? entry.theme.name}
                 </Link>
               </h2>
               <p className={publishedWavePoints(entry) > 0 ? "font-serif text-3xl" : "text-sm text-ink/60"}>
-                {shownPlace({
-                  place: entry.placement?.place ?? null,
-                  points: publishedWavePoints(entry),
-                })}
+                {shownPlace(
+                  {
+                    place: entry.placement?.place ?? null,
+                    points: publishedWavePoints(entry),
+                  },
+                  locale,
+                )}
               </p>
             </div>
             <p className="mt-1 text-sm text-ink/70">
-              {CATEGORY_LABEL[entry.category]} · {environmentLabel(entry.environment)} ·{" "}
-              {entryWeekLabel(entry.isoYear, entry.isoWeek, new Date())}
+              {CATEGORY_LABEL[entry.category]} · {environmentLabel(entry.environment, locale)} ·{" "}
+              {entryWeekLabel(entry.isoYear, entry.isoWeek, new Date(), undefined, locale)}
               {entry.spot ? ` · ${entry.spot}` : ""}
             </p>
             <p className="mt-2 text-sm">
@@ -108,8 +111,8 @@ export default async function MyEntriesPage() {
                 {t.receipt}
               </Link>
             </p>
-            {holdCopy(entry.holdReason, quorum) ? (
-              <p className="mt-2 text-sm text-ink/75">{holdCopy(entry.holdReason, quorum)}</p>
+            {holdCopy(entry.holdReason, quorum, locale) ? (
+              <p className="mt-2 text-sm text-ink/75">{holdCopy(entry.holdReason, quorum, locale)}</p>
             ) : null}
             {judging ? (
               <p className="mt-2 text-sm text-ink/80">

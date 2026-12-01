@@ -43,7 +43,8 @@ export function modalityWeekTaken(
   return taken >= WAVES_PER_MODALITY_PER_ISO_WEEK;
 }
 
-export function quotaMessage(modalityName: string): string {
+export function quotaMessage(modalityName: string, locale: "en" | "pt" = "en"): string {
+  if (locale === "pt") return `Você já inscreveu uma onda em ${modalityName} nesta semana.`;
   return `You already entered a wave in ${modalityName} this week.`;
 }
 

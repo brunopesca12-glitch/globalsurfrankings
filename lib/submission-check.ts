@@ -58,7 +58,15 @@ export function decideSubmission(input: {
   /** Under 18, or a minor account. Frames were not sent to a vision API. */
   minorHold?: boolean;
 }): SubmissionDecision {
-  if (!input.attested) return { ok: false, error: ATTESTATION_REQUIRED };
+  if (!input.attested) {
+    return {
+      ok: false,
+      error:
+        input.locale === "pt"
+          ? "Marque a caixa para confirmar que esta onda nunca foi publicada em rede social ou outra plataforma."
+          : ATTESTATION_REQUIRED,
+    };
+  }
 
   const duplicate = findDuplicate({
     contentSha256: input.contentSha256,
@@ -71,7 +79,17 @@ export function decideSubmission(input: {
     if (duplicate.kind === "withheld") {
       return { ok: false, error: WITHHELD_FOOTAGE_MESSAGE[input.locale === "pt" ? "pt" : "en"] };
     }
-    return { ok: false, error: DUPLICATE_MESSAGE[duplicate.kind] };
+    return {
+      ok: false,
+      error:
+        input.locale === "pt"
+          ? {
+              exact: "Esta onda já está inscrita em outra modalidade.",
+              near: "Isto parece uma onda já inscrita em outra modalidade — o mesmo clipe salvo de novo, cortado ou recortado.",
+              link: "Este link já está inscrito em outra modalidade.",
+            }[duplicate.kind]
+          : DUPLICATE_MESSAGE[duplicate.kind],
+    };
   }
 
   const base = {
@@ -161,22 +179,61 @@ export function decideSubmission(input: {
   };
 }
 
-export function submissionStatus(entry: {
-  reviewStatus: ReviewStatusName;
-  modalityCheck: ModalityCheckName | null;
-  modalityNote: string;
-  contentSha256: string | null;
-}): { label: string; note: string } {
+const NOTE_PT: Record<string, string> = {
+  [LINK_NOTE]:
+    "Este link não pôde ser aberto como arquivo de vídeo, então não foi conferido automaticamente. Entrou, e a mesa vai revisar.",
+  [SAMPLE_NOTE]:
+    "Não conseguimos amostrar quadros deste vídeo, então uma pessoa vai conferir se é original e se cabe no título. Entrou.",
+  [NO_VISION_NOTE]:
+    "A conferência automática do título ainda não está configurada. Sua onda entrou, e a mesa vai revisar.",
+  [VISION_FAILED_NOTE]: "Pendente de revisão. A mesa vai conferir se esta onda cabe no título.",
+  "This looks like a wave-pool wave. Pool waves belong in Wave Pool.":
+    "Isto parece uma onda de piscina. Ondas de piscina ficam em Wave Pool.",
+  "This looks like an ocean wave. Wave Pool takes waves ridden in a pool.":
+    "Isto parece uma onda de oceano. Wave Pool recebe ondas surfadas numa piscina.",
+  "No tube shows in this clip, so it may not fit Best Tube.":
+    "Não aparece um tubo neste clipe, então pode não caber em Melhor Tubo.",
+  "No aerial shows in this clip, so it may not fit Best Aerial.":
+    "Não aparece um aéreo neste clipe, então pode não caber em Melhor Aéreo.",
+  "This wave is small for Biggest Paddle-In Wave.": "Esta onda é pequena para Maior Onda Remada.",
+  "This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in.":
+    "Isto não parece remada. Maior Onda Remada não aceita reboque.",
+  "This wave is large for Best Small-Wave Performance.": "Esta onda é grande para Melhor Performance em Onda Pequena.",
+  "This looks backside, so it may not fit Frontside Lines.":
+    "Isto parece backside, então pode não caber em Linhas de Frontside.",
+  "This looks frontside, so it may not fit Backside Lines.":
+    "Isto parece frontside, então pode não caber em Linhas de Backside.",
+  "The public copy could not be stripped of file metadata. The original stays private until a clean file is published.":
+    "A cópia pública não pôde ser limpa dos metadados do arquivo. O original fica privado até um arquivo limpo ser publicado.",
+  "The file had no capture date. The desk will check that it belongs to this season.":
+    "O arquivo não tinha data de captura. A mesa vai conferir se pertence a esta temporada.",
+};
+
+export function shownNote(note: string, locale: "en" | "pt" = "en"): string {
+  if (locale !== "pt") return note;
+  return NOTE_PT[note] ?? note;
+}
+
+export function submissionStatus(
+  entry: {
+    reviewStatus: ReviewStatusName;
+    modalityCheck: ModalityCheckName | null;
+    modalityNote: string;
+    contentSha256: string | null;
+  },
+  locale: "en" | "pt" = "en",
+): { label: string; note: string } {
+  const say = (en: string, pt: string) => (locale === "pt" ? pt : en);
   if (entry.reviewStatus === "PENDING_REVIEW") {
     const raw = entry.modalityNote.trim();
     const stale = raw.length === 0 || /title check did not finish/i.test(raw);
     return {
-      label: "Pending review",
-      note: stale ? "Pending review. The desk will check that this wave fits the title." : raw,
+      label: say("Pending review", "Pendente de revisão"),
+      note: stale ? say(VISION_FAILED_NOTE, NOTE_PT[VISION_FAILED_NOTE]!) : shownNote(raw, locale),
     };
   }
   if (entry.modalityCheck == null && entry.contentSha256 == null) {
-    return { label: "Entered", note: "" };
+    return { label: say("Entered", "Inscrita"), note: "" };
   }
-  return { label: "Checked", note: entry.modalityNote };
+  return { label: say("Checked", "Conferida"), note: shownNote(entry.modalityNote, locale) };
 }

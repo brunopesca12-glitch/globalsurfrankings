@@ -8,16 +8,17 @@ import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { athleteAccess } from "@/lib/minor-privacy";
-import { copy } from "@/lib/i18n";
+import { copy, longDatePt } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Judging history" };
 
 export default async function JudgeHistoryPage() {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
   const locale = await getLocale();
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
@@ -119,7 +120,9 @@ export default async function JudgeHistoryPage() {
             <li key={ballot.id} className="px-4 py-3 text-sm">
               <p>
                 {entryWeekLabel(ballot.isoYear, ballot.isoWeek, new Date())}
-                {ballot.sealedAt ? ` · ${formatDate(ballot.sealedAt.toISOString().slice(0, 10))}` : ""}
+                {ballot.sealedAt
+                  ? ` · ${locale === "pt" ? longDatePt(ballot.sealedAt.toISOString().slice(0, 10)) : formatDate(ballot.sealedAt.toISOString().slice(0, 10))}`
+                  : ""}
               </p>
               <p className="text-ink/70">
                 {t.yourPlace} {ballot.place ?? "—"}. {t.monday} {monday ?? t.notPublished}.

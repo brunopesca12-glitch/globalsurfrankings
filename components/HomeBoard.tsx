@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LocaleHref } from "@/components/LocaleSwitch";
 import { HeroBackdrop, HeroWave } from "@/components/HeroBackdrop";
 import { ModalityTabs } from "@/components/TopFive";
 import { THEMES } from "@/lib/catalogue";
@@ -48,10 +49,9 @@ export function HomeBoard({
               <Link href={submitHref} className="inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
                 {t.submitWave}
               </Link>
-              {/* /pt/judge does not exist. The English judge route stays. */}
-              <Link href="/judge" className="inline-flex min-h-12 items-center border border-[#f4efe6] bg-[#07161c] px-5 text-[#f4efe6]">
+              <LocaleHref href="/judge" className="inline-flex min-h-12 items-center border border-[#f4efe6] bg-[#07161c] px-5 text-[#f4efe6]">
                 {t.judge}
-              </Link>
+              </LocaleHref>
             </div>
           </div>
           <div className="relative z-0 h-24 shrink-0 md:h-40">
