@@ -72,7 +72,7 @@ export default function PrivacyPage() {
             license your two video ticks grant. If you are 13 to 17, acceptance and the video license belong to the
             guardian. That license covers judging and ranking only, not public display or promotion. The guardian
             consent record stores the license text and its version. Your entry ticks only declare that you are the
-            surfer and that you filmed the wave or have permission. We store the time of those acknowledgements on the
+            surfer in the wave, and that you own the footage or have the right to submit it. We store the time of those acknowledgements on the
             entry. We do not store a license, a terms acceptance, or a terms version on your account.
           </li>
           <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
