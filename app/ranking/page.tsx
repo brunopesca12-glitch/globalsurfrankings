@@ -39,8 +39,8 @@ export default async function RankingPage() {
         {status.open
           ? t.seasonOpen
           : locale === "pt"
-            ? `A Season One abre em ${status.date}. ${t.closedTest}`
-            : `Season One opens ${status.date}. ${t.closedTest}`}
+            ? `A Season One abre em ${status.date}`
+            : `Season One opens ${status.date}`}
       </p>
       <div className="mt-8 space-y-12">
         {THEMES.map((theme) => (
@@ -67,6 +67,7 @@ export default async function RankingPage() {
           </section>
         ))}
       </div>
+      {status.open ? null : <p className="mt-12 text-xs text-ink/65">{t.closedTest}</p>}
     </div>
   );
 }

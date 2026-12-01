@@ -44,7 +44,7 @@ export default async function HomePage() {
         </section>
       ) : null}
       {seasonStatus(new Date(), "en").open ? null : (
-        <p className="mx-auto max-w-5xl px-5 py-8 text-xs text-ink/45">{copy("en").closedTest}</p>
+        <p className="mx-auto max-w-5xl px-5 py-8 text-xs text-ink/65">{copy("en").closedTest}</p>
       )}
     </>
   );
