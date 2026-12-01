@@ -37,10 +37,16 @@ export function HeroBackdrop() {
           style={{ backgroundImage: `url(${POSTER})` }}
         />
       ) : null}
-      <svg className="absolute inset-x-0 bottom-0 h-40 w-full text-foam/85 md:h-64" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <path fill="currentColor" d="M0 160c180-90 320-90 500 0s320 90 500 0 280-80 440 0v160H0z" />
-        <path className="text-paper/35" fill="currentColor" d="M0 220c200-60 340-60 520 0s300 60 500 0 260-50 420 0v100H0z" />
-      </svg>
     </div>
+  );
+}
+
+/** Drawn wave in its own band, under the hero copy. It does not cover the type. */
+export function HeroWave() {
+  return (
+    <svg className="block h-full w-full text-foam/85" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0 70c180-70 320-70 500 0s320 70 500 0 280-60 440 0v130H0z" />
+      <path className="text-paper/35" fill="currentColor" d="M0 120c200-45 340-45 520 0s300 45 500 0 260-40 420 0v80H0z" />
+    </svg>
   );
 }

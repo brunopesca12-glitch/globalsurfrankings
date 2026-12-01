@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroBackdrop } from "@/components/HeroBackdrop";
+import { HeroBackdrop, HeroWave } from "@/components/HeroBackdrop";
 import { ModalityTabs } from "@/components/TopFive";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
@@ -38,21 +38,24 @@ export function HomeBoard({
   return (
     <>
       <section className="md:grid md:min-h-[calc(100vh-4.5rem)] md:grid-cols-2">
-        <div className="relative min-h-72 overflow-hidden bg-[#0d3a48] text-[#f4efe6] md:min-h-full">
+        <div className="relative flex flex-col overflow-hidden bg-[#0d3a48] text-[#f4efe6] md:min-h-full">
           <HeroBackdrop />
-          <div className="relative flex h-full flex-col justify-center px-5 py-8 md:px-10 md:py-14">
+          <div className="relative z-10 px-5 pb-6 pt-8 md:flex md:flex-1 md:flex-col md:justify-center md:px-10 md:py-14">
             <h1 className="max-w-xl font-serif text-4xl leading-tight md:text-6xl">{t.homeHook}</h1>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#f4efe6]/90">{t.homeSupport}</p>
-            <p className="mt-3 text-xs tracking-wide text-[#e6d3b0]">{seasonLine}</p>
+            <p className="mt-3 max-w-md text-xs leading-5 tracking-wide text-[#e6d3b0]">{seasonLine}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href={submitHref} className="inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
                 {t.submitWave}
               </Link>
               {/* /pt/judge does not exist. The English judge route stays. */}
-              <Link href="/judge" className="inline-flex min-h-12 items-center border border-[#f4efe6] bg-[#07161c]/75 px-5 text-[#f4efe6]">
+              <Link href="/judge" className="inline-flex min-h-12 items-center border border-[#f4efe6] bg-[#07161c] px-5 text-[#f4efe6]">
                 {t.judge}
               </Link>
             </div>
+          </div>
+          <div className="relative z-0 h-24 shrink-0 md:h-40">
+            <HeroWave />
           </div>
         </div>
         <div className="bg-paper px-5 py-4 md:px-8 md:py-10">
