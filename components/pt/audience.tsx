@@ -312,9 +312,7 @@ export function PtSurfers() {
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
-          publicada, pode encerrar a conta. O clipe tem de caber na modalidade. Toda onda é aceita e vai para revisão
-          humana. Uma checagem automática dos quadros do arquivo será ligada depois. Se essa verificação não estiver
-          configurada, a onda ainda é aceita e marcada para análise. Pontos de antes da Season One não entram na Season One.
+          publicada, pode encerrar a conta. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">

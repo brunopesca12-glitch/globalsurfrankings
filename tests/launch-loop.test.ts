@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GUEST_DUELS, isCalibrationSlot, keyFromVotes } from "@/lib/calibration";
-import { dailyStreak, eyeBadges, eyeLevel, eyeScore, weeklyStreak } from "@/lib/eye";
+import { EYE_LEVELS, dailyStreak, eyeBadges, eyeLevel, eyeScore, weeklyStreak } from "@/lib/eye";
 import { FILE_ONLY_MESSAGE, isSocialLink, rejectsPastedLink } from "@/lib/file-only";
 import { decideFootage, parseFootageProbe } from "@/lib/footage";
 import { VERDICT_FROM, sendVerdictEmail, verdictLetter } from "@/lib/mailer";
@@ -133,6 +133,7 @@ describe("calibration and eye", () => {
     expect(eyeLevel(62)).toBe("Channel");
     expect(eyeLevel(75)).toBe("Tower");
     expect(eyeLevel(90)).toBe("Golden Eye");
+    expect([...EYE_LEVELS]).toEqual(["Shorebreak", "Lineup", "Channel", "Tower", "Golden Eye"]);
 
     const bridged = dailyStreak(["2026-11-23", "2026-11-25"], "2026-11-25");
     expect(bridged.freezes).toBe(1);
