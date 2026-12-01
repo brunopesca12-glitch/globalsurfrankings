@@ -226,8 +226,7 @@ export function PtJudges() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Juízes comparam as ondas na mesma modalidade. O juiz não vê o nome do surfista.</p>
           <p>
-            O julgamento é cego: a tela não mostra o nome do surfista. Um juiz nunca julga a própria onda, nem a onda
-            de alguém com quem tenha um vínculo. Só o resultado agregado é publicado; o voto individual não é atribuído
+            O julgamento é cego: a tela não mostra o nome do surfista. Só o resultado agregado é publicado; o voto individual não é atribuído
             em público.
           </p>
           <p>
@@ -243,7 +242,7 @@ export function PtJudges() {
             resultado se confirma, serão publicados nas <Link href="/pt/rules">Regras</Link> antes da abertura.
           </p>
           <p>
-            Surfistas que competem também ajudam a julgar outras ondas — faz parte de entrar no circuito. Esta página é
+            Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Esta página é
             para quem quer se candidatar a julgar, compita ou não.
           </p>
         </div>
@@ -254,7 +253,6 @@ export function PtJudges() {
           <li>Juízes comparam as ondas. Não dê um número a uma onda.</li>
           <li>Julgue sem ver o nome e de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
-          <li>Aceite os termos de juiz quando eles forem apresentados no fluxo de candidatura.</li>
           <li>Declare os vínculos que você conhece.</li>
         </ul>
       </section>
@@ -265,15 +263,7 @@ export function PtJudges() {
             Um juiz é independente. A reputação vem do volume de julgamentos e da concordância com o resultado — nunca
             da direção de um voto.
           </p>
-          <p>Há conflito, e a comparação deve ser recusada, quando a onda é:</p>
-          <ul className="list-disc space-y-2 pl-5">
-            <li>sua, ou de uma disputa em que você compete nesta temporada;</li>
-            <li>de alguém de quem você é responsável, cônjuge, parceiro ou parente próximo;</li>
-            <li>de alguém com quem você tem patrocínio, emprego ou representação comercial.</li>
-          </ul>
-          <p>
-            Julgar sabendo que há um conflito é uma quebra.
-          </p>
+          <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa.</p>
         </div>
       </section>
       <section className="mt-12">
@@ -443,8 +433,7 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Como
-          um resultado se confirma será publicado aqui antes da abertura da temporada. Você nunca coloca o próprio
-          evento. A tela não mostra o surfista.
+          um resultado se confirma será publicado aqui antes da abertura da temporada. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -508,7 +497,7 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Uma comparação de verificação é um par de ondas cuja resposta já é
+          Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Uma comparação de verificação é um par de ondas cuja resposta já é
           conhecida. Ela não muda o lugar de um surfista. A página inicial oferece três comparações sem conta. Esse
           ensaio não é um lugar publicado. A pontuação de olho vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa

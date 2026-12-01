@@ -26,8 +26,7 @@ export default function JudgesPage() {
             Judges compare the waves in the same modality. The judge does not see the surfer&apos;s name.
           </p>
           <p>
-            Judging is blind: the screen does not show the surfer&apos;s name. A judge never judges their own wave, or
-            a wave from someone they have a tie to. Only the aggregated result is published; the individual vote is
+            Judging is blind: the screen does not show the surfer&apos;s name. Only the aggregated result is published; the individual vote is
             not attributed in public.
           </p>
           <p>
@@ -48,7 +47,7 @@ export default function JudgesPage() {
             before opening.
           </p>
           <p>
-            Surfers who compete also help judge other waves — it is part of entering the circuit. This page is for
+            Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). This page is for
             anyone who wants to apply to judge, whether or not they compete.
           </p>
         </div>
@@ -60,7 +59,6 @@ export default function JudgesPage() {
           <li>Judges compare the waves. Do not give a wave a number.</li>
           <li>Judge blind and independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
-          <li>Accept the Judge Terms when they are presented in the application flow.</li>
           <li>
             Declare ties you know about.
           </li>
@@ -74,15 +72,7 @@ export default function JudgesPage() {
             A judge is independent. Reputation comes from the volume of judgements and from agreement with the result —
             never from the direction of a vote.
           </p>
-          <p>There is a conflict, and the comparison must be recused, when the wave is:</p>
-          <ul className="list-disc space-y-2 pl-5">
-            <li>yours, or from a contest you are competing in this season;</li>
-            <li>from someone for whom you are a guardian, spouse, partner, or close relative;</li>
-            <li>from someone with whom you have a sponsorship, employment, or commercial-representation relationship.</li>
-          </ul>
-          <p>
-            Judging when you know there is a conflict is a breach.
-          </p>
+          <p>You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a wave from your own crew or a declared clubmate, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse.</p>
         </div>
       </section>
 
