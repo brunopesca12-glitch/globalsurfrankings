@@ -1,0 +1,128 @@
+import { readFileSync } from "node:fs";
+import { afterAll, describe, expect, it } from "vitest";
+import { hashSync } from "bcryptjs";
+import { PrismaClient } from "@prisma/client";
+import { canReverseSeal, undoStackPlacement } from "@/lib/judge-queue";
+
+const databaseUrl = process.env.DATABASE_URL ?? "";
+const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
+const prisma = local ? new PrismaClient() : null;
+const prefix = `reversal-${Date.now()}`;
+
+describe("one reversal of a sealed ballot", () => {
+  it("allows the first reversal and refuses every later one", () => {
+    expect(canReverseSeal(0)).toBe(true);
+    expect(canReverseSeal(1)).toBe(false);
+    expect(canReverseSeal(2)).toBe(false);
+  });
+
+  it("claims the reversal only while the stored count is still zero", () => {
+    const source = readFileSync("lib/judge-queue.ts", "utf8");
+    expect(source).toContain("canReverseSeal(ballot.reversalCount)");
+    expect(source).toContain("reversalCount: 0");
+    expect(source).toContain("reversalCount: { increment: 1 }");
+    expect(source).toContain("reopened.count !== 1");
+  });
+});
+
+describe.skipIf(!local)("one reversal against postgres", () => {
+  afterAll(async () => {
+    if (!prisma) return;
+    await prisma.user.deleteMany({ where: { email: { startsWith: prefix } } });
+    await prisma.$disconnect();
+  });
+
+  it("reopens a sealed place once and refuses the second reversal", async () => {
+    if (!prisma) return;
+    const season = await prisma.season.upsert({
+      where: { vintage: 2027 },
+      update: {},
+      create: {
+        vintage: 2027,
+        name: "Season One",
+        startsOn: new Date("2027-01-01"),
+        endsOn: new Date("2027-10-31"),
+        ageAsOf: new Date("2027-10-31"),
+      },
+    });
+    const theme = await prisma.theme.upsert({
+      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      update: {},
+      create: {
+        seasonId: season.id,
+        slug: "best-tube",
+        name: "Best Tube",
+        namePt: "Best Tube",
+        finaleOn: new Date("2027-10-31"),
+        sortOrder: 1,
+        open: true,
+        junior: false,
+        masters40: true,
+        masters50: false,
+        oceanOnly: false,
+        poolOnly: false,
+      },
+    });
+    const judge = await prisma.user.create({
+      data: { email: `${prefix}-judge@example.com`, name: "Judge", passwordHash: hashSync("x", 4) },
+    });
+    const surfer = await prisma.user.create({
+      data: {
+        email: `${prefix}-surfer@example.com`,
+        name: "Surfer",
+        passwordHash: hashSync("x", 4),
+        athlete: {
+          create: {
+            displayName: "Surfer",
+            slug: `${prefix}-surfer`,
+            sex: "M",
+            birthDate: new Date("1996-04-04"),
+            country: "BR",
+            verification: "VERIFIED",
+            hashtags: [],
+          },
+        },
+      },
+      include: { athlete: true },
+    });
+    const entry = await prisma.entry.create({
+      data: {
+        athleteId: surfer.athlete!.id,
+        themeId: theme.id,
+        seasonId: season.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/${prefix}/wave`,
+        isoYear: 2027,
+        isoWeek: 6,
+        tollCents: 0,
+        status: "SUBMITTED",
+        category: "OPEN",
+        sex: "M",
+      },
+    });
+    const ballot = await prisma.ballot.create({
+      data: {
+        userId: judge.id,
+        entryId: entry.id,
+        college: "ATHLETES",
+        isoYear: 2027,
+        isoWeek: 6,
+        status: "SEALED",
+        hi: 1,
+        place: 1,
+        sealedAt: new Date(),
+      },
+    });
+    expect(await undoStackPlacement(judge.id, ballot.id)).toBe("undone");
+    const once = await prisma.ballot.findUnique({ where: { id: ballot.id } });
+    expect(once?.status).toBe("OPEN");
+    expect(once?.place).toBeNull();
+    expect(once?.reversalCount).toBe(1);
+    await prisma.ballot.update({
+      where: { id: ballot.id },
+      data: { status: "SEALED", place: 1, sealedAt: new Date() },
+    });
+    expect(await undoStackPlacement(judge.id, ballot.id)).toBe("rejected");
+    expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.reversalCount).toBe(1);
+  });
+});

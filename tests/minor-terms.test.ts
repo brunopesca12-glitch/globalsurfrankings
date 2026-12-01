@@ -87,13 +87,14 @@ describe("minor acknowledgement and guardian acceptance", () => {
     const adult = entryFactStamp(false, now);
     expect(adult.surferLicenseAt).toEqual(now);
     expect(adult.surferLicenseVersion).toBe(TERMS_VERSION);
-    expect(adult.filmerLicenseVersion).toBe(TERMS_VERSION);
+    expect(adult.filmerLicenseAt).toBeNull();
+    expect(adult.filmerLicenseVersion).toBeNull();
     expect(adult).not.toHaveProperty("surferAcknowledgedAt");
 
     const minor = entryFactStamp(true, now);
     expect(minor).toEqual({
       surferAcknowledgedAt: now,
-      filmerAcknowledgedAt: now,
+      filmerAcknowledgedAt: null,
       surferLicenseAt: null,
       surferLicenseVersion: null,
       filmerLicenseAt: null,

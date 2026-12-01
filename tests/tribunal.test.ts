@@ -8,17 +8,12 @@ import {
   drawEntries,
   dutyStatusLine,
   finalPlaceFromCollegeVerdicts,
-  forbiddenForAthlete,
+  contestKey,
+  forbiddenContests,
   nextBoard,
   resolveCollege,
   upperAthleteIds,
 } from "@/lib/tribunal";
-
-const athletes = [
-  { id: "joao", clubKey: "ipanema", category: "OPEN", sex: "M" },
-  { id: "helena", clubKey: "ipanema", category: "MASTERS_40", sex: "W" },
-  { id: "solo", clubKey: null, category: "OPEN", sex: "W" },
-];
 
 describe("one college", () => {
   it("seats a champion ahead of every other claim, and the Upper Chamber ahead of Athletes", () => {
@@ -91,38 +86,34 @@ describe("one college", () => {
   });
 });
 
-describe("never your own table", () => {
-  it("blocks the judge's category and a declared clubmate's category", () => {
-    const editions = new Map([
-      ["joao", [{ category: "OPEN", sex: "M" }]],
-      ["helena", [{ category: "MASTERS_40", sex: "W" }]],
-    ]);
-    const forbidden = forbiddenForAthlete("joao", athletes, editions);
-    expect(forbidden.has("OPEN:M")).toBe(true);
-    expect(forbidden.has("MASTERS_40:W")).toBe(true);
-    expect(forbidden.has("OPEN:W")).toBe(false);
-    expect(
-      canJudgeEntry({
-        judgeAthleteId: "joao",
-        entryAthleteId: "joao",
-        edition: "OPEN:W",
-        forbidden,
-      }),
-    ).toBe(false);
-    expect(
-      canJudgeEntry({
-        judgeAthleteId: "joao",
-        entryAthleteId: "marina",
-        edition: "OPEN:W",
-        forbidden,
-      }),
-    ).toBe(true);
-  });
+describe("season contest block", () => {
+  const tube = "theme-tube";
+  const air = "theme-air";
+  const slots = new Map([
+    [
+      "joao",
+      [
+        { themeId: tube, category: "OPEN", sex: "M" },
+      ],
+    ],
+  ]);
 
-  it("does not treat a blank club as a club", () => {
-    const forbidden = forbiddenForAthlete("solo", athletes, new Map());
-    expect(forbidden.has("OPEN:W")).toBe(true);
-    expect(forbidden.has("OPEN:M")).toBe(false);
+  it("blocks only the modality and division entered this season", () => {
+    const forbidden = forbiddenContests("joao", slots);
+    const same = contestKey({ themeId: tube, category: "OPEN", sex: "M" });
+    const otherDivision = contestKey({ themeId: tube, category: "MASTERS_40", sex: "M" });
+    const otherModality = contestKey({ themeId: air, category: "OPEN", sex: "M" });
+    expect(forbidden.has(same)).toBe(true);
+    expect(forbidden.has(otherDivision)).toBe(false);
+    expect(forbidden.has(otherModality)).toBe(false);
+    expect(canJudgeEntry({ judgeAthleteId: "joao", entryAthleteId: "joao", contest: otherModality, forbidden })).toBe(
+      false,
+    );
+    expect(canJudgeEntry({ judgeAthleteId: "joao", entryAthleteId: "marina", contest: otherDivision, forbidden })).toBe(
+      true,
+    );
+    expect(canJudgeEntry({ judgeAthleteId: "joao", entryAthleteId: "marina", contest: same, forbidden })).toBe(false);
+    expect(forbiddenContests("solo", new Map()).size).toBe(0);
   });
 });
 

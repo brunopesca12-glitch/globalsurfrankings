@@ -64,57 +64,35 @@ export function resolveCollege(input: {
   return "PUBLIC";
 }
 
-export function editionKey(category: string, sex: string): string {
-  return `${category}:${sex}`;
+export type ContestSlot = { themeId: string; category: string; sex: string };
+
+/** Modality plus the exact division. A hashtag is not part of the key. */
+export function contestKey(slot: ContestSlot): string {
+  return `${slot.themeId}:${slot.category}:${slot.sex}`;
 }
 
-export function clubKey(club: string | null | undefined): string | null {
-  const trimmed = club?.trim().toLowerCase() ?? "";
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-export function forbiddenEditionKeys(input: {
-  own: { category: string; sex: string } | null;
-  clubmates: readonly { category: string; sex: string }[];
-  entryEditions: readonly { category: string; sex: string }[];
-}): Set<string> {
-  const keys = new Set<string>();
-  if (input.own) keys.add(editionKey(input.own.category, input.own.sex));
-  for (const mate of input.clubmates) keys.add(editionKey(mate.category, mate.sex));
-  for (const edition of input.entryEditions) keys.add(editionKey(edition.category, edition.sex));
-  return keys;
-}
-
-export function forbiddenForAthlete(
+/**
+ * Contests this athlete entered in the season. The profile's category and sex,
+ * and a club, do not add a block.
+ */
+export function forbiddenContests(
   athleteId: string | null,
-  athletes: readonly { id: string; clubKey: string | null; category: string; sex: string }[],
-  entryEditions: ReadonlyMap<string, readonly { category: string; sex: string }[]>,
+  slots: ReadonlyMap<string, readonly ContestSlot[]>,
 ): Set<string> {
-  if (!athleteId) return new Set();
-  const self = athletes.find((athlete) => athlete.id === athleteId);
-  if (!self) return new Set();
-  const clubmates = self.clubKey
-    ? athletes.filter((athlete) => athlete.id !== self.id && athlete.clubKey === self.clubKey)
-    : [];
-  const editions = [
-    ...(entryEditions.get(self.id) ?? []),
-    ...clubmates.flatMap((mate) => entryEditions.get(mate.id) ?? []),
-  ];
-  return forbiddenEditionKeys({
-    own: { category: self.category, sex: self.sex },
-    clubmates: clubmates.map((mate) => ({ category: mate.category, sex: mate.sex })),
-    entryEditions: editions,
-  });
+  const keys = new Set<string>();
+  if (!athleteId) return keys;
+  for (const slot of slots.get(athleteId) ?? []) keys.add(contestKey(slot));
+  return keys;
 }
 
 export function canJudgeEntry(input: {
   judgeAthleteId: string | null;
   entryAthleteId: string;
-  edition: string;
+  contest: string;
   forbidden: ReadonlySet<string>;
 }): boolean {
   if (input.judgeAthleteId != null && input.judgeAthleteId === input.entryAthleteId) return false;
-  return !input.forbidden.has(input.edition);
+  return !input.forbidden.has(input.contest);
 }
 
 export function upperAthleteIds(editions: readonly (readonly { athleteId: string; points: number }[])[]): string[] {

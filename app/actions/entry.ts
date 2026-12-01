@@ -19,7 +19,8 @@ import { isoWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
-import { SURFER_LICENSE, TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
+import { TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
+import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -28,7 +29,7 @@ import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
-import { attestationGiven, decideSubmission } from "@/lib/submission-check";
+import { decideSubmission } from "@/lib/submission-check";
 import { dutyIsCurrent } from "@/lib/tribunal";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { WaveObservation } from "@/lib/modality";
@@ -148,13 +149,15 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
   const catalogue = theme ? themeBySlug(theme.slug) : undefined;
   if (!theme || !catalogue) return stop("Choose an event from the season.");
-  if (!attestationGiven(formData.get("unpublished"))) {
-    return stop("Tick the box to confirm this wave has never been posted on any social network or platform.");
-  }
   const minorEntrant = access.band === "13-15" || access.band === "16-17";
-  if (!termsBoxChecked(formData.get("surfer")) || !termsBoxChecked(formData.get("filmer"))) {
-    return stop(minorEntrant ? copy(locale).minorFactsRequired : SURFER_LICENSE);
-  }
+  const confirmed = entryConfirmationDecision({
+    surfer: formData.get("surfer"),
+    unpublished: formData.get("unpublished"),
+    owner: formData.get("owner"),
+    window: formData.get("window"),
+    filmer: formData.get("filmer"),
+  });
+  if (!confirmed.ok) return stop(confirmed.message);
   if (!termsBoxChecked(formData.get("terms"))) return stop(TERMS_REQUIRED);
   if (minorEntrant) {
     const consent = await prisma.guardianConsent.findFirst({
@@ -270,6 +273,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           known,
           observation,
           visionConfigured: vision != null,
+          locale,
           minorHold,
         });
         if (!checked.ok) return checked.error;
@@ -307,6 +311,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             captureLat: null,
             captureLng: null,
             metadataNote,
+            ...confirmationRecord({ locale, minor: minorEntrant, at: now }),
           },
         });
         if (intake.readable) {
