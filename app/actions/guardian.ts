@@ -12,12 +12,10 @@ import {
   guardianManageNotice,
   licenseTextFor,
   renewalConsentFields,
-  shownConsentText,
   type ConsentLocale,
   assessStoredGuardianToken,
   guardianLicenseCoversEntry,
-  consentText,
-  consentTextHash,
+  validateGuardianConsentSubmission,
   consentPurgeAfter,
   guardianConsentFields,
   guardianConsentLetter,
@@ -30,7 +28,7 @@ import {
   type GuardianPurpose,
 } from "@/lib/guardian";
 import { TERMS_VERSION, termsBoxChecked } from "@/lib/legal";
-import { actionLocale } from "@/lib/locale";
+import { guardianPageLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { sendPlainEmail } from "@/lib/mailer";
 import { emailDeliveryPlan } from "@/lib/outbox";
@@ -110,7 +108,7 @@ async function consumeGuardianToken(token: string, purpose: GuardianPurpose) {
 
 export async function acceptGuardianConsent(formData: FormData) {
   requireGuardianFlow();
-  const locale = await actionLocale();
+  const locale = await guardianPageLocale();
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/accept?token=${encodeURIComponent(token)}`);
@@ -137,8 +135,16 @@ export async function acceptGuardianConsent(formData: FormData) {
   const headerList = await headers();
   const ipAddress = requestClientIp(headerList.get("x-forwarded-for"));
   const userAgent = (headerList.get("user-agent") ?? "unknown").slice(0, 300);
+  const posted = validateGuardianConsentSubmission({
+    pathname: headerList.get("x-gsr-pathname") || headerList.get("next-url") || headerList.get("referer") || "",
+    locale: String(formData.get("consentLocale") ?? ""),
+    version: String(formData.get("consentVersion") ?? ""),
+    text: String(formData.get("consentText") ?? ""),
+    hash: String(formData.get("consentHash") ?? ""),
+  });
+  if (!posted.ok || posted.locale !== locale) redirect(`${back}&error=consent`);
   const acceptedAt = new Date();
-  const shown = consentStatements(locale);
+  const shown = consentStatements(posted.locale);
   const choices = statements.map((key) => shown[key]).join("\n");
   const acceptance = guardianConsentFields({
     guardianEmail: user.guardian.email,
@@ -155,11 +161,11 @@ export async function acceptGuardianConsent(formData: FormData) {
     ...acceptance,
     subjectEmailHash: subjectEmailHash(user.email),
     signupBand: user.guardian.signupBand,
-    consentTextHash: consentTextHash(consentText(locale)),
+    consentTextHash: posted.hash,
     choices,
-    licenseText: licenseTextFor(locale),
-    consentLocale: locale,
-    shownText: shownConsentText(locale),
+    licenseText: licenseTextFor(posted.locale),
+    consentLocale: posted.locale,
+    shownText: posted.text,
     purgeAfter: consentPurgeAfter(acceptedAt),
   };
 
@@ -185,7 +191,7 @@ export async function acceptGuardianConsent(formData: FormData) {
 
 export async function deleteMinorByGuardian(formData: FormData) {
   requireGuardianFlow();
-  const locale = await actionLocale();
+  const locale = await guardianPageLocale();
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/delete?token=${encodeURIComponent(token)}`);
@@ -206,7 +212,7 @@ export async function deleteMinorByGuardian(formData: FormData) {
 
 export async function resendGuardianLink(): Promise<void> {
   requireGuardianFlow();
-  const locale = await actionLocale();
+  const locale = await guardianPageLocale();
   const go = (path: string) => keepPtPath(path, locale);
   const session = await auth();
   if (!session?.user) redirect(go("/sign-in?callbackUrl=/guardian"));
@@ -247,10 +253,11 @@ export async function guardianManageLicense(token: string): Promise<"current" | 
 
 export async function renewGuardianVideoLicense(formData: FormData) {
   requireGuardianFlow();
-  const locale: ConsentLocale = await actionLocale();
+  const locale: ConsentLocale = await guardianPageLocale();
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
+  if (formData.get("consentLocale") !== locale) redirect(`${back}&error=license`);
   if (formData.get("license") !== "on") redirect(`${back}&error=license`);
   const user = await manageUser(token);
   if (!user) redirect(`${back}&error=invalid`);
@@ -284,7 +291,7 @@ export async function renewGuardianVideoLicense(formData: FormData) {
 
 export async function revokeGuardianConsent(formData: FormData) {
   requireGuardianFlow();
-  const locale = await actionLocale();
+  const locale = await guardianPageLocale();
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
@@ -301,7 +308,7 @@ export async function revokeGuardianConsent(formData: FormData) {
 
 export async function deleteByGuardianManage(formData: FormData) {
   requireGuardianFlow();
-  const locale = await actionLocale();
+  const locale = await guardianPageLocale();
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);

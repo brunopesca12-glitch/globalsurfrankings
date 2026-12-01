@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { acceptGuardianConsent } from "@/app/actions/guardian";
-import { consentStatements } from "@/lib/guardian";
+import { consentStatements, guardianConsentBundle } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/legal";
-import { getLocale } from "@/lib/locale";
+import { guardianPageLocale } from "@/lib/locale";
 
 export const metadata: Metadata = { title: "Guardian acceptance", robots: { index: false, follow: false } };
 
@@ -14,7 +14,8 @@ export default async function GuardianAcceptPage({
   searchParams: Promise<{ token?: string; error?: string; done?: string }>;
 }) {
   const query = await searchParams;
-  const locale = await getLocale();
+  const locale = await guardianPageLocale();
+  const bundle = guardianConsentBundle(locale);
   const t = copy(locale);
   const statements = consentStatements(locale);
   if (query.done === "1") {
@@ -41,6 +42,10 @@ export default async function GuardianAcceptPage({
       ) : null}
       <form action={acceptGuardianConsent} className="mt-8 space-y-4">
         <input type="hidden" name="token" value={token} />
+        <input type="hidden" name="consentLocale" value={bundle.locale} />
+        <input type="hidden" name="consentVersion" value={bundle.version} />
+        <input type="hidden" name="consentText" value={bundle.text} />
+        <input type="hidden" name="consentHash" value={bundle.hash} />
         <label className="block text-sm">
           {t.yourName}
           <input className="mt-1 w-full border border-line bg-white px-3 py-2" name="guardianName" required minLength={2} />

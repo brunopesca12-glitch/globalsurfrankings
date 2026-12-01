@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
+import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
 
 export async function castComparison(formData: FormData) {
@@ -12,6 +13,7 @@ export async function castComparison(formData: FormData) {
   const ballotId = String(formData.get("ballotId") ?? "");
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
   const jar = await cookies();
   clearLegacyWatch(jar);
   const watched = jar.getAll() as WatchCookie[];
@@ -25,6 +27,7 @@ export async function sealPlacement(formData: FormData) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
@@ -37,6 +40,7 @@ export async function placeWave(formData: FormData) {
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
   const place = Number(formData.get("place"));
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
@@ -58,6 +62,7 @@ export async function saveRanking(formData: FormData) {
   if (!session?.user) redirect("/sign-in");
   const ballotId = String(formData.get("ballotId") ?? "");
   const order = String(formData.get("order") ?? "");
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await saveRankingOrder(session.user.id, ballotId, order, jar.getAll());

@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { TERMS_VERSION } from "@/lib/legal";
+import { guardianLinkLocale } from "@/lib/locale-path";
 
 export const CONSENT_RETENTION_MS = 5 * 365.25 * 24 * 60 * 60 * 1000;
 export const MANAGE_TTL_MS = CONSENT_RETENTION_MS;
@@ -92,6 +93,45 @@ export function consentTextHash(text = consentText(), secret = consentSecret()):
 
 export function consentPurgeAfter(acceptedAt: Date): Date {
   return new Date(acceptedAt.getTime() + CONSENT_RETENTION_MS);
+}
+
+/** Browsers post hidden text with CRLF. Both sides become LF before compare and hash. */
+export function normalizeConsentNewlines(text: string): string {
+  return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+}
+
+/** The text the form shows, plus the version and hash of the normalized text. */
+export function guardianConsentBundle(locale: ConsentLocale) {
+  const text = normalizeConsentNewlines(shownConsentText(locale));
+  return {
+    locale,
+    version: GUARDIAN_VIDEO_LICENSE_VERSION,
+    text,
+    hash: consentTextHash(text),
+  };
+}
+
+/**
+ * The cookie is not an input. An English link stays English, a /pt link stays Portuguese.
+ * Line breaks are normalized on the canonical text and the posted text before they are
+ * compared and before the hash is calculated. The stored text is the normalized one.
+ */
+export function validateGuardianConsentSubmission(input: {
+  pathname: string;
+  locale: string;
+  version: string;
+  text: string;
+  hash: string;
+}): { ok: true; locale: ConsentLocale; version: string; text: string; hash: string } | { ok: false } {
+  const locale = guardianLinkLocale(input.pathname);
+  if (input.locale !== locale) return { ok: false };
+  if (input.version !== GUARDIAN_VIDEO_LICENSE_VERSION) return { ok: false };
+  const canonical = normalizeConsentNewlines(shownConsentText(locale));
+  const received = normalizeConsentNewlines(input.text);
+  if (received !== canonical) return { ok: false };
+  const hash = consentTextHash(canonical);
+  if (consentTextHash(received) !== hash || input.hash !== hash) return { ok: false };
+  return { ok: true, locale, version: GUARDIAN_VIDEO_LICENSE_VERSION, text: canonical, hash };
 }
 
 export function guardianSecret(env: NodeJS.ProcessEnv = process.env): string {
