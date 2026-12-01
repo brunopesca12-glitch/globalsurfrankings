@@ -7,6 +7,7 @@ import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { isoWeek } from "@/lib/iso-week";
+import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
@@ -562,12 +563,26 @@ export async function placeOnStack(
   }
 }
 
-/** A sealed place can be reopened once. A second reversal is refused. */
-export function canReverseSeal(reversalCount: number): boolean {
-  return reversalCount < 1;
+/**
+ * A sealed judgment reopens once, and only while `now` is still inside the ballot's ISO week.
+ * That week ends at Monday 00:00 UTC, which is Sunday 21:00 in São Paulo, so Sunday 20:59 is still inside it.
+ */
+export function canReverseSeal(input: {
+  reversalCount: number;
+  isoYear: number;
+  isoWeek: number;
+  now: Date;
+}): boolean {
+  if (input.reversalCount >= 1) return false;
+  const week = isoWeek(input.now);
+  return week.isoYear === input.isoYear && week.isoWeek === input.isoWeek;
 }
 
-export async function undoStackPlacement(userId: string, ballotId: string): Promise<"undone" | "rejected" | "used"> {
+export async function undoStackPlacement(
+  userId: string,
+  ballotId: string,
+  now = appNow(),
+): Promise<"undone" | "rejected" | "used" | "closed"> {
   try {
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
@@ -593,10 +608,26 @@ export async function undoStackPlacement(userId: string, ballotId: string): Prom
         return rowAt >= bestAt ? row : best;
       }, sealed[0]);
       if (!latest || latest.id !== ballot.id) return "rejected";
-      if (!canReverseSeal(ballot.reversalCount)) return "used";
+      const open = canReverseSeal({
+        reversalCount: ballot.reversalCount,
+        isoYear: ballot.isoYear,
+        isoWeek: ballot.isoWeek,
+        now,
+      });
+      if (!open) {
+        const week = isoWeek(now);
+        const inWeek = week.isoYear === ballot.isoYear && week.isoWeek === ballot.isoWeek;
+        return inWeek ? "used" : "closed";
+      }
       const rest = sealed.filter((row) => row.id !== ballot.id);
       const reopened = await tx.ballot.updateMany({
-        where: { id: ballot.id, status: "SEALED", reversalCount: 0 },
+        where: {
+          id: ballot.id,
+          status: "SEALED",
+          reversalCount: 0,
+          isoYear: ballot.isoYear,
+          isoWeek: ballot.isoWeek,
+        },
         data: { status: "OPEN", place: null, sealedAt: null, reversalCount: { increment: 1 } },
       });
       if (reopened.count !== 1) return ballot.reversalCount >= 1 ? "used" : "rejected";

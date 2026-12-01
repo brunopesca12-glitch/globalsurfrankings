@@ -102,7 +102,7 @@ export default function TermsPage() {
           compare waves. You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
           not ranked and waits until the next Monday. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
-          are not named. Each judgment can be undone once. After that, it is final. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
+          are not named. Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
           vote, the duel tallies, and the hashes anyone can recompute. The eye score is the judge&apos;s score, not a score given to a wave.
         </p>
       </section>

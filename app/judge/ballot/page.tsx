@@ -5,7 +5,8 @@ import { saveRanking, undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { RankSet } from "@/components/RankSet";
 import { auth } from "@/lib/auth";
-import { ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
+import { canReverseSeal, ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
+import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { shownEdition, shownEvent } from "@/lib/edition-label";
@@ -29,9 +30,9 @@ export default async function BallotPage({
   if (!queue.college) redirect("/judge");
   if (!queue.onboarded) redirect("/judge/welcome");
   const saveError =
-    query.error === "undo" || query.error === "1" ? (
+    query.error === "closed" || query.error === "undo" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
-        {query.error === "undo" ? t.undoUsed : t.notSaved}
+        {query.error === "closed" ? t.undoClosed : query.error === "undo" ? t.undoUsed : t.notSaved}
       </p>
     ) : null;
 
@@ -39,9 +40,17 @@ export default async function BallotPage({
     const latest = await prisma.ballot.findFirst({
       where: { userId: session.user.id, status: "SEALED", place: { not: null } },
       orderBy: { sealedAt: "desc" },
-      select: { id: true, place: true, reversalCount: true },
+      select: { id: true, place: true, reversalCount: true, isoYear: true, isoWeek: true },
     });
     const place = latest?.place ?? Number(query.place);
+    const undoOpen =
+      latest != null &&
+      canReverseSeal({
+        reversalCount: latest.reversalCount,
+        isoYear: latest.isoYear,
+        isoWeek: latest.isoWeek,
+        now: appNow(),
+      });
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
         <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.placed}</p>
@@ -51,7 +60,7 @@ export default async function BallotPage({
           {t.rankingInList}
         </p>
         <div className="mt-8 flex flex-col gap-3">
-          {latest && latest.reversalCount < 1 ? (
+          {undoOpen && latest ? (
             <form action={undoPlacement}>
               <input type="hidden" name="ballotId" value={latest.id} />
               <button className="min-h-12 w-full border border-line" type="submit">
