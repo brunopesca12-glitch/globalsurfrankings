@@ -17,7 +17,7 @@ import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { isoWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
-import type { Locale } from "@/lib/locale-path";
+import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
 import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
@@ -376,9 +376,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   await discardBlob(intake.blobUrl);
 
   revalidatePath("/my-waves");
+  revalidatePath("/pt/my-waves");
   revalidatePath(`/board/${theme.slug}`);
   revalidatePath("/ranking");
   revalidatePath("/videos");
   revalidatePath("/admin/review");
-  redirect("/my-waves");
+  redirect(keepPtPath("/my-waves", locale));
 }

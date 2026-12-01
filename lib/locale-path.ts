@@ -15,6 +15,7 @@ export const LOCALE_PATHS = [
   "/sign-up",
   "/ranking",
   "/enter",
+  "/my-waves",
 ] as const;
 
 export function barePath(path: string): string {

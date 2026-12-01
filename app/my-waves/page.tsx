@@ -15,24 +15,25 @@ import { SEASON_POINTS_NOTE } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
 
 export default async function MyEntriesPage() {
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true },
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect("/guardian");
+  if (account?.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await getAthleteByUser(session.user.id);
   if (!athlete) redirect("/profile");
 
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
-  const locale = await getLocale();
   const t = copy(locale);
   const judgingHolds = await judgingHoldByEntry(prisma, session.user.id);
   const queue = await ensureWeeklyQueue(session.user.id);
@@ -57,7 +58,7 @@ export default async function MyEntriesPage() {
       </dl>
       <p className="mt-3 text-sm text-ink/60">{SEASON_POINTS_NOTE}</p>
       <p className="mt-3">
-        <Link href="/enter" className="text-ocean">
+        <Link href={keepPtPath("/enter", locale)} className="text-ocean">
           Enter a wave
         </Link>
         {queue.pending > 0 ? (

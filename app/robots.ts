@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/",
         "/enter",
         "/my-waves",
+        "/pt/my-waves",
         "/profile",
         "/judge",
         "/invite",

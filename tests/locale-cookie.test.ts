@@ -28,6 +28,9 @@ describe("locale cookie", () => {
     expect(localeSwitchTarget("/guardian/delete?token=abc", "pt")).toBe("/pt/guardian/delete?token=abc");
     expect(localeSwitchTarget("/pt/guardian/delete?token=abc", "en")).toBe("/guardian/delete?token=abc");
     expect(localeSwitchTarget("/judge", "pt")).toBe("/judge");
+    expect(localeSwitchTarget("/my-waves", "pt")).toBe("/pt/my-waves");
+    expect(localeSwitchTarget("/pt/my-waves", "en")).toBe("/my-waves");
+    expect(keepPtPath("/my-waves", "pt")).toBe("/pt/my-waves");
   });
 
   it("sets the cookie only from the language switcher", async () => {
