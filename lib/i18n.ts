@@ -259,6 +259,7 @@ const en = {
   guardianManageInvalid: "This link is invalid or has expired.",
   revokeConsent: "Revoke consent",
   videoUnavailable: "This video is temporarily unavailable.",
+  wavePrivate: "This wave did not play here. A private link cannot be watched inside the site.",
   homeSignIn: "Sign in",
 };
 
@@ -499,6 +500,7 @@ const pt: typeof en = {
   guardianManageInvalid: "Este link é inválido ou expirou.",
   revokeConsent: "Revogar o consentimento",
   videoUnavailable: "Este vídeo está temporariamente indisponível.",
+  wavePrivate: "Esta onda não reproduziu aqui. Um link privado não pode ser visto dentro do site.",
   homeSignIn: "Entrar",
 };
 

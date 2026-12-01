@@ -7,7 +7,7 @@ import { RankSet } from "@/components/RankSet";
 import { auth } from "@/lib/auth";
 import { ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
-import { judgeAccessSecret, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
+import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
@@ -91,7 +91,7 @@ export default async function BallotPage({
       <div className="mx-auto max-w-xl px-5 py-16">
         {saveError}
         <h1 className="font-serif text-5xl">{only ? t.onlyOne : t.nothing}</h1>
-        {only && !judgeAccessSecret() ? (
+        {only && minorQueueNotice(judgeAccessSecret(), ranking?.minorCount ?? 0) ? (
           <p className="mt-4 border border-line bg-white px-3 py-3 text-sm" role="status">
             {minorVideoUnavailableMessage(locale)}
           </p>
@@ -118,11 +118,11 @@ export default async function BallotPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
       {saveError}
-      {judgeAccessSecret() ? null : (
+      {minorQueueNotice(judgeAccessSecret(), ranking.minorCount) ? (
         <p className="mb-4 border border-line bg-white px-3 py-3 text-sm" role="status">
           {minorVideoUnavailableMessage(locale)}
         </p>
-      )}
+      ) : null}
       <p className="mb-4 text-sm text-ink/60">
         {queue.pending === 1 ? t.leftOne : `${queue.pending} ${t.leftMany}`}
       </p>

@@ -111,7 +111,7 @@ export function RankSet({
               </div>
               {failed[key] ? (
                 <p className="mx-3 mb-3 border border-line bg-paper px-3 py-6 text-sm text-ink/70">
-                  {failed[key] === "unavailable" ? t.videoUnavailable : "This wave did not play here. A private link cannot be watched inside the site."}
+                  {failed[key] === "unavailable" ? t.videoUnavailable : t.wavePrivate}
                 </p>
               ) : (
                 <video

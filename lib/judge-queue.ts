@@ -697,6 +697,8 @@ export type RankSession = {
   fresh: number;
   already: number;
   compared: number;
+  /** Waves in this list whose surfer is still under 18. */
+  minorCount: number;
 };
 
 function watchSrc(entryId: string): string {
@@ -758,6 +760,30 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
       .map((row) => ({ id: row.id }));
   }
 
+  const entryIds = [...new Set([...open.map((row) => row.entryId), ...sealed.map((row) => row.entryId), ...peers.map((row) => row.id)])];
+  const subjects = entryIds.length
+    ? await prisma.entry.findMany({
+        where: { id: { in: entryIds } },
+        select: {
+          athlete: {
+            select: {
+              birthDate: true,
+              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+            },
+          },
+        },
+      })
+    : [];
+  const minorCount = subjects.filter((row) => {
+    const band = athleteAccess({
+      birthDate: row.athlete.birthDate,
+      accountStatus: row.athlete.user.accountStatus,
+      signedUpMinor: row.athlete.user.signedUpMinor,
+      publicOptIn: row.athlete.user.publicOptIn,
+    }).band;
+    return band === "13-15" || band === "16-17";
+  }).length;
+
   const cards: RankCard[] = [
     ...sealed.map((row) => ({
       key: `b:${row.id}`,
@@ -783,6 +809,7 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
     fresh: open.length,
     already: sealed.length,
     compared: peers.length,
+    minorCount,
   };
 }
 

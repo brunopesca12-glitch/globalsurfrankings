@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import { localeFromRoute, shouldSetAuthLocaleCookie, type Locale } from "@/lib/locale-path";
+import { actionPath, guardianLinkLocale, localeFromRoute, shouldSetAuthLocaleCookie, type Locale } from "@/lib/locale-path";
 
 export async function getLocale(): Promise<Locale> {
   try {
@@ -12,6 +12,13 @@ export async function getLocale(): Promise<Locale> {
 /** Locale of the page that submitted this server action. */
 export async function actionLocale(): Promise<Locale> {
   return localeFromRoute(await headers());
+}
+
+/** Locale of a guardian link. The URL wins over the cookie. */
+export async function guardianPageLocale(): Promise<Locale> {
+  const headerList = await headers();
+  const path = headerList.get("x-gsr-pathname") || actionPath(headerList);
+  return guardianLinkLocale(path);
 }
 
 /** Remember Portuguese when the sign-in or sign-up post came from a /pt page. */

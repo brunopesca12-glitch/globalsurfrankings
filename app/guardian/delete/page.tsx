@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { deleteMinorByGuardian } from "@/app/actions/guardian";
 import { copy } from "@/lib/i18n";
-import { getLocale } from "@/lib/locale";
+import { guardianPageLocale } from "@/lib/locale";
 
 export const metadata: Metadata = { title: "Delete a minor's account", robots: { index: false, follow: false } };
 
@@ -11,7 +11,7 @@ export default async function GuardianDeletePage({
   searchParams: Promise<{ token?: string; error?: string; done?: string }>;
 }) {
   const query = await searchParams;
-  const t = copy(await getLocale());
+  const t = copy(await guardianPageLocale());
   if (query.done === "1") {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">

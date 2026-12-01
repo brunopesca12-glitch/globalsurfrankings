@@ -9,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { loadEyeSnapshot, touchEyeDay, type EyeSnapshot } from "@/lib/eye-record";
 import { eyeLevel, eyeScore } from "@/lib/eye";
 import { loadJudgeCard, type FeedCard } from "@/lib/feed";
+import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { applyBallotComparison, ensureWeeklyQueue, sealFinishedBallot } from "@/lib/judge-queue";
 import { commitLatestComparison } from "@/lib/vote-commit";
 
@@ -41,6 +42,9 @@ async function signedEye(userId: string): Promise<EyeSnapshot> {
 export async function voteLive(ballotId: string, side: "left" | "right"): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) {
+    return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
+  }
   const comparison = side === "left" ? "better" : "worse";
   const jar = await cookies();
   clearLegacyWatch(jar);
@@ -64,6 +68,9 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
 export async function voteSeat(ballotId: string): Promise<VoteResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, sealed: false, correct: null, card: { kind: "idle", pending: 0 }, eye: null, commitId: null };
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) {
+    return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
+  }
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
