@@ -230,11 +230,7 @@ export function PtJudges() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">O que um juiz da GSR faz</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>Juízes comparam as ondas na mesma modalidade. O juiz não vê o nome do surfista.</p>
-          <p>
-            O julgamento é cego: a tela não mostra o nome do surfista. Só o resultado agregado é publicado; o voto individual não é atribuído
-            em público.
-          </p>
+          <p>Só o resultado agregado é publicado; o voto individual não é atribuído em público.</p>
           <p>
             A semana corre {week}. Os quadros saem toda segunda às {clock}.
           </p>
@@ -245,18 +241,20 @@ export function PtJudges() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Juízes comparam as ondas, sem ver o nome.</p>
           <p>
-            Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Esta página é
-            para quem quer se candidatar a julgar, compita ou não.
+            Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
           </p>
+          <p>Você pode desfazer um julgamento uma vez. Depois disso, ele fica definitivo.</p>
         </div>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">O que se espera</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
-          <li>Juízes comparam as ondas. Não dê um número a uma onda.</li>
-          <li>Julgue sem ver o nome e de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
+          <li>Não dê um número a uma onda.</li>
+          <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
-          <li>Declare os vínculos que você conhece.</li>
+          <li>
+            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf. Você julga o que lhe é apresentado e não se recusa.
+          </li>
         </ul>
       </section>
       <section className="mt-12">
@@ -427,7 +425,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Você pode desfazer um julgamento uma vez. Depois disso, ele fica definitivo. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">

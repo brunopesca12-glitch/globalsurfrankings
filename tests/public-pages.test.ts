@@ -121,6 +121,14 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("How to apply");
     expect(judges).toContain("How judging works");
     expect(judges).toContain("Judges compare the waves, blind.");
+    expect(judges).not.toContain("Judges compare the waves in the same modality");
+    expect(judges).not.toContain("Judges compare the waves. Do not");
+    expect(judges).not.toContain("Judging is blind");
+    expect(judges).not.toContain("Judge blind");
+    expect(judges).not.toContain("wants to apply to judge");
+    expect(judges).toContain("Judging is part of entering.");
+    expect(judges).toContain("You can undo a judgment once. After that, it is final.");
+    expect(judges).toContain("Declare ties you know about. Write to privacy@gsr.surf. You judge what is presented and do not recuse.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
     expect(judges).not.toContain("before opening");
@@ -230,6 +238,9 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges compare the waves.");
+    expect(rules).toContain("You can undo a judgment once. After that, it is final.");
+    expect(terms).toContain("You can undo a judgment once. After that, it is final.");
+    expect(terms.replace(/&#x27;/g, "'")).toContain("The eye score is the judge's score, not a score given to a wave.");
     expect(rules).toContain("12:00 São Paulo time");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-12-01");
