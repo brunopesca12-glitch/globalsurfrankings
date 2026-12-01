@@ -97,7 +97,15 @@ describe("Portuguese public pages", () => {
     expect(copy("pt").keySet).not.toContain("A chave ainda");
     expect(copy("en").keySet).toBe("The answer key is still being set.");
     expect(pages[3]).toContain(week);
+    for (const page of pages) {
+      expect(page).not.toContain("Onda Grande");
+      expect(page).not.toContain("onda grande");
+    }
+    expect(pages[3]).toContain("Maior Onda Remada");
+    expect(pages[4]).toContain("Maior Onda Remada");
     expect(pages[5]).toContain("Maior Onda Remada");
+    expect(pages[5]).toContain("A Maior Onda Remada é aberta a partir dos 18 anos.");
+    expect(pages[8]).toContain("A Maior Onda Remada é aberta a partir dos 18 anos.");
     expect(pages[4]).toContain("arquivo original da câmera, inteiro, sem cortes");
     const enTerms = html(createElement(TermsPage));
     const enPrivacy = html(createElement(PrivacyPage));
