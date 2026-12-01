@@ -236,7 +236,7 @@ export function PtPrivacy() {
             duas marcas do vídeo concedem. Se você tem de 13 a 17, o aceite e a licença do vídeo pertencem ao
             responsável. Essa licença cobre só o julgamento e o ranking, não a exibição pública nem a promoção. O
             registro de consentimento do responsável guarda o texto da licença e a versão. Suas marcas no envio só
-            declaram que você é o surfista e que filmou a onda ou tem permissão. Guardamos a hora desses
+            declaram que você é o surfista na onda e que é dono das imagens ou tem o direito de enviá-las. Guardamos a hora desses
             reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua
             conta.
           </li>
