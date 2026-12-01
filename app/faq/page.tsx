@@ -110,7 +110,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Are judges anonymous?",
-        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. Accounts are for people aged 13 or older. Onda Grande entries are 18+.",
+        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. Accounts are for people aged 13 or older. Biggest Paddle-In Wave is open from age 18.",
       },
       {
         q: "What conduct is expected?",

@@ -97,6 +97,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Paddle-in only");
     expect(surfers).toContain("18");
     expect(surfers).toContain("Every wave is accepted and goes to human review.");
+    expect(surfers.split("Every wave is accepted and goes to human review.").length - 1).toBe(1);
     expect(surfers).not.toContain("vision model");
     expect(surfers).not.toContain("How a result stands");
     expect(surfers).not.toContain("may be asked to place waves");
@@ -110,6 +111,8 @@ describe("public audience pages", () => {
     expect(faq).toContain("best 10");
     expect(faq).toContain('href="/rules"');
     expect(faq).toContain("the Rules");
+    expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
+    expect(faq).not.toContain("Onda Grande entries are 18+");
   });
 
   it("points judges at the Rules and does not name a panel model", () => {

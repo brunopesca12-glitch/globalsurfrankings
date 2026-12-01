@@ -86,6 +86,12 @@ describe("Portuguese public pages", () => {
     expect(privacy).toContain("vínculo");
     expect(privacy).toContain("Divisão de gênero e país");
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
+    expect(pages[3].replace(/\s+/g, " ").split("Toda onda é aceita e vai para revisão humana.").length - 1).toBe(1);
+    expect(pages[5]).toContain("A Onda Grande é 18+.");
+    expect(pages[5]).not.toContain("Onda grande");
+    expect(copy("pt").keySet).toBe("O gabarito ainda está sendo definido.");
+    expect(copy("pt").keySet).not.toContain("A chave ainda");
+    expect(copy("en").keySet).toBe("The answer key is still being set.");
     expect(pages[4]).toContain("arquivo original da câmera, inteiro, sem cortes");
     const enTerms = html(createElement(TermsPage));
     const enPrivacy = html(createElement(PrivacyPage));

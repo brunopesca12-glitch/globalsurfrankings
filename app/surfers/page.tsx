@@ -56,8 +56,7 @@ export default function SurfersPage() {
           wave, or a wave that was already published, can close the account.
         </p>
         <p>
-          The clip has to fit the modality. Every wave is accepted and goes to human review. An automatic check of
-          frames from the file will be turned on later. If that check is not configured, the wave is still accepted and marked pending review.
+          The clip has to fit the modality.
         </p>
         <p>Points from before Season One do not count toward Season One.</p>
       </GuideSection>
