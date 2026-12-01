@@ -11,26 +11,28 @@ import { SEASON_ONE } from "@/lib/seasons";
 const AS_OF = SEASON_ONE.ageAsOf;
 
 describe("GSR_MIN_AGE", () => {
-  it("treats empty and 0 as no floor, and an invalid value as 18", () => {
+  it("treats empty, 0, none, and nenhum as 13, and an invalid value as 18", () => {
     const warnings: string[] = [];
     const warn = (message: string) => warnings.push(message);
-    expect(parseMinimumAge(undefined, warn)).toBe(0);
-    expect(parseMinimumAge("", warn)).toBe(0);
-    expect(parseMinimumAge("  ", warn)).toBe(0);
-    expect(parseMinimumAge("0", warn)).toBe(0);
-    expect(parseMinimumAge("00", warn)).toBe(0);
-    expect(parseMinimumAge("none", warn)).toBe(0);
-    expect(parseMinimumAge("NONE", warn)).toBe(0);
-    expect(parseMinimumAge("nenhum", warn)).toBe(0);
-    expect(parseMinimumAge("Nenhum", warn)).toBe(0);
+    expect(parseMinimumAge(undefined, warn)).toBe(13);
+    expect(parseMinimumAge(null, warn)).toBe(13);
+    expect(parseMinimumAge("", warn)).toBe(13);
+    expect(parseMinimumAge("  ", warn)).toBe(13);
+    expect(parseMinimumAge("0", warn)).toBe(13);
+    expect(parseMinimumAge("00", warn)).toBe(13);
+    expect(parseMinimumAge("none", warn)).toBe(13);
+    expect(parseMinimumAge("NONE", warn)).toBe(13);
+    expect(parseMinimumAge("nenhum", warn)).toBe(13);
+    expect(parseMinimumAge("Nenhum", warn)).toBe(13);
     expect(parseMinimumAge("13", warn)).toBe(13);
     expect(parseMinimumAge("18", warn)).toBe(18);
     expect(warnings).toEqual([]);
-    expect(parseMinimumAge("17", warn)).toBe(18);
     expect(parseMinimumAge("abc", warn)).toBe(18);
-    expect(warnings).toHaveLength(2);
+    expect(parseMinimumAge("12", warn)).toBe(18);
+    expect(parseMinimumAge("14", warn)).toBe(18);
+    expect(warnings).toHaveLength(3);
     expect(warnings[0]).toMatch(/GSR_MIN_AGE/);
-    expect(guardiansOpen(0)).toBe(true);
+    expect(warnings[0]).toContain("so the minimum age is 18");
     expect(guardiansOpen(13)).toBe(true);
     expect(guardiansOpen(18)).toBe(false);
   });
@@ -85,6 +87,11 @@ describe("GSR_MIN_AGE", () => {
       ok: true,
       pending: true,
       band: "16-17",
+    });
+    const child = birthIsoForAge(12, AS_OF);
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
+      ok: false,
+      error: underageMessage(13),
     });
     if (previous === undefined) delete process.env.GSR_MIN_AGE;
     else process.env.GSR_MIN_AGE = previous;
