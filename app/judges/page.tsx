@@ -22,13 +22,7 @@ export default function JudgesPage() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>
-            Judges compare the waves in the same modality. The judge does not see the surfer&apos;s name.
-          </p>
-          <p>
-            Judging is blind: the screen does not show the surfer&apos;s name. Only the aggregated result is published; the individual vote is
-            not attributed in public.
-          </p>
+          <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
           <p>
             A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop every Monday at 12:00 São Paulo time.
           </p>
@@ -40,20 +34,20 @@ export default function JudgesPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Judges compare the waves, blind.</p>
           <p>
-            Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). This page is for
-            anyone who wants to apply to judge, whether or not they compete.
+            Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
           </p>
+          <p>You can undo a judgment once. After that, it is final.</p>
         </div>
       </section>
 
       <section className="mt-12">
         <h2 className="font-serif text-3xl">What is expected</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
-          <li>Judges compare the waves. Do not give a wave a number.</li>
-          <li>Judge blind and independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
+          <li>Do not give a wave a number.</li>
+          <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
           <li>
-            Declare ties you know about.
+            Declare ties you know about. Write to privacy@gsr.surf. You judge what is presented and do not recuse.
           </li>
         </ul>
       </section>
