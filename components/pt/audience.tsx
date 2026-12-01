@@ -55,7 +55,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Juiz</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Juízes comparam as ondas. As candidaturas de juiz serão anunciadas na página de juízes.
+              Juízes comparam as ondas.
             </p>
             <Link href="/pt/judges" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Juízes
@@ -266,12 +266,11 @@ export function PtJudges() {
             Um juiz é independente. A reputação vem do volume de julgamentos e da concordância com o resultado — nunca
             da direção de um voto.
           </p>
-          <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa.</p>
+          <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa.</p>
         </div>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Como se candidatar</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">As candidaturas de juiz serão anunciadas nesta página.</p>
       </section>
       <Nav />
     </article>
@@ -379,7 +378,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Recibos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, o nível de olho no
+          Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, a nota do juiz no
           momento do voto, os totais das comparações e hashes que qualquer pessoa pode recalcular. O código muda a cada
           onda. Não é o nome do juiz. Você pode conferir um hash publicado na página de verificação. O nome do surfista
           fica fora do recibo até a onda ser classificada. O vídeo de um menor não é público.
@@ -433,7 +432,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -489,7 +488,7 @@ export function PtFaq() {
           divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. Um pseudônimo
           é permitido. Não há KYC. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de onda grande. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
-          público: o lugar, um código para cada juiz, o nível de olho, como as comparações saíram e hashes que você
+          público: o lugar, um código para cada juiz, a nota do juiz, como as comparações saíram e hashes que você
           pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de como as ondas foram comparadas. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou numa comparação. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
       </section>

@@ -65,13 +65,8 @@ export default function JudgesPage() {
             A judge is independent. Reputation comes from the volume of judgements and from agreement with the result —
             never from the direction of a vote.
           </p>
-          <p>You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a wave from your own crew or a declared clubmate, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse.</p>
+          <p>You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse.</p>
         </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="font-serif text-3xl">How to apply</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">Judge applications will be announced on this page.</p>
       </section>
 
       <nav aria-label="Also on GSR" className="mt-12 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-6 text-sm">

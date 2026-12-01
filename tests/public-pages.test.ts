@@ -113,7 +113,7 @@ describe("public audience pages", () => {
   });
 
   it("points judges at the Rules and does not name a panel model", () => {
-    expect(judges).toContain("Judge applications will be announced on this page.");
+    expect(judges).not.toContain("Judge applications will be announced on this page.");
     expect(judges).toContain("How judging works");
     expect(judges).toContain("Judges compare the waves, blind.");
     expect(judges).not.toMatch(/seat|slice/i);

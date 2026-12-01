@@ -58,7 +58,7 @@ export default function RulesPage() {
           A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a wave from your own crew or a declared clubmate, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show the surfer.
+          You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show the surfer.
         </p>
       </section>
 
