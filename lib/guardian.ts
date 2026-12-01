@@ -204,15 +204,17 @@ export function guardianConsentLetter(input: {
   deleteUrl: string;
   manageUrl: string;
   termsVersion?: string;
-  band: "13-15" | "16-17";
+  band: "under-13" | "13-15" | "16-17";
 }): { subject: string; text: string } {
   const version = input.termsVersion ?? TERMS_VERSION;
   const bandLine =
-    input.band === "13-15"
-      ? "They are 13, 14, or 15."
-      : "They are 16 or 17.";
+    input.band === "16-17" ? "They are 16 or 17." : input.band === "13-15" ? "They are 13, 14, or 15." : "";
   const bandLinePt =
-    input.band === "13-15" ? "Essa pessoa tem 13, 14 ou 15 anos." : "Essa pessoa tem 16 ou 17 anos.";
+    input.band === "16-17"
+      ? "Essa pessoa tem 16 ou 17 anos."
+      : input.band === "13-15"
+        ? "Essa pessoa tem 13, 14 ou 15 anos."
+        : "";
   return {
     subject: "A guardian's acceptance is needed for a GSR account / Aceite de um responsável para uma conta GSR",
     text: [

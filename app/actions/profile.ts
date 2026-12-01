@@ -9,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { saoPauloToday } from "@/lib/age";
 import { planDobCorrection } from "@/lib/dob-correction";
+import { readMinimumAge } from "@/lib/min-age";
 import { eraseAccount } from "@/lib/erasure";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
@@ -193,6 +194,7 @@ export async function correctBirthDate(formData: FormData) {
     todayIso: today,
     hasGuardianConsent: user.guardianConsents.length > 0,
     reason,
+    minAge: readMinimumAge(),
   });
   await prisma.dobAudit.create({
     data: {

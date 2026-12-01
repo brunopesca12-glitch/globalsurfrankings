@@ -32,9 +32,7 @@ export default function TermsPage() {
           confidential. From age 18 you may also save a country, city, club, short note, and hashtags.
         </p>
         <p>
-          {adultsOnly
-            ? "You must be 18 or older. If you are under 18, you cannot create an account."
-            : "You must be 13 or older. If you are under 13, you cannot create an account."}{" "}
+          {adultsOnly ? null : "You must be 13 or older. If you are under 13, you cannot create an account. "}
           We store the date of birth to check your age and to set your division (Open, or Masters 40+ from age 40,
           men&apos;s and women&apos;s, on the last day of the season). You cannot change that date. A mistake can
           be corrected. We do not publish the date.

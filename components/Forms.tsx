@@ -6,7 +6,7 @@ import { login, register, type FormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
-import { ageBand, saoPauloToday } from "@/lib/age";
+import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
@@ -44,8 +44,8 @@ export function BirthDateField({ minAge }: { minAge: MinimumAge }) {
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
-  const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
-  const needsGuardian = minAge === 13 && (band === "13-15" || band === "16-17");
+  const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const needsGuardian = signupCollectsGuardian(band, minAge);
   return (
     <label className="block text-sm">
       Date of birth
@@ -138,8 +138,8 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
   const [birth, setBirth] = useState("");
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
-  const blocked = band != null && (minAge === 18 ? band !== "18+" : band === "under-13");
-  const minor = minAge === 13 && (band === "13-15" || band === "16-17");
+  const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const minor = signupCollectsGuardian(band, minAge);
   const t = copy(locale);
   const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   return (
@@ -223,7 +223,7 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
           )}
         </span>
       </label>
-      <button className={button} type="submit" disabled={pending || locked}>
+      <button className={button} type="submit" disabled={pending || locked || blocked}>
         {pending || locked ? t.creating : t.create}
       </button>
     </form>

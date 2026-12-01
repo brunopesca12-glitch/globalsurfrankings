@@ -50,8 +50,20 @@ export function ageBand(birthIso: string, onIso: string): AgeBand | null {
   return "18+";
 }
 
+/**
+ * 13–17 need a guardian. Under 13 is on this path only when the floor is 0.
+ * With GSR_MIN_AGE=13, signup refuses under 13 and does not open a guardian account.
+ */
 export function bandNeedsGuardian(band: AgeBand): boolean {
-  return band === "13-15" || band === "16-17";
+  return band === "under-13" || band === "13-15" || band === "16-17";
+}
+
+/** Guardian email is only for 13–17, and for under 13 only when there is no floor. A floor of 13 refuses under 13. */
+export function signupCollectsGuardian(band: AgeBand | null, minAge: MinimumAge): boolean {
+  if (band == null || band === "18+") return false;
+  if (minAge === 18) return false;
+  if (band === "under-13" && minAge !== 0) return false;
+  return true;
 }
 
 /** Entry and upload both use this. Pass `minAge` in tests; otherwise the flag is read. */
@@ -81,13 +93,13 @@ export function guardianEmailError(userEmail: string, guardianEmail: string): st
 }
 
 export type SignupDecision =
-  | { ok: true; band: "13-15" | "16-17"; pending: true; guardianEmail: string }
+  | { ok: true; band: "under-13" | "13-15" | "16-17"; pending: true; guardianEmail: string }
   | { ok: true; band: "18+"; pending: false; guardianEmail: null }
   | { ok: false; error: string };
 
 /**
  * Age for signup is the age on `todayIso` (the signup date).
- * 13–15 and 16–17 both need a guardian. Under 13 is refused. 18+ is a normal account.
+ * 13–15 and 16–17 need a guardian. With no floor, under 13 does too. 18+ is a normal account.
  */
 export function decideSignup(input: {
   birthIso: string;
@@ -100,10 +112,11 @@ export function decideSignup(input: {
   const minAge = input.minAge ?? readMinimumAge();
   const years = completedYears(input.birthIso, input.todayIso);
   if (years == null) return { ok: false, error: BIRTH_DATE_MESSAGE };
-  if (years < minAge) return { ok: false, error: underageMessage(minAge) };
-  if (minAge === 18 || years >= ADULT_AGE) return { ok: true, band: "18+", pending: false, guardianEmail: null };
+  if (minAge !== 0 && years < minAge) return { ok: false, error: underageMessage(minAge) };
+  if (years >= ADULT_AGE) return { ok: true, band: "18+", pending: false, guardianEmail: null };
   const band = ageBand(input.birthIso, input.todayIso);
-  if (band !== "13-15" && band !== "16-17") return { ok: false, error: underageMessage(minAge) };
+  if (band === "under-13" && minAge !== 0) return { ok: false, error: underageMessage(minAge) };
+  if (band !== "under-13" && band !== "13-15" && band !== "16-17") return { ok: false, error: underageMessage(minAge) };
   const guardianError = guardianEmailError(input.email, input.guardianEmail ?? "");
   if (guardianError) return { ok: false, error: guardianError };
   return {

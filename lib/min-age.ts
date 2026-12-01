@@ -1,21 +1,24 @@
-/** Account floor. 13 keeps the guardian flow. 18 refuses anyone younger. */
-export type MinimumAge = 13 | 18;
+/** Account floor. 0 is no floor. 13 keeps the guardian flow. 18 refuses anyone younger. */
+export type MinimumAge = 0 | 13 | 18;
 
 export const UNDERAGE_AT_13 = "You must be 13 or older to create an account.";
 export const UNDERAGE_AT_18 = "You must be 18 or older to create an account.";
 
 /**
- * Unset means 13, so current behaviour stays. Only 13 and 18 are accepted.
- * Anything else fails safe to 18 and logs a warning.
+ * No floor: empty, 0, 00, or the words none and nenhum in any case.
+ * 13 and 18 are the other accepted values.
+ * Anything else is invalid and fails closed to 18.
  */
 export function parseMinimumAge(
   raw: string | undefined | null,
   warn: (message: string) => void = console.warn,
 ): MinimumAge {
   const text = (raw ?? "").trim();
-  if (text === "" || text === "13") return 13;
+  const key = text.toLowerCase();
+  if (key === "" || key === "0" || key === "00" || key === "none" || key === "nenhum") return 0;
+  if (text === "13") return 13;
   if (text === "18") return 18;
-  warn(`GSR_MIN_AGE must be 13 or 18. "${text}" is not allowed, so the minimum age is 18.`);
+  warn(`GSR_MIN_AGE must be 0, 13, 18, none, or nenhum. "${text}" is not allowed, so the minimum age is 18.`);
   return 18;
 }
 
@@ -25,7 +28,7 @@ export function readMinimumAge(env: NodeJS.ProcessEnv = process.env): MinimumAge
 }
 
 export function guardiansOpen(minAge: MinimumAge): boolean {
-  return minAge === 13;
+  return minAge !== 18;
 }
 
 export function underageMessage(minAge: MinimumAge): string {

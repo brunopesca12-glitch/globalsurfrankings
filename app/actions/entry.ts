@@ -21,7 +21,7 @@ import type { Locale } from "@/lib/locale-path";
 import { TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
 import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
-import { accountAgeGate, saoPauloToday } from "@/lib/age";
+import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
@@ -147,7 +147,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
   const catalogue = theme ? themeBySlug(theme.slug) : undefined;
   if (!theme || !catalogue) return stop("Choose an event from the season.");
-  const minorEntrant = access.band === "13-15" || access.band === "16-17";
+  const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
   const confirmed = entryConfirmationDecision({
     surfer: formData.get("surfer"),
     unpublished: formData.get("unpublished"),

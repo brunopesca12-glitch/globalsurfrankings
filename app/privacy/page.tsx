@@ -154,9 +154,7 @@ export default function PrivacyPage() {
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Children</h2>
-        {adultsOnly ? (
-          <p>You must be 18 or older. We do not open an account for anyone under 18.</p>
-        ) : (
+        {adultsOnly ? null : (
           <>
             <p>
               You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 15 and ages 16 to 17 need

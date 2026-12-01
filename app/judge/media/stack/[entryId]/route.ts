@@ -7,6 +7,7 @@ import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
+import { bandNeedsGuardian } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 export async function GET(request: Request, { params }: { params: Promise<{ entryId: string }> }) {
@@ -44,7 +45,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
   });
   const decision = judgeVideoDecision({
     entryId,
-    minor: access.band === "13-15" || access.band === "16-17",
+    minor: access.band != null && bandNeedsGuardian(access.band),
     ballots: [ballot],
   });
   if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, entryId);

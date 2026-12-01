@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GUARDIAN_EMAIL_MESSAGE, MINOR_SIGNUP_FIELDS, UNDERAGE_MESSAGE, ageBand, decideSignup, meetsMinimumAge } from "@/lib/age";
+import { GUARDIAN_EMAIL_MESSAGE, MINOR_SIGNUP_FIELDS, UNDERAGE_MESSAGE, ageBand, bandNeedsGuardian, decideSignup, meetsMinimumAge } from "@/lib/age";
 import { anonymizeCommit, blobUrlsToDelete } from "@/lib/erasure";
 import { abandonedUploadAgeMs } from "@/lib/cleanup";
 import { planDobCorrection } from "@/lib/dob-correction";
@@ -424,13 +425,36 @@ describe("compliance follow-up", () => {
   });
 
   it("re-runs age bands when the desk changes a date of birth", () => {
+    expect(bandNeedsGuardian("under-13")).toBe(true);
+    for (const file of [
+      "app/actions/entry.ts",
+      "app/enter/page.tsx",
+      "app/judge/media/watch/[entryId]/route.ts",
+      "app/judge/media/[ballotId]/[side]/route.ts",
+      "app/judge/media/stack/[entryId]/route.ts",
+    ]) {
+      expect(readFileSync(file, "utf8")).toContain("bandNeedsGuardian");
+    }
+    const underFloor = {
+      previousIso: "2000-01-01",
+      nextIso: "2015-01-01",
+      todayIso: TODAY,
+      hasGuardianConsent: true,
+      reason: "wrong date",
+    };
+    expect(readFileSync("app/actions/profile.ts", "utf8")).toContain("minAge: readMinimumAge()");
+    expect(planDobCorrection({ ...underFloor, minAge: 13 }).outcome).toBe("erase");
+    expect(planDobCorrection({ ...underFloor, minAge: 18 }).outcome).toBe("erase");
+    expect(planDobCorrection({ ...underFloor, minAge: 0, hasGuardianConsent: false }).outcome).toBe("pending");
+    expect(planDobCorrection({ ...underFloor, minAge: 0 })).toEqual({ outcome: "keep", signedUpMinor: true });
     expect(
       planDobCorrection({
         previousIso: "2000-01-01",
-        nextIso: "2015-01-01",
+        nextIso: "2010-11-28",
         todayIso: TODAY,
-        hasGuardianConsent: false,
+        hasGuardianConsent: true,
         reason: "wrong date",
+        minAge: 18,
       }).outcome,
     ).toBe("erase");
     expect(

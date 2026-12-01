@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
+import { bandNeedsGuardian } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
@@ -99,7 +100,7 @@ export default async function EnterPage() {
           blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
           locale={locale}
-          minor={access.band === "13-15" || access.band === "16-17"}
+          minor={access.band != null && bandNeedsGuardian(access.band)}
           afterStepOne={
             <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
               <span className="font-serif text-lg">{t.judge}</span>
