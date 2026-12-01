@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SponsorContact } from "@/components/SponsorContact";
 import { languageAlternates } from "@/lib/alternates";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 
@@ -83,7 +82,12 @@ export default function SponsorsPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">How to talk to us</h2>
         <div className="mt-3 leading-relaxed text-ink/80">
-          <SponsorContact />
+          <p>
+            Partnerships:{" "}
+            <a className="text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+              partnerships@gsr.surf
+            </a>
+          </p>
         </div>
       </section>
 

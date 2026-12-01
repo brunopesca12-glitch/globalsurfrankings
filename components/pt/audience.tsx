@@ -210,7 +210,12 @@ export function PtSponsors() {
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Como falar com a gente</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">O canal de parcerias será anunciado nesta página.</p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          Parcerias:{" "}
+          <a className="text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+            partnerships@gsr.surf
+          </a>
+        </p>
       </section>
       <Nav />
     </article>

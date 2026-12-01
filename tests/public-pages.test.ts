@@ -75,15 +75,13 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("12:00 São Paulo time");
   });
 
-  it("does not show a partnerships address while the form flag is off", () => {
-    const visible = `${sponsors}\n${faq}`;
-    expect(sponsors).toContain("The partnerships channel will be announced on this page.");
+  it("shows the partnerships address as a mailto and no form", () => {
+    expect(sponsors).toContain("Partnerships:");
+    expect(sponsors).toContain('href="mailto:partnerships@gsr.surf"');
     expect(faq).toContain("The partnerships channel will be announced on this page.");
-    expect(visible).not.toMatch(/partners@|sponsors@/i);
+    expect(faq).not.toContain("mailto:");
     expect(sponsors).not.toContain("<form");
-    expect(sponsors).not.toContain("mailto:");
     expect(sponsors).not.toContain("never an auction");
-    expect(sponsors).not.toMatch(/@gsr\.surf/i);
   });
 
   it("tells a surfer how entry, age, identity, verdicts, and receipts work", () => {
