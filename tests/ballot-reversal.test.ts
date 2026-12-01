@@ -192,7 +192,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       },
       include: { athlete: true },
     });
-    async function sealedBallot(tag: string, athleteId: string) {
+    async function sealedBallot(tag: string, athleteId: string, sealedAt = new Date("2026-12-06T20:00:00.000Z")) {
       const entry = await prisma!.entry.create({
         data: {
           athleteId,
@@ -218,7 +218,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
           status: "SEALED",
           hi: 1,
           place: 1,
-          sealedAt: new Date("2026-12-06T20:00:00.000Z"),
+          sealedAt,
         },
       });
     }
@@ -249,7 +249,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       data: { status: "SEALED", place: 1, sealedAt: new Date("2026-12-06T20:00:00.000Z") },
     });
     expect(await undoStackPlacement(judge.id, open.id, still)).toBe("used");
-    const shut = await sealedBallot("shut", other.athlete!.id);
+    const shut = await sealedBallot("shut", other.athlete!.id, new Date("2026-12-06T23:30:00.000Z"));
     const turned = new Date("2026-12-07T00:00:20.000Z");
     expect(await undoStackPlacement(judge.id, shut.id, turned)).toBe("closed");
     const kept = await prisma.ballot.findUnique({ where: { id: shut.id } });

@@ -12,16 +12,16 @@ const prefix = `flow-test-${Date.now()}`;
 
 async function ensureSeason() {
   if (!prisma) return;
-  const existing = await prisma.season.findUnique({ where: { vintage: 2027 } });
+  const existing = await prisma.season.findUnique({ where: { vintage: 2040 } });
   if (existing) return existing;
   try {
   return await prisma.season.create({
     data: {
-      vintage: 2027,
-      name: "Season One",
-      startsOn: new Date("2027-01-01"),
-      endsOn: new Date("2027-10-31"),
-      ageAsOf: new Date("2027-10-31"),
+      vintage: 2040,
+      name: "Season Fourteen",
+      startsOn: new Date("2039-11-01"),
+      endsOn: new Date("2040-10-31"),
+      ageAsOf: new Date("2040-10-31"),
       themes: {
         create: {
           slug: "best-tube",
@@ -41,7 +41,7 @@ async function ensureSeason() {
   });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return prisma.season.findUnique({ where: { vintage: 2027 } });
+      return prisma.season.findUnique({ where: { vintage: 2040 } });
     }
     throw error;
   }
@@ -50,7 +50,7 @@ async function ensureSeason() {
 describe.skipIf(!local)("judge assignment on a local database", () => {
   const previousNow = process.env.GSR_TEST_NOW;
   beforeAll(() => {
-    process.env.GSR_TEST_NOW = "2027-06-15T15:00:00.000Z";
+    process.env.GSR_TEST_NOW = "2040-06-15T15:00:00.000Z";
   });
   afterAll(async () => {
     if (previousNow == null) delete process.env.GSR_TEST_NOW;
