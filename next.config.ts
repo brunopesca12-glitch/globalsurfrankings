@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
       { source: "/pt/guardian/:path*", headers: guardian },
     ];
   },
+  async redirects() {
+    const bare = ["/lineup", "/videos", "/calendar", "/hashboards", "/judge"];
+    return bare.flatMap((path) => [
+      { source: `/pt${path}`, destination: path, permanent: false },
+      { source: `/pt${path}/:path*`, destination: `${path}/:path*`, permanent: false },
+    ]);
+  },
   experimental: {
     globalNotFound: true,
     serverActions: {

@@ -114,7 +114,7 @@ export async function Header() {
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper md:hidden" aria-label="Primary">
         <div className="grid grid-cols-4">
           {HEADER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="px-1 py-3 text-center text-xs text-ink/80">
+            <LocaleHref key={link.href} href={link.href} className="flex min-h-11 items-center justify-center px-1 text-center text-xs text-ink/80">
               {itemLabel(link.href)}
             </LocaleHref>
           ))}
