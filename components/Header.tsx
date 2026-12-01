@@ -47,16 +47,10 @@ async function loadViewer(): Promise<HeaderViewer> {
 }
 
 const NAV_KEY = {
-  "/lineup": "lineup",
-  "/videos": "videos",
-  "/calendar": "calendar",
   "/ranking": "rankings",
-  "/hashboards": "hashboards",
-  "/about": "about",
-  "/sponsors": "sponsors",
-  "/surfers": "surfers",
-  "/judges": "judges",
-  "/faq": "faq",
+  "/lineup": "submissions",
+  "/judge": "judge",
+  "/about": "howItWorks",
 } as const;
 
 export async function Header() {
@@ -64,63 +58,68 @@ export async function Header() {
   const t = copy(locale);
   const viewer = await loadViewer();
 
+  const pending = viewer.signedIn && viewer.judge?.college ? viewer.judge.pending : 0;
+  const itemLabel = (href: (typeof HEADER_LINKS)[number]["href"]) => {
+    const label = t[NAV_KEY[href]];
+    return href === "/judge" && pending > 0 ? `${label} (${pending})` : label;
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
-        <LocaleHref href="/" className="mr-auto flex items-baseline gap-2">
-          <span className="font-serif text-2xl tracking-tight">GSR</span>
-          <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 sm:inline">Global Surf Rankings</span>
-        </LocaleHref>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+    <>
+      <header className="sticky top-0 z-40 border-b border-line bg-paper">
+        <div className="mx-auto flex max-w-6xl flex-nowrap items-center gap-x-4 px-4 py-3 md:gap-x-6 md:px-5 md:py-4">
+          <LocaleHref href="/" className="mr-auto flex shrink-0 items-baseline gap-2">
+            <span className="font-serif text-2xl tracking-tight">GSR</span>
+            <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 lg:inline">Global Surf Rankings</span>
+          </LocaleHref>
+          <nav className="hidden items-center gap-x-4 text-sm md:flex" aria-label="Primary">
+            {HEADER_LINKS.map((link) => (
+              <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
+                {itemLabel(link.href)}
+              </LocaleHref>
+            ))}
+          </nav>
+          <LocaleSwitch />
+          <div className="flex shrink-0 items-center gap-3 text-sm">
+            {viewer.signedIn ? (
+              <>
+                <Link href="/profile" className="hover:text-ocean">
+                  {t.profile}
+                </Link>
+                {viewer.role === "ADMIN" ? (
+                  <>
+                    <Link href="/admin/judge" className="hover:text-ocean">
+                      {t.admin}
+                    </Link>
+                    <Link href="/admin/review" className="hover:text-ocean">
+                      {t.review}
+                    </Link>
+                  </>
+                ) : null}
+                <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} />
+              </>
+            ) : (
+              <>
+                <LocaleHref href="/sign-in" className="hover:text-ocean">
+                  {t.signIn}
+                </LocaleHref>
+                <LocaleHref href="/sign-up" className="bg-ocean px-3 py-1.5 text-paper">
+                  {t.create}
+                </LocaleHref>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper md:hidden" aria-label="Primary">
+        <div className="grid grid-cols-4">
           {HEADER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
-              {t[NAV_KEY[link.href]]}
+            <LocaleHref key={link.href} href={link.href} className="px-1 py-3 text-center text-xs text-ink/80">
+              {itemLabel(link.href)}
             </LocaleHref>
           ))}
-        </nav>
-        <LocaleSwitch />
-        <div className="flex items-center gap-3 text-sm">
-          {viewer.signedIn ? (
-            <>
-              <LocaleHref href="/enter" className="hover:text-ocean">
-                {t.enter}
-              </LocaleHref>
-              <Link href="/my-waves" className="hover:text-ocean">
-                {t.myWaves}
-              </Link>
-              {viewer.judge?.college ? (
-                <Link href="/judge" className="hover:text-ocean">
-                  {t.judge}
-                  {viewer.judge.pending > 0 ? ` (${viewer.judge.pending})` : ""}
-                </Link>
-              ) : null}
-              <Link href="/profile" className="hover:text-ocean">
-                {t.profile}
-              </Link>
-              {viewer.role === "ADMIN" ? (
-                <>
-                  <Link href="/admin/judge" className="hover:text-ocean">
-                    {t.admin}
-                  </Link>
-                  <Link href="/admin/review" className="hover:text-ocean">
-                    {t.review}
-                  </Link>
-                </>
-              ) : null}
-              <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} />
-            </>
-          ) : (
-            <>
-              <LocaleHref href="/sign-in" className="hover:text-ocean">
-                {t.signIn}
-              </LocaleHref>
-              <LocaleHref href="/sign-up" className="bg-ocean px-3 py-1.5 text-paper">
-                {t.signUp}
-              </LocaleHref>
-            </>
-          )}
         </div>
-      </div>
-    </header>
+      </nav>
+    </>
   );
 }

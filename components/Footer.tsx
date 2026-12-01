@@ -5,6 +5,9 @@ import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
 import { SEASON_ONE } from "@/lib/seasons";
 
 const FOOTER_KEY = {
+  "/videos": "videos",
+  "/calendar": "calendar",
+  "/hashboards": "hashboards",
   "/sponsors": "sponsors",
   "/surfers": "surfers",
   "/judges": "judges",

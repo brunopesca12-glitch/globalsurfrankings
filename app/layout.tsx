@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang}>
       <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>
         <Header />
-        <main>{children}</main>
+        <main className="pb-16 md:pb-0">{children}</main>
         <Footer />
       </body>
     </html>
