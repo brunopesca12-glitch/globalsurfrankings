@@ -9,6 +9,7 @@ import { judgeVideoDecision, openPairEntryIds, PRIVATE_NO_STORE } from "@/lib/ju
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
+import { bandNeedsGuardian } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 function withPrivate(response: Response): Response {
@@ -41,7 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
     signedUpMinor: entry.athlete.user.signedUpMinor,
     publicOptIn: entry.athlete.user.publicOptIn,
   });
-  const minor = access.band === "13-15" || access.band === "16-17";
+  const minor = access.band != null && bandNeedsGuardian(access.band);
   const ballots = await prisma.ballot.findMany({
     where: { userId: session.user.id },
     select: { id: true, status: true, entryId: true, boardEntryIds: true, lo: true, hi: true },

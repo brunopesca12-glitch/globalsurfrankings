@@ -50,8 +50,13 @@ export function ageBand(birthIso: string, onIso: string): AgeBand | null {
   return "18+";
 }
 
+/**
+ * 13–17 already need a guardian. Under 13 uses that same path.
+ * LGPD art. 14 §1 is the basis Kai cited: a child's data needs a parent's or guardian's specific consent.
+ * No separate under-13 sentence has been approved.
+ */
 export function bandNeedsGuardian(band: AgeBand): boolean {
-  return band === "13-15" || band === "16-17";
+  return band === "under-13" || band === "13-15" || band === "16-17";
 }
 
 /** Entry and upload both use this. Pass `minAge` in tests; otherwise the flag is read. */

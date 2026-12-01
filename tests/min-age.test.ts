@@ -18,6 +18,11 @@ describe("GSR_MIN_AGE", () => {
     expect(parseMinimumAge("", warn)).toBe(0);
     expect(parseMinimumAge("  ", warn)).toBe(0);
     expect(parseMinimumAge("0", warn)).toBe(0);
+    expect(parseMinimumAge("00", warn)).toBe(0);
+    expect(parseMinimumAge("none", warn)).toBe(0);
+    expect(parseMinimumAge("NONE", warn)).toBe(0);
+    expect(parseMinimumAge("nenhum", warn)).toBe(0);
+    expect(parseMinimumAge("Nenhum", warn)).toBe(0);
     expect(parseMinimumAge("13", warn)).toBe(13);
     expect(parseMinimumAge("18", warn)).toBe(18);
     expect(warnings).toEqual([]);
