@@ -116,8 +116,12 @@ describe("Portuguese public pages", () => {
     expect(pages[3]).toContain("Maior Onda Remada");
     expect(pages[4]).toContain("Maior Onda Remada");
     expect(pages[5]).toContain("Maior Onda Remada");
-    expect(pages[5]).toContain("A Maior Onda Remada é aberta a partir dos 18 anos.");
-    expect(pages[8]).toContain("A Maior Onda Remada é aberta a partir dos 18 anos.");
+    const secondModality = "Não há uma segunda modalidade de Maior Onda Remada.";
+    expect(pages[3].replace(/\s+/g, " ")).toContain(secondModality);
+    expect(pages[5].replace(/\s+/g, " ")).toContain(secondModality);
+    expect(pages[5]).toContain("Maior Onda Remada é aberta a partir dos 18 anos.");
+    expect(pages[8]).toContain("Maior Onda Remada é aberta a partir dos 18 anos.");
+    for (const page of pages) expect(page).not.toContain("A Maior Onda Remada");
     expect(pages[4]).toContain("arquivo original da câmera, inteiro, sem cortes");
     const enTerms = html(createElement(TermsPage));
     const enPrivacy = html(createElement(PrivacyPage));
