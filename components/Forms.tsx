@@ -11,7 +11,6 @@ import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_SLUG } from "@/lib/big-wave";
-import { dutyStatusLine } from "@/lib/tribunal";
 import { confirmationLabel } from "@/lib/entry-confirmations";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
@@ -329,7 +328,6 @@ export type ThemeOption = {
 
 export function EntryForm({
   themes,
-  pendingBallots,
   usedSlugs,
   poolChoiceLabel,
   blobUpload = false,
@@ -339,7 +337,6 @@ export function EntryForm({
   afterStepOne = null,
 }: {
   themes: ThemeOption[];
-  pendingBallots: number;
   usedSlugs: readonly string[];
   poolChoiceLabel: string;
   /** When set, large files go straight to storage instead of through the server. */
@@ -435,14 +432,6 @@ export function EntryForm({
     <form action={action} className="space-y-4" onSubmit={handleSubmit}>
       <ErrorNote message={localError ?? state.error} />
       <input type="hidden" name="locale" value={locale} />
-      {localError || state.error ? null : pendingBallots > 0 ? (
-        <p className="border border-line bg-white px-3 py-2 text-sm">
-          {dutyStatusLine(pendingBallots)}{" "}
-          <Link href="/judge" className="text-ocean">
-            Open the queue
-          </Link>
-        </p>
-      ) : null}
       {localError || state.error ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
           You already entered a wave in {selected.name} this week.

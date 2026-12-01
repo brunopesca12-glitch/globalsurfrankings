@@ -101,8 +101,8 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Julgamento</h2>
         <p>
-          Para ser julgado, você julga. Um envio entra no veredito de segunda quando a fila da semana está completa.
-          Você compara ondas. Você não compara a sua própria divisão nem a de um colega de clube declarado. A tela não
+          Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
+          Você compara ondas. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a da sua turma (crew) ou de um colega de clube declarado, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. Como um resultado se confirma será publicado nas{" "}
           <Link href="/pt/rules" className="text-ocean hover:underline">
