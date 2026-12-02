@@ -62,6 +62,12 @@ export default function TermsPage() {
               the guardian&apos;s name, the relationship, and the terms version — even if the account is later deleted.
               We do not copy that acceptance onto your account.
             </p>
+            <p>
+              Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments
+              for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other
+              surfers&apos; waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens,
+              including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.
+            </p>
           </>
         )}
       </section>

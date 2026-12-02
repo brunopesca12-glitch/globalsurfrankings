@@ -351,6 +351,12 @@ export function PtSurfers() {
           revisão humana. Uma checagem automática dos quadros do arquivo será ligada depois. Se essa verificação não
           estiver configurada, a onda ainda é aceita e marcada para análise.
         </p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos
+          selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam
+          ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros
+          menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.
+        </p>
       </section>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Maior Onda Remada</h2>
@@ -482,7 +488,7 @@ export function PtFaq() {
           semana corre {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores pontos semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
-          divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Um pseudônimo
+          divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
           é permitido. Não há KYC. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, como as comparações saíram e hashes que você

@@ -64,6 +64,13 @@ export function PtTerms() {
               vínculo e a versão dos termos — mesmo se a conta for apagada depois. Não copiamos esse aceite para a sua
               conta.
             </p>
+            <p>
+              Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três
+              julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os
+              julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de
+              adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os
+              Termos.
+            </p>
           </>
         )}
       </section>
