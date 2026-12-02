@@ -238,6 +238,8 @@ describe("public audience pages", () => {
     const duel = readFileSync("components/DuelStage.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
     expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<GuestEye"));
+    expect(page).toContain("guest.length > 0");
+    expect(readFileSync("app/pt/page.tsx", "utf8")).toContain("guest.length > 0");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");
     expect(page).toContain("Meanwhile, compare two waves.");
@@ -263,8 +265,12 @@ describe("public audience pages", () => {
     expect(en).toContain("GSR is the weekly global surf ranking by video submission.");
     expect(en).toContain(`Season One opens ${enDate}. Be the first.`);
     expect(en).toContain("Submit 1 wave");
-    expect(en).toContain("Judge 3");
+    expect(en).toContain("Judge 3 waves from other surfers");
     expect(en).toContain("Join the ranking");
+    expect(en).toContain("max-w-2xl");
+    const aboutAt = en.indexOf(">How It Works<");
+    expect(en.slice(en.lastIndexOf("<a", aboutAt), aboutAt)).toContain("min-h-11");
+    expect(en.slice(en.lastIndexOf("<a", aboutAt), aboutAt)).toContain("border");
     expect(en).toContain('href="/sign-up"');
     expect(en).toContain("Create account — free");
     const signUpAt = en.indexOf('href="/sign-up"');
@@ -275,8 +281,10 @@ describe("public audience pages", () => {
     expect(pt).toContain("A GSR é o ranking mundial semanal do surfe por envio de vídeo.");
     expect(pt).toContain(`A Season One abre em ${ptDate}. Seja o primeiro.`);
     expect(pt).toContain("Envie 1 onda");
-    expect(pt).toContain("Julgue 3");
+    expect(pt).toContain("Julgue 3 ondas de outros surfistas");
     expect(pt).toContain("Entre no ranking");
+    const aboutPt = pt.indexOf(">Como funciona<");
+    expect(pt.slice(pt.lastIndexOf("<a", aboutPt), aboutPt)).toContain("min-h-11");
     expect(pt).toContain('href="/pt/sign-up"');
     expect(pt).toContain("Criar conta — grátis");
 

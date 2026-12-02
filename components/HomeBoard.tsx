@@ -89,7 +89,7 @@ export function HomeBoard({
       <section className="bg-paper pb-24 md:pb-8">
         <div className="mx-auto flex max-w-3xl flex-col px-5 pt-6 md:max-w-5xl md:px-10 md:pt-10">
           <h1 className="max-w-4xl font-serif text-4xl leading-tight text-ink md:text-5xl">{promise}</h1>
-          <p className="mt-3 max-w-xl text-lg leading-relaxed text-ink/75">{t.homeSupport}</p>
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink/75">{t.homeSupport}</p>
           <div className="mt-6 flex flex-col items-stretch gap-3 md:flex-row md:items-center">
             <Link
               href={submitHref}
@@ -135,13 +135,14 @@ export function HomeBoard({
               </ol>
             </div>
           )}
+          <Link
+            href={aboutHref}
+            className="mt-6 inline-flex min-h-11 w-fit items-center justify-center self-start rounded-full border border-ink/40 px-6 text-base text-ink"
+          >
+            {t.howItWorks}
+          </Link>
         </div>
       </section>
-      <p className="mx-auto max-w-5xl px-5 py-8 text-sm">
-        <Link href={aboutHref} className="text-ocean">
-          {t.howItWorks}
-        </Link>
-      </p>
     </>
   );
 }

@@ -32,7 +32,7 @@ export default async function HomePage() {
   return (
     <>
       <HomeBoard locale="en" signedIn={Boolean(session?.user)} editions={editions} />
-      {guest ? (
+      {guest && guest.length > 0 ? (
         <section id="duel" className="scroll-mt-24 border-t border-line">
           <div className="mx-auto max-w-3xl px-5 pt-10">
             <h2 className="font-serif text-3xl">Meanwhile, compare two waves.</h2>
