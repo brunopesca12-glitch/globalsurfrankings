@@ -146,9 +146,13 @@ export function localeSwitchTarget(current: string, locale: Locale): string {
   return `${nextPath}${url.search}`;
 }
 
-/** Keep a link inside /pt when that path has a Portuguese page. Other links stay put. */
-export function localeHref(path: string, currentPath: string): string {
-  if (!isPtPath(currentPath)) return path;
+/**
+ * Keep a link inside /pt when that path has a Portuguese page.
+ * A Portuguese screen whose URL has no /pt prefix (/judge, /lineup, /profile)
+ * still counts: the cookie already selected Portuguese. Pages with no twin stay put.
+ */
+export function localeHref(path: string, currentPath: string, locale: Locale = "en"): string {
+  if (!isPtPath(currentPath) && locale !== "pt") return path;
   const bare = barePath(path);
   if (!(LOCALE_PATHS as readonly string[]).includes(bare)) return path;
   return toLocale(bare, "pt");
