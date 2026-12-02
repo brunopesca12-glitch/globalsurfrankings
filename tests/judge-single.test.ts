@@ -68,6 +68,14 @@ describe("single-video seat", () => {
     expect(ptSeat).toContain(pt.saveComparison);
     expect(enSeat).not.toContain(pt.saveComparison);
     expect(ptSeat).not.toContain(en.saveComparison);
+    expect(en.watchWave).toBe("Watch the wave through.");
+    expect(pt.watchWave).toBe("Assista a onda até o fim.");
+    expect(en.watchA).toBe("Watch A through.");
+    expect(pt.watchA).toBe("Assista A até o fim.");
+    expect(enSeat).toContain(en.watchWave);
+    expect(ptSeat).toContain(pt.watchWave);
+    expect(enSeat).not.toContain(en.watchA);
+    expect(ptSeat).not.toContain(pt.watchA);
   });
 
   it("keeps the A badge and the comparison caption when two waves are on screen", () => {
@@ -83,6 +91,10 @@ describe("single-video seat", () => {
     expect(enLive).toContain(en.waveB);
     expect(ptLive).toContain(pt.waveA);
     expect(ptLive).toContain(pt.waveB);
+    expect(enLive).toContain("Watch A through.");
+    expect(ptLive).toContain("Assista A até o fim.");
+    expect(enLive).not.toContain("Watch the wave through.");
+    expect(ptLive).not.toContain("Assista a onda até o fim.");
   });
 
   it("still saves a seat with the existing comparison label", () => {
@@ -92,6 +104,7 @@ describe("single-video seat", () => {
     expect(feed).toContain("{t.compare}");
     expect(feed).toContain("onClick={seat}");
     expect(feed).toContain("{t.saveComparison}");
+    expect(feed).toContain('card.kind === "seat" ? t.watchWave : showing === "A" ? t.watchA : t.watchB');
     expect(feed).toContain("voteSeat(card.ballotId)");
     const guest = source.slice(source.indexOf("export function GuestEye"));
     expect(guest).toContain('font-serif text-6xl">{showing}</p>');
