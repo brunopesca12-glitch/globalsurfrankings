@@ -330,10 +330,12 @@ export function JudgeFeed({
           </p>
         ) : null}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07161c]/80 to-transparent" />
-        <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>
-        <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs uppercase tracking-[0.22em] text-[#f4efe6]/80">
-          {t.compare}
-        </p>
+        {card.kind === "seat" ? null : <p className="pointer-events-none absolute left-4 top-4 font-serif text-6xl">{showing}</p>}
+        {card.kind === "seat" ? null : (
+          <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs uppercase tracking-[0.22em] text-[#f4efe6]/80">
+            {t.compare}
+          </p>
+        )}
       </div>
       <div className="space-y-2 px-3 pb-5 pt-3">
         {note ? (
