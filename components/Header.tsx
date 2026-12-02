@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { HEADER_LINKS } from "@/lib/public-site";
 
 type HeaderViewer =
@@ -73,6 +74,14 @@ export async function Header() {
             <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 lg:inline">Global Surf Rankings</span>
           </LocaleHref>
           <nav className="hidden items-center gap-x-4 text-sm md:flex" aria-label="Primary">
+            {viewer.signedIn ? (
+              <Link
+                href={keepPtPath("/enter", locale)}
+                className="inline-flex min-h-11 items-center bg-ocean px-3 text-paper"
+              >
+                {t.submitWave}
+              </Link>
+            ) : null}
             {HEADER_LINKS.map((link) => (
               <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
                 {itemLabel(link.href)}
@@ -112,7 +121,15 @@ export async function Header() {
         </div>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper md:hidden" aria-label="Primary">
-        <div className="grid grid-cols-4">
+        <div className={`grid ${viewer.signedIn ? "grid-cols-5" : "grid-cols-4"}`}>
+          {viewer.signedIn ? (
+            <Link
+              href={keepPtPath("/enter", locale)}
+              className="flex min-h-11 items-center justify-center bg-ocean px-1 text-center text-xs leading-tight text-paper"
+            >
+              {t.submitWave}
+            </Link>
+          ) : null}
           {HEADER_LINKS.map((link) => (
             <LocaleHref key={link.href} href={link.href} className="flex min-h-11 items-center justify-center px-1 text-center text-xs text-ink/80">
               {itemLabel(link.href)}
