@@ -47,25 +47,27 @@ function tabs(page: string): number {
   return page.match(/role="tab"/g)?.length ?? 0;
 }
 
-const EMPTY_NAMES = THEMES.map((theme) => theme.name);
-
 describe("home ranking tabs", () => {
-  it("keeps the Season One card when no modality has a result", () => {
+  it("shows the example ranking and the season strip when no modality has a result", () => {
     const en = html(createElement(HomeBoard, { locale: "en", signedIn: false, editions: new Map() }));
     const pt = html(createElement(HomeBoard, { locale: "pt", signedIn: false, editions: new Map() }));
-    const enDate = seasonStatus(new Date(), "en").date;
     const ptDate = seasonStatus(new Date(), "pt").date;
-    expect(tabs(en)).toBe(0);
-    expect(tabs(pt)).toBe(0);
-    expect(en).toContain(`Season One opens ${enDate}. Be the first.`);
-    expect(pt).toContain(`A Season One abre em ${ptDate}. Seja o primeiro.`);
-    for (const name of EMPTY_NAMES) {
-      expect(en).not.toContain(name);
-      expect(pt).not.toContain(THEMES.find((theme) => theme.name === name)!.namePt);
+    expect(tabs(en)).toBe(THEMES.length);
+    expect(tabs(pt)).toBe(THEMES.length);
+    expect(en).toContain("Example layout. No real data yet.");
+    expect(en).toContain("Surfer");
+    expect(en).toContain("Season One opens on January 1, 2027.");
+    expect(en).toContain("Be the first.");
+    expect(pt).toContain("Exemplo de layout. Ainda sem dados reais.");
+    expect(pt).toContain(`A Season One abre em ${ptDate}.`);
+    expect(pt).toContain("Seja o primeiro.");
+    for (const theme of THEMES) {
+      expect(en).toContain(theme.name);
+      expect(pt).toContain(theme.namePt);
     }
   });
 
-  it("shows only the modality that has a real result, with no tab bar", () => {
+  it("shows the real row for the open modality and keeps the season strip", () => {
     const en = html(
       createElement(HomeBoard, {
         locale: "en",
@@ -80,24 +82,19 @@ describe("home ranking tabs", () => {
         editions: editions({ "best-tube": "Kai Tubo" }),
       }),
     );
-    expect(tabs(en)).toBe(0);
-    expect(tabs(pt)).toBe(0);
+    expect(tabs(en)).toBe(THEMES.length);
     expect(en).toContain("Best Tube");
     expect(en).toContain("Kai Tube");
-    expect(en).not.toContain("Season One opens");
-    expect(en).not.toContain("Be the first.");
+    expect(en).not.toContain("Example layout. No real data yet.");
+    expect(en).toContain("Season One opens on January 1, 2027.");
+    expect(en).toContain("Be the first.");
     expect(pt).toContain("Melhor Tubo");
     expect(pt).toContain("Kai Tubo");
-    expect(pt).not.toContain("A Season One abre");
-    expect(pt).not.toContain("Seja o primeiro.");
-    for (const theme of THEMES) {
-      if (theme.slug === "best-tube") continue;
-      expect(en).not.toContain(theme.name);
-      expect(pt).not.toContain(theme.namePt);
-    }
+    expect(pt).not.toContain("Exemplo de layout. Ainda sem dados reais.");
+    expect(en).not.toContain("Kai Tubo");
   });
 
-  it("opens a tab only for each modality that has a result", () => {
+  it("renders the selected modality's surfer and leaves the other result on its tab", () => {
     const page = html(
       createElement(HomeBoard, {
         locale: "en",
@@ -105,15 +102,11 @@ describe("home ranking tabs", () => {
         editions: editions({ "best-tube": "Kai Tube", "wave-pool": "Kai Pool" }),
       }),
     );
-    expect(tabs(page)).toBe(2);
+    expect(tabs(page)).toBe(THEMES.length);
     expect(page).toContain("Best Tube");
     expect(page).toContain("Wave Pool");
     expect(page).toContain("Kai Tube");
     expect(page).not.toContain("Kai Pool");
-    expect(page).not.toContain("Season One opens");
-    for (const theme of THEMES) {
-      if (theme.slug === "best-tube" || theme.slug === "wave-pool") continue;
-      expect(page).not.toContain(theme.name);
-    }
+    expect(page).toContain("Season One opens on January 1, 2027.");
   });
 });
