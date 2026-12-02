@@ -7,9 +7,16 @@ import { lightButton, lightCheck, lightCheckBox, lightCheckLink, lightField } fr
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import type { CountryOption } from "@/lib/countries";
 import { copy } from "@/lib/i18n";
-import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
+import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import type { Locale } from "@/lib/locale-path";
-import { EMAIL_TAKEN, type SignupFieldValues } from "@/lib/signup-form";
+import {
+  COUNTRY_REQUIRED,
+  EMAIL_TAKEN,
+  GENDER_REQUIRED,
+  isSignupCountry,
+  signupShownError,
+  type SignupFieldValues,
+} from "@/lib/signup-form";
 
 const field = lightField;
 const button = lightButton;
@@ -19,17 +26,6 @@ const EMPTY: FormState = { error: null };
 function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{message}</p>;
-}
-
-/** The signup refusal stays English in the action. /pt only changes what the form shows. */
-function signupRefusal(message: string | null, locale: Locale): string | null {
-  if (!message || locale !== "pt") return message;
-  return message
-    .replace(UNDERAGE_AT_13, "Você precisa ter 13 anos ou mais para criar uma conta.")
-    .replace(UNDERAGE_AT_18, "Você precisa ter 18 anos ou mais para criar uma conta.")
-    .replace(" Try again in an hour.", " Tente de novo em uma hora.")
-    .replace(EMAIL_TAKEN, "Já existe uma conta com esse e-mail.")
-    .replace("Invalid email or password.", "E-mail ou senha inválidos.");
 }
 
 function useSubmitLock(state: { error: string | null }) {
@@ -48,8 +44,12 @@ function useSubmitLock(state: { error: string | null }) {
   return { locked, guard };
 }
 
-function keptSex(values: SignupFieldValues | undefined): "M" | "W" {
-  return values?.sex === "W" ? "W" : "M";
+function keptSex(values: SignupFieldValues | undefined): "M" | "W" | "" {
+  return values?.sex === "M" || values?.sex === "W" ? values.sex : "";
+}
+
+function keptCountry(values: SignupFieldValues | undefined): string {
+  return values && isSignupCountry(values.country) ? values.country : "";
 }
 
 export function RegisterForm({
@@ -69,8 +69,8 @@ export function RegisterForm({
   const [displayName, setDisplayName] = useState(initialState.values?.displayName ?? "");
   const [email, setEmail] = useState(initialState.values?.email ?? "");
   const [birth, setBirth] = useState(initialState.values?.birthDate ?? "");
-  const [sex, setSex] = useState<"M" | "W">(keptSex(initialState.values));
-  const [country, setCountry] = useState(initialState.values?.country || "BR");
+  const [sex, setSex] = useState<"M" | "W" | "">(keptSex(initialState.values));
+  const [country, setCountry] = useState(keptCountry(initialState.values));
   const [guardianEmail, setGuardianEmail] = useState(initialState.values?.guardianEmail ?? "");
   if (state !== seen) {
     setSeen(state);
@@ -79,7 +79,7 @@ export function RegisterForm({
       setEmail(state.values.email);
       setBirth(state.values.birthDate);
       setSex(keptSex(state.values));
-      setCountry(state.values.country || "BR");
+      setCountry(keptCountry(state.values));
       setGuardianEmail(state.values.guardianEmail);
     }
   }
@@ -90,10 +90,15 @@ export function RegisterForm({
   const t = copy(locale);
   const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   const emailTaken = state.error === EMAIL_TAKEN;
-  const countryValue = countries.some((item) => item.code === country) ? country : "BR";
+  const genderMissing = state.error === GENDER_REQUIRED;
+  const countryMissing = state.error === COUNTRY_REQUIRED;
+  const askToTickAgain = state.error != null && state.values != null;
+  const countryValue = isSignupCountry(country) ? country : "";
   return (
     <form action={(formData) => guard(formData, action)} className="space-y-4">
-      <ErrorNote message={emailTaken ? null : signupRefusal(state.error, locale)} />
+      <ErrorNote
+        message={emailTaken || genderMissing || countryMissing ? null : signupShownError(state.error, locale)}
+      />
       <label className="block text-sm">
         {t.nickname}
         <input
@@ -144,7 +149,7 @@ export function RegisterForm({
         <span className={hint}>{band ? t.birthLocked : t.birthHelp}</span>
       </label>
       {blocked ? (
-        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{signupRefusal(underageMessage(minAge), locale)}</p>
+        <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{signupShownError(underageMessage(minAge), locale)}</p>
       ) : null}
       {minor ? (
         <label className="block text-sm">
@@ -164,28 +169,52 @@ export function RegisterForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           {t.gender}
-          <select className={field} name="sex" value={sex} onChange={(event) => setSex(event.target.value === "W" ? "W" : "M")}>
+          <select
+            className={field}
+            name="sex"
+            value={sex}
+            aria-invalid={genderMissing || undefined}
+            aria-describedby={genderMissing ? "signup-sex-error" : undefined}
+            onChange={(event) => {
+              const next = event.target.value;
+              setSex(next === "M" || next === "W" ? next : "");
+            }}
+          >
+            <option value="">{t.genderPlaceholder}</option>
             <option value="M">{t.men}</option>
             <option value="W">{t.women}</option>
           </select>
+          {genderMissing ? (
+            <span id="signup-sex-error" className="mt-1 block border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">
+              {t.genderRequired}
+            </span>
+          ) : null}
         </label>
         <label className="block text-sm">
           {t.country}
           <select
             className={field}
             name="country"
-            required
             value={countryValue}
+            aria-invalid={countryMissing || undefined}
+            aria-describedby={countryMissing ? "signup-country-error" : undefined}
             onChange={(event) => setCountry(event.target.value)}
           >
+            <option value="">{t.countryPlaceholder}</option>
             {countries.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.name}
               </option>
             ))}
           </select>
+          {countryMissing ? (
+            <span id="signup-country-error" className="mt-1 block border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">
+              {t.countryRequired}
+            </span>
+          ) : null}
         </label>
       </div>
+      {askToTickAgain ? <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{t.tickAgain}</p> : null}
       <label className={lightCheck}>
         <input className={lightCheckBox} type="checkbox" name="rules" required />
         <span className="flex min-w-0 flex-1">

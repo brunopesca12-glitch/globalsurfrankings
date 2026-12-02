@@ -19,7 +19,19 @@ import { rememberAuthLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 
 import { slugify } from "@/lib/slug";
-import { EMAIL_TAKEN, signupFieldValues, type SignupFieldValues } from "@/lib/signup-form";
+import {
+  CHECK_FIELDS,
+  COUNTRY_REQUIRED,
+  EMAIL_TAKEN,
+  GENDER_REQUIRED,
+  GUARDIAN_UNDER_18,
+  isSignupCountry,
+  RULES_REQUIRED,
+  SIGN_IN_FAILED,
+  signupFieldValues,
+  WALLET_MISMATCH,
+  type SignupFieldValues,
+} from "@/lib/signup-form";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type FormState = { error: string | null; values?: SignupFieldValues };
@@ -137,7 +149,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     walletNetwork: String(formData.get("walletNetwork") ?? ""),
     walletAddress: String(formData.get("walletAddress") ?? ""),
   });
-  if (!parsed.success) return keep(formData, "Check the fields. The password needs 8 characters.");
+  if (!parsed.success) return keep(formData, CHECK_FIELDS);
 
   const jar = await cookies();
   const minAge = readMinimumAge();
@@ -167,23 +179,21 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     });
     const guardianBand = guardianUser?.birthDate ? ageBand(guardianUser.birthDate.toISOString().slice(0, 10), today) : null;
     if (guardianBand && guardianBand !== "18+") {
-      return keep(formData, "That guardian email belongs to an account under 18.");
+      return keep(formData, GUARDIAN_UNDER_18);
     }
   }
   const country = (parsed.data.country ?? "").toUpperCase();
-  if (!decision.pending) {
-    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return keep(formData, "Choose a gender division (Men / Women).");
-    if (!/^[A-Z]{2}$/.test(country)) return keep(formData, "Enter a two-letter country code.");
-  }
+  if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return keep(formData, GENDER_REQUIRED);
+  if (!isSignupCountry(country)) return keep(formData, COUNTRY_REQUIRED);
 
   const walletText = decision.pending || !walletFieldEnabled() ? "" : (parsed.data.walletAddress?.trim() ?? "");
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
-    return keep(formData, "That wallet address does not match the network. Paste the public address only.");
+    return keep(formData, WALLET_MISMATCH);
   }
 
   if (formData.get("rules") !== "on") {
-    return keep(formData, "Tick the box to agree to the competition rules.");
+    return keep(formData, RULES_REQUIRED);
   }
   if (!termsBoxChecked(formData.get("terms"))) return keep(formData, TERMS_REQUIRED);
   const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
@@ -197,7 +207,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       email,
       parsed.data.password,
       await signedInDestination(taken, "/judge"),
-      "Account created, but sign-in failed. Try signing in.",
+      SIGN_IN_FAILED,
     );
     return { ...signedIn, values: signupFieldValues(formData) };
   }
@@ -264,7 +274,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
         email,
         parsed.data.password,
         await signedInDestination(existing, "/judge"),
-        "Account created, but sign-in failed. Try signing in.",
+        SIGN_IN_FAILED,
       );
       return { ...signedIn, values: signupFieldValues(formData) };
     }
@@ -275,7 +285,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     email,
     parsed.data.password,
     decision.pending ? "/guardian" : "/enter",
-    "Account created, but sign-in failed. Try signing in.",
+    SIGN_IN_FAILED,
   );
   return { ...created, values: signupFieldValues(formData) };
 }

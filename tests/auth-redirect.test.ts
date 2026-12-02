@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { birthIsoForAge, saoPauloToday } from "@/lib/age";
+import { underageMessage } from "@/lib/min-age";
+import { COUNTRY_REQUIRED, GENDER_REQUIRED } from "@/lib/signup-form";
 
 const db = vi.hoisted(() => ({
   users: new Map<string, { id: string; passwordHash: string; accountStatus: string; birthDate?: Date | null }>(),
@@ -92,6 +94,8 @@ function minorForm(email = "lia@example.com") {
   data.set("email", email);
   data.set("password", "password1");
   data.set("birthDate", birthIsoForAge(16, saoPauloToday()));
+  data.set("sex", "M");
+  data.set("country", "BR");
   data.set("guardianEmail", "parent@example.com");
   data.set("rules", "on");
   data.set("terms", "on");
@@ -145,14 +149,75 @@ describe("sign-up and sign-in landing", () => {
   it("sends a new adult to /enter", async () => {
     await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/enter");
     expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
-    expect(db.created[0]?.athlete).toBeTruthy();
+    expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "M", country: "BR" } });
     expect(db.athleteUserLookups).toBe(0);
     expect(guardianMail).not.toHaveBeenCalled();
+  });
+
+  it("stores Women as W", async () => {
+    const data = adultForm("willa@example.com");
+    data.set("sex", "W");
+    data.set("country", "PT");
+    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/enter");
+    expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "W", country: "PT" } });
+  });
+
+  it("refuses a sign-up without a gender and does not create a user", async () => {
+    const data = adultForm();
+    data.set("sex", "");
+    const result = await register({ error: null }, data);
+    expect(result.error).toBe(GENDER_REQUIRED);
+    expect(result.values).toMatchObject({
+      displayName: "Ada Lima",
+      email: "ada@example.com",
+      birthDate: "1990-06-01",
+      sex: "",
+      country: "BR",
+    });
+    expect(result.values).not.toHaveProperty("password");
+    expect(JSON.stringify(result)).not.toContain("password1");
+    expect(db.created).toHaveLength(0);
+  });
+
+  it("refuses a sign-up whose country is missing or not on the ISO list", async () => {
+    const missing = adultForm("no-country@example.com");
+    missing.set("country", "");
+    const missingResult = await register({ error: null }, missing);
+    expect(missingResult.error).toBe(COUNTRY_REQUIRED);
+    expect(missingResult.values).toMatchObject({ sex: "M", country: "" });
+    expect(db.created).toHaveLength(0);
+
+    const invented = adultForm("invented@example.com");
+    invented.set("country", "EU");
+    const inventedResult = await register({ error: null }, invented);
+    expect(inventedResult.error).toBe(COUNTRY_REQUIRED);
+    expect(inventedResult.values).toMatchObject({ sex: "M", country: "", email: "invented@example.com" });
+    expect(db.created).toHaveLength(0);
+  });
+
+  it("still refuses under 13 before it asks for a gender", async () => {
+    const data = adultForm();
+    data.set("birthDate", birthIsoForAge(10, saoPauloToday()));
+    data.set("sex", "");
+    data.set("country", "");
+    const result = await register({ error: null }, data);
+    expect(result.error).toBe(underageMessage(13));
+    expect(db.created).toHaveLength(0);
   });
 
   it("sends a new adult who signed up in Portuguese to /pt/enter", async () => {
     useRoute("/pt/sign-up");
     await expect(redirectOf(() => register({ error: null }, adultForm("ana@example.com")))).resolves.toBe("/pt/enter");
+  });
+
+  it("refuses a minor sign-up without a gender and does not create a user", async () => {
+    const data = minorForm();
+    data.set("sex", "");
+    const result = await register({ error: null }, data);
+    expect(result.error).toBe(GENDER_REQUIRED);
+    expect(result.values?.country).toBe("BR");
+    expect(db.created).toHaveLength(0);
+    expect(guardianMail).not.toHaveBeenCalled();
   });
 
   it("keeps a new minor on the guardian step", async () => {
