@@ -59,14 +59,14 @@ describe.skipIf(!local)("one reversal against postgres", () => {
   it("reopens a sealed place once and refuses the second reversal", async () => {
     if (!prisma) return;
     const season = await prisma.season.upsert({
-      where: { vintage: 2027 },
+      where: { vintage: 2042 },
       update: {},
       create: {
-        vintage: 2027,
-        name: "Season One",
-        startsOn: new Date("2027-01-01"),
-        endsOn: new Date("2027-10-31"),
-        ageAsOf: new Date("2027-10-31"),
+        vintage: 2042,
+        name: "Reversal 2042",
+        startsOn: new Date("2041-11-01"),
+        endsOn: new Date("2042-10-31"),
+        ageAsOf: new Date("2042-10-31"),
       },
     });
     const theme = await prisma.theme.upsert({
@@ -154,14 +154,14 @@ describe.skipIf(!local)("one reversal against postgres", () => {
   it("reopens once at Sunday 20:59:20 São Paulo and refuses at 21:00:20", async () => {
     if (!prisma) return;
     const season = await prisma.season.upsert({
-      where: { vintage: 2026 },
+      where: { vintage: 2043 },
       update: {},
       create: {
-        vintage: 2026,
-        name: "Preseason",
-        startsOn: new Date("2026-01-01"),
-        endsOn: new Date("2026-12-31"),
-        ageAsOf: new Date("2026-12-31"),
+        vintage: 2043,
+        name: "Reversal 2043",
+        startsOn: new Date("2042-11-01"),
+        endsOn: new Date("2043-10-31"),
+        ageAsOf: new Date("2043-10-31"),
       },
     });
     const theme = await prisma.theme.upsert({
@@ -273,14 +273,14 @@ describe.skipIf(!local)("one reversal against postgres", () => {
   it("undoes a week-9 ballot sealed on Tuesday of week 10 until that Sunday", async () => {
     if (!prisma) return;
     const season = await prisma.season.upsert({
-      where: { vintage: 2026 },
+      where: { vintage: 2043 },
       update: {},
       create: {
-        vintage: 2026,
-        name: "Preseason",
-        startsOn: new Date("2026-01-01"),
-        endsOn: new Date("2026-12-31"),
-        ageAsOf: new Date("2026-12-31"),
+        vintage: 2043,
+        name: "Reversal 2043",
+        startsOn: new Date("2042-11-01"),
+        endsOn: new Date("2043-10-31"),
+        ageAsOf: new Date("2043-10-31"),
       },
     });
     const theme = await prisma.theme.upsert({

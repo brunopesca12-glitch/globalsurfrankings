@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { openFreshComparison } from "@/lib/fresh-ballot";
 import { ensureWeeklyQueue, loadRankSession, saveRankingOrder } from "@/lib/judge-queue";
 import { entryIdFromWatchSrc, rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
@@ -12,39 +12,36 @@ const prefix = `flow-test-${Date.now()}`;
 
 async function ensureSeason() {
   if (!prisma) return;
-  const existing = await prisma.season.findUnique({ where: { vintage: 2040 } });
-  if (existing) return existing;
-  try {
-  return await prisma.season.create({
-    data: {
+  const season = await prisma.season.upsert({
+    where: { vintage: 2040 },
+    update: {},
+    create: {
       vintage: 2040,
       name: "Season Fourteen",
       startsOn: new Date("2039-11-01"),
       endsOn: new Date("2040-10-31"),
       ageAsOf: new Date("2040-10-31"),
-      themes: {
-        create: {
-          slug: "best-tube",
-          name: "Best Tube",
-          namePt: "Best Tube",
-          finaleOn: new Date("2027-10-31"),
-          sortOrder: 1,
-          open: true,
-          junior: false,
-          masters40: true,
-          masters50: false,
-          oceanOnly: false,
-          poolOnly: false,
-        },
-      },
     },
   });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return prisma.season.findUnique({ where: { vintage: 2040 } });
-    }
-    throw error;
-  }
+  await prisma.theme.upsert({
+    where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+    update: {},
+    create: {
+      seasonId: season.id,
+      slug: "best-tube",
+      name: "Best Tube",
+      namePt: "Best Tube",
+      finaleOn: new Date("2027-10-31"),
+      sortOrder: 1,
+      open: true,
+      junior: false,
+      masters40: true,
+      masters50: false,
+      oceanOnly: false,
+      poolOnly: false,
+    },
+  });
+  return season;
 }
 
 describe.skipIf(!local)("judge assignment on a local database", () => {

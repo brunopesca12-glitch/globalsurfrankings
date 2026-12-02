@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { applyBallotComparison, placeOnStack, sealFinishedBallot } from "@/lib/judge-queue";
 import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
@@ -12,45 +12,42 @@ const prefix = `seal-test-${Date.now()}`;
 
 async function ensureSeason() {
   if (!prisma) return;
-  const existing = await prisma.season.findUnique({ where: { vintage: 2027 } });
-  if (existing) return existing;
-  try {
-  return await prisma.season.create({
-    data: {
-      vintage: 2027,
-      name: "Season One",
-      startsOn: new Date("2027-01-01"),
-      endsOn: new Date("2027-10-31"),
-      ageAsOf: new Date("2027-10-31"),
-      themes: {
-        create: {
-          slug: "best-tube",
-          name: "Best Tube",
-          namePt: "Best Tube",
-          finaleOn: new Date("2027-10-31"),
-          sortOrder: 1,
-          open: true,
-          junior: false,
-          masters40: true,
-          masters50: false,
-          oceanOnly: false,
-          poolOnly: false,
-        },
-      },
+  const season = await prisma.season.upsert({
+    where: { vintage: 2041 },
+    update: {},
+    create: {
+      vintage: 2041,
+      name: "Season Fifteen",
+      startsOn: new Date("2040-11-01"),
+      endsOn: new Date("2041-10-31"),
+      ageAsOf: new Date("2041-10-31"),
     },
   });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return prisma.season.findUnique({ where: { vintage: 2027 } });
-    }
-    throw error;
-  }
+  await prisma.theme.upsert({
+    where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+    update: {},
+    create: {
+      seasonId: season.id,
+      slug: "best-tube",
+      name: "Best Tube",
+      namePt: "Best Tube",
+      finaleOn: new Date("2041-10-31"),
+      sortOrder: 1,
+      open: true,
+      junior: false,
+      masters40: true,
+      masters50: false,
+      oceanOnly: false,
+      poolOnly: false,
+    },
+  });
+  return season;
 }
 
 describe.skipIf(!local)("sealing a ballot on a local database", () => {
   const previousNow = process.env.GSR_TEST_NOW;
   beforeAll(() => {
-    process.env.GSR_TEST_NOW = "2027-06-15T15:00:00.000Z";
+    process.env.GSR_TEST_NOW = "2041-06-15T15:00:00.000Z";
   });
   afterAll(async () => {
     if (previousNow == null) delete process.env.GSR_TEST_NOW;
