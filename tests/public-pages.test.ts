@@ -78,7 +78,8 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("Global Surf Rankings presented by Founding Presenter");
     expect(sponsors).not.toContain("the Founding Presenter's name");
     expect(sponsors).not.toContain("[Founding Presenter]");
-    expect(sponsors).toContain("Entry is free.");
+    expect(sponsors).toContain("enters for free");
+    expect(sponsors).not.toContain("Entry is free.");
     expect(sponsors).toContain("Best Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and Wave Pool");
     expect(readFileSync("app/sponsors/page.tsx", "utf8")).toContain(
       'description: "What the Founding Presenter is and how to talk to GSR. Season One has no sponsor."',
@@ -88,7 +89,7 @@ describe("public audience pages", () => {
   it("shows the partnerships address as a mailto and no form", () => {
     expect(sponsors).toContain("Partnerships:");
     expect(sponsors).toContain('href="mailto:partnerships@gsr.surf"');
-    expect(sponsors).toContain(
+    expect(sponsors.replace(/<[^>]+>/g, "")).toContain(
       "To express interest, write to partnerships@gsr.surf. This is not an offer and creates no commitment on either side.",
     );
     expect(faq).toContain("Partnerships: partnerships@gsr.surf");

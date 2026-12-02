@@ -22,7 +22,7 @@ export default function SponsorsPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
-            film of a wave. Entry is free. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
+            film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
             private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
             surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A modality
             is each contest judged on its own, with its own board and its own points. The seven modalities are Best
@@ -45,7 +45,7 @@ export default function SponsorsPage() {
             Founding Presenter presents Global Surf Rankings. Whoever holds it does not own the league, the name, the
             platform, or the intellectual property.
           </p>
-          <p>This page describes the Founding Presenter. There is no price list.</p>
+          <p>No Founding Presenter has been chosen; this page describes the role. There is no price list.</p>
         </div>
       </section>
 
@@ -58,7 +58,7 @@ export default function SponsorsPage() {
           </p>
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
-            the seven modalities, the four divisions, the World&apos;s Best Surfer crown, the Monday board, and the
+            the seven modalities, <Link href="/rules" className="text-ocean hover:underline">the four divisions</Link>, the World&apos;s Best Surfer crown, the Monday board, and the
             site&apos;s presentation.
           </p>
           <p>
@@ -77,7 +77,7 @@ export default function SponsorsPage() {
             board. Season One is the first season: there are no entrant, visit, or reach figures to publish yet, and
             this page does not show any.
           </p>
-          <p>Anyone who enters Season One receives the Founding Season seal. It is the ranking&apos;s founding season.</p>
+          <p>Anyone who enters Season One will receive the Founding Season seal. It is the ranking&apos;s founding season.</p>
         </div>
       </section>
 
@@ -86,13 +86,16 @@ export default function SponsorsPage() {
         <div className="mt-3 leading-relaxed text-ink/80">
           <p>
             Partnerships:{" "}
-            <a className="text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+            <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
               partnerships@gsr.surf
             </a>
           </p>
           <p>
-            To express interest, write to partnerships@gsr.surf. This is not an offer and creates no commitment on
-            either side.
+            To express interest, write to{" "}
+            <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+              partnerships@gsr.surf
+            </a>
+            . This is not an offer and creates no commitment on either side.
           </p>
         </div>
       </section>
