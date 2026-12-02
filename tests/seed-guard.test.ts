@@ -129,13 +129,13 @@ describe("seed scripts refuse production", () => {
     }));
 
     const loads: [string, () => Promise<unknown>][] = [
-      ["prisma/seed.ts", () => import("../prisma/seed.ts")],
-      ["prisma/demo-experience.ts", () => import("../prisma/demo-experience.ts")],
-      ["prisma/demo-judges.ts", () => import("../prisma/demo-judges.ts")],
-      ["scripts/remove-demo-records.ts", () => import("../scripts/remove-demo-records.ts")],
-      ["scripts/cleanup-demo-verdicts.ts", () => import("../scripts/cleanup-demo-verdicts.ts")],
-      ["scripts/purge-private-footage.ts", () => import("../scripts/purge-private-footage.ts")],
-      ["scripts/reset-database.ts", () => import("../scripts/reset-database.ts")],
+      ["prisma/seed.ts", () => import("../prisma/seed")],
+      ["prisma/demo-experience.ts", () => import("../prisma/demo-experience")],
+      ["prisma/demo-judges.ts", () => import("../prisma/demo-judges")],
+      ["scripts/remove-demo-records.ts", () => import("../scripts/remove-demo-records")],
+      ["scripts/cleanup-demo-verdicts.ts", () => import("../scripts/cleanup-demo-verdicts")],
+      ["scripts/purge-private-footage.ts", () => import("../scripts/purge-private-footage")],
+      ["scripts/reset-database.ts", () => import("../scripts/reset-database")],
     ];
     for (const [file, load] of loads) {
       constructed = 0;
