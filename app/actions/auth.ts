@@ -19,9 +19,14 @@ import { rememberAuthLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 
 import { slugify } from "@/lib/slug";
+import { EMAIL_TAKEN, signupFieldValues, type SignupFieldValues } from "@/lib/signup-form";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
-export type FormState = { error: string | null };
+export type FormState = { error: string | null; values?: SignupFieldValues };
+
+function keep(formData: FormData, error: string): FormState {
+  return { error, values: signupFieldValues(formData) };
+}
 
 const credentials = z.object({
   email: z.string().trim().email().max(120),
@@ -110,11 +115,11 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     walletNetwork: String(formData.get("walletNetwork") ?? ""),
     walletAddress: String(formData.get("walletAddress") ?? ""),
   });
-  if (!parsed.success) return { error: "Check the fields. The password needs 8 characters." };
+  if (!parsed.success) return keep(formData, "Check the fields. The password needs 8 characters.");
 
   const jar = await cookies();
   const minAge = readMinimumAge();
-  if (jar.get("gsr-underage")?.value === "1") return { error: underageLock(minAge) };
+  if (jar.get("gsr-underage")?.value === "1") return keep(formData, underageLock(minAge));
   const birthDate = parseDateOnly(parsed.data.birthDate);
   const today = saoPauloToday();
   const decision = decideSignup({
@@ -128,11 +133,11 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     if (decision.error === underageMessage(minAge)) {
       jar.set("gsr-underage", "1", { httpOnly: true, sameSite: "lax", maxAge: 60 * 60, path: "/" });
     }
-    return { error: decision.error };
+    return keep(formData, decision.error);
   }
-  if (!birthDate) return { error: BIRTH_DATE_MESSAGE };
+  if (!birthDate) return keep(formData, BIRTH_DATE_MESSAGE);
   const nickname = decision.pending ? minorNickname(parsed.data.displayName) : parsed.data.displayName;
-  if (!nickname) return { error: NICKNAME_MESSAGE };
+  if (!nickname) return keep(formData, NICKNAME_MESSAGE);
   if (decision.pending) {
     const guardianUser = await prisma.user.findUnique({
       where: { email: decision.guardianEmail },
@@ -140,38 +145,39 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     });
     const guardianBand = guardianUser?.birthDate ? ageBand(guardianUser.birthDate.toISOString().slice(0, 10), today) : null;
     if (guardianBand && guardianBand !== "18+") {
-      return { error: "That guardian email belongs to an account under 18." };
+      return keep(formData, "That guardian email belongs to an account under 18.");
     }
   }
   const country = (parsed.data.country ?? "").toUpperCase();
   if (!decision.pending) {
-    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return { error: "Choose a gender division (Men / Women)." };
-    if (!/^[A-Z]{2}$/.test(country)) return { error: "Enter a two-letter country code." };
+    if (parsed.data.sex !== "M" && parsed.data.sex !== "W") return keep(formData, "Choose a gender division (Men / Women).");
+    if (!/^[A-Z]{2}$/.test(country)) return keep(formData, "Enter a two-letter country code.");
   }
 
   const walletText = decision.pending || !walletFieldEnabled() ? "" : (parsed.data.walletAddress?.trim() ?? "");
   const wallet = walletText ? parseWallet(parsed.data.walletNetwork ?? "", walletText) : null;
   if (walletText && !wallet) {
-    return { error: "That wallet address does not match the network. Paste the public address only." };
+    return keep(formData, "That wallet address does not match the network. Paste the public address only.");
   }
 
   if (formData.get("rules") !== "on") {
-    return { error: "Tick the box to agree to the competition rules." };
+    return keep(formData, "Tick the box to agree to the competition rules.");
   }
-  if (!termsBoxChecked(formData.get("terms"))) return { error: TERMS_REQUIRED };
+  if (!termsBoxChecked(formData.get("terms"))) return keep(formData, TERMS_REQUIRED);
   const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
 
   const email = parsed.data.email.toLowerCase();
   const taken = await prisma.user.findUnique({ where: { email } });
   if (taken) {
     const samePassword = await compare(parsed.data.password, taken.passwordHash);
-    if (!samePassword) return { error: "An account with that email already exists." };
-    return signInAccount(
+    if (!samePassword) return keep(formData, EMAIL_TAKEN);
+    const signedIn = await signInAccount(
       email,
       parsed.data.password,
       taken.accountStatus === "PENDING_GUARDIAN" ? "/guardian" : "/judge",
       "Account created, but sign-in failed. Try signing in.",
     );
+    return { ...signedIn, values: signupFieldValues(formData) };
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
@@ -231,21 +237,23 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const existing = await prisma.user.findUnique({ where: { email } });
       const samePassword = existing ? await compare(parsed.data.password, existing.passwordHash) : false;
-      if (!existing || !samePassword) return { error: "An account with that email already exists." };
-      return signInAccount(
+      if (!existing || !samePassword) return keep(formData, EMAIL_TAKEN);
+      const signedIn = await signInAccount(
         email,
         parsed.data.password,
         existing.accountStatus === "PENDING_GUARDIAN" ? "/guardian" : "/judge",
         "Account created, but sign-in failed. Try signing in.",
       );
+      return { ...signedIn, values: signupFieldValues(formData) };
     }
     throw error;
   }
 
-  return signInAccount(
+  const created = await signInAccount(
     email,
     parsed.data.password,
     decision.pending ? "/guardian" : "/judge",
     "Account created, but sign-in failed. Try signing in.",
   );
+  return { ...created, values: signupFieldValues(formData) };
 }
