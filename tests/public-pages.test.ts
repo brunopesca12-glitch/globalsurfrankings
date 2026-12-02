@@ -127,7 +127,7 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("Judge blind");
     expect(judges).not.toContain("wants to apply to judge");
     expect(judges).toContain("Judging is part of entering.");
-    expect(judges).toContain("Each judgment can be undone once. After that, it is final.");
+    expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(judges).toContain("Declare ties you know about. Write to privacy@gsr.surf. You judge what is presented and do not recuse.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
@@ -238,8 +238,8 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges compare the waves.");
-    expect(rules).toContain("Each judgment can be undone once. After that, it is final.");
-    expect(terms).toContain("Each judgment can be undone once. After that, it is final.");
+    expect(rules).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
+    expect(terms).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(terms.replace(/&#x27;/g, "'")).toContain("The eye score is the judge's score, not a score given to a wave.");
     expect(rules).toContain("12:00 São Paulo time");
     expect(terms).toContain(TERMS_VERSION);

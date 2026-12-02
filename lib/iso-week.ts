@@ -21,3 +21,11 @@ export function isoWeekKey(date: Date): string {
   const week = isoWeek(date);
   return weekKey(week.isoYear, week.isoWeek);
 }
+
+/** Monday 00:00 UTC through the next Monday 00:00 UTC. That end is Sunday 21:00 in São Paulo. */
+export function isoWeekBounds(date: Date): { start: Date; end: Date } {
+  const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const weekday = start.getUTCDay() || 7;
+  start.setUTCDate(start.getUTCDate() - (weekday - 1));
+  return { start, end: new Date(start.getTime() + 7 * 86_400_000) };
+}
