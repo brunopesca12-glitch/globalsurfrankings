@@ -10,6 +10,8 @@ import { isoWeek } from "../lib/iso-week";
 import { readSeedDemoPassword } from "./demo-password";
 import { assertSeedAllowed } from "./seed-guard";
 
+assertSeedAllowed();
+
 const prisma = new PrismaClient();
 
 type DemoAthlete = {
@@ -131,7 +133,6 @@ async function ensureSeat(userId: string, college: Extract<College, "CHAMBER" | 
 }
 
 async function main() {
-  assertSeedAllowed();
   readSeedDemoPassword();
   const season = await prisma.season.findUnique({ where: { vintage: 2027 } });
   if (!season) {
