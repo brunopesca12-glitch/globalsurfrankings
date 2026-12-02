@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { guardianConsentBundle, normalizeConsentNewlines, validateGuardianConsentSubmission } from "@/lib/guardian";
+import { consentTextHash, guardianConsentBundle, normalizeConsentNewlines, validateGuardianConsentSubmission } from "@/lib/guardian";
 import { minorQueueNotice } from "@/lib/judge-access-policy";
 import { guardianLinkLocale } from "@/lib/locale-path";
 
@@ -66,6 +66,61 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", hash: `${shown.hash}ff` }).ok).toBe(false);
     expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", text: `${shown.text}\nextra` }).ok).toBe(false);
     expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", version: "1999-01-01" }).ok).toBe(false);
+  });
+
+  it("accepts the current judging sentence in both languages and refuses the previous text", () => {
+    const en = guardianConsentBundle("en");
+    const pt = guardianConsentBundle("pt");
+    const storedEn = validateGuardianConsentSubmission({
+      pathname: "/guardian/accept",
+      locale: en.locale,
+      version: en.version,
+      text: en.text,
+      hash: en.hash,
+    });
+    const storedPt = validateGuardianConsentSubmission({
+      pathname: "/pt/guardian/accept",
+      locale: pt.locale,
+      version: pt.version,
+      text: pt.text,
+      hash: pt.hash,
+    });
+    expect(storedEn.ok).toBe(true);
+    expect(storedPt.ok).toBe(true);
+    expect(en.text).toContain(
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+    );
+    expect(pt.text).toContain(
+      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.",
+    );
+    const previousEn = en.text.replace(
+      "Judges see the video. The public does not, while the surfer is under 18. Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+      "Judges see the video. The public does not, while the surfer is under 18.",
+    );
+    expect(previousEn).not.toBe(en.text);
+    expect(
+      validateGuardianConsentSubmission({
+        pathname: "/guardian/accept",
+        locale: "en",
+        version: en.version,
+        text: previousEn,
+        hash: consentTextHash(previousEn),
+      }).ok,
+    ).toBe(false);
+    const previousPt = pt.text.replace(
+      "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.",
+      "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos.",
+    );
+    expect(previousPt).not.toBe(pt.text);
+    expect(
+      validateGuardianConsentSubmission({
+        pathname: "/pt/guardian/accept",
+        locale: "pt",
+        version: pt.version,
+        text: previousPt,
+        hash: consentTextHash(previousPt),
+      }).ok,
+    ).toBe(false);
   });
 
   it("renders and stores from the same bundle", () => {
