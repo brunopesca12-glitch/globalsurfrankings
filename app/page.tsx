@@ -7,8 +7,6 @@ import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { loadGuestDuels } from "@/lib/feed";
 import { languageAlternates } from "@/lib/alternates";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
-import { copy } from "@/lib/i18n";
-import { seasonStatus } from "@/lib/season-status";
 
 export const metadata: Metadata = {
   title: { absolute: "Global Surf Rankings — the weekly global surf ranking" },
@@ -43,9 +41,6 @@ export default async function HomePage() {
           <GuestEye duels={guest} locale="en" />
         </section>
       ) : null}
-      {seasonStatus(new Date(), "en").open ? null : (
-        <p className="mx-auto max-w-5xl px-5 py-8 text-base text-ink">{copy("en").closedTest}</p>
-      )}
     </div>
   );
 }

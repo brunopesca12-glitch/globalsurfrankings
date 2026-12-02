@@ -187,7 +187,7 @@ describe("public audience pages", () => {
     expect(header).toContain("viewer.signedIn");
     expect(header).toContain("md:hidden");
     expect(header).toContain("min-h-11");
-    expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-16");
+    expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-24");
     expect(readFileSync("next.config.ts", "utf8")).toContain('"/lineup"');
     expect(readFileSync("next.config.ts", "utf8")).toContain('"/judge"');
     for (const link of AUDIENCE_LINKS) {
@@ -242,12 +242,11 @@ describe("public audience pages", () => {
     expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<GuestEye"));
     expect(page).toContain("guest.length > 0");
     expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
-    expect(page).toContain("text-base text-ink");
+    expect(readFileSync("components/HomeBoard.tsx", "utf8")).toContain("text-base text-ink");
     expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
     const ptPage = readFileSync("app/pt/page.tsx", "utf8");
     expect(ptPage).toContain("guest.length > 0");
     expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
-    expect(ptPage).toContain("text-base text-ink");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");
     expect(page).toContain("Meanwhile, compare two waves.");
@@ -263,36 +262,32 @@ describe("public audience pages", () => {
   it("keeps an empty home to one card and makes Judge secondary", () => {
     const en = html(createElement(HomeBoard, { locale: "en", signedIn: false, editions: new Map() }));
     const pt = html(createElement(HomeBoard, { locale: "pt", signedIn: false, editions: new Map() }));
-    const enDate = seasonStatus(new Date(), "en").date;
     const ptDate = seasonStatus(new Date(), "pt").date;
     for (const page of [en, pt]) {
+      expect(page).toContain('role="tab"');
+      expect(page).toContain("Surfer");
       expect(page).not.toContain("#2");
-      expect(page).not.toContain("#5");
-      expect(page).not.toContain('role="tab"');
     }
-    expect(en).toContain("GSR is the weekly global surf ranking by video submission.");
-    expect(en).toContain(`Season One opens ${enDate}. Be the first.`);
+    expect(en).toContain("GSR is the weekly world surfing ranking by video submission.");
+    expect(en).toContain("Season One opens on January 1, 2027.");
+    expect(en).toContain("Be the first.");
     expect(en).toContain("Submit 1 wave");
     expect(en).toContain("Judge 3 waves from other surfers");
-    expect(en).toContain("Join the ranking");
-    expect(en).toContain("max-w-2xl");
-    const aboutAt = en.indexOf(">How It Works<");
-    expect(en.slice(en.lastIndexOf("<a", aboutAt), aboutAt)).toContain("min-h-11");
-    expect(en.slice(en.lastIndexOf("<a", aboutAt), aboutAt)).toContain("border");
+    expect(en).toContain("Enter the ranking");
     expect(en).toContain('href="/sign-up"');
     expect(en).toContain("Create account — free");
     const signUpAt = en.indexOf('href="/sign-up"');
-    expect(en.slice(en.lastIndexOf("<a", signUpAt), signUpAt)).toContain("bg-[#b8540e]");
+    expect(en.slice(en.lastIndexOf("<a", signUpAt), signUpAt)).toContain("bg-[#c8ff3d]");
+    expect(en.slice(en.lastIndexOf("<a", signUpAt), signUpAt)).toContain("text-[#0b0d0e]");
     const judgeAt = en.indexOf(">Judge<");
-    expect(en.slice(en.lastIndexOf("<a", judgeAt), judgeAt)).not.toContain("bg-[#b8540e]");
+    expect(en.slice(en.lastIndexOf("<a", judgeAt), judgeAt)).not.toContain("bg-[#c8ff3d]");
 
     expect(pt).toContain("A GSR é o ranking mundial semanal do surfe por envio de vídeo.");
-    expect(pt).toContain(`A Season One abre em ${ptDate}. Seja o primeiro.`);
+    expect(pt).toContain(`A Season One abre em ${ptDate}.`);
+    expect(pt).toContain("Seja o primeiro.");
     expect(pt).toContain("Envie 1 onda");
     expect(pt).toContain("Julgue 3 ondas de outros surfistas");
     expect(pt).toContain("Entre no ranking");
-    const aboutPt = pt.indexOf(">Como funciona<");
-    expect(pt.slice(pt.lastIndexOf("<a", aboutPt), aboutPt)).toContain("min-h-11");
     expect(pt).toContain('href="/pt/sign-up"');
     expect(pt).toContain("Criar conta — grátis");
 

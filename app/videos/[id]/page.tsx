@@ -2,15 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlagWave } from "@/components/FlagWave";
+import { Icon } from "@/components/icons";
+import { LineupActions } from "@/components/LineupActions";
 import { WavePlayer } from "@/components/WavePlayer";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
 import { getVideo } from "@/lib/data";
+import { shownEdition } from "@/lib/edition-label";
 import { environmentLabel, publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
+import { copy } from "@/lib/i18n";
 import { worldBoardHref } from "@/lib/board-link";
+import { getLocale } from "@/lib/locale";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
+import { editionLine } from "@/lib/panel";
 import { submissionStatus } from "@/lib/submission-check";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -59,41 +65,77 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
     publicOptIn: account?.publicOptIn ?? false,
   });
   if (!access.publicVideo) notFound();
-  const session = await auth();
+  const [session, locale] = await Promise.all([auth(), getLocale()]);
+  const t = copy(locale);
+  const [shakaCount, mineShaka] = await Promise.all([
+    prisma.shaka.count({ where: { entryId: video.id } }),
+    session?.user
+      ? prisma.shaka.findUnique({
+          where: { userId_entryId: { userId: session.user.id, entryId: video.id } },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+  ]);
   const status = submissionStatus(video);
   const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";
   const placeLabel = shownPlace({
     place: video.placement?.place ?? null,
     points: publishedWavePoints(video),
   });
-  const titleName = themeBySlug(video.theme.slug)?.name ?? video.theme.name;
+  const theme = themeBySlug(video.theme.slug);
+  const titleName = (locale === "pt" ? theme?.namePt : theme?.name) ?? video.theme.name;
   const title = `${video.athlete.displayName} · ${titleName}`;
+  const division = shownEdition(editionLine(video.category, video.sex), locale);
+  const shareHref = video.placement && placeLabel !== "Awaiting verdict" ? `/videos/${video.id}/share` : "";
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">
-        <Link href="/videos" className="hover:text-ocean">
-          Videos
-        </Link>
-      </p>
-      <p className="mt-2 text-xs uppercase tracking-[0.18em] text-ink/50">Athlete</p>
-      <h1 className="mt-1 font-serif text-4xl md:text-5xl">{video.athlete.displayName}</h1>
-      <p className="mt-3 text-xs uppercase tracking-[0.18em] text-ink/50">Title</p>
-      <p className="mt-1 text-lg text-ink/80">
-        {titleName} · {CATEGORY_LABEL[video.category]} · {environmentLabel(video.environment)}
-        {placeLabel === "Awaiting verdict" ? " · waiting for a place" : ` · ${placeLabel}`}
+    <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16">
+      <Link href="/lineup" className="mb-4 inline-flex min-h-11 items-center gap-1 text-[15px] text-[#59636a]">
+        <Icon name="chevron" className="h-4 w-4" />
+        {locale === "en" ? "Waves" : t.submissions}
+      </Link>
+      <div className="overflow-hidden rounded-[14px]">
+        <WavePlayer url={video.videoUrl} title={title} />
+      </div>
+      <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#c8ff3d] text-[#0b0d0e]">
+            <Icon name="user" className="h-6 w-6" />
+          </span>
+          <div>
+            <h1 className="font-serif text-[26px] leading-tight">{video.athlete.displayName}</h1>
+            <p className="text-sm text-[#59636a]">
+              {titleName} · {division}
+            </p>
+          </div>
+        </div>
+        <LineupActions
+          entryId={video.id}
+          athleteId={video.athlete.id}
+          shakaOn={mineShaka != null}
+          shakaCount={shakaCount}
+          following={false}
+          self={session?.user?.id === video.athlete.userId}
+          signedIn={session?.user != null}
+          allowFollow={false}
+          shareHref={shareHref}
+          locale={locale}
+          showFollow={false}
+          judgeLabel={locale === "pt" ? t.judgeNow : "Judge this wave"}
+        />
+      </div>
+      <p className="mt-4 text-sm text-[#59636a]">
+        {CATEGORY_LABEL[video.category]} · {environmentLabel(video.environment, locale)}
+        {placeLabel === "Awaiting verdict" ? "" : ` · ${placeLabel}`}
         {video.spot ? ` · ${video.spot}` : ""}
       </p>
       {showNote ? (
-        <p className="mt-4 border border-line bg-white px-3 py-2 text-sm">
-          <span className="uppercase tracking-wider text-ink/60">{status.label}</span>
-          {status.note ? <span className="mt-1 block text-ink/75">{status.note}</span> : null}
+        <p className="mt-4 rounded-lg border border-[#d9dde0] bg-white px-3 py-2 text-sm">
+          <span className="uppercase tracking-wider text-[#59636a]">{status.label}</span>
+          {status.note ? <span className="mt-1 block text-[#0b0d0e]">{status.note}</span> : null}
         </p>
       ) : null}
-      <div className="mt-6 border border-line">
-        <WavePlayer url={video.videoUrl} title={title} />
-      </div>
-      <p className="mt-4 text-sm text-ink/70">
+      <p className="mt-4 text-sm text-[#59636a]">
         <Link href={`/athlete/${video.athlete.slug}`} className="text-ocean">
           {video.athlete.displayName}
         </Link>

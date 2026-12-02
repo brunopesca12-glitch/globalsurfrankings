@@ -24,11 +24,11 @@ export async function Footer() {
   const seasonRange = seasonRangeLabel(locale);
   const operator = operatorName();
   return (
-    <footer className="mt-20 border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 pt-8 pb-16 text-sm text-ink/70 md:pb-8">
+    <footer className="mt-16 border-t border-[#d9dde0]">
+      <div className="mx-auto max-w-[1320px] px-5 pt-8 pb-24 text-sm text-[#59636a] md:pb-8">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
           {FOOTER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="hover:text-ocean">
+            <LocaleHref key={link.href} href={link.href} className="inline-flex min-h-11 items-center font-semibold text-[#3f6b00]">
               {t[FOOTER_KEY[link.href]]}
             </LocaleHref>
           ))}

@@ -5,7 +5,7 @@ export function WavePlayer({ url, title }: { url: string; title: string }) {
   const playback = playbackFor(url);
   const fileSrc = isUnplayableHost(url) ? `/demo-waves/${demoClipFor(url)}` : url;
   return (
-    <div className="aspect-video overflow-hidden bg-ocean">
+    <div className="aspect-video overflow-hidden bg-black">
       {playback.kind === "file" ? (
         <video className="h-full w-full" controls playsInline preload="metadata" src={fileSrc}>
           <a href={fileSrc}>Play {title}</a>

@@ -23,6 +23,7 @@ export async function toggleShaka(entryId: string): Promise<{ on: boolean; count
   }
   const count = await prisma.shaka.count({ where: { entryId } });
   revalidatePath("/lineup");
+  revalidatePath(`/videos/${entryId}`);
   return { on: !existing, count };
 }
 
