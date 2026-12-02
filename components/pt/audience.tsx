@@ -247,6 +247,7 @@ export function PtJudges() {
             Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
           </p>
           <p>Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo.</p>
+          <p>Uma semana inteira de 32 comparações levou 44–49 minutos no nosso próprio teste (30 de novembro de 2026).</p>
         </div>
       </section>
       <section className="mt-12">
@@ -491,7 +492,7 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Uma comparação de verificação é um par de ondas cuja resposta já é
+          Julgar faz parte de participar. Cada onda enviada fica retida até você julgar 3 ondas; depois ela é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Uma semana inteira de 32 comparações levou 44–49 minutos no nosso próprio teste (30 de novembro de 2026). Uma comparação de verificação é um par de ondas cuja resposta já é
           conhecida. Ela não muda o lugar de um surfista. A página inicial oferece três comparações sem conta. Esse
           ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa

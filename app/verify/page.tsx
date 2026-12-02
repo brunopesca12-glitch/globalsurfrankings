@@ -16,7 +16,7 @@ export default function VerifyPage() {
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink/80">
         <p>
           A verdict receipt is public. Anyone can recompute it. Nothing here needs an account, and nothing is sent to a
-          chain. The published hash is stored so it can be anchored later.
+          chain. We may anchor it publicly later; until then the hash is published here.
         </p>
         <p>The canonical line, in this order, separated by a vertical bar:</p>
         <p className="break-all border border-line bg-white px-3 py-3 font-mono text-xs">

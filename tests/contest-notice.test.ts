@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import ConstitutionPage from "@/app/constitution/page";
+import VerifyPage from "@/app/verify/page";
 import FaqPage from "@/app/faq/page";
 import PtConstitutionPage from "@/app/pt/constitution/page";
 import RulesPage from "@/app/rules/page";
@@ -73,7 +75,20 @@ describe("contest notice", () => {
   it("shows the constitution notice in both languages and does not publish the constitution", () => {
     const en = html(createElement(ConstitutionPage));
     const pt = html(createElement(PtConstitutionPage));
-    expect(en).toContain("The public version will be v1.2.");
+    expect(en).toContain(
+      "The public version will be v1.2, targeted by 23 December 2026, with a public list of pre-publication corrections v1.1 → v1.2.",
+    );
+    expect(pt).toContain(
+      "A versão pública será a v1.2, com meta até 23 de dezembro de 2026, junto de uma lista pública de correções pré-publicação v1.1 → v1.2.",
+    );
+    expect(html(createElement(VerifyPage))).toContain(
+      "We may anchor it publicly later; until then the hash is published here.",
+    );
+    expect(html(createElement(VerifyPage))).not.toContain("anchored later");
+    expect(readFileSync("app/videos/[id]/receipt/page.tsx", "utf8")).toContain(
+      "We may anchor it publicly later; until then the hash is published here.",
+    );
+    expect(readFileSync("app/videos/[id]/receipt/page.tsx", "utf8")).not.toContain("anchor on a chain later");
     expect(en).toContain('href="/rules"');
     expect(en).not.toContain('href="/documentos"');
     expect(pt).not.toContain('href="/documentos"');
