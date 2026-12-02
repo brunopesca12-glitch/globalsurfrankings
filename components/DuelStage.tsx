@@ -14,7 +14,7 @@ import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
-const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col bg-[#07161c] text-[#f4efe6]";
+const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col text-ink";
 
 /** A saved judgment stays on the next card for a few seconds, or until the surfer acts. */
 export const JUDGMENT_NOTE_HOLD_MS = 5_000;
@@ -110,7 +110,7 @@ function VoteButtons({
           type="button"
           disabled={!unlocked || busy}
           onClick={() => onPick(side)}
-          className="min-h-14 bg-[#f4efe6] text-lg text-[#07161c] disabled:bg-[#f4efe6]/25 disabled:text-[#f4efe6]/70"
+          className="min-h-14 rounded-lg bg-[#c8ff3d] text-lg font-semibold text-[#0b0d0e] disabled:bg-[#d9dde0] disabled:text-[#59636a]"
         >
           {side === "LEFT" ? left : right}
         </button>
@@ -122,13 +122,13 @@ function VoteButtons({
 function ReportWave({ ballotId, locale }: { ballotId: string; locale: Locale }) {
   const [state, action, pending] = useActionState(flagPublished, { error: null, sent: false } satisfies FlagState);
   const t = copy(locale);
-  if (state.sent) return <p className="text-center text-xs text-[#e6d3b0]">{t.sentForReview}</p>;
+  if (state.sent) return <p className="text-center text-xs text-[#3f6b00]">{t.sentForReview}</p>;
   return (
     <form action={action} className="text-center">
       <input type="hidden" name="ballotId" value={ballotId} />
       <input type="hidden" name="note" value="Seen this wave before" />
-      {state.error ? <p className="mb-1 text-xs text-[#e7b4b4]">{state.error}</p> : null}
-      <button className="text-xs tracking-wide text-[#f4efe6]/70 underline-offset-4 hover:underline" type="submit" disabled={pending}>
+      {state.error ? <p className="mb-1 text-xs text-[#9f2d2d]">{state.error}</p> : null}
+      <button className="text-xs tracking-wide text-[#59636a] underline-offset-4 hover:underline" type="submit" disabled={pending}>
         {t.seenBefore}
       </button>
     </form>
@@ -146,16 +146,16 @@ function Chrome({
 }) {
   const t = copy(locale);
   return (
-    <div className="flex items-center justify-between gap-3 px-4 pt-4 text-xs uppercase tracking-[0.18em]">
-      <Link href="/lineup" className="text-[#e6d3b0]">
+    <div className="flex items-center justify-between gap-3 px-4 pt-4 text-xs uppercase tracking-[0.18em] text-[#59636a]">
+      <Link href="/lineup" className="min-h-11 text-[#3f6b00]">
         {t.lineupName}
       </Link>
       <p>{label}</p>
       <div className="flex items-center gap-3">
-        <Link href="/eye" className="text-[#f4efe6]/80">
+        <Link href="/eye" className="min-h-11 text-[#3f6b00]">
           {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : locale === "pt" ? "Olho" : "Eye"}
         </Link>
-        <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="uppercase tracking-[0.18em] text-[#f4efe6]" />
+        <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="uppercase tracking-[0.18em] text-[#59636a]" />
       </div>
     </div>
   );
@@ -270,31 +270,31 @@ export function JudgeFeed({
     const showDuty = waived || remaining > 0;
     const dutyLine = judgingDutyLine({ remaining, waived }, locale);
     return (
-      <section className="bg-[#07161c] px-6 py-8 text-[#f4efe6]">
+      <section className="px-6 py-8 text-ink">
         {note ? (
-          <p className="mb-6 max-w-sm font-serif text-2xl text-[#e6d3b0]" role="status">
+          <p className="mb-6 max-w-sm font-serif text-2xl text-[#3f6b00]" role="status">
             {note.text}
           </p>
         ) : null}
         {showDuty ? null : (
-          <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.nothingAssigned}</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-[#3f6b00]">{t.nothingAssigned}</p>
         )}
         <h1 className="mt-3 max-w-xl font-serif text-4xl leading-tight">{showDuty ? dutyLine : t.noWavesNow}</h1>
-        {showDuty ? null : <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>}
+        {showDuty ? null : <p className="mt-4 max-w-sm text-[#59636a]">{t.quietBody}</p>}
         <div className="mt-8 flex w-full max-w-sm flex-col items-stretch gap-3">
           <Link
             href={keepPtPath("/my-waves", locale)}
-            className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#c8ff3d] px-5 text-[#0b0d0e]"
           >
             {t.myWaves}
           </Link>
           <Link
             href={keepPtPath("/ranking", locale)}
-            className="inline-flex min-h-12 items-center justify-center border border-[#f4efe6] px-5 text-[#f4efe6]"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#d9dde0] px-5"
           >
             {t.rankings}
           </Link>
-          <Link href={keepPtPath("/lineup", locale)} className="self-start text-sm text-[#f4efe6]/60">
+          <Link href={keepPtPath("/lineup", locale)} className="self-start text-sm text-[#3f6b00]">
             {t.openLineup}
           </Link>
         </div>
@@ -310,7 +310,7 @@ export function JudgeFeed({
   return (
     <section className={feedShell}>
       <Chrome eye={score} label={card.kind === "calibration" ? t.eyeCheck : t.blind} locale={locale} />
-      <div className="relative min-h-[52vh] flex-1">
+      <div className="relative min-h-[52vh] flex-1 overflow-hidden rounded-[14px] bg-black text-white">
         <Clip
           src={leftSrc}
           active={showing === "A"}
@@ -343,12 +343,12 @@ export function JudgeFeed({
       </div>
       <div className="space-y-2 px-3 pb-5 pt-3">
         {note ? (
-          <p className="text-center font-serif text-2xl text-[#e6d3b0]" role="status">
+          <p className="text-center font-serif text-2xl text-[#3f6b00]" role="status">
             {note.text}
           </p>
         ) : null}
         {!unlocked ? (
-          <p className="text-center text-xs text-[#f4efe6]/60">
+          <p className="text-center text-xs text-[#59636a]">
             {card.kind === "seat" ? t.watchWave : showing === "A" ? t.watchA : t.watchB}
           </p>
         ) : null}
@@ -356,16 +356,16 @@ export function JudgeFeed({
           <>
             <p className="text-center font-serif text-2xl">{t.sure}</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={busy} onClick={() => mark("CONFIDENT")} className="min-h-14 bg-[#f4efe6] text-[#07161c]">
+              <button type="button" disabled={busy} onClick={() => mark("CONFIDENT")} className="min-h-14 rounded-lg bg-[#c8ff3d] font-semibold text-[#0b0d0e]">
                 {t.confident}
               </button>
-              <button type="button" disabled={busy} onClick={() => mark("UNSURE")} className="min-h-14 border border-[#f4efe6]/50">
+              <button type="button" disabled={busy} onClick={() => mark("UNSURE")} className="min-h-14 rounded-lg border border-[#d9dde0]">
                 {t.unsure}
               </button>
             </div>
           </>
         ) : card.kind === "seat" ? (
-          <button type="button" disabled={!unlocked || busy} onClick={seat} className="min-h-14 w-full bg-[#f4efe6] text-[#07161c] disabled:opacity-40">
+          <button type="button" disabled={!unlocked || busy} onClick={seat} className="min-h-14 w-full rounded-lg bg-[#c8ff3d] font-semibold text-[#0b0d0e] disabled:opacity-40">
             {t.saveComparison}
           </button>
         ) : (
@@ -373,7 +373,7 @@ export function JudgeFeed({
         )}
         {card.kind === "live" ? <ReportWave ballotId={card.ballotId} locale={locale} /> : null}
         {card.kind !== "seat" ? (
-          <div className="flex justify-center gap-4 text-xs text-[#f4efe6]/60">
+          <div className="flex justify-center gap-4 text-xs text-[#59636a]">
             <button type="button" onClick={() => setShowing("A")}>
               {t.replayA}
             </button>
@@ -382,7 +382,7 @@ export function JudgeFeed({
             </button>
           </div>
         ) : null}
-        <p className="text-center text-[11px] text-[#f4efe6]/45">
+        <p className="text-center text-[11px] text-[#59636a]">
           {card.pending} {t.waiting}
         </p>
       </div>
@@ -393,7 +393,7 @@ export function JudgeFeed({
 export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?: Locale }) {
   const t = copy(locale);
   const prefix = locale === "pt" ? "/pt" : "";
-  const guestShell = "relative flex min-h-[70vh] flex-col bg-[#07161c] text-[#f4efe6]";
+  const guestShell = "relative flex min-h-[70vh] flex-col text-ink";
   const [index, setIndex] = useState(0);
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
@@ -415,10 +415,10 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
   if (duels.length === 0) {
     return (
       <section className={`${guestShell} justify-end px-6 pb-16`}>
-        <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.tryEye}</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-[#3f6b00]">{t.tryEye}</p>
         <p className="mt-3 font-serif text-5xl leading-none">{t.keySet}</p>
-        <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.guestQuiet}</p>
-        <Link href={`${prefix}/sign-up`} className="mt-8 inline-flex min-h-12 w-fit items-center bg-[#f4efe6] px-5 text-[#07161c]">
+        <p className="mt-4 max-w-sm text-[#59636a]">{t.guestQuiet}</p>
+        <Link href={`${prefix}/sign-up`} className="mt-8 inline-flex min-h-12 w-fit items-center rounded-lg bg-[#c8ff3d] px-5 text-[#0b0d0e]">
           {t.signUp}
         </Link>
       </section>
@@ -428,20 +428,20 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
   if (result?.done) {
     return (
       <section className={`${guestShell} justify-end px-6 pb-16`}>
-        <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.yourEye}</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-[#3f6b00]">{t.yourEye}</p>
         <p className="mt-3 font-serif text-6xl leading-none">{result.score}</p>
-        <p className="mt-2 font-serif text-3xl text-[#e6d3b0]">{result.level}</p>
-        <p className="mt-4 max-w-sm text-[#f4efe6]/75">
+        <p className="mt-2 font-serif text-3xl text-[#3f6b00]">{result.level}</p>
+        <p className="mt-4 max-w-sm text-[#59636a]">
           {t.duelsCounted.replace("{answered}", String(result.answered))} {result.score >= 70 ? t.higher : t.other} {t.signUpJudge}
         </p>
         <div className="mt-8 flex flex-col gap-3">
-          <Link href={`${prefix}/sign-up`} className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]">
+          <Link href={`${prefix}/sign-up`} className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#c8ff3d] px-5 text-[#0b0d0e]">
             {t.signUpJudge}
           </Link>
-          <Link href={`${prefix}/sign-in`} className="text-center text-sm text-[#e6d3b0]">
+          <Link href={`${prefix}/sign-in`} className="text-center text-sm text-[#3f6b00]">
             {t.haveAccount}
           </Link>
-          <button type="button" className="text-center text-sm text-[#f4efe6]/70" onClick={() => setDismissed(true)}>
+          <button type="button" className="text-center text-sm text-[#59636a]" onClick={() => setDismissed(true)}>
             {t.seeRankings}
           </button>
         </div>
@@ -474,7 +474,7 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
   return (
     <section className={guestShell}>
       <div className="flex items-center justify-between px-4 pt-4 text-xs uppercase tracking-[0.18em]">
-        <button type="button" className="text-[#e6d3b0]" onClick={() => setDismissed(true)}>
+        <button type="button" className="min-h-11 text-[#3f6b00]" onClick={() => setDismissed(true)}>
           {t.rankings}
         </button>
         <span>
@@ -482,7 +482,7 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
         </span>
         <Link href={`${prefix}/sign-up`}>{t.signUp}</Link>
       </div>
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[14px] bg-black text-white">
         <div className="absolute inset-0">
           <Clip src={duel.leftSrc} active={showing === "A"} onFail={() => undefined} onDone={() => { setSeenA(true); setShowing("B"); }} />
           <Clip src={duel.rightSrc} active={showing === "B"} onFail={() => undefined} onDone={() => setSeenB(true)} />
@@ -491,8 +491,8 @@ export function GuestEye({ duels, locale = "en" }: { duels: GuestDuel[]; locale?
       </div>
       <div className="space-y-2 px-3 pb-6 pt-3">
         <p className="text-center font-serif text-2xl">{t.compare}</p>
-        {note ? <p className="text-center text-sm text-[#e6d3b0]">{note}</p> : null}
-        {!unlocked ? <p className="text-center text-xs text-[#f4efe6]/60">{showing === "A" ? t.watchA : t.watchBShort}</p> : null}
+        {note ? <p className="text-center text-sm text-[#3f6b00]">{note}</p> : null}
+        {!unlocked ? <p className="text-center text-xs text-[#59636a]">{showing === "A" ? t.watchA : t.watchBShort}</p> : null}
         <VoteButtons unlocked={unlocked} busy={busy} onPick={pick} places leftLabel={t.waveA} rightLabel={t.waveB} />
       </div>
     </section>

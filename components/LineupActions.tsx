@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toggleFollow, toggleShaka } from "@/app/actions/lineup";
+import { Icon } from "@/components/icons";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
+
+const control =
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-[#d9dde0] bg-white px-3 text-[#0b0d0e]";
 
 export function LineupActions({
   entryId,
@@ -17,6 +21,8 @@ export function LineupActions({
   allowFollow,
   shareHref,
   locale = "en",
+  judgeLabel,
+  showFollow = true,
 }: {
   entryId: string;
   athleteId: string;
@@ -28,49 +34,50 @@ export function LineupActions({
   allowFollow: boolean;
   shareHref: string;
   locale?: Locale;
+  judgeLabel?: string;
+  showFollow?: boolean;
 }) {
   const t = copy(locale);
   const [shaka, setShaka] = useState({ on: shakaOn, count: shakaCount });
   const [follow, setFollow] = useState(following);
   const [busy, setBusy] = useState(false);
+  const heart = <Icon name="heart" className={`h-[22px] w-[22px] ${shaka.on ? "fill-current" : ""}`} />;
 
-  if (!signedIn) {
-    return (
-      <div className="mt-5 flex items-center gap-3 text-sm">
-        <Link href={keepPtPath("/sign-in", locale)} className="min-h-11 border border-[#f4efe6]/40 px-4 py-2">
-          Shaka
-        </Link>
-        {shareHref ? (
-          <Link href={shareHref} className="min-h-11 px-2 py-2 text-[#e6d3b0]">
-            Story
-          </Link>
-        ) : null}
-      </div>
-    );
-  }
+  const like = signedIn ? (
+    <button
+      type="button"
+      disabled={busy}
+      aria-pressed={shaka.on}
+      aria-label={`Shaka ${shaka.count}`}
+      className={control}
+      onClick={() => {
+        setBusy(true);
+        toggleShaka(entryId)
+          .then((next) => {
+            if (next) setShaka(next);
+          })
+          .finally(() => setBusy(false));
+      }}
+    >
+      {heart}
+      <span className="font-semibold tabular-nums">{shaka.count}</span>
+    </button>
+  ) : (
+    <Link href={keepPtPath("/sign-in", locale)} aria-label="Shaka" className={control}>
+      {heart}
+    </Link>
+  );
 
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-      <button
-        type="button"
-        disabled={busy}
-        className={`min-h-11 px-4 py-2 ${shaka.on ? "bg-[#f4efe6] text-[#07161c]" : "border border-[#f4efe6]/40"}`}
-        onClick={() => {
-          setBusy(true);
-          toggleShaka(entryId)
-            .then((next) => {
-              if (next) setShaka(next);
-            })
-            .finally(() => setBusy(false));
-        }}
-      >
-        Shaka {shaka.count > 0 ? shaka.count : ""}
-      </button>
-      {self || !allowFollow ? null : (
+    <div className="flex flex-wrap items-center gap-3">
+      {like}
+      {signedIn && showFollow && !self && allowFollow ? (
         <button
           type="button"
           disabled={busy}
-          className="min-h-11 border border-[#f4efe6]/40 px-4 py-2"
+          aria-pressed={follow}
+          aria-label={follow ? t.following : t.follow}
+          className={control}
           onClick={() => {
             setBusy(true);
             toggleFollow(athleteId)
@@ -80,12 +87,21 @@ export function LineupActions({
               .finally(() => setBusy(false));
           }}
         >
-          {follow ? t.following : t.follow}
+          <Icon name="user" className="h-[22px] w-[22px]" />
         </button>
-      )}
+      ) : null}
       {shareHref ? (
-        <Link href={shareHref} className="min-h-11 px-3 py-2 text-[#e6d3b0]">
-          Story
+        <Link href={shareHref} aria-label="Story" className={`${control} h-[50px] w-[50px] px-0`}>
+          <Icon name="share" className="h-[22px] w-[22px]" />
+        </Link>
+      ) : null}
+      {judgeLabel ? (
+        <Link
+          href="/judge"
+          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#c8ff3d] px-6 py-3 text-[17px] font-bold text-[#0b0d0e]"
+        >
+          <Icon name="scale" className="h-5 w-5" />
+          {judgeLabel}
         </Link>
       ) : null}
     </div>

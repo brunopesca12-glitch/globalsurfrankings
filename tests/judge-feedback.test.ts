@@ -108,13 +108,13 @@ describe("idle judge screen", () => {
       const lineupLink = anchorWithText(markup, t.openLineup);
       expect(wavesLink).toContain(`href="${waves}"`);
       expect(wavesLink).toContain("min-h-12");
-      expect(wavesLink).toContain("bg-[#f4efe6]");
+      expect(wavesLink).toContain("bg-[#c8ff3d]");
       expect(rankingLink).toContain(`href="${ranking}"`);
       expect(rankingLink).toContain("min-h-12");
-      expect(rankingLink).not.toContain("bg-[#f4efe6]");
+      expect(rankingLink).not.toContain("bg-[#c8ff3d]");
       expect(lineupLink).toContain('href="/lineup"');
       expect(lineupLink).not.toContain("min-h-12");
-      expect(lineupLink).not.toContain("bg-[#f4efe6]");
+      expect(lineupLink).not.toContain("bg-[#c8ff3d]");
     }
   });
 });
