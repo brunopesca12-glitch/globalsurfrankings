@@ -94,7 +94,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday's verdict, finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.",
+        a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. To count toward Monday's verdict, finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.",
       },
       {
         q: "What is a check comparison?",

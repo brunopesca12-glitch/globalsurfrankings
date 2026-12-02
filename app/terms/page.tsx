@@ -104,7 +104,7 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
-          Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). You
+          Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). You
           compare waves. You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
           not ranked and waits until the next Monday. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
