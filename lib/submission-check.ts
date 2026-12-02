@@ -214,6 +214,19 @@ export function shownNote(note: string, locale: "en" | "pt" = "en"): string {
   return NOTE_PT[note] ?? note;
 }
 
+const TITLE_CHECK_UNSET = new Set<string>([NO_VISION_NOTE, NOTE_PT[NO_VISION_NOTE]!]);
+
+/**
+ * The desk note that the automatic title check is not configured.
+ * Admins still see it. Everyone else does not.
+ */
+export function shownSubmissionNote(note: string, admin: boolean): string {
+  if (!note) return "";
+  if (admin) return note;
+  if (TITLE_CHECK_UNSET.has(note)) return "";
+  return note;
+}
+
 export function submissionStatus(
   entry: {
     reviewStatus: ReviewStatusName;

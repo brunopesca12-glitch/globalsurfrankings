@@ -506,7 +506,6 @@ export function EntryForm({
           {poolChoiceLabel}
         </label>
       </fieldset>
-      {afterStepOne}
       <p className="font-serif text-lg leading-none">2</p>
       <label className="block text-sm">
         {t.videoFile}
@@ -623,6 +622,7 @@ export function EntryForm({
       <button className={`${button} min-h-12 w-full text-base`} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
         {busy ? t.checking : t.enterWave}
       </button>
+      {afterStepOne}
     </form>
   );
 }
