@@ -145,6 +145,15 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("Judge blind");
     expect(judges).not.toContain("wants to apply to judge");
     expect(judges).toContain("Judging is part of entering.");
+    expect(judges).toContain(
+      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave.",
+    );
+    expect(faq).toContain(
+      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave.",
+    );
+    expect(surfers).toContain(
+      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave.",
+    );
     expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
@@ -243,6 +252,9 @@ describe("public audience pages", () => {
     const terms = html(createElement(TermsPage));
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
       "Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+    );
+    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
+      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. To count toward Monday's verdict, finish those judgments by Sunday 20:59 (São Paulo time).",
     );
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));

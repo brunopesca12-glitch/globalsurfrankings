@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { deleteByGuardianManage, guardianManageLicense, renewGuardianVideoLicense, revokeGuardianConsent } from "@/app/actions/guardian";
-import { licenseTextFor } from "@/lib/guardian";
+import { consentStatements, licenseTextFor } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { guardianPageLocale } from "@/lib/locale";
 
@@ -33,6 +33,7 @@ export default async function GuardianManagePage({
       {showRenew ? (
         <form action={renewGuardianVideoLicense} className="mt-8 space-y-3 border border-line bg-white px-4 py-4">
           <p className="text-sm text-ink/80">{t.renewLicenseBody}</p>
+          <p className="text-sm text-ink/80">{consentStatements(locale).judges}</p>
           <input type="hidden" name="token" value={token} />
           <input type="hidden" name="consentLocale" value={locale} />
           <label className="flex items-start gap-2 text-sm">
