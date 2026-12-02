@@ -73,6 +73,9 @@ describe("Portuguese public pages", () => {
     expect(pages[2]).not.toContain("Como se candidatar");
     expect(pages[2]).not.toContain("se candidatar a julgar");
     expect(pages[1]).toContain("A Season One não tem patrocinador.");
+    expect(pages[1].replace(/\s+/g, " ")).toContain(
+      "Para manifestar interesse, escreva para partnerships@gsr.surf. Isso não é uma oferta nem cria compromisso de nenhuma das partes.",
+    );
     expect(pages[1]).not.toContain("sem patrocinador no lançamento");
     expect(pages[1]).toContain("o nome do Founding Presenter");
     expect(pages[1]).not.toContain("[Founding Presenter]");

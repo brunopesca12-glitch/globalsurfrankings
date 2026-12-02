@@ -87,6 +87,9 @@ describe("public audience pages", () => {
   it("shows the partnerships address as a mailto and no form", () => {
     expect(sponsors).toContain("Partnerships:");
     expect(sponsors).toContain('href="mailto:partnerships@gsr.surf"');
+    expect(sponsors).toContain(
+      "To express interest, write to partnerships@gsr.surf. This is not an offer and creates no commitment on either side.",
+    );
     expect(faq).toContain("Partnerships: partnerships@gsr.surf");
     expect(faq).not.toContain("The partnerships channel will be announced on this page.");
     expect(faq).not.toContain("mailto:");

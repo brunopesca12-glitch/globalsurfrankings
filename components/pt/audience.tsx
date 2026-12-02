@@ -215,6 +215,10 @@ export function PtSponsors() {
             partnerships@gsr.surf
           </a>
         </p>
+        <p className="mt-3 leading-relaxed text-ink/80">
+          Para manifestar interesse, escreva para partnerships@gsr.surf. Isso não é uma oferta nem cria compromisso de
+          nenhuma das partes.
+        </p>
       </section>
       <Nav />
     </article>

@@ -90,6 +90,10 @@ export default function SponsorsPage() {
               partnerships@gsr.surf
             </a>
           </p>
+          <p>
+            To express interest, write to partnerships@gsr.surf. This is not an offer and creates no commitment on
+            either side.
+          </p>
         </div>
       </section>
 
