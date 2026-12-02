@@ -6,6 +6,18 @@ import { keepPtPath, type Locale } from "@/lib/locale-path";
 
 export const HERO_STILL = "/illustrative/b10.jpg";
 
+/** Light auth screens. Same card, lime button, and 44px targets as the home. */
+export const lightCard =
+  "rounded-[14px] border border-[#d9dde0] bg-white px-5 py-6 text-[#0b0d0e] md:px-8 md:py-8";
+export const lightField =
+  "mt-1 min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[#d9dde0] bg-white px-3 text-base text-[#0b0d0e]";
+export const lightButton =
+  "inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#c8ff3d] px-4 text-base font-bold text-[#0b0d0e] disabled:opacity-60";
+export const lightLink = "inline-flex min-h-11 min-w-11 items-center text-[#3f6b00]";
+export const lightCheck = "flex min-h-11 items-center gap-3 text-sm";
+export const lightCheckBox = "h-5 w-5 shrink-0 accent-[#3f6b00]";
+export const lightCheckLink = "flex min-h-11 min-w-0 flex-1 items-center text-[#3f6b00]";
+
 export const EXAMPLE_STILLS = [
   "/illustrative/b24.jpg",
   "/illustrative/b16.jpg",

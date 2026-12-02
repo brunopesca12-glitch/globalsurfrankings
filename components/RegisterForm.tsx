@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { register, type FormState } from "@/app/actions/auth";
+import { lightButton, lightCheck, lightCheckBox, lightCheckLink, lightField } from "@/components/light-ui";
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import type { CountryOption } from "@/lib/countries";
 import { copy } from "@/lib/i18n";
@@ -10,8 +11,9 @@ import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from
 import type { Locale } from "@/lib/locale-path";
 import { EMAIL_TAKEN, type SignupFieldValues } from "@/lib/signup-form";
 
-const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
-const button = "bg-ocean px-4 py-2 text-paper disabled:opacity-60";
+const field = lightField;
+const button = lightButton;
+const hint = "mt-1 block text-xs text-[#59636a]";
 const EMPTY: FormState = { error: null };
 
 function ErrorNote({ message }: { message: string | null }) {
@@ -104,7 +106,7 @@ export function RegisterForm({
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
         />
-        <span className="mt-1 block text-xs text-ink/60">{t.nicknameHelp}</span>
+        <span className={hint}>{t.nicknameHelp}</span>
       </label>
       <label className="block text-sm">
         {t.email}
@@ -139,7 +141,7 @@ export function RegisterForm({
           value={birth}
           onChange={(event) => setBirth(event.target.value)}
         />
-        <span className="mt-1 block text-xs text-ink/60">{band ? t.birthLocked : t.birthHelp}</span>
+        <span className={hint}>{band ? t.birthLocked : t.birthHelp}</span>
       </label>
       {blocked ? (
         <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{signupRefusal(underageMessage(minAge), locale)}</p>
@@ -156,7 +158,7 @@ export function RegisterForm({
             value={guardianEmail}
             onChange={(event) => setGuardianEmail(event.target.value)}
           />
-          <span className="mt-1 block text-xs text-ink/60">{t.guardianHelp}</span>
+          <span className={hint}>{t.guardianHelp}</span>
         </label>
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -184,26 +186,26 @@ export function RegisterForm({
           </select>
         </label>
       </div>
-      <label className="flex items-start gap-2 text-sm">
-        <input className="mt-1" type="checkbox" name="rules" required />
-        <span>
-          <Link href={href("/rules")} className="text-ocean">
+      <label className={lightCheck}>
+        <input className={lightCheckBox} type="checkbox" name="rules" required />
+        <span className="flex min-w-0 flex-1">
+          <Link href={href("/rules")} className={lightCheckLink}>
             {t.rulesBox}
           </Link>
         </span>
       </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input className="mt-1" type="checkbox" name="terms" required />
-        <span>
+      <label className={lightCheck}>
+        <input className={lightCheckBox} type="checkbox" name="terms" required />
+        <span className="flex min-w-0 flex-1">
           {minor ? (
             <>
-              <Link href={href("/terms")} className="text-ocean">
+              <Link href={href("/terms")} className={lightCheckLink}>
                 {t.termsMinor}
               </Link>
             </>
           ) : (
             <>
-              <Link href={href("/terms")} className="text-ocean">
+              <Link href={href("/terms")} className={lightCheckLink}>
                 {t.termsAdult}
               </Link>
             </>

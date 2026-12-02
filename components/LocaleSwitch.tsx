@@ -73,7 +73,7 @@ export function LocaleSwitch() {
         type="submit"
         name="locale"
         value="pt"
-        className={`inline-flex min-h-11 items-center px-1 ${pt ? "font-semibold text-[#0b0d0e]" : "text-[#59636a]"}`}
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center px-1 ${pt ? "font-semibold text-[#0b0d0e]" : "text-[#59636a]"}`}
         aria-current={pt ? "page" : undefined}
       >
         PT
@@ -85,7 +85,7 @@ export function LocaleSwitch() {
         type="submit"
         name="locale"
         value="en"
-        className={`inline-flex min-h-11 items-center px-1 ${pt ? "text-[#59636a]" : "font-semibold text-[#0b0d0e]"}`}
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center px-1 ${pt ? "text-[#59636a]" : "font-semibold text-[#0b0d0e]"}`}
         aria-current={pt ? undefined : "page"}
       >
         EN

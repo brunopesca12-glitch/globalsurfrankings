@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { login, register, type FormState } from "@/app/actions/auth";
+import { lightButton, lightField, lightLink } from "@/components/light-ui";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
@@ -126,18 +127,18 @@ export function LoginForm({ callbackUrl = "", locale = "en" }: { callbackUrl?: s
       {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
       <label className="block text-sm">
         {t.email}
-        <input className={field} name="email" type="email" autoComplete="email" required />
+        <input className={lightField} name="email" type="email" autoComplete="email" required />
       </label>
       <label className="block text-sm">
         {t.password}
-        <input className={field} name="password" type="password" autoComplete="current-password" required />
+        <input className={lightField} name="password" type="password" autoComplete="current-password" required />
       </label>
       <p className="text-sm">
-        <Link href="/forgot-password" className="text-ocean">
+        <Link href="/forgot-password" className={lightLink}>
           {t.forgot}
         </Link>
       </p>
-      <button className={button} type="submit" disabled={pending || locked}>
+      <button className={lightButton} type="submit" disabled={pending || locked}>
         {pending || locked ? t.signingIn : t.signIn}
       </button>
     </form>
@@ -642,12 +643,12 @@ export function ForgotPasswordForm() {
   return (
     <form action={action} className="space-y-4">
       <ErrorNote message={state.error} />
-      {state.notice ? <p className="border border-line bg-white px-3 py-2 text-sm">{state.notice}</p> : null}
+      {state.notice ? <p className="rounded-lg border border-[#d9dde0] bg-[#fafafa] px-3 py-2 text-sm text-[#0b0d0e]">{state.notice}</p> : null}
       <label className="block text-sm">
         Email
-        <input className={field} name="email" type="email" autoComplete="email" required />
+        <input className={lightField} name="email" type="email" autoComplete="email" required />
       </label>
-      <button className={button} type="submit" disabled={pending}>
+      <button className={lightButton} type="submit" disabled={pending}>
         {pending ? "Sending…" : "Send reset link"}
       </button>
     </form>
@@ -659,17 +660,17 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form action={action} className="space-y-4">
       <ErrorNote message={state.error} />
-      {state.notice ? <p className="border border-line bg-white px-3 py-2 text-sm">{state.notice}</p> : null}
+      {state.notice ? <p className="rounded-lg border border-[#d9dde0] bg-[#fafafa] px-3 py-2 text-sm text-[#0b0d0e]">{state.notice}</p> : null}
       <input type="hidden" name="token" value={token} />
       <label className="block text-sm">
         New password
-        <input className={field} name="password" type="password" autoComplete="new-password" minLength={8} required />
+        <input className={lightField} name="password" type="password" autoComplete="new-password" minLength={8} required />
       </label>
       <label className="block text-sm">
         Confirm password
-        <input className={field} name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+        <input className={lightField} name="confirm" type="password" autoComplete="new-password" minLength={8} required />
       </label>
-      <button className={button} type="submit" disabled={pending}>
+      <button className={lightButton} type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save password"}
       </button>
     </form>
