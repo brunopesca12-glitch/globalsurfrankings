@@ -23,7 +23,7 @@ export default function CalendarPage() {
         Season One runs from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}:{" "}
         {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships per modality, verdicts every Monday
         at 12:00 São Paulo time. Every modality stays open all season. Submit your best wave each week, one per modality. Your ten best
-        weekly points in that modality decide it, and the champions are crowned {SEASON_ONE.galaLabel}.
+        weekly points in that modality decide it, and {SEASON_ONE.galaLabel}.
       </p>
       <ol className="mt-10 space-y-8">
         {[...groups.entries()].map(([date, themes]) => (

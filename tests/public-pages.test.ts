@@ -75,7 +75,8 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("12:00 São Paulo time");
     expect(sponsors).toContain("Season One has no sponsor.");
     expect(sponsors).not.toContain("with no sponsor at launch");
-    expect(sponsors.replace(/&#x27;/g, "'")).toContain("the Founding Presenter's name");
+    expect(sponsors).toContain("Global Surf Rankings presented by Founding Presenter");
+    expect(sponsors).not.toContain("the Founding Presenter's name");
     expect(sponsors).not.toContain("[Founding Presenter]");
     expect(sponsors).toContain("Entry is free.");
     expect(sponsors).toContain("Best Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and Wave Pool");
@@ -238,6 +239,11 @@ describe("public audience pages", () => {
     expect(privacy).not.toContain("Onda Grande entries are 18+");
     expect(home).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     expect(rules).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(rules.replace(/\s+/g, " ")).toContain("Champions are crowned after 31 October 2027.");
+    expect(rules).not.toContain("the season ends 31 October 2027");
+    expect(readFileSync("app/about/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
+    expect(readFileSync("app/about/page.tsx", "utf8")).not.toContain("crowned");
+    expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
     expect(judges).toContain("Sunday 20:59 (São Paulo time)");
     expect(judges).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {

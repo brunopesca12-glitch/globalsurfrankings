@@ -54,7 +54,7 @@ export default function SponsorsPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <span className="font-medium text-ink">The seal.</span>{" "}
-            <em>Global Surf Rankings presented by the Founding Presenter&apos;s name</em>.
+            <em>Global Surf Rankings presented by Founding Presenter</em>.
           </p>
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
