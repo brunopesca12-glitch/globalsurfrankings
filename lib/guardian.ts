@@ -17,7 +17,8 @@ export const GUARDIAN_VIDEO_LICENSE_PT =
 export const CONSENT_STATEMENTS = {
   authority: "I am 18 or older and I have legal authority over this surfer.",
   account: "GSR may store the nickname, email, and date of birth to run the account.",
-  judges: "Judges see the video. The public does not, while the surfer is under 18.",
+  judges:
+    "Judges see the video. The public does not, while the surfer is under 18. Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
   license: GUARDIAN_VIDEO_LICENSE,
   closed: "The profile and videos stay closed after the 18th birthday until the surfer opts in.",
   record: "This consent record is kept for five years, then deleted.",
@@ -26,7 +27,8 @@ export const CONSENT_STATEMENTS = {
 export const CONSENT_STATEMENTS_PT = {
   authority: "Tenho 18 anos ou mais e tenho autoridade legal sobre este surfista.",
   account: "A GSR pode guardar o apelido, o e-mail e a data de nascimento para operar a conta.",
-  judges: "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos.",
+  judges:
+    "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.",
   license: GUARDIAN_VIDEO_LICENSE_PT,
   closed: "O perfil e os vídeos permanecem fechados depois dos 18 anos até o surfista optar.",
   record: "Este registro de consentimento é guardado por cinco anos e depois apagado.",
