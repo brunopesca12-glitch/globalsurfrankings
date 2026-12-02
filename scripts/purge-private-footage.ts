@@ -6,7 +6,18 @@ import { assertSeedAllowed } from "../prisma/seed-guard";
 
 assertSeedAllowed();
 
-const prisma = new PrismaClient();
-const removed = await prisma.privateFootage.deleteMany({ where: { retainUntil: { lte: new Date() } } });
-process.stdout.write(`Removed ${removed.count} private original${removed.count === 1 ? "" : "s"}.\n`);
-await prisma.$disconnect();
+async function main() {
+  const prisma = new PrismaClient();
+  try {
+    const removed = await prisma.privateFootage.deleteMany({ where: { retainUntil: { lte: new Date() } } });
+    process.stdout.write(`Removed ${removed.count} private original${removed.count === 1 ? "" : "s"}.\n`);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "purge failed";
+  console.error(message.replace(/postgres(?:ql)?:\/\/\S+/gi, "postgresql://redacted"));
+  process.exit(1);
+});

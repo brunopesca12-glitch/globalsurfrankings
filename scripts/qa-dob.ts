@@ -1,6 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 import { parseDateOnly } from "../lib/category";
 import { assertQaHarness } from "../lib/qa-clock";
+import { assertSeedAllowed } from "../prisma/seed-guard";
+
+assertSeedAllowed();
 
 const email = process.argv[2]?.trim().toLowerCase() ?? "";
 const birth = process.argv[3]?.trim() ?? "";
