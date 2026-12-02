@@ -261,7 +261,7 @@ export function PtJudges() {
           <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>
-            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. O juiz declara e se abstém de julgar.
+            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. Você julga o que lhe é apresentado e não se recusa.
           </li>
         </ul>
       </section>
@@ -272,7 +272,7 @@ export function PtJudges() {
             Um juiz é independente. A reputação vem do volume de julgamentos e da concordância com o resultado — nunca
             da direção de um voto.
           </p>
-          <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra a própria onda e a combinação de modalidade e divisão em que você se inscreveu. Para quem você é responsável, cônjuge ou parente próximo, ou quem tem com você patrocínio, emprego ou representação, o juiz declara e se abstém de julgar.</p>
+          <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa.</p>
         </div>
       </section>
       <Nav />
@@ -439,7 +439,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra a própria onda e a combinação de modalidade e divisão em que você se inscreveu. Para quem você é responsável, cônjuge ou parente próximo, ou quem tem com você patrocínio, emprego ou representação, o juiz declara e se abstém de julgar. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">

@@ -48,7 +48,7 @@ export default function JudgesPage() {
           <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
           <li>
-            Declare ties you know about. Write to privacy@gsr.surf with the subject &apos;Ties&apos;. The judge declares the tie and abstains from judging.
+            Declare ties you know about. Write to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse.
           </li>
         </ul>
       </section>
@@ -60,7 +60,7 @@ export default function JudgesPage() {
             A judge is independent. Reputation comes from the volume of judgements and from agreement with the result —
             never from the direction of a vote.
           </p>
-          <p>You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters your own wave and the modality-and-division combination you entered. For a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie, the judge declares the tie and abstains from judging.</p>
+          <p>You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse.</p>
         </div>
       </section>
 
