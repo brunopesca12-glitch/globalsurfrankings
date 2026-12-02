@@ -180,7 +180,9 @@ describe("public audience pages", () => {
     expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/lineup", "/judge", "/about"]);
     expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Submissions", "Judge", "How It Works"]);
     const header = readFileSync("components/Header.tsx", "utf8");
-    expect(header).not.toContain('href="/enter"');
+    expect(header).toContain("t.submitWave");
+    expect(header).toContain('href={keepPtPath("/enter", locale)}');
+    expect(header).toContain("viewer.signedIn");
     expect(header).toContain("md:hidden");
     expect(header).toContain("min-h-11");
     expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-16");

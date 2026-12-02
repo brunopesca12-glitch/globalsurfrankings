@@ -1,0 +1,220 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { birthIsoForAge, saoPauloToday } from "@/lib/age";
+
+const db = vi.hoisted(() => ({
+  users: new Map<string, { id: string; passwordHash: string; accountStatus: string; birthDate?: Date | null }>(),
+  athleteByUser: null as { entries: { id: string }[] } | null,
+  athleteUserLookups: 0,
+  created: [] as { accountStatus?: string; signedUpMinor?: boolean; athlete?: unknown; guardian?: unknown }[],
+}));
+
+const req = vi.hoisted(() => ({
+  headers: new Headers(),
+}));
+
+const guardianMail = vi.hoisted(() => vi.fn(async () => "sent" as const));
+
+vi.mock("next-auth", () => ({
+  AuthError: class AuthError extends Error {},
+}));
+
+vi.mock("bcryptjs", () => ({
+  hash: async () => "hash",
+  compare: async (plain: string, hashed: string) => plain === "password1" && hashed === "hash",
+}));
+
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT:${url}`);
+  },
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: () => undefined,
+    set: () => undefined,
+  }),
+  headers: async () => req.headers,
+}));
+
+vi.mock("@/lib/db", () => ({
+  prisma: {
+    user: {
+      findUnique: async (args: { where: { email?: string } }) => db.users.get(args.where.email ?? "") ?? null,
+      create: async (args: { data: (typeof db.created)[number] }) => {
+        db.created.push(args.data);
+        return { id: "created-user" };
+      },
+    },
+    athlete: {
+      findUnique: async (args: { where: { userId?: string; slug?: string } }) => {
+        if (args.where.userId) {
+          db.athleteUserLookups += 1;
+          return db.athleteByUser;
+        }
+        return null;
+      },
+    },
+  },
+}));
+
+vi.mock("@/lib/auth", () => ({
+  signIn: async () => "https://gsr.surf/ok",
+}));
+
+vi.mock("@/app/actions/guardian", () => ({
+  sendGuardianConsentEmail: guardianMail,
+}));
+
+import { login, register } from "@/app/actions/auth";
+
+function useRoute(path: string) {
+  req.headers = new Headers({ "next-url": path });
+}
+
+function adultForm(email = "ada@example.com") {
+  const data = new FormData();
+  data.set("displayName", "Ada Lima");
+  data.set("email", email);
+  data.set("password", "password1");
+  data.set("sex", "M");
+  data.set("birthDate", "1990-06-01");
+  data.set("country", "BR");
+  data.set("city", "Rio");
+  data.set("rules", "on");
+  data.set("terms", "on");
+  return data;
+}
+
+function minorForm(email = "lia@example.com") {
+  const data = new FormData();
+  data.set("displayName", "Lia");
+  data.set("email", email);
+  data.set("password", "password1");
+  data.set("birthDate", birthIsoForAge(16, saoPauloToday()));
+  data.set("guardianEmail", "parent@example.com");
+  data.set("rules", "on");
+  data.set("terms", "on");
+  return data;
+}
+
+function loginForm(email = "ada@example.com", callbackUrl = "") {
+  const data = new FormData();
+  data.set("email", email);
+  data.set("password", "password1");
+  if (callbackUrl) data.set("callbackUrl", callbackUrl);
+  return data;
+}
+
+function account(email: string, accountStatus: "ACTIVE" | "PENDING_GUARDIAN") {
+  db.users.set(email, { id: "user-1", passwordHash: "hash", accountStatus });
+}
+
+async function redirectOf(run: () => Promise<unknown>): Promise<string> {
+  try {
+    const result = await run();
+    throw new Error(`expected redirect, got ${JSON.stringify(result)}`);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("REDIRECT:")) return error.message.slice("REDIRECT:".length);
+    throw error;
+  }
+}
+
+describe("sign-up and sign-in landing", () => {
+  const savedMinAge = process.env.GSR_MIN_AGE;
+  const savedWallet = process.env.GSR_WALLET_FIELD;
+
+  beforeEach(() => {
+    db.users.clear();
+    db.athleteByUser = null;
+    db.athleteUserLookups = 0;
+    db.created.length = 0;
+    guardianMail.mockClear();
+    useRoute("/sign-up");
+    delete process.env.GSR_MIN_AGE;
+    delete process.env.GSR_WALLET_FIELD;
+  });
+
+  afterEach(() => {
+    if (savedMinAge === undefined) delete process.env.GSR_MIN_AGE;
+    else process.env.GSR_MIN_AGE = savedMinAge;
+    if (savedWallet === undefined) delete process.env.GSR_WALLET_FIELD;
+    else process.env.GSR_WALLET_FIELD = savedWallet;
+  });
+
+  it("sends a new adult to /enter", async () => {
+    await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/enter");
+    expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
+    expect(db.created[0]?.athlete).toBeTruthy();
+    expect(db.athleteUserLookups).toBe(0);
+    expect(guardianMail).not.toHaveBeenCalled();
+  });
+
+  it("sends a new adult who signed up in Portuguese to /pt/enter", async () => {
+    useRoute("/pt/sign-up");
+    await expect(redirectOf(() => register({ error: null }, adultForm("ana@example.com")))).resolves.toBe("/pt/enter");
+  });
+
+  it("keeps a new minor on the guardian step", async () => {
+    await expect(redirectOf(() => register({ error: null }, minorForm()))).resolves.toBe("/guardian");
+    expect(db.created[0]).toMatchObject({
+      accountStatus: "PENDING_GUARDIAN",
+      signedUpMinor: true,
+      guardian: { create: { email: "parent@example.com", signupBand: "16-17" } },
+    });
+    expect(db.created[0]).not.toHaveProperty("athlete");
+    expect(guardianMail).toHaveBeenCalledOnce();
+    expect(db.athleteUserLookups).toBe(0);
+  });
+
+  it("keeps a new Portuguese minor on /pt/guardian", async () => {
+    useRoute("/pt/sign-up");
+    await expect(redirectOf(() => register({ error: null }, minorForm("lia.pt@example.com")))).resolves.toBe("/pt/guardian");
+    expect(db.created[0]?.accountStatus).toBe("PENDING_GUARDIAN");
+  });
+
+  it("keeps an existing guardian account on /guardian when the same password is sent again", async () => {
+    account("ada@example.com", "PENDING_GUARDIAN");
+    await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/guardian");
+    expect(db.created).toHaveLength(0);
+  });
+
+  it("sends a returning surfer with no wave to /enter and leaves a surfer who already entered on /judge", async () => {
+    account("ada@example.com", "ACTIVE");
+    db.athleteByUser = { entries: [] };
+    useRoute("/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/enter");
+
+    db.athleteUserLookups = 0;
+    db.athleteByUser = { entries: [{ id: "wave-1" }] };
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge");
+
+    db.athleteByUser = null;
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge");
+  });
+
+  it("sends a Portuguese returning surfer with no wave to /pt/enter", async () => {
+    account("ana@example.com", "ACTIVE");
+    db.athleteByUser = { entries: [] };
+    useRoute("/pt/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/enter");
+  });
+
+  it("keeps a callback that is not the empty judge screen", async () => {
+    account("ada@example.com", "ACTIVE");
+    db.athleteByUser = { entries: [] };
+    useRoute("/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/ranking")))).resolves.toBe("/ranking");
+    useRoute("/pt/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/ranking")))).resolves.toBe("/pt/ranking");
+  });
+
+  it("keeps a pending account on the guardian step at sign-in", async () => {
+    account("lia@example.com", "PENDING_GUARDIAN");
+    useRoute("/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("lia@example.com")))).resolves.toBe("/guardian");
+    useRoute("/pt/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("lia@example.com")))).resolves.toBe("/pt/guardian");
+    expect(db.athleteUserLookups).toBe(0);
+  });
+});

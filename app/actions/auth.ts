@@ -28,6 +28,27 @@ const credentials = z.object({
   password: z.string().min(8).max(72),
 });
 
+/**
+ * /judge with nothing submitted is an empty screen and no way to enter a wave.
+ * A guardian account still goes to /guardian. Any other requested path stays put.
+ * An account with no athlete profile keeps /judge.
+ */
+async function signedInDestination(
+  user: { id: string; accountStatus: string } | null,
+  requested: string,
+): Promise<string> {
+  if (!user) return requested;
+  if (user.accountStatus === "PENDING_GUARDIAN") return "/guardian";
+  const pathname = requested.split("?")[0] ?? requested;
+  if (pathname !== "/judge") return requested;
+  const athlete = await prisma.athlete.findUnique({
+    where: { userId: user.id },
+    select: { entries: { select: { id: true }, take: 1 } },
+  });
+  if (athlete && athlete.entries.length === 0) return "/enter";
+  return requested;
+}
+
 async function signInAccount(
   email: string,
   password: string,
@@ -63,17 +84,18 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { bannedAt: true, passwordHash: true, accountStatus: true },
+    select: { id: true, bannedAt: true, passwordHash: true, accountStatus: true },
   });
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
     if (matches) return { error: "This account is closed." };
   }
 
-  const redirectTo =
+  const requested =
     existing?.accountStatus === "PENDING_GUARDIAN"
       ? "/guardian"
       : safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
+  const redirectTo = await signedInDestination(existing, requested);
   return signInAccount(email, parsed.data.password, redirectTo);
 }
 
@@ -169,7 +191,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     return signInAccount(
       email,
       parsed.data.password,
-      taken.accountStatus === "PENDING_GUARDIAN" ? "/guardian" : "/judge",
+      await signedInDestination(taken, "/judge"),
       "Account created, but sign-in failed. Try signing in.",
     );
   }
@@ -235,7 +257,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       return signInAccount(
         email,
         parsed.data.password,
-        existing.accountStatus === "PENDING_GUARDIAN" ? "/guardian" : "/judge",
+        await signedInDestination(existing, "/judge"),
         "Account created, but sign-in failed. Try signing in.",
       );
     }
@@ -245,7 +267,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   return signInAccount(
     email,
     parsed.data.password,
-    decision.pending ? "/guardian" : "/judge",
+    decision.pending ? "/guardian" : "/enter",
     "Account created, but sign-in failed. Try signing in.",
   );
 }
