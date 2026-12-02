@@ -162,8 +162,7 @@ export function PtSponsors() {
             modalidade. {modality} A semana corre {week}. Os quadros saem toda segunda às {clock}.
           </p>
           <p>
-            A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no
-            lançamento.
+            A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita.
           </p>
           <p>A Season One não tem patrocinador. Nada nesta página é uma oferta. Não há preço, posicionamento nem exclusividade.
           </p>
@@ -183,7 +182,7 @@ export function PtSponsors() {
         <h2 className="font-serif text-3xl">O que um Founding Presenter recebe</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            <span className="font-medium text-ink">O selo.</span> Global Surf Rankings presented by [Founding Presenter].
+            <span className="font-medium text-ink">O selo.</span> Global Surf Rankings presented by o nome do Founding Presenter.
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete

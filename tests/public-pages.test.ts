@@ -73,6 +73,15 @@ describe("public audience pages", () => {
     expect(sponsors).toContain(longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, ""));
     expect(sponsors).toContain(longDate(SEASON_ONE.endsOn));
     expect(sponsors).toContain("12:00 São Paulo time");
+    expect(sponsors).toContain("Season One has no sponsor.");
+    expect(sponsors).not.toContain("with no sponsor at launch");
+    expect(sponsors.replace(/&#x27;/g, "'")).toContain("the Founding Presenter's name");
+    expect(sponsors).not.toContain("[Founding Presenter]");
+    expect(sponsors).toContain("Entry is free.");
+    expect(sponsors).toContain("Best Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and Wave Pool");
+    expect(readFileSync("app/sponsors/page.tsx", "utf8")).toContain(
+      'description: "What the Founding Presenter is and how to talk to GSR. Season One has no sponsor."',
+    );
   });
 
   it("shows the partnerships address as a mailto and no form", () => {

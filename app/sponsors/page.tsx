@@ -7,7 +7,7 @@ const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to 
 
 export const metadata: Metadata = {
   title: { absolute: "Founding Presenter — presenting Global Surf Rankings" },
-  description: "What the Founding Presenter is, and how to talk to GSR about it.",
+  description: "What the Founding Presenter is and how to talk to GSR. Season One has no sponsor.",
   alternates: languageAlternates("/sponsors"),
 };
 
@@ -22,14 +22,16 @@ export default function SponsorsPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
-            film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
+            film of a wave. Entry is free. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
             private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop
+            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A modality
+            is each contest judged on its own, with its own board and its own points. The seven modalities are Best
+            Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and
+            Wave Pool. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop
             every Monday at 12:00 São Paulo time.
           </p>
           <p>
-            Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free, with no sponsor
-            at launch.
+            Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free.
           </p>
           <p>Season One has no sponsor. Nothing here is an offer. There is no price, placement or exclusivity.
           </p>
@@ -52,7 +54,7 @@ export default function SponsorsPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <span className="font-medium text-ink">The seal.</span>{" "}
-            <em>Global Surf Rankings presented by [Founding Presenter]</em>.
+            <em>Global Surf Rankings presented by the Founding Presenter&apos;s name</em>.
           </p>
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
