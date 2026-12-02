@@ -142,7 +142,7 @@ export async function acceptGuardianConsent(formData: FormData) {
     text: String(formData.get("consentText") ?? ""),
     hash: String(formData.get("consentHash") ?? ""),
   });
-  if (!posted.ok || posted.locale !== locale) redirect(`${back}&error=consent`);
+  if (!posted.ok || posted.locale !== locale) redirect(`${back}&error=consent-text`);
   const acceptedAt = new Date();
   const shown = consentStatements(posted.locale);
   const choices = statements.map((key) => shown[key]).join("\n");

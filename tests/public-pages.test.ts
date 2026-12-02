@@ -145,6 +145,9 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("Judge blind");
     expect(judges).not.toContain("wants to apply to judge");
     expect(judges).toContain("Judging is part of entering.");
+    expect(judges).toContain(
+      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave.",
+    );
     expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");

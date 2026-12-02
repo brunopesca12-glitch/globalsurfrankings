@@ -34,7 +34,7 @@ export default function JudgesPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Judges compare the waves, blind.</p>
           <p>
-            Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
+            Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
           </p>
           <p>Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.</p>
           <p>In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.</p>

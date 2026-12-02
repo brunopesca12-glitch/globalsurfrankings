@@ -37,6 +37,7 @@ export default async function GuardianAcceptPage({
       </p>
       {query.error === "terms" ? <p className="mt-4 text-sm text-stamp">{t.guardianTermsError}</p> : null}
       {query.error === "invalid" ? <p className="mt-4 text-sm text-stamp">{t.guardianInvalidLink}</p> : null}
+      {query.error === "consent-text" ? <p className="mt-4 text-sm text-stamp">{t.guardianConsentTextError}</p> : null}
       {query.error === "guardian" || query.error === "consent" ? (
         <p className="mt-4 text-sm text-stamp">{t.guardianFillError}</p>
       ) : null}

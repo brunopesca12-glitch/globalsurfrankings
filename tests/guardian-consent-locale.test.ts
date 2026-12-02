@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { consentTextHash, guardianConsentBundle, normalizeConsentNewlines, validateGuardianConsentSubmission } from "@/lib/guardian";
+import { consentStatements, consentTextHash, guardianConsentBundle, guardianConsentLetter, normalizeConsentNewlines, renewalConsentFields, validateGuardianConsentSubmission } from "@/lib/guardian";
+import { copy } from "@/lib/i18n";
 import { minorQueueNotice } from "@/lib/judge-access-policy";
 import { guardianLinkLocale } from "@/lib/locale-path";
 
@@ -133,6 +134,27 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(action).toContain("validateGuardianConsentSubmission");
     expect(action).toContain("shownText: posted.text");
     expect(action).toContain("consentLocale: posted.locale");
+    expect(action).toContain("error=consent-text");
+    expect(page).toContain('query.error === "consent-text"');
+    expect(copy("en").guardianConsentTextError).toBe("The text changed. Reload the page and accept again.");
+    expect(copy("pt").guardianConsentTextError).toBe("O texto mudou; recarregue a página e aceite de novo.");
+    expect(copy("en").guardianFillError).toBe("Fill your name, your relationship, and every statement.");
+    expect(copy("pt").guardianFillError).toBe("Preencha seu nome, o vínculo e todas as declarações.");
+    const manage = readFileSync("app/guardian/manage/page.tsx", "utf8");
+    expect(manage).toContain("consentStatements(locale).judges");
+    expect(consentStatements("en").judges).toContain("including Biggest Paddle-In Wave.");
+    expect(consentStatements("pt").judges).toContain("inclusive da Maior Onda Remada.");
+    expect(renewalConsentFields("en").shownText).not.toContain("Biggest Paddle-In Wave");
+    expect(renewalConsentFields("pt").shownText).not.toContain("Maior Onda Remada");
+    const letter = guardianConsentLetter({
+      nickname: "Reef",
+      acceptUrl: "https://gsr.surf/guardian/accept?token=x",
+      deleteUrl: "https://gsr.surf/guardian/delete?token=x",
+      manageUrl: "https://gsr.surf/guardian/manage?token=x",
+      band: "13-15",
+    });
+    expect(letter.text).not.toContain("Biggest Paddle-In Wave");
+    expect(letter.text).not.toContain("Maior Onda Remada");
   });
 });
 
