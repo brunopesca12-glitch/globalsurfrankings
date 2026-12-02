@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/Forms";
+import { lightCard, lightLink } from "@/components/light-ui";
 import { safeCallback } from "@/lib/auth-redirect";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -19,18 +20,20 @@ export default async function LoginPage({
   const prefix = locale === "pt" ? "/pt" : "";
 
   return (
-    <div className="mx-auto max-w-md px-5 py-12">
-      <h1 className="font-serif text-5xl">{t.signIn}</h1>
-      <p className="mt-3 text-sm text-ink/70">{t.signInLead}</p>
-      <div className="mt-8">
-        <LoginForm callbackUrl={callbackUrl} locale={locale} />
+    <div className="mx-auto w-full max-w-md px-4 py-8 md:py-12">
+      <div className={lightCard}>
+        <h1 className="font-serif text-[40px] leading-[1.05] md:text-5xl">{t.signIn}</h1>
+        <p className="mt-3 text-sm leading-relaxed">{t.signInLead}</p>
+        <div className="mt-6">
+          <LoginForm callbackUrl={callbackUrl} locale={locale} />
+        </div>
+        <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm">
+          <span>{t.noAccount}</span>
+          <Link href={`${prefix}/sign-up`} className={lightLink}>
+            {t.signUp}
+          </Link>
+        </p>
       </div>
-      <p className="mt-6 text-sm">
-        {t.noAccount}{" "}
-        <Link href={`${prefix}/sign-up`} className="text-ocean">
-          {t.signUp}
-        </Link>
-      </p>
     </div>
   );
 }
