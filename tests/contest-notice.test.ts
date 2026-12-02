@@ -75,12 +75,12 @@ describe("contest notice", () => {
   it("shows the constitution notice in both languages and does not publish the constitution", () => {
     const en = html(createElement(ConstitutionPage));
     const pt = html(createElement(PtConstitutionPage));
-    expect(en).toContain(
-      "The public version will be v1.2, targeted by 23 December 2026, with a public list of pre-publication corrections v1.1 → v1.2.",
-    );
-    expect(pt).toContain(
-      "A versão pública será a v1.2, com meta até 23 de dezembro de 2026, junto de uma lista pública de correções pré-publicação v1.1 → v1.2.",
-    );
+    expect(en).toContain("The public version will be v1.2.");
+    expect(en).not.toContain("23 December 2026");
+    expect(en).not.toContain("pre-publication corrections");
+    expect(pt).toContain("A versão pública será a v1.2.");
+    expect(pt).not.toContain("23 de dezembro de 2026");
+    expect(pt).not.toContain("correções pré-publicação");
     expect(html(createElement(VerifyPage))).toContain(
       "We may anchor it publicly later; until then the hash is published here.",
     );

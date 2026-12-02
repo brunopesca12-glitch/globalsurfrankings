@@ -37,7 +37,7 @@ export default function JudgesPage() {
             Judging is part of entering. Each wave you submit is held until you have judged 3 waves; then it is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
           </p>
           <p>Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.</p>
-          <p>A full week of 32 comparisons took 44–49 minutes in our own test (30 November 2026).</p>
+          <p>In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.</p>
         </div>
       </section>
 

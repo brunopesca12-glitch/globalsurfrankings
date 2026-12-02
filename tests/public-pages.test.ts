@@ -141,8 +141,8 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("wants to apply to judge");
     expect(judges).toContain("Judging is part of entering.");
     expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
-    expect(judges).toContain("A full week of 32 comparisons took 44–49 minutes in our own test (30 November 2026).");
-    expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). A full week of 32 comparisons took 44–49 minutes in our own test (30 November 2026).");
+    expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
+    expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(judges).toContain("Declare ties you know about. Write to privacy@gsr.surf. You judge what is presented and do not recuse.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
