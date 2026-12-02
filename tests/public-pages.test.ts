@@ -239,7 +239,13 @@ describe("public audience pages", () => {
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
     expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<GuestEye"));
     expect(page).toContain("guest.length > 0");
-    expect(readFileSync("app/pt/page.tsx", "utf8")).toContain("guest.length > 0");
+    expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
+    expect(page).toContain("text-base text-ink");
+    expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
+    const ptPage = readFileSync("app/pt/page.tsx", "utf8");
+    expect(ptPage).toContain("guest.length > 0");
+    expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
+    expect(ptPage).toContain("text-base text-ink");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");
     expect(page).toContain("Meanwhile, compare two waves.");

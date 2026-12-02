@@ -29,12 +29,12 @@ export default async function Page() {
   const guest = session?.user ? null : await loadGuestDuels(GUEST_DUELS).catch(() => []);
   const editions = await rankings();
   return (
-    <>
+    <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <HomeBoard locale="pt" signedIn={Boolean(session?.user)} editions={editions} />
       {guest && guest.length > 0 ? <GuestEye duels={guest} locale="pt" /> : null}
       {seasonStatus(new Date(), "pt").open ? null : (
-        <p className="mx-auto max-w-5xl px-5 py-8 text-xs text-ink/65">{copy("pt").closedTest}</p>
+        <p className="mx-auto max-w-5xl px-5 py-8 text-base text-ink">{copy("pt").closedTest}</p>
       )}
-    </>
+    </div>
   );
 }

@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = headerList.get("x-gsr-locale") === "pt" ? "pt-BR" : "en";
   return (
     <html lang={lang}>
-      <body className={`${outfit.variable} ${fraunces.variable} min-h-screen pb-[calc(2.75rem+env(safe-area-inset-bottom))] font-sans antialiased md:pb-0`}>
+      <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>
         <Header />
         <main className="pb-16 md:pb-0">{children}</main>
         <Footer />

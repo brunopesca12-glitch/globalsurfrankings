@@ -30,7 +30,7 @@ export default async function HomePage() {
   const editions = await rankings();
 
   return (
-    <>
+    <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <HomeBoard locale="en" signedIn={Boolean(session?.user)} editions={editions} />
       {guest && guest.length > 0 ? (
         <section id="duel" className="scroll-mt-24 border-t border-line">
@@ -44,8 +44,8 @@ export default async function HomePage() {
         </section>
       ) : null}
       {seasonStatus(new Date(), "en").open ? null : (
-        <p className="mx-auto max-w-5xl px-5 py-8 text-xs text-ink/65">{copy("en").closedTest}</p>
+        <p className="mx-auto max-w-5xl px-5 py-8 text-base text-ink">{copy("en").closedTest}</p>
       )}
-    </>
+    </div>
   );
 }
