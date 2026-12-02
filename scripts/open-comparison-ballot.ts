@@ -1,6 +1,9 @@
-import { openFreshComparison } from "@/lib/fresh-ballot";
+import { assertSeedAllowed } from "../prisma/seed-guard";
+
+assertSeedAllowed();
 
 async function main() {
+  const { openFreshComparison } = await import("@/lib/fresh-ballot");
   const email = process.argv[2]?.trim();
   if (!email) {
     console.error("Usage: npx tsx scripts/open-comparison-ballot.ts <email>");

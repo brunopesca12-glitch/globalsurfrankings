@@ -43,21 +43,11 @@ The home hero draws a gradient and a wave until a real clip is added. Put the fi
 
 The production build script is `prisma generate && node scripts/migrate-if-safe.mjs && next build`. `postinstall` also runs `prisma generate`. A Production deploy (`VERCEL_ENV=production`) applies committed migrations to `DATABASE_URL` before `next build`. A Preview deploy does not migrate `DATABASE_URL`. It migrates only when `PREVIEW_DATABASE_URL` is set, different from `DATABASE_URL`, and not the `database.invalid` placeholder. `DATABASE_URL` must already be set in the Vercel Production environment (Neon). It is not stored in this repo. The Preview environment needs its own `DATABASE_URL` (a separate Neon branch). Sharing the production URL with Preview lets preview code read and write production even when migrate is skipped.
 
-Seed does not run on deploy. `npm run db:seed` deletes users, entries, and the season, then loads the 2027 demo, so it must be run once against the empty production database and not again after real signups.
+Seed does not run on deploy, and it refuses to run when `NODE_ENV` or `VERCEL_ENV` is production. `npm run db:seed` runs only against an explicit local database (`localhost`, `127.0.0.1`, `::1`, or a unix socket) or a host named in `GSR_SEED_ALLOWED_HOSTS`. That variable is empty by default. A comma-separated list may name a staging host. Do not put the production database in it. A query parameter that changes the connection target (`host`, `hostaddr`, or `service`) is refused. The same guard covers `db:reset` and the other scripts that write.
 
-From a checkout of this branch, with the Vercel CLI logged in, inject the Production env without writing it to disk:
+`npm run db:seed` deletes users, entries, and the season, then loads the 2027 demo. Set `SEED_DEMO_PASSWORD` before seeding. Demo credentials are provided privately; never commit passwords.
 
-```bash
-npx vercel env run -e production -- npx prisma db seed
-```
-
-The same command with the URL only in the shell, copied from Vercel or Neon and never committed:
-
-```bash
-DATABASE_URL='postgresql://…' SEED_DEMO_PASSWORD='…' npx prisma db seed
-```
-
-`SEED_DEMO_PASSWORD` is required by `prisma/seed.ts`, `prisma/demo-judges.ts`, and `prisma/demo-experience.ts`. There is no default, including in production. Demo credentials are provided privately; never commit passwords.
+`SEED_DEMO_PASSWORD` is required by `prisma/seed.ts`, `prisma/demo-judges.ts`, and `prisma/demo-experience.ts`. There is no default. Demo credentials are provided privately; never commit passwords.
 
 Judge accounts are a separate insert-only script. It never deletes and never updates an existing user. Run it only when you want those five logins in a database that already has Season One:
 

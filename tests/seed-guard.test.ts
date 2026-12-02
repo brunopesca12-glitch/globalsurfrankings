@@ -13,11 +13,20 @@ const guarded = [
   "scripts/cleanup-demo-verdicts.ts",
   "scripts/purge-private-footage.ts",
   "scripts/reset-database.ts",
+  "scripts/add-demo-judge-stack.ts",
+  "scripts/open-comparison-ballot.ts",
+  "scripts/backfill-judge-access-hashes.ts",
+  "scripts/qa-dob.ts",
 ];
 
 function guardCallBeforeConnection(source: string): boolean {
   const call = source.search(/assertSeedAllowed\s*\(\s*\)/);
-  const markers = [/new\s+PrismaClient\s*\(/, /from\s+["'][^"']*lib\/db["']/, /spawnSync\s*\(/]
+  const markers = [
+    /new\s+PrismaClient\s*\(/,
+    /from\s+["'][^"']*lib\/db["']/,
+    /import\s*\(\s*["'][^"']*(?:lib\/db|demo-judge-stack|fresh-ballot)["']\s*\)/,
+    /spawnSync\s*\(/,
+  ]
     .map((pattern) => source.search(pattern))
     .filter((index) => index >= 0);
   return call >= 0 && markers.length > 0 && call < Math.min(...markers);
@@ -45,7 +54,7 @@ describe("seed scripts refuse production", () => {
     expect(seedRefusal(local)).toBeNull();
     expect(seedRefusal({ ...local, DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/ci" })).toBeNull();
     expect(seedRefusal({ ...local, DATABASE_URL: "postgresql://[::1]:5432/ci" })).toBeNull();
-    expect(seedRefusal({ ...local, DATABASE_URL: "postgresql:///ci?host=/var/run/postgresql" })).toBeNull();
+    expect(seedRefusal({ ...local, DATABASE_URL: "postgresql://%2Fvar%2Frun%2Fpostgresql/ci" })).toBeNull();
     expect(seedRefusal({ ...local, VERCEL_ENV: "   " })).toBeNull();
   });
 
@@ -66,12 +75,12 @@ describe("seed scripts refuse production", () => {
   });
 
   it("refuses production env flags even when the database is local", () => {
-    expect(seedRefusal({ ...local, NODE_ENV: "Production" })).toBe("Refusing to seed: NODE_ENV is production.");
+    expect(seedRefusal({ ...local, NODE_ENV: "Production" })).toBe("Refusing to run: NODE_ENV is production.");
     expect(seedRefusal({ ...local, NODE_ENV: " production ", VERCEL_ENV: "development" })).toBe(
-      "Refusing to seed: NODE_ENV is production.",
+      "Refusing to run: NODE_ENV is production.",
     );
     const refused = seedRefusal({ ...local, VERCEL_ENV: "production", DATABASE_URL: secretUrl.replace("ep-xxx-local", "localhost") });
-    expect(refused).toBe("Refusing to seed: VERCEL_ENV is production.");
+    expect(refused).toBe("Refusing to run: VERCEL_ENV is production.");
     expect(refused).not.toContain("s3cret");
     expect(refused).not.toContain("postgresql://");
   });
@@ -93,6 +102,36 @@ describe("seed scripts refuse production", () => {
       expect(message).not.toContain("127.0.0.1.evil.com");
     }
     expect(seedRefusal({ NODE_ENV: "development", VERCEL_ENV: "preview" })).toMatch(/not listed/);
+  });
+
+  it("refuses a query parameter that moves the connection off the URL host", () => {
+    const base = { NODE_ENV: "development", VERCEL_ENV: "" };
+    const remote = "db.invalid";
+    const cases = [
+      `postgresql://u:p@localhost/app?host=${remote}`,
+      `postgresql://u:p@localhost/app?HOST=${remote}`,
+      `postgresql://u:p@localhost/app?%68ost=${remote}`,
+      `postgresql://u:p@localhost/app?%2568ost=${remote}`,
+      `postgresql://u:p@localhost/app?host=a.invalid&host=${remote}`,
+      "postgresql://u:p@localhost/app?hostaddr=203.0.113.5",
+      "postgresql://u:p@localhost/app?SERVICE=prod",
+      "postgresql:///ci?host=/var/run/postgresql",
+    ];
+    for (const url of cases) {
+      const message = seedRefusal({ ...base, DATABASE_URL: url });
+      expect(message, url).toBe("Refusing to run: the database URL uses a query parameter that changes where it connects.");
+      expect(message).not.toContain(url);
+      expect(message).not.toContain(remote);
+      expect(message).not.toContain("203.0.113.5");
+      expect(message).not.toContain("u:p");
+      expect(message).not.toContain("localhost");
+    }
+    expect(
+      seedRefusal({
+        ...local,
+        DATABASE_URL: "postgresql://u:p@localhost/app?sslrootcert=/tmp/ca.pem&passfile=/tmp/p",
+      }),
+    ).toBeNull();
   });
 
   it("calls the guard before any database connection", async () => {
@@ -136,12 +175,16 @@ describe("seed scripts refuse production", () => {
       ["scripts/cleanup-demo-verdicts.ts", () => import("../scripts/cleanup-demo-verdicts")],
       ["scripts/purge-private-footage.ts", () => import("../scripts/purge-private-footage")],
       ["scripts/reset-database.ts", () => import("../scripts/reset-database")],
+      ["scripts/add-demo-judge-stack.ts", () => import("../scripts/add-demo-judge-stack")],
+      ["scripts/open-comparison-ballot.ts", () => import("../scripts/open-comparison-ballot")],
+      ["scripts/backfill-judge-access-hashes.ts", () => import("../scripts/backfill-judge-access-hashes")],
+      ["scripts/qa-dob.ts", () => import("../scripts/qa-dob")],
     ];
     for (const [file, load] of loads) {
       constructed = 0;
       spawned = 0;
       vi.resetModules();
-      await expect(load(), file).rejects.toThrow("Refusing to seed: NODE_ENV is production.");
+      await expect(load(), file).rejects.toThrow("Refusing to run: NODE_ENV is production.");
       expect(constructed, file).toBe(0);
       expect(spawned, file).toBe(0);
     }
