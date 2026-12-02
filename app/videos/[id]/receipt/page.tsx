@@ -177,7 +177,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <Link href="/verify" className="text-ocean">
             Verify a line
           </Link>
-          . The root is ready to anchor on a chain later. Nothing is anchored yet.
+          . We may anchor it publicly later; until then the hash is published here. Nothing is anchored yet.
         </p>
         {roots.length === 0 ? <p className="mt-3 text-sm text-ink/60">Monday has not published a root for these votes yet.</p> : null}
         <ul className="mt-4 space-y-2 text-sm">

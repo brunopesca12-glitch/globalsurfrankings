@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import ConstitutionPage from "@/app/constitution/page";
+import VerifyPage from "@/app/verify/page";
 import FaqPage from "@/app/faq/page";
 import PtConstitutionPage from "@/app/pt/constitution/page";
 import RulesPage from "@/app/rules/page";
@@ -74,6 +76,15 @@ describe("contest notice", () => {
     const en = html(createElement(ConstitutionPage));
     const pt = html(createElement(PtConstitutionPage));
     expect(en).toContain("The public version will be v1.2.");
+    expect(en).not.toContain("23 December 2026");
+    expect(html(createElement(VerifyPage))).toContain(
+      "We may anchor it publicly later; until then the hash is published here.",
+    );
+    expect(html(createElement(VerifyPage))).not.toContain("anchored later");
+    expect(readFileSync("app/videos/[id]/receipt/page.tsx", "utf8")).toContain(
+      "We may anchor it publicly later; until then the hash is published here.",
+    );
+    expect(readFileSync("app/videos/[id]/receipt/page.tsx", "utf8")).not.toContain("anchor on a chain later");
     expect(en).toContain('href="/rules"');
     expect(en).not.toContain('href="/documentos"');
     expect(pt).not.toContain('href="/documentos"');
