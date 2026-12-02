@@ -20,7 +20,7 @@ export type FeedCard =
   | { kind: "calibration"; duelId: string; leftSrc: string; rightSrc: string; pending: number }
   | { kind: "live"; ballotId: string; leftSrc: string; rightSrc: string; pending: number }
   | { kind: "seat"; ballotId: string; src: string; pending: number }
-  | { kind: "idle"; pending: number };
+  | { kind: "idle"; pending: number; waived?: boolean; remaining?: number };
 
 export type GuestDuel = { id: string; leftSrc: string; rightSrc: string };
 
@@ -75,7 +75,9 @@ export async function loadJudgeCard(userId: string): Promise<FeedCard> {
   if (!queue.onboarded) {
     await prisma.user.update({ where: { id: userId }, data: { judgeOnboardedAt: new Date() } }).catch(() => undefined);
   }
-  if (!queue.ballot) return { kind: "idle", pending: queue.pending };
+  if (!queue.ballot) {
+    return { kind: "idle", pending: queue.pending, waived: queue.dutyWaived, remaining: queue.dutyRemaining };
+  }
 
   const ballot = await prisma.ballot.findFirst({
     where: { id: queue.ballot.id, userId, status: "OPEN" },
@@ -89,7 +91,9 @@ export async function loadJudgeCard(userId: string): Promise<FeedCard> {
       comparisons: { select: { id: true } },
     },
   });
-  if (!ballot) return { kind: "idle", pending: queue.pending };
+  if (!ballot) {
+    return { kind: "idle", pending: queue.pending, waived: queue.dutyWaived, remaining: queue.dutyRemaining };
+  }
 
   const calibrations = await prisma.calibrationAnswer.count({
     where: { userId, createdAt: { gte: ballot.createdAt } },

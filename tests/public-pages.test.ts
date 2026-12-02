@@ -228,7 +228,7 @@ describe("public audience pages", () => {
     expect(form).toContain(">3</p>");
     expect(form).toContain('name="theme"');
     expect(form).toContain('name="video"');
-    expect(waves).toContain('queue.pending > 0');
+    expect(waves).toContain('queue.open > 0');
     expect(waves).toContain('href="/judge/ballot"');
     expect(waves).toContain('keepPtPath("/enter", locale)');
   });

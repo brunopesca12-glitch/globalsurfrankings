@@ -16,6 +16,7 @@ import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
 import { stackAfterInsert } from "@/lib/stack";
+import { agreedDutyPending, judgingDutyForUser } from "@/lib/entry-hold";
 import { canSubmitOpenBallot, isJudgeableEntryStatus, visibleOpenBallots } from "@/lib/judgeable";
 import {
   canJudgeEntry,
@@ -38,7 +39,12 @@ export type JudgeSession = {
   college: TribunalCollege | null;
   why: string;
   athlete: boolean;
+  /** Agreed pending duty. While a hold is outstanding this is the capped count, not the draw. */
   pending: number;
+  /** Open ballots in the weekly draw. The draw size is separate from the three-judgment hold. */
+  open: number;
+  dutyRemaining: number;
+  dutyWaived: boolean;
   sealed: number;
   ballot: OpenBallot | null;
   accuracy: { mean: number; verdicts: number } | null;
@@ -55,6 +61,9 @@ const EMPTY: JudgeSession = {
   why: "Sign in to see your college.",
   athlete: false,
   pending: 0,
+  open: 0,
+  dutyRemaining: 0,
+  dutyWaived: false,
   sealed: 0,
   ballot: null,
   accuracy: null,
@@ -172,6 +181,8 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       },
       select: { id: true, athleteId: true, category: true, sex: true, themeId: true },
     });
+    // Rules page and judges page: do not judge the exact modality-and-division entered
+    // this season; every other combination is allowed. Own waves are excluded too.
     const eligible = submitted.filter(
       (entry) =>
         !heldIds.has(entry.id) &&
@@ -327,6 +338,8 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     (a, b) => Number(b.hi > b.lo) - Number(a.hi > a.lo) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
   const sealed = weekBallots.filter((ballot) => ballot.status === "SEALED").length;
+  const duty = await judgingDutyForUser(prisma, userId);
+  const openCount = open.length;
   const pairs = sealedFinal
     .filter((ballot) => ballot.place != null && ballot.entry.placement)
     .map((ballot) => ({ ballotPlace: ballot.place!, finalPlace: ballot.entry.placement!.place }));
@@ -337,7 +350,10 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     college,
     why: seat.why,
     athlete: athleteId != null,
-    pending: open.length,
+    pending: agreedDutyPending({ remaining: duty.remaining, waived: duty.waived, openBallots: openCount }),
+    open: openCount,
+    dutyRemaining: duty.remaining,
+    dutyWaived: duty.waived,
     sealed,
     ballot: shown.ballot,
     accuracy: mean == null ? null : { mean, verdicts: pairs.length },

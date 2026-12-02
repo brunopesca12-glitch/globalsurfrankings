@@ -5,6 +5,7 @@ import { saveRanking, undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { RankSet } from "@/components/RankSet";
 import { auth } from "@/lib/auth";
+import { judgingDutyLine } from "@/lib/entry-hold";
 import { canReverseSeal, ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
@@ -67,7 +68,7 @@ export default async function BallotPage({
               </button>
             </form>
           ) : null}
-          {queue.pending > 0 ? (
+          {queue.open > 0 ? (
             <Link href="/judge/ballot" className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
               {t.nextWave}
             </Link>
@@ -81,12 +82,15 @@ export default async function BallotPage({
     );
   }
 
+  const dutyLine = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived }, locale);
+  const showDuty = queue.dutyWaived || queue.dutyRemaining > 0;
+
   if (!queue.ballot) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
         {saveError}
-        <h1 className="font-serif text-5xl">{t.nothing}</h1>
-        <p className="mt-4 text-lg text-ink/75">{t.nothingBody}</p>
+        <h1 className="font-serif text-5xl">{showDuty ? dutyLine : t.nothing}</h1>
+        {showDuty ? null : <p className="mt-4 text-lg text-ink/75">{t.nothingBody}</p>}
         <Link href="/judge" className="mt-6 inline-block text-ocean">
           {t.back}
         </Link>
@@ -134,7 +138,7 @@ export default async function BallotPage({
         </p>
       ) : null}
       <p className="mb-4 text-sm text-ink/60">
-        {queue.pending === 1 ? t.leftOne : `${queue.pending} ${t.leftMany}`}
+        {queue.open === 1 ? t.leftOne : `${queue.open} ${t.leftMany}`}
       </p>
       <RankSet
         ballotId={queue.ballot.id}
