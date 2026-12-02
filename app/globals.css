@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-outfit), "Liberation Sans", "Helvetica Neue", sans-serif;
-  --font-serif: var(--font-fraunces), "Liberation Serif", Georgia, serif;
-  --color-ink: #1c1915;
-  --color-paper: #f4efe6;
-  --color-ocean: #0d3a48;
-  --color-foam: #e7f2f3;
-  --color-sand: #e6d3b0;
-  --color-gold: #8a6424;
-  --color-line: #ddd4c6;
+  --font-sans: var(--font-inter), "Liberation Sans", "Helvetica Neue", sans-serif;
+  --font-serif: var(--font-anton), Impact, sans-serif;
+  --color-ink: #0b0d0e;
+  --color-paper: #fafafa;
+  --color-ocean: #3f6b00;
+  --color-foam: #f4f6f6;
+  --color-sand: #eaf7f5;
+  --color-gold: #59636a;
+  --color-line: #d9dde0;
   --color-stamp: #9f2d2d;
 }
 
@@ -18,12 +18,26 @@ html {
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background:
+    radial-gradient(900px 480px at 88% -8%, rgba(200, 255, 61, 0.22), transparent 60%),
+    #fafafa;
+  color: #0b0d0e;
+  overflow-x: hidden;
 }
 
 ::selection {
-  background: #c9dde3;
+  background: #e4f7a8;
+}
+
+:focus-visible {
+  outline: 2px solid #3f6b00;
+  outline-offset: 2px;
+}
+
+.font-serif {
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
 }
 
 .rule {
@@ -41,4 +55,10 @@ body {
   text-transform: uppercase;
   padding: 0.15rem 0.45rem;
   font-size: 0.72rem;
+}
+
+.gsr-logo {
+  color: #0b0d0e;
+  letter-spacing: 0.04em;
+  background-image: linear-gradient(transparent 62%, #c8ff3d 62%);
 }

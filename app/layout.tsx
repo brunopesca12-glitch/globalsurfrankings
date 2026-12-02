@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Anton, Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -7,8 +7,8 @@ import { ActiveLocale } from "@/components/LocaleSwitch";
 import { siteGateResponse } from "@/lib/site-gate";
 import "./globals.css";
 
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton", display: "swap" });
 
 const EN_DESCRIPTION = "The best wave wins. An independent surf circuit. Entry is free. Rankings are season points.";
 const PT_DESCRIPTION = "A melhor onda vence. Um circuito independente de surfe. A inscrição é gratuita. O ranking são os pontos da temporada.";
@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = pt ? "pt-BR" : "en";
   return (
     <html lang={lang}>
-      <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>
+      <body className={`${inter.variable} ${anton.variable} min-h-screen font-sans antialiased`}>
         <ActiveLocale locale={pt ? "pt" : "en"}>
           <Header />
           <main className="pb-16 md:pb-0">{children}</main>

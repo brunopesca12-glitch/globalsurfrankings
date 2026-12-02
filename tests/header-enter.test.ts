@@ -65,7 +65,7 @@ describe("submit-your-wave header link", () => {
     expect(count(html, "/enter")).toBe(0);
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("Rankings");
-    expect(html).toContain("Submissions");
+    expect(html).toContain("Waves");
     expect(html).toContain("grid-cols-4");
     expect(html).not.toContain("grid-cols-5");
   });
@@ -83,7 +83,7 @@ describe("submit-your-wave header link", () => {
     expect(html).toContain("grid-cols-4");
   });
 
-  it("shows a primary Submit your wave link in the desktop header and the mobile bar when signed in", async () => {
+  it("shows Submit your wave in the header and keeps My waves off the bottom bar when signed in", async () => {
     state.session = { user: { id: "user-1", role: "ATHLETE" } };
     state.user = { role: "ATHLETE" };
     const html = await markup();
@@ -91,12 +91,11 @@ describe("submit-your-wave header link", () => {
     expect(count(html, "/pt/enter")).toBe(0);
     const links = [...html.matchAll(/<a href="\/enter" class="([^"]*)">Submit your wave<\/a>/g)].map((match) => match[1]);
     expect(links).toHaveLength(2);
-    for (const className of links) {
-      expect(className).toContain("min-h-11");
-      expect(className).toContain("bg-ocean");
-      expect(className).toContain("text-paper");
-    }
-    expect(html).toContain("grid-cols-5");
+    expect(links.some((className) => className.includes("bg-[#c8ff3d]") && className.includes("min-h-11"))).toBe(true);
+    expect(html).toContain("My waves");
+    expect(html).toContain("Account");
+    expect(html).toContain("grid-cols-4");
+    expect(html).not.toContain("grid-cols-5");
     expect(html).toContain("md:flex");
     expect(html).toContain("md:hidden");
   });
@@ -110,8 +109,9 @@ describe("submit-your-wave header link", () => {
     const onPt = await markup();
     expect(count(onPt, "/pt/enter")).toBe(2);
     expect(onPt).toContain("Enviar sua onda");
+    expect(onPt).toContain("Minhas ondas");
     expect(onPt).not.toContain("Submit your wave");
-    expect(onPt).toContain("grid-cols-5");
+    expect(onPt).toContain("grid-cols-4");
 
     state.path = "/judge";
     const onJudge = await markup();

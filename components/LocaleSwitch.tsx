@@ -67,26 +67,28 @@ export function LocaleSwitch() {
   const locale = pathLocale(path, cookie ?? active);
   const pt = locale === "pt";
   return (
-    <form action="/api/locale" method="post" className="flex items-center gap-1 text-sm">
+    <form action="/api/locale" method="post" className="flex items-center gap-1 text-[13px]">
       <input type="hidden" name="next" value={next} />
       <button
         type="submit"
         name="locale"
-        value="en"
-        className={pt ? "text-ink/50 hover:text-ocean" : "text-ocean"}
-        aria-current={pt ? undefined : "page"}
-      >
-        EN
-      </button>
-      <span aria-hidden="true">/</span>
-      <button
-        type="submit"
-        name="locale"
         value="pt"
-        className={pt ? "text-ocean" : "text-ink/50 hover:text-ocean"}
+        className={`inline-flex min-h-11 items-center px-1 ${pt ? "font-semibold text-[#0b0d0e]" : "text-[#59636a]"}`}
         aria-current={pt ? "page" : undefined}
       >
         PT
+      </button>
+      <span aria-hidden="true" className="text-[#59636a]">
+        ·
+      </span>
+      <button
+        type="submit"
+        name="locale"
+        value="en"
+        className={`inline-flex min-h-11 items-center px-1 ${pt ? "text-[#59636a]" : "font-semibold text-[#0b0d0e]"}`}
+        aria-current={pt ? undefined : "page"}
+      >
+        EN
       </button>
     </form>
   );

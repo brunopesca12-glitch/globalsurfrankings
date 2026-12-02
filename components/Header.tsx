@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
+import { NavLink } from "@/components/NavLink";
 import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -31,7 +33,6 @@ async function loadViewer(): Promise<HeaderViewer> {
       where: { id: userId },
       select: { role: true },
     });
-    // A cookie for a deleted account is not a session we can render.
     if (!user) return { signedIn: false };
     try {
       return { signedIn: true, role: user.role, judge: await ensureWeeklyQueue(userId) };
@@ -54,87 +55,185 @@ const NAV_KEY = {
   "/about": "howItWorks",
 } as const;
 
+const MATCH = {
+  "/ranking": "ranking",
+  "/lineup": "lineup",
+  "/judge": "judge",
+  "/about": "about",
+} as const;
+
+function navLabel(href: (typeof HEADER_LINKS)[number]["href"], locale: "en" | "pt", pending: number) {
+  const t = copy(locale);
+  if (href === "/lineup") {
+    const label = locale === "en" ? "Waves" : t.submissions;
+    return label;
+  }
+  if (href === "/about") return locale === "en" ? "How it works" : t.howItWorks;
+  const label = t[NAV_KEY[href]];
+  return href === "/judge" && pending > 0 ? `${label} (${pending})` : label;
+}
+
+const deskIdle = "text-[#59636a]";
+const deskOn = "border-b-2 border-[#3f6b00] font-semibold text-[#0b0d0e]";
+const barIdle = "text-[#59636a]";
+const barOn = "font-semibold text-[#3f6b00]";
+
 export async function Header() {
   const locale = await getLocale();
   const t = copy(locale);
   const viewer = await loadViewer();
-
   const pending = viewer.signedIn && viewer.judge?.college ? viewer.judge.pending : 0;
-  const itemLabel = (href: (typeof HEADER_LINKS)[number]["href"]) => {
-    const label = t[NAV_KEY[href]];
-    return href === "/judge" && pending > 0 ? `${label} (${pending})` : label;
-  };
+  const accountHref = viewer.signedIn ? "/profile" : "/sign-in";
+  const accountLabel = locale === "en" ? "Account" : t.guardianAccountKicker;
+  const logIn = locale === "en" ? "Log in" : t.signIn;
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-6xl flex-nowrap items-center gap-x-4 px-4 py-3 md:gap-x-6 md:px-5 md:py-4">
-          <LocaleHref href="/" className="mr-auto flex shrink-0 items-baseline gap-2">
-            <span className="font-serif text-2xl tracking-tight">GSR</span>
-            <span className="hidden text-xs uppercase tracking-[0.22em] text-ink/60 lg:inline">Global Surf Rankings</span>
+      <header className="sticky top-0 z-40 border-b border-[#d9dde0] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-10 md:py-5">
+          <LocaleHref href="/" className="gsr-logo font-serif text-[30px] leading-none md:text-[32px]">
+            GSR
           </LocaleHref>
-          <nav className="hidden items-center gap-x-4 text-sm md:flex" aria-label="Primary">
-            {viewer.signedIn ? (
-              <Link
-                href={keepPtPath("/enter", locale)}
-                className="inline-flex min-h-11 items-center bg-ocean px-3 text-paper"
-              >
-                {t.submitWave}
-              </Link>
-            ) : null}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
             {HEADER_LINKS.map((link) => (
-              <LocaleHref key={link.href} href={link.href} className="text-ink/80 hover:text-ocean">
-                {itemLabel(link.href)}
-              </LocaleHref>
+              <NavLink
+                key={link.href}
+                href={link.href}
+                match={MATCH[link.href]}
+                className="inline-flex min-h-11 items-center gap-2 px-3 text-[15px]"
+                activeClassName={deskOn}
+                idleClassName={deskIdle}
+              >
+                <Icon
+                  name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : link.href === "/judge" ? "scale" : "help"}
+                  className="h-[17px] w-[17px]"
+                />
+                {navLabel(link.href, locale, pending)}
+              </NavLink>
             ))}
           </nav>
-          <LocaleSwitch />
-          <div className="flex shrink-0 items-center gap-3 text-sm">
+          <div className="ml-auto flex items-center gap-2 md:gap-4">
+            <div className="hidden md:block">
+              <LocaleSwitch />
+            </div>
             {viewer.signedIn ? (
               <>
-                <LocaleHref href="/profile" className="hover:text-ocean">
-                  {t.profile}
+                <LocaleHref href="/my-waves" className="hidden min-h-11 items-center text-[15px] text-[#3f6b00] md:inline-flex">
+                  {t.myWaves}
                 </LocaleHref>
-                {viewer.role === "ADMIN" ? (
-                  <>
-                    <Link href="/admin/judge" className="hover:text-ocean">
-                      {t.admin}
-                    </Link>
-                    <Link href="/admin/review" className="hover:text-ocean">
-                      {t.review}
-                    </Link>
-                  </>
-                ) : null}
-                <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} />
+                <Link
+                  href={keepPtPath("/enter", locale)}
+                  className="hidden min-h-11 items-center rounded-lg bg-[#c8ff3d] px-4 text-[15px] font-bold text-[#0b0d0e] md:inline-flex"
+                >
+                  {t.submitWave}
+                </Link>
               </>
             ) : (
               <>
-                <LocaleHref href="/sign-in" className="hover:text-ocean">
-                  {t.signIn}
+                <LocaleHref href="/sign-in" className="inline-flex min-h-11 items-center rounded-lg border border-[#d9dde0] bg-white px-3.5 text-[14px] md:border-0 md:bg-transparent md:px-0 md:text-[15px]">
+                  {logIn}
                 </LocaleHref>
-                <LocaleHref href="/sign-up" className="bg-ocean px-3 py-1.5 text-paper">
+                <LocaleHref
+                  href="/sign-up"
+                  className="hidden min-h-11 items-center rounded-lg bg-[#c8ff3d] px-5 text-[15px] font-bold text-[#0b0d0e] md:inline-flex"
+                >
                   {t.create}
                 </LocaleHref>
               </>
             )}
+            <details className="relative md:hidden">
+              <summary
+                aria-label="Menu"
+                className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-[#d9dde0] bg-white [&::-webkit-details-marker]:hidden"
+              >
+                <Icon name="menu" className="h-5 w-5" />
+              </summary>
+              <div className="absolute right-0 z-50 mt-2 w-56 rounded-[10px] border border-[#d9dde0] bg-white p-2 shadow-sm">
+                <div className="px-2 py-2">
+                  <LocaleSwitch />
+                </div>
+                <LocaleHref href="/about" className="flex min-h-11 items-center px-2 text-[15px]">
+                  {navLabel("/about", locale, 0)}
+                </LocaleHref>
+                {viewer.signedIn ? (
+                  <>
+                    <LocaleHref href="/my-waves" className="flex min-h-11 items-center px-2 text-[15px]">
+                      {t.myWaves}
+                    </LocaleHref>
+                    <Link href={keepPtPath("/enter", locale)} className="flex min-h-11 items-center px-2 text-[15px]">
+                      {t.submitWave}
+                    </Link>
+                    <LocaleHref href="/profile" className="flex min-h-11 items-center px-2 text-[15px]">
+                      {t.profile}
+                    </LocaleHref>
+                    {viewer.role === "ADMIN" ? (
+                      <>
+                        <Link href="/admin/judge" className="flex min-h-11 items-center px-2 text-[15px]">
+                          {t.admin}
+                        </Link>
+                        <Link href="/admin/review" className="flex min-h-11 items-center px-2 text-[15px]">
+                          {t.review}
+                        </Link>
+                      </>
+                    ) : null}
+                    <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="flex min-h-11 w-full items-center px-2 text-left text-[15px]" />
+                  </>
+                ) : (
+                  <LocaleHref href="/sign-up" className="flex min-h-11 items-center px-2 text-[15px] font-semibold">
+                    {t.create}
+                  </LocaleHref>
+                )}
+              </div>
+            </details>
+            {viewer.signedIn ? (
+              <div className="hidden items-center gap-3 text-sm md:flex">
+                <LocaleHref href="/profile" className="inline-flex min-h-11 items-center hover:text-[#3f6b00]">
+                  {t.profile}
+                </LocaleHref>
+                {viewer.role === "ADMIN" ? (
+                  <>
+                    <Link href="/admin/judge" className="inline-flex min-h-11 items-center hover:text-[#3f6b00]">
+                      {t.admin}
+                    </Link>
+                    <Link href="/admin/review" className="inline-flex min-h-11 items-center hover:text-[#3f6b00]">
+                      {t.review}
+                    </Link>
+                  </>
+                ) : null}
+                <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="inline-flex min-h-11 items-center text-[#59636a]" />
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper md:hidden" aria-label="Primary">
-        <div className={`grid ${viewer.signedIn ? "grid-cols-5" : "grid-cols-4"}`}>
-          {viewer.signedIn ? (
-            <Link
-              href={keepPtPath("/enter", locale)}
-              className="flex min-h-11 items-center justify-center bg-ocean px-1 text-center text-xs leading-tight text-paper"
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9dde0] bg-white/95 backdrop-blur md:hidden" aria-label="Primary" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="grid grid-cols-4">
+          {HEADER_LINKS.filter((link) => link.href !== "/about").map((link) => (
+            <NavLink
+              key={link.href}
+              href={link.href}
+              match={MATCH[link.href]}
+              className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-center text-[11.5px]"
+              activeClassName={barOn}
+              idleClassName={barIdle}
             >
-              {t.submitWave}
-            </Link>
-          ) : null}
-          {HEADER_LINKS.map((link) => (
-            <LocaleHref key={link.href} href={link.href} className="flex min-h-11 items-center justify-center px-1 text-center text-xs text-ink/80">
-              {itemLabel(link.href)}
-            </LocaleHref>
+              <Icon
+                name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : "scale"}
+                className="h-[22px] w-[22px]"
+              />
+              {navLabel(link.href, locale, pending)}
+            </NavLink>
           ))}
+          <NavLink
+            href={accountHref}
+            match="account"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-center text-[11.5px]"
+            activeClassName={barOn}
+            idleClassName={barIdle}
+          >
+            <Icon name="user" className="h-[22px] w-[22px]" />
+            {accountLabel}
+          </NavLink>
         </div>
       </nav>
     </>
