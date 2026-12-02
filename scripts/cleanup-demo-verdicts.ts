@@ -5,12 +5,16 @@
  * --apply deletes the listed entries (placements go with them). It does not delete
  * athlete accounts. The badge stays hidden until a check is recorded.
  *
- * Do not point this at a database you have not backed up. This script is not run
- * by the app, the tests, or the seed.
+ * The same local-only guard as the seed. Production is always refused.
+ * There is no bypass; a future production cleanup needs its own change.
+ * This script is not run by the app, the tests, or the seed.
  */
 import { PrismaClient } from "@prisma/client";
 import { falseFinalVerdict, unverifiedBadge } from "../lib/demo-verdicts";
 import { verdictQuorum } from "../lib/receipt";
+import { assertSeedAllowed } from "../prisma/seed-guard";
+
+assertSeedAllowed();
 
 const prisma = new PrismaClient();
 

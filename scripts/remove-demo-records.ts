@@ -9,10 +9,14 @@
  * Sample escrow orders are built in code, not stored. This script does not
  * invent deletes for them. A stored wallet starting with 0x1111 is included.
  *
- * Do not run this against production until you have a backup.
+ * The same local-only guard as the seed. Production is always refused.
+ * There is no bypass; a future production cleanup needs its own change.
  */
 import { PrismaClient } from "@prisma/client";
 import { planDemoCleanup, type CleanupEntry, type CleanupUser } from "../lib/demo-cleanup";
+import { assertSeedAllowed } from "../prisma/seed-guard";
+
+assertSeedAllowed();
 
 const prisma = new PrismaClient();
 

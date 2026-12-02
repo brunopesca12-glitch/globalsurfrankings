@@ -7,6 +7,8 @@ import { PrismaClient } from "@prisma/client";
 import { readSeedDemoPassword } from "./demo-password";
 import { assertSeedAllowed } from "./seed-guard";
 
+assertSeedAllowed();
+
 const prisma = new PrismaClient();
 
 async function ensureAthlete(input: {
@@ -48,7 +50,6 @@ async function ensureAthlete(input: {
 }
 
 async function main() {
-  assertSeedAllowed();
   readSeedDemoPassword();
   await ensureAthlete({
     email: "legend@gsr.surf",

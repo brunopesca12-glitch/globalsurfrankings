@@ -10,6 +10,8 @@ import { readSeedDemoPassword } from "./demo-password";
 import { seedQaMinors } from "./qa-fixtures";
 import { assertSeedAllowed } from "./seed-guard";
 
+assertSeedAllowed();
+
 const prisma = new PrismaClient();
 
 type SeedAthlete = {
@@ -193,7 +195,6 @@ function dateOnly(iso: string): Date {
 }
 
 async function main() {
-  assertSeedAllowed();
   const passwordHash = hashSync(readSeedDemoPassword(), 10);
   await prisma.dataRequest.deleteMany();
   await prisma.conductCase.deleteMany();
