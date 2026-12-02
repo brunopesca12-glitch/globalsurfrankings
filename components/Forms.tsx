@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { login, register, type FormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
@@ -383,6 +383,16 @@ export function EntryForm({
   const busy = pending || uploading;
   const t = copy(locale);
   const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
+
+  // redirect() from sign-up keeps that page's scroll offset, so the title opens off screen.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    root.getClientRects();
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previous;
+  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     setLocalError(null);
