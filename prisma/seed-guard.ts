@@ -4,8 +4,12 @@
  * A run is allowed only when NODE_ENV and VERCEL_ENV are not production
  * (compared without surrounding spaces, in any case) and the database host is
  * exactly local, or the host is listed in GSR_SEED_ALLOWED_HOSTS.
- * Local means localhost, 127.0.0.1, ::1, or a unix socket. A missing VERCEL_ENV
- * is allowed only for a local host. A host or database name that merely
+ * Local means localhost, 127.0.0.1, or ::1. A unix socket is accepted only when
+ * the URL host itself is a filesystem path. A host query parameter is refused
+ * even when its value is a socket path. A missing VERCEL_ENV is allowed only
+ * for a local host. A remote host on GSR_SEED_ALLOWED_HOSTS also needs
+ * VERCEL_ENV set to something other than production. The list is hostnames
+ * only: no port and no wildcard. A host or database name that merely
  * contains "local" or "staging" is not enough, and neither is a user or password.
  * A query parameter that changes where the client connects (host, hostaddr, or
  * service), including a different case, percent-encoding, or a repeated key,

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { seedRefusal } from "@/prisma/seed-guard";
@@ -187,6 +188,36 @@ describe("seed scripts refuse production", () => {
       await expect(load(), file).rejects.toThrow("Refusing to run: NODE_ENV is production.");
       expect(constructed, file).toBe(0);
       expect(spawned, file).toBe(0);
+    }
+  });
+
+  it("tsx transforms and stops the write scripts at the guard", () => {
+    const tsx = "node_modules/.bin/tsx";
+    const files = [
+      "scripts/add-demo-judge-stack.ts",
+      "scripts/open-comparison-ballot.ts",
+      "scripts/backfill-judge-access-hashes.ts",
+      "scripts/qa-dob.ts",
+      "scripts/purge-private-footage.ts",
+    ];
+    for (const file of files) {
+      const result = spawnSync(tsx, [file], {
+        encoding: "utf8",
+        timeout: 20_000,
+        env: {
+          PATH: process.env.PATH,
+          NODE_ENV: "production",
+          VERCEL_ENV: "",
+          DATABASE_URL: "postgresql://u:p@db.invalid/app",
+        },
+      });
+      const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+      expect(result.status, output).not.toBe(0);
+      expect(output, file).toContain("Refusing to run: NODE_ENV is production.");
+      expect(output, file).not.toContain("Top-level await");
+      expect(output, file).not.toContain("Transform failed");
+      expect(output, file).not.toContain("db.invalid");
+      expect(output, file).not.toContain("getaddrinfo");
     }
   });
 });
