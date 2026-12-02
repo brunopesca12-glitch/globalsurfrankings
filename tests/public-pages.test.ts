@@ -282,9 +282,9 @@ describe("public audience pages", () => {
     expect(en).toContain('href="/sign-up"');
     expect(en).toContain("Create account — free");
     const signUpAt = en.indexOf('href="/sign-up"');
-    expect(en.slice(en.lastIndexOf("<a", signUpAt), signUpAt)).toContain("bg-[#c45c12]");
+    expect(en.slice(en.lastIndexOf("<a", signUpAt), signUpAt)).toContain("bg-[#b8540e]");
     const judgeAt = en.indexOf(">Judge<");
-    expect(en.slice(en.lastIndexOf("<a", judgeAt), judgeAt)).not.toContain("bg-[#c45c12]");
+    expect(en.slice(en.lastIndexOf("<a", judgeAt), judgeAt)).not.toContain("bg-[#b8540e]");
 
     expect(pt).toContain("A GSR é o ranking mundial semanal do surfe por envio de vídeo.");
     expect(pt).toContain(`A Season One abre em ${ptDate}. Seja o primeiro.`);

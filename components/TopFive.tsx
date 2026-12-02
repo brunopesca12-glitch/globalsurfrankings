@@ -69,38 +69,39 @@ export function ModalityTabs({
   beFirst: string;
   submitHref: string;
 }) {
-  const [slug, setSlug] = useState(boards[0]?.slug ?? "");
-  const board = boards.find((item) => item.slug === slug) ?? boards[0];
+  const live = boards.filter((item) => item.rows.some((row) => row.name));
+  const [slug, setSlug] = useState(live[0]?.slug ?? "");
+  const board = live.find((item) => item.slug === slug) ?? live[0];
   if (!board) return null;
   return (
     <div>
-      <div className="mb-3 flex gap-2 overflow-x-auto" role="tablist">
-        {boards.map((item) => {
-          const on = item.slug === board.slug;
-          return (
-            <button
-              key={item.slug}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              className={`inline-flex min-h-11 shrink-0 items-center border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
-              onClick={() => setSlug(item.slug)}
-            >
-              {item.name}
-            </button>
-          );
-        })}
-      </div>
-      {board.rows.some((row) => row.name) ? (
-        <FiveList
-          rows={board.rows.filter((row) => row.name)}
-          title={board.name}
-          division={division}
-          slotOpen={slotOpen}
-          beFirst={beFirst}
-          submitHref={submitHref}
-        />
+      {live.length > 1 ? (
+        <div className="mb-3 flex gap-2 overflow-x-auto" role="tablist">
+          {live.map((item) => {
+            const on = item.slug === board.slug;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                className={`inline-flex min-h-11 shrink-0 items-center border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
+                onClick={() => setSlug(item.slug)}
+              >
+                {item.name}
+              </button>
+            );
+          })}
+        </div>
       ) : null}
+      <FiveList
+        rows={board.rows.filter((row) => row.name)}
+        title={board.name}
+        division={division}
+        slotOpen={slotOpen}
+        beFirst={beFirst}
+        submitHref={submitHref}
+      />
     </div>
   );
 }

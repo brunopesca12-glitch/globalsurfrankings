@@ -345,7 +345,7 @@ export function JudgeFeed({
         ) : null}
         {!unlocked ? (
           <p className="text-center text-xs text-[#f4efe6]/60">
-            {showing === "A" ? t.watchA : t.watchB}
+            {card.kind === "seat" ? t.watchWave : showing === "A" ? t.watchA : t.watchB}
           </p>
         ) : null}
         {confidence ? (

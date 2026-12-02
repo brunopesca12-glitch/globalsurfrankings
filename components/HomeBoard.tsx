@@ -67,12 +67,12 @@ export function HomeBoard({
   const submitHref = waveSubmitHref(locale, signedIn);
   const aboutHref = locale === "pt" ? "/pt/about" : "/about";
   const promise = locale === "pt" ? WHAT_IS_GSR_PT : WHAT_IS_GSR.title;
-  const boards = THEMES.map((theme) => ({
-    slug: theme.slug,
-    name: locale === "pt" ? theme.namePt : theme.name,
-    rows: namedRows(fiveRows(editions.get(`${theme.slug}:${featured.category}:${featured.sex}`)?.values())),
-  }));
-  const hasReal = boards.some((board) => board.rows.length > 0);
+  const boards = THEMES.flatMap((theme) => {
+    const rows = namedRows(fiveRows(editions.get(`${theme.slug}:${featured.category}:${featured.sex}`)?.values()));
+    if (rows.length === 0) return [];
+    return [{ slug: theme.slug, name: locale === "pt" ? theme.namePt : theme.name, rows }];
+  });
+  const hasReal = boards.length > 0;
   const call = status.open
     ? t.seasonOpen
     : locale === "pt"
@@ -93,7 +93,7 @@ export function HomeBoard({
           <div className="mt-6 flex flex-col items-stretch gap-3 md:flex-row md:items-center">
             <Link
               href={submitHref}
-              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#c45c12] px-8 text-lg text-white"
+              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b8540e] px-8 text-lg text-white"
             >
               <UploadIcon />
               {signedIn ? t.submitWave : t.createFree}
