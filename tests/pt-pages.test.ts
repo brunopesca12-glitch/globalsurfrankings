@@ -117,6 +117,12 @@ describe("Portuguese public pages", () => {
     expect(pages[2]).toContain("Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
     expect(pages[5]).toContain("domingo, 20:59 (horário de São Paulo). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
+    const minorJulga =
+      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";
+    const flat = (markup: string) => markup.replace(/\s+/g, " ");
+    expect(flat(pages[3])).toContain(minorJulga);
+    expect(flat(pages[5])).toContain(minorJulga);
+    expect(flat(pages[7])).toContain(minorJulga);
     expect(pages[3]).toContain("Só por remada. Sem reboque. Julgada pela maior onda remada. 18 anos ou mais.");
     expect(pages[3]).not.toContain("Paddle-in only");
     const enter = readFileSync("app/enter/page.tsx", "utf8");

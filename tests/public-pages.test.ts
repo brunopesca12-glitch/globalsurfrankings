@@ -111,6 +111,11 @@ describe("public audience pages", () => {
     expect(surfers).toContain("18");
     expect(surfers).toContain("Every wave is accepted and goes to human review.");
     expect(surfers.split("Every wave is accepted and goes to human review.").length - 1).toBe(1);
+    const minorJudges =
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
+    const flat = (markup: string) => markup.replace(/&#x27;/g, "'").replace(/\s+/g, " ");
+    expect(flat(surfers)).toContain(minorJudges);
+    expect(flat(faq)).toContain(minorJudges);
     expect(surfers).not.toContain("vision model");
     expect(surfers).not.toContain("How a result stands");
     expect(surfers).not.toContain("may be asked to place waves");
@@ -236,6 +241,9 @@ describe("public audience pages", () => {
   it("does not state a judging model on the public pages", () => {
     const rules = html(createElement(RulesPage));
     const terms = html(createElement(TermsPage));
+    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+    );
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     expect(privacy).toContain("Biggest Paddle-In Wave is open from age 18");

@@ -95,6 +95,12 @@ export default function SurfersPage() {
           yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
         </p>
         <p>
+          Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for
+          each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
+          waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest
+          Paddle-In Wave. The guardian accepts this when accepting the Terms.
+        </p>
+        <p>
           Every wave is accepted and goes to human review. An automatic check of frames from the file will be turned
           on later. If that check is not configured, the wave is still accepted and marked pending review.
         </p>
