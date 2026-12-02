@@ -93,7 +93,8 @@ describe("Portuguese public pages", () => {
     expect(pages[4]).toContain(undo);
     expect(pages[7]).toContain(undo);
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
-    expect(pages[2]).toContain("Escreva para privacy@gsr.surf. Você julga o que lhe é apresentado e não se recusa.");
+    expect(pages[2].replace(/&#x27;/g, "'")).toContain("Escreva para privacy@gsr.surf com o assunto 'Ties'. Você julga o que lhe é apresentado e não se recusa.");
+    expect(pages[5]).toContain("O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail.");
     expect(pages[2]).toContain("Como funciona o julgamento");
     expect(pages[2]).not.toMatch(/13 a 17/);
     const notice = "Minuta — em revisão jurídica; versão final antes do lançamento";

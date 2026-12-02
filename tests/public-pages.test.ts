@@ -143,7 +143,8 @@ describe("public audience pages", () => {
     expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
-    expect(judges).toContain("Declare ties you know about. Write to privacy@gsr.surf. You judge what is presented and do not recuse.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
+    expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
     expect(judges).not.toContain("before opening");

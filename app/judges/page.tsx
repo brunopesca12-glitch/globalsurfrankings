@@ -48,7 +48,7 @@ export default function JudgesPage() {
           <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
           <li>
-            Declare ties you know about. Write to privacy@gsr.surf. You judge what is presented and do not recuse.
+            Declare ties you know about. Write to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse.
           </li>
         </ul>
       </section>

@@ -257,7 +257,7 @@ export function PtJudges() {
           <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>
-            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf. Você julga o que lhe é apresentado e não se recusa.
+            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. Você julga o que lhe é apresentado e não se recusa.
           </li>
         </ul>
       </section>
@@ -482,7 +482,7 @@ export function PtFaq() {
           semana corre {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores pontos semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
-          divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. Um pseudônimo
+          divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Um pseudônimo
           é permitido. Não há KYC. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, como as comparações saíram e hashes que você
