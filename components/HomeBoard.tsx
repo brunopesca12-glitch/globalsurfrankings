@@ -86,24 +86,27 @@ export function HomeBoard({
 
   return (
     <>
-      <section className="bg-paper pb-24 md:pb-0">
-        <div className="mx-auto flex min-h-[calc(100svh-9rem)] max-w-3xl flex-col px-5 pt-8 md:min-h-[calc(100vh-4.5rem)] md:max-w-5xl md:px-10 md:pt-14">
-          <h1 className="max-w-4xl font-serif text-4xl leading-tight text-ink md:text-6xl">{promise}</h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink/75">{t.homeSupport}</p>
-          <div className="mt-8 flex flex-col items-start gap-3">
+      <section className="bg-paper pb-24 md:pb-8">
+        <div className="mx-auto flex max-w-3xl flex-col px-5 pt-6 md:max-w-5xl md:px-10 md:pt-10">
+          <h1 className="max-w-4xl font-serif text-4xl leading-tight text-ink md:text-5xl">{promise}</h1>
+          <p className="mt-3 max-w-xl text-lg leading-relaxed text-ink/75">{t.homeSupport}</p>
+          <div className="mt-6 flex flex-col items-stretch gap-3 md:flex-row md:items-center">
             <Link
               href={submitHref}
-              className="inline-flex min-h-14 items-center gap-3 rounded-full bg-[#c45c12] px-8 text-lg text-white"
+              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#c45c12] px-8 text-lg text-white"
             >
               <UploadIcon />
               {signedIn ? t.submitWave : t.createFree}
             </Link>
-            <LocaleHref href="/judge" className="inline-flex min-h-11 items-center text-base text-ink/60 underline-offset-4 hover:underline">
+            <LocaleHref
+              href="/judge"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-ink/40 px-6 text-base text-ink"
+            >
               {t.judge}
             </LocaleHref>
           </div>
           {hasReal ? (
-            <div className="mt-10">
+            <div className="mt-8">
               <ModalityTabs
                 boards={boards}
                 division={editionDivision(featured, locale)}
@@ -118,9 +121,9 @@ export function HomeBoard({
               </p>
             </div>
           ) : (
-            <div className="mt-10 rounded-2xl bg-[#0d3a48] px-5 py-6 text-[#f4efe6] md:mt-auto md:px-8 md:py-8">
+            <div className="mt-6 rounded-2xl bg-[#0d3a48] px-5 py-5 text-[#f4efe6] md:px-8 md:py-6">
               <p className="font-serif text-3xl leading-tight md:text-4xl">{call}</p>
-              <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+              <ol className="mt-4 grid gap-3 sm:grid-cols-3">
                 {steps.map((step) => (
                   <li key={step.label} className="flex items-center gap-3 text-lg">
                     <span className="text-[#e6d3b0]">
