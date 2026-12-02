@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RegisterForm } from "@/components/Forms";
+import { RegisterForm } from "@/components/RegisterForm";
+import { countryOptions } from "@/lib/countries";
 import { copy, longDatePt } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { readMinimumAge } from "@/lib/min-age";
@@ -22,7 +23,7 @@ export default async function RegisterPage() {
         {minAge === 18 ? `${t.signUpLead18} ${division}` : `${t.signUpLead13} ${division}`}
       </p>
       <div className="mt-8">
-        <RegisterForm minAge={minAge} locale={locale} />
+        <RegisterForm minAge={minAge} locale={locale} countries={countryOptions(locale)} />
       </div>
       <p className="mt-6 text-sm">
         {t.already}{" "}
