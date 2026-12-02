@@ -17,7 +17,7 @@ import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
-import { dutyStatusLine } from "@/lib/tribunal";
+import { judgingDutyLine } from "@/lib/entry-hold";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -91,7 +91,7 @@ export default async function ProfilePage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{dutyStatusLine(queue.pending, locale)}</p>
+      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived }, locale)}</p>
       <p className="mt-2 text-sm text-ink/60">
         {t.fixedBirth}
         {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (

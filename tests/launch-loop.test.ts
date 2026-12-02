@@ -50,7 +50,7 @@ describe("preseason", () => {
     const copy = readFileSync("lib/i18n.ts", "utf8");
     expect(copy).toContain('noWavesNow: "No waves to judge right now."');
     expect(copy).toContain('noWavesNow: "Sem ondas para julgar agora."');
-    expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("{t.noWavesNow}");
+    expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("t.noWavesNow");
     expect(readFileSync("lib/entry-rules.ts", "utf8")).not.toContain("DUTY");
     expect(entryVintage("2026-11-26")).toBe(2027);
     expect(entryVintage("2027-06-01")).toBe(2027);

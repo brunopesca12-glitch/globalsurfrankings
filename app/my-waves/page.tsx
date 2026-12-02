@@ -9,7 +9,7 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
-import { judgingHoldByEntry, judgingHoldCopy, judgingHoldHref } from "@/lib/entry-hold";
+import { judgingDutyLine, judgingHoldByEntry, judgingHoldCopy, judgingHoldHref } from "@/lib/entry-hold";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
@@ -35,8 +35,10 @@ export default async function MyEntriesPage() {
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
   const t = copy(locale);
-  const judgingHolds = await judgingHoldByEntry(prisma, session.user.id);
-  const queue = await ensureWeeklyQueue(session.user.id);
+  const [judgingHolds, queue] = await Promise.all([
+    judgingHoldByEntry(prisma, session.user.id),
+    ensureWeeklyQueue(session.user.id),
+  ]);
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -57,11 +59,12 @@ export default async function MyEntriesPage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
+      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived }, locale)}</p>
       <p className="mt-3">
         <Link href={keepPtPath("/enter", locale)} className="text-ocean">
           {t.enter}
         </Link>
-        {queue.pending > 0 ? (
+        {queue.open > 0 ? (
           <Link href="/judge/ballot" className="ml-4 text-ocean">
             {t.judgeNow}
           </Link>
@@ -71,9 +74,8 @@ export default async function MyEntriesPage() {
         {athlete.entries.map((entry) => {
           const status = submissionStatus(entry, locale);
           const note = shownSubmissionNote(status.note, session.user.role === "ADMIN");
-          const judging = judgingHolds.has(entry.id)
-            ? judgingHoldCopy(judgingHolds.get(entry.id)!.remaining, locale)
-            : null;
+          const hold = judgingHolds.get(entry.id);
+          const judging = hold ? judgingHoldCopy(hold.remaining, locale, hold.waived) : null;
           return (
           <li key={entry.id} className="border border-line bg-white px-4 py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -125,7 +127,7 @@ export default async function MyEntriesPage() {
                   <span>{judging.counter}</span>
                 </Link>
               </p>
-            ) : judging ? (
+            ) : judging && !hold?.waived ? (
               <p className="mt-2 text-sm text-ink/80">{judging.counter}</p>
             ) : null}
           </li>

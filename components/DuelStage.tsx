@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat, type GuestAnswer } from "@/app/actions/feed";
 import { flagPublished, type FlagState } from "@/app/actions/review";
 import { SignOutButton } from "@/components/SignOutButton";
+import { judgingDutyLine } from "@/lib/entry-hold";
 import type { EyeSnapshot } from "@/lib/eye-record";
 import type { FeedCard, GuestDuel } from "@/lib/feed";
 import { feedWatchToken } from "@/lib/duel-token";
@@ -264,35 +265,38 @@ export function JudgeFeed({
   }
 
   if (card.kind === "idle") {
+    const remaining = card.remaining ?? 0;
+    const waived = card.waived === true;
+    const showDuty = waived || remaining > 0;
+    const dutyLine = judgingDutyLine({ remaining, waived }, locale);
     return (
-      <section className={feedShell}>
-        <Chrome eye={score} label={t.judge} locale={locale} />
-        <div className="flex flex-1 flex-col justify-end px-6 pb-16">
-          {note ? (
-            <p className="mb-6 max-w-sm font-serif text-2xl text-[#e6d3b0]" role="status">
-              {note.text}
-            </p>
-          ) : null}
+      <section className="bg-[#07161c] px-6 py-8 text-[#f4efe6]">
+        {note ? (
+          <p className="mb-6 max-w-sm font-serif text-2xl text-[#e6d3b0]" role="status">
+            {note.text}
+          </p>
+        ) : null}
+        {showDuty ? null : (
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.nothingAssigned}</p>
-          <h1 className="mt-3 font-serif text-5xl leading-none">{t.noWavesNow}</h1>
-          <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>
-          <div className="mt-8 flex w-full max-w-sm flex-col items-stretch gap-3">
-            <Link
-              href={keepPtPath("/my-waves", locale)}
-              className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]"
-            >
-              {t.myWaves}
-            </Link>
-            <Link
-              href={keepPtPath("/ranking", locale)}
-              className="inline-flex min-h-12 items-center justify-center border border-[#f4efe6] px-5 text-[#f4efe6]"
-            >
-              {t.rankings}
-            </Link>
-            <Link href={keepPtPath("/lineup", locale)} className="self-start text-sm text-[#f4efe6]/60">
-              {t.openLineup}
-            </Link>
-          </div>
+        )}
+        <h1 className="mt-3 max-w-xl font-serif text-4xl leading-tight">{showDuty ? dutyLine : t.noWavesNow}</h1>
+        {showDuty ? null : <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>}
+        <div className="mt-8 flex w-full max-w-sm flex-col items-stretch gap-3">
+          <Link
+            href={keepPtPath("/my-waves", locale)}
+            className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]"
+          >
+            {t.myWaves}
+          </Link>
+          <Link
+            href={keepPtPath("/ranking", locale)}
+            className="inline-flex min-h-12 items-center justify-center border border-[#f4efe6] px-5 text-[#f4efe6]"
+          >
+            {t.rankings}
+          </Link>
+          <Link href={keepPtPath("/lineup", locale)} className="self-start text-sm text-[#f4efe6]/60">
+            {t.openLineup}
+          </Link>
         </div>
       </section>
     );
