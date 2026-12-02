@@ -72,13 +72,16 @@ export function HomeBoard({
             <Image src={HERO_STILL} alt="" fill priority className="object-cover object-[62%_center] md:object-center" sizes="(min-width: 768px) 880px, 100vw" />
             <div
               className="absolute inset-0 md:hidden"
-              style={{ background: "linear-gradient(0deg, rgba(6,8,9,.97), rgba(6,8,9,.6) 55%, rgba(6,8,9,.1))" }}
+              style={{
+                background:
+                  "linear-gradient(0deg, rgba(6,8,9,.97) 0%, rgba(6,8,9,.95) 40%, rgba(6,8,9,.90) 62%, rgba(6,8,9,.82) 76%, rgba(6,8,9,.42) 88%, rgba(6,8,9,.14) 100%)",
+              }}
             />
             <div
               className="absolute inset-0 hidden md:block"
               style={{
                 background:
-                  "linear-gradient(90deg, rgba(6,8,9,.95), rgba(6,8,9,.55) 55%, rgba(6,8,9,.05)), linear-gradient(0deg, rgba(6,8,9,.6), transparent 50%)",
+                  "linear-gradient(90deg, rgba(6,8,9,.96) 0px, rgba(6,8,9,.92) 280px, rgba(6,8,9,.86) 480px, rgba(6,8,9,.78) 560px, rgba(6,8,9,.22) 720px, rgba(6,8,9,.06) 100%)",
               }}
             />
             <IllustrativeTag locale={locale} className="right-4 top-4" />
