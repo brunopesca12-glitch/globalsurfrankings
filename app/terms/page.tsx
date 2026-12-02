@@ -58,7 +58,7 @@ export default function TermsPage() {
               birthday the age limits can end only after you opt in yourself. Nothing from the minor years is published
               on its own. The guardian&apos;s deletion link uses the same
               deletion as any other account. The guardian accepts these terms. That acceptance is stored on the
-              guardian&apos;s consent record — the time, the network address, the browser, the               guardian&apos;s email,
+              guardian&apos;s consent record — the time, the network address, the browser, the guardian&apos;s email,
               the guardian&apos;s name, the relationship, and the terms version — even if the account is later deleted.
               We do not copy that acceptance onto your account.
             </p>
