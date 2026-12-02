@@ -42,9 +42,11 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
       },
       include: { athlete: true },
     });
-    const season = await prisma.season.create({
-      data: {
-        vintage: 800000 + (Number(stamp) % 100000),
+    const season = await prisma.season.upsert({
+      where: { vintage: 2044 },
+      update: {},
+      create: {
+        vintage: 2044,
         name: "access-test",
         startsOn: new Date("2027-01-01"),
         endsOn: new Date("2027-10-31"),
@@ -129,9 +131,11 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
       },
       include: { athlete: true },
     });
-    const season = await prisma.season.create({
-      data: {
-        vintage: 600000 + (Number(stamp) % 100000),
+    const season = await prisma.season.upsert({
+      where: { vintage: 2045 },
+      update: {},
+      create: {
+        vintage: 2045,
         name: "minor-delete-test",
         startsOn: new Date("2027-01-01"),
         endsOn: new Date("2027-10-31"),
@@ -211,9 +215,11 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
       },
       include: { athlete: true },
     });
-    const season = await prisma.season.create({
-      data: {
-        vintage: 500000 + (Number(stamp) % 100000),
+    const season = await prisma.season.upsert({
+      where: { vintage: 2046 },
+      update: {},
+      create: {
+        vintage: 2046,
         name: "dedup-test",
         startsOn: new Date("2027-01-01"),
         endsOn: new Date("2027-10-31"),
@@ -279,9 +285,11 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
       },
       include: { athlete: true },
     });
-    const season = await prisma.season.create({
-      data: {
-        vintage: 700000 + (Number(stamp) % 100000),
+    const season = await prisma.season.upsert({
+      where: { vintage: 2047 },
+      update: {},
+      create: {
+        vintage: 2047,
         name: "cron-test",
         startsOn: new Date("2027-01-01"),
         endsOn: new Date("2027-10-31"),
