@@ -42,6 +42,7 @@ function anchorWithText(markup: string, text: string): string {
 
 describe("saved judgment confirmation", () => {
   it("stays on the next card until the surfer acts or the hold elapses", () => {
+    // The card change must keep the line. The surfer or this hold clears it.
     expect(JUDGMENT_NOTE_HOLD_MS).toBeGreaterThanOrEqual(3_000);
     expect(JUDGMENT_NOTE_HOLD_MS).toBeLessThanOrEqual(8_000);
 
