@@ -3,6 +3,7 @@ import { Fraunces, Outfit } from "next/font/google";
 import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { ActiveLocale } from "@/components/LocaleSwitch";
 import { siteGateResponse } from "@/lib/site-gate";
 import "./globals.css";
 
@@ -44,13 +45,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </html>
     );
   }
-  const lang = headerList.get("x-gsr-locale") === "pt" ? "pt-BR" : "en";
+  const pt = headerList.get("x-gsr-locale") === "pt";
+  const lang = pt ? "pt-BR" : "en";
   return (
     <html lang={lang}>
       <body className={`${outfit.variable} ${fraunces.variable} min-h-screen font-sans antialiased`}>
-        <Header />
-        <main className="pb-16 md:pb-0">{children}</main>
-        <Footer />
+        <ActiveLocale locale={pt ? "pt" : "en"}>
+          <Header />
+          <main className="pb-16 md:pb-0">{children}</main>
+          <Footer />
+        </ActiveLocale>
       </body>
     </html>
   );

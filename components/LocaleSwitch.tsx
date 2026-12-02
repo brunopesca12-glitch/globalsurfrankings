@@ -2,10 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { isPtPath, localeHref, pathLocale } from "@/lib/locale-path";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { isPtPath, localeHref, pathLocale, type Locale } from "@/lib/locale-path";
 
 export { isPtPath, barePath, toLocale } from "@/lib/locale-path";
+
+const ActiveLocaleContext = createContext<Locale>("en");
+
+/** Locale the server already chose (path, or the gsr-locale cookie on a page with no /pt twin). */
+export function ActiveLocale({ locale, children }: { locale: Locale; children: ReactNode }) {
+  return <ActiveLocaleContext.Provider value={locale}>{children}</ActiveLocaleContext.Provider>;
+}
+
+function useActiveLocale(): Locale {
+  return useContext(ActiveLocaleContext);
+}
 
 export function LocaleHref({
   href,
@@ -17,13 +28,14 @@ export function LocaleHref({
   children: ReactNode;
 }) {
   const path = usePathname() || "/";
-  const dest = localeHref(href, path);
-  // /judge and /lineup have no /pt page. Remember Portuguese, then open the same URL.
-  if (isPtPath(path) && dest === href) {
+  const locale = useActiveLocale();
+  const dest = localeHref(href, path, locale);
+  // /judge, /lineup, and /profile have no /pt page. Remember Portuguese, then open the same URL.
+  if (isPtPath(path) && !isPtPath(dest)) {
     return (
       <form action="/api/locale" method="post" className="contents">
         <input type="hidden" name="locale" value="pt" />
-        <input type="hidden" name="next" value={href} />
+        <input type="hidden" name="next" value={dest} />
         <button
           type="submit"
           style={/\bp[xytrbl]?-/.test(className ?? "") ? undefined : { padding: 0 }}
@@ -43,6 +55,7 @@ export function LocaleHref({
 
 export function LocaleSwitch() {
   const path = usePathname() || "/";
+  const active = useActiveLocale();
   const [next, setNext] = useState(path);
   const [cookie, setCookie] = useState<string | undefined>(undefined);
   useEffect(() => {
@@ -50,7 +63,8 @@ export function LocaleSwitch() {
     const match = document.cookie.match(/(?:^|; )gsr-locale=([^;]*)/);
     setCookie(match?.[1] ? decodeURIComponent(match[1]) : undefined);
   }, [path]);
-  const locale = pathLocale(path, cookie);
+  // The cookie is read after paint. Until then the server locale keeps /judge in Portuguese.
+  const locale = pathLocale(path, cookie ?? active);
   const pt = locale === "pt";
   return (
     <form action="/api/locale" method="post" className="flex items-center gap-1 text-sm">
