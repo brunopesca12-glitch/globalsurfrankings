@@ -127,8 +127,8 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Founding Season e idade</h2>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Quem cria um perfil na Season One recebe o selo Founding Season. Ele pertence à temporada fundadora: não pode
-          ser transferido e não é emitido depois que a temporada fecha.
+          Quem cria um perfil na Season One receberá o selo Founding Season. Ele pertence à temporada fundadora: não pode
+          ser transferido e não será emitido depois que a temporada fecha.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada só acontece com o aceite do responsável, e o
@@ -156,7 +156,7 @@ export function PtSponsors() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 13 anos, um surfista entra de
-            graça, com o filme de uma onda. {free} De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
+            graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
             privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
             surfistas de 18 anos ou mais. Juízes comparam as ondas. Envie sua melhor onda a cada semana, uma por
             modalidade. {modality} A semana corre {week}. Os quadros saem toda segunda às {clock}.
@@ -175,7 +175,7 @@ export function PtSponsors() {
             Founding Presenter apresenta o Global Surf Rankings. Quem ocupa esse lugar não é dono da liga, do nome, da
             plataforma nem da propriedade intelectual.
           </p>
-          <p>Esta página descreve o Founding Presenter. Não há lista de preço.</p>
+          <p>Nenhum Founding Presenter foi escolhido; esta página descreve o papel. Não há lista de preço.</p>
         </div>
       </section>
       <section className="mt-12">
@@ -186,7 +186,7 @@ export function PtSponsors() {
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
-            modalidades, nas quatro divisões, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
+            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas quatro divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
             apresentação do site.
           </p>
           <p>
@@ -204,19 +204,23 @@ export function PtSponsors() {
             segunda. A Season One é a primeira temporada: ainda não há números de inscritos, visitas ou alcance para
             publicar, e esta página não mostra nenhum.
           </p>
-          <p>Quem entra na Season One recebe o selo Founding Season. É a temporada fundadora do ranking.</p>
+          <p>Quem entra na Season One receberá o selo Founding Season. É a temporada fundadora do ranking.</p>
         </div>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Como falar com a gente</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Parcerias:{" "}
-          <a className="text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+          <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
             partnerships@gsr.surf
           </a>
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Para manifestar interesse, escreva para partnerships@gsr.surf. Isso não é uma oferta nem cria compromisso de
+          Para manifestar interesse, escreva para{" "}
+          <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
+            partnerships@gsr.surf
+          </a>
+          . Isso não é uma oferta nem cria compromisso de
           nenhuma das partes.
         </p>
       </section>
