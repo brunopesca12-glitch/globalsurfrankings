@@ -5,6 +5,7 @@
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { readSeedDemoPassword } from "./demo-password";
+import { assertSeedAllowed } from "./seed-guard";
 
 const prisma = new PrismaClient();
 
@@ -47,6 +48,7 @@ async function ensureAthlete(input: {
 }
 
 async function main() {
+  assertSeedAllowed();
   readSeedDemoPassword();
   await ensureAthlete({
     email: "legend@gsr.surf",
