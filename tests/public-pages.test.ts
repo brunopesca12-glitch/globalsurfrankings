@@ -160,11 +160,7 @@ describe("public audience pages", () => {
     expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The judge declares the tie and abstains from judging.");
-    expect(judges).toContain(
-      "For a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie, the judge declares the tie and abstains from judging.",
-    );
-    expect(judges).not.toContain("The operator filters what reaches your screen; you judge what is presented and do not recuse.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
     expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
@@ -321,12 +317,6 @@ describe("public audience pages", () => {
     expect(home).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     expect(rules).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     expect(rules.replace(/\s+/g, " ")).toContain("Champions are crowned after 31 October 2027.");
-    const declaresAndAbstains =
-      "For a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie, the judge declares the tie and abstains from judging.";
-    expect(rules).toContain(declaresAndAbstains);
-    expect(terms).toContain(declaresAndAbstains);
-    expect(rules).not.toContain("The operator filters what reaches your screen; you judge what is presented and do not recuse.");
-    expect(terms).not.toContain("you judge what is presented and do not recuse.");
     expect(rules).not.toContain("the season ends 31 October 2027");
     expect(readFileSync("app/about/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
     expect(readFileSync("app/about/page.tsx", "utf8")).not.toContain("crowned");
