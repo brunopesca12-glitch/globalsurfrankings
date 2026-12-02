@@ -7,11 +7,12 @@ import { GUEST_DUELS } from "@/lib/calibration";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { loadGuestDuels } from "@/lib/feed";
 import { copy } from "@/lib/i18n";
+import { WHAT_IS_GSR_PT } from "@/lib/home-copy";
 import { seasonStatus } from "@/lib/season-status";
 
 export const metadata: Metadata = {
   title: { absolute: "Global Surf Rankings — o ranking mundial semanal do surfe" },
-  description: "A GSR é o ranking mundial semanal do surfe por envio de vídeo. A inscrição é gratuita.",
+  description: `${WHAT_IS_GSR_PT} A inscrição é gratuita.`,
   alternates: languageAlternates("/"),
 };
 

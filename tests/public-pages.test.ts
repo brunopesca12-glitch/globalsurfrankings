@@ -12,8 +12,10 @@ import SponsorsPage from "@/app/sponsors/page";
 import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { Footer } from "@/components/Footer";
+import { HomeBoard } from "@/components/HomeBoard";
 import { HomeExplainer } from "@/components/HomeExplainer";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
+import { seasonStatus } from "@/lib/season-status";
 import { TERMS_VERSION } from "@/lib/legal";
 
 vi.mock("next/navigation", () => ({
@@ -246,6 +248,46 @@ describe("public audience pages", () => {
     expect(guest).toContain("relative flex min-h-[70vh]");
     expect(guest).not.toContain("fixed inset-0");
     expect(guest).not.toContain("fixed inset-x-0");
+  });
+
+  it("keeps an empty home to one card and makes Judge secondary", () => {
+    const en = html(createElement(HomeBoard, { locale: "en", signedIn: false, editions: new Map() }));
+    const pt = html(createElement(HomeBoard, { locale: "pt", signedIn: false, editions: new Map() }));
+    const enDate = seasonStatus(new Date(), "en").date;
+    const ptDate = seasonStatus(new Date(), "pt").date;
+    for (const page of [en, pt]) {
+      expect(page).not.toContain("#2");
+      expect(page).not.toContain("#5");
+      expect(page).not.toContain('role="tab"');
+    }
+    expect(en).toContain("GSR is the weekly global surf ranking by video submission.");
+    expect(en).toContain(`Season One opens ${enDate}. Be the first.`);
+    expect(en).toContain("Submit 1 wave");
+    expect(en).toContain("Judge 3");
+    expect(en).toContain("Join the ranking");
+    expect(en).toContain('href="/sign-up"');
+    expect(en).toContain("Create account — free");
+    const signUpAt = en.indexOf('href="/sign-up"');
+    expect(en.slice(en.lastIndexOf("<a", signUpAt), signUpAt)).toContain("bg-[#c45c12]");
+    const judgeAt = en.indexOf(">Judge<");
+    expect(en.slice(en.lastIndexOf("<a", judgeAt), judgeAt)).not.toContain("bg-[#c45c12]");
+
+    expect(pt).toContain("A GSR é o ranking mundial semanal do surfe por envio de vídeo.");
+    expect(pt).toContain(`A Season One abre em ${ptDate}. Seja o primeiro.`);
+    expect(pt).toContain("Envie 1 onda");
+    expect(pt).toContain("Julgue 3");
+    expect(pt).toContain("Entre no ranking");
+    expect(pt).toContain('href="/pt/sign-up"');
+    expect(pt).toContain("Criar conta — grátis");
+
+    const signed = html(createElement(HomeBoard, { locale: "en", signedIn: true, editions: new Map() }));
+    expect(signed).toContain('href="/enter"');
+    expect(signed).toContain("Submit your wave");
+    expect(signed).not.toContain("Create account — free");
+    const signedPt = html(createElement(HomeBoard, { locale: "pt", signedIn: true, editions: new Map() }));
+    expect(signedPt).toContain('href="/pt/enter"');
+    expect(signedPt).toContain("Enviar sua onda");
+    expect(signedPt).not.toContain("Criar conta — grátis");
   });
 
   it("does not state a judging model on the public pages", () => {

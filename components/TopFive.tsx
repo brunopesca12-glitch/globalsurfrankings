@@ -74,7 +74,7 @@ export function ModalityTabs({
   if (!board) return null;
   return (
     <div>
-      <div className="mb-3 flex flex-wrap gap-2" role="tablist">
+      <div className="mb-3 flex gap-2 overflow-x-auto" role="tablist">
         {boards.map((item) => {
           const on = item.slug === board.slug;
           return (
@@ -83,7 +83,7 @@ export function ModalityTabs({
               type="button"
               role="tab"
               aria-selected={on}
-              className={`inline-flex min-h-11 items-center border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
+              className={`inline-flex min-h-11 shrink-0 items-center border px-3 text-sm ${on ? "border-ocean bg-ocean text-paper" : "border-line bg-white text-ink hover:border-ocean"}`}
               onClick={() => setSlug(item.slug)}
             >
               {item.name}
@@ -91,14 +91,16 @@ export function ModalityTabs({
           );
         })}
       </div>
-      <FiveList
-        rows={board.rows}
-        title={board.name}
-        division={division}
-        slotOpen={slotOpen}
-        beFirst={beFirst}
-        submitHref={submitHref}
-      />
+      {board.rows.some((row) => row.name) ? (
+        <FiveList
+          rows={board.rows.filter((row) => row.name)}
+          title={board.name}
+          division={division}
+          slotOpen={slotOpen}
+          beFirst={beFirst}
+          submitHref={submitHref}
+        />
+      ) : null}
     </div>
   );
 }
