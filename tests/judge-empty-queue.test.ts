@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
-import { judgingDutyForUser, judgingDutyLine, loadHeldSubmissionIds, NO_WAVES_RELEASED } from "@/lib/entry-hold";
+import {
+  judgingDutyForUser,
+  judgingDutyLine,
+  judgingHoldByEntry,
+  loadHeldSubmissionIds,
+  NO_WAVES_RELEASED,
+} from "@/lib/entry-hold";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { isoWeek } from "@/lib/iso-week";
 
@@ -100,7 +106,13 @@ describe.skipIf(!local)("empty judging queue", () => {
     });
   }
 
-  async function wave(athleteId: string, themeId: string, sex: "M" | "W" = "M", category: "OPEN" | "MASTERS_40" = "OPEN") {
+  async function wave(
+    athleteId: string,
+    themeId: string,
+    sex: "M" | "W" = "M",
+    category: "OPEN" | "MASTERS_40" = "OPEN",
+    createdAt?: Date,
+  ) {
     const week = isoWeek(new Date("2026-12-02T15:00:00.000Z"));
     return prisma!.entry.create({
       data: {
@@ -108,13 +120,14 @@ describe.skipIf(!local)("empty judging queue", () => {
         themeId,
         seasonId,
         environment: "OCEAN",
-        videoUrl: `https://video.gsr.surf/demo/empty/${athleteId}-${themeId}-${category}-${sex}`,
+        videoUrl: `https://video.gsr.surf/demo/empty/${athleteId}-${themeId}-${category}-${sex}-${createdAt?.getTime() ?? ""}`,
         isoYear: week.isoYear,
         isoWeek: week.isoWeek,
         tollCents: 0,
         status: "SUBMITTED",
         category,
         sex,
+        ...(createdAt ? { createdAt } : {}),
       },
     });
   }
@@ -180,20 +193,20 @@ describe.skipIf(!local)("empty judging queue", () => {
     for (const person of [ana, bia, caio]) {
       const duty = await judgingDutyForUser(prisma, person.id);
       const queue = await ensureWeeklyQueue(person.id);
-      expect(duty).toEqual({ remaining: 1, waived: false });
-      expect(queue.dutyRemaining).toBe(1);
+      expect(duty).toEqual({ remaining: 0, waived: false });
+      expect(queue.dutyRemaining).toBe(0);
       expect(queue.dutyWaived).toBe(false);
-      expect(queue.pending).toBe(1);
+      expect(queue.pending).toBe(queue.open);
       expect(queue.ballot).not.toBeNull();
       const drawn = await prisma.ballot.findFirst({
         where: { id: queue.ballot!.id },
         select: { entryId: true },
       });
       expect(drawn?.entryId).toBe(aerial.id);
-      expect(judgingDutyLine(duty, "en")).toBe("Complete 1 ballot to keep your entries eligible.");
+      expect(judgingDutyLine(duty, "en")).toBe("Your duty is current. Your entries are eligible for Monday.");
     }
     const heldCross = await loadHeldSubmissionIds(prisma, [ana.id, bia.id, caio.id]);
-    for (const entry of tube) expect(heldCross.has(entry.id)).toBe(true);
+    for (const entry of tube) expect(heldCross.has(entry.id)).toBe(false);
     expect(heldCross.has(aerial.id)).toBe(false);
 
     const daviQueue = await ensureWeeklyQueue(davi.id);
@@ -205,5 +218,34 @@ describe.skipIf(!local)("empty judging queue", () => {
       select: { entryId: true },
     });
     expect(new Set(daviDrawn.map((row) => row.entryId))).toEqual(new Set(tube.map((entry) => entry.id)));
+  });
+
+  it("keeps both waves held when the surfer enters the only judgeable modality", async () => {
+    if (!prisma) return;
+    await clearSurf();
+
+    const other = await surfer("other");
+    const only = await wave(other.athlete!.id, aerialId, "M", "OPEN", new Date("2026-12-02T12:00:00.000Z"));
+    const heldAccount = await surfer("held");
+    const first = await wave(heldAccount.athlete!.id, tubeId, "M", "OPEN", new Date("2026-12-02T13:00:00.000Z"));
+    const before = await judgingHoldByEntry(prisma, heldAccount.id);
+    expect(before.get(first.id)).toEqual({ held: true, remaining: 1, waived: false });
+
+    const second = await wave(heldAccount.athlete!.id, aerialId, "M", "OPEN", new Date("2026-12-02T14:00:00.000Z"));
+    const after = await judgingHoldByEntry(prisma, heldAccount.id);
+    expect(after.get(first.id)).toEqual({ held: true, remaining: 1, waived: false });
+    expect(after.get(second.id)).toEqual({ held: true, remaining: 1, waived: false });
+
+    const heldIds = await loadHeldSubmissionIds(prisma, [heldAccount.id]);
+    expect(heldIds.has(first.id)).toBe(true);
+    expect(heldIds.has(second.id)).toBe(true);
+    expect(heldIds.has(only.id)).toBe(false);
+
+    const duty = await judgingDutyForUser(prisma, heldAccount.id);
+    expect(duty).toEqual({ remaining: 1, waived: false });
+    const queue = await ensureWeeklyQueue(heldAccount.id);
+    expect(queue.dutyWaived).toBe(false);
+    expect(queue.dutyRemaining).toBe(1);
+    expect(queue.ballot).toBeNull();
   });
 });
