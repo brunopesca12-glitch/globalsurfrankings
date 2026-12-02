@@ -9,14 +9,14 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
-import { judgingHoldByEntry, judgingHoldCopy } from "@/lib/entry-hold";
+import { judgingHoldByEntry, judgingHoldCopy, judgingHoldHref } from "@/lib/entry-hold";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
-import { submissionStatus } from "@/lib/submission-check";
+import { shownSubmissionNote, submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
 
@@ -70,6 +70,7 @@ export default async function MyEntriesPage() {
       <ul className="mt-8 space-y-3">
         {athlete.entries.map((entry) => {
           const status = submissionStatus(entry, locale);
+          const note = shownSubmissionNote(status.note, session.user.role === "ADMIN");
           const judging = judgingHolds.has(entry.id)
             ? judgingHoldCopy(judgingHolds.get(entry.id)!.remaining, locale)
             : null;
@@ -103,7 +104,7 @@ export default async function MyEntriesPage() {
               <span className="border border-line px-2 py-0.5 text-xs uppercase tracking-wider text-ink/70">
                 {status.label}
               </span>
-              {status.note ? <span className="ml-2 text-ink/70">{status.note}</span> : null}
+              {note ? <span className="ml-2 text-ink/70">{note}</span> : null}
             </p>
             <p className="mt-1 text-sm">
               {publishedWavePoints(entry) > 0 ? t.placementPublished : t.resultsMonday}{" "}
@@ -114,15 +115,18 @@ export default async function MyEntriesPage() {
             {holdCopy(entry.holdReason, quorum, locale) ? (
               <p className="mt-2 text-sm text-ink/75">{holdCopy(entry.holdReason, quorum, locale)}</p>
             ) : null}
-            {judging ? (
-              <p className="mt-2 text-sm text-ink/80">
-                {judging.label ? (
-                  <span className="mr-2 border border-line px-2 py-0.5 text-xs uppercase tracking-wider">
-                    {judging.label}
-                  </span>
-                ) : null}
-                {judging.counter}
+            {judging?.label ? (
+              <p className="mt-3">
+                <Link
+                  href={judgingHoldHref(locale)}
+                  className="inline-flex min-h-11 items-center gap-2 bg-ocean px-4 py-2 text-sm text-paper"
+                >
+                  <span>{judging.label}</span>
+                  <span>{judging.counter}</span>
+                </Link>
               </p>
+            ) : judging ? (
+              <p className="mt-2 text-sm text-ink/80">{judging.counter}</p>
             ) : null}
           </li>
           );

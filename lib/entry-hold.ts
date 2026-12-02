@@ -22,6 +22,11 @@ export function judgmentsStillRequired(index: number, sealedJudgments: number): 
   return Math.max(0, (index + 1) * JUDGMENTS_PER_WAVE - sealedJudgments);
 }
 
+/** The hold line goes to the judge home. /pt/judge redirects to /judge. */
+export function judgingHoldHref(locale: "en" | "pt"): "/judge" | "/pt/judge" {
+  return locale === "pt" ? "/pt/judge" : "/judge";
+}
+
 /** The my-waves label and countdown. Quorum copy stays in lib/receipt.ts. */
 export function judgingHoldCopy(
   remaining: number,
