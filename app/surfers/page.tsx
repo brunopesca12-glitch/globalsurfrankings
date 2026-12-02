@@ -122,7 +122,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave.           To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
+          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released.           To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.

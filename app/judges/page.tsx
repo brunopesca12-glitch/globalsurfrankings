@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 
 export default function JudgesPage() {
   return (
-    <article className="mx-auto max-w-3xl px-5 py-10 md:py-14">
+    <article className="mx-auto max-w-3xl px-5 pt-6 pb-10 md:py-14">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Judges</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">Judging at GSR</h1>
 
-      <section className="mt-10">
+      <section className="mt-8 md:mt-10">
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
@@ -29,7 +29,7 @@ export default function JudgesPage() {
         </div>
       </section>
 
-      <section className="mt-12">
+      <section className="mt-8 md:mt-12">
         <h2 className="font-serif text-3xl">How judging works</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Judges compare the waves, blind.</p>

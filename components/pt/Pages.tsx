@@ -107,7 +107,7 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Julgamento</h2>
         <p>
-          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
+          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
           Você compara ondas. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
