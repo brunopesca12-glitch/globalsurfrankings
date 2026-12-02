@@ -80,7 +80,7 @@ function span(input: Omit<SeasonSpan, "ageAsOf" | "galaLabel">): SeasonSpan {
   return {
     ...input,
     ageAsOf: input.endsOn,
-    galaLabel: `after ${longDate(input.endsOn)}`,
+    galaLabel: `the season ends ${longDate(input.endsOn)}`,
   };
 }
 

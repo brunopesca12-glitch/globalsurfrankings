@@ -68,7 +68,7 @@ describe("preseason", () => {
     });
     expect(officialSeason(3).startsOn).toBe("2028-11-01");
     expect(mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)).toBe(43);
-    expect(SEASON_ONE.galaLabel).toBe("after 31 October 2027");
+    expect(SEASON_ONE.galaLabel).toBe("the season ends 31 October 2027");
   });
 
   it("reads the season calendar day in UTC, not São Paulo", () => {

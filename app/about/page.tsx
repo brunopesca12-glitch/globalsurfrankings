@@ -16,8 +16,7 @@ export default async function AboutPage() {
       <section className="bg-ocean text-paper">
         <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
           <p className="text-xs uppercase tracking-[0.28em] text-sand">
-            Season One · {formatDate(SEASON_ONE.startsOn)} – {formatDate(SEASON_ONE.endsOn)} · crowned{" "}
-            {SEASON_ONE.galaLabel}
+            Season One · {formatDate(SEASON_ONE.startsOn)} – {formatDate(SEASON_ONE.endsOn)} · {SEASON_ONE.galaLabel}
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">

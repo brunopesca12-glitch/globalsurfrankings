@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
-import { SEASON_ONE, mondayCount } from "@/lib/seasons";
+import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Rules", alternates: languageAlternates("/rules") };
 
@@ -23,8 +23,7 @@ export default function RulesPage() {
           divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. Biggest Paddle-In Wave is open from age 18. Your ten best
-          weekly points in that modality decide its season. Champions are crowned{" "}
-          {SEASON_ONE.galaLabel}.
+          weekly points in that modality decide its season. Champions are crowned after {longDate(SEASON_ONE.endsOn)}.
         </p>
         <ol className="mt-4 list-decimal space-y-2 pl-5">
           {THEMES.map((theme) => (
