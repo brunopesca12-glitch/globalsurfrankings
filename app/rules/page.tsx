@@ -58,7 +58,7 @@ export default function RulesPage() {
           Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse. The screen does not show the surfer.
+          You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters your own wave and the modality-and-division combination you entered. For a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie, the judge declares the tie and abstains from judging. The screen does not show the surfer.
         </p>
       </section>
 
