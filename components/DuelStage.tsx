@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { useActionState } from "react";
 import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat, type GuestAnswer } from "@/app/actions/feed";
 import { flagPublished, type FlagState } from "@/app/actions/review";
@@ -10,10 +10,28 @@ import type { EyeSnapshot } from "@/lib/eye-record";
 import type { FeedCard, GuestDuel } from "@/lib/feed";
 import { feedWatchToken } from "@/lib/duel-token";
 import { copy } from "@/lib/i18n";
-import type { Locale } from "@/lib/locale-path";
+import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
 const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col bg-[#07161c] text-[#f4efe6]";
+
+/** A saved judgment stays on the next card for a few seconds, or until the surfer acts. */
+export const JUDGMENT_NOTE_HOLD_MS = 5_000;
+
+export type JudgmentNote = { text: string; seq: number };
+
+export type JudgmentNoteEvent =
+  | { type: "show"; text: string }
+  | { type: "act" }
+  | { type: "expire" }
+  | { type: "card" };
+
+/** Changing the card keeps the line and starts a fresh hold. An action or the timer clears it. */
+export function reduceJudgmentNote(state: JudgmentNote | null, event: JudgmentNoteEvent): JudgmentNote | null {
+  if (event.type === "show") return { text: event.text, seq: (state?.seq ?? 0) + 1 };
+  if (event.type === "act" || event.type === "expire") return null;
+  return state ? { text: state.text, seq: state.seq + 1 } : null;
+}
 
 type Side = "LEFT" | "RIGHT";
 
@@ -158,7 +176,7 @@ export function JudgeFeed({
   const [showing, setShowing] = useState<"A" | "B">("A");
   const [seenA, setSeenA] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, dispatchNote] = useReducer(reduceJudgmentNote, null);
   const [score, setScore] = useState(eye);
   const [confidence, setConfidence] = useState<{ commitId: string; card: FeedCard } | null>(null);
   const [dwell, setDwell] = useState(false);
@@ -169,36 +187,43 @@ export function JudgeFeed({
   useEffect(() => {
     setShowing("A");
     setSeenA(false);
-    setNote(null);
+    dispatchNote({ type: "card" });
     setDwell(false);
     setFailed(null);
     const timer = window.setTimeout(() => setDwell(true), WATCH_FLOOR_MS);
     return () => window.clearTimeout(timer);
   }, [token]);
 
+  useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => dispatchNote({ type: "expire" }), JUDGMENT_NOTE_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [note]);
+
   async function pick(side: Side) {
     if (busy) return;
+    dispatchNote({ type: "act" });
     setBusy(true);
     try {
       if (card.kind === "live") {
         const result = await voteLive(card.ballotId, side === "LEFT" ? "left" : "right");
         if (!result.ok) {
-          setNote(t.notSaved);
+          dispatchNote({ type: "show", text: t.notSaved });
           return;
         }
         if (result.eye) setScore(result.eye);
         if (result.commitId) setConfidence({ commitId: result.commitId, card: result.card });
         else {
-          if (result.sealed) setNote(t.inYourList);
+          if (result.sealed) dispatchNote({ type: "show", text: t.inYourList });
           setCard(result.card);
         }
       } else if (card.kind === "calibration") {
         const result = await voteCalibration(card.duelId, side);
         if (!result.ok) {
-          setNote(t.notSaved);
+          dispatchNote({ type: "show", text: t.notSaved });
           return;
         }
-        setNote(result.correct ? t.higher : t.other);
+        dispatchNote({ type: "show", text: result.correct ? t.higher : t.other });
         if (result.eye) setScore(result.eye);
         window.setTimeout(() => setCard(result.card), 700);
       }
@@ -209,6 +234,7 @@ export function JudgeFeed({
 
   async function mark(value: "CONFIDENT" | "UNSURE") {
     if (!confidence || busy) return;
+    dispatchNote({ type: "act" });
     setBusy(true);
     try {
       await setVoteConfidence(confidence.commitId, value);
@@ -221,15 +247,16 @@ export function JudgeFeed({
 
   async function seat() {
     if (card.kind !== "seat" || busy) return;
+    dispatchNote({ type: "act" });
     setBusy(true);
     try {
       const result = await voteSeat(card.ballotId);
       if (!result.ok) {
-        setNote(t.notSaved);
+        dispatchNote({ type: "show", text: t.notSaved });
         return;
       }
       if (result.eye) setScore(result.eye);
-      setNote(result.sealed ? t.firstPlaceSealed : t.notSaved);
+      dispatchNote({ type: "show", text: result.sealed ? t.firstPlaceSealed : t.notSaved });
       setCard(result.card);
     } finally {
       setBusy(false);
@@ -241,12 +268,31 @@ export function JudgeFeed({
       <section className={feedShell}>
         <Chrome eye={score} label={t.judge} locale={locale} />
         <div className="flex flex-1 flex-col justify-end px-6 pb-16">
+          {note ? (
+            <p className="mb-6 max-w-sm font-serif text-2xl text-[#e6d3b0]" role="status">
+              {note.text}
+            </p>
+          ) : null}
           <p className="text-xs uppercase tracking-[0.22em] text-[#e6d3b0]">{t.nothingAssigned}</p>
           <h1 className="mt-3 font-serif text-5xl leading-none">{t.noWavesNow}</h1>
           <p className="mt-4 max-w-sm text-[#f4efe6]/75">{t.quietBody}</p>
-          <Link href="/lineup" className="mt-8 inline-flex min-h-12 items-center bg-[#f4efe6] px-5 text-[#07161c]">
-            {t.openLineup}
-          </Link>
+          <div className="mt-8 flex w-full max-w-sm flex-col items-stretch gap-3">
+            <Link
+              href={keepPtPath("/my-waves", locale)}
+              className="inline-flex min-h-12 items-center justify-center bg-[#f4efe6] px-5 text-[#07161c]"
+            >
+              {t.myWaves}
+            </Link>
+            <Link
+              href={keepPtPath("/ranking", locale)}
+              className="inline-flex min-h-12 items-center justify-center border border-[#f4efe6] px-5 text-[#f4efe6]"
+            >
+              {t.rankings}
+            </Link>
+            <Link href={keepPtPath("/lineup", locale)} className="self-start text-sm text-[#f4efe6]/60">
+              {t.openLineup}
+            </Link>
+          </div>
         </div>
       </section>
     );
@@ -290,7 +336,11 @@ export function JudgeFeed({
         </p>
       </div>
       <div className="space-y-2 px-3 pb-5 pt-3">
-        {note ? <p className="text-center font-serif text-2xl text-[#e6d3b0]">{note}</p> : null}
+        {note ? (
+          <p className="text-center font-serif text-2xl text-[#e6d3b0]" role="status">
+            {note.text}
+          </p>
+        ) : null}
         {!unlocked ? (
           <p className="text-center text-xs text-[#f4efe6]/60">
             {showing === "A" ? t.watchA : t.watchB}
