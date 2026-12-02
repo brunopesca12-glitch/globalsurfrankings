@@ -87,7 +87,9 @@ describe("Portuguese public pages", () => {
     );
     expect(pages[2]).toContain("Julgar faz parte de participar.");
     const sealedHold = "Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda.";
-    expect(pages[2]).toContain(sealedHold);
+    expect(pages[2]).toContain(
+      `${sealedHold} Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar.`,
+    );
     expect(pages[3]).toContain(sealedHold);
     expect(pages[5]).toContain(sealedHold);
     expect(pages[7]).toContain(sealedHold);
@@ -98,7 +100,15 @@ describe("Portuguese public pages", () => {
     expect(pages[4]).toContain(undo);
     expect(pages[7]).toContain(undo);
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
-    expect(pages[2].replace(/&#x27;/g, "'")).toContain("Escreva para privacy@gsr.surf com o assunto 'Ties'. Você julga o que lhe é apresentado e não se recusa.");
+    expect(pages[2].replace(/&#x27;/g, "'")).toContain("Escreva para privacy@gsr.surf com o assunto 'Ties'. O juiz declara e se abstém de julgar.");
+    const declaresAndAbstains =
+      "Para quem você é responsável, cônjuge ou parente próximo, ou quem tem com você patrocínio, emprego ou representação, o juiz declara e se abstém de julgar.";
+    expect(pages[2]).toContain(declaresAndAbstains);
+    expect(pages[4]).toContain(declaresAndAbstains);
+    expect(pages[7]).toContain(declaresAndAbstains);
+    expect(pages[2]).not.toContain("você julga o que lhe é apresentado e não se recusa");
+    expect(pages[4]).not.toContain("O operador filtra o que chega à tela");
+    expect(pages[7]).not.toContain("O operador filtra o que chega à tela");
     expect(pages[5]).toContain("O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail.");
     expect(pages[2]).toContain("Como funciona o julgamento");
     expect(pages[2]).not.toMatch(/13 a 17/);
