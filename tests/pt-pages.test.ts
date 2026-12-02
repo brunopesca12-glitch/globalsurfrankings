@@ -113,8 +113,8 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).not.toContain("domingo 21:00 a domingo 20:59");
     expect(pages[0]).not.toContain("20h59");
     expect(pages[2]).toContain("domingo, 20:59 (horário de São Paulo)");
-    expect(pages[2]).toContain("Uma semana inteira de 32 comparações levou 44–49 minutos no nosso próprio teste (30 de novembro de 2026).");
-    expect(pages[5]).toContain("domingo, 20:59 (horário de São Paulo). Uma semana inteira de 32 comparações levou 44–49 minutos no nosso próprio teste (30 de novembro de 2026).");
+    expect(pages[2]).toContain("Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
+    expect(pages[5]).toContain("domingo, 20:59 (horário de São Paulo). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
     expect(pages[3]).toContain("Só por remada. Sem reboque. Julgada pela maior onda remada. 18 anos ou mais.");
     expect(pages[3]).not.toContain("Paddle-in only");
