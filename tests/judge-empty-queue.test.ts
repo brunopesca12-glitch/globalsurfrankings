@@ -248,4 +248,42 @@ describe.skipIf(!local)("empty judging queue", () => {
     expect(queue.dutyRemaining).toBe(1);
     expect(queue.ballot).toBeNull();
   });
+
+  it("counts a sealed judgment whose sealedAt is null", async () => {
+    if (!prisma) return;
+    await clearSurf();
+
+    const early = await surfer("null-seal-early");
+    const laterA = await surfer("null-seal-later-a");
+    const laterB = await surfer("null-seal-later-b");
+    const account = await surfer("null-seal-account");
+    const judged = await wave(early.athlete!.id, aerialId, "M", "OPEN", new Date("2026-12-02T10:00:00.000Z"));
+    const own = await wave(account.athlete!.id, tubeId, "M", "OPEN", new Date("2026-12-02T12:00:00.000Z"));
+    await wave(laterA.athlete!.id, aerialId, "M", "OPEN", new Date("2026-12-02T14:00:00.000Z"));
+    await wave(laterB.athlete!.id, aerialId, "M", "OPEN", new Date("2026-12-02T16:00:00.000Z"));
+    const week = isoWeek(new Date("2026-12-02T15:00:00.000Z"));
+    const ballot = await prisma.ballot.create({
+      data: {
+        userId: account.id,
+        entryId: judged.id,
+        college: "ATHLETES",
+        isoYear: week.isoYear,
+        isoWeek: week.isoWeek,
+        status: "SEALED",
+        hi: 0,
+        place: 1,
+        sealedAt: null,
+      },
+    });
+
+    const released = await judgingHoldByEntry(prisma, account.id);
+    expect(released.get(own.id)).toEqual({ held: false, remaining: 0, waived: false });
+
+    await prisma.ballot.update({
+      where: { id: ballot.id },
+      data: { sealedAt: new Date("2026-12-02T18:00:00.000Z") },
+    });
+    const datedAfter = await judgingHoldByEntry(prisma, account.id);
+    expect(datedAfter.get(own.id)).toEqual({ held: true, remaining: 2, waived: false });
+  });
 });

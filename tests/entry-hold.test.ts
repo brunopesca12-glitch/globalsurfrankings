@@ -213,4 +213,31 @@ describe("a wave is held until three judgments each", () => {
     });
     expect(sameContest.get("a1")).toEqual({ held: false, remaining: 0, waived: true });
   });
+
+  it("treats a seal at epoch 0, the stand-in for a null sealedAt, as already sealed", () => {
+    const tube = "tube:OPEN:M";
+    const air = "air:OPEN:M";
+    const early = {
+      ownWaves: [{ id: "a1", createdAt: 3_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 3_000 }],
+      pool: [
+        { id: "p1", createdAt: 1_000, athleteId: "b", contest: air },
+        { id: "p2", createdAt: 4_000, athleteId: "c", contest: air },
+        { id: "p3", createdAt: 5_000, athleteId: "d", contest: air },
+      ],
+      judgeAthleteId: "a",
+    };
+    // loadStickyHoldStates stores ballot.sealedAt?.getTime() ?? 0 (lib/entry-hold.ts).
+    const missingTimestamp = resolveStickyHolds({
+      ...early,
+      seals: [{ entryId: "p1", sealedAt: 0 }],
+    });
+    expect(missingTimestamp.get("a1")).toEqual({ held: false, remaining: 0, waived: false });
+
+    const datedAfter = resolveStickyHolds({
+      ...early,
+      seals: [{ entryId: "p1", sealedAt: 6_000 }],
+    });
+    expect(datedAfter.get("a1")).toEqual({ held: true, remaining: 2, waived: false });
+  });
 });
