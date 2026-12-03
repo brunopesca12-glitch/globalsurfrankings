@@ -102,9 +102,55 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
   return { error: say(locale, NEED_VIDEO, "Adicione o arquivo de vídeo. Links não são aceitos.") };
 }
 
+/**
+ * Pathname `del()` accepts for a private store. The client stores `blob.url`
+ * (`https://<store>.private.blob.vercel-storage.com/<pathname>`). A query,
+ * such as `downloadUrl`'s `?download=1`, is not part of that identifier.
+ */
+function privateBlobPathname(raw: string): string | null {
+  if (!isPrivateBlobUrl(raw)) return null;
+  try {
+    const pathname = new URL(raw).pathname.replace(/^\/+/, "");
+    if (!pathname || pathname.includes("//") || pathname.split("/").includes("..")) return null;
+    return pathname;
+  } catch {
+    return null;
+  }
+}
+
+function discardFailureReason(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/access denied/i.test(message)) return "access denied";
+  if (/oidc/i.test(message)) return "oidc rejected";
+  if (/no blob credentials|no read-write token/i.test(message)) return "no blob credentials";
+  if (/bad request/i.test(message)) return "bad request";
+  if (/suspended/i.test(message)) return "store suspended";
+  if (/too many requests|rate limit/i.test(message)) return "rate limited";
+  if (/does not exist/i.test(message)) return "not found";
+  if (/precondition failed/i.test(message)) return "precondition failed";
+  if (/aborted/i.test(message)) return "aborted";
+  return "delete failed";
+}
+
+/**
+ * Drop the private original. `del()` with no options prefers OIDC and ignores
+ * `BLOB_READ_WRITE_TOKEN`, which is the only credential `handleUpload` accepts.
+ * Passing that token explicitly addresses the store that received the upload.
+ * A failed delete is logged and never fails the submit.
+ */
 async function discardBlob(url: string | null) {
-  if (!url || !process.env.BLOB_READ_WRITE_TOKEN) return;
-  await del(url).catch(() => undefined);
+  if (!url) return;
+  const pathname = privateBlobPathname(url);
+  if (!pathname) {
+    console.error("discardBlob: not a private blob");
+    return;
+  }
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  try {
+    await del(pathname, token ? { token } : undefined);
+  } catch (error) {
+    console.error(`discardBlob: ${discardFailureReason(error)}`);
+  }
 }
 
 export async function submitEntry(_prev: EntryState, formData: FormData): Promise<EntryState> {
@@ -178,9 +224,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     include: { themes: true },
   });
   if (!season) {
-    return {
-      error: vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.",
-    };
+    return stop(vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.");
   }
 
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
