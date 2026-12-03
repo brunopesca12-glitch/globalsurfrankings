@@ -379,7 +379,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Vereditos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se não houver outras ondas para julgar agora, sua onda é liberada.           Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
+          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
         </p>
       </section>
       <section className="mt-10">
