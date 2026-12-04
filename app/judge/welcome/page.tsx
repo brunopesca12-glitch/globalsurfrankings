@@ -42,7 +42,7 @@ export default async function WelcomePage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-14">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.compare}</p>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.listEyebrow}</p>
       <h1 className="mt-3 font-serif text-5xl leading-none">{t.compareTitle}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
         {destination} {t.namesHiddenMonday}

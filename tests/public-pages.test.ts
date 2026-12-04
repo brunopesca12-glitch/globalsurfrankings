@@ -264,30 +264,29 @@ describe("public audience pages", () => {
     expect(waves).toContain('keepPtPath("/enter", locale)');
   });
 
-  it("puts the home definition first and the duel below it", () => {
+  it("puts the home definition first and the list demo below it", () => {
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     const page = readFileSync("app/page.tsx", "utf8");
     const header = readFileSync("components/Header.tsx", "utf8");
-    const duel = readFileSync("components/DuelStage.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
-    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<GuestEye"));
-    expect(page).toContain("guest.length > 0");
+    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<InsertDemo"));
     expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(readFileSync("components/HomeBoard.tsx", "utf8")).toContain("text-base text-ink");
     expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
     const ptPage = readFileSync("app/pt/page.tsx", "utf8");
-    expect(ptPage).toContain("guest.length > 0");
+    expect(ptPage).toContain("<InsertDemo");
     expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");
-    expect(page).toContain("Meanwhile, compare two waves.");
-    expect(page).toContain("Judges compare the waves.");
+    expect(page).not.toContain("Meanwhile, compare two waves.");
+    expect(page).not.toContain("DuelStage");
+    expect(ptPage).not.toContain("DuelStage");
     expect(page).not.toContain("Which one places higher?");
     expect(header).toContain("sticky top-0 z-40");
-    const guest = duel.slice(duel.indexOf("export function GuestEye"));
-    expect(guest).toContain("relative flex min-h-[70vh]");
-    expect(guest).not.toContain("fixed inset-0");
-    expect(guest).not.toContain("fixed inset-x-0");
+    const demo = readFileSync("components/InsertDemo.tsx", "utf8");
+    expect(demo).toContain("/demo-waves/ocean.mp4");
+    expect(demo).toContain("insertionConfirmReady");
+    expect(demo).not.toContain("fixed inset-0");
   });
 
   it("keeps an empty home to one card and makes Judge secondary", () => {
