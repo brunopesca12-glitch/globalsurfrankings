@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Regras",
-  description: "As regras da GSR. A inscrição é gratuita. Juízes comparam as ondas.",
+  description: "As regras da GSR. A inscrição é gratuita. Juízes encaixam cada onda numa lista.",
   alternates: languageAlternates("/rules"),
 };
 

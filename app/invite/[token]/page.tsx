@@ -35,7 +35,7 @@ export default async function InvitePage({
   return (
     <div className="mx-auto max-w-md px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Invitation</p>
-      <h1 className="mt-3 font-serif text-5xl">Compare the waves.</h1>
+      <h1 className="mt-3 font-serif text-5xl">Judges place each wave in a list.</h1>
       <p className="mt-4 leading-relaxed text-ink/80">
         You&apos;ll place waves the same way everyone else does. Names stay hidden.
       </p>
