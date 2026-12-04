@@ -15,6 +15,7 @@ import { comparisonWatchAllows, entryIdFromWatchSrc, rankWatchBallotId, setWatch
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
+import { insertionWatchPairs } from "@/lib/insert-list";
 import { stackAfterInsert } from "@/lib/stack";
 import { agreedDutyPending, judgingDutyForUser } from "@/lib/entry-hold";
 import { canSubmitOpenBallot, isJudgeableEntryStatus, visibleOpenBallots } from "@/lib/judgeable";
@@ -540,8 +541,6 @@ export async function placeOnStack(
         return "rejected";
       }
       if (!sealWeekOpen(ballot.entry, new Date(now))) return "closed";
-      const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
-      if (probe.kind !== "done") return "rejected";
       const sealed = await tx.ballot.findMany({
         where: {
           userId,
@@ -555,16 +554,17 @@ export async function placeOnStack(
         },
         orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
       });
+      const pairs = insertionWatchPairs(
+        { ballotId: ballot.id, entryId: ballot.entryId },
+        sealed.map((row) => ({ ballotId: row.id, entryId: row.entryId })),
+        place,
+      );
       const next = stackAfterInsert(
         sealed.map((row) => row.id),
         ballot.id,
         place,
       );
-      if (!next) return "rejected";
-      const pairs = [
-        { ballotId: ballot.id, entryId: ballot.entryId },
-        ...sealed.map((row) => ({ ballotId: row.id, entryId: row.entryId })),
-      ];
+      if (!pairs || !next) return "rejected";
       if (!setWatchAllows(pairs, cookies, userId, watchSecret(), now)) return "rejected";
       const stamped = new Date();
       for (let index = 0; index < next.length; index += 1) {

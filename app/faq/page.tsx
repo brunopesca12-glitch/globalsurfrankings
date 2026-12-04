@@ -75,15 +75,15 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is the verdict?",
-        a: "Every Monday at 12:00 UTC−03. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday.",
+        a: "Every Monday at 12:00 UTC−03. A wave is ranked when the judges for that modality have inserted it into their own lists. A judge counts once. Short of that, it waits until the next Monday.",
       },
       {
         q: "Can I contest a result?",
-        a: "You cannot appeal a Monday place because you disagree with how the waves were compared. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that was already published, from the wave's page or from a comparison. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
+        a: "You cannot appeal a Monday place because you disagree with where a wave sits in a judge's list. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that was already published, from the wave's page or from the judge's list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
       },
       {
         q: "What is a receipt?",
-        a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, how the comparisons came out, and hashes you can recompute. The code is not the judge's name. Check a published hash on the verify page.",
+        a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, where the wave sat in each judge's list, and hashes you can recompute. The code is not the judge's name. Check a published hash on the verify page.",
       },
     ],
   },
@@ -97,24 +97,24 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
         a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements.",
       },
       {
-        q: "What is a check comparison?",
-        a: "A check comparison is a pair of waves whose answer is already known. A judge answers one before counting toward a verdict. It does not change a surfer's place. The home page offers three comparisons with no account. That trial is not a published place.",
+        q: "What is a known-answer wave?",
+        a: "A known-answer wave already has a place. The judge inserts it into their own list before counting toward a verdict. It does not change a surfer's place. The home page lets you try that list with no account. That trial is not a published place.",
       },
       {
         q: "What are the Eye levels?",
-        a: `The eye score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the check comparisons weigh 40%. The eye score does not change the season ranking.`,
+        a: `The eye score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the known-answer waves weigh 40%. The eye score does not change the season ranking.`,
       },
       {
         q: "Who hosts Monday?",
-        a: "Judges compare the waves. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not compare the waves and does not change a verdict. The verdict is published on Monday at 12:00 UTC−03.",
+        a: "Each judge inserts one new wave into their own list. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not insert waves into a list and does not change a verdict. The verdict is published on Monday at 12:00 UTC−03.",
       },
       {
         q: "Are judges anonymous?",
-        a: "The receipt uses a code that changes with every wave. The comparison does not show who rode the wave. Accounts are for people aged 13 or older. Biggest Paddle-In Wave is open from age 18.",
+        a: "The receipt uses a code that changes with every wave. The list does not show who rode the wave. Accounts are for people aged 13 or older. Biggest Paddle-In Wave is open from age 18.",
       },
       {
         q: "What conduct is expected?",
-        a: "Compare the waves you are shown. Do not use the card to find out who rode them. Do not share an account. A report that a wave was already published is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
+        a: "Insert each wave you are shown into your own list. Do not use the list to find out who rode them. Do not share an account. A report that a wave was already published is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
       },
     ],
   },

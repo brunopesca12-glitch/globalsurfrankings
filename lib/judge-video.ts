@@ -26,8 +26,14 @@ export function openPairEntryIds(ballot: OpenPairBallot): string[] {
   return ids;
 }
 
+/** An open pair, or a wave this judge already placed on their own list. */
+export function watchableEntryIds(ballot: OpenPairBallot): string[] {
+  if (ballot.status === "SEALED") return [ballot.entryId];
+  return openPairEntryIds(ballot);
+}
+
 /**
- * A judge may watch a wave only when it is in a pair still open on their queue.
+ * A judge may watch a wave on an open pair, or a wave already on their own list.
  * A minor view is logged. An adult view is not. A refusal is never logged.
  */
 export function judgeVideoDecision(input: {
@@ -35,7 +41,7 @@ export function judgeVideoDecision(input: {
   minor: boolean;
   ballots: readonly OpenPairBallot[];
 }): { status: 200 | 404; log: boolean; headers: typeof PRIVATE_NO_STORE } {
-  const allowed = input.ballots.some((ballot) => openPairEntryIds(ballot).includes(input.entryId));
+  const allowed = input.ballots.some((ballot) => watchableEntryIds(ballot).includes(input.entryId));
   if (!allowed) return { status: 404, log: false, headers: PRIVATE_NO_STORE };
   return { status: 200, log: input.minor, headers: PRIVATE_NO_STORE };
 }

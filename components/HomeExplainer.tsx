@@ -5,7 +5,7 @@ import { longDate, SEASON_ONE } from "@/lib/seasons";
 
 const seasonRange = `${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}`;
 
-/** Approved home copy. The duel is rendered by the page after this block. */
+/** Approved home copy. The list demo is rendered by the page after this block. */
 export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
   return (
     <article className="mx-auto max-w-3xl px-5 py-10 md:py-14">
@@ -30,7 +30,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Judge</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              Judges compare the waves.
+              Each judge inserts one new wave into their own list.
             </p>
             <Link href="/judges" className="mt-4 inline-flex min-h-11 items-center text-ocean">
               Judges
@@ -57,7 +57,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
             no on-screen lettering. The same wave cannot be entered in two modalities.
           </li>
           <li>
-            <span className="font-medium text-ink">Judges compare the waves.</span> The judge does not see the
+            <span className="font-medium text-ink">Each judge inserts one new wave into their own list.</span> The judge does not see the
             surfer&apos;s name and does not judge their own wave.
           </li>
           <li>

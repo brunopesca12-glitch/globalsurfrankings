@@ -82,13 +82,13 @@ Há quatro divisões em cada modalidade, inclusive Maior Onda Remada: Open mascu
 
 **Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. Maior Onda Remada (*Biggest Paddle-In Wave*) é só para maiores de 18.
 
-## [POSICAO_DO_DUELO]
+## [POSICAO_DA_LISTA]
 
-**Título opcional acima do duelo:** Enquanto isso, compare duas ondas.
+**Título opcional acima da lista:** Enquanto isso, coloque uma onda na lista.
 
-**Microcopy opcional, se o duelo estiver visível para visitante deslogado:**
+**Microcopy opcional, se a lista estiver visível para visitante deslogado:**
 
-Duas ondas da mesma modalidade. Qual fica acima? Você pode comparar mesmo antes de criar o perfil.
+Uma onda nova na sua lista, acima das piores e abaixo das melhores. Você pode experimentar a lista mesmo antes de criar o perfil.
 
 ## Rodapé — microcopy
 

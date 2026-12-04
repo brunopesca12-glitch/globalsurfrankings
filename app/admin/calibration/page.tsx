@@ -64,10 +64,10 @@ export default async function CalibrationPage({
       </p>
       <h1 className="mt-2 font-serif text-5xl">Calibration key</h1>
       <p className="mt-4 max-w-2xl text-ink/75">
-        Bruno and two or three pros judge the same pairs. Two agreeing votes lock the answer. A split stays open until
-        someone breaks it. About one card in four of the judge deck uses a locked pair, and a guest plays three before signing up.
+        Judges insert one new wave into their own list. This desk only locks a known answer. Bruno and two or three pros place the same known-answer waves. Two agreeing votes lock the answer. A split stays open until
+        someone breaks it. About one card in four of a judge&apos;s list uses a locked answer, and a guest tries three waves before signing up.
       </p>
-      {query.saved === "created" ? <p className="mt-4 text-sm text-ocean">Pair added.</p> : null}
+      {query.saved === "created" ? <p className="mt-4 text-sm text-ocean">Check added.</p> : null}
       {query.saved === "vote" ? <p className="mt-4 text-sm text-ocean">Vote saved. The key updates when the pros agree.</p> : null}
       {query.saved === "pro" ? <p className="mt-4 text-sm text-ocean">Pro list updated.</p> : null}
       {query.error ? <p className="mt-4 text-sm text-stamp">That could not be saved.</p> : null}
@@ -91,9 +91,9 @@ export default async function CalibrationPage({
       )}
 
       <form action={createCalibrationDuel} className="mt-10 space-y-3">
-        <h2 className="font-serif text-3xl">New duel</h2>
+        <h2 className="font-serif text-3xl">New known-answer check</h2>
         <label className="block text-sm">
-          Wave A
+          First wave
           <select className={field} name="left" required>
             {waves.map((wave) => (
               <option key={wave.id} value={wave.id}>
@@ -103,7 +103,7 @@ export default async function CalibrationPage({
           </select>
         </label>
         <label className="block text-sm">
-          Wave B
+          Second wave
           <select className={field} name="right" required>
             {waves.map((wave) => (
               <option key={wave.id} value={wave.id}>
@@ -113,7 +113,7 @@ export default async function CalibrationPage({
           </select>
         </label>
         <button className="min-h-11 bg-ocean px-4 text-paper" type="submit">
-          Add the pair
+          Add the check
         </button>
       </form>
 
@@ -121,13 +121,13 @@ export default async function CalibrationPage({
         {duels.map((duel) => (
           <li key={duel.id} className="border border-line bg-white px-4 py-4">
             <p>
-              A · {label(duel.leftEntry)}
+              First · {label(duel.leftEntry)}
             </p>
             <p className="mt-1">
-              B · {label(duel.rightEntry)}
+              Second · {label(duel.rightEntry)}
             </p>
             <p className="mt-2 text-sm text-ink/70">
-              {duel.higher ? `Key locked: ${duel.higher === "LEFT" ? "A" : "B"} goes higher.` : "Key open."}{" "}
+              {duel.higher ? `Key locked: the ${duel.higher === "LEFT" ? "first" : "second"} wave sits higher.` : "Key open."}{" "}
               {duel.votes.length} vote{duel.votes.length === 1 ? "" : "s"}.
             </p>
             <div className="mt-3 flex gap-2">
@@ -135,14 +135,14 @@ export default async function CalibrationPage({
                 <input type="hidden" name="duelId" value={duel.id} />
                 <input type="hidden" name="higher" value="LEFT" />
                 <button className="min-h-11 border border-line px-3" type="submit">
-                  A goes higher
+                  First wave sits higher
                 </button>
               </form>
               <form action={castKeyVote}>
                 <input type="hidden" name="duelId" value={duel.id} />
                 <input type="hidden" name="higher" value="RIGHT" />
                 <button className="min-h-11 border border-line px-3" type="submit">
-                  B goes higher
+                  Second wave sits higher
                 </button>
               </form>
             </div>

@@ -10,7 +10,7 @@ import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/dat
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { judgingHasClosed } from "@/lib/iso-week";
-import { hasEntryThisWeek, judgingDutyLine, judgingHoldByEntry, judgingHoldHref, waveDutyCounter } from "@/lib/entry-hold";
+import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingDutyLine, judgingHoldByEntry, judgingHoldHref, waveDutyCounter } from "@/lib/entry-hold";
 import { appNow } from "@/lib/qa-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
@@ -64,10 +64,12 @@ export default async function MyEntriesPage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, entries: athlete.entries, now: appNow() }, locale)}</p>
+      <p className="mt-3 text-sm">
+        {judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed, entries: athlete.entries, now: appNow() }, locale)}
+      </p>
       <p className="mt-3">
         <Link href={keepPtPath("/enter", locale)} className="text-ocean">
-          {t.enter}
+          {hasWave ? t.enter : SUBMIT_MY_WAVE[locale]}
         </Link>
         {queue.open > 0 ? (
           <Link href="/judge/ballot" className="ml-4 text-ocean">

@@ -24,7 +24,7 @@ export default function SponsorsPage() {
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
             film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
             private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A modality
+            surfers 18 or older. Each judge inserts one new wave into their own list. Submit your best wave each week, one per modality. A modality
             is each contest judged on its own, with its own board and its own points. The seven modalities are Best
             Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and
             Wave Pool. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Boards drop

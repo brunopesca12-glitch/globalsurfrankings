@@ -97,7 +97,7 @@ describe("Portuguese public pages", () => {
     expect(pages[3]).toContain(releasedNow);
     expect(pages[5]).toContain(releasedNow);
     expect(pages[7]).toContain(releasedNow);
-    expect(pages[2]).toContain("Juízes comparam as ondas, sem ver o nome.");
+    expect(pages[2]).toContain("Cada juiz coloca uma onda nova na própria lista, sem ver o nome.");
     expect(pages[2]).not.toContain("O julgamento é cego");
     const undo = "Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva.";
     expect(pages[2]).toContain(undo);
@@ -106,16 +106,16 @@ describe("Portuguese public pages", () => {
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto 'Ties'. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.");
-    expect(pages[2]).toContain("Você compara as ondas sem ver o nome e coloca pelo menos 3 ondas de outros atletas na mesma semana. O julgamento fecha no domingo às 23:59 (UTC−03).");
+    expect(pages[2]).toContain("Você coloca cada onda nova na sua lista, sem ver o nome, e coloca pelo menos 3 ondas de outros atletas na mesma semana. O julgamento fecha no domingo às 23:59 (UTC−03).");
     expect(pages[2]).toContain("O ranking sai toda segunda às 12:00 (UTC−03).");
     expect(pages[2]).not.toContain("de segunda 00:00 UTC");
-    expect(pages[2]).toContain("Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.");
+    expect(pages[2]).toContain("Um juiz é independente. A nota do juiz vem de quão perto a lista dele fica do resultado de segunda e das ondas de resposta conhecida que ele coloca na lista — nunca do sentido de uma só colocação.");
     expect(pages[2]).not.toContain("A reputação vem do volume de julgamentos");
     expect(pages[2]).not.toContain("O operador filtra");
     const ties =
       "O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.";
     expect(pages[4].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`${ties} A tela não mostra o surfista.`);
-    expect(pages[7].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`Você compara ondas. ${ties} A tela não mostra o surfista.`);
+    expect(pages[7].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`Você coloca cada onda nova na sua lista. ${ties} A tela não mostra o surfista.`);
     expect(pages[4]).not.toContain("O operador filtra");
     expect(pages[7]).not.toContain("O operador filtra");
     expect(pages[5]).toContain("O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail.");
@@ -228,27 +228,27 @@ describe("Portuguese public pages", () => {
   });
 
   it("translates the guest eye card and keeps the English lines", () => {
-    const quiet = "Three duels, about twenty seconds, once the pros lock an answer. You can still create an account.";
+    const quiet = "Three waves in a list, about twenty seconds. You can still create an account.";
     const en = copy("en");
     const pt = copy("pt");
     expect(en.guestQuiet).toBe(quiet);
     expect(en.yourEye).toBe("Your eye");
-    expect(en.duelsCounted).toBe("{answered} duels.");
+    expect(en.duelsCounted).toBe("{answered} waves placed in the list.");
     expect(en.higher).toBe("That's the higher wave.");
     expect(en.other).toBe("The key says the other one.");
     expect(en.rankings).toBe("Rankings");
-    expect(en.waveA).toBe("Wave A");
-    expect(en.waveB).toBe("Wave B");
+    expect(en.waveA).toBe("New wave");
+    expect(en.waveB).toBe("Wave already in your list");
     expect(pt.guestQuiet).toBe(
-      "Três duelos, cerca de vinte segundos, assim que os profissionais travarem uma resposta. Você ainda pode criar uma conta.",
+      "Três ondas numa lista, cerca de vinte segundos. Você ainda pode criar uma conta.",
     );
     expect(pt.yourEye).toBe("Seu olho");
-    expect(pt.duelsCounted).toBe("{answered} duelos.");
+    expect(pt.duelsCounted).toBe("{answered} ondas colocadas na lista.");
     expect(pt.higher).toBe("Essa é a onda mais alta.");
     expect(pt.other).toBe("O gabarito diz que é a outra.");
     expect(pt.rankings).toBe("Rankings");
-    expect(pt.waveA).toBe("Onda A");
-    expect(pt.waveB).toBe("Onda B");
+    expect(pt.waveA).toBe("Onda nova");
+    expect(pt.waveB).toBe("Onda que já está na sua lista");
     expect(pt.guestQuiet).not.toContain("Three duels");
     expect(pt.yourEye).not.toContain("Your eye");
 
@@ -263,14 +263,14 @@ describe("Portuguese public pages", () => {
     const enDuel = html(createElement(GuestEye, { duels: [duel], locale: "en" }));
     const ptDuel = html(createElement(GuestEye, { duels: [duel], locale: "pt" }));
     expect(enDuel).toContain("Rankings");
-    expect(enDuel).toContain("Wave A");
-    expect(enDuel).toContain("Wave B");
+    expect(enDuel).toContain("New wave");
+    expect(enDuel).toContain("Wave already in your list");
     expect(ptDuel).toContain("Rankings");
-    expect(ptDuel).toContain("Onda A");
-    expect(ptDuel).toContain("Onda B");
+    expect(ptDuel).toContain("Onda nova");
+    expect(ptDuel).toContain("Onda que já está na sua lista");
     expect(ptDuel).not.toContain("Three duels");
     expect(ptDuel).not.toContain("Your eye");
-    expect(ptDuel).not.toContain("Wave A");
+    expect(ptDuel).not.toContain("New wave");
 
     const source = readFileSync("components/DuelStage.tsx", "utf8");
     const guest = source.slice(source.indexOf("export function GuestEye"));

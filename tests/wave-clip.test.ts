@@ -18,26 +18,30 @@ vi.mock("@/app/actions/review", () => ({
 
 import { BlindWave } from "@/components/BlindWave";
 import { clipPlayedThrough, GuestEye } from "@/components/DuelStage";
-import { WaveClip } from "@/components/WaveClip";
+import { WaveClip, waveShouldPlay } from "@/components/WaveClip";
 import { WavePlayer } from "@/components/WavePlayer";
 
 const WAVE_FILES = [
-  "app/judge/ballot/page.tsx",
   "app/lineup/page.tsx",
   "components/BallotDesk.tsx",
   "components/BlindWave.tsx",
   "components/DuelStage.tsx",
   "components/HeroBackdrop.tsx",
+  "components/InsertDemo.tsx",
+  "components/PlaceBoard.tsx",
   "components/RankSet.tsx",
+  "components/RewatchSequence.tsx",
   "components/WavePlayer.tsx",
 ];
 
 const KEEPS_CONTROLS = [
-  "app/judge/ballot/page.tsx",
   "components/BallotDesk.tsx",
   "components/BlindWave.tsx",
   "components/DuelStage.tsx",
+  "components/InsertDemo.tsx",
+  "components/PlaceBoard.tsx",
   "components/RankSet.tsx",
+  "components/RewatchSequence.tsx",
   "components/WavePlayer.tsx",
 ];
 
@@ -70,6 +74,9 @@ describe("wave clips", () => {
     expect(clip).toContain("muted");
     expect(clip).toContain("loop");
     expect(clip).toContain("playsInline");
+    expect(clip).toContain("IntersectionObserver");
+    expect(clip).toContain('"(prefers-reduced-motion: reduce)"');
+    expect(clip).toContain('aria-label="Play"');
 
     for (const file of WAVE_FILES) {
       const source = readFileSync(file, "utf8");
@@ -135,5 +142,26 @@ describe("wave clips", () => {
     expect(duel).toContain("onEnded={() => handOff()}");
     expect(duel).toContain("node.muted = true");
     expect(duel).toContain("node.pause()");
+    expect(duel).toContain("hold={!active}");
+  });
+
+  it("plays only while the clip is visible, and waits for Play when motion is reduced", () => {
+    expect(waveShouldPlay({ reducedMotion: false, visible: true, hold: false, userPlayed: false })).toBe(true);
+    expect(waveShouldPlay({ reducedMotion: false, visible: false, hold: false, userPlayed: false })).toBe(false);
+    expect(waveShouldPlay({ reducedMotion: false, visible: true, hold: true, userPlayed: false })).toBe(false);
+    expect(waveShouldPlay({ reducedMotion: true, visible: true, hold: false, userPlayed: false })).toBe(false);
+    expect(waveShouldPlay({ reducedMotion: true, visible: true, hold: false, userPlayed: true })).toBe(true);
+    expect(waveShouldPlay({ reducedMotion: true, visible: false, hold: false, userPlayed: true })).toBe(false);
+    expect(waveShouldPlay({ reducedMotion: true, visible: true, hold: true, userPlayed: true })).toBe(false);
+
+    const paused = renderToStaticMarkup(
+      createElement(WaveClip, { src: "/demo-waves/foam.mp4", poster: "/hero/hero.jpg" }),
+    );
+    const tag = videoTag(paused);
+    expect(tag.toLowerCase()).toContain("autoplay");
+    expect(paused).toContain('poster="/hero/hero.jpg"');
+    expect(paused).not.toContain('aria-label="Play"');
+    expect(readFileSync("components/WaveClip.tsx", "utf8")).toContain("node.pause()");
+    expect(readFileSync("components/WaveClip.tsx", "utf8")).toContain('preload={showPlay ? "metadata" : props.preload}');
   });
 });

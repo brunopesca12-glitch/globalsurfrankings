@@ -28,7 +28,7 @@ describe("contest notice", () => {
     expect(place).toBeLessThan(contest);
     expect(contest).toBeLessThan(points);
     expect(rules).not.toContain("How a result stands will be published here before the season opens.");
-    expect(rules).toContain("You cannot appeal a place because you disagree with how the waves were compared.");
+    expect(rules.replace(/&#x27;/g, "'")).toContain("You cannot appeal a place because you disagree with where a wave sits in a judge's list.");
     expect(rules).toContain("You then have seven days to write a defense at /account/defense, also linked from your profile.");
     expect(rules).toContain("A published place is not re-judged.");
   });
@@ -42,7 +42,7 @@ describe("contest notice", () => {
     expect(place).toBeLessThan(contest);
     expect(contest).toBeLessThan(points);
     expect(rules).not.toContain("Como um resultado se confirma será publicado aqui antes da abertura da temporada.");
-    expect(rules).toContain("Não cabe recurso contra um lugar porque você discorda de como as ondas foram comparadas.");
+    expect(rules).toContain("Não cabe recurso contra um lugar porque você discorda de onde uma onda ficou na lista de um juiz.");
     expect(rules).toContain("Uma penalidade sem registro não vale.");
   });
 
