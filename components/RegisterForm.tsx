@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { register, type FormState } from "@/app/actions/auth";
-import { lightButton, lightCheck, lightCheckBox, lightCheckLink, lightField } from "@/components/light-ui";
+import { lightButton, lightField } from "@/components/light-ui";
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
+import { agreementPieces } from "@/lib/agreement-label";
 import type { CountryOption } from "@/lib/countries";
 import { copy } from "@/lib/i18n";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
@@ -21,7 +22,49 @@ import {
 const field = lightField;
 const button = lightButton;
 const hint = "mt-1 block text-xs text-[#59636a]";
+const agreeBox = "h-6 w-6 shrink-0 accent-[#3f6b00]";
 const EMPTY: FormState = { error: null };
+
+function AgreementBox({
+  id,
+  name,
+  sentence,
+  locale,
+}: {
+  id: string;
+  name: string;
+  sentence: string;
+  locale: Locale;
+}) {
+  const pieces = agreementPieces(sentence, locale);
+  return (
+    <div className="flex min-h-14 items-start gap-1 py-1 text-sm">
+      <label htmlFor={id} className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center">
+        <input id={id} className={agreeBox} type="checkbox" name={name} required />
+      </label>
+      <span className="min-w-0 flex-1 py-2 leading-6">
+        {pieces.map((piece, index) =>
+          piece.kind === "link" ? (
+            <Link
+              key={`${piece.href}-${index}`}
+              href={piece.href}
+              target="_blank"
+              rel="noopener"
+              className="py-2 text-[#3f6b00]"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {piece.text}
+            </Link>
+          ) : (
+            <label key={index} htmlFor={id} className="cursor-pointer py-2">
+              {piece.text}
+            </label>
+          ),
+        )}
+      </span>
+    </div>
+  );
+}
 
 function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
@@ -88,7 +131,6 @@ export function RegisterForm({
   const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
   const minor = signupCollectsGuardian(band, minAge);
   const t = copy(locale);
-  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
   const emailTaken = state.error === EMAIL_TAKEN;
   const genderMissing = state.error === GENDER_REQUIRED;
   const countryMissing = state.error === COUNTRY_REQUIRED;
@@ -215,32 +257,8 @@ export function RegisterForm({
         </label>
       </div>
       {askToTickAgain ? <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{t.tickAgain}</p> : null}
-      <label className={lightCheck}>
-        <input className={lightCheckBox} type="checkbox" name="rules" required />
-        <span className="flex min-w-0 flex-1">
-          <Link href={href("/rules")} className={lightCheckLink}>
-            {t.rulesBox}
-          </Link>
-        </span>
-      </label>
-      <label className={lightCheck}>
-        <input className={lightCheckBox} type="checkbox" name="terms" required />
-        <span className="flex min-w-0 flex-1">
-          {minor ? (
-            <>
-              <Link href={href("/terms")} className={lightCheckLink}>
-                {t.termsMinor}
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link href={href("/terms")} className={lightCheckLink}>
-                {t.termsAdult}
-              </Link>
-            </>
-          )}
-        </span>
-      </label>
+      <AgreementBox id="signup-rules" name="rules" sentence={t.rulesBox} locale={locale} />
+      <AgreementBox id="signup-terms" name="terms" sentence={minor ? t.termsMinor : t.termsAdult} locale={locale} />
       <button className={button} type="submit" disabled={pending || locked || blocked}>
         {pending || locked ? t.creating : t.create}
       </button>

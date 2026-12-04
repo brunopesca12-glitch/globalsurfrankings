@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { answerGuestDuel, setVoteConfidence, voteCalibration, voteLive, voteSeat, type GuestAnswer } from "@/app/actions/feed";
 import { flagPublished, type FlagState } from "@/app/actions/review";
 import { SignOutButton } from "@/components/SignOutButton";
+import { WaveClip } from "@/components/WaveClip";
 import { judgingDutyLine } from "@/lib/entry-hold";
 import type { EyeSnapshot } from "@/lib/eye-record";
 import type { FeedCard, GuestDuel } from "@/lib/feed";
@@ -36,6 +37,14 @@ export function reduceJudgmentNote(state: JudgmentNote | null, event: JudgmentNo
 
 type Side = "LEFT" | "RIGHT";
 
+/** A looping clip does not fire `ended`. The last part of the timeline is the handoff. */
+export function clipPlayedThrough(node: { duration: number; currentTime: number }): boolean {
+  if (!Number.isFinite(node.duration) || node.duration <= 0) return false;
+  if (!Number.isFinite(node.currentTime) || node.currentTime <= 0) return false;
+  const lead = Math.min(0.3, node.duration / 2);
+  return node.currentTime >= node.duration - lead;
+}
+
 function Clip({
   src,
   active,
@@ -50,31 +59,43 @@ function Clip({
   const ref = useRef<HTMLVideoElement>(null);
   const done = useRef(onDone);
   const fail = useRef(onFail);
+  const handed = useRef(false);
   done.current = onDone;
   fail.current = onFail;
 
   useEffect(() => {
+    handed.current = false;
+  }, [active, src]);
+
+  useEffect(() => {
     const node = ref.current;
-    if (!node || !active) return;
+    if (!node) return;
     node.muted = true;
+    if (!active) {
+      node.pause();
+      return;
+    }
     node.currentTime = 0;
     const play = node.play();
     if (play) play.catch(() => undefined);
   }, [active, src]);
 
+  function handOff(node?: { duration: number; currentTime: number }) {
+    if (!active || handed.current) return;
+    if (node && !clipPlayedThrough(node)) return;
+    handed.current = true;
+    done.current();
+  }
+
   return (
-    <video
-      ref={ref}
+    <WaveClip
+      videoRef={ref}
       className={`absolute inset-0 h-full w-full bg-black object-contain ${active ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}
       src={src || undefined}
-      muted
-      playsInline
       controls={active}
-      autoPlay={active}
       preload="auto"
-      onEnded={() => {
-        if (active) done.current();
-      }}
+      onEnded={() => handOff()}
+      onTimeUpdate={(event) => handOff(event.currentTarget)}
       onError={() => {
         if (!active) return;
         fail.current();
