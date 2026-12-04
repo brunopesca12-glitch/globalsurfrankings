@@ -15,6 +15,7 @@ import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";
 import { GuestEye } from "@/components/DuelStage";
 import { copy, portugueseStrings } from "@/lib/i18n";
+import { weekCloseSentence } from "@/lib/week-close-copy";
 import { controllerLabel } from "@/lib/public-site";
 
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));
@@ -134,6 +135,12 @@ describe("Portuguese public pages", () => {
     const forms = readFileSync("components/Forms.tsx", "utf8");
     expect(enter).toContain("Semana atual, de segunda 00:00 UTC até a segunda seguinte 00:00 UTC");
     expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    const during = new Date("2026-12-04T15:00:00.000Z");
+    const ptClose = "As inscrições desta semana fecham domingo às 21:00, horário de Brasília, UTC−3 (segunda 00:00 UTC).";
+    expect(weekCloseSentence(during, "pt")).toBe(ptClose);
+    expect(weekCloseSentence(during, "pt")).not.toMatch(/\d{4}-W\d{2}/);
+    expect(weekCloseSentence(new Date("2026-12-07T00:00:00.000Z"), "pt")).toBe(ptClose);
+    expect(enter.indexOf("weekCloseSentence(now, locale)")).toBeLessThan(enter.indexOf("<details"));
     expect(forms).toContain("Modalidade na sua divisão");
     expect(forms).not.toContain("Título na sua divisão");
     expect(forms).toContain("Title in your division");
