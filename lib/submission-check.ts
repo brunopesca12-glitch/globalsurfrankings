@@ -187,10 +187,12 @@ const NOTE_PT: Record<string, string> = {
   [NO_VISION_NOTE]:
     "A conferência automática do título ainda não está configurada. Sua onda entrou, e a mesa vai revisar.",
   [VISION_FAILED_NOTE]: "Pendente de revisão. A mesa vai conferir se esta onda cabe no título.",
-  "This looks like a wave-pool wave. Pool waves belong in Wave Pool.":
-    "Isto parece uma onda de piscina. Ondas de piscina ficam em Wave Pool.",
-  "This looks like an ocean wave. Wave Pool takes waves ridden in a pool.":
-    "Isto parece uma onda de oceano. Wave Pool recebe ondas surfadas numa piscina.",
+  "This looks like a pool wave. Pool waves belong in Pool Ride. It is in, and the desk will review it.":
+    "Isto parece uma onda de piscina. Ondas de piscina ficam em Pool Ride. Entrou, e a mesa vai revisar.",
+  "This looks like an ocean wave. Pool Ride takes waves ridden in a pool. It is in, and the desk will review it.":
+    "Isto parece uma onda de oceano. Pool Ride recebe ondas surfadas numa piscina. Entrou, e a mesa vai revisar.",
+  "We could not see a pool wave. It is in Pool Ride, and the desk will review it.":
+    "Não deu para ver uma onda de piscina. Entrou em Pool Ride, e a mesa vai revisar.",
   "No tube shows in this clip, so it may not fit Best Tube.":
     "Não aparece um tubo neste clipe, então pode não caber em Melhor Tubo.",
   "No aerial shows in this clip, so it may not fit Best Aerial.":

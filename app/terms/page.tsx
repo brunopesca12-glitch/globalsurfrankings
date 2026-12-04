@@ -74,7 +74,7 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Entries</h2>
         <p>
-          Entry is free. One wave per week in each modality. Wave Pool is a modality and uses the same cap. There is
+          Entry is free. One wave per week in each modality. Pool Ride is a modality and uses the same cap. There is
           no banking of unused weeks.
         </p>
         <p>
@@ -85,7 +85,7 @@ export default function TermsPage() {
         </p>
         <p>
           Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms and leads
-          to a ban. GSR may refuse the entry, remove it, and close the account. A signed-in surfer or judge may
+          to a one-year ban. GSR may refuse the entry, remove it, and close the account. A signed-in surfer or judge may
           report a wave that was already published. We review that report.
         </p>
         <p>
@@ -134,7 +134,7 @@ export default function TermsPage() {
         <p>
           A report that a wave was seen before is a report, not proof. We may suspend the account while it is
           reviewed. Suspension is preventive. We email notice and you have a written defense of seven days. A
-          permanent ban is a later recorded decision with a written reason.
+          one-year ban is a later recorded decision with a written reason.
         </p>
       </section>
 

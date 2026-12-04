@@ -217,7 +217,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     return stop(say(locale, bigWave.error, "Maior Onda Remada é para surfistas de 18 anos ou mais."));
   }
   if (!preseasonEntryAllowed(seasonDay, session.user.email ?? "")) {
-    return stop(say(locale, "Preseason is not open yet.", "A pré-temporada ainda não está aberta."));
+    return stop(say(locale, "The closed test is not open yet.", "O teste fechado ainda não está aberto."));
   }
   const vintage = entryVintage(seasonDay);
   const season = await prisma.season.findUnique({
@@ -225,7 +225,11 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     include: { themes: true },
   });
   if (!season) {
-    return stop(vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.");
+    return stop(
+      vintage === 2026
+        ? say(locale, "The closed test is not open yet.", "O teste fechado ainda não está aberto.")
+        : "Season One is not open yet.",
+    );
   }
 
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));

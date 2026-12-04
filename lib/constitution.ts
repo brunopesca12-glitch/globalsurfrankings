@@ -8,7 +8,7 @@
 
 export const OCEAN_ENTRY_TOLL_CENTS = 0;
 export const POOL_TOLL_CENTS = 2_000;
-/** One wave per athlete, per modality, per competition week. Wave Pool counts. The week key is `submissionWeek`. */
+/** One wave per athlete, per modality, per competition week. Pool Ride counts. The week key is `submissionWeek`. */
 export const WAVES_PER_MODALITY_PER_ISO_WEEK = 1;
 
 /** 84% of a theme ticket, all of it to surfers: competitors plus surfer-judges. */

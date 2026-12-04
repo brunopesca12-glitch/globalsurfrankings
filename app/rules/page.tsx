@@ -39,15 +39,15 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           The original camera file is required, whole and uncut. Enter a wave that has never been posted on any social network or platform. One wave per week in each
-          modality, including Wave Pool. The same file cannot be entered in two modalities. A file that matches an
+          modality, including Pool Ride. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
-          shape: a Wave Pool entry belongs in Wave Pool, an ocean wave does not, a frontside line
+          shape: a Pool Ride entry belongs in Pool Ride, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
           wave by surfers who are 18 or older, and a small-wave performance stays small. Every wave is accepted and
           goes to human review. An automatic check of frames from the file will be turned on later. If that check is
           not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
-          current-season footage. Reposting an old or already published wave leads to a ban.
+          current-season footage. Reposting an old or already published wave leads to a one-year ban.
         </p>
       </section>
 

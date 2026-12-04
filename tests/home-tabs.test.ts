@@ -104,7 +104,7 @@ describe("home ranking tabs", () => {
     );
     expect(tabs(page)).toBe(THEMES.length);
     expect(page).toContain("Best Tube");
-    expect(page).toContain("Wave Pool");
+    expect(page).toContain("Pool Ride");
     expect(page).toContain("Kai Tube");
     expect(page).not.toContain("Kai Pool");
     expect(page).toContain("Season One opens on January 1, 2027.");

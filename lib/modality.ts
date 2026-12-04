@@ -60,10 +60,10 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
   }
 
   if (observation.setting === "pool" && themeSlug !== "wave-pool") {
-    return held("This looks like a wave-pool wave. Pool waves belong in Wave Pool.");
+    return held("This looks like a pool wave. Pool waves belong in Pool Ride.");
   }
   if (observation.setting === "ocean" && themeSlug === "wave-pool") {
-    return held("This looks like an ocean wave. Wave Pool takes waves ridden in a pool.");
+    return held("This looks like an ocean wave. Pool Ride takes waves ridden in a pool.");
   }
 
   const specific = specificRule(themeSlug, observation);
@@ -118,7 +118,7 @@ function specificRule(themeSlug: string, observation: WaveObservation): Modality
       if (observation.stance !== "backside") return unsure(themeSlug, "We could not tell frontside from backside.");
       return null;
     case "wave-pool":
-      if (observation.setting !== "pool") return unsure(themeSlug, "We could not see a wave pool.");
+      if (observation.setting !== "pool") return unsure(themeSlug, "We could not see a pool wave.");
       return null;
     default:
       return unsure(themeSlug, "This title could not be checked.");

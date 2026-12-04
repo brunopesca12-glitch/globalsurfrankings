@@ -91,7 +91,7 @@ describe("public audience pages", () => {
     expect(sponsors).not.toContain("[Founding Presenter]");
     expect(sponsors).toContain("enters for free");
     expect(sponsors).not.toContain("Entry is free.");
-    expect(sponsors).toContain("Best Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and Wave Pool");
+    expect(sponsors).toContain("Best Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and Pool Ride");
     expect(readFileSync("app/sponsors/page.tsx", "utf8")).toContain(
       'description: "What the Founding Presenter is and how to talk to GSR. Season One has no sponsor."',
     );
@@ -366,6 +366,13 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges compare the waves.");
+    expect(rules).toContain("Pool Ride");
+    expect(rules).toContain("leads to a one-year ban");
+    expect(rules).not.toMatch(/Wave Pool|permanent ban|preseason|pré-temporada|pre-season/i);
+    expect(terms).toContain("Pool Ride is a modality");
+    expect(terms).toContain("leads to a one-year ban");
+    expect(terms).toContain("A one-year ban is a later recorded decision");
+    expect(terms).not.toMatch(/permanent ban|Wave Pool/i);
     expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
     expect(rules).not.toContain("The operator filters");

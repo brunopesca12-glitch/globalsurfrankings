@@ -133,7 +133,7 @@ export default async function ReviewPage({
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Already posted</h2>
         <p className="mt-2 text-sm text-ink/70">
-          A report is not proof. Suspending the surfer is preventive. A permanent ban is a later decision with a written reason, after notice and a defense. A published place is not reopened.
+          A report is not proof. Suspending the surfer is preventive. A one-year ban is a later decision with a written reason, after notice and a defense. A published place is not reopened.
         </p>
         {flags.length === 0 ? <p className="mt-3 text-sm text-ink/60">No open reports.</p> : null}
         <ul className="mt-4 space-y-3">

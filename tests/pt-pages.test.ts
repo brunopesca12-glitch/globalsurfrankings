@@ -115,6 +115,13 @@ describe("Portuguese public pages", () => {
     const ties =
       "O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.";
     expect(pages[4].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`${ties} A tela não mostra o surfista.`);
+    expect(pages[4].replace(/\s+/g, " ")).toContain("inclusive Pool Ride");
+    expect(pages[4].replace(/\s+/g, " ")).toContain("filmagem original, não publicada e da temporada corrente");
+    expect(pages[4]).toContain("banimento de um ano");
+    expect(pages[4]).not.toMatch(/Wave Pool|banimento permanente|pré-temporada|preseason|pre-season/i);
+    expect(pages[7]).toContain("Pool Ride é uma modalidade");
+    expect(pages[7]).toContain("banimento de um ano");
+    expect(pages[7]).not.toContain("banimento permanente");
     expect(pages[7].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`Você compara ondas. ${ties} A tela não mostra o surfista.`);
     expect(pages[4]).not.toContain("O operador filtra");
     expect(pages[7]).not.toContain("O operador filtra");
