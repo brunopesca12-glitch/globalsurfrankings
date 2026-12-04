@@ -6,7 +6,8 @@ import { guardiansOpen, readMinimumAge } from "@/lib/min-age";
 import { auth } from "@/lib/auth";
 import { publicOrigin } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/db";
-import { eraseAccount } from "@/lib/erasure";
+import { deleteBlobTargets } from "@/lib/blob-object";
+import { eraseAccount, footageBlobTargets } from "@/lib/erasure";
 import {
   consentStatements,
   guardianManageNotice,
@@ -316,6 +317,21 @@ export async function revokeGuardianConsent(formData: FormData) {
   const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
   const user = await manageUser(token);
   if (!user) redirect(`${back}&error=invalid`);
+  if (user.athlete) {
+    const rows = await prisma.entry.findMany({
+      where: { athleteId: user.athlete.id },
+      select: {
+        videoUrl: true,
+        media: { select: { blobPath: true } },
+        privateFootage: { select: { blobPath: true } },
+      },
+    });
+    try {
+      await deleteBlobTargets(footageBlobTargets(rows));
+    } catch {
+      redirect(`${back}&error=blob`);
+    }
+  }
   await prisma.guardianConsent.updateMany({
     where: { userId: user.id, revokedAt: null },
     data: { revokedAt: new Date() },

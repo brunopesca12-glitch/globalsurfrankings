@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { deletePrivateBlob } from "@/lib/blob-object";
+import { deleteBlobTargets } from "@/lib/blob-object";
 import { isVercelBlobUrl } from "@/lib/video-bytes";
 
 export function blobUrlsToDelete(videoUrls: readonly string[]): string[] {
@@ -66,9 +66,7 @@ export async function eraseAccount(userId: string): Promise<{ commitsKept: numbe
 
   const entries = user.athlete?.entries ?? [];
   const blobs = footageBlobTargets(entries);
-  for (const target of blobs) {
-    await deletePrivateBlob(target);
-  }
+  await deleteBlobTargets(blobs);
 
   const commits = await prisma.voteCommit.findMany({
     where: { userId },
