@@ -104,6 +104,12 @@ export function sealWeekOpen(entry: { isoYear: number; isoWeek: number }, now: D
   return !judgingHasClosed(entry.isoYear, entry.isoWeek, now);
 }
 
+/** The wave's week is the judging week open at `now`. Future weeks and closed weeks are not. */
+export function entryInOpenJudgingWeek(entry: { isoYear: number; isoWeek: number }, now: Date): boolean {
+  const open = judgingWeek(now);
+  return entry.isoYear === open.isoYear && entry.isoWeek === open.isoWeek;
+}
+
 /**
  * Inclusive start and exclusive end of the judging window.
  * Monday 00:00:00.000 UTC−03 through the next Monday 00:00:00.000 UTC−03.

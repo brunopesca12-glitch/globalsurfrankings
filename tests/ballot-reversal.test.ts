@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
-import { isoWeek } from "@/lib/iso-week";
+import { isoWeek, sealWeekOpen } from "@/lib/iso-week";
 import { canReverseSeal, undoStackPlacement } from "@/lib/judge-queue";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
@@ -24,7 +24,10 @@ describe("placement changes until judging closes", () => {
     const nextWeek = new Date("2026-03-09T03:00:00.000Z");
     expect(isoWeek(tuesdayWeek10).isoWeek).toBe(10);
     expect(canReverseSeal({ reversalCount: 0, sealedAt: tuesdayWeek10, now: endWeek10 })).toBe(true);
-    expect(canReverseSeal({ reversalCount: 2, sealedAt: tuesdayWeek10, now: nextWeek })).toBe(false);
+    expect(sealWeekOpen({ isoYear: 2026, isoWeek: 10 }, endWeek10)).toBe(true);
+    expect(canReverseSeal({ reversalCount: 0, sealedAt: tuesdayWeek10, now: nextWeek })).toBe(false);
+    expect(sealWeekOpen({ isoYear: 2026, isoWeek: 10 }, nextWeek)).toBe(false);
+    expect(readFileSync("lib/judge-queue.ts", "utf8")).not.toContain("20:59");
     expect(canReverseSeal({ reversalCount: 0, sealedAt: new Date("2026-03-01T15:00:00.000Z"), now: tuesdayWeek10 })).toBe(false);
   });
 

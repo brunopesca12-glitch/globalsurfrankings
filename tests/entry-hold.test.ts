@@ -128,8 +128,9 @@ describe("a competition week is held until three placements", () => {
     expect(sealWeekOpen(fridayWave, monday)).toBe(false);
     expect(sealWeekOpen(saturdayWave, monday)).toBe(true);
     const queue = readFileSync("lib/judge-queue.ts", "utf8");
-    expect(queue).toContain("if (sealed && !sealWeekOpen(ballot.entry, new Date(now))) return \"rejected\";");
-    expect(queue).toContain("if (!sealWeekOpen(ballot.entry, new Date(now))) return \"rejected\";");
+    expect(queue).toContain("if (sealed && !sealWeekOpen(ballot.entry, new Date(now))) return \"closed\";");
+    expect(queue).toContain("if (!sealWeekOpen(ballot.entry, new Date(now))) return \"closed\";");
+    expect(queue).toContain("if (!sealWeekOpen(ballot.entry, new Date(now))) continue;");
     expect(readFileSync("lib/entry-hold.ts", "utf8")).toContain("[d]");
     expect(readFileSync("lib/entry-hold.ts", "utf8")).toContain("No one is required to do the impossible.");
   });

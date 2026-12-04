@@ -21,6 +21,7 @@ export async function castComparison(formData: FormData) {
   const watched = jar.getAll() as WatchCookie[];
   const outcome = await applyBallotComparison(session.user.id, ballotId, raw, watched);
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
+  if (outcome === "closed") redirect("/judge/ballot?error=week");
   if (outcome === "rejected") redirect("/judge/ballot?error=1");
   redirect("/judge/ballot");
 }
@@ -34,6 +35,7 @@ export async function sealPlacement(formData: FormData) {
   clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
+  if (outcome === "closed") redirect("/judge/ballot?error=week");
   redirect("/judge/ballot?error=1");
 }
 
@@ -47,6 +49,7 @@ export async function placeWave(formData: FormData) {
   clearLegacyWatch(jar);
   const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
   if (outcome === "sealed") redirect(`/judge/ballot?sealed=1&place=${place}`);
+  if (outcome === "closed") redirect("/judge/ballot?error=week");
   redirect("/judge/ballot?error=1");
 }
 

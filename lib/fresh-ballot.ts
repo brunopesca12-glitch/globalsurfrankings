@@ -1,7 +1,7 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
-import { judgingWeek } from "@/lib/iso-week";
+import { entryInOpenJudgingWeek, judgingWeek } from "@/lib/iso-week";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { editionLine } from "@/lib/panel";
 import { JUDGEABLE_ENTRY_STATUSES } from "@/lib/judgeable";
@@ -113,11 +113,15 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
       themeId: true,
       videoUrl: true,
       createdAt: true,
+      isoYear: true,
+      isoWeek: true,
       theme: { select: { slug: true, name: true } },
     },
   });
+  const clock = new Date();
   const eligible = entries.filter(
     (entry) =>
+      entryInOpenJudgingWeek(entry, clock) &&
       !heldIds.has(entry.id) &&
       canJudgeEntry({
         judgeAthleteId: athleteId,

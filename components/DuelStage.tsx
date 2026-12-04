@@ -209,7 +209,7 @@ export function JudgeFeed({
       if (card.kind === "live") {
         const result = await voteLive(card.ballotId, side === "LEFT" ? "left" : "right");
         if (!result.ok) {
-          dispatchNote({ type: "show", text: t.notSaved });
+          dispatchNote({ type: "show", text: result.closed ? t.weekClosed : t.notSaved });
           return;
         }
         if (result.eye) setScore(result.eye);
@@ -253,7 +253,7 @@ export function JudgeFeed({
     try {
       const result = await voteSeat(card.ballotId);
       if (!result.ok) {
-        dispatchNote({ type: "show", text: t.notSaved });
+        dispatchNote({ type: "show", text: result.closed ? t.weekClosed : t.notSaved });
         return;
       }
       if (result.eye) setScore(result.eye);
