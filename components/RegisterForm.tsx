@@ -50,13 +50,13 @@ function AgreementBox({
               href={piece.href}
               target="_blank"
               rel="noopener"
-              className="py-2 text-[#3f6b00]"
+              className="inline-flex min-h-[44px] items-center py-2 text-[#3f6b00]"
               onClick={(event) => event.stopPropagation()}
             >
               {piece.text}
             </Link>
           ) : (
-            <label key={index} htmlFor={id} className="cursor-pointer py-2">
+            <label key={index} htmlFor={id} className="inline-flex min-h-[44px] cursor-pointer items-center py-2">
               {piece.text}
             </label>
           ),

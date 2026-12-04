@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { RewatchSequence } from "@/components/RewatchSequence";
+import { WaveClip } from "@/components/WaveClip";
 import { insertionConfirmReady, listDutyCounter } from "@/lib/insert-list";
 import { stackAfterInsert } from "@/lib/stack";
 import { copy } from "@/lib/i18n";
@@ -28,16 +29,9 @@ export function InsertDemo({ locale = "en" }: { locale?: Locale }) {
   const [incoming, setIncoming] = useState<Wave | null>({ id: "ocean" });
   const [placed, setPlaced] = useState(0);
   const [slot, setSlot] = useState<number | null>(null);
-  const incomingRef = useRef<HTMLVideoElement>(null);
   const [watchedNew, setWatchedNew] = useState(false);
   const [watchedAbove, setWatchedAbove] = useState(false);
   const [watchedBelow, setWatchedBelow] = useState(false);
-
-  useEffect(() => {
-    const element = incomingRef.current;
-    if (!element) return;
-    void element.play().catch(() => undefined);
-  }, [incoming]);
 
   function choose(place: number) {
     setSlot(place);
@@ -86,12 +80,9 @@ export function InsertDemo({ locale = "en" }: { locale?: Locale }) {
       {incoming ? (
         <figure className="mt-6">
           <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">{t.newWave}</figcaption>
-          <video
-            ref={incomingRef}
+          <WaveClip
             className="aspect-video w-full bg-ocean"
             controls
-            playsInline
-            muted
             preload="auto"
             src={CLIPS[incoming.id]}
             onPlay={() => setWatchedNew(true)}
@@ -111,7 +102,7 @@ export function InsertDemo({ locale = "en" }: { locale?: Locale }) {
           <li key={wave.id} className="mt-2">
             <div className="flex items-center gap-3 border border-line bg-white px-2 py-2">
               <span className="w-8 font-serif text-2xl">{index + 1}</span>
-              <video className="h-12 w-20 bg-ocean object-cover" muted playsInline preload="metadata" src={CLIPS[wave.id]} />
+              <WaveClip className="h-12 w-20 bg-ocean object-cover" preload="metadata" src={CLIPS[wave.id]} />
             </div>
             {incoming ? (
               <button className="min-h-11 w-full text-left text-sm text-ocean" type="button" onClick={() => choose(index + 2)}>

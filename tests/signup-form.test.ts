@@ -447,6 +447,13 @@ describe("sign-up form", () => {
     expect(pt).toContain('href="/pt/terms"');
     expect(pt).toContain('href="/pt/privacy"');
     expect(readFileSync("components/RegisterForm.tsx", "utf8")).toContain("event.stopPropagation()");
+    const textTargets = [...adult.matchAll(/<(?:label|a)\b[^>]*min-h-\[44px\][^>]*>/g)].map((match) => match[0]);
+    expect(textTargets.length).toBeGreaterThanOrEqual(4);
+    for (const target of textTargets) expect(target).toContain("min-h-[44px]");
+    expect(adult).toContain("min-h-12");
+    expect(adult).toContain("min-w-12");
+    expect(visible(adult)).toContain("I agree to the competition rules.");
+    expect(visible(adult)).toContain("I agree to the Terms of Use and Privacy Policy.");
 
     for (const locale of ["en", "pt"] as const) {
       for (const key of ["rulesBox", "termsAdult", "termsMinor"] as const) {

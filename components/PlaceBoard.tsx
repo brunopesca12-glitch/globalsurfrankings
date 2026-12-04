@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { placeWave } from "@/app/actions/ballot";
 import { RewatchSequence } from "@/components/RewatchSequence";
+import { WaveClip } from "@/components/WaveClip";
 import { insertionConfirmReady } from "@/lib/insert-list";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
@@ -30,16 +31,9 @@ export function PlaceBoard({
 }) {
   const t = copy(locale);
   const [slot, setSlot] = useState<number | null>(null);
-  const incomingRef = useRef<HTMLVideoElement>(null);
   const [watchedNew, setWatchedNew] = useState(false);
   const [watchedAbove, setWatchedAbove] = useState(false);
   const [watchedBelow, setWatchedBelow] = useState(false);
-
-  useEffect(() => {
-    const element = incomingRef.current;
-    if (!element) return;
-    void element.play().catch(() => undefined);
-  }, []);
 
   function choose(place: number) {
     setSlot(place);
@@ -70,12 +64,9 @@ export function PlaceBoard({
 
       <figure className="mt-6">
         <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">{t.newWave}</figcaption>
-        <video
-          ref={incomingRef}
+        <WaveClip
           className="aspect-video w-full bg-ocean"
           controls
-          playsInline
-          muted
           preload="auto"
           src={incomingSrc}
           onPlay={() => setWatchedNew(true)}
@@ -97,7 +88,7 @@ export function PlaceBoard({
             <li key={tile.entryId} className="mt-2">
               <div className="flex items-center gap-3 border border-line bg-white px-2 py-2">
                 <span className="w-8 font-serif text-2xl">{tile.rank}</span>
-                <video className="h-12 w-20 bg-ocean object-cover" muted playsInline preload="metadata" src={tile.src} />
+                <WaveClip className="h-12 w-20 bg-ocean object-cover" preload="metadata" src={tile.src} />
               </div>
               <button className="min-h-11 w-full text-left text-sm text-ocean" type="button" onClick={() => choose(tile.rank + 1)}>
                 {t.placeBelowThis}

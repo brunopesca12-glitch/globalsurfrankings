@@ -90,6 +90,7 @@ function Clip({
   return (
     <WaveClip
       videoRef={ref}
+      hold={!active}
       className={`absolute inset-0 h-full w-full bg-black object-contain ${active ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}
       src={src || undefined}
       controls={active}
