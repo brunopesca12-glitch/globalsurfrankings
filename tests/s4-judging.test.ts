@@ -15,6 +15,7 @@ import {
 import {
   isoWeek,
   judgingWeek,
+  judgingWeekHasOpened,
   judgingWeekKey,
   submissionWeek,
   submissionWeekKey,
@@ -131,8 +132,6 @@ describe("D duty line follows the draw", () => {
       expect(card.label).toBeNull();
       expect(card.countsFromMonday).toBe(true);
     }
-    expect(judgingDutyLine({ remaining: 3, waived: false, hasWave: false }, "en")).toBe(copy("en").countsFromMonday);
-    expect(judgingDutyLine({ remaining: 3, waived: false, hasWave: false }, "pt")).toBe(copy("pt").countsFromMonday);
     expect(judgingDutyLine({ remaining: 3, waived: false }, "en")).toBe("0 of 3");
     const open = waveDutyCounter({
       isoYear: 2026,
@@ -144,6 +143,43 @@ describe("D duty line follows the draw", () => {
     });
     expect(open.counter).toBe("0 of 3");
     expect(open.label).toBe("Held until you judge.");
+  });
+});
+
+describe("N1 counts from Monday", () => {
+  it("shows the Monday sentence only while that wave's judging week has not opened", () => {
+    const closed = submissionWeek(new Date("2026-12-04T15:00:00.000Z"));
+    const weekdays = [
+      new Date("2026-12-07T15:00:00.000Z"),
+      new Date("2026-12-08T15:00:00.000Z"),
+      new Date("2026-12-09T15:00:00.000Z"),
+      new Date("2026-12-10T15:00:00.000Z"),
+      new Date("2026-12-11T15:00:00.000Z"),
+    ];
+    for (const now of weekdays) {
+      expect(judgingWeekHasOpened(closed.isoYear, closed.isoWeek, now)).toBe(true);
+      expect(hasEntryThisWeek([closed], now)).toBe(false);
+      for (const locale of ["en", "pt"] as const) {
+        const line = judgingDutyLine(
+          { remaining: 3, waived: false, hasWave: false, entries: [closed], now },
+          locale,
+        );
+        expect(line).not.toBe(copy(locale).countsFromMonday);
+        expect(line).toBe(locale === "pt" ? "0 de 3" : "0 of 3");
+      }
+    }
+
+    for (const now of [new Date("2026-12-12T15:00:00.000Z"), new Date("2026-12-13T15:00:00.000Z")]) {
+      const fresh = submissionWeek(now);
+      expect(judgingWeekHasOpened(fresh.isoYear, fresh.isoWeek, now)).toBe(false);
+      expect(hasEntryThisWeek([fresh], now)).toBe(false);
+      for (const locale of ["en", "pt"] as const) {
+        expect(
+          judgingDutyLine({ remaining: 3, waived: false, hasWave: false, entries: [fresh], now }, locale),
+        ).toBe(copy(locale).countsFromMonday);
+      }
+    }
+    expect(readFileSync("lib/entry-hold.ts", "utf8")).toContain("!judgingWeekHasOpened(entry.isoYear, entry.isoWeek, now)");
   });
 });
 

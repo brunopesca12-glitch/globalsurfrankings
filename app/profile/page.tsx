@@ -21,6 +21,7 @@ import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
+import { appNow } from "@/lib/qa-clock";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -102,7 +103,7 @@ export default async function ProfilePage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)}</p>
+      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, entries: athlete.entries, now: appNow() }, locale)}</p>
       <p className="mt-2 text-sm text-ink/60">
         {t.fixedBirth}
         {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (
