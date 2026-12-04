@@ -12,6 +12,8 @@ import { getVideo } from "@/lib/data";
 import { shownEdition } from "@/lib/edition-label";
 import { environmentLabel, publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
 import { copy } from "@/lib/i18n";
+import { judgingHasClosed } from "@/lib/iso-week";
+import { appNow } from "@/lib/qa-clock";
 import { worldBoardHref } from "@/lib/board-link";
 import { getLocale } from "@/lib/locale";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
@@ -121,7 +123,13 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
           shareHref={shareHref}
           locale={locale}
           showFollow={false}
-          judgeLabel={locale === "pt" ? t.judgeNow : "Judge this wave"}
+          judgeLabel={
+            judgingHasClosed(video.isoYear, video.isoWeek, appNow())
+              ? undefined
+              : locale === "pt"
+                ? t.judgeNow
+                : "Judge this wave"
+          }
         />
       </div>
       <p className="mt-4 text-sm text-[#59636a]">

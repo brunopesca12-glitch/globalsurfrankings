@@ -881,7 +881,13 @@ export async function saveRankingOrder(
   rawOrder: string,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
-): Promise<"saved" | "rejected"> {
+): Promise<"saved" | "rejected" | "closed"> {
+  const anchor = await prisma.ballot.findFirst({
+    where: { id: ballotId, userId },
+    select: { entry: { select: { isoYear: true, isoWeek: true } } },
+  });
+  // A ranking loaded on Sunday and saved on Monday is a closed week, not a generic failure.
+  if (anchor && !sealWeekOpen(anchor.entry, new Date(now))) return "closed";
   const order = parseRankOrder(rawOrder);
   if (!order) return "rejected";
   const session = await loadRankSession(userId, ballotId);
