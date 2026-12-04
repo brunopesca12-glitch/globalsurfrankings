@@ -245,62 +245,49 @@ export function drawComparable<T extends { id: string; collegeBallots: number; e
 }
 
 /**
- * The three unlock waves share one list.
- * A list is one edition: theme, division, and sex. Neighbours exist only inside that edition.
+ * Unlock waves share one list. A list is one edition: theme, division, and sex.
+ * The judge screen builds that list from this judge's sealed ballots, not from the official board.
  *
- * A non-empty list this week wins. Among those editions, the one with the most eligible waves
- * is used. A tie keeps the edition key that sorts first, so the choice does not flicker.
+ * Only an edition with at least three eligible waves is chosen. Among those, the edition whose
+ * sealed list has the most entries wins. A tie uses the larger eligible pool, then the edition key.
+ * The whole draw stays in that edition, up to `count`.
  *
- * With no list yet, the first wave is the one `drawComparable` would take, and the rest of the
- * unlock set stays in that edition.
- *
- * Fewer than three eligible waves in that edition: take every eligible wave from it, then fill
- * the rest of `count` with `drawComparable`. Eligibility is not widened. `count` stays the
- * weekly cap.
+ * If no edition has three eligible waves, the largest edition is the anchor and at most `unlock`
+ * waves are taken from it (the anchor plus the waves that follow it). Other editions are not added.
+ * `count` is still only a cap.
  */
 export function drawNeighborBatch<T extends { id: string; collegeBallots: number; edition: string }>(
   candidates: readonly T[],
   count: number,
   random: () => number,
-  listedEditions: readonly string[],
+  listedEditions: readonly string[] = [],
   unlock = 3,
 ): T[] {
-  if (count <= 0) return [];
-  const pool = [...candidates];
-  const drawn: T[] = [];
-  const unlockCount = Math.min(Math.max(0, Math.floor(unlock)), count);
+  if (count <= 0 || candidates.length === 0) return [];
+  const groups = new Map<string, T[]>();
+  for (const item of candidates) {
+    const list = groups.get(item.edition) ?? [];
+    list.push(item);
+    groups.set(item.edition, list);
+  }
+  const listSize = new Map<string, number>();
+  for (const edition of listedEditions) listSize.set(edition, (listSize.get(edition) ?? 0) + 1);
 
-  const takeFrom = (edition: string, n: number) => {
-    if (n <= 0) return;
-    const group = pool.filter((item) => item.edition === edition);
-    const picked = drawEntries(group, Math.min(n, group.length), random);
-    for (const item of picked) {
-      drawn.push(item);
-      const at = pool.findIndex((row) => row.id === item.id);
-      if (at >= 0) pool.splice(at, 1);
-    }
+  const rich = [...groups.entries()].filter(([, group]) => group.length >= unlock);
+  const byList = (a: [string, T[]], b: [string, T[]]) => {
+    const lists = (listSize.get(b[0]) ?? 0) - (listSize.get(a[0]) ?? 0);
+    if (lists !== 0) return lists;
+    const size = b[1].length - a[1].length;
+    if (size !== 0) return size;
+    return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
   };
-
-  const present = [...new Set(listedEditions)].filter((edition) => pool.some((item) => item.edition === edition));
-  if (present.length > 0 && unlockCount > 0) {
-    const chosen = present
-      .map((edition) => ({ edition, size: pool.filter((item) => item.edition === edition).length }))
-      .sort((a, b) => b.size - a.size || (a.edition < b.edition ? -1 : a.edition > b.edition ? 1 : 0))[0]!.edition;
-    takeFrom(chosen, unlockCount);
-  } else if (unlockCount > 0 && pool.length > 0) {
-    const anchor = drawComparable(pool, 1, random)[0];
-    if (anchor) {
-      drawn.push(anchor);
-      const at = pool.findIndex((row) => row.id === anchor.id);
-      if (at >= 0) pool.splice(at, 1);
-      takeFrom(anchor.edition, unlockCount - 1);
-    }
+  if (rich.length > 0) {
+    const [, group] = rich.sort(byList)[0]!;
+    return drawEntries(group, Math.min(count, group.length), random);
   }
 
-  if (drawn.length < count && pool.length > 0) {
-    drawn.push(...drawComparable(pool, count - drawn.length, random));
-  }
-  return drawn;
+  const [, group] = [...groups.entries()].sort(byList)[0]!;
+  return drawEntries(group, Math.min(count, unlock, group.length), random);
 }
 
 export type SealedCollegeBallot = { college: College; place: number };

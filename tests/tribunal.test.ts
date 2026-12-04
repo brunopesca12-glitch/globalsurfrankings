@@ -174,47 +174,43 @@ describe("monday median", () => {
 });
 
 describe("unlock waves share one list", () => {
-  const wave = (id: string, edition: string) => ({ id, collegeBallots: 0, edition });
+  const wave = (id: string, edition: string, collegeBallots = 0) => ({ id, collegeBallots, edition });
 
-  it("draws the three unlock waves from the list this judge already started", () => {
+  it("gives a new judge the only edition that has at least three eligible waves", () => {
     const waves = [
-      wave("tube-1", "tube:OPEN:M"),
-      wave("tube-2", "tube:OPEN:M"),
-      wave("tube-3", "tube:OPEN:M"),
-      wave("air-1", "air:OPEN:M"),
-      wave("air-2", "air:OPEN:M"),
-      wave("air-3", "air:OPEN:M"),
-      wave("air-4", "air:OPEN:M"),
+      wave("front-1", "front:OPEN:M", 0),
+      ...Array.from({ length: 8 }, (_, index) => wave(`tube-${index}`, "tube:OPEN:M", index < 4 ? 1 : 0)),
+      wave("air-1", "air:OPEN:W", 0),
+      wave("air-2", "air:OPEN:W", 0),
     ];
-    const drawn = drawNeighborBatch(waves, 8, () => 0, ["tube:OPEN:M"], 3);
-    expect(drawn.slice(0, 3).map((item) => item.edition)).toEqual(["tube:OPEN:M", "tube:OPEN:M", "tube:OPEN:M"]);
-    expect(drawn).toHaveLength(7);
+    const drawn = drawNeighborBatch(waves, 8, () => 0, [], 3);
+    expect(drawn).toHaveLength(8);
+    expect(drawn.every((item) => item.edition === "tube:OPEN:M")).toBe(true);
   });
 
-  it("anchors the first wave and keeps the next two in that edition", () => {
+  it("prefers the edition whose sealed list already has the most entries", () => {
     const waves = [
-      wave("air-1", "air:OPEN:W"),
+      ...Array.from({ length: 8 }, (_, index) => wave(`air-${index}`, "air:OPEN:M")),
+      ...Array.from({ length: 4 }, (_, index) => wave(`tube-${index}`, "tube:OPEN:M")),
+    ];
+    const drawn = drawNeighborBatch(waves, 8, () => 0, ["tube:OPEN:M", "tube:OPEN:M"], 3);
+    expect(drawn).toHaveLength(4);
+    expect(drawn.every((item) => item.edition === "tube:OPEN:M")).toBe(true);
+  });
+
+  it("anchors one edition and does not add a modality with fewer than three waves", () => {
+    const waves = [
+      wave("front-1", "front:OPEN:M"),
       wave("tube-1", "tube:OPEN:M"),
       wave("tube-2", "tube:OPEN:M"),
-      wave("tube-3", "tube:OPEN:M"),
       wave("pool-1", "pool:OPEN:M"),
     ];
-    const drawn = drawNeighborBatch(waves, 3, () => 0, [], 3);
-    expect(new Set(drawn.map((item) => item.edition)).size).toBe(1);
-    expect(drawn).toHaveLength(3);
-    expect(drawn[0]!.edition).toBe("tube:OPEN:M");
-  });
-
-  it("fills the rest of the cap when the chosen edition has fewer than three waves", () => {
-    const waves = [wave("only", "tube:OPEN:M"), wave("air-1", "air:OPEN:W"), wave("pool-1", "pool:OPEN:M")];
-    const drawn = drawNeighborBatch(waves, 3, () => 0, ["tube:OPEN:M"], 3);
-    expect(drawn[0]!.id).toBe("only");
-    expect(drawn).toHaveLength(3);
-    expect(drawn.slice(1).every((item) => item.edition !== "tube:OPEN:M")).toBe(true);
+    const drawn = drawNeighborBatch(waves, 8, () => 0, [], 3);
+    expect(drawn.map((item) => item.id).sort()).toEqual(["tube-1", "tube-2"]);
   });
 
   it("still stops at the weekly cap", () => {
     const waves = Array.from({ length: 12 }, (_, index) => wave(`w${index}`, "tube:OPEN:M"));
-    expect(drawNeighborBatch(waves, 8, () => 0, ["tube:OPEN:M"], 3)).toHaveLength(8);
+    expect(drawNeighborBatch(waves, 8, () => 0, [], 3)).toHaveLength(8);
   });
 });

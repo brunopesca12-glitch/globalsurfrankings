@@ -208,16 +208,9 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       _count: { _all: true },
     });
     const countByEntry = new Map(counts.map((row) => [row.entryId, row._count._all]));
-    const listedEditions = [
-      ...new Set(
-        kept
-          .filter(
-            (ballot) =>
-              ballot.status === "SEALED" && ballot.isoYear === week.isoYear && ballot.isoWeek === week.isoWeek,
-          )
-          .map((ballot) => `${ballot.entry.themeId}:${ballot.entry.category}:${ballot.entry.sex}`),
-      ),
-    ];
+    const listedEditions = kept
+      .filter((ballot) => ballot.status === "SEALED")
+      .map((ballot) => `${ballot.entry.themeId}:${ballot.entry.category}:${ballot.entry.sex}`);
     const picked = drawNeighborBatch(
       eligible.map((entry) => ({
         ...entry,
