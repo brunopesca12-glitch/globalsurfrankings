@@ -68,14 +68,14 @@ describe("public audience pages", () => {
     for (const page of [sponsors, surfers, judges, faq]) expectPublic(page);
   });
 
-  it("states the season and Monday at 12:00 São Paulo time", () => {
+  it("states the season and Monday at 12:00 UTC−03", () => {
     expect(faq).not.toMatch(/Preseason|1 December 2026/);
     expect(faq).toContain("Season One runs from 1 January to 31 October 2027");
-    expect(faq).toContain("12:00 São Paulo time");
+    expect(faq).toContain("12:00 UTC−03");
     expect(faq).toContain("do not count");
     expect(sponsors).toContain(longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, ""));
     expect(sponsors).toContain(longDate(SEASON_ONE.endsOn));
-    expect(sponsors).toContain("12:00 São Paulo time");
+    expect(sponsors).toContain("12:00 UTC−03");
     expect(sponsors).toContain("Season One has no sponsor.");
     expect(sponsors).not.toContain("with no sponsor at launch");
     expect(sponsors).toContain("Global Surf Rankings presented by Founding Presenter");
@@ -116,7 +116,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Every wave is accepted and goes to human review.");
     expect(surfers.split("Every wave is accepted and goes to human review.").length - 1).toBe(1);
     const minorJudges =
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
     const flat = (markup: string) => markup.replace(/&#x27;/g, "'").replace(/\s+/g, " ");
     expect(flat(surfers)).toContain(minorJudges);
     expect(flat(faq)).toContain(minorJudges);
@@ -124,9 +124,9 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("How a result stands");
     expect(surfers).not.toContain("may be asked to place waves");
     expect(surfers).not.toMatch(/enter \d+ of the \d+ modalities/);
-    expect(surfers).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)");
+    expect(surfers).toContain("Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03");
     expect(surfers).not.toContain("Sunday 21:00 to Sunday 20:59");
-    expect(surfers).toContain("Sunday 20:59 (São Paulo time)");
+    expect(surfers).toContain("Sunday 23:59 UTC−03");
     expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
     expect(faq).not.toContain("Onda Grande entries are 18+");
     expect(surfers).not.toMatch(/Preseason|1 December 2026/);
@@ -150,20 +150,21 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("wants to apply to judge");
     expect(judges).toContain("Judging is part of entering.");
     expect(judges).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves you can judge yet, your wave is released without waiting.",
+      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves you can judge yet, your wave is released without waiting.",
     );
     expect(faq).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released.",
+      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released.",
     );
     expect(surfers).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released.",
+      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released.",
     );
-    expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
+    expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
-    expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
+    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
-    expect(judges).toContain("You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59, Brasília time.");
+    expect(judges).toContain("You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
+    expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their ranking is to Monday's result and from check comparisons with a known answer — never from the direction of a vote.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
     expect(judges).not.toContain("The operator filters");
@@ -211,7 +212,7 @@ describe("public audience pages", () => {
     expect(footer).toContain("GSR · Global Surf Rankings");
     expect(footer).toContain("gsr.surf");
     expect(footer).toContain("GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.");
-    expect(footer).toContain("12:00 São Paulo time");
+    expect(footer).toContain("12:00 UTC−03");
     expect(footer).not.toContain("GlobalSurfRankings.com");
     expect(footer).not.toContain("{{OPERADOR}}");
     expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
@@ -224,17 +225,15 @@ describe("public audience pages", () => {
     expect(enter).toContain("<details");
     expect(enter).toContain("t.enterLead");
     expect(enter).toContain("t.recordHint");
-    expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)");
+    expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.");
     expect(enter).toContain("t.oneWaveWeek");
-    const enClose = "Entries for this week close Sunday at 20:59, Brasília time.";
+    const enClose = "Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.";
     expect(weekCloseSentence("en")).toBe(enClose);
     expect(weekCloseSentence("en")).not.toMatch(/\d{4}-W\d{2}/);
-    expect(weekCloseSentence("en")).not.toContain("UTC");
     const detailsAt = enter.indexOf("<details");
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeGreaterThan(-1);
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeLessThan(detailsAt);
-    expect(enter.slice(0, detailsAt)).not.toContain("UTC");
-    expect(enter.slice(detailsAt)).toContain("Monday 00:00 UTC");
+    expect(enter.slice(detailsAt)).toContain("Friday at 23:59 UTC−03");
     expect(enter.slice(detailsAt)).toContain("{weekCode}");
     expect(enter).toContain('data-iso-week={fact.icon === "week" ? weekCode : undefined}');
     expect(enter).toContain("dateTime={closeAt}");
@@ -326,25 +325,26 @@ describe("public audience pages", () => {
     const rules = html(createElement(RulesPage));
     const terms = html(createElement(TermsPage));
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
     );
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those judgments by Sunday 20:59 (São Paulo time).",
+      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03.",
     );
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     expect(privacy).toContain("Biggest Paddle-In Wave is open from age 18");
     expect(privacy).not.toContain("Onda Grande entries are 18+");
-    expect(home).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
-    expect(rules).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(home).toContain("Friday at 23:59 UTC−03");
+    expect(rules).toContain("Friday at 23:59 UTC−03");
     expect(rules.replace(/\s+/g, " ")).toContain("Champions are crowned after 31 October 2027.");
     expect(rules).not.toContain("the season ends 31 October 2027");
     expect(readFileSync("app/about/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
     expect(readFileSync("app/about/page.tsx", "utf8")).not.toContain("crowned");
     expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
-    expect(judges).toContain("Sunday 20:59 (São Paulo time)");
-    expect(judges).toContain("Boards drop every Monday at 12:00, Brasília time.");
-    expect(judges).not.toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(judges).toContain("Sunday 23:59 UTC−03");
+    expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
+    expect(judges).not.toContain("Brasília");
+    expect(judges).not.toContain("São Paulo time");
     for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
       expect(page).not.toMatch(JUDGING_MODEL);
       expect(page).not.toMatch(/<div hidden>[\s\S]*DRAFT|pending legal review/i);
@@ -359,10 +359,10 @@ describe("public audience pages", () => {
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
     expect(rules).not.toContain("The operator filters");
     expect(terms).not.toContain("The operator filters");
-    expect(rules).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
-    expect(terms).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
+    expect(rules).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
+    expect(terms).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
     expect(terms.replace(/&#x27;/g, "'")).toContain("The eye score is the judge's score, not a score given to a wave.");
-    expect(rules).toContain("12:00 São Paulo time");
+    expect(rules).toContain("12:00 UTC−03");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-12-04");
     expect(privacy).not.toMatch(/\bDRAFT\b/);

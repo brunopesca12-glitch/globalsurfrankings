@@ -27,10 +27,10 @@ export default async function WelcomePage() {
   const seat = eligibilityFor({
     role: user.role,
     hasAthlete: athleteId != null,
-    seatedChamber: user.seats.some((row) => row.college === "CHAMBER"),
-    seatedRanked: user.seats.some((row) => row.college === "RANKED"),
-    upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-    enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+    seatedLegends: user.seats.some((row) => row.college === "LEGENDS"),
+    seatedProfessionals: user.seats.some((row) => row.college === "PROFESSIONALS"),
+    chamber: athleteId != null && ctx.chamberAthleteIds.has(athleteId),
+    ranked: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
     override: user.collegeOverride,
   });
   if (!seat.college) redirect("/judge");

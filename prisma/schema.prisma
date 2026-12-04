@@ -328,11 +328,11 @@ model Placement {
 }
 
 enum College {
-  CHAMBER
-  RANKED
-  ATHLETES
-  UPPER
   PUBLIC
+  RANKED
+  CHAMBER
+  PROFESSIONALS
+  LEGENDS
 }
 
 enum BallotStatus {
@@ -345,7 +345,7 @@ enum ComparisonResult {
   WORSE
 }
 
-/** Desk seats for College 1 and College 2. The other colleges are resolved, not stored. */
+/** Lifetime Legends seats and Professionals seats. Chamber, Ranked, and Public are resolved, not stored. */
 model CollegeSeat {
   id        String   @id @default(cuid())
   userId    String
@@ -396,7 +396,7 @@ model Ballot {
   hi            Int
   place         Int?
   sealedAt      DateTime?
-  /// How many times this sealed place was reopened. One is the limit.
+  /// How many times this sealed place was reopened. Judging close is the limit, not this count.
   reversalCount Int                @default(0)
   createdAt     DateTime           @default(now())
   comparisons   BallotComparison[]

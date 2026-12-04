@@ -10,34 +10,30 @@ const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `reversal-${Date.now()}`;
 
-describe("one reversal of a sealed ballot", () => {
-  it("allows the first reversal and refuses every later one", () => {
+describe("placement changes until judging closes", () => {
+  it("allows any number of changes through Sunday 23:59:59.999 UTC−03", () => {
     const sealedAt = new Date("2026-12-06T20:00:00.000Z");
     const now = new Date("2026-12-06T23:59:20.000Z");
-    const last = new Date("2026-12-06T23:59:59.999Z");
-    const turned = new Date("2026-12-07T00:00:00.000Z");
+    const last = new Date("2026-12-07T02:59:59.999Z");
+    const turned = new Date("2026-12-07T03:00:00.000Z");
     expect(canReverseSeal({ reversalCount: 0, sealedAt, now })).toBe(true);
-    expect(canReverseSeal({ reversalCount: 0, sealedAt, now: last })).toBe(true);
+    expect(canReverseSeal({ reversalCount: 4, sealedAt, now: last })).toBe(true);
     expect(canReverseSeal({ reversalCount: 0, sealedAt, now: turned })).toBe(false);
-    expect(canReverseSeal({ reversalCount: 1, sealedAt, now })).toBe(false);
-    expect(canReverseSeal({ reversalCount: 2, sealedAt, now })).toBe(false);
     const tuesdayWeek10 = new Date("2026-03-03T15:00:00.000Z");
-    const endWeek10 = new Date("2026-03-08T23:59:59.999Z");
-    const week11 = new Date("2026-03-09T00:00:00.000Z");
+    const endWeek10 = new Date("2026-03-09T02:59:59.999Z");
+    const nextWeek = new Date("2026-03-09T03:00:00.000Z");
     expect(isoWeek(tuesdayWeek10).isoWeek).toBe(10);
-    expect(isoWeek(endWeek10).isoWeek).toBe(10);
-    expect(isoWeek(week11).isoWeek).toBe(11);
     expect(canReverseSeal({ reversalCount: 0, sealedAt: tuesdayWeek10, now: endWeek10 })).toBe(true);
-    expect(canReverseSeal({ reversalCount: 0, sealedAt: tuesdayWeek10, now: week11 })).toBe(false);
+    expect(canReverseSeal({ reversalCount: 2, sealedAt: tuesdayWeek10, now: nextWeek })).toBe(false);
     expect(canReverseSeal({ reversalCount: 0, sealedAt: new Date("2026-03-01T15:00:00.000Z"), now: tuesdayWeek10 })).toBe(false);
   });
 
-  it("claims the reversal only while the stored count is still zero", () => {
+  it("reopens inside the judging window and does not cap the count", () => {
     const source = readFileSync("lib/judge-queue.ts", "utf8");
-    expect(source).toContain("isoWeek(ballot.sealedAt)");
+    expect(source).toContain("judgingWeek(input.sealedAt)");
     expect(source).toContain("sealedAt: { gte: sealWeek.start, lt: sealWeek.end }");
     expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("sealedAt: latest.sealedAt");
-    expect(source).toContain("reversalCount: 0");
+    expect(source).not.toContain("reversalCount: 0");
     expect(source).toContain("reversalCount: { increment: 1 }");
     expect(source).toContain("reopened.count !== 1");
   });
@@ -128,7 +124,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       data: {
         userId: judge.id,
         entryId: entry.id,
-        college: "ATHLETES",
+        college: "PUBLIC",
         isoYear: 2027,
         isoWeek: 6,
         status: "SEALED",
@@ -147,8 +143,8 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       where: { id: ballot.id },
       data: { status: "SEALED", place: 1, sealedAt: during },
     });
-    expect(await undoStackPlacement(judge.id, ballot.id, during)).toBe("used");
-    expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.reversalCount).toBe(1);
+    expect(await undoStackPlacement(judge.id, ballot.id, during)).toBe("undone");
+    expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.reversalCount).toBe(2);
   });
 
   it("reopens once at Sunday 20:59:20 São Paulo and refuses at 21:00:20", async () => {
@@ -224,7 +220,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
         data: {
           userId: judge.id,
           entryId: entry.id,
-          college: "ATHLETES",
+          college: "PUBLIC",
           isoYear: 2026,
           isoWeek: 49,
           status: "SEALED",
@@ -260,9 +256,9 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       where: { id: open.id },
       data: { status: "SEALED", place: 1, sealedAt: new Date("2026-12-06T20:00:00.000Z") },
     });
-    expect(await undoStackPlacement(judge.id, open.id, still)).toBe("used");
+    expect(await undoStackPlacement(judge.id, open.id, still)).toBe("undone");
     const shut = await sealedBallot("shut", other.athlete!.id, new Date("2026-12-06T23:30:00.000Z"));
-    const turned = new Date("2026-12-07T00:00:20.000Z");
+    const turned = new Date("2026-12-07T03:00:20.000Z");
     expect(await undoStackPlacement(judge.id, shut.id, turned)).toBe("closed");
     const kept = await prisma.ballot.findUnique({ where: { id: shut.id } });
     expect(kept?.status).toBe("SEALED");
@@ -347,7 +343,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
         data: {
           userId: judge.id,
           entryId: entry.id,
-          college: "ATHLETES",
+          college: "PUBLIC",
           isoYear: 2026,
           isoWeek: 9,
           status: "SEALED",
@@ -357,7 +353,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
         },
       });
     }
-    const last = new Date("2026-03-08T23:59:59.999Z");
+    const last = new Date("2026-03-09T02:59:59.999Z");
     const open = await ballotFor("open");
     expect(canReverseSeal({ reversalCount: open.reversalCount, sealedAt: open.sealedAt, now: last })).toBe(true);
     expect(await undoStackPlacement(judge.id, open.id, last)).toBe("undone");
@@ -367,7 +363,7 @@ describe.skipIf(!local)("one reversal against postgres", () => {
     expect(reopened?.reversalCount).toBe(1);
     const shut = await ballotFor("shut");
     const before = await prisma.ballot.findUnique({ where: { id: shut.id } });
-    const after = new Date("2026-03-09T00:00:00.000Z");
+    const after = new Date("2026-03-09T03:00:00.000Z");
     expect(canReverseSeal({ reversalCount: shut.reversalCount, sealedAt: shut.sealedAt, now: after })).toBe(false);
     expect(await undoStackPlacement(judge.id, shut.id, after)).toBe("closed");
     const kept = await prisma.ballot.findUnique({ where: { id: shut.id } });

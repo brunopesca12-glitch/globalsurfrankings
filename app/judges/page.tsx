@@ -23,8 +23,8 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
-          <p>You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59, Brasília time.</p>
-          <p>Boards drop every Monday at 12:00, Brasília time.</p>
+          <p>You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.</p>
+          <p>Boards drop every Monday at 12:00 UTC−03.</p>
         </div>
       </section>
 
@@ -33,9 +33,9 @@ export default function JudgesPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Judges compare the waves, blind.</p>
           <p>
-            Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves you can judge yet, your wave is released without waiting. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
+            Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves you can judge yet, your wave is released without waiting. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
           </p>
-          <p>Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.</p>
+          <p>A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.</p>
           <p>In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.</p>
         </div>
       </section>
@@ -45,7 +45,7 @@ export default function JudgesPage() {
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Do not give a wave a number.</li>
           <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
-          <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
+          <li>The verdict is published on Monday at 12:00 UTC−03.</li>
           <li>
             Declare ties you know about. Write to privacy@gsr.surf with the subject &apos;Ties&apos;. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.
           </li>

@@ -11,7 +11,7 @@ import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
-import { isoWeek, isoWeekBounds, weekKey } from "@/lib/iso-week";
+import { submissionClose, submissionWeek, weekKey } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -55,7 +55,7 @@ export default async function EnterPage() {
       oceanOnly: theme.oceanOnly,
     }));
   const queue = await ensureWeeklyQueue(session.user.id);
-  const week = isoWeek(now);
+  const week = submissionWeek(now);
   const used = await prisma.entry.findMany({
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
     select: { theme: { select: { slug: true } } },
@@ -70,7 +70,7 @@ export default async function EnterPage() {
   }));
 
   const weekCode = weekKey(week.isoYear, week.isoWeek);
-  const closeAt = isoWeekBounds(now).end.toISOString();
+  const closeAt = submissionClose(week.isoYear, week.isoWeek).toISOString();
   const facts = [
     { icon: "wave", text: t.oneWaveWeek },
     { icon: "video", text: t.recordLimit },
@@ -97,9 +97,9 @@ export default async function EnterPage() {
         <p className="mt-2">
           {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}.{" "}
           {locale === "pt"
-            ? "Semana atual, de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00)"
-            : "Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)"}
-          : <time dateTime={weekCode}>{weekCode}</time>.
+            ? "Semana atual: as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte."
+            : "Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week."}{" "}
+          <time dateTime={weekCode}>{weekCode}</time>.
         </p>
       </details>
       <div className="mt-4">

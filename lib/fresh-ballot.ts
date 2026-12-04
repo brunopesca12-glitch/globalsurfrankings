@@ -1,11 +1,11 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
-import { isoWeek } from "@/lib/iso-week";
+import { judgingWeek } from "@/lib/iso-week";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { editionLine } from "@/lib/panel";
 import { JUDGEABLE_ENTRY_STATUSES } from "@/lib/judgeable";
-import { canJudgeEntry, contestKey, forbiddenContests, resolveCollege } from "@/lib/tribunal";
+import { canJudgeEntry, contestKey, forbiddenContests, resolveSeatedCollege } from "@/lib/tribunal";
 
 const TARGET = 6;
 
@@ -44,14 +44,13 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
   const ctx = await loadJudgeContext();
   if (!ctx.seasonId) return { ok: false, reason: "season_missing" };
   const athleteId = user.athlete?.id ?? null;
-  const college = resolveCollege({
+  const college = resolveSeatedCollege({
     role: user.role,
-    seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-    seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
-    upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-    enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+    seats: user.seats,
+    athleteId,
+    chamberAthleteIds: ctx.chamberAthleteIds,
+    enteredAthleteIds: ctx.enteredAthleteIds,
     override: user.collegeOverride,
-    hasAthlete: athleteId != null,
   });
   if (!college) return { ok: false, reason: "no_panel" };
 
@@ -175,7 +174,7 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
 
   const chosen = [...best].sort((a, b) => Number(playable(b.videoUrl)) - Number(playable(a.videoUrl)) || a.createdAt.getTime() - b.createdAt.getTime());
   const waves = chosen.slice(0, TARGET);
-  const week = isoWeek(new Date());
+  const week = judgingWeek(new Date());
   const ids = waves.map((wave) => wave.id);
   await prisma.ballot.createMany({
     data: waves.map((wave) => ({

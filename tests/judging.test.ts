@@ -53,42 +53,42 @@ describe("five colleges", () => {
   it("takes the median of five placements", () => {
     expect(
       medianCollegePlace([
-        { college: "CHAMBER", place: 4 },
-        { college: "RANKED", place: 1 },
-        { college: "ATHLETES", place: 8 },
-        { college: "UPPER", place: 3 },
+        { college: "LEGENDS", place: 4 },
+        { college: "PROFESSIONALS", place: 1 },
+        { college: "RANKED", place: 8 },
+        { college: "CHAMBER", place: 3 },
         { college: "PUBLIC", place: 2 },
       ]),
     ).toBe(3);
   });
 
-  it("ignores abstentions and resolves an even tie toward the Chamber", () => {
+  it("ignores abstentions and takes the worse central place when the count is even", () => {
     expect(
       medianCollegePlace([
         { college: "CHAMBER", place: 1 },
         { college: "RANKED", place: null },
-        { college: "ATHLETES", place: 4 },
-        { college: "UPPER", place: null },
+        { college: "LEGENDS", place: 4 },
+        { college: "PROFESSIONALS", place: null },
         { college: "PUBLIC", place: null },
       ]),
-    ).toBe(1);
+    ).toBe(4);
     expect(
       medianCollegePlace([
         { college: "CHAMBER", place: null },
         { college: "RANKED", place: 1 },
-        { college: "ATHLETES", place: 4 },
-        { college: "UPPER", place: null },
+        { college: "LEGENDS", place: 4 },
+        { college: "PROFESSIONALS", place: null },
         { college: "PUBLIC", place: null },
       ]),
     ).toBe(4);
   });
 
-  it("abstains every college below three ballots", () => {
-    expect(collegeSeat("RANKED", [1, 4])).toBeNull();
+  it("returns a seat from any number of ballots", () => {
+    expect(collegeSeat("RANKED", [1, 4])).toBe(4);
     expect(collegeSeat("RANKED", [1, 4, 2])).toBe(2);
-    expect(collegeSeat("CHAMBER", [5])).toBeNull();
+    expect(collegeSeat("CHAMBER", [5])).toBe(5);
     expect(collegeSeat("CHAMBER", [5, 5, 4])).toBe(5);
-    expect(collegeSeat("PUBLIC", [1, 2])).toBeNull();
+    expect(collegeSeat("PUBLIC", [1, 2])).toBe(2);
     expect(ordinalMedian([1, 2, 3, 4])).toBe(3);
   });
 });

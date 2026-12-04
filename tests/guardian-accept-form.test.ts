@@ -21,9 +21,11 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { acceptGuardianConsent } from "@/app/actions/guardian";
+import { acceptGuardianConsent, renewGuardianVideoLicense } from "@/app/actions/guardian";
 import { prisma } from "@/lib/db";
-import { guardianConsentBundle, guardianSecret, issueGuardianToken } from "@/lib/guardian";
+import { copy } from "@/lib/i18n";
+import { GUARDIAN_VIDEO_LICENSE_VERSION, guardianConsentBundle, guardianSecret, issueGuardianToken } from "@/lib/guardian";
+import { TERMS_VERSION } from "@/lib/legal";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const useDatabase = /localhost|127\.0\.0\.1/.test(databaseUrl);
@@ -103,6 +105,9 @@ describe.skipIf(!useDatabase)("guardian accept form as the browser sends it", ()
       expect(result.row?.shownText).toBe(result.bundle.text);
       expect(result.row?.shownText).not.toContain("\r");
       expect(result.row?.consentTextHash).toBe(result.bundle.hash);
+      expect(result.row?.licenseVersion).toBe("2026-12-04");
+      expect(result.row?.licenseVersion).toBe(GUARDIAN_VIDEO_LICENSE_VERSION);
+      expect(result.row?.termsVersion).toBe(TERMS_VERSION);
     }
   });
 
@@ -249,5 +254,147 @@ describe.skipIf(!useDatabase)("guardian accept form as the browser sends it", ()
     expect(url).toContain("error=consent");
     expect(url).not.toContain("error=consent-text");
     expect(await prisma.guardianToken.findFirst({ where: { userId: user.id } })).toMatchObject({ usedAt: null });
+  });
+
+  it("returns the reload message for an old version or hash in English and Portuguese", async () => {
+    for (const locale of ["en", "pt"] as const) {
+      const user = await prisma.user.create({
+        data: {
+          email: `stale-version-${locale}-${stamp}@test.local`,
+          passwordHash: "x",
+          name: "Reef",
+          accountStatus: "PENDING_GUARDIAN",
+          signedUpMinor: true,
+          birthDate: new Date("2012-06-01"),
+          guardian: { create: { email: `stale-version-parent-${locale}-${stamp}@test.local`, signupBand: "13-15" } },
+        },
+      });
+      userIds.push(user.id);
+      const issued = issueGuardianToken({ userId: user.id, purpose: "ACCEPT", secret: guardianSecret() });
+      await prisma.guardianToken.create({
+        data: { userId: user.id, purpose: "ACCEPT", tokenHash: issued.tokenHash, expiresAt: issued.expiresAt },
+      });
+      const bundle = guardianConsentBundle(locale);
+      const path = locale === "pt" ? "/pt/guardian/accept" : "/guardian/accept";
+      for (const posted of [
+        { consentVersion: "2026-11-29", consentHash: bundle.hash },
+        { consentVersion: bundle.version, consentHash: `${bundle.hash}ff` },
+      ]) {
+        const form = new FormData();
+        form.set("token", issued.token);
+        form.set("guardianName", "Ada Parent");
+        form.set("relationship", "parent");
+        form.set("adult", "on");
+        for (const key of ["account", "judges", "license", "closed", "record"]) form.set(key, "on");
+        form.set("terms", "on");
+        form.set("consentLocale", locale);
+        form.set("consentVersion", posted.consentVersion);
+        form.set("consentText", bundle.text);
+        form.set("consentHash", posted.consentHash);
+        headerBag.clear();
+        headerBag.set("x-gsr-pathname", path);
+        const request = new Request("https://gsr.surf/guardian/accept", { method: "POST", body: form });
+        let url = "";
+        try {
+          await acceptGuardianConsent(await request.formData());
+        } catch (error) {
+          url = (error as Error & { url?: string }).url ?? "";
+        }
+        expect(url).toContain("error=consent-text");
+        expect(url).not.toContain("error=invalid");
+        expect(url).not.toContain("error=license");
+        expect(url).not.toContain("error=guardian");
+        expect(url).not.toContain("error=terms");
+        expect(copy(locale).guardianConsentTextError).toBe(
+          locale === "pt" ? "O texto mudou; recarregue a página e aceite de novo." : "The text changed. Reload the page and accept again.",
+        );
+        expect(copy(locale).guardianConsentTextError).not.toBe(copy(locale).guardianFillError);
+        expect(copy(locale).guardianConsentTextError).not.toBe(copy(locale).guardianManageInvalid);
+      }
+      expect(await prisma.guardianToken.findFirst({ where: { userId: user.id } })).toMatchObject({ usedAt: null });
+      expect(await prisma.guardianConsent.findFirst({ where: { userId: user.id } })).toBeNull();
+    }
+  });
+
+  it("records 2026-12-04 on a fresh renewal and refuses an old manage form", async () => {
+    for (const locale of ["en", "pt"] as const) {
+      const user = await prisma.user.create({
+        data: {
+          email: `renew-${locale}-${stamp}@test.local`,
+          passwordHash: "x",
+          name: "Reef",
+          accountStatus: "ACTIVE",
+          signedUpMinor: true,
+          birthDate: new Date("2012-06-01"),
+          guardian: {
+            create: {
+              email: `renew-parent-${locale}-${stamp}@test.local`,
+              signupBand: "13-15",
+              legalName: "Ada Parent",
+              relationship: "parent",
+            },
+          },
+        },
+        include: { guardian: true },
+      });
+      userIds.push(user.id);
+      await prisma.guardianConsent.create({
+        data: {
+          userId: user.id,
+          guardianId: user.guardian?.id,
+          guardianEmail: `renew-parent-${locale}-${stamp}@test.local`,
+          termsVersion: TERMS_VERSION,
+          acceptedAt: new Date("2026-11-29T12:00:00.000Z"),
+          ipAddress: "unknown",
+          userAgent: "test",
+          subjectEmailHash: "abc",
+          signupBand: "13-15",
+          licenseVersion: "2026-11-29",
+          licenseText: "old",
+          guardianName: "Ada Parent",
+          relationship: "parent",
+        },
+      });
+      const issued = issueGuardianToken({ userId: user.id, purpose: "MANAGE", secret: guardianSecret() });
+      await prisma.guardianToken.create({
+        data: { userId: user.id, purpose: "MANAGE", tokenHash: issued.tokenHash, expiresAt: issued.expiresAt },
+      });
+      const bundle = guardianConsentBundle(locale);
+      const path = locale === "pt" ? "/pt/guardian/manage" : "/guardian/manage";
+      async function post(fields: { version: string; hash: string }) {
+        const form = new FormData();
+        form.set("token", issued.token);
+        form.set("license", "on");
+        form.set("consentLocale", locale);
+        form.set("consentVersion", fields.version);
+        form.set("consentText", bundle.text);
+        form.set("consentHash", fields.hash);
+        headerBag.clear();
+        headerBag.set("x-gsr-pathname", path);
+        const request = new Request("https://gsr.surf/guardian/manage", { method: "POST", body: form });
+        let url = "";
+        try {
+          await renewGuardianVideoLicense(await request.formData());
+        } catch (error) {
+          url = (error as Error & { url?: string }).url ?? "";
+        }
+        return url;
+      }
+      const oldVersion = await post({ version: "2026-11-29", hash: bundle.hash });
+      const oldHash = await post({ version: bundle.version, hash: `${bundle.hash}ff` });
+      expect(oldVersion).toContain("error=consent-text");
+      expect(oldHash).toContain("error=consent-text");
+      expect(oldVersion).not.toContain("error=license");
+      expect(oldVersion).not.toContain("error=invalid");
+      expect(oldHash).not.toContain("error=license");
+      expect(oldHash).not.toContain("error=invalid");
+      expect(copy(locale).guardianConsentTextError).not.toBe(copy(locale).guardianManageInvalid);
+      expect(await prisma.guardianConsent.count({ where: { userId: user.id } })).toBe(1);
+      const renewed = await post({ version: bundle.version, hash: bundle.hash });
+      expect(renewed).toContain("done=licensed");
+      const rows = await prisma.guardianConsent.findMany({ where: { userId: user.id }, orderBy: { acceptedAt: "desc" } });
+      expect(rows).toHaveLength(2);
+      expect(rows[0]?.licenseVersion).toBe("2026-12-04");
+    }
   });
 });

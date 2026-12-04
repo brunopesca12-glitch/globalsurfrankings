@@ -2,7 +2,7 @@
 export const BOARD_DROP_ZONE = "America/Sao_Paulo";
 export const BOARD_DROP_HOUR = 12;
 export const BOARD_DROP_CRON = "0 15 * * 1";
-export const BOARD_DROP_LABEL = "12:00 São Paulo time";
+export const BOARD_DROP_LABEL = "12:00 UTC−03";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -35,7 +35,7 @@ export function mondayCountdown(now: Date, locale: "en" | "pt" = "en"): string {
   const clock = saoPauloClock(now);
   const days = (8 - clock.weekday) % 7;
   if (locale === "pt") {
-    const at = "às 12:00, horário de São Paulo";
+    const at = "às 12:00 (UTC−03)";
     if (clock.weekday === 1 && clock.hour < BOARD_DROP_HOUR) return `O veredito de segunda é publicado hoje ${at}.`;
     if (clock.weekday === 1) return `O veredito de segunda foi publicado hoje ${at}.`;
     if (days === 1) return `O veredito de segunda é publicado amanhã ${at}.`;

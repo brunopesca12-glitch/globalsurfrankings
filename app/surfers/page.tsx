@@ -43,7 +43,7 @@ export default function SurfersPage() {
 
       <GuideSection title="The wave">
         <p>
-          One raw, unpublished wave. Submit your best wave each week, one per modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). The cap is{" "}
+          One raw, unpublished wave. Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The cap is{" "}
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
@@ -63,7 +63,7 @@ export default function SurfersPage() {
 
       <GuideSection title="What counts">
         <p>
-          Weekly points are that modality&apos;s points for that week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). The season ranking is the sum of your best{" "}
+          Weekly points are that modality&apos;s points for that week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The season ranking is the sum of your best{" "}
           {SEASON_COUNTING_WEEKS} weekly points in that modality and division. A week from another modality is not
           added in. Points from before Season One are not added in.
         </p>
@@ -95,8 +95,7 @@ export default function SurfersPage() {
           yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
         </p>
         <p>
-          Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for
-          each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
+          Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
           waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest
           Paddle-In Wave. The guardian accepts this when accepting the Terms.
         </p>
@@ -122,7 +121,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 São Paulo time. Judges compare the waves. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time).
+          The verdict is published every Monday at 12:00 UTC−03. Judges compare the waves. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.

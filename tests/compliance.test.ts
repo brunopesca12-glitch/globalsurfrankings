@@ -486,28 +486,28 @@ describe("compliance follow-up", () => {
     expect(consentText()).toContain("Judges see the video");
   });
 
-  it("keeps a minor out of the paid colleges", () => {
+  it("seats a minor in a paid college the same way as any other member", () => {
     expect(
       resolveCollege({
         role: "ATHLETE",
-        seatedChamber: true,
-        seatedRanked: false,
-        upper: true,
-        enteredThisSeason: true,
+        seatedLegends: true,
+        seatedProfessionals: false,
+        chamber: true,
+        ranked: true,
         hasAthlete: true,
         minor: true,
       }),
-    ).toBe("ATHLETES");
+    ).toBe("LEGENDS");
     expect(
       resolveCollege({
         role: "ATHLETE",
-        seatedChamber: true,
-        seatedRanked: false,
-        upper: true,
-        enteredThisSeason: true,
+        seatedLegends: true,
+        seatedProfessionals: false,
+        chamber: false,
+        ranked: true,
         hasAthlete: true,
       }),
-    ).toBe("CHAMBER");
+    ).toBe("LEGENDS");
   });
 
   it("treats an upload older than a day as abandoned", () => {

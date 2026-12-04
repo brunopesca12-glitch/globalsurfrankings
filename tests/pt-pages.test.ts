@@ -87,7 +87,7 @@ describe("Portuguese public pages", () => {
       'description: "O que é o Founding Presenter e como falar com a GSR. A Season One não tem patrocinador."',
     );
     expect(pages[2]).toContain("Julgar faz parte de participar.");
-    const sealedHold = "Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda.";
+    const sealedHold = "Cada onda enviada fica retida e não entra no veredito semanal até você colocar pelo menos 3 ondas de outros atletas nessa semana.";
     expect(pages[2]).toContain(
       `${sealedHold} Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar.`,
     );
@@ -97,15 +97,15 @@ describe("Portuguese public pages", () => {
     expect(pages[7]).toContain(releasedNow);
     expect(pages[2]).toContain("Juízes comparam as ondas, sem ver o nome.");
     expect(pages[2]).not.toContain("O julgamento é cego");
-    const undo = "Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo.";
+    const undo = "Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva.";
     expect(pages[2]).toContain(undo);
     expect(pages[4]).toContain(undo);
     expect(pages[7]).toContain(undo);
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto 'Ties'. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.");
-    expect(pages[2]).toContain("Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo às 20:59, horário de Brasília.");
-    expect(pages[2]).toContain("O ranking sai toda segunda às 12:00, horário de Brasília.");
+    expect(pages[2]).toContain("Você compara as ondas sem ver o nome e coloca pelo menos 3 ondas de outros atletas na mesma semana. O julgamento fecha no domingo às 23:59 (UTC−03).");
+    expect(pages[2]).toContain("O ranking sai toda segunda às 12:00 (UTC−03).");
     expect(pages[2]).not.toContain("de segunda 00:00 UTC");
     expect(pages[2]).toContain("Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.");
     expect(pages[2]).not.toContain("A reputação vem do volume de julgamentos");
@@ -131,16 +131,16 @@ describe("Portuguese public pages", () => {
     expect(privacy).toContain("nome do responsável");
     expect(privacy).toContain("vínculo");
     expect(privacy).toContain("Divisão de gênero e país");
-    const week = "de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00)";
+    const week = "as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03)";
     expect(pages[0]).toContain(week);
     expect(pages[0]).not.toContain("domingo 21:00 a domingo 20:59");
     expect(pages[0]).not.toContain("20h59");
-    expect(pages[2]).toContain("domingo, 20:59 (horário de São Paulo)");
+    expect(pages[2]).toContain("domingo às 23:59 (UTC−03)");
     expect(pages[2]).toContain("Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
-    expect(pages[5]).toContain("domingo, 20:59 (horário de São Paulo). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
+    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
     const minorJulga =
-      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";
+      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";
     const flat = (markup: string) => markup.replace(/\s+/g, " ");
     expect(flat(pages[3])).toContain(minorJulga);
     expect(flat(pages[5])).toContain(minorJulga);
@@ -149,16 +149,15 @@ describe("Portuguese public pages", () => {
     expect(pages[3]).not.toContain("Paddle-in only");
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     const forms = readFileSync("components/Forms.tsx", "utf8");
-    expect(enter).toContain("Semana atual, de segunda 00:00 UTC até a segunda seguinte 00:00 UTC");
-    expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC");
-    const ptClose = "As inscrições desta semana vão até domingo às 20:59, horário de Brasília.";
-    expect(weekCloseSentence("pt")).toBe(ptClose);
+    expect(enter).toContain("Semana atual: as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte");
+    expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week");
+    expect(weekCloseSentence("pt")).toBe(
+      "As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte.",
+    );
+    expect(weekCloseSentence("en")).toContain("Friday at 23:59 UTC−03");
     expect(weekCloseSentence("pt")).not.toMatch(/\d{4}-W\d{2}/);
-    expect(weekCloseSentence("pt")).not.toContain("UTC");
     const detailsAt = enter.indexOf("<details");
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeLessThan(detailsAt);
-    expect(enter.slice(0, detailsAt)).not.toContain("UTC");
-    expect(enter.slice(detailsAt)).toContain("segunda 00:00 UTC");
     expect(enter.slice(detailsAt)).toContain("{weekCode}");
     expect(forms).toContain("Modalidade na sua divisão");
     expect(forms).not.toContain("Título na sua divisão");

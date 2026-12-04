@@ -14,7 +14,7 @@ import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
 import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
-import { isoWeek } from "@/lib/iso-week";
+import { submissionWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
@@ -257,7 +257,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
   const spot = access.publicProfile ? String(formData.get("spot") ?? "").trim().slice(0, 80) : "";
   const category = categoryFor(athlete.birthDate, season.ageAsOf);
-  const week = isoWeek(now);
+  const week = submissionWeek(now);
   const existing = await prisma.entry.findMany({
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
     select: { isoYear: true, isoWeek: true, theme: { select: { slug: true } } },

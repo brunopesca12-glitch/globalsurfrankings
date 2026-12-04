@@ -2,7 +2,7 @@ import type { CategoryCode, Sex, VerificationTier } from "@prisma/client";
 import { DEMO_THEME_SLUG, SEASON_SLUGS } from "@/lib/catalogue";
 import { placedAthleteCount } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
-import { isoWeek } from "@/lib/iso-week";
+import { submissionWeek } from "@/lib/iso-week";
 import { deriveLeaderboard } from "@/lib/leaderboard";
 import type { College } from "@/lib/median";
 import { placementPoints } from "@/lib/points";
@@ -165,7 +165,7 @@ export async function getSeasonRankings() {
 
 export async function getHomeRankings() {
   const editions = await getSeasonRankings();
-  const week = isoWeek(new Date());
+  const week = submissionWeek(new Date());
   const wavesThisWeek = await prisma.entry.count({
     where: {
       season: { vintage: SEASON_ONE.vintage, countsForRanking: true },

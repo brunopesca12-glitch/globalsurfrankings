@@ -36,14 +36,11 @@ async function main() {
   });
   const falseFinals = entries.filter((entry) => {
     const ids = new Set<string>();
-    for (const commit of entry.voteCommits) {
-      if (!commit.calibrated || !commit.qualified) continue;
-      ids.add(commit.userId ?? commit.pseudonym);
+    for (const ballot of entry.ballots) {
+      if (ballot.status === "SEALED" && ballot.place != null) ids.add(ballot.userId);
     }
     if (ids.size === 0) {
-      for (const ballot of entry.ballots) {
-        if (ballot.status === "SEALED" && ballot.place != null) ids.add(ballot.userId);
-      }
+      for (const commit of entry.voteCommits) ids.add(commit.userId ?? commit.pseudonym);
     }
     return falseFinalVerdict({ status: "PLACED", qualifiedJudges: ids.size });
   });

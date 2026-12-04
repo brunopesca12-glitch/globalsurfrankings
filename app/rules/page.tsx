@@ -54,8 +54,8 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Place, then points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time.
-          Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.
+          A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 UTC−03.
+          A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show the surfer.
@@ -77,7 +77,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points use 100 / 60 / 45 / 35 / 28 / 22 on the podium, then 12% through the top fifth, then 4% to every
           other entrant. The winner&apos;s base is 100 × √(S/100). Weekly points are that modality&apos;s points for
-          the week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
+          the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
       </section>

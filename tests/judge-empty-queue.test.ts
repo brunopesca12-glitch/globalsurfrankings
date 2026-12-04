@@ -180,7 +180,7 @@ describe.skipIf(!local)("empty judging queue", () => {
       data: {
         userId: outsider.id,
         entryId: aerial.id,
-        college: "ATHLETES",
+        college: "PUBLIC",
         isoYear: 2026,
         isoWeek: 49,
         status: "SEALED",
@@ -203,7 +203,7 @@ describe.skipIf(!local)("empty judging queue", () => {
         select: { entryId: true },
       });
       expect(drawn?.entryId).toBe(aerial.id);
-      expect(judgingDutyLine(duty, "en")).toBe("Your duty is current. Your entries are eligible for Monday.");
+      expect(judgingDutyLine(duty, "en")).toBe("3 of 3 — your waves are in the pile");
     }
     const heldCross = await loadHeldSubmissionIds(prisma, [ana.id, bia.id, caio.id]);
     for (const entry of tube) expect(heldCross.has(entry.id)).toBe(false);
@@ -266,7 +266,7 @@ describe.skipIf(!local)("empty judging queue", () => {
       data: {
         userId: account.id,
         entryId: judged.id,
-        college: "ATHLETES",
+        college: "PUBLIC",
         isoYear: week.isoYear,
         isoWeek: week.isoWeek,
         status: "SEALED",

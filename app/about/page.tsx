@@ -20,7 +20,7 @@ export default async function AboutPage() {
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
-            An asynchronous independent surf circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday at 12:00 São Paulo time. You film the wave, you
+            An asynchronous independent surf circuit. Seven titles, four divisions, 28 weekly champions, a verdict every Monday at 12:00 UTC−03. You film the wave, you
             enter it, and it receives a place. Entry is free.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">

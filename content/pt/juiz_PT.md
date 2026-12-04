@@ -14,7 +14,7 @@ Na GSR, uma onda não recebe nota: recebe um lugar. O juiz compara ondas da mesm
 
 O julgamento é cego: a tela não mostra o nome do surfista. O juiz nunca julga a própria onda, nem a de alguém com quem tenha vínculo. Só o resultado agregado é publicado; o voto individual não é atribuído em público.
 
-A semana de competição corre de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00). Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília, a partir dessas comparações.
+As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Os quadros saem toda segunda-feira às 12:00 (UTC−03), a partir dessas comparações.
 
 ## O painel
 
@@ -53,7 +53,7 @@ A porta não é só para quem compete. Menores de 13 anos não abrem conta na Se
 ## Rodapé desta página
 
 GSR · Global Surf Rankings · Season One · gsr.surf
-Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília.
+Os quadros saem toda segunda-feira às 12:00 (UTC−03).
 A GSR não é afiliada, endossada nem patrocinada por nenhum outro circuito, liga ou marca de surfe.
 
 **Operador (placeholder):** {{OPERADOR}}

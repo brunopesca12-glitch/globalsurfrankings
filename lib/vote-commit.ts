@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { loadEyeSnapshot } from "@/lib/eye-record";
-import { isoWeek } from "@/lib/iso-week";
+import { judgingWeek } from "@/lib/iso-week";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 import {
   calibrationMinimum,
@@ -44,7 +44,7 @@ export async function commitLatestComparison(userId: string, ballotId: string): 
     .map((row) => ({ ballotPlace: row.place!, finalPlace: row.entry.placement!.place }));
   const eye = await loadEyeSnapshot(userId, meanAbsoluteDeviation(pairs), pairs.length);
   const minimum = calibrationMinimum();
-  const week = isoWeek(comparison.createdAt);
+  const week = judgingWeek(comparison.createdAt);
   const nonce = newNonce();
   const secret = receiptHmacSecret();
   const pseudonym = secret

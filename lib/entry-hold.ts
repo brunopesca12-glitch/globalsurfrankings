@@ -1,18 +1,21 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
+import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
+import { submissionWeek, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
-import { canJudgeEntry, contestKey, dutyStatusLine, resolveCollege } from "@/lib/tribunal";
+import type { College } from "@/lib/median";
+import { canJudgeEntry, contestKey, dutyStatusLine, resolveSeatedCollege } from "@/lib/tribunal";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 type HoldDb = Prisma.TransactionClient | PrismaClient;
 
-/** Three sealed ballots on other people's waves release one of this surfer's waves. */
-export const JUDGMENTS_PER_WAVE = 3;
+/** Placements of other athletes' waves that release every wave sent in that competition week. */
+export const WEEKLY_DUTY = WEEKLY_PLACEMENTS;
 
 /**
  * Shown when this surfer has no wave they are allowed to judge.
- * The judges page still states the three-judgment hold with no empty-pool exception.
+ * The weekly duty is still three placements. An empty pool releases the waves.
  * This sentence is the operator decision for that gap.
  */
 export const NO_WAVES_RELEASED = {
@@ -20,20 +23,31 @@ export const NO_WAVES_RELEASED = {
   pt: "Não há outras ondas para julgar agora, então sua onda foi liberada.",
 } as const;
 
-/**
- * Oldest submissions release first.
- * Wave 0 needs 3 sealed ballots, wave 1 needs 6, and so on.
- * A sealed ballot is one judgment. The weekly draw of 8 is not this quota.
- */
-export function waveHeldForJudging(index: number, sealedJudgments: number): boolean {
-  if (index < 0) return true;
-  return sealedJudgments < (index + 1) * JUDGMENTS_PER_WAVE;
+export type DutySeal = { sealedAt: Date; own: boolean };
+
+/** Sealed placements of other athletes' waves whose seal falls in this competition week. */
+export function placementsInWeek(
+  seals: readonly DutySeal[],
+  isoYear: number,
+  isoWeekNumber: number,
+): number {
+  const key = weekKey(isoYear, isoWeekNumber);
+  let count = 0;
+  for (const seal of seals) {
+    if (seal.own) continue;
+    const week = submissionWeek(seal.sealedAt);
+    if (weekKey(week.isoYear, week.isoWeek) === key) count += 1;
+  }
+  return count;
 }
 
-/** Judgments still required before this wave, oldest first, leaves the hold. */
-export function judgmentsStillRequired(index: number, sealedJudgments: number): number {
-  if (index < 0) return JUDGMENTS_PER_WAVE;
-  return Math.max(0, (index + 1) * JUDGMENTS_PER_WAVE - sealedJudgments);
+/** Every wave in the week stays out of the pile until the weekly duty is met. */
+export function weekHeldForJudging(placedInWeek: number): boolean {
+  return placedInWeek < WEEKLY_DUTY;
+}
+
+export function placementsStillRequired(placedInWeek: number): number {
+  return Math.max(0, WEEKLY_DUTY - Math.max(0, Math.floor(placedInWeek)));
 }
 
 /** The hold line goes to the judge home. /pt/judge redirects to /judge. */
@@ -50,11 +64,20 @@ export type HoldState = { held: boolean; remaining: number; waived: boolean };
  * Pages do not call this on its own. `resolveStickyHolds` keeps a wave released
  * after this cap has already hit zero.
  */
-export function holdStateForWave(index: number, sealedJudgments: number, available: number): HoldState {
-  const raw = judgmentsStillRequired(index, sealedJudgments);
+export function holdStateForWeek(placedInWeek: number, available: number): HoldState {
+  const raw = placementsStillRequired(placedInWeek);
   const pool = Number.isFinite(available) ? Math.max(0, Math.floor(available)) : raw;
   const remaining = Math.min(raw, pool);
   return { held: remaining > 0, remaining, waived: raw > 0 && remaining === 0 };
+}
+
+/** Sticky replay still passes a wave index. The duty is the same three placements for every wave in the week. */
+export function holdStateForWave(_index: number, placedInWeek: number, available: number): HoldState {
+  return holdStateForWeek(placedInWeek, available);
+}
+
+export function judgmentsStillRequired(_index: number, placedInWeek: number): number {
+  return placementsStillRequired(placedInWeek);
 }
 
 /** Page-level duty. A wave that is still held wins over the empty-pool sentence. */
@@ -99,44 +122,56 @@ export function judgingHoldCopy(
   if (waived) {
     return { label: null, counter: judgingDutyLine({ remaining: 0, waived: true }, locale) };
   }
-  if (remaining <= 0) {
-    return { label: null, counter: locale === "pt" ? "Sua onda entrou." : "Your wave is in." };
+  const placed = Math.max(0, Math.min(WEEKLY_DUTY, WEEKLY_DUTY - remaining));
+  if (placed >= WEEKLY_DUTY) {
+    return {
+      label: null,
+      counter: locale === "pt" ? "3 de 3 — suas ondas entraram na pilha" : "3 of 3 — your waves are in the pile",
+    };
   }
-  const label = locale === "pt" ? "Retida até julgar." : "Held until you judge.";
-  const counter =
-    remaining === 1
-      ? locale === "pt"
-        ? "Falta 1."
-        : "1 left."
-      : locale === "pt"
-        ? `Faltam ${remaining}.`
-        : `${remaining} left.`;
-  return { label, counter };
+  return {
+    label: locale === "pt" ? "Retida até julgar." : "Held until you judge.",
+    counter: locale === "pt" ? `${placed} de 3` : `${placed} of 3`,
+  };
 }
 
-export function heldSubmissionIds<T extends { id: string }>(
-  submissionsOldestFirst: readonly T[],
-  sealedJudgments: number,
+export type WeekWave = { id: string; isoYear: number; isoWeek: number };
+
+/**
+ * A number applies to every wave. A map is placements keyed by `weekKey`.
+ * Three placements in a wave's own competition week release every wave from that week.
+ */
+export function heldSubmissionIds(
+  waves: readonly WeekWave[],
+  placed: number | ReadonlyMap<string, number>,
   available = Number.POSITIVE_INFINITY,
 ): Set<string> {
   const held = new Set<string>();
-  submissionsOldestFirst.forEach((entry, index) => {
-    if (holdStateForWave(index, sealedJudgments, available).held) held.add(entry.id);
-  });
+  for (const wave of waves) {
+    const count = typeof placed === "number" ? placed : (placed.get(weekKey(wave.isoYear, wave.isoWeek)) ?? 0);
+    if (holdStateForWeek(count, available).held) held.add(wave.id);
+  }
   return held;
 }
 
-/** Sealed ballots this person cast on someone else's wave. One ballot is one judgment. */
-export async function sealedJudgmentCounts(db: HoldDb, userIds: readonly string[]): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
+/** Sealed placements of other athletes, keyed by the competition week of the seal. */
+export async function sealedPlacementsByWeek(
+  db: HoldDb,
+  userIds: readonly string[],
+): Promise<Map<string, Map<string, number>>> {
+  const counts = new Map<string, Map<string, number>>();
   if (userIds.length === 0) return counts;
   const sealed = await db.ballot.findMany({
-    where: { userId: { in: [...userIds] }, status: "SEALED" },
-    select: { userId: true, entry: { select: { athlete: { select: { userId: true } } } } },
+    where: { userId: { in: [...userIds] }, status: "SEALED", sealedAt: { not: null } },
+    select: { userId: true, sealedAt: true, entry: { select: { athlete: { select: { userId: true } } } } },
   });
   for (const ballot of sealed) {
-    if (ballot.entry.athlete.userId === ballot.userId) continue;
-    counts.set(ballot.userId, (counts.get(ballot.userId) ?? 0) + 1);
+    if (!ballot.sealedAt || ballot.entry.athlete.userId === ballot.userId) continue;
+    const week = submissionWeek(ballot.sealedAt);
+    const key = weekKey(week.isoYear, week.isoWeek);
+    const byWeek = counts.get(ballot.userId) ?? new Map<string, number>();
+    byWeek.set(key, (byWeek.get(key) ?? 0) + 1);
+    counts.set(ballot.userId, byWeek);
   }
   return counts;
 }
@@ -372,6 +407,8 @@ async function loadStickyHoldStates(
       select: {
         id: true,
         createdAt: true,
+        isoYear: true,
+        isoWeek: true,
         themeId: true,
         category: true,
         sex: true,
@@ -404,16 +441,23 @@ async function loadStickyHoldStates(
         userId: true,
         entryId: true,
         sealedAt: true,
+        isoYear: true,
+        isoWeek: true,
         entry: { select: { athlete: { select: { userId: true } } } },
       },
     }),
   ]);
 
   const today = saoPauloToday();
-  const wavesByUser = new Map<string, StickyWave[]>();
+  const wavesByUser = new Map<string, (StickyWave & { week: string })[]>();
   for (const wave of waves) {
     const list = wavesByUser.get(wave.athlete.userId) ?? [];
-    list.push({ id: wave.id, createdAt: wave.createdAt.getTime(), contest: contestKey(wave) });
+    list.push({
+      id: wave.id,
+      createdAt: wave.createdAt.getTime(),
+      contest: contestKey(wave),
+      week: weekKey(wave.isoYear, wave.isoWeek),
+    });
     wavesByUser.set(wave.athlete.userId, list);
   }
   const contestsByUser = new Map<string, StickyContest[]>();
@@ -424,11 +468,16 @@ async function loadStickyHoldStates(
     list.push({ contest: contestKey(entry), createdAt: entry.createdAt.getTime() });
     contestsByUser.set(entry.athlete.userId, list);
   }
-  const sealsByUser = new Map<string, StickySeal[]>();
+  const sealsByUser = new Map<string, (StickySeal & { week: string })[]>();
   for (const ballot of sealed) {
     if (ballot.entry.athlete.userId === ballot.userId) continue;
     const list = sealsByUser.get(ballot.userId) ?? [];
-    list.push({ entryId: ballot.entryId, sealedAt: ballot.sealedAt?.getTime() ?? 0 });
+    const stamped = ballot.sealedAt ? submissionWeek(ballot.sealedAt) : { isoYear: ballot.isoYear, isoWeek: ballot.isoWeek };
+    list.push({
+      entryId: ballot.entryId,
+      sealedAt: ballot.sealedAt?.getTime() ?? 0,
+      week: weekKey(stamped.isoYear, stamped.isoWeek),
+    });
     sealsByUser.set(ballot.userId, list);
   }
   const pool: StickyPoolWave[] = submitted.map((entry) => ({
@@ -441,16 +490,25 @@ async function loadStickyHoldStates(
   for (const user of users) {
     const ownWaves = wavesByUser.get(user.id) ?? [];
     const canJudge = canBeGivenABallot(user, enteredByUser.has(user.id), today);
-    states.set(
-      user.id,
-      resolveStickyHolds({
-        ownWaves,
+    const seals = sealsByUser.get(user.id) ?? [];
+    const byWeek = new Map<string, StickyWave[]>();
+    for (const wave of ownWaves) {
+      const list = byWeek.get(wave.week) ?? [];
+      list.push(wave);
+      byWeek.set(wave.week, list);
+    }
+    const merged = new Map<string, HoldState>();
+    for (const [key, weekWaves] of byWeek) {
+      const part = resolveStickyHolds({
+        ownWaves: weekWaves,
         ownContests: contestsByUser.get(user.id) ?? [],
         pool: canJudge ? pool : [],
-        seals: sealsByUser.get(user.id) ?? [],
+        seals: seals.filter((seal) => seal.week === key),
         judgeAthleteId: user.athlete?.id ?? null,
-      }),
-    );
+      });
+      for (const [id, state] of part) merged.set(id, state);
+    }
+    states.set(user.id, merged);
   }
   return states;
 }
@@ -459,11 +517,11 @@ function canBeGivenABallot(
   user: {
     role: "ATHLETE" | "ADMIN";
     accountStatus: string;
-    collegeOverride: "CHAMBER" | "RANKED" | "ATHLETES" | "UPPER" | "PUBLIC" | null;
+    collegeOverride: College | null;
     signedUpMinor: boolean;
     birthDate: Date | null;
     seats: { college: string }[];
-    athlete: { birthDate: Date } | null;
+    athlete: { id: string; birthDate: Date } | null;
   },
   enteredThisSeason: boolean,
   today: string,
@@ -472,14 +530,13 @@ function canBeGivenABallot(
   const birth = user.athlete?.birthDate ?? user.birthDate;
   const minor =
     user.signedUpMinor || (birth != null && ageBand(birth.toISOString().slice(0, 10), today) !== "18+");
-  const college = resolveCollege({
+  const college = resolveSeatedCollege({
     role: user.role,
-    seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-    seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
-    upper: false,
-    enteredThisSeason,
+    seats: user.seats,
+    athleteId: user.athlete?.id ?? null,
+    chamberAthleteIds: new Set(),
+    enteredAthleteIds: enteredThisSeason && user.athlete ? new Set([user.athlete.id]) : new Set(),
     override: user.collegeOverride,
-    hasAthlete: user.athlete != null,
     minor,
   });
   return college != null;

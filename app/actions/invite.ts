@@ -19,7 +19,7 @@ import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
 
 function isCollege(value: string): value is College {
-  return value === "CHAMBER" || value === "RANKED" || value === "ATHLETES" || value === "UPPER" || value === "PUBLIC";
+  return value === "LEGENDS" || value === "PROFESSIONALS" || value === "CHAMBER" || value === "RANKED" || value === "PUBLIC";
 }
 
 async function requireAdmin() {
@@ -70,15 +70,9 @@ async function acceptInviteFor(userId: string, token: string) {
   if (invite.email && invite.email !== user.email) return false;
   const seated = await prisma.user.findUnique({
     where: { id: userId },
-    select: { accountStatus: true, birthDate: true, signedUpMinor: true },
+    select: { accountStatus: true },
   });
   if (!seated || seated.accountStatus === "PENDING_GUARDIAN") return false;
-  const minorSeat =
-    seated.signedUpMinor ||
-    (seated.birthDate != null && ageBand(seated.birthDate.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
-  if (minorSeat && (invite.college === "CHAMBER" || invite.college === "RANKED" || invite.college === "UPPER")) {
-    return false;
-  }
   await prisma.$transaction(async (tx) => {
     await tx.judgeInvite.update({
       where: { id: invite.id },

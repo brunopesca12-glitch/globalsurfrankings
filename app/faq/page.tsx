@@ -28,7 +28,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is Season One?",
-        a: `Season One runs from ${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}. Points from before Season One do not count. The verdict is published every Monday at 12:00 São Paulo time.`,
+        a: `Season One runs from ${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}. Points from before Season One do not count. The verdict is published every Monday at 12:00 UTC−03.`,
       },
       {
         q: "What does a sponsor get?",
@@ -51,7 +51,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How many waves?",
-        a: "Submit your best wave each week, one per modality. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). You cannot bank a week you skip. The same file cannot be entered in two modalities.",
+        a: "Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. You cannot bank a week you skip. The same file cannot be entered in two modalities.",
       },
       {
         q: "Which weeks count?",
@@ -63,7 +63,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "I am 13 to 17, or under 13.",
-        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
       },
       {
         q: "Can I use a pseudonym? Do you check identity?",
@@ -75,7 +75,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is the verdict?",
-        a: "Every Monday at 12:00 São Paulo time. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday.",
+        a: "Every Monday at 12:00 UTC−03. A wave is ranked when the judges for that modality have compared it. A judge counts once. Short of that, it waits until the next Monday.",
       },
       {
         q: "Can I contest a result?",
@@ -94,7 +94,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.",
+        a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.",
       },
       {
         q: "What is a check comparison?",
@@ -106,7 +106,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Who hosts Monday?",
-        a: "Judges compare the waves. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not compare the waves and does not change a verdict. The verdict is published on Monday at 12:00 São Paulo time.",
+        a: "Judges compare the waves. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not compare the waves and does not change a verdict. The verdict is published on Monday at 12:00 UTC−03.",
       },
       {
         q: "Are judges anonymous?",

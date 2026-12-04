@@ -44,7 +44,7 @@ export async function loadPublication(): Promise<Publication> {
     prisma.ballot.findMany({
       where: {
         status: "SEALED",
-        college: { in: ["CHAMBER", "RANKED"] },
+        college: { in: ["LEGENDS", "PROFESSIONALS"] },
         entry: { themeId: { in: themeIds } },
       },
       include: { user: { include: { athlete: true } } },
@@ -85,7 +85,7 @@ export async function loadPublication(): Promise<Publication> {
   const judgeBallots: OrderBallot[] = ballots.map((ballot) => ({
     userId: ballot.userId,
     displayName: judgeLabel(ballot.user),
-    college: ballot.college as "CHAMBER" | "RANKED",
+    college: ballot.college as "LEGENDS" | "PROFESSIONALS",
     isoYear: ballot.isoYear,
     isoWeek: ballot.isoWeek,
     walletNetwork: ballot.user.athlete?.walletNetwork ?? null,

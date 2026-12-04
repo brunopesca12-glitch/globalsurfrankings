@@ -49,8 +49,9 @@ export const FOOTER_LINKS = [
 ] as const;
 
 /** Paths that do not depend on the database. Board paths are added beside these. */
-/** Public week line. UTC week, with the São Paulo clock beside it. */
-export const WEEK_PUBLIC = "from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)";
+/** Public week line. Submissions close Friday, judging closes Sunday, both UTC−03. */
+export const WEEK_PUBLIC =
+  "Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03.";
 
 export const SITEMAP_PATHS = [
   "/",

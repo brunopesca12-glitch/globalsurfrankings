@@ -196,7 +196,7 @@ describe("Monday drop", () => {
       revealUrl: "https://gsr.surf/verdict",
     });
     expect(letter.subject).toContain("Monday");
-    expect(letter.text).toContain("12:00 São Paulo time");
+    expect(letter.text).toContain("12:00 UTC−03");
     expect(letter.text).toContain("https://gsr.surf/verdict");
     const sent = await sendVerdictEmail({ apiKey: "", to: "a@gsr.surf", letter });
     expect(sent).toEqual({ sent: false, reason: "not_configured" });
