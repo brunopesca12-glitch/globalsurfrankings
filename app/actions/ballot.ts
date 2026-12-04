@@ -1,12 +1,15 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
+import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
+import { placeOutcomeState, type PlaceState } from "@/lib/place-confirm";
 import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
 
 export async function castComparison(formData: FormData) {
@@ -52,6 +55,44 @@ export async function placeWave(formData: FormData) {
   if (outcome === "closed") redirect("/judge/ballot?error=week");
   if (outcome === "early") redirect("/judge/ballot?error=watch");
   redirect("/judge/ballot?error=1");
+}
+
+/**
+ * The list screen's confirm. Same checks as `placeWave`, but it returns a state
+ * instead of redirecting: the form shows a refusal on screen, and on success the
+ * browser loads the saved screen itself. It never throws to the page, so a
+ * failed save cannot leave a blank screen.
+ */
+export async function placeWaveState(_previous: PlaceState, formData: FormData): Promise<PlaceState> {
+  let locale: "en" | "pt" = "en";
+  try {
+    locale = await getLocale();
+    const session = await auth();
+    if (!session?.user) {
+      const jar = await cookies();
+      const head = await headers();
+      const path = signInHref({
+        pathname: locale === "pt" ? "/pt" : "/",
+        cookie: jar.get(LOCALE_COOKIE)?.value,
+        acceptLanguage: head.get("accept-language"),
+      });
+      return { status: "signin", href: path };
+    }
+    const ballotId = String(formData.get("ballotId") ?? "");
+    const place = Number(formData.get("place"));
+    if (await judgeMediaRefusesBallot(session.user.id, ballotId)) return { status: "error", code: "notSaved" };
+    const jar = await cookies();
+    clearLegacyWatch(jar);
+    const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
+    if (outcome === "sealed") {
+      revalidatePath("/judge", "layout");
+      revalidatePath("/pt/judge", "layout");
+    }
+    return placeOutcomeState(outcome, locale, place);
+  } catch (error) {
+    console.error("placeWaveState failed", error instanceof Error ? error.message : error);
+    return { status: "error", code: "notSaved" };
+  }
 }
 
 export async function undoPlacement(formData: FormData) {
