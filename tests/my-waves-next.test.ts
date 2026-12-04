@@ -125,7 +125,7 @@ describe("enter form next step", () => {
     expect(enter).toContain("t.leftOne");
     expect(enter).toContain("t.leftMany");
     expect(enter).toContain('href="/judge/ballot"');
-    expect(enter).toContain("queue.pending");
+    expect(enter).toContain("shownJudgeCount(queue)");
   });
 
   it("leaves the Break label as it is", () => {

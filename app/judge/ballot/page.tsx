@@ -7,7 +7,7 @@ import { undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
-import { hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine, shownJudgeCount } from "@/lib/entry-hold";
 import { emptyQueueCopy, listDutyCounter } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
@@ -122,7 +122,9 @@ export default async function BallotPage({
           {minorVideoUnavailableMessage(locale)}
         </p>
       ) : null}
-      <p className="mb-4 text-sm text-ink/60">{queue.open === 1 ? t.wavesLeftOne : `${queue.open} ${t.wavesLeftMany}`}</p>
+      <p className="mb-4 text-sm text-ink/60">
+        {shownJudgeCount(queue) === 1 ? t.wavesLeftOne : `${shownJudgeCount(queue)} ${t.wavesLeftMany}`}
+      </p>
       <PlaceBoard
         ballotId={queue.ballot.id}
         incomingSrc={`/judge/media/${queue.ballot.id}/drawn`}

@@ -207,7 +207,7 @@ describe("public audience pages", () => {
     expect(header).toContain("min-h-11");
     expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-24");
     expect(readFileSync("next.config.ts", "utf8")).toContain('"/lineup"');
-    expect(readFileSync("next.config.ts", "utf8")).toContain('"/judge"');
+    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
     for (const link of AUDIENCE_LINKS) {
       expect(HEADER_LINKS.map((item) => item.href)).not.toContain(link.href);
       expect(footer).toContain(`href="${link.href}"`);

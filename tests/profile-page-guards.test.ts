@@ -263,12 +263,16 @@ describe("profile duty copy", () => {
   it("shows 3 of 3 without the pile phrase when this week has no wave", async () => {
     const english = await outcome(() => ProfilePage());
     expect(english.html).toContain("Country Brazil.");
-    expect(english.html).toContain("3 of 3");
+    expect(english.html).toContain("0 of 3");
+    expect(english.html).toContain("Submit my wave");
+    expect(english.html).not.toContain("3 of 3");
     expect(english.html).not.toContain("your wave is in");
 
     bag.headerLocale = "pt";
     const portuguese = await outcome(() => ProfilePage());
-    expect(portuguese.html).toContain("3 de 3");
+    expect(portuguese.html).toContain("0 de 3");
+    expect(portuguese.html).toContain("Enviar minha onda");
+    expect(portuguese.html).not.toContain("3 de 3");
     expect(portuguese.html).not.toContain("sua onda entrou");
   });
 

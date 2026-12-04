@@ -119,6 +119,7 @@ export function judgingDutyLine(
     remaining: number;
     waived: boolean;
     hasWave?: boolean;
+    sealed?: number;
     /** Used only to tell a not-yet-opened judging week from an open week with no wave. */
     entries?: readonly { isoYear: number; isoWeek: number }[];
     now?: Date;
@@ -126,13 +127,29 @@ export function judgingDutyLine(
   locale: "en" | "pt",
 ): string {
   if (input.waived) return NO_WAVES_RELEASED[locale];
-  if (input.hasWave === false && input.remaining <= 0) return locale === "pt" ? "3 de 3" : "3 of 3";
+  if (input.hasWave === false && input.remaining <= 0) return weekPlacementProgress(input.sealed ?? 0, locale);
   const now = input.now ?? new Date();
   const waitingToOpen = (input.entries ?? []).some(
     (entry) => !judgingWeekHasOpened(entry.isoYear, entry.isoWeek, now),
   );
   if (input.hasWave === false && input.remaining >= WEEKLY_DUTY && waitingToOpen) return copy(locale).countsFromMonday;
   return dutyStatusLine(input.remaining, locale);
+}
+
+/** Placements this judge has sealed in the open week. Not a completed duty. */
+export function weekPlacementProgress(sealed: number, locale: "en" | "pt"): string {
+  const placed = Math.max(0, Math.min(WEEKLY_DUTY, Math.floor(Number.isFinite(sealed) ? sealed : 0)));
+  return locale === "pt" ? `${placed} de 3` : `${placed} of 3`;
+}
+
+export const SUBMIT_MY_WAVE = {
+  en: "Submit my wave",
+  pt: "Enviar minha onda",
+} as const;
+
+/** Header badge and the judge-screen count. Both read `pending`. */
+export function shownJudgeCount(input: { pending: number }): number {
+  return input.pending;
 }
 
 /**

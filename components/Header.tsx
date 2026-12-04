@@ -6,6 +6,7 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
+import { shownJudgeCount } from "@/lib/entry-hold";
 import { ensureWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
@@ -82,7 +83,7 @@ export async function Header() {
   const locale = await getLocale();
   const t = copy(locale);
   const viewer = await loadViewer();
-  const pending = viewer.signedIn && viewer.judge?.college ? viewer.judge.pending : 0;
+  const pending = viewer.signedIn && viewer.judge?.college ? shownJudgeCount(viewer.judge) : 0;
   const accountHref = viewer.signedIn ? "/profile" : "/sign-in";
   const accountLabel = locale === "en" ? "Account" : t.guardianAccountKicker;
   const logIn = locale === "en" ? "Log in" : t.signIn;

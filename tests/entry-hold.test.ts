@@ -155,8 +155,9 @@ describe("a competition week is held until three placements", () => {
     expect(judgingHoldCopy(0, "pt", false, false)).toEqual({ label: null, counter: "3 de 3" });
     expect(judgingHoldCopy(0, "en", false, true).counter).toBe("3 of 3 — your wave is in");
     expect(judgingHoldCopy(0, "pt", false, true).counter).toBe("3 de 3 — sua onda entrou");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "en")).toBe("3 of 3");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "pt")).toBe("3 de 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "en")).toBe("0 of 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "pt")).toBe("0 de 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 2 }, "en")).toBe("2 of 3");
     expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "en")).toBe("3 of 3 — your wave is in");
     expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "pt")).toBe("3 de 3 — sua onda entrou");
     expect(judgingDutyLine({ remaining: 1, waived: false, hasWave: false }, "en")).toBe("2 of 3");
