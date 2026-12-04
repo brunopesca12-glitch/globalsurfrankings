@@ -19,6 +19,7 @@ import { keepPtPath } from "@/lib/locale-path";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 import { weekCloseSentence } from "@/lib/week-close-copy";
+import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -64,7 +65,7 @@ export default async function EnterPage() {
   });
   const usedSlugs = used.map((entry) => entry.theme.slug);
   const t = copy(locale);
-  const blobUpload = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const blobUpload = Boolean(blobReadWriteToken());
   const uploadLimit = uploadCeiling(blobUpload);
   const themeOptions = themes.map((theme) => ({
     ...theme,

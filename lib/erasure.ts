@@ -1,6 +1,7 @@
 import { del } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { isVercelBlobUrl } from "@/lib/video-bytes";
+import { blobReadWriteToken } from "@/lib/blob-token";
 
 export function blobUrlsToDelete(videoUrls: readonly string[]): string[] {
   return videoUrls.filter((url) => isVercelBlobUrl(url));
@@ -30,9 +31,10 @@ export async function eraseAccount(userId: string): Promise<{ commitsKept: numbe
 
   const entries = user.athlete?.entries ?? [];
   const blobs = blobUrlsToDelete(entries.map((entry) => entry.videoUrl));
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  const blobToken = blobReadWriteToken();
+  if (blobToken) {
     for (const url of blobs) {
-      await del(url).catch(() => undefined);
+      await del(url, { token: blobToken }).catch(() => undefined);
     }
   }
 
