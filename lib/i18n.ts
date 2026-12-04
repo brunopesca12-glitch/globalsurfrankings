@@ -355,6 +355,7 @@ const en = {
   cancelPlace: "Cancel",
   demoTitle: "Place a wave in the list.",
   demoHelp: "One new wave. Put it above the worse ones and below the better ones.",
+  demoExample: "Example clips. Nothing here is saved.",
   wavesLeftOne: "1 wave left to place.",
   wavesLeftMany: "waves left to place.",
 };
@@ -692,6 +693,7 @@ const pt: typeof en = {
   cancelPlace: "Cancelar",
   demoTitle: "Coloque uma onda na lista.",
   demoHelp: "Uma onda nova. Coloque acima das piores e abaixo das melhores.",
+  demoExample: "Clipes de exemplo. Nada aqui é salvo.",
   wavesLeftOne: "Falta 1 onda para colocar.",
   wavesLeftMany: "ondas faltando para colocar.",
 };

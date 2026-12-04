@@ -76,10 +76,11 @@ export function InsertDemo({ locale = "en" }: { locale?: Locale }) {
       </p>
       <h2 className="mt-2 font-serif text-3xl">{t.demoTitle}</h2>
       <p className="mt-3 text-ink/75">{t.demoHelp}</p>
+      <p className="mt-2 text-xs uppercase tracking-wider text-ink/55">{t.demoExample}</p>
 
       {incoming ? (
         <figure className="mt-6">
-          <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">{t.newWave}</figcaption>
+          <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">{t.demoExample}</figcaption>
           <WaveClip
             className="aspect-video w-full bg-ocean"
             controls
@@ -102,7 +103,10 @@ export function InsertDemo({ locale = "en" }: { locale?: Locale }) {
           <li key={wave.id} className="mt-2">
             <div className="flex items-center gap-3 border border-line bg-white px-2 py-2">
               <span className="w-8 font-serif text-2xl">{index + 1}</span>
-              <WaveClip className="h-12 w-20 bg-ocean object-cover" preload="metadata" src={CLIPS[wave.id]} />
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-ink/50">{t.demoExample}</p>
+                <WaveClip className="h-12 w-20 bg-ocean object-cover" preload="metadata" src={CLIPS[wave.id]} />
+              </div>
             </div>
             {incoming ? (
               <button className="min-h-11 w-full text-left text-sm text-ocean" type="button" onClick={() => choose(index + 2)}>
