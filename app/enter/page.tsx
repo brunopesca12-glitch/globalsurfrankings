@@ -74,7 +74,7 @@ export default async function EnterPage() {
   const facts = [
     { icon: "wave", text: t.oneWaveWeek },
     { icon: "video", text: t.recordLimit },
-    { icon: "week", text: weekCloseSentence(now, locale) },
+    { icon: "week", text: weekCloseSentence(locale) },
   ] as const;
 
   return (
