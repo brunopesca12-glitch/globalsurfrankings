@@ -3,7 +3,7 @@ import { CategoryCode, Environment, PrismaClient, Sex, VerificationTier } from "
 import { THEMES } from "../lib/catalogue";
 import { PRESEASON, SEASON_ONE } from "../lib/seasons";
 import { isoWeek } from "../lib/iso-week";
-import { saoPauloToday } from "../lib/age";
+import { ageBand, bandNeedsGuardian, saoPauloToday } from "../lib/age";
 import { readMinimumAge } from "../lib/min-age";
 import { seedRoster, skipSeedLine } from "../lib/seed-roster";
 import { readSeedDemoPassword } from "./demo-password";
@@ -310,12 +310,25 @@ async function main() {
 
   const bySlug = new Map<string, { id: string; sex: Sex }>();
   for (const athlete of roster.kept) {
+    // A seeded athlete under 18 is a minor waiting for a guardian, the same state the
+    // desk sets when it finds a minor (app/actions/profile.ts:290-293). No consent is
+    // invented here: an accepted consent comes only from the guardian link.
+    const band = ageBand(athlete.birthDate, todayIso);
+    const minor = band != null && bandNeedsGuardian(band);
     const user = await prisma.user.create({
       data: {
         email: athlete.email,
         name: athlete.displayName,
         passwordHash,
         role: "ATHLETE",
+        ...(minor
+          ? {
+              birthDate: dateOnly(athlete.birthDate),
+              accountStatus: "PENDING_GUARDIAN" as const,
+              signedUpMinor: true,
+              publicOptIn: false,
+            }
+          : {}),
         athlete: {
           create: {
             displayName: athlete.displayName,
