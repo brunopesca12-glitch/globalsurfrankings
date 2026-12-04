@@ -244,7 +244,7 @@ export function PtPrivacy() {
             reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua
             conta.
           </li>
-          <li>Cédulas de julgamento: quais ondas você comparou e a ordem que guardou. Cédulas individuais não são publicadas.</li>
+          <li>Cédulas de julgamento: quais ondas você colocou na lista e a ordem que guardou. Cédulas individuais não são publicadas.</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
           <li>Quando um juiz abre o vídeo de um menor, a conta do juiz, o envio e a hora.</li>
         </ul>

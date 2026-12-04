@@ -20,11 +20,11 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "What is GSR?",
-        a: `Global Surf Rankings is an asynchronous surf circuit. Surfers enter a wave. Judges compare waves. The site publishes the result every Monday. Season points open on ${longDate(SEASON_ONE.startsOn)}.`,
+        a: `Global Surf Rankings is an asynchronous surf circuit. Surfers enter a wave. Judges place each wave in a list. The site publishes the result every Monday. Season points open on ${longDate(SEASON_ONE.startsOn)}.`,
       },
       {
         q: "Who is the audience?",
-        a: "Surfers who enter, judges who compare waves, and anyone who reads the public rankings. We do not publish visitor counts, follower counts, or a demographic breakdown.",
+        a: "Surfers who enter, judges who place each wave in a list, and anyone who reads the public rankings. We do not publish visitor counts, follower counts, or a demographic breakdown.",
       },
       {
         q: "When is Season One?",

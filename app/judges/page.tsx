@@ -9,7 +9,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: { absolute: "Judging at GSR" },
-  description: "What a GSR judge does. Each judge inserts one new wave into their own list.",
+  description: "What a GSR judge does. Judges place each wave in a list.",
   alternates: languageAlternates("/judges"),
 };
 
