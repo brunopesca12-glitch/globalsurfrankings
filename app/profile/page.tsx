@@ -16,16 +16,17 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { countryName } from "@/lib/countries";
-import { getLocale } from "@/lib/locale";
+import { getLocale, localeFromCookieAndLanguage } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { judgingDutyLine } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
 
 export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const locale = await getLocale();
+  if (locale !== "pt" && (await localeFromCookieAndLanguage()) === "pt") redirect(keepPtPath("/profile", "pt"));
   const session = await auth();
   if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
@@ -40,6 +41,12 @@ export default async function ProfilePage() {
   if (!athlete) {
     if (account?.role !== "ADMIN" && account?.birthDate) {
       const missing = profileAsks({ sex: null, country: null });
+      const finishing = athleteAccess({
+        birthDate: account.birthDate,
+        accountStatus: "ACTIVE",
+        signedUpMinor: account.signedUpMinor,
+        publicOptIn: account.publicOptIn,
+      });
       return (
         <div className="mx-auto max-w-xl px-5 py-12">
           <h1 className="font-serif text-5xl">{t.finishProfile}</h1>
@@ -48,15 +55,8 @@ export default async function ProfilePage() {
             <CompleteProfileForm
               locale={locale}
               askSex={missing.sex}
-              askCountry={missing.country}
-              privateProfile={
-                !athleteAccess({
-                  birthDate: account.birthDate,
-                  accountStatus: "ACTIVE",
-                  signedUpMinor: account.signedUpMinor,
-                  publicOptIn: account.publicOptIn,
-                }).publicProfile
-              }
+              askCountry={finishing.publicProfile && missing.country}
+              privateProfile={!finishing.publicProfile}
             />
           </div>
         </div>
@@ -82,6 +82,8 @@ export default async function ProfilePage() {
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt, locale });
   const asks = profileAsks({ sex: athlete.sex, country: athlete.country });
+  const showCountry = access.publicProfile && !asks.country;
+  const hasWave = hasEntryThisWeek(athlete.entries);
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
@@ -89,7 +91,7 @@ export default async function ProfilePage() {
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
         {CATEGORY_LABEL[category]}. {t.genderLine} {sexLabel(athlete.sex, locale)}.
-        {asks.country ? "" : ` ${t.country} ${countryName(athlete.country, locale)}.`}
+        {showCountry ? ` ${t.country} ${countryName(athlete.country, locale)}.` : ""}
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[[t.seasonPoints, formatPoints(points)]].map(([label, value]) => (
@@ -100,7 +102,7 @@ export default async function ProfilePage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived }, locale)}</p>
+      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)}</p>
       <p className="mt-2 text-sm text-ink/60">
         {t.fixedBirth}
         {access.band === "18+" && account?.signedUpMinor && !account.publicOptIn ? (
@@ -126,7 +128,7 @@ export default async function ProfilePage() {
           showWallet={access.wallet && walletFieldEnabled()}
           privateProfile={!access.publicProfile}
           locale={locale}
-          askCountry={asks.country}
+          askCountry={access.publicProfile && asks.country}
         />
       </div>
       <section className="mt-10">

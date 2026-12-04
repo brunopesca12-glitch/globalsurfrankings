@@ -6,7 +6,7 @@ import { saveRanking, undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { RankSet } from "@/components/RankSet";
 import { auth } from "@/lib/auth";
-import { judgingDutyLine } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
 import { canReverseSeal, ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
@@ -31,9 +31,15 @@ export default async function BallotPage({
   if (!queue.college) redirect("/judge");
   if (!queue.onboarded) redirect("/judge/welcome");
   const saveError =
-    query.error === "closed" || query.error === "undo" || query.error === "1" ? (
+    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
-        {query.error === "closed" ? t.undoClosed : query.error === "undo" ? t.undoUsed : t.notSaved}
+        {query.error === "closed"
+          ? t.undoClosed
+          : query.error === "undo"
+            ? t.undoUsed
+            : query.error === "week"
+              ? t.weekClosed
+              : t.notSaved}
       </p>
     ) : null;
 
@@ -82,7 +88,12 @@ export default async function BallotPage({
     );
   }
 
-  const dutyLine = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived }, locale);
+  const waves = await prisma.entry.findMany({
+    where: { athlete: { userId: session.user.id } },
+    select: { isoYear: true, isoWeek: true },
+  });
+  const hasWave = hasEntryThisWeek(waves);
+  const dutyLine = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale);
   const showDuty = queue.dutyWaived || queue.dutyRemaining > 0;
 
   if (!queue.ballot) {
@@ -90,6 +101,7 @@ export default async function BallotPage({
       <div className="mx-auto max-w-xl px-5 py-16">
         {saveError}
         <h1 className="font-serif text-5xl">{showDuty ? dutyLine : t.nothing}</h1>
+        {showDuty ? null : <p className="mt-4 text-sm text-ink/70">{dutyLine}</p>}
         {showDuty ? null : <p className="mt-4 text-lg text-ink/75">{t.nothingBody}</p>}
         <Link href="/judge" className="mt-6 inline-block text-ocean">
           {t.back}

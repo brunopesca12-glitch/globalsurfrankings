@@ -130,6 +130,17 @@ export function prefersPortuguese(header: string | null | undefined): boolean {
 }
 
 /**
+ * Locale for a URL with no /pt prefix. The gsr-locale cookie wins, then
+ * Accept-Language, then English. An explicit English cookie is not overridden
+ * by Accept-Language. This is the same order bare /enter uses for sign-in.
+ */
+export function barePathLocale(input: { cookie?: string | null; acceptLanguage?: string | null }): Locale {
+  if (input.cookie === "pt") return "pt";
+  if (input.cookie !== "en" && prefersPortuguese(input.acceptLanguage)) return "pt";
+  return "en";
+}
+
+/**
  * Unsigned visits, and a stale session whose account row is gone, sign in on /pt
  * when the path, the gsr-locale cookie, the referer, or Accept-Language says Portuguese.
  * An explicit English cookie is not overridden by Accept-Language. Otherwise English.

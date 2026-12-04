@@ -2,7 +2,7 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
-import { submissionWeek, weekKey } from "@/lib/iso-week";
+import { judgingWeek, judgingWeekHasOpened, submissionWeek, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
 import type { College } from "@/lib/median";
 import { canJudgeEntry, contestKey, dutyStatusLine, resolveSeatedCollege } from "@/lib/tribunal";
@@ -25,7 +25,10 @@ export const NO_WAVES_RELEASED = {
 
 export type DutySeal = { sealedAt: Date; own: boolean };
 
-/** Sealed placements of other athletes' waves whose seal falls in this competition week. */
+/**
+ * Sealed placements of other athletes' waves whose seal falls in this judging week.
+ * Art. 17's week is Monday 00:00 through Sunday 23:59:59.999 UTC−03, the same clock as undo.
+ */
 export function placementsInWeek(
   seals: readonly DutySeal[],
   isoYear: number,
@@ -35,7 +38,7 @@ export function placementsInWeek(
   let count = 0;
   for (const seal of seals) {
     if (seal.own) continue;
-    const week = submissionWeek(seal.sealedAt);
+    const week = judgingWeek(seal.sealedAt);
     if (weekKey(week.isoYear, week.isoWeek) === key) count += 1;
   }
   return count;
@@ -61,6 +64,8 @@ export type HoldState = { held: boolean; remaining: number; waived: boolean };
  * Cap the judgments still owed by the waves this surfer can still seal.
  * `available` is that surfer's own pool. Other people's ballots do not change it.
  * An infinite pool leaves the three-judgment quota unchanged.
+ * [d] If fewer than 3 waves from other athletes are available to judge, the duty
+ * drops to the number available. No one is required to do the impossible.
  * Pages do not call this on its own. `resolveStickyHolds` keeps a wave released
  * after this cap has already hit zero.
  */
@@ -95,13 +100,25 @@ export function summarizeDuty(states: Iterable<HoldState>): { remaining: number;
 /**
  * One sentence for /profile, /my-waves, and /judge.
  * An empty pool uses the release sentence. Otherwise the existing duty line.
+ * Someone with no wave this week does not get the pile phrase.
  */
 export function judgingDutyLine(
-  input: { remaining: number; waived: boolean },
+  input: { remaining: number; waived: boolean; hasWave?: boolean },
   locale: "en" | "pt",
 ): string {
   if (input.waived) return NO_WAVES_RELEASED[locale];
+  if (input.hasWave === false && input.remaining <= 0) return locale === "pt" ? "3 de 3" : "3 of 3";
   return dutyStatusLine(input.remaining, locale);
+}
+
+/** True when one of these waves was sent in the current competition week. */
+export function hasEntryThisWeek(
+  entries: readonly { isoYear: number; isoWeek: number }[],
+  now = new Date(),
+): boolean {
+  const week = submissionWeek(now);
+  const key = weekKey(week.isoYear, week.isoWeek);
+  return entries.some((entry) => weekKey(entry.isoYear, entry.isoWeek) === key);
 }
 
 /**
@@ -113,25 +130,52 @@ export function agreedDutyPending(input: { remaining: number; waived: boolean; o
   return input.openBallots;
 }
 
-/** The my-waves label and countdown. Quorum copy stays in lib/receipt.ts. */
+/**
+ * The my-waves label and countdown. Quorum copy stays in lib/receipt.ts.
+ * `hasWave` is a wave in this competition week. Without one, 3 of 3 stays a count.
+ */
 export function judgingHoldCopy(
   remaining: number,
   locale: "en" | "pt",
   waived = false,
+  hasWave = true,
 ): { label: string | null; counter: string } {
   if (waived) {
     return { label: null, counter: judgingDutyLine({ remaining: 0, waived: true }, locale) };
   }
   const placed = Math.max(0, Math.min(WEEKLY_DUTY, WEEKLY_DUTY - remaining));
   if (placed >= WEEKLY_DUTY) {
-    return {
-      label: null,
-      counter: locale === "pt" ? "3 de 3 — suas ondas entraram na pilha" : "3 of 3 — your waves are in the pile",
-    };
+    const count = locale === "pt" ? "3 de 3" : "3 of 3";
+    const pile = locale === "pt" ? "3 de 3 — suas ondas entraram na pilha" : "3 of 3 — your waves are in the pile";
+    return { label: null, counter: hasWave ? pile : count };
   }
   return {
     label: locale === "pt" ? "Retida até julgar." : "Held until you judge.",
     counter: locale === "pt" ? `${placed} de 3` : `${placed} of 3`,
+  };
+}
+
+/**
+ * The number on one wave's card. Hold and verdict stay on `remaining`.
+ * Before that wave's judging week opens, the card shows 0 of 3. Seals from the
+ * previous judging week are not part of this count.
+ */
+export function waveDutyCounter(input: {
+  isoYear: number;
+  isoWeek: number;
+  remaining: number;
+  waived: boolean;
+  hasWave?: boolean;
+  locale: "en" | "pt";
+  now?: Date;
+}): { label: string | null; counter: string; countsFromMonday: boolean } {
+  const now = input.now ?? new Date();
+  if (!judgingWeekHasOpened(input.isoYear, input.isoWeek, now)) {
+    return { ...judgingHoldCopy(WEEKLY_DUTY, input.locale, false, false), countsFromMonday: true };
+  }
+  return {
+    ...judgingHoldCopy(input.remaining, input.locale, input.waived, input.hasWave ?? true),
+    countsFromMonday: false,
   };
 }
 
@@ -167,7 +211,7 @@ export async function sealedPlacementsByWeek(
   });
   for (const ballot of sealed) {
     if (!ballot.sealedAt || ballot.entry.athlete.userId === ballot.userId) continue;
-    const week = submissionWeek(ballot.sealedAt);
+    const week = judgingWeek(ballot.sealedAt);
     const key = weekKey(week.isoYear, week.isoWeek);
     const byWeek = counts.get(ballot.userId) ?? new Map<string, number>();
     byWeek.set(key, (byWeek.get(key) ?? 0) + 1);
@@ -472,7 +516,7 @@ async function loadStickyHoldStates(
   for (const ballot of sealed) {
     if (ballot.entry.athlete.userId === ballot.userId) continue;
     const list = sealsByUser.get(ballot.userId) ?? [];
-    const stamped = ballot.sealedAt ? submissionWeek(ballot.sealedAt) : { isoYear: ballot.isoYear, isoWeek: ballot.isoWeek };
+    const stamped = ballot.sealedAt ? judgingWeek(ballot.sealedAt) : { isoYear: ballot.isoYear, isoWeek: ballot.isoWeek };
     list.push({
       entryId: ballot.entryId,
       sealedAt: ballot.sealedAt?.getTime() ?? 0,

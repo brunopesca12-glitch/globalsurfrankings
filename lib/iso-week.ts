@@ -97,6 +97,30 @@ export function judgingHasClosed(isoYear: number, week: number, now: Date): bool
 }
 
 /**
+ * A new seal is accepted only while that wave's judging week is still open.
+ * Sunday 23:59:59.999 UTC−03 is the last instant. Monday belongs to the next week.
+ */
+export function sealWeekOpen(entry: { isoYear: number; isoWeek: number }, now: Date): boolean {
+  return !judgingHasClosed(entry.isoYear, entry.isoWeek, now);
+}
+
+/** Monday 00:00:00.000 UTC−03, when this wave's judging week opens. */
+export function judgingWeekOpens(isoYear: number, isoWeek: number): Date {
+  return new Date(isoWeekStart(isoYear, isoWeek).getTime() + UTC_MINUS_3_MS);
+}
+
+/** True once Monday 00:00 UTC−03 of the wave's own judging week has arrived. */
+export function judgingWeekHasOpened(isoYear: number, isoWeek: number, now: Date): boolean {
+  return now.getTime() >= judgingWeekOpens(isoYear, isoWeek).getTime();
+}
+
+/** The wave's week is the judging week open at `now`. Future weeks and closed weeks are not. */
+export function entryInOpenJudgingWeek(entry: { isoYear: number; isoWeek: number }, now: Date): boolean {
+  const open = judgingWeek(now);
+  return entry.isoYear === open.isoYear && entry.isoWeek === open.isoWeek;
+}
+
+/**
  * Inclusive start and exclusive end of the judging window.
  * Monday 00:00:00.000 UTC−03 through the next Monday 00:00:00.000 UTC−03.
  */

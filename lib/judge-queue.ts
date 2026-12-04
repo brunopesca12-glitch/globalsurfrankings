@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
-import { judgingBounds, judgingWeek, weekIndex } from "@/lib/iso-week";
+import { entryInOpenJudgingWeek, judgingBounds, judgingWeek, sealWeekOpen } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
@@ -182,12 +182,11 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       select: { id: true, athleteId: true, category: true, sex: true, themeId: true, isoYear: true, isoWeek: true },
     });
     // The draw refuses the surfer's own waves and the modality-and-division they
-    // entered this season. Waves from a later competition week wait until that
-    // week's judging clock opens.
-    const activeIndex = weekIndex(week.isoYear, week.isoWeek);
+    // entered this season. Only the judging week that is open now is drawn.
+    // A closed week's waves stay in the database and are not offered again.
     const eligible = submitted.filter(
       (entry) =>
-        weekIndex(entry.isoYear, entry.isoWeek) <= activeIndex &&
+        entryInOpenJudgingWeek(entry, now) &&
         !heldIds.has(entry.id) &&
         canJudgeEntry({
           judgeAthleteId: athleteId,
@@ -297,7 +296,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     prisma.ballot.findMany({
       where: { userId, isoYear, isoWeek: isoWeekNumber },
       include: {
-        entry: { select: { status: true, category: true, sex: true, theme: { select: { name: true, slug: true } } } },
+        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } } } },
         comparisons: { orderBy: { createdAt: "desc" }, select: { anchored: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -310,7 +309,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
         NOT: { AND: [{ isoYear }, { isoWeek: isoWeekNumber }] },
       },
       include: {
-        entry: { select: { status: true, category: true, sex: true, theme: { select: { name: true, slug: true } } } },
+        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } } } },
         comparisons: { orderBy: { createdAt: "desc" }, select: { anchored: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -336,7 +335,10 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
       entryStatus: ballot.entry.status,
       current: isCurrentModality(ballot.entry.theme.slug, ballot.entry.category),
     }));
-  const open = visibleOpenBallots(asView(weekBallots), asView(earlierOpen)).sort(
+  const clock = appNow();
+  const stillOpen = <T extends { entry: { isoYear: number; isoWeek: number } }>(rows: T[]) =>
+    rows.filter((row) => entryInOpenJudgingWeek(row.entry, clock));
+  const open = visibleOpenBallots(asView(stillOpen(weekBallots)), asView(stillOpen(earlierOpen))).sort(
     (a, b) => Number(b.hi > b.lo) - Number(a.hi > a.lo) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
   const sealed = weekBallots.filter((ballot) => ballot.status === "SEALED").length;
@@ -408,7 +410,7 @@ export async function applyBallotComparison(
   comparison: "better" | "worse",
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
-): Promise<"sealed" | "next" | "rejected"> {
+): Promise<"sealed" | "next" | "rejected" | "closed"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
 
@@ -417,7 +419,7 @@ export async function applyBallotComparison(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true } } },
+        include: { entry: { select: { status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
@@ -430,6 +432,7 @@ export async function applyBallotComparison(
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
+      if (sealed && !sealWeekOpen(ballot.entry, new Date(now))) return "closed";
       const updated = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: {
@@ -464,7 +467,7 @@ export async function sealFinishedBallot(
   ballotId: string,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
-): Promise<"sealed" | "rejected"> {
+): Promise<"sealed" | "rejected" | "closed"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
   try {
@@ -472,11 +475,12 @@ export async function sealFinishedBallot(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true } } },
+        include: { entry: { select: { status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
       }
+      if (!sealWeekOpen(ballot.entry, new Date(now))) return "closed";
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
       if (!setWatchAllows([{ ballotId: ballot.id, entryId: ballot.entryId }], cookies, userId, watchSecret(), now)) return "rejected";
@@ -523,18 +527,19 @@ export async function placeOnStack(
   place: number,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
-): Promise<"sealed" | "rejected"> {
+): Promise<"sealed" | "rejected" | "closed"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
   try {
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "OPEN" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
       }
+      if (!sealWeekOpen(ballot.entry, new Date(now))) return "closed";
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
       const sealed = await tx.ballot.findMany({
@@ -749,10 +754,12 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
   const anchor = await prisma.ballot.findFirst({
     where: { id: ballotId, userId },
     include: {
-      entry: { select: { themeId: true, category: true, sex: true, theme: { select: { slug: true, name: true } } } },
+      entry: { select: { themeId: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { slug: true, name: true } } } },
     },
   });
+  const now = appNow();
   if (!anchor || !isCurrentModality(anchor.entry.theme.slug, anchor.entry.category)) return null;
+  if (!entryInOpenJudgingWeek(anchor.entry, now)) return null;
 
   const ballots = await prisma.ballot.findMany({
     where: {
@@ -763,14 +770,17 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
         category: anchor.entry.category,
         sex: anchor.entry.sex,
         status: { in: ["SUBMITTED", "PLACED"] },
+        isoYear: anchor.entry.isoYear,
+        isoWeek: anchor.entry.isoWeek,
       },
     },
-    select: { id: true, status: true, place: true, entryId: true, createdAt: true },
+    select: { id: true, status: true, place: true, entryId: true, createdAt: true, entry: { select: { isoYear: true, isoWeek: true } } },
   });
-  const open = ballots
+  const shown = ballots.filter((row) => entryInOpenJudgingWeek(row.entry, now));
+  const open = shown
     .filter((row) => row.status === "OPEN")
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  const sealed = ballots
+  const sealed = shown
     .filter((row) => row.status === "SEALED")
     .sort((a, b) => (a.place ?? 99) - (b.place ?? 99) || a.createdAt.getTime() - b.createdAt.getTime());
   if (!open.some((row) => row.id === ballotId) && !sealed.some((row) => row.id === ballotId)) return null;
@@ -787,10 +797,10 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
         status: { in: ["SUBMITTED", "PLACED"] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      select: { id: true, createdAt: true, placement: { select: { place: true } } },
+      select: { id: true, createdAt: true, isoYear: true, isoWeek: true, placement: { select: { place: true } } },
     });
     peers = rows
-      .filter((row) => !taken.has(row.id))
+      .filter((row) => !taken.has(row.id) && entryInOpenJudgingWeek(row, now))
       .sort(
         (a, b) =>
           (a.placement?.place ?? 999) - (b.placement?.place ?? 999) || a.createdAt.getTime() - b.createdAt.getTime(),
@@ -886,9 +896,22 @@ export async function saveRankingOrder(
   const expected = new Set(session.cards.filter((card) => card.key.startsWith("b:")).map((card) => card.key.slice(2)));
   const peers = new Set(session.cards.filter((card) => card.key.startsWith("p:")).map((card) => card.key.slice(2)));
   const submitted = order.filter((token) => token.kind === "ballot");
-  if (submitted.length !== expected.size) return "rejected";
+  const closedIds = new Set<string>();
+  for (const token of submitted) {
+    if (expected.has(token.id)) continue;
+    const row = await prisma.ballot.findFirst({
+      where: { id: token.id, userId },
+      select: { entry: { select: { isoYear: true, isoWeek: true } } },
+    });
+    if (row && !sealWeekOpen(row.entry, new Date(now))) {
+      closedIds.add(token.id);
+      continue;
+    }
+    return "rejected";
+  }
+  if (submitted.filter((token) => !closedIds.has(token.id)).length !== expected.size) return "rejected";
   for (const token of order) {
-    if (token.kind === "ballot" && !expected.has(token.id)) return "rejected";
+    if (token.kind === "ballot" && !expected.has(token.id) && !closedIds.has(token.id)) return "rejected";
     if (token.kind === "peer" && !peers.has(token.id)) return "rejected";
   }
   for (const id of expected) {
@@ -901,7 +924,6 @@ export async function saveRankingOrder(
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const now = Date.now();
       let freshIndex = 0;
       for (let index = 0; index < order.length; index += 1) {
         const token = order[index]!;
@@ -909,10 +931,11 @@ export async function saveRankingOrder(
         const place = index + 1;
         const ballot = await tx.ballot.findFirst({
           where: { id: token.id, userId },
-          select: { status: true, entry: { select: { status: true } } },
+          select: { status: true, entry: { select: { status: true, isoYear: true, isoWeek: true } } },
         });
         if (!ballot) return "rejected";
         if (ballot.entry.status !== "SUBMITTED") continue;
+        if (!sealWeekOpen(ballot.entry, new Date(now))) continue;
         if (ballot.status === "OPEN") {
           freshIndex += 1;
           await tx.ballot.update({

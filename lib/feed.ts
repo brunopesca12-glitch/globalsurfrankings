@@ -1,6 +1,7 @@
 import { probeInsertion } from "@/lib/binary-insertion";
 import { isCalibrationSlot } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
+import { hasEntryThisWeek } from "@/lib/entry-hold";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { athleteAccess } from "@/lib/minor-privacy";
 import type { AccountStatus } from "@prisma/client";
@@ -20,7 +21,7 @@ export type FeedCard =
   | { kind: "calibration"; duelId: string; leftSrc: string; rightSrc: string; pending: number }
   | { kind: "live"; ballotId: string; leftSrc: string; rightSrc: string; pending: number }
   | { kind: "seat"; ballotId: string; src: string; pending: number }
-  | { kind: "idle"; pending: number; waived?: boolean; remaining?: number };
+  | { kind: "idle"; pending: number; waived?: boolean; remaining?: number; hasWave?: boolean };
 
 export type GuestDuel = { id: string; leftSrc: string; rightSrc: string };
 
@@ -70,13 +71,22 @@ async function nextKeyedDuel(userId: string | null, guestKey: string | null) {
 }
 
 /** The next card in the judge's deck. Every fourth card is a calibration duel when a key exists. */
+async function surferHasWaveThisWeek(userId: string): Promise<boolean> {
+  const rows = await prisma.entry.findMany({
+    where: { athlete: { userId } },
+    select: { isoYear: true, isoWeek: true },
+  });
+  return hasEntryThisWeek(rows);
+}
+
 export async function loadJudgeCard(userId: string): Promise<FeedCard> {
   const queue = await ensureWeeklyQueue(userId);
+  const hasWave = await surferHasWaveThisWeek(userId);
   if (!queue.onboarded) {
     await prisma.user.update({ where: { id: userId }, data: { judgeOnboardedAt: new Date() } }).catch(() => undefined);
   }
   if (!queue.ballot) {
-    return { kind: "idle", pending: queue.pending, waived: queue.dutyWaived, remaining: queue.dutyRemaining };
+    return { kind: "idle", pending: queue.pending, waived: queue.dutyWaived, remaining: queue.dutyRemaining, hasWave };
   }
 
   const ballot = await prisma.ballot.findFirst({
@@ -92,7 +102,7 @@ export async function loadJudgeCard(userId: string): Promise<FeedCard> {
     },
   });
   if (!ballot) {
-    return { kind: "idle", pending: queue.pending, waived: queue.dutyWaived, remaining: queue.dutyRemaining };
+    return { kind: "idle", pending: queue.pending, waived: queue.dutyWaived, remaining: queue.dutyRemaining, hasWave };
   }
 
   const calibrations = await prisma.calibrationAnswer.count({

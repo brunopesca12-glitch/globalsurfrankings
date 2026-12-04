@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { judgingWeek } from "@/lib/iso-week";
 import { openFreshComparison } from "@/lib/fresh-ballot";
 import { ensureWeeklyQueue, loadRankSession, saveRankingOrder } from "@/lib/judge-queue";
 import { entryIdFromWatchSrc, rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
@@ -9,6 +10,8 @@ const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `flow-test-${Date.now()}`;
+const TEST_NOW = new Date("2040-06-15T15:00:00.000Z");
+const openWeek = judgingWeek(TEST_NOW);
 
 async function ensureSeason() {
   if (!prisma) return;
@@ -47,7 +50,7 @@ async function ensureSeason() {
 describe.skipIf(!local)("judge assignment on a local database", () => {
   const previousNow = process.env.GSR_TEST_NOW;
   beforeAll(() => {
-    process.env.GSR_TEST_NOW = "2040-06-15T15:00:00.000Z";
+    process.env.GSR_TEST_NOW = TEST_NOW.toISOString();
   });
   afterAll(async () => {
     if (previousNow == null) delete process.env.GSR_TEST_NOW;
@@ -101,8 +104,8 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
           seasonId: season!.id,
           environment: "OCEAN",
           videoUrl: `https://video.gsr.surf/demo/flow/${athlete.id}`,
-          isoYear: 2026,
-          isoWeek: 48,
+          isoYear: openWeek.isoYear,
+          isoWeek: openWeek.isoWeek,
           tollCents: 0,
           status: "SUBMITTED",
           category: "OPEN",
@@ -117,8 +120,8 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
         seasonId: season!.id,
         environment: "OCEAN",
         videoUrl: `https://video.gsr.surf/demo/flow/${ranked.id}`,
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek === 1 ? 2 : 1,
         tollCents: 0,
         status: "PLACED",
         category: "OPEN",
@@ -144,7 +147,7 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
     const order = ballots.map((card) => card.key).join(",");
     expect(await saveRankingOrder(judge.id, desk.ballot!.id, order)).toBe("rejected");
     const secret = watchSecret();
-    const servedAt = Date.now() - 20_000;
+    const servedAt = TEST_NOW.getTime() - 20_000;
     const map = new Map<string, string>();
     const store: WatchJar = {
       get(name) {
@@ -181,8 +184,8 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
         seasonId: season!.id,
         environment: "OCEAN",
         videoUrl: `https://video.gsr.surf/demo/flow/solo-${ranked.id}`,
-        isoYear: anchor!.isoYear,
-        isoWeek: anchor!.isoWeek,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         tollCents: 0,
         status: "SUBMITTED",
         category: "MASTERS_40",
