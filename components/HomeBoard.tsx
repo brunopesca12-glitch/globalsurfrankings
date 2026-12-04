@@ -115,7 +115,7 @@ export function HomeBoard({
             division={division}
             seeHref={locale === "pt" ? "/pt/ranking" : "/ranking"}
             seeLabel={locale === "en" ? "See full ranking" : t.seeRankings}
-            surferLabel="Surfer"
+            surferLabel={t.surferExample}
           />
         </div>
       </section>

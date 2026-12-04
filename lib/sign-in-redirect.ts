@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { keepPtPath, signInHref, type Locale } from "@/lib/locale-path";
+import { keepPtPath, LOCALE_COOKIE, signInHref, type Locale } from "@/lib/locale-path";
 
 /**
  * Sign-in for this request. `pathLocale` is the page the visitor is on.
@@ -11,7 +11,7 @@ export async function redirectToSignIn(pathLocale: Locale, callbackUrl?: string)
   let cookie: string | undefined;
   let acceptLanguage: string | null = null;
   try {
-    cookie = (await cookies()).get("gsr-locale")?.value;
+    cookie = (await cookies()).get(LOCALE_COOKIE)?.value;
     acceptLanguage = (await headers()).get("accept-language");
   } catch {
     cookie = undefined;

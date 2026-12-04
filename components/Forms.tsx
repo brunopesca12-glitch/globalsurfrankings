@@ -664,40 +664,42 @@ export function EntryForm({
   );
 }
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ locale = "en" }: { locale?: Locale }) {
   const [state, action, pending] = useActionState(requestPasswordReset, { error: null, notice: null });
+  const t = copy(locale);
   return (
     <form action={action} className="space-y-4">
       <ErrorNote message={state.error} />
       {state.notice ? <p className="rounded-lg border border-[#d9dde0] bg-[#fafafa] px-3 py-2 text-sm text-[#0b0d0e]">{state.notice}</p> : null}
       <label className="block text-sm">
-        Email
+        {t.email}
         <input className={lightField} name="email" type="email" autoComplete="email" required />
       </label>
       <button className={lightButton} type="submit" disabled={pending}>
-        {pending ? "Sending…" : "Send reset link"}
+        {pending ? t.sendingReset : t.sendReset}
       </button>
     </form>
   );
 }
 
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token, locale = "en" }: { token: string; locale?: Locale }) {
   const [state, action, pending] = useActionState(resetPassword, { error: null, notice: null });
+  const t = copy(locale);
   return (
     <form action={action} className="space-y-4">
       <ErrorNote message={state.error} />
       {state.notice ? <p className="rounded-lg border border-[#d9dde0] bg-[#fafafa] px-3 py-2 text-sm text-[#0b0d0e]">{state.notice}</p> : null}
       <input type="hidden" name="token" value={token} />
       <label className="block text-sm">
-        New password
+        {t.newPassword}
         <input className={lightField} name="password" type="password" autoComplete="new-password" minLength={8} required />
       </label>
       <label className="block text-sm">
-        Confirm password
+        {t.confirmPassword}
         <input className={lightField} name="confirm" type="password" autoComplete="new-password" minLength={8} required />
       </label>
       <button className={lightButton} type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save password"}
+        {pending ? t.savingPassword : t.savePassword}
       </button>
     </form>
   );
