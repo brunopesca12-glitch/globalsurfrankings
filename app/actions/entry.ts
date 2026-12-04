@@ -173,17 +173,25 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     return stop(say(locale, "Preseason is not open yet.", "A pré-temporada ainda não está aberta."));
   }
   const vintage = entryVintage(seasonDay);
+  const slug = String(formData.get("theme") ?? "");
   const season = await prisma.season.findUnique({
     where: { vintage },
     include: { themes: true },
   });
-  if (!season) {
-    return {
-      error: vintage === 2026 ? "Preseason is not open yet." : "Season One is not open yet.",
-    };
+  const theme = season?.themes.find((item) => item.slug === slug);
+  // The invite gate above is the only "not open yet" refusal. A missing Season
+  // row, or a catalogue event with no Theme on this vintage, is a setup failure.
+  if (!season || (themeBySlug(slug) && !theme)) {
+    const reason = season ? "missing-theme" : "missing-season";
+    console.error(`Season is not set up for this entry. vintage=${vintage} slug=${slug} reason=${reason}`);
+    return stop(
+      say(
+        locale,
+        "This season is not set up yet. Contact the desk.",
+        "Esta temporada ainda não está configurada. Entre em contato com a mesa.",
+      ),
+    );
   }
-
-  const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
   const catalogue = theme ? themeBySlug(theme.slug) : undefined;
   if (!theme || !catalogue) return stop(say(locale, "Choose an event from the season.", "Escolha um evento da temporada."));
   const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
