@@ -95,13 +95,25 @@ export function summarizeDuty(states: Iterable<HoldState>): { remaining: number;
 /**
  * One sentence for /profile, /my-waves, and /judge.
  * An empty pool uses the release sentence. Otherwise the existing duty line.
+ * Someone with no wave this week does not get the pile phrase.
  */
 export function judgingDutyLine(
-  input: { remaining: number; waived: boolean },
+  input: { remaining: number; waived: boolean; hasWave?: boolean },
   locale: "en" | "pt",
 ): string {
   if (input.waived) return NO_WAVES_RELEASED[locale];
+  if (input.hasWave === false && input.remaining <= 0) return locale === "pt" ? "3 de 3" : "3 of 3";
   return dutyStatusLine(input.remaining, locale);
+}
+
+/** True when one of these waves was sent in the current competition week. */
+export function hasEntryThisWeek(
+  entries: readonly { isoYear: number; isoWeek: number }[],
+  now = new Date(),
+): boolean {
+  const week = submissionWeek(now);
+  const key = weekKey(week.isoYear, week.isoWeek);
+  return entries.some((entry) => weekKey(entry.isoYear, entry.isoWeek) === key);
 }
 
 /**
@@ -113,21 +125,24 @@ export function agreedDutyPending(input: { remaining: number; waived: boolean; o
   return input.openBallots;
 }
 
-/** The my-waves label and countdown. Quorum copy stays in lib/receipt.ts. */
+/**
+ * The my-waves label and countdown. Quorum copy stays in lib/receipt.ts.
+ * `hasWave` is a wave in this competition week. Without one, 3 of 3 stays a count.
+ */
 export function judgingHoldCopy(
   remaining: number,
   locale: "en" | "pt",
   waived = false,
+  hasWave = true,
 ): { label: string | null; counter: string } {
   if (waived) {
     return { label: null, counter: judgingDutyLine({ remaining: 0, waived: true }, locale) };
   }
   const placed = Math.max(0, Math.min(WEEKLY_DUTY, WEEKLY_DUTY - remaining));
   if (placed >= WEEKLY_DUTY) {
-    return {
-      label: null,
-      counter: locale === "pt" ? "3 de 3 — suas ondas entraram na pilha" : "3 of 3 — your waves are in the pile",
-    };
+    const count = locale === "pt" ? "3 de 3" : "3 of 3";
+    const pile = locale === "pt" ? "3 de 3 — suas ondas entraram na pilha" : "3 of 3 — your waves are in the pile";
+    return { label: null, counter: hasWave ? pile : count };
   }
   return {
     label: locale === "pt" ? "Retida até julgar." : "Held until you judge.",

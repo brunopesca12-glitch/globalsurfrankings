@@ -117,7 +117,7 @@ export function CompleteProfileForm({
           {t.country}
           <input className={field} name="country" defaultValue={country} maxLength={2} required />
         </label>
-      ) : (
+      ) : privateProfile ? null : (
         <input type="hidden" name="country" value={country} />
       )}
       {privateProfile ? null : (

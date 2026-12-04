@@ -4,6 +4,7 @@ import {
   agreedDutyPending,
   heldSubmissionIds,
   holdStateForWeek,
+  hasEntryThisWeek,
   judgingDutyLine,
   judgingHoldCopy,
   NO_WAVES_RELEASED,
@@ -99,6 +100,28 @@ describe("a competition week is held until three placements", () => {
     expect(judgingHoldCopy(0, "en")).toEqual({ label: null, counter: "3 of 3 — your waves are in the pile" });
     expect(dutyStatusLine(0)).toBe("3 of 3 — your waves are in the pile");
     expect(dutyStatusLine(2)).toBe("1 of 3");
+  });
+
+  it("drops the pile phrase when this week has no wave", () => {
+    expect(judgingHoldCopy(0, "en", false, false)).toEqual({ label: null, counter: "3 of 3" });
+    expect(judgingHoldCopy(0, "pt", false, false)).toEqual({ label: null, counter: "3 de 3" });
+    expect(judgingHoldCopy(0, "en", false, true).counter).toBe("3 of 3 — your waves are in the pile");
+    expect(judgingHoldCopy(0, "pt", false, true).counter).toBe("3 de 3 — suas ondas entraram na pilha");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "en")).toBe("3 of 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "pt")).toBe("3 de 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "en")).toBe("3 of 3 — your waves are in the pile");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "pt")).toBe("3 de 3 — suas ondas entraram na pilha");
+    expect(judgingDutyLine({ remaining: 1, waived: false, hasWave: false }, "en")).toBe("2 of 3");
+    const now = new Date("2026-12-02T15:00:00.000Z");
+    const week = submissionWeek(now);
+    expect(hasEntryThisWeek([{ isoYear: week.isoYear, isoWeek: week.isoWeek }], now)).toBe(true);
+    expect(hasEntryThisWeek([], now)).toBe(false);
+    expect(hasEntryThisWeek([{ isoYear: 1999, isoWeek: 1 }], now)).toBe(false);
+    const profile = readFileSync("app/profile/page.tsx", "utf8");
+    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    expect(profile).toContain("hasEntryThisWeek(athlete.entries)");
+    expect(waves).toContain("hasEntryThisWeek(athlete.entries)");
+    expect(waves).toContain("judgingHoldCopy(hold.remaining, locale, hold.waived, hasWave)");
   });
 
   it("caps the hold at the waves this surfer can still judge", () => {

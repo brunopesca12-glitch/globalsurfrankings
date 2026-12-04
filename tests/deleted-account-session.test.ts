@@ -39,9 +39,13 @@ vi.mock("@/lib/auth", () => ({
   auth: async () => gate.session,
 }));
 
-vi.mock("@/lib/locale", () => ({
-  getLocale: async () => gate.locale,
-}));
+vi.mock("@/lib/locale", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/locale")>();
+  return {
+    ...actual,
+    getLocale: async () => gate.locale,
+  };
+});
 
 vi.mock("@/lib/db", () => ({
   prisma: {

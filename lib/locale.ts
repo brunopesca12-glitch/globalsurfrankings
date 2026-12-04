@@ -1,9 +1,20 @@
 import { cookies, headers } from "next/headers";
-import { actionPath, guardianLinkLocale, localeFromRoute, shouldSetAuthLocaleCookie, type Locale } from "@/lib/locale-path";
+import { actionPath, barePathLocale, guardianLinkLocale, localeFromRoute, shouldSetAuthLocaleCookie, type Locale } from "@/lib/locale-path";
 
 export async function getLocale(): Promise<Locale> {
   try {
     return (await headers()).get("x-gsr-locale") === "pt" ? "pt" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+/** Cookie, then Accept-Language, then English. Used when the path itself does not carry /pt. */
+export async function localeFromCookieAndLanguage(): Promise<Locale> {
+  try {
+    const cookie = (await cookies()).get("gsr-locale")?.value;
+    const acceptLanguage = (await headers()).get("accept-language");
+    return barePathLocale({ cookie, acceptLanguage });
   } catch {
     return "en";
   }
