@@ -452,7 +452,8 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Os pontos do evento são 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 do 1º ao 10º. Do 11º até
-          o corte de 20% do campo cada onda faz 25, e cada onda abaixo do corte faz 5. Os pontos semanais são os daquela
+          o corte de 20% do campo cada onda faz 25, e cada onda abaixo do corte faz 5. Em um campo de 50 ondas ou
+          menos, os lugares do 1º ao 10º mantêm a tabela e cada lugar a partir do 11º faz 5. Os pontos semanais são os daquela
           modalidade na semana ({week}). Os dez melhores pontos semanais nessa modalidade decidem a temporada. A
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
