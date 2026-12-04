@@ -2,9 +2,18 @@ import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
+import { shareText } from "@/lib/page-meta";
 import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 
-export const metadata: Metadata = { title: "Rules", alternates: languageAlternates("/rules") };
+const DESCRIPTION =
+  "How GSR runs the competition: surfers enter waves, judges place each wave in a list, and the places are published every Monday. Entry is free.";
+
+export const metadata: Metadata = {
+  title: "Rules",
+  description: DESCRIPTION,
+  alternates: languageAlternates("/rules"),
+  ...shareText("Rules · GSR™", DESCRIPTION),
+};
 
 export default function RulesPage() {
   return (
