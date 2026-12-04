@@ -1,3 +1,4 @@
+import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { readMinimumAge } from "@/lib/min-age";
 import { controllerLabel } from "@/lib/public-site";
 
@@ -288,8 +289,8 @@ export function PtPrivacy() {
           <li>O hospedeiro do banco de dados.</li>
           <li>
             O serviço que envia e-mail de redefinição de senha
-            {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf, quando esse correio está
-            configurado. Se não for enviado, guardamos a mensagem para enviar depois.
+            {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf. Se não for enviado,
+            guardamos a mensagem para enviar depois.
           </li>
           <li>Um provedor de modelo de visão, só para a checagem automática dos quadros descrita acima, quando essa checagem estiver ligada.</li>
         </ul>
@@ -346,7 +347,7 @@ export function PtPrivacy() {
               reconhecimento do menor. Ele diz que os juízes veem o vídeo, que o perfil público permanece fechado, e
               que o registro de consentimento é guardado por cinco anos e depois apagado. O registro contém a hora, o
               endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o vínculo, a versão dos
-              termos, o texto da licença do vídeo, a versão 2026-11-29 dessa licença e um hash com chave do e-mail do
+              termos, o texto da licença do vídeo, a versão {GUARDIAN_VIDEO_LICENSE_VERSION} dessa licença e um hash com chave do e-mail do
               surfista. Quando um juiz abre o vídeo de um menor, o registro guarda a conta do juiz, o envio e a hora.
               A finalidade é auditar o acesso à imagem do menor e proteger o menor, com base no art. 7º, VI e IX, e no
               art. 14 da LGPD. Se a conta do menor ou o envio for apagado primeiro, o vínculo com o menor é removido. O que resta é um identificador pseudônimo do envio, o juiz e a hora. Se a conta do juiz for apagada, o juiz permanece só como um identificador pseudônimo. Nos dois casos o registro é apagado depois de 5 anos. O responsável pode revogar esse aceite

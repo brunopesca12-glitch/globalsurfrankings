@@ -36,7 +36,6 @@ export default function JudgesPage() {
             Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves you can judge yet, your wave is released without waiting. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
           </p>
           <p>A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.</p>
-          <p>In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.</p>
         </div>
       </section>
 

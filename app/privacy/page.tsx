@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
+import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { readMinimumAge } from "@/lib/min-age";
 import { controllerLabel } from "@/lib/public-site";
 
@@ -121,7 +122,7 @@ export default function PrivacyPage() {
           <li>The host of the database.</li>
           <li>
             The service that sends password-reset email
-            {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf, when that mail is configured. If it is
+            {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf. If it is
             not sent, we keep the message to send later.
           </li>
           <li>A vision-model provider, only for the automatic check of frames described above, when that check is on.</li>
@@ -176,7 +177,7 @@ export default function PrivacyPage() {
               the minor&apos;s acknowledgement. It says that judges see the video, that the public profile stays closed,
               and that the consent record is kept for five years and then deleted. The record holds the time, the
               network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship, the
-              terms version, the video-license text, the video-license version 2026-11-29, and a keyed hash of the
+              terms version, the video-license text, the video-license version {GUARDIAN_VIDEO_LICENSE_VERSION}, and a keyed hash of the
               surfer&apos;s email. When a judge opens a minor&apos;s video, the log keeps the judge&apos;s account, the
               entry, and the time. The purpose is to audit access to a minor&apos;s image and to protect the minor,
               under LGPD art. 7, VI and IX, and art. 14. If the minor&apos;s account or the entry is deleted first, the link to the minor is removed. What remains is a pseudonymous identifier of the entry, the judge and the time. If the judge&apos;s account is deleted, the judge remains only as a pseudonymous identifier. In both cases the record is deleted after 5 years. The guardian can revoke that acceptance or delete the account from the link in the email,

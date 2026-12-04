@@ -9,7 +9,7 @@ export default function PtConstitutionPage() {
       <div className="space-y-3 leading-relaxed text-ink/80">
         <p>
           A Constituição da Season One será publicada nesta página depois da revisão jurídica e da aprovação, e antes
-          da abertura da temporada, em 1º de janeiro de 2027. A versão pública será a v1.2.
+          da abertura da temporada, em 1º de janeiro de 2027. A versão pública será a Versão 1.
         </p>
         <p>
           Até lá, as regras que valem no site estão em{" "}
