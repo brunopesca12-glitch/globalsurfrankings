@@ -1,8 +1,9 @@
 import { cache } from "react";
 import { randomInt } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { CategoryCode, Prisma, Sex } from "@prisma/client";
 import { WEEKLY_JUDGING_BALLOTS, WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
+import { idempotentTransaction } from "@/lib/tx-retry";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
@@ -81,6 +82,17 @@ function randomUnit(): number {
 }
 
 type Tx = Prisma.TransactionClient;
+type DrawnEntry = {
+  id: string;
+  athleteId: string;
+  category: CategoryCode;
+  sex: Sex;
+  themeId: string;
+  isoYear: number;
+  isoWeek: number;
+  collegeBallots: number;
+  edition: string;
+};
 
 async function lockWeek(tx: Tx, userId: string, isoYear: number, isoWeekNumber: number) {
   const key = `gsr-judge:${userId}:${isoYear}:${isoWeekNumber}`;
@@ -107,73 +119,68 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
   const athleteId = user.athlete?.id ?? null;
   const forbidden = forbiddenContests(athleteId, ctx.entryContests);
 
-  await prisma.$transaction(async (tx) => {
-    await lockWeek(tx, userId, week.isoYear, week.isoWeek);
-    const fresh = await tx.user.findUnique({
-      where: { id: userId },
-      include: { seats: true, athlete: { select: { id: true } } },
-    });
-    if (!fresh) return;
-    const college = resolveSeatedCollege({
-      role: fresh.role,
-      seats: fresh.seats,
-      athleteId,
-      chamberAthleteIds: ctx.chamberAthleteIds,
-      enteredAthleteIds: ctx.enteredAthleteIds,
-      override: fresh.collegeOverride,
-      minor,
-    });
+  // Everything that can be read is read here, outside any transaction. The transaction below
+  // only locks, deletes the ballots that no longer qualify, rechecks, and inserts. Before this,
+  // every page render for a signed-in judge (Header.tsx:39 too) held a pooled connection for the
+  // whole decision, and six judges at once starved the pool: P2028 on GET /judge/ballot.
+  const college = resolveSeatedCollege({
+    role: user.role,
+    seats: user.seats,
+    athleteId,
+    chamberAthleteIds: ctx.chamberAthleteIds,
+    enteredAthleteIds: ctx.enteredAthleteIds,
+    override: user.collegeOverride,
+    minor,
+  });
 
-    const existing = await tx.ballot.findMany({
-      where: { userId },
-      include: {
-        entry: {
-          select: {
-            id: true,
-            status: true,
-            athleteId: true,
-            category: true,
-            sex: true,
-            themeId: true,
-            theme: { select: { slug: true } },
-          },
+  const existing = await prisma.ballot.findMany({
+    where: { userId },
+    include: {
+      entry: {
+        select: {
+          id: true,
+          status: true,
+          athleteId: true,
+          category: true,
+          sex: true,
+          themeId: true,
+          theme: { select: { slug: true } },
         },
       },
-    });
+    },
+  });
 
-    const dropIds = existing
-      .filter((ballot) => {
-        if (ballot.status !== "OPEN") return false;
-        if (!college || ballot.college !== college) return true;
-        if (ballot.entry.status !== "SUBMITTED") return true;
-        if (!isCurrentModality(ballot.entry.theme.slug, ballot.entry.category)) return true;
-        return !canJudgeEntry({
-          judgeAthleteId: athleteId,
-          entryAthleteId: ballot.entry.athleteId,
-          contest: contestKey({
-            themeId: ballot.entry.themeId,
-            category: ballot.entry.category,
-            sex: ballot.entry.sex,
-          }),
-          forbidden,
-        });
-      })
-      .map((ballot) => ballot.id);
-    if (dropIds.length > 0) {
-      await tx.ballot.deleteMany({ where: { id: { in: dropIds } } });
-    }
-    if (!college || !ctx.seasonId) return;
+  const dropIds = existing
+    .filter((ballot) => {
+      if (ballot.status !== "OPEN") return false;
+      if (!college || ballot.college !== college) return true;
+      if (ballot.entry.status !== "SUBMITTED") return true;
+      if (!isCurrentModality(ballot.entry.theme.slug, ballot.entry.category)) return true;
+      return !canJudgeEntry({
+        judgeAthleteId: athleteId,
+        entryAthleteId: ballot.entry.athleteId,
+        contest: contestKey({
+          themeId: ballot.entry.themeId,
+          category: ballot.entry.category,
+          sex: ballot.entry.sex,
+        }),
+        forbidden,
+      });
+    })
+    .map((ballot) => ballot.id);
 
-    const kept = existing.filter((ballot) => !dropIds.includes(ballot.id));
-    // One ballot per wave for the life of the entry. A later week must not draw it again.
-    const heldIds = new Set(kept.map((ballot) => ballot.entryId));
-    const thisWeekCount = kept.filter(
-      (ballot) => ballot.isoYear === week.isoYear && ballot.isoWeek === week.isoWeek,
-    ).length;
-    const need = Math.max(0, WEEKLY_JUDGING_BALLOTS - thisWeekCount);
-    if (need === 0) return;
+  const kept = existing.filter((ballot) => !dropIds.includes(ballot.id));
+  // One ballot per wave for the life of the entry. A later week must not draw it again.
+  const heldIds = new Set(kept.map((ballot) => ballot.entryId));
+  const thisWeekCount = kept.filter(
+    (ballot) => ballot.isoYear === week.isoYear && ballot.isoWeek === week.isoWeek,
+  ).length;
+  const need = Math.max(0, WEEKLY_JUDGING_BALLOTS - thisWeekCount);
 
-    const submitted = await tx.entry.findMany({
+  let picked: DrawnEntry[] = [];
+  let boardByKey = new Map<string, string[]>();
+  if (need > 0 && college && ctx.seasonId) {
+    const submitted = await prisma.entry.findMany({
       where: {
         seasonId: ctx.seasonId,
         status: "SUBMITTED",
@@ -200,59 +207,85 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
           forbidden,
         }),
     );
-    if (eligible.length === 0) return;
+    if (eligible.length > 0) {
+      const counts = await prisma.ballot.groupBy({
+        by: ["entryId"],
+        where: { college, entryId: { in: eligible.map((entry) => entry.id) } },
+        _count: { _all: true },
+      });
+      const countByEntry = new Map(counts.map((row) => [row.entryId, row._count._all]));
+      const listedEditions = kept
+        .filter((ballot) => ballot.status === "SEALED")
+        .map((ballot) => `${ballot.entry.themeId}:${ballot.entry.category}:${ballot.entry.sex}`);
+      picked = drawNeighborBatch(
+        eligible.map((entry) => ({
+          ...entry,
+          collegeBallots: countByEntry.get(entry.id) ?? 0,
+          edition: `${entry.themeId}:${entry.category}:${entry.sex}`,
+        })),
+        need,
+        randomUnit,
+        listedEditions,
+        WEEKLY_PLACEMENTS,
+      );
+      if (picked.length > 0) {
+        const boards = await prisma.board.findMany({
+          where: { theme: { seasonId: ctx.seasonId } },
+          include: { placements: { orderBy: { place: "asc" }, select: { entryId: true } } },
+        });
+        boardByKey = new Map(
+          boards.map((board) => [
+            `${board.themeId}:${board.category}:${board.sex}`,
+            board.placements.map((row) => row.entryId),
+          ]),
+        );
+      }
+    }
+  }
 
-    const counts = await tx.ballot.groupBy({
-      by: ["entryId"],
-      where: { college, entryId: { in: eligible.map((entry) => entry.id) } },
-      _count: { _all: true },
+  // The common case, a judge whose week is already drawn, never opens a transaction.
+  if (dropIds.length > 0 || picked.length > 0) {
+    // Idempotent: one advisory lock per judge and week, then a recheck of what is held now.
+    // A second request for the same judge waits on the lock, sees the first one's ballots,
+    // and inserts nothing. (userId, entryId) is unique and the insert skips duplicates, so a
+    // retry after P2028 cannot double-draw.
+    await idempotentTransaction(async (tx) => {
+      await lockWeek(tx, userId, week.isoYear, week.isoWeek);
+      if (dropIds.length > 0) {
+        // Only ballots that are still open. A seal that landed since the read stays.
+        await tx.ballot.deleteMany({ where: { id: { in: dropIds }, userId, status: "OPEN" } });
+      }
+      if (picked.length === 0) return;
+      const current = await tx.ballot.findMany({
+        where: { userId },
+        select: { entryId: true, isoYear: true, isoWeek: true },
+      });
+      const heldNow = new Set(current.map((ballot) => ballot.entryId));
+      const weekNow = current.filter(
+        (ballot) => ballot.isoYear === week.isoYear && ballot.isoWeek === week.isoWeek,
+      ).length;
+      const room = Math.max(0, WEEKLY_JUDGING_BALLOTS - weekNow);
+      const toCreate = picked.filter((entry) => !heldNow.has(entry.id)).slice(0, room);
+      if (toCreate.length === 0 || !college) return;
+      // ON CONFLICT DO NOTHING. A unique violation must not abort the transaction.
+      await tx.ballot.createMany({
+        data: toCreate.map((entry) => {
+          const boardEntryIds = boardByKey.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? [];
+          return {
+            userId,
+            entryId: entry.id,
+            college,
+            isoYear: week.isoYear,
+            isoWeek: week.isoWeek,
+            boardEntryIds,
+            lo: 0,
+            hi: boardEntryIds.length,
+          };
+        }),
+        skipDuplicates: true,
+      });
     });
-    const countByEntry = new Map(counts.map((row) => [row.entryId, row._count._all]));
-    const listedEditions = kept
-      .filter((ballot) => ballot.status === "SEALED")
-      .map((ballot) => `${ballot.entry.themeId}:${ballot.entry.category}:${ballot.entry.sex}`);
-    const picked = drawNeighborBatch(
-      eligible.map((entry) => ({
-        ...entry,
-        collegeBallots: countByEntry.get(entry.id) ?? 0,
-        edition: `${entry.themeId}:${entry.category}:${entry.sex}`,
-      })),
-      need,
-      randomUnit,
-      listedEditions,
-      WEEKLY_PLACEMENTS,
-    );
-
-    const boards = await tx.board.findMany({
-      where: { theme: { seasonId: ctx.seasonId } },
-      include: { placements: { orderBy: { place: "asc" }, select: { entryId: true } } },
-    });
-    const boardByKey = new Map(
-      boards.map((board) => [
-        `${board.themeId}:${board.category}:${board.sex}`,
-        board.placements.map((row) => row.entryId),
-      ]),
-    );
-
-    if (picked.length === 0) return;
-    // ON CONFLICT DO NOTHING. A unique violation must not abort the transaction.
-    await tx.ballot.createMany({
-      data: picked.map((entry) => {
-        const boardEntryIds = boardByKey.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? [];
-        return {
-          userId,
-          entryId: entry.id,
-          college,
-          isoYear: week.isoYear,
-          isoWeek: week.isoWeek,
-          boardEntryIds,
-          lo: 0,
-          hi: boardEntryIds.length,
-        };
-      }),
-      skipDuplicates: true,
-    });
-  });
+  }
 
   return readJudgeSession(userId, week.isoYear, week.isoWeek);
 });
