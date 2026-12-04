@@ -225,7 +225,7 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         hi: 0,
       },
     });
-    expect(await placeOnStack(judge.id, placed.id, 1, [])).toBe("rejected");
+    expect(await placeOnStack(judge.id, placed.id, 1, [])).toBe("early");
     rememberWatch(store, { userId: judge.id, ballotId: placed.id, entryId: placed.entryId, secret, now: servedAt });
     rememberWatch(store, { userId: judge.id, ballotId: ballot.id, entryId: drawn.id, secret, now: servedAt });
     rememberWatch(store, { userId: judge.id, ballotId: seat.id, entryId: second.id, secret, now: servedAt });

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { randomInt } from "node:crypto";
 import type { Prisma } from "@prisma/client";
-import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
+import { WEEKLY_JUDGING_BALLOTS, WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -21,7 +21,7 @@ import { agreedDutyPending, judgingDutyForUser } from "@/lib/entry-hold";
 import { canSubmitOpenBallot, isJudgeableEntryStatus, visibleOpenBallots } from "@/lib/judgeable";
 import {
   canJudgeEntry,
-  drawComparable,
+  drawNeighborBatch,
   contestKey,
   forbiddenContests,
   meanAbsoluteDeviation,
@@ -208,7 +208,17 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       _count: { _all: true },
     });
     const countByEntry = new Map(counts.map((row) => [row.entryId, row._count._all]));
-    const picked = drawComparable(
+    const listedEditions = [
+      ...new Set(
+        kept
+          .filter(
+            (ballot) =>
+              ballot.status === "SEALED" && ballot.isoYear === week.isoYear && ballot.isoWeek === week.isoWeek,
+          )
+          .map((ballot) => `${ballot.entry.themeId}:${ballot.entry.category}:${ballot.entry.sex}`),
+      ),
+    ];
+    const picked = drawNeighborBatch(
       eligible.map((entry) => ({
         ...entry,
         collegeBallots: countByEntry.get(entry.id) ?? 0,
@@ -216,6 +226,8 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       })),
       need,
       randomUnit,
+      listedEditions,
+      WEEKLY_PLACEMENTS,
     );
 
     const boards = await tx.board.findMany({
@@ -528,7 +540,7 @@ export async function placeOnStack(
   place: number,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
-): Promise<"sealed" | "rejected" | "closed"> {
+): Promise<"sealed" | "rejected" | "closed" | "early"> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return "rejected";
   try {
@@ -565,7 +577,7 @@ export async function placeOnStack(
         place,
       );
       if (!pairs || !next) return "rejected";
-      if (!setWatchAllows(pairs, cookies, userId, watchSecret(), now)) return "rejected";
+      if (!setWatchAllows(pairs, cookies, userId, watchSecret(), now)) return "early";
       const stamped = new Date();
       for (let index = 0; index < next.length; index += 1) {
         const id = next[index]!;

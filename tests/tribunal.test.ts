@@ -7,6 +7,7 @@ import {
   canJudgeEntry,
   collegeVerdictsFromBallots,
   drawEntries,
+  drawNeighborBatch,
   dutyStatusLine,
   finalPlaceFromCollegeVerdicts,
   contestKey,
@@ -169,5 +170,51 @@ describe("monday median", () => {
         ],
       ),
     ).toEqual(["B", "A", "x", "y"]);
+  });
+});
+
+describe("unlock waves share one list", () => {
+  const wave = (id: string, edition: string) => ({ id, collegeBallots: 0, edition });
+
+  it("draws the three unlock waves from the list this judge already started", () => {
+    const waves = [
+      wave("tube-1", "tube:OPEN:M"),
+      wave("tube-2", "tube:OPEN:M"),
+      wave("tube-3", "tube:OPEN:M"),
+      wave("air-1", "air:OPEN:M"),
+      wave("air-2", "air:OPEN:M"),
+      wave("air-3", "air:OPEN:M"),
+      wave("air-4", "air:OPEN:M"),
+    ];
+    const drawn = drawNeighborBatch(waves, 8, () => 0, ["tube:OPEN:M"], 3);
+    expect(drawn.slice(0, 3).map((item) => item.edition)).toEqual(["tube:OPEN:M", "tube:OPEN:M", "tube:OPEN:M"]);
+    expect(drawn).toHaveLength(7);
+  });
+
+  it("anchors the first wave and keeps the next two in that edition", () => {
+    const waves = [
+      wave("air-1", "air:OPEN:W"),
+      wave("tube-1", "tube:OPEN:M"),
+      wave("tube-2", "tube:OPEN:M"),
+      wave("tube-3", "tube:OPEN:M"),
+      wave("pool-1", "pool:OPEN:M"),
+    ];
+    const drawn = drawNeighborBatch(waves, 3, () => 0, [], 3);
+    expect(new Set(drawn.map((item) => item.edition)).size).toBe(1);
+    expect(drawn).toHaveLength(3);
+    expect(drawn[0]!.edition).toBe("tube:OPEN:M");
+  });
+
+  it("fills the rest of the cap when the chosen edition has fewer than three waves", () => {
+    const waves = [wave("only", "tube:OPEN:M"), wave("air-1", "air:OPEN:W"), wave("pool-1", "pool:OPEN:M")];
+    const drawn = drawNeighborBatch(waves, 3, () => 0, ["tube:OPEN:M"], 3);
+    expect(drawn[0]!.id).toBe("only");
+    expect(drawn).toHaveLength(3);
+    expect(drawn.slice(1).every((item) => item.edition !== "tube:OPEN:M")).toBe(true);
+  });
+
+  it("still stops at the weekly cap", () => {
+    const waves = Array.from({ length: 12 }, (_, index) => wave(`w${index}`, "tube:OPEN:M"));
+    expect(drawNeighborBatch(waves, 8, () => 0, ["tube:OPEN:M"], 3)).toHaveLength(8);
   });
 });
