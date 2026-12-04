@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -173,7 +173,12 @@ describe("one language per visit", () => {
       routes.filter((route) => route === "/pt" || route.startsWith("/pt/")).map((route) => (route === "/pt" ? "/" : route.slice(3))),
     );
     const without = routes.filter((route) => route !== "/pt" && !route.startsWith("/pt/") && !portuguese.has(route)).sort();
-    expect(without).toEqual(WITHOUT_PT);
+    // The QA page lives only on staging. The English-screen rule stays in EN_ONLY_BODIES either way.
+    const expected = existsSync("app/staging/guardian-link/page.tsx")
+      ? WITHOUT_PT
+      : WITHOUT_PT.filter((route) => route !== "/staging/guardian-link");
+    expect(englishOnlyBody("/staging/guardian-link")).toBe(true);
+    expect(without).toEqual(expected);
     const localizedWithoutTwin = new Set([
       "/documentos",
       "/forgot-password",
