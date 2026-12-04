@@ -77,6 +77,20 @@ describe("range parsing", () => {
     expect(fullBody).not.toContain("Buffer.from");
   });
 
+  it("streams a 206 slice and does not copy the whole buffer", async () => {
+    const raw = Uint8Array.from([9, 9, 1, 2, 3, 9, 8]);
+    const response = videoBytesResponse(raw, "video/mp4", "bytes=2-4");
+    expect(response.status).toBe(206);
+    expect(response.headers.get("Content-Range")).toBe("bytes 2-4/7");
+    expect(response.headers.get("Content-Length")).toBe("3");
+    expect(response.body).toBeInstanceOf(ReadableStream);
+    expect(await readBody(response)).toEqual([1, 2, 3]);
+    const source = readFileSync("lib/serve-video.ts", "utf8");
+    const ranged = source.slice(source.indexOf("const slice"), source.indexOf("export async function serveStoredVideo"));
+    expect(ranged).toContain("streamBytes(slice)");
+    expect(ranged).not.toContain("Buffer.from");
+  });
+
   it("serves a stand-in clip as 206 when the player asks for a range", async () => {
     const ranged = new Request("https://gsr.surf/judge/media/stand-in", { headers: { Range: "bytes=0-3" } });
     const partial = await respondWithVideo("https://video.gsr.surf/demo/01", ranged, "seed");

@@ -295,7 +295,17 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     );
   }
 
+  const started = Date.now();
+  const phase = { intake: 0, frames: 0, strip: 0, blob: 0, tx: 0, keyframes: 0 };
+  const mark = () => Date.now();
+  const report = (outcome: string, bytes: number) => {
+    console.info(
+      `submitEntry ${outcome} ms intake=${phase.intake} frames=${phase.frames} strip=${phase.strip} blob=${phase.blob} tx=${phase.tx} keyframes=${phase.keyframes} total=${Date.now() - started} bytes=${bytes}`,
+    );
+  };
+  let t = mark();
   const intake = await readIntake(formData, locale);
+  phase.intake = Date.now() - t;
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;
@@ -303,7 +313,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   let probeText = "";
   if (intake.readable) {
     try {
+      t = mark();
       const sampled = await sampleFrames(intake.bytes);
+      phase.frames = Date.now() - t;
       frameHashes = sampled.hashes;
       jpegs = sampled.jpegs;
       probeText = sampled.probeText;
@@ -343,7 +355,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
 
+  t = mark();
   const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
+  phase.strip = Date.now() - t;
   // Hash the upload for duplicate checks. The remux has no container GPS.
   const cleaned = intake.readable ? (stripped ?? intake.bytes) : null;
   const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
@@ -353,7 +367,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   let stored: { pathname: string } | null = null;
   if (intake.readable && blobReadWriteToken()) {
     const body = stripped ?? intake.bytes;
+    t = mark();
     stored = await storePrivateVideo(body, stripped ? "video/mp4" : intake.mime).catch(() => null);
+    phase.blob = Date.now() - t;
     if (!stored) {
       await discardBlob(intake.blobUrl);
       return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
@@ -363,6 +379,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   let rejection: string | null = null;
   try {
+    t = mark();
     rejection = await prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('gsr-submission-originality'))`;
@@ -466,6 +483,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           });
         }
         if (jpegs.length > 0) {
+          const keyframesAt = mark();
           await tx.entryKeyframe.createMany({
             data: jpegs.slice(0, 6).map((frame, position) => ({
               entryId: created.id,
@@ -473,6 +491,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
               bytes: Uint8Array.from(frame),
             })),
           });
+          phase.keyframes = Date.now() - keyframesAt;
         }
         return null;
       },
@@ -480,7 +499,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
       // which still writes the file into Postgres, and keeps the same share of maxDuration 300.
       { timeout: 100_000 },
     );
+    phase.tx = Date.now() - t;
   } catch (error) {
+    phase.tx = Date.now() - t;
+    report("error", intake.readable ? intake.bytes.byteLength : 0);
     await dropStored();
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -495,6 +517,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     throw error;
   }
   if (rejection) {
+    report("rejected", intake.readable ? intake.bytes.byteLength : 0);
     await dropStored();
     await discardBlob(intake.blobUrl);
     return { error: rejection };
@@ -510,5 +533,6 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   revalidatePath("/ranking");
   revalidatePath("/videos");
   revalidatePath("/admin/review");
+  report("ok", intake.readable ? intake.bytes.byteLength : 0);
   redirect(keepPtPath("/my-waves", locale));
 }
