@@ -219,11 +219,13 @@ export function guardianLocaleUrl(url: string, locale: "en" | "pt"): string {
   return parsed.toString();
 }
 
+/** Judging sentence, then the license checkbox, in the order /guardian/manage shows them. */
 export function renewalConsentFields(locale: ConsentLocale) {
-  const text = licenseTextFor(locale);
+  const license = licenseTextFor(locale);
+  const text = [consentStatements(locale).judges, license].join("\n");
   return {
     choices: text,
-    licenseText: text,
+    licenseText: license,
     licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
     consentTextHash: consentTextHash(text),
     consentLocale: locale,

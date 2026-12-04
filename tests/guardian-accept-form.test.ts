@@ -24,7 +24,7 @@ vi.mock("next/navigation", () => ({
 import { acceptGuardianConsent, renewGuardianVideoLicense } from "@/app/actions/guardian";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
-import { GUARDIAN_VIDEO_LICENSE_VERSION, guardianConsentBundle, guardianSecret, issueGuardianToken } from "@/lib/guardian";
+import { GUARDIAN_VIDEO_LICENSE_VERSION, consentStatements, consentTextHash, guardianConsentBundle, guardianSecret, issueGuardianToken, licenseTextFor } from "@/lib/guardian";
 import { TERMS_VERSION } from "@/lib/legal";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
@@ -395,6 +395,17 @@ describe.skipIf(!useDatabase)("guardian accept form as the browser sends it", ()
       const rows = await prisma.guardianConsent.findMany({ where: { userId: user.id }, orderBy: { acceptedAt: "desc" } });
       expect(rows).toHaveLength(2);
       expect(rows[0]?.licenseVersion).toBe("2026-12-04");
+      const license = licenseTextFor(locale);
+      const judges = consentStatements(locale).judges;
+      const shown = [judges, license].join("\n");
+      expect(rows[0]?.consentLocale).toBe(locale);
+      expect(rows[0]?.licenseText).toBe(license);
+      expect(rows[0]?.shownText).toBe(shown);
+      expect(rows[0]?.choices).toBe(shown);
+      expect(rows[0]?.shownText).toContain(license);
+      expect(rows[0]?.shownText).toContain(judges);
+      expect(rows[0]?.consentTextHash).toBe(consentTextHash(shown));
+      expect(rows[0]?.consentTextHash).toBe(consentTextHash(rows[0]?.shownText ?? ""));
     }
   });
 });
