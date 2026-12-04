@@ -8,6 +8,7 @@ import {
   judgingHoldCopy,
   judgmentsStillRequired,
   NO_WAVES_RELEASED,
+  resolveStickyHolds,
   waveHeldForJudging,
   JUDGMENTS_PER_WAVE,
 } from "@/lib/entry-hold";
@@ -107,5 +108,136 @@ describe("a wave is held until three judgments each", () => {
     expect(idle).not.toContain("SignOutButton");
     expect(idle).not.toContain("min-h-[calc(100dvh-5rem)]");
     expect(idle).toContain("judgingDutyLine");
+  });
+
+  it("keeps a released wave released when judgeable waves arrive", () => {
+    const tube = "tube:OPEN:M";
+    const air = "air:OPEN:M";
+    const released = resolveStickyHolds({
+      ownWaves: [{ id: "a1", createdAt: 1_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 1_000 }],
+      pool: [
+        { id: "p1", createdAt: 2_000, athleteId: "b", contest: air },
+        { id: "p2", createdAt: 3_000, athleteId: "c", contest: air },
+      ],
+      seals: [],
+      judgeAthleteId: "a",
+    });
+    const a1 = released.get("a1");
+    expect(a1).toEqual({ held: false, remaining: 0, waived: false });
+    expect(judgingHoldCopy(a1!.remaining, "en", a1!.waived).counter).toBe("Your wave is in.");
+    expect(judgingHoldCopy(a1!.remaining, "pt", a1!.waived).counter).toBe("Sua onda entrou.");
+
+    const stillEmpty = resolveStickyHolds({
+      ownWaves: [{ id: "a1", createdAt: 1_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 1_000 }],
+      pool: [],
+      seals: [],
+      judgeAthleteId: "a",
+    });
+    expect(stillEmpty.get("a1")).toEqual({ held: false, remaining: 0, waived: true });
+
+    const judged = resolveStickyHolds({
+      ownWaves: [{ id: "a1", createdAt: 1_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 1_000 }],
+      pool: [
+        { id: "p1", createdAt: 500, athleteId: "b", contest: air },
+        { id: "p2", createdAt: 600, athleteId: "c", contest: air },
+        { id: "p3", createdAt: 700, athleteId: "d", contest: air },
+        { id: "p4", createdAt: 5_000, athleteId: "e", contest: air },
+        { id: "p5", createdAt: 6_000, athleteId: "f", contest: air },
+      ],
+      seals: [
+        { entryId: "p1", sealedAt: 2_000 },
+        { entryId: "p2", sealedAt: 3_000 },
+        { entryId: "p3", sealedAt: 4_000 },
+      ],
+      judgeAthleteId: "a",
+    });
+    expect(judged.get("a1")).toEqual({ held: false, remaining: 0, waived: false });
+
+    const later = resolveStickyHolds({
+      ownWaves: [
+        { id: "a1", createdAt: 1_000, contest: tube },
+        { id: "a2", createdAt: 4_000, contest: "barrel:OPEN:M" },
+      ],
+      ownContests: [
+        { contest: tube, createdAt: 1_000 },
+        { contest: "barrel:OPEN:M", createdAt: 4_000 },
+      ],
+      pool: [
+        { id: "p1", createdAt: 2_000, athleteId: "b", contest: air },
+        { id: "p2", createdAt: 3_000, athleteId: "c", contest: air },
+        { id: "q1", createdAt: 3_500, athleteId: "d", contest: "barrel:OPEN:M" },
+      ],
+      seals: [],
+      judgeAthleteId: "a",
+    });
+    expect(later.get("a1")).toEqual({ held: false, remaining: 0, waived: false });
+    expect(later.get("a2")).toEqual({ held: true, remaining: 2, waived: false });
+  });
+
+  it("does not release both waves when the surfer enters the only judgeable modality", () => {
+    const tube = "tube:OPEN:M";
+    const air = "air:OPEN:M";
+    const states = resolveStickyHolds({
+      ownWaves: [
+        { id: "a1", createdAt: 2_000, contest: tube },
+        { id: "a2", createdAt: 3_000, contest: air },
+      ],
+      ownContests: [
+        { contest: tube, createdAt: 2_000 },
+        { contest: air, createdAt: 3_000 },
+      ],
+      pool: [
+        { id: "b1", createdAt: 1_000, athleteId: "b", contest: air },
+        { id: "a1", createdAt: 2_000, athleteId: "a", contest: tube },
+        { id: "a2", createdAt: 3_000, athleteId: "a", contest: air },
+      ],
+      seals: [],
+      judgeAthleteId: "a",
+    });
+    expect(states.get("a1")).toEqual({ held: true, remaining: 1, waived: false });
+    expect(states.get("a2")).toEqual({ held: true, remaining: 1, waived: false });
+    expect(judgingHoldCopy(1, "en").counter).toBe("1 left.");
+
+    const sameContest = resolveStickyHolds({
+      ownWaves: [{ id: "a1", createdAt: 2_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 2_000 }],
+      pool: [
+        { id: "b1", createdAt: 1_000, athleteId: "b", contest: tube },
+        { id: "a1", createdAt: 2_000, athleteId: "a", contest: tube },
+      ],
+      seals: [],
+      judgeAthleteId: "a",
+    });
+    expect(sameContest.get("a1")).toEqual({ held: false, remaining: 0, waived: true });
+  });
+
+  it("treats a seal at epoch 0, the stand-in for a null sealedAt, as already sealed", () => {
+    const tube = "tube:OPEN:M";
+    const air = "air:OPEN:M";
+    const early = {
+      ownWaves: [{ id: "a1", createdAt: 3_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 3_000 }],
+      pool: [
+        { id: "p1", createdAt: 1_000, athleteId: "b", contest: air },
+        { id: "p2", createdAt: 4_000, athleteId: "c", contest: air },
+        { id: "p3", createdAt: 5_000, athleteId: "d", contest: air },
+      ],
+      judgeAthleteId: "a",
+    };
+    // loadStickyHoldStates stores ballot.sealedAt?.getTime() ?? 0 (lib/entry-hold.ts).
+    const missingTimestamp = resolveStickyHolds({
+      ...early,
+      seals: [{ entryId: "p1", sealedAt: 0 }],
+    });
+    expect(missingTimestamp.get("a1")).toEqual({ held: false, remaining: 0, waived: false });
+
+    const datedAfter = resolveStickyHolds({
+      ...early,
+      seals: [{ entryId: "p1", sealedAt: 6_000 }],
+    });
+    expect(datedAfter.get("a1")).toEqual({ held: true, remaining: 2, waived: false });
   });
 });

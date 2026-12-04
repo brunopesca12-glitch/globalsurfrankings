@@ -181,8 +181,10 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       },
       select: { id: true, athleteId: true, category: true, sex: true, themeId: true },
     });
-    // Rules page and judges page: do not judge the exact modality-and-division entered
-    // this season; every other combination is allowed. Own waves are excluded too.
+    // The draw refuses the surfer's own waves and the modality-and-division they
+    // entered this season. The hold count is not this list: lib/entry-hold.ts
+    // keeps a released wave released, and does not let a new entry zero that
+    // count when the contest already had a wave they could judge.
     const eligible = submitted.filter(
       (entry) =>
         !heldIds.has(entry.id) &&
