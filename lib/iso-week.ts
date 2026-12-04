@@ -104,6 +104,16 @@ export function sealWeekOpen(entry: { isoYear: number; isoWeek: number }, now: D
   return !judgingHasClosed(entry.isoYear, entry.isoWeek, now);
 }
 
+/** Monday 00:00:00.000 UTC−03, when this wave's judging week opens. */
+export function judgingWeekOpens(isoYear: number, isoWeek: number): Date {
+  return new Date(isoWeekStart(isoYear, isoWeek).getTime() + UTC_MINUS_3_MS);
+}
+
+/** True once Monday 00:00 UTC−03 of the wave's own judging week has arrived. */
+export function judgingWeekHasOpened(isoYear: number, isoWeek: number, now: Date): boolean {
+  return now.getTime() >= judgingWeekOpens(isoYear, isoWeek).getTime();
+}
+
 /** The wave's week is the judging week open at `now`. Future weeks and closed weeks are not. */
 export function entryInOpenJudgingWeek(entry: { isoYear: number; isoWeek: number }, now: Date): boolean {
   const open = judgingWeek(now);

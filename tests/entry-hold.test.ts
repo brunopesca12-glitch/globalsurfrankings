@@ -169,7 +169,7 @@ describe("a competition week is held until three placements", () => {
     const waves = readFileSync("app/my-waves/page.tsx", "utf8");
     expect(profile).toContain("hasEntryThisWeek(athlete.entries)");
     expect(waves).toContain("hasEntryThisWeek(athlete.entries)");
-    expect(waves).toContain("judgingHoldCopy(hold.remaining, locale, hold.waived, hasWave)");
+    expect(waves).toContain("waveDutyCounter(");
   });
 
   it("caps the hold at the waves this surfer can still judge", () => {

@@ -2,7 +2,7 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
-import { judgingWeek, submissionWeek, weekKey } from "@/lib/iso-week";
+import { judgingWeek, judgingWeekHasOpened, submissionWeek, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
 import type { College } from "@/lib/median";
 import { canJudgeEntry, contestKey, dutyStatusLine, resolveSeatedCollege } from "@/lib/tribunal";
@@ -152,6 +152,30 @@ export function judgingHoldCopy(
   return {
     label: locale === "pt" ? "Retida até julgar." : "Held until you judge.",
     counter: locale === "pt" ? `${placed} de 3` : `${placed} of 3`,
+  };
+}
+
+/**
+ * The number on one wave's card. Hold and verdict stay on `remaining`.
+ * Before that wave's judging week opens, the card shows 0 of 3. Seals from the
+ * previous judging week are not part of this count.
+ */
+export function waveDutyCounter(input: {
+  isoYear: number;
+  isoWeek: number;
+  remaining: number;
+  waived: boolean;
+  hasWave?: boolean;
+  locale: "en" | "pt";
+  now?: Date;
+}): { label: string | null; counter: string; countsFromMonday: boolean } {
+  const now = input.now ?? new Date();
+  if (!judgingWeekHasOpened(input.isoYear, input.isoWeek, now)) {
+    return { ...judgingHoldCopy(WEEKLY_DUTY, input.locale, false, false), countsFromMonday: true };
+  }
+  return {
+    ...judgingHoldCopy(input.remaining, input.locale, input.waived, input.hasWave ?? true),
+    countsFromMonday: false,
   };
 }
 
