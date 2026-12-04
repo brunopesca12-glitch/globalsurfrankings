@@ -167,7 +167,8 @@ describe("public audience pages", () => {
       "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released.",
     );
     expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
-    expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
+    expect(judges).not.toContain("32 comparisons");
+    expect(judges).not.toContain("44–49");
     expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements.");
     expect(faq).not.toContain("32 comparisons");
     expect(faq).not.toContain("Separately");
