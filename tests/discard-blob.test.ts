@@ -4,7 +4,15 @@ const TOKEN = "vercel_blob_rw_teststore_notasecret";
 const BLOB_URL = "https://storeid.private.blob.vercel-storage.com/waves/clip-AbCdEf.mp4?download=1";
 const PATHNAME = "waves/clip-AbCdEf.mp4";
 
+const STORED_PATH = "entries/wave-xyz.mp4";
+
 const del = vi.hoisted(() => vi.fn(async () => undefined));
+const put = vi.hoisted(() =>
+  vi.fn(async () => ({
+    url: "https://storeid.private.blob.vercel-storage.com/entries/wave-xyz.mp4",
+    pathname: "entries/wave-xyz.mp4",
+  })),
+);
 const auth = vi.hoisted(() => vi.fn());
 const order = vi.hoisted(() => [] as string[]);
 
@@ -13,6 +21,7 @@ mp4.set([0, 0, 0, 24, 102, 116, 121, 112], 0);
 
 vi.mock("@vercel/blob", () => ({
   del,
+  put,
   get: vi.fn(async () => ({
     statusCode: 200,
     stream: new ReadableStream({
@@ -139,9 +148,11 @@ describe("discardBlob after submitEntry", () => {
     del.mockImplementation(async () => {
       order.push("del");
     });
+    put.mockClear();
     tx.entry.count.mockResolvedValue(0);
     tx.entry.create.mockClear();
     tx.entryMedia.create.mockClear();
+    tx.privateFootage.create.mockClear();
     process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
     delete process.env.GSR_PRESEASON_ENABLED;
     signedIn();
@@ -160,8 +171,25 @@ describe("discardBlob after submitEntry", () => {
     await expect(submitEntry({ error: null }, form())).rejects.toThrow("REDIRECT /my-waves");
     expect(del).toHaveBeenCalledTimes(1);
     expect(del).toHaveBeenCalledWith(PATHNAME, { token: TOKEN });
+    expect(del).not.toHaveBeenCalledWith(STORED_PATH, expect.anything());
     expect(order).toEqual(["entry", "media", "del"]);
     expect(errorLog).not.toHaveBeenCalled();
+    expect(put).toHaveBeenCalledWith(
+      "entries/wave.mp4",
+      expect.any(Uint8Array),
+      expect.objectContaining({ access: "private", token: TOKEN, contentType: "video/mp4" }),
+    );
+    expect(tx.privateFootage.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ bytes: null, blobPath: null }),
+    });
+    expect(tx.entryMedia.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        entryId: "entry1",
+        mimeType: "video/mp4",
+        bytes: null,
+        blobPath: STORED_PATH,
+      }),
+    });
   });
 
   it("logs a del rejection without the query or token and still accepts the wave", async () => {

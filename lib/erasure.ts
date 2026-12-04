@@ -1,10 +1,32 @@
-import { del } from "@vercel/blob";
 import { prisma } from "@/lib/db";
+import { deletePrivateBlob } from "@/lib/blob-object";
 import { isVercelBlobUrl } from "@/lib/video-bytes";
-import { blobReadWriteToken } from "@/lib/blob-token";
 
 export function blobUrlsToDelete(videoUrls: readonly string[]): string[] {
   return videoUrls.filter((url) => isVercelBlobUrl(url));
+}
+
+type FootageRef = {
+  videoUrl: string;
+  media?: { blobPath: string | null } | null;
+  privateFootage?: { blobPath: string | null } | null;
+};
+
+/** Blob URLs and pathnames for an account's videos. Each value is deleted once. */
+export function footageBlobTargets(entries: readonly FootageRef[]): string[] {
+  const targets: string[] = [];
+  const seen = new Set<string>();
+  const add = (value: string | null | undefined) => {
+    if (!value || seen.has(value)) return;
+    seen.add(value);
+    targets.push(value);
+  };
+  for (const entry of entries) {
+    for (const url of blobUrlsToDelete([entry.videoUrl])) add(url);
+    add(entry.media?.blobPath);
+    add(entry.privateFootage?.blobPath);
+  }
+  return targets;
 }
 
 /** The hash stays. The judge id does not. */
@@ -19,7 +41,20 @@ export function anonymizeCommit<T extends { id: string; payloadHash: string }>(c
 export async function eraseAccount(userId: string): Promise<{ commitsKept: number; blobs: number }> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { athlete: { include: { entries: { select: { id: true, videoUrl: true } } } } },
+    include: {
+      athlete: {
+        include: {
+          entries: {
+            select: {
+              id: true,
+              videoUrl: true,
+              media: { select: { blobPath: true } },
+              privateFootage: { select: { blobPath: true } },
+            },
+          },
+        },
+      },
+    },
   });
   if (!user) return { commitsKept: 0, blobs: 0 };
 
@@ -30,12 +65,9 @@ export async function eraseAccount(userId: string): Promise<{ commitsKept: numbe
   }
 
   const entries = user.athlete?.entries ?? [];
-  const blobs = blobUrlsToDelete(entries.map((entry) => entry.videoUrl));
-  const blobToken = blobReadWriteToken();
-  if (blobToken) {
-    for (const url of blobs) {
-      await del(url, { token: blobToken }).catch(() => undefined);
-    }
+  const blobs = footageBlobTargets(entries);
+  for (const target of blobs) {
+    await deletePrivateBlob(target);
   }
 
   const commits = await prisma.voteCommit.findMany({
