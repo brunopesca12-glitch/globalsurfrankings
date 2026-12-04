@@ -70,8 +70,8 @@ describe("single-video seat", () => {
     expect(ptSeat).not.toContain(en.saveComparison);
     expect(en.watchWave).toBe("Watch the wave through.");
     expect(pt.watchWave).toBe("Assista a onda até o fim.");
-    expect(en.watchA).toBe("Watch A through.");
-    expect(pt.watchA).toBe("Assista A até o fim.");
+    expect(en.watchA).toBe("Watch the new wave through.");
+    expect(pt.watchA).toBe("Assista a onda nova até o fim.");
     expect(enSeat).toContain(en.watchWave);
     expect(ptSeat).toContain(pt.watchWave);
     expect(enSeat).not.toContain(en.watchA);
@@ -91,8 +91,8 @@ describe("single-video seat", () => {
     expect(enLive).toContain(en.waveB);
     expect(ptLive).toContain(pt.waveA);
     expect(ptLive).toContain(pt.waveB);
-    expect(enLive).toContain("Watch A through.");
-    expect(ptLive).toContain("Assista A até o fim.");
+    expect(enLive).toContain("Watch the new wave through.");
+    expect(ptLive).toContain("Assista a onda nova até o fim.");
     expect(enLive).not.toContain("Watch the wave through.");
     expect(ptLive).not.toContain("Assista a onda até o fim.");
   });

@@ -171,7 +171,7 @@ export function judgingHoldCopy(
   const placed = Math.max(0, Math.min(WEEKLY_DUTY, WEEKLY_DUTY - remaining));
   if (placed >= WEEKLY_DUTY) {
     const count = locale === "pt" ? "3 de 3" : "3 of 3";
-    const pile = locale === "pt" ? "3 de 3 — suas ondas entraram na pilha" : "3 of 3 — your waves are in the pile";
+    const pile = locale === "pt" ? "3 de 3 — sua onda entrou" : "3 of 3 — your wave is in";
     return { label: null, counter: hasWave ? pile : count };
   }
   return {

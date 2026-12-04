@@ -78,7 +78,7 @@ export default function PrivacyPage() {
             surfer in the wave, and that you own the footage or have the right to submit it. We store the time of those acknowledgements on the
             entry. We do not store a license, a terms acceptance, or a terms version on your account.
           </li>
-          <li>Judging ballots: which waves you compared and the order you saved. Individual ballots are not published.</li>
+          <li>Judging ballots: which waves you inserted into your list and the order you saved. Individual ballots are not published.</li>
           <li>Reports that a wave was already published, and notes on that review.</li>
           <li>When a judge opens a minor&apos;s video, the judge&apos;s account, the entry, and the time.</li>
         </ul>

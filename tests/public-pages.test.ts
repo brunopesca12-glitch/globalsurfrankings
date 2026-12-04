@@ -150,7 +150,7 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("Judge applications will be announced on this page.");
     expect(judges).not.toContain("How to apply");
     expect(judges).toContain("How judging works");
-    expect(judges).toContain("Judges compare the waves, blind.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("Each judge inserts one new wave into their own list, without the surfer's name.");
     expect(judges).not.toContain("Judges compare the waves in the same modality");
     expect(judges).not.toContain("Judges compare the waves. Do not");
     expect(judges).not.toContain("Judging is blind");
@@ -174,9 +174,9 @@ describe("public audience pages", () => {
     expect(faq).not.toContain("Separately");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
-    expect(judges).toContain("You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("You insert each new wave into your own list, without the surfer's name, and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
     expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their ranking is to Monday's result and from check comparisons with a known answer — never from the direction of a vote.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their list is to Monday's result and from known-answer waves they insert — never from which way one placement went.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
     expect(judges).not.toContain("The operator filters");
     expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
@@ -364,9 +364,9 @@ describe("public audience pages", () => {
     expect(faq).not.toMatch(/seat|slice/i);
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
-    expect(rules).toContain("Judges compare the waves.");
+    expect(rules).toContain("Each judge inserts one new wave into their own list.");
     expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
-    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
+    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
     expect(rules).not.toContain("The operator filters");
     expect(terms).not.toContain("The operator filters");
     expect(rules).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");

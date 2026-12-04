@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -106,6 +107,29 @@ describe("list insertion", () => {
     expect(body).toContain("insertionWatchPairs");
     expect(body).toContain("stackAfterInsert");
     expect(body).not.toContain("probeInsertion");
+  });
+
+  it("gives no screen a path to the pair stage or applyBallotComparison", () => {
+    const banned = /DuelStage|BallotDesk|voteLive|castComparison|applyBallotComparison/;
+    const skip = new Set(["components/DuelStage.tsx", "components/BallotDesk.tsx"]);
+    const files: string[] = [];
+    function walk(dir: string) {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          walk(path);
+          continue;
+        }
+        if (path.endsWith(".tsx")) files.push(path);
+      }
+    }
+    walk("app");
+    walk("components");
+    expect(files.length).toBeGreaterThan(10);
+    for (const file of files) {
+      if (skip.has(file)) continue;
+      expect(readFileSync(file, "utf8"), file).not.toMatch(banned);
+    }
   });
 
   it("shows the list, the current clips, and no pairwise wording", () => {

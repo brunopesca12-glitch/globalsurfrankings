@@ -142,23 +142,23 @@ describe("a competition week is held until three placements", () => {
   it("counts the weekly placements on my waves", () => {
     expect(judgingHoldCopy(2, "pt")).toEqual({ label: "Retida até julgar.", counter: "1 de 3" });
     expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até julgar.", counter: "2 de 3" });
-    expect(judgingHoldCopy(0, "pt")).toEqual({ label: null, counter: "3 de 3 — suas ondas entraram na pilha" });
+    expect(judgingHoldCopy(0, "pt")).toEqual({ label: null, counter: "3 de 3 — sua onda entrou" });
     expect(judgingHoldCopy(2, "en")).toEqual({ label: "Held until you judge.", counter: "1 of 3" });
     expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge.", counter: "2 of 3" });
-    expect(judgingHoldCopy(0, "en")).toEqual({ label: null, counter: "3 of 3 — your waves are in the pile" });
-    expect(dutyStatusLine(0)).toBe("3 of 3 — your waves are in the pile");
+    expect(judgingHoldCopy(0, "en")).toEqual({ label: null, counter: "3 of 3 — your wave is in" });
+    expect(dutyStatusLine(0)).toBe("3 of 3 — your wave is in");
     expect(dutyStatusLine(2)).toBe("1 of 3");
   });
 
   it("drops the pile phrase when this week has no wave", () => {
     expect(judgingHoldCopy(0, "en", false, false)).toEqual({ label: null, counter: "3 of 3" });
     expect(judgingHoldCopy(0, "pt", false, false)).toEqual({ label: null, counter: "3 de 3" });
-    expect(judgingHoldCopy(0, "en", false, true).counter).toBe("3 of 3 — your waves are in the pile");
-    expect(judgingHoldCopy(0, "pt", false, true).counter).toBe("3 de 3 — suas ondas entraram na pilha");
+    expect(judgingHoldCopy(0, "en", false, true).counter).toBe("3 of 3 — your wave is in");
+    expect(judgingHoldCopy(0, "pt", false, true).counter).toBe("3 de 3 — sua onda entrou");
     expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "en")).toBe("3 of 3");
     expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false }, "pt")).toBe("3 de 3");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "en")).toBe("3 of 3 — your waves are in the pile");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "pt")).toBe("3 de 3 — suas ondas entraram na pilha");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "en")).toBe("3 of 3 — your wave is in");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "pt")).toBe("3 de 3 — sua onda entrou");
     expect(judgingDutyLine({ remaining: 1, waived: false, hasWave: false }, "en")).toBe("2 of 3");
     const now = new Date("2026-12-02T15:00:00.000Z");
     const week = submissionWeek(now);
@@ -221,8 +221,8 @@ describe("a competition week is held until three placements", () => {
     });
     const a1 = released.get("a1");
     expect(a1).toEqual({ held: false, remaining: 0, waived: false });
-    expect(judgingHoldCopy(a1!.remaining, "en", a1!.waived).counter).toBe("3 of 3 — your waves are in the pile");
-    expect(judgingHoldCopy(a1!.remaining, "pt", a1!.waived).counter).toBe("3 de 3 — suas ondas entraram na pilha");
+    expect(judgingHoldCopy(a1!.remaining, "en", a1!.waived).counter).toBe("3 of 3 — your wave is in");
+    expect(judgingHoldCopy(a1!.remaining, "pt", a1!.waived).counter).toBe("3 de 3 — sua onda entrou");
 
     const stillEmpty = resolveStickyHolds({
       ownWaves: [{ id: "a1", createdAt: 1_000, contest: tube }],

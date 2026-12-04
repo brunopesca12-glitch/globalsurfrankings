@@ -264,22 +264,22 @@ describe("profile duty copy", () => {
     const english = await outcome(() => ProfilePage());
     expect(english.html).toContain("Country Brazil.");
     expect(english.html).toContain("3 of 3");
-    expect(english.html).not.toContain("your waves are in the pile");
+    expect(english.html).not.toContain("your wave is in");
 
     bag.headerLocale = "pt";
     const portuguese = await outcome(() => ProfilePage());
     expect(portuguese.html).toContain("3 de 3");
-    expect(portuguese.html).not.toContain("suas ondas entraram na pilha");
+    expect(portuguese.html).not.toContain("sua onda entrou");
   });
 
   it("keeps the pile phrase when the surfer has a wave this week", async () => {
     const week = submissionWeek(new Date());
     bag.athlete = { ...bag.athlete!, entries: [{ isoYear: week.isoYear, isoWeek: week.isoWeek }] };
     const english = await outcome(() => ProfilePage());
-    expect(english.html).toContain("3 of 3 — your waves are in the pile");
+    expect(english.html).toContain("3 of 3 — your wave is in");
 
     bag.headerLocale = "pt";
     const portuguese = await outcome(() => ProfilePage());
-    expect(portuguese.html).toContain("3 de 3 — suas ondas entraram na pilha");
+    expect(portuguese.html).toContain("3 de 3 — sua onda entrou");
   });
 });

@@ -12,7 +12,7 @@ export default function RulesPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        GSR runs the competition in public. Surfers enter waves. Judges compare the waves. Every Monday at 12:00 São
+        GSR runs the competition in public. Surfers enter waves. Each judge inserts one new wave into their own list. Every Monday at 12:00 São
         Paulo time, the places are published. The ranking is season points and ranking status. Entry is free.
       </p>
 
@@ -54,7 +54,7 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Place, then points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A wave does not get a score. Judges compare the waves. The verdict is published on Monday at 12:00 UTC−03.
+          A wave does not get a score. Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03.
           A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
@@ -65,9 +65,9 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">How to contest a result</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>The Monday verdict is the judges&apos; comparison. You cannot appeal a place because you disagree with how the waves were compared. That decision stands.</p>
+          <p>The Monday verdict stands on the places the judges saved. You cannot appeal a place because you disagree with where a wave sits in a judge&apos;s list. That decision stands.</p>
           <p>What you can raise is an integrity issue: a wave that was already published, edited, generated, or entered without the right to enter it, or more than one account for the same person.</p>
-          <p>Anyone signed in can report a wave that was already published, from the wave&apos;s page or from a comparison. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. Suspension is preventive. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A penalty without a record is not valid.</p>
+          <p>Anyone signed in can report a wave that was already published, from the wave&apos;s page or from the judge&apos;s list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. Suspension is preventive. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A penalty without a record is not valid.</p>
           <p>A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven.</p>
         </div>
       </section>
