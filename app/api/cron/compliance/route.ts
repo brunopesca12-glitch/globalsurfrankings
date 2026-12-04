@@ -1,8 +1,9 @@
-import { list, del } from "@vercel/blob";
+import { list } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { cronAuthorized } from "@/lib/monday";
 import { eraseAccount } from "@/lib/erasure";
 import { OUTBOX_TTL_MS, abandonedUploadAgeMs } from "@/lib/cleanup";
+import { deletePrivateBlob } from "@/lib/blob-object";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
@@ -39,8 +40,8 @@ export async function GET(request: Request) {
     const stored = await list({ prefix: "waves/", token: blobToken });
     for (const blob of stored.blobs) {
       if (!abandonedUploadAgeMs(blob.uploadedAt, now)) continue;
-      await del(blob.url, { token: blobToken }).catch(() => undefined);
-      blobs += 1;
+      const outcome = await deletePrivateBlob(blob.pathname || blob.url);
+      if (outcome === "deleted" || outcome === "missing") blobs += 1;
     }
   }
 
