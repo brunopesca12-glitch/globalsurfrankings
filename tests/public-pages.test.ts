@@ -160,7 +160,12 @@ describe("public audience pages", () => {
     expect(judges).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
+    expect(judges).toContain("You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59, Brasília time.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their ranking is to Monday's result and from check comparisons with a known answer — never from the direction of a vote.");
+    expect(judges).not.toContain("Reputation comes from the volume of judgements");
+    expect(judges).not.toContain("The operator filters");
     expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
     expect(judges).not.toMatch(/seat|slice/i);
     expect(judges).toContain('href="/rules"');
@@ -322,7 +327,8 @@ describe("public audience pages", () => {
     expect(readFileSync("app/about/page.tsx", "utf8")).not.toContain("crowned");
     expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
     expect(judges).toContain("Sunday 20:59 (São Paulo time)");
-    expect(judges).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(judges).toContain("Boards drop every Monday at 12:00, Brasília time.");
+    expect(judges).not.toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
       expect(page).not.toMatch(JUDGING_MODEL);
       expect(page).not.toMatch(/<div hidden>[\s\S]*DRAFT|pending legal review/i);
@@ -333,12 +339,16 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges compare the waves.");
+    expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
+    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
+    expect(rules).not.toContain("The operator filters");
+    expect(terms).not.toContain("The operator filters");
     expect(rules).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(terms).toContain("Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final.");
     expect(terms.replace(/&#x27;/g, "'")).toContain("The eye score is the judge's score, not a score given to a wave.");
     expect(rules).toContain("12:00 São Paulo time");
     expect(terms).toContain(TERMS_VERSION);
-    expect(TERMS_VERSION).toBe("2026-12-01");
+    expect(TERMS_VERSION).toBe("2026-12-04");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
     const notice = "Draft — under legal review; final version before launch";
     for (const page of [terms, privacy]) {

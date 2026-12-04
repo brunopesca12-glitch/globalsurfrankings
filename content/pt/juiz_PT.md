@@ -32,7 +32,7 @@ Surfistas que competem também ajudam a julgar outras ondas — é parte de entr
 
 ## Independência e conflito de interesse
 
-O juiz é independente. A reputação nasce do volume de julgamentos e da concordância com o resultado — nunca da direção de um voto.
+Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.
 
 Há conflito, e a comparação deve ser recusada, quando a onda for:
 
