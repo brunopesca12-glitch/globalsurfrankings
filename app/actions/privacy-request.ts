@@ -6,9 +6,9 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { BlobDeleteError } from "@/lib/blob-object";
 import { eraseAccount } from "@/lib/erasure";
 import { sendPlainEmail } from "@/lib/mailer";
+import { privacyFilingCopy } from "@/lib/notices";
 
 export type RequestState = { error: string | null; sent: boolean };
 
@@ -42,18 +42,13 @@ export async function requestDataRights(_prev: RequestState, formData: FormData)
   } else {
     await prisma.dataRequest.create({ data: { userId: session.user.id, kind, note } });
   }
+  const locale = await getLocale();
+  const filing = privacyFilingCopy(locale, kind);
   const mailed = await sendPlainEmail({
     apiKey: process.env.RESEND_API_KEY,
     to: user.email,
-    subject: "GSR received your privacy request",
-    text: [
-      `${user.name},`,
-      "",
-      `We received your ${kind.toLowerCase()} request.`,
-      "We will process it. This email confirms it was filed.",
-      "",
-      "GSR",
-    ].join("\n"),
+    subject: filing.subject,
+    text: [`${user.name},`, "", ...filing.lines, "", "GSR"].join("\n"),
   });
   if (mailed.sent) {
     await prisma.dataRequest.updateMany({
@@ -79,9 +74,8 @@ export async function resolveDataRequest(formData: FormData) {
   if (request.kind === "DELETION") {
     try {
       await eraseAccount(request.user.id);
-    } catch (error) {
-      if (error instanceof BlobDeleteError) redirect("/admin/privacy?error=blob");
-      throw error;
+    } catch {
+      redirect("/admin/privacy?error=erase");
     }
     await sendPlainEmail({
       apiKey: process.env.RESEND_API_KEY,

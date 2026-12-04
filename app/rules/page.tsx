@@ -2,9 +2,18 @@ import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { THEMES } from "@/lib/catalogue";
 import { formatDate } from "@/lib/format";
+import { shareText } from "@/lib/page-meta";
 import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 
-export const metadata: Metadata = { title: "Rules", alternates: languageAlternates("/rules") };
+const DESCRIPTION =
+  "How GSR runs the competition: surfers enter waves, judges place each wave in a list, and the places are published every Monday. Entry is free.";
+
+export const metadata: Metadata = {
+  title: "Rules",
+  description: DESCRIPTION,
+  alternates: languageAlternates("/rules"),
+  ...shareText("Rules · GSR™", DESCRIPTION),
+};
 
 export default function RulesPage() {
   return (
@@ -12,7 +21,7 @@ export default function RulesPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        GSR runs the competition in public. Surfers enter waves. Judges compare the waves. Every Monday at 12:00 São
+        GSR runs the competition in public. Surfers enter waves. Judges place each wave in a list. Every Monday at 12:00 São
         Paulo time, the places are published. The ranking is season points and ranking status. Entry is free.
       </p>
 
