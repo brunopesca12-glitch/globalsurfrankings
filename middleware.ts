@@ -1,9 +1,21 @@
 import NextAuth from "next-auth";
-import type { NextFetchEvent, NextMiddleware, NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextMiddleware, type NextRequest } from "next/server";
 import { authConfig } from "@/lib/auth.config";
+import {
+  chooseVisitLocale,
+  isPrefetchRequest,
+  localeDocument,
+  localeSetCookie,
+  LOCALE_COOKIE,
+} from "@/lib/locale-path";
 import { pathFromUrlString, siteGateConfigured, siteGateResponse, skipsVisitorGate, stampGateRobots } from "@/lib/site-gate";
 
 const auth = NextAuth(authConfig).auth as NextMiddleware;
+
+function finish(response: Response, setCookie: "en" | "pt" | null): Response {
+  if (setCookie) response.headers.append("set-cookie", localeSetCookie(setCookie));
+  return siteGateConfigured() ? stampGateRobots(response) : response;
+}
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
   const pathname = request.nextUrl.pathname;
@@ -12,12 +24,30 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
     const gate = siteGateResponse(request.headers.get("authorization"));
     if (gate) return gate;
   }
-  const continued = auth(request, event);
-  if (!siteGateConfigured()) return continued;
-  if (continued instanceof Promise) {
-    return continued.then((response) => (response ? stampGateRobots(response) : response));
+
+  const choice = localeDocument(pathname)
+    ? chooseVisitLocale({
+        pathname,
+        search: request.nextUrl.search,
+        cookie: request.cookies.get(LOCALE_COOKIE)?.value,
+        acceptLanguage: request.headers.get("accept-language"),
+        prefetch: isPrefetchRequest(request.headers),
+      })
+    : null;
+
+  const method = request.method.toUpperCase();
+  if (choice?.redirectTo && (method === "GET" || method === "HEAD")) {
+    const response = NextResponse.redirect(new URL(choice.redirectTo, request.url), 307);
+    return finish(response, choice.setCookie);
   }
-  return continued ? stampGateRobots(continued) : continued;
+
+  const continued = auth(request, event);
+  const setCookie = choice?.setCookie ?? null;
+  if (!continued) return continued;
+  if (continued instanceof Promise) {
+    return continued.then((response) => (response ? finish(response, setCookie) : response));
+  }
+  return finish(continued, setCookie);
 }
 
 /**

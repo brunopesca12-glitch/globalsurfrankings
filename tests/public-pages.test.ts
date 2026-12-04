@@ -207,7 +207,9 @@ describe("public audience pages", () => {
     expect(header).toContain("min-h-11");
     expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-24");
     expect(readFileSync("next.config.ts", "utf8")).toContain('"/lineup"');
+    expect(readFileSync("next.config.ts", "utf8")).not.toContain('"/judge"');
     expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
+    expect(readFileSync("lib/locale-path.ts", "utf8")).toContain('"/lineup"');
     for (const link of AUDIENCE_LINKS) {
       expect(HEADER_LINKS.map((item) => item.href)).not.toContain(link.href);
       expect(footer).toContain(`href="${link.href}"`);
@@ -295,9 +297,11 @@ describe("public audience pages", () => {
     const ptDate = seasonStatus(new Date(), "pt").date;
     for (const page of [en, pt]) {
       expect(page).toContain('role="tab"');
-      expect(page).toContain("Surfer");
       expect(page).not.toContain("#2");
     }
+    expect(en).toContain("Surfer");
+    expect(pt).toContain("Surfista");
+    expect(pt).not.toContain(">Surfer<");
     expect(en).toContain("GSR is the weekly world surfing ranking by video submission.");
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");

@@ -9,7 +9,9 @@ import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "Judge" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: copy(await getLocale()).judge };
+}
 
 export default async function JudgeHomePage() {
   const session = await auth();

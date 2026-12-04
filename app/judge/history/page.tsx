@@ -13,7 +13,9 @@ import { copy, longDatePt } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 
-export const metadata: Metadata = { title: "Judging history" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: copy(await getLocale()).judgingHistory };
+}
 
 export default async function JudgeHistoryPage() {
   const session = await auth();

@@ -6,8 +6,11 @@ import { keepPtPath } from "@/lib/locale-path";
 import { DefenseForm } from "@/components/DefenseForm";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { copy } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Defense" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: copy(await getLocale()).writeDefense };
+}
 
 export default async function DefensePage() {
   const locale = await getLocale();
@@ -23,18 +26,19 @@ export default async function DefensePage() {
       orderBy: { createdAt: "desc" },
     }),
   ]);
+  const t = copy(locale);
   if (user?.bannedAt) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
-        <h1 className="font-serif text-5xl">This account is closed.</h1>
+        <h1 className="font-serif text-5xl">{t.closed}</h1>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Review</p>
-      <h1 className="mt-2 font-serif text-5xl">Write a defense</h1>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.review}</p>
+      <h1 className="mt-2 font-serif text-5xl">{t.writeDefense}</h1>
       <p className="mt-4 text-ink/75">
         A report is not a finding. Suspension is preventive. A published ranking is not changed here. A one-year ban,
         if one is made, is a separate recorded decision after this window.

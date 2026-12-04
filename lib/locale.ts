@@ -1,5 +1,14 @@
 import { cookies, headers } from "next/headers";
-import { actionPath, barePathLocale, guardianLinkLocale, localeFromRoute, shouldSetAuthLocaleCookie, type Locale } from "@/lib/locale-path";
+import {
+  actionPath,
+  barePathLocale,
+  guardianLinkLocale,
+  LOCALE_COOKIE,
+  localeCookieOptions,
+  localeFromRoute,
+  shouldSetAuthLocaleCookie,
+  type Locale,
+} from "@/lib/locale-path";
 
 export async function getLocale(): Promise<Locale> {
   try {
@@ -12,7 +21,7 @@ export async function getLocale(): Promise<Locale> {
 /** Cookie, then Accept-Language, then English. Used when the path itself does not carry /pt. */
 export async function localeFromCookieAndLanguage(): Promise<Locale> {
   try {
-    const cookie = (await cookies()).get("gsr-locale")?.value;
+    const cookie = (await cookies()).get(LOCALE_COOKIE)?.value;
     const acceptLanguage = (await headers()).get("accept-language");
     return barePathLocale({ cookie, acceptLanguage });
   } catch {
@@ -38,7 +47,7 @@ export async function rememberAuthLocale(): Promise<Locale> {
   const locale = localeFromRoute(headerList);
   if (shouldSetAuthLocaleCookie(headerList)) {
     const jar = await cookies();
-    jar.set("gsr-locale", "pt", { path: "/", sameSite: "lax" });
+    jar.set(LOCALE_COOKIE, "pt", localeCookieOptions());
   }
   return locale;
 }

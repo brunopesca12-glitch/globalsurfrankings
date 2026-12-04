@@ -87,6 +87,7 @@ export async function Header() {
   const accountHref = viewer.signedIn ? "/profile" : "/sign-in";
   const accountLabel = locale === "en" ? "Account" : t.guardianAccountKicker;
   const logIn = locale === "en" ? "Log in" : t.signIn;
+  const primaryLabel = locale === "pt" ? "Principal" : "Primary";
 
   return (
     <>
@@ -95,7 +96,7 @@ export async function Header() {
           <LocaleHref href="/" className="inline-flex min-h-11 items-center">
             <span className="gsr-logo font-serif text-[30px] leading-none md:text-[32px]">GSR</span>
           </LocaleHref>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-1 md:flex" aria-label={primaryLabel}>
             {HEADER_LINKS.map((link) => (
               <NavLink
                 key={link.href}
@@ -207,7 +208,7 @@ export async function Header() {
           </div>
         </div>
       </header>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9dde0] bg-white/95 backdrop-blur md:hidden" aria-label="Primary" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9dde0] bg-white/95 backdrop-blur md:hidden" aria-label={primaryLabel} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="grid grid-cols-4">
           {HEADER_LINKS.filter((link) => link.href !== "/about").map((link) => (
             <NavLink

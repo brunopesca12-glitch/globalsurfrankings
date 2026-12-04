@@ -176,7 +176,7 @@ export default async function LineupPage({
                   <Icon name="user" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-serif text-xl leading-tight">Surfer</span>
+                  <span className="block font-serif text-xl leading-tight">{t.surferExample}</span>
                   <span className="text-[13px] text-[#59636a]">
                     {locale === "pt" ? "Melhor Tubo" : "Best Tube"} · {shownEdition("Men's Open", locale)}
                   </span>
