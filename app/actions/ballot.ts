@@ -50,6 +50,7 @@ export async function placeWave(formData: FormData) {
   const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
   if (outcome === "sealed") redirect(`/judge/ballot?sealed=1&place=${place}`);
   if (outcome === "closed") redirect("/judge/ballot?error=week");
+  if (outcome === "early") redirect("/judge/ballot?error=watch");
   redirect("/judge/ballot?error=1");
 }
 

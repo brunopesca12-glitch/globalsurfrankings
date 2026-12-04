@@ -244,6 +244,52 @@ export function drawComparable<T extends { id: string; collegeBallots: number; e
   return drawn;
 }
 
+/**
+ * Unlock waves share one list. A list is one edition: theme, division, and sex.
+ * The judge screen builds that list from this judge's sealed ballots, not from the official board.
+ *
+ * Only an edition with at least three eligible waves is chosen. Among those, the edition whose
+ * sealed list has the most entries wins. A tie uses the larger eligible pool, then the edition key.
+ * The whole draw stays in that edition, up to `count`.
+ *
+ * If no edition has three eligible waves, the largest edition is the anchor and at most `unlock`
+ * waves are taken from it (the anchor plus the waves that follow it). Other editions are not added.
+ * `count` is still only a cap.
+ */
+export function drawNeighborBatch<T extends { id: string; collegeBallots: number; edition: string }>(
+  candidates: readonly T[],
+  count: number,
+  random: () => number,
+  listedEditions: readonly string[] = [],
+  unlock = 3,
+): T[] {
+  if (count <= 0 || candidates.length === 0) return [];
+  const groups = new Map<string, T[]>();
+  for (const item of candidates) {
+    const list = groups.get(item.edition) ?? [];
+    list.push(item);
+    groups.set(item.edition, list);
+  }
+  const listSize = new Map<string, number>();
+  for (const edition of listedEditions) listSize.set(edition, (listSize.get(edition) ?? 0) + 1);
+
+  const rich = [...groups.entries()].filter(([, group]) => group.length >= unlock);
+  const byList = (a: [string, T[]], b: [string, T[]]) => {
+    const lists = (listSize.get(b[0]) ?? 0) - (listSize.get(a[0]) ?? 0);
+    if (lists !== 0) return lists;
+    const size = b[1].length - a[1].length;
+    if (size !== 0) return size;
+    return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+  };
+  if (rich.length > 0) {
+    const [, group] = rich.sort(byList)[0]!;
+    return drawEntries(group, Math.min(count, group.length), random);
+  }
+
+  const [, group] = [...groups.entries()].sort(byList)[0]!;
+  return drawEntries(group, Math.min(count, unlock, group.length), random);
+}
+
 export type SealedCollegeBallot = { college: College; place: number };
 
 export function collegeVerdictsFromBallots(ballots: readonly SealedCollegeBallot[]): {
