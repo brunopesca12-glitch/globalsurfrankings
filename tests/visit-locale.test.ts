@@ -4,6 +4,8 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import CalendarPage from "@/app/calendar/page";
 import { ForgotPasswordScreen } from "@/app/forgot-password/page";
 import { ResetPasswordScreen } from "@/app/reset-password/page";
 import { EntryForm } from "@/components/Forms";
@@ -12,6 +14,8 @@ import { POST } from "@/app/api/locale/route";
 import { copy } from "@/lib/i18n";
 import {
   chooseVisitLocale,
+  englishOnlyBody,
+  EN_ONLY_BODIES,
   LOCALE_MAX_AGE,
   pathLocale,
   portugueseJudgeRewrite,
@@ -152,6 +156,10 @@ describe("one language per visit", () => {
     expect(chooseVisitLocale({ pathname: "/lineup", cookie: "pt" }).redirectTo).toBeNull();
     expect(pathLocale("/pt/judge", undefined)).toBe("pt");
     expect(pathLocale("/judge", "pt")).toBe("pt");
+    expect(pathLocale("/videos", "pt")).toBe("pt");
+    expect(pathLocale("/videos/wave-1", "pt")).toBe("pt");
+    expect(pathLocale("/lineup", "pt")).toBe("pt");
+    expect(pathLocale("/forgot-password", "pt")).toBe("pt");
 
     const files = walk("app");
     const routes = files.map(routeOf);
@@ -160,10 +168,46 @@ describe("one language per visit", () => {
     );
     const without = routes.filter((route) => route !== "/pt" && !route.startsWith("/pt/") && !portuguese.has(route)).sort();
     expect(without).toEqual(WITHOUT_PT);
+    const localizedWithoutTwin = new Set([
+      "/documentos",
+      "/forgot-password",
+      "/judge",
+      "/judge/ballot",
+      "/judge/history",
+      "/judge/welcome",
+      "/lineup",
+      "/regulamento",
+      "/reset-password",
+      "/videos",
+    ]);
     for (const route of without) {
       expect(ptEquivalent(route), route).toBeNull();
       expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).redirectTo, route).toBeNull();
+      const watchPage = /^\/videos\/\[[^/]+\]$/.test(route);
+      const localized = localizedWithoutTwin.has(route) || watchPage;
+      const englishBody = englishOnlyBody(route);
+      expect(localized || englishBody, `${route} needs a Portuguese body or a place in EN_ONLY_BODIES`).toBe(true);
+      expect(localized && englishBody, `${route} cannot be both`).toBe(false);
+      if (englishBody) {
+        expect(pathLocale(route, "pt"), route).toBe("en");
+        expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).locale, route).toBe("en");
+        expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).setCookie, route).toBeNull();
+      }
     }
+    expect(EN_ONLY_BODIES).toContain("/calendar");
+    expect(EN_ONLY_BODIES).toContain("/invite");
+    expect(EN_ONLY_BODIES).toContain("/account/defense");
+    expect(pathLocale("/calendar", "pt", "pt-BR")).toBe("en");
+    expect(pathLocale("/invite/token", "pt")).toBe("en");
+    expect(pathLocale("/videos/wave-1/receipt", "pt")).toBe("en");
+    expect(pathLocale("/videos/wave-1/share", "pt")).toBe("en");
+    expect(chooseVisitLocale({ pathname: "/calendar", acceptLanguage: "pt-BR" })).toEqual({
+      locale: "en",
+      setCookie: "pt",
+      redirectTo: null,
+    });
+    expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("I agree to the");
+    expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("Terms of Use");
   });
 
   it("does not move a guardian token link, and does not let a prefetch write the cookie", () => {
@@ -289,5 +333,48 @@ describe("Portuguese screens do not render English-only copy", () => {
     expect(markup).not.toContain(copy("en").notJudging);
     expect(copy("pt").notJudging).not.toBe(copy("en").notJudging);
     expect(copy("pt").myWaves).not.toBe(copy("en").myWaves);
+
+    const portugueseOnly = [
+      "Sem ondas para julgar agora.",
+      "Não há onda sem julgamento esperando. Volte quando a próxima chegar, ou veja as ondas que já têm veredito.",
+      "Você ainda não está julgando.",
+      "Enviar link de redefinição",
+      "Esqueci a senha",
+      "Nova senha",
+      "Confirmar senha",
+      "Salvar senha",
+      "Voltar para entrar",
+      "Redefinir senha",
+      "Este link de redefinição está sem o token.",
+      "Pedir outro",
+      "Modalidade na sua divisão",
+      "Inscrever onda",
+      "Minhas ondas",
+      "Abrir o Lineup",
+    ];
+    const englishMarkup = [
+      html(createElement(JudgeFeed, { initial: idle, eye: null, locale: "en" })),
+      html(createElement(ForgotPasswordScreen, { locale: "en" })),
+      html(createElement(ResetPasswordScreen, { locale: "en", token: "" })),
+      html(
+        createElement(EntryForm, {
+          locale: "en",
+          themes: [{ slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
+          usedSlugs: [],
+          poolChoiceLabel: "Pool",
+        }),
+      ),
+      html(createElement(CalendarPage)),
+    ].join("\n");
+    for (const sentence of portugueseOnly) {
+      expect(englishMarkup, sentence).not.toContain(sentence);
+    }
+    for (const sentence of englishOnly) {
+      expect(markup, sentence).not.toContain(sentence);
+    }
+    expect(englishMarkup).toContain("No waves to judge right now.");
+    expect(englishMarkup).toContain("Forgot password");
+    expect(englishMarkup).toContain("Seven modalities");
+    expect(englishMarkup).toContain(copy("en").sendReset);
   });
 });
