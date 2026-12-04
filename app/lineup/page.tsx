@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { Icon, PlayGlyph } from "@/components/icons";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
+import { WaveClip } from "@/components/WaveClip";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip, illustrativeLabel, ViewSwitch } from "@/components/light-ui";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -209,7 +210,7 @@ export default async function LineupPage({
               <article key={entry.id}>
                 {access.publicVideo ? (
                   <Link href={`/videos/${entry.id}`} className="relative block aspect-video overflow-hidden rounded-xl bg-[#0b0d0e]">
-                    {src ? <video className="h-full w-full object-cover" src={src} muted playsInline preload="metadata" /> : null}
+                    {src ? <WaveClip className="h-full w-full object-cover" src={src} preload="metadata" /> : null}
                     <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#c8ff3d] text-[#0b0d0e]">
                       <PlayGlyph className="h-5 w-5" />
                     </span>

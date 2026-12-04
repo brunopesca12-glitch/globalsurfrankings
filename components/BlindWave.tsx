@@ -1,3 +1,4 @@
+import { WaveClip } from "@/components/WaveClip";
 import { playbackFor } from "@/lib/playback";
 
 /**
@@ -30,9 +31,9 @@ export function BlindWave({
   if (playback.kind === "file") {
     return (
       <div className="aspect-video overflow-hidden bg-ocean">
-        <video className="h-full w-full" controls playsInline preload="metadata" src={mediaHref}>
+        <WaveClip className="h-full w-full" controls preload="metadata" src={mediaHref}>
           <a href={mediaHref}>Play {title}</a>
-        </video>
+        </WaveClip>
       </div>
     );
   }

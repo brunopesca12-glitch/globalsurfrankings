@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { RegisterForm } from "@/components/RegisterForm";
+import { agreementPieces } from "@/lib/agreement-label";
 import { BIRTH_DATE_MESSAGE, GUARDIAN_EMAIL_MESSAGE, birthIsoForAge, saoPauloToday } from "@/lib/age";
 import { COUNTRY_CODES, countryOptions } from "@/lib/countries";
 import { copy } from "@/lib/i18n";
@@ -41,6 +42,10 @@ const child = birthIsoForAge(10, today);
 
 function html(node: ReactNode): string {
   return renderToStaticMarkup(createElement(() => node));
+}
+
+function visible(markup: string): string {
+  return markup.replace(/<[^>]+>/g, "");
 }
 
 function form(props: { minAge: 0 | 13 | 18; locale?: "en" | "pt"; initialState?: FormState }) {
@@ -200,7 +205,7 @@ describe("sign-up form", () => {
     expect(country).not.toMatch(/<option[^>]*value="BR"[^>]*selected/);
     expect(page).not.toMatch(/<input[^>]*name="country"/);
     expect(page).not.toContain('name="guardianEmail"');
-    expect(page).toContain("I agree to the Terms of Use and Privacy Policy.");
+    expect(visible(page)).toContain("I agree to the Terms of Use and Privacy Policy.");
     expect(page).not.toContain(copy("en").tickAgain);
     expect(page).not.toContain(copy("en").genderRequired);
     expect(block(page, "password")).not.toContain("value=");
@@ -233,8 +238,8 @@ describe("sign-up form", () => {
     expect(rulesAt).toBeLessThan(termsAt);
     expect(page).not.toMatch(/type="checkbox"[^>]*checked/);
     expect(page.match(/type="checkbox"/g)).toHaveLength(2);
-    expect(page).toContain("I agree to the competition rules.");
-    expect(page).toContain("I agree to the Terms of Use and Privacy Policy.");
+    expect(visible(page)).toContain("I agree to the competition rules.");
+    expect(visible(page)).toContain("I agree to the Terms of Use and Privacy Policy.");
   });
 
   it("shows the Portuguese duplicate-email message beside the email field", () => {
@@ -266,7 +271,7 @@ describe("sign-up form", () => {
     };
     const minorPage = form({ minAge: 13, initialState: minorState });
     expect(block(minorPage, "guardianEmail")).toContain('value="parent@example.com"');
-    expect(minorPage).toContain("I acknowledge that a parent or guardian accepts the Terms of Use and the Privacy Policy for this account.");
+    expect(visible(minorPage)).toContain("I acknowledge that a parent or guardian accepts the Terms of Use and the Privacy Policy for this account.");
     expect(selectInner(minorPage, "sex")).toContain("Men");
     expect(selectInner(minorPage, "country")).toContain("Brazil");
     expect(block(minorPage, "birthDate")).toContain(`value="${minor}"`);
@@ -332,8 +337,8 @@ describe("sign-up form", () => {
     expect(messageAt).toBeLessThan(rulesAt);
     expect(block(page, "displayName")).toContain('value="Reef Costa"');
     expect(block(page, "password")).not.toContain("value=");
-    expect(page).toContain("I agree to the competition rules.");
-    expect(page).toContain("I agree to the Terms of Use and Privacy Policy.");
+    expect(visible(page)).toContain("I agree to the competition rules.");
+    expect(visible(page)).toContain("I agree to the Terms of Use and Privacy Policy.");
   });
 
   it("shows the Portuguese gender and country refusals under the fields", () => {
@@ -377,6 +382,89 @@ describe("sign-up form", () => {
       expect(selectedValue(page, "sex")).toBe("W");
       expect(selectedValue(page, "country")).toBe("PT");
       expect(page).not.toMatch(/type="checkbox"[^>]*checked/);
+    }
+  });
+
+  it("toggles from the agreement text and links only the document name", () => {
+    const adult = form({ minAge: 13 });
+    const minorPage = form({
+      minAge: 13,
+      initialState: { error: null, values: { ...kept, birthDate: minor } },
+    });
+    const pt = form({ minAge: 13, locale: "pt" });
+    const ptMinor = form({
+      minAge: 13,
+      locale: "pt",
+      initialState: { error: null, values: { ...kept, birthDate: minor } },
+    });
+    const names = new Set([
+      "competition rules",
+      "Terms of Use",
+      "Privacy Policy",
+      "regras da competição",
+      "Termos de uso",
+      "Política de privacidade",
+    ]);
+
+    for (const page of [adult, minorPage, pt, ptMinor]) {
+      expect(page.match(/type="checkbox"/g)).toHaveLength(2);
+      expect(page).toContain('name="rules"');
+      expect(page).toContain('name="terms"');
+      expect(page).toContain('id="signup-rules"');
+      expect(page).toContain('id="signup-terms"');
+      expect(page).toContain('for="signup-rules"');
+      expect(page).toContain('for="signup-terms"');
+      expect(page).toContain("min-h-14");
+      expect(page).toContain("min-h-12");
+      expect(page).toContain("min-w-12");
+      const labels = [...page.matchAll(/<label\b[^>]*>[\s\S]*?<\/label>/g)].map((match) => match[0]);
+      expect(labels.length).toBeGreaterThan(0);
+      for (const label of labels) expect(label).not.toContain("<a");
+      const anchors = [...page.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]);
+      expect(anchors.length).toBeGreaterThan(0);
+      for (const anchor of anchors) {
+        expect(anchor).toContain('target="_blank"');
+        expect(anchor).toContain('rel="noopener"');
+        expect(names.has(anchor.replace(/<[^>]+>/g, ""))).toBe(true);
+      }
+    }
+
+    expect(visible(adult)).toContain(copy("en").rulesBox);
+    expect(visible(adult)).toContain(copy("en").termsAdult);
+    expect(visible(minorPage)).toContain(copy("en").termsMinor);
+    expect(visible(pt)).toContain(copy("pt").rulesBox);
+    expect(visible(pt)).toContain(copy("pt").termsAdult);
+    expect(visible(ptMinor)).toContain(copy("pt").termsMinor);
+    expect(adult).toMatch(/<label\b[^>]*for="signup-rules"[^>]*>I agree to the <\/label>/);
+    expect(adult).toMatch(/<label\b[^>]*for="signup-terms"[^>]*>I agree to the <\/label>/);
+    expect(adult).toContain('href="/rules"');
+    expect(adult).toContain('href="/terms"');
+    expect(adult).toContain('href="/privacy"');
+    expect(minorPage).toContain('href="/terms"');
+    expect(minorPage).toContain('href="/privacy"');
+    expect(pt).toMatch(/<label\b[^>]*for="signup-rules"[^>]*>Concordo com as <\/label>/);
+    expect(pt).toContain('href="/pt/rules"');
+    expect(pt).toContain('href="/pt/terms"');
+    expect(pt).toContain('href="/pt/privacy"');
+    expect(readFileSync("components/RegisterForm.tsx", "utf8")).toContain("event.stopPropagation()");
+
+    for (const locale of ["en", "pt"] as const) {
+      for (const key of ["rulesBox", "termsAdult", "termsMinor"] as const) {
+        const sentence = copy(locale)[key];
+        const pieces = agreementPieces(sentence, locale);
+        expect(pieces.map((piece) => piece.text).join("")).toBe(sentence);
+        const links = pieces.filter((piece) => piece.kind === "link");
+        expect(links.length).toBeGreaterThan(0);
+        const plain = pieces
+          .filter((piece) => piece.kind === "text")
+          .map((piece) => piece.text)
+          .join("");
+        for (const name of names) expect(plain).not.toContain(name);
+        for (const link of links) {
+          expect(link.kind === "link" && names.has(link.text)).toBe(true);
+          expect(link.kind === "link" && link.href.startsWith(locale === "pt" ? "/pt/" : "/")).toBe(true);
+        }
+      }
     }
   });
 });

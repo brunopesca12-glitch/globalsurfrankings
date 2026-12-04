@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { castComparison, sealPlacement, undoComparison } from "@/app/actions/ballot";
+import { WaveClip } from "@/components/WaveClip";
 
 export function BallotDesk({
   ballotId,
@@ -73,12 +74,12 @@ export function BallotDesk({
       <div className={`mt-4 grid gap-4 ${mode === "compare" ? "md:grid-cols-2" : ""}`}>
         <figure className={mode === "compare" && side !== "drawn" ? "hidden md:block" : ""}>
           <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">New wave</figcaption>
-          <video key={`${ballotId}-drawn-${step}`} className="aspect-video w-full bg-ocean" controls playsInline preload="metadata" src={drawn} />
+          <WaveClip key={`${ballotId}-drawn-${step}`} className="aspect-video w-full bg-ocean" controls preload="metadata" src={drawn} />
         </figure>
         {mode === "compare" ? (
           <figure className={side !== "board" ? "hidden md:block" : ""}>
             <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">Wave already on the board</figcaption>
-            <video key={`${ballotId}-board-${step}`} className="aspect-video w-full bg-ocean" controls playsInline preload="metadata" src={board} />
+            <WaveClip key={`${ballotId}-board-${step}`} className="aspect-video w-full bg-ocean" controls preload="metadata" src={board} />
           </figure>
         ) : null}
       </div>

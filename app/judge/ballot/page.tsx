@@ -5,6 +5,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { saveRanking, undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { RankSet } from "@/components/RankSet";
+import { WaveClip } from "@/components/WaveClip";
 import { auth } from "@/lib/auth";
 import { hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
 import { canReverseSeal, ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
@@ -125,7 +126,7 @@ export default async function BallotPage({
         <p className="mt-4 text-lg text-ink/75">{only ? t.onlyBody : t.nothingBody}</p>
         {only ? (
           <form action={saveRanking} className="mt-8">
-            <video className="aspect-video w-full bg-ocean" controls playsInline preload="auto" src={only.src} />
+            <WaveClip className="aspect-video w-full bg-ocean" controls preload="auto" src={only.src} />
             <input type="hidden" name="ballotId" value={queue.ballot.id} />
             <input type="hidden" name="order" value={only.key} />
             <button className="mt-4 min-h-12 bg-ocean px-5 py-3 text-paper" type="submit">

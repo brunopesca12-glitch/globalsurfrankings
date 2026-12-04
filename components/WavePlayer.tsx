@@ -1,3 +1,4 @@
+import { WaveClip } from "@/components/WaveClip";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { playbackFor } from "@/lib/playback";
 
@@ -7,9 +8,9 @@ export function WavePlayer({ url, title }: { url: string; title: string }) {
   return (
     <div className="aspect-video overflow-hidden bg-black">
       {playback.kind === "file" ? (
-        <video className="h-full w-full" controls playsInline preload="metadata" src={fileSrc}>
+        <WaveClip className="h-full w-full" controls preload="metadata" src={fileSrc}>
           <a href={fileSrc}>Play {title}</a>
-        </video>
+        </WaveClip>
       ) : null}
       {playback.kind === "embed" ? (
         <iframe
