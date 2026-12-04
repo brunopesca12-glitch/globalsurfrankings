@@ -22,7 +22,7 @@ import { weekCloseSentence } from "@/lib/week-close-copy";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const metadata: Metadata = { title: "Enter a wave" };
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export default async function EnterPage() {
   const locale = await getLocale();
