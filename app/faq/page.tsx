@@ -4,12 +4,16 @@ import Link from "next/link";
 import { GuidePage } from "@/components/Guide";
 import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
+import { shareText } from "@/lib/page-meta";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
+
+const DESCRIPTION = "Short answers for sponsors, surfers, and judges on Global Surf Rankings, with links to the Terms and the Privacy Policy.";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Short answers for sponsors, surfers, and judges on Global Surf Rankings, with links to the Terms and the Privacy Policy.",
+  description: DESCRIPTION,
   alternates: languageAlternates("/faq"),
+  ...shareText("FAQ · GSR™", DESCRIPTION),
 };
 
 const GROUPS: { id: string; title: string; more: string; items: { q: string; a: string }[] }[] = [
