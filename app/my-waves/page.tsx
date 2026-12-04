@@ -9,13 +9,15 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
-import { judgingDutyLine, judgingHoldByEntry, judgingHoldCopy, judgingHoldHref } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine, judgingHoldByEntry, judgingHoldHref, waveDutyCounter } from "@/lib/entry-hold";
+import { appNow } from "@/lib/qa-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { shownSubmissionNote, submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
@@ -23,15 +25,15 @@ export const metadata: Metadata = { title: "My waves" };
 export default async function MyEntriesPage() {
   const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true },
   });
-  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (!account) return redirectToSignIn(locale);
   if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await getAthleteByUser(session.user.id);
-  if (!athlete) redirect("/profile");
+  if (!athlete) redirect(keepPtPath("/profile", locale));
 
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
@@ -40,6 +42,7 @@ export default async function MyEntriesPage() {
     judgingHoldByEntry(prisma, session.user.id),
     ensureWeeklyQueue(session.user.id),
   ]);
+  const hasWave = hasEntryThisWeek(athlete.entries);
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -60,7 +63,7 @@ export default async function MyEntriesPage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived }, locale)}</p>
+      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)}</p>
       <p className="mt-3">
         <Link href={keepPtPath("/enter", locale)} className="text-ocean">
           {t.enter}
@@ -76,7 +79,17 @@ export default async function MyEntriesPage() {
           const status = submissionStatus(entry, locale);
           const note = shownSubmissionNote(status.note, session.user.role === "ADMIN");
           const hold = judgingHolds.get(entry.id);
-          const judging = hold ? judgingHoldCopy(hold.remaining, locale, hold.waived) : null;
+          const judging = hold
+            ? waveDutyCounter({
+                isoYear: entry.isoYear,
+                isoWeek: entry.isoWeek,
+                remaining: hold.remaining,
+                waived: hold.waived,
+                hasWave,
+                locale,
+                now: appNow(),
+              })
+            : null;
           return (
           <li key={entry.id} className="border border-line bg-white px-4 py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -131,6 +144,7 @@ export default async function MyEntriesPage() {
             ) : judging && !hold?.waived ? (
               <p className="mt-2 text-sm text-ink/80">{judging.counter}</p>
             ) : null}
+            {judging?.countsFromMonday ? <p className="mt-2 text-sm text-ink/70">{t.countsFromMonday}</p> : null}
           </li>
           );
         })}

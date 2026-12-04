@@ -7,6 +7,8 @@ import { EDITIONS } from "@/lib/constitution";
 import { getHashtagBoard, listHashtags } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
 import { formatPoints, ordinal, sexLabel, verificationBadge } from "@/lib/format";
+import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { normalizeHashtag } from "@/lib/leaderboard";
 
@@ -19,6 +21,7 @@ export default async function HashboardPage({
   params: Promise<{ tag: string }>;
   searchParams: Promise<{ category?: string; sex?: string }>;
 }) {
+  const locale = await getLocale();
   const { tag: raw } = await params;
   const query = await searchParams;
   const tag = normalizeHashtag(decodeURIComponent(raw));
@@ -76,7 +79,7 @@ export default async function HashboardPage({
             {board.rows.length === 0 ? (
               <li className="px-3 py-6 text-sm text-ink/60">
                 Nobody with #{tag} on this board yet.{" "}
-                <Link href="/profile" className="text-ocean">
+                <Link href={keepPtPath("/profile", locale)} className="text-ocean">
                   Add it on your profile
                 </Link>{" "}
                 or{" "}

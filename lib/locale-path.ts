@@ -17,6 +17,7 @@ export const LOCALE_PATHS = [
   "/ranking",
   "/enter",
   "/my-waves",
+  "/profile",
 ] as const;
 
 export function barePath(path: string): string {
@@ -102,10 +103,54 @@ export function shouldSetAuthLocaleCookie(headerList: { get(name: string): strin
 }
 
 /**
- * Unsigned visits from a Portuguese page sign in on /pt.
- * A /pt path wins. The cookie and the referer cover /judge and /lineup, which have no /pt twin.
+ * The highest-quality tag in an Accept-Language header, or "" when the header is empty.
+ * Equal qualities keep the earlier tag, which is how the header ranks them.
  */
-export function signInHref(input: { pathname: string; cookie?: string | null; referer?: string | null }): string {
+export function preferredLanguageTag(header: string | null | undefined): string {
+  if (!header) return "";
+  let best = { tag: "", quality: -1, index: Number.POSITIVE_INFINITY };
+  header.split(",").forEach((part, index) => {
+    const [rawTag, ...params] = part.trim().split(";");
+    const tag = rawTag.trim().toLowerCase();
+    if (!tag) return;
+    const qParam = params.map((item) => item.trim()).find((item) => item.startsWith("q="));
+    const quality = qParam ? Number(qParam.slice(2)) : 1;
+    if (!Number.isFinite(quality) || quality <= 0) return;
+    if (quality > best.quality || (quality === best.quality && index < best.index)) {
+      best = { tag, quality, index };
+    }
+  });
+  return best.tag;
+}
+
+/** True when the visitor's preferred language is Portuguese. English stays the default. */
+export function prefersPortuguese(header: string | null | undefined): boolean {
+  const tag = preferredLanguageTag(header);
+  return tag === "pt" || tag.startsWith("pt-");
+}
+
+/**
+ * Locale for a URL with no /pt prefix. The gsr-locale cookie wins, then
+ * Accept-Language, then English. An explicit English cookie is not overridden
+ * by Accept-Language. This is the same order bare /enter uses for sign-in.
+ */
+export function barePathLocale(input: { cookie?: string | null; acceptLanguage?: string | null }): Locale {
+  if (input.cookie === "pt") return "pt";
+  if (input.cookie !== "en" && prefersPortuguese(input.acceptLanguage)) return "pt";
+  return "en";
+}
+
+/**
+ * Unsigned visits, and a stale session whose account row is gone, sign in on /pt
+ * when the path, the gsr-locale cookie, the referer, or Accept-Language says Portuguese.
+ * An explicit English cookie is not overridden by Accept-Language. Otherwise English.
+ */
+export function signInHref(input: {
+  pathname: string;
+  cookie?: string | null;
+  referer?: string | null;
+  acceptLanguage?: string | null;
+}): string {
   if (isPtPath(input.pathname) || input.cookie === "pt") return "/pt/sign-in";
   if (input.referer) {
     try {
@@ -114,6 +159,7 @@ export function signInHref(input: { pathname: string; cookie?: string | null; re
       return "/sign-in";
     }
   }
+  if (input.cookie !== "en" && prefersPortuguese(input.acceptLanguage)) return "/pt/sign-in";
   return "/sign-in";
 }
 
@@ -148,7 +194,7 @@ export function localeSwitchTarget(current: string, locale: Locale): string {
 
 /**
  * Keep a link inside /pt when that path has a Portuguese page.
- * A Portuguese screen whose URL has no /pt prefix (/judge, /lineup, /profile)
+ * A Portuguese screen whose URL has no /pt prefix (/judge, /lineup)
  * still counts: the cookie already selected Portuguese. Pages with no twin stay put.
  */
 export function localeHref(path: string, currentPath: string, locale: Locale = "en"): string {

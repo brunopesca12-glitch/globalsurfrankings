@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
@@ -40,13 +42,14 @@ export async function requestDataRights(_prev: RequestState, formData: FormData)
     });
   }
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   revalidatePath("/admin/privacy");
   return { error: null, sent: true };
 }
 
 export async function resolveDataRequest(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
+  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
   const id = String(formData.get("id") ?? "");
   const request = await prisma.dataRequest.findUnique({
     where: { id },

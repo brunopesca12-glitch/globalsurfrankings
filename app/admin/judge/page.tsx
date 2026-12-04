@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { openFreshBallot } from "@/app/actions/fresh-ballot";
 import { createInvite, setCollegeOverride } from "@/app/actions/invite";
 import { runVerdict, seatJudge } from "@/app/actions/judging";
@@ -27,7 +28,7 @@ export default async function DeskPage({
   }>;
 }) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   if (session.user.role !== "ADMIN") {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">

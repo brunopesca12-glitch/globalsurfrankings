@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { correctBirthDate } from "@/app/actions/profile";
 import { qaOverrideBirthDate } from "@/app/actions/qa-harness";
 import { resolveDataRequest } from "@/app/actions/privacy-request";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Privacy requests" };
 
 export default async function PrivacyDeskPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   if (session.user.role !== "ADMIN") {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">

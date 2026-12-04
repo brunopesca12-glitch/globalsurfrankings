@@ -20,6 +20,8 @@ export type VoteResult = {
   card: FeedCard;
   eye: EyeSnapshot | null;
   commitId: string | null;
+  /** The seal was refused because that wave's judging week has closed. */
+  closed?: boolean;
 };
 
 const EMPTY_EYE: EyeSnapshot = {
@@ -50,6 +52,9 @@ export async function voteLive(ballotId: string, side: "left" | "right"): Promis
   clearLegacyWatch(jar);
   const watched = jar.getAll() as WatchCookie[];
   const outcome = await applyBallotComparison(session.user.id, ballotId, comparison, watched);
+  if (outcome === "closed") {
+    return { ok: false, sealed: false, correct: null, closed: true, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
+  }
   if (outcome === "rejected") {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }
@@ -74,6 +79,9 @@ export async function voteSeat(ballotId: string): Promise<VoteResult> {
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
+  if (outcome === "closed") {
+    return { ok: false, sealed: false, correct: null, closed: true, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
+  }
   if (outcome !== "sealed") {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };
   }

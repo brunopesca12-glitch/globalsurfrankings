@@ -27,7 +27,7 @@ vi.mock("next/link", () => ({
     createElement("a", { href, className }, children),
 }));
 
-const idle = { kind: "idle" as const, pending: 0 };
+const idle = { kind: "idle" as const, pending: 0, remaining: 0, waived: false, hasWave: false };
 
 function html(locale: Locale): string {
   return renderToStaticMarkup(createElement(JudgeFeed, { initial: idle, eye: null, locale }));
@@ -115,6 +115,34 @@ describe("idle judge screen", () => {
       expect(lineupLink).toContain('href="/lineup"');
       expect(lineupLink).not.toContain("min-h-12");
       expect(lineupLink).not.toContain("bg-[#c8ff3d]");
+      expect(markup).not.toContain(t === enCopy ? "your waves are in the pile" : "suas ondas entraram na pilha");
+      expect(markup).toContain(t === enCopy ? "3 of 3" : "3 de 3");
     }
+  });
+
+  it("shows the pile phrase on /judge only when this week has a wave", () => {
+    const withWave = renderToStaticMarkup(
+      createElement(JudgeFeed, {
+        initial: { kind: "idle", pending: 0, remaining: 0, waived: false, hasWave: true },
+        eye: null,
+        locale: "en",
+      }),
+    );
+    const without = renderToStaticMarkup(
+      createElement(JudgeFeed, {
+        initial: { kind: "idle", pending: 0, remaining: 0, waived: false, hasWave: false },
+        eye: null,
+        locale: "pt",
+      }),
+    );
+    expect(withWave).toContain("3 of 3 — your waves are in the pile");
+    expect(without).toContain("3 de 3");
+    expect(without).not.toContain("suas ondas entraram na pilha");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain(
+      "judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)",
+    );
+    expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain(
+      "judgingDutyLine({ remaining, waived, hasWave }, locale)",
+    );
   });
 });

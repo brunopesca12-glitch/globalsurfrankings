@@ -39,9 +39,13 @@ vi.mock("@/lib/auth", () => ({
   auth: async () => gate.session,
 }));
 
-vi.mock("@/lib/locale", () => ({
-  getLocale: async () => gate.locale,
-}));
+vi.mock("@/lib/locale", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/locale")>();
+  return {
+    ...actual,
+    getLocale: async () => gate.locale,
+  };
+});
 
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -103,7 +107,7 @@ describe("deleted account session", () => {
     expect(authSource).toMatch(/return rejectDeletedUserToken\(/);
     expect(authSource).toContain("prisma.user.findUnique");
     for (const file of ["app/profile/page.tsx", "app/enter/page.tsx", "app/my-waves/page.tsx"]) {
-      expect(readFileSync(file, "utf8")).toContain('if (!account) redirect(keepPtPath("/sign-in", locale));');
+      expect(readFileSync(file, "utf8")).toContain("if (!account) return redirectToSignIn(locale);");
     }
   });
 

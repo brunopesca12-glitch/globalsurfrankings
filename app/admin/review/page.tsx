@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
@@ -19,7 +20,7 @@ export default async function ReviewPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   if (session.user.role !== "ADMIN") {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { redirectToSignIn, redirectKeepingLocale } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/category";
@@ -14,6 +16,7 @@ import { eraseAccount } from "@/lib/erasure";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { slugify } from "@/lib/slug";
+import { profileCountryUpdate } from "@/lib/profile-asks";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type ProfileState = { error: string | null; saved: boolean };
@@ -30,7 +33,6 @@ const profileSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
   city: z.string().trim().max(80),
   club: z.string().trim().max(80),
-  country: z.string().trim().regex(/^[A-Za-z]{2}$/),
   bio: z.string().trim().max(280),
   hashtags: z.string().max(200),
   walletNetwork: z.string().optional(),
@@ -48,7 +50,6 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     displayName: formData.get("displayName"),
     city: String(formData.get("city") ?? ""),
     club: String(formData.get("club") ?? ""),
-    country: formData.get("country"),
     bio: String(formData.get("bio") ?? ""),
     hashtags: String(formData.get("hashtags") ?? ""),
     walletNetwork: String(formData.get("walletNetwork") ?? ""),
@@ -68,6 +69,20 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   });
   if (account?.accountStatus === "PENDING_GUARDIAN") {
     return { error: say(locale, "Your guardian has not accepted yet.", "Seu responsável ainda não aceitou."), saved: false };
+  }
+  // The adult form shows nickname, city, club, hashtags, and a note. Country is not on that
+  // form once signup stored one, and sex is never on it. A private profile shows none of
+  // country, city, club, note, or hashtags. Posted copies of those are ignored.
+  const country = profileCountryUpdate({
+    publicProfile: access.publicProfile,
+    existing: athlete.country,
+    submitted: formData.get("country") == null ? null : String(formData.get("country")),
+  });
+  if (country == null) {
+    return {
+      error: say(locale, "Select a country.", "Selecione um país."),
+      saved: false,
+    };
   }
   const displayName = access.publicProfile ? parsed.data.displayName : minorNickname(parsed.data.displayName);
   if (!displayName) {
@@ -101,7 +116,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
       displayName,
       city: access.publicProfile ? parsed.data.city || null : null,
       club: access.publicProfile ? parsed.data.club || null : null,
-      country: parsed.data.country.toUpperCase(),
+      country,
       bio: access.publicProfile ? parsed.data.bio || null : null,
       hashtags,
       ...(saveWallet
@@ -121,6 +136,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   });
 
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   revalidatePath(`/athlete/${athlete.slug}`);
   return { error: null, saved: true };
 }
@@ -154,21 +170,46 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     publicOptIn: user.publicOptIn,
   });
 
-  const parsed = completeSchema.safeParse({
-    sex: formData.get("sex"),
-    country: formData.get("country"),
-    city: String(formData.get("city") ?? ""),
-    club: String(formData.get("club") ?? ""),
-  });
-  if (!parsed.success) {
-    return {
-      error: say(
-        locale,
-        "Choose a gender division (Men / Women) and a two-letter country.",
-        "Escolha uma divisão de gênero (Masculino / Feminino) e um código de país de duas letras.",
-      ),
-      saved: false,
-    };
+  let sex: "M" | "W";
+  let country = "";
+  let city: string | null = null;
+  let club: string | null = null;
+  if (access.publicProfile) {
+    const parsed = completeSchema.safeParse({
+      sex: formData.get("sex"),
+      country: formData.get("country"),
+      city: String(formData.get("city") ?? ""),
+      club: String(formData.get("club") ?? ""),
+    });
+    if (!parsed.success) {
+      return {
+        error: say(
+          locale,
+          "Choose a gender division (Men / Women) and a two-letter country.",
+          "Escolha uma divisão de gênero (Masculino / Feminino) e um código de país de duas letras.",
+        ),
+        saved: false,
+      };
+    }
+    sex = parsed.data.sex;
+    country = parsed.data.country.toUpperCase();
+    city = parsed.data.city || null;
+    club = parsed.data.club || null;
+  } else {
+    const posted = formData.get("sex");
+    if (posted !== "M" && posted !== "W") {
+      return {
+        error: say(
+          locale,
+          "Choose a gender division (Men / Women).",
+          "Escolha a divisão de gênero (Masculino / Feminino).",
+        ),
+        saved: false,
+      };
+    }
+    // Under 18 the form does not ask for country, city, club, a note, or hashtags.
+    // A posted value is ignored. Country stays blank until a public profile can save one.
+    sex = posted;
   }
 
   const base = slugify(user.name);
@@ -179,11 +220,11 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
       userId: user.id,
       displayName: user.name,
       slug,
-      sex: parsed.data.sex,
+      sex,
       birthDate: user.birthDate,
-      country: parsed.data.country.toUpperCase(),
-      city: access.publicProfile ? parsed.data.city || null : null,
-      club: access.publicProfile ? parsed.data.club || null : null,
+      country,
+      city,
+      club,
       verification: "VERIFIED",
       hashtags: [],
       judgingDutyCurrent: true,
@@ -198,13 +239,14 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     },
   });
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   return { error: null, saved: true };
 }
 
 /** Desk correction of a date of birth. The athlete's own form cannot do this. */
 export async function correctBirthDate(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
+  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const proposed = String(formData.get("birthDate") ?? "");
   const reason = String(formData.get("reason") ?? "");
@@ -261,17 +303,18 @@ export async function correctBirthDate(formData: FormData) {
   }
   revalidatePath("/admin/privacy");
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   redirect("/admin/privacy?saved=birth");
 }
 
 export async function optInPublicProfile(): Promise<void> {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { birthDate: true, signedUpMinor: true, accountStatus: true, athlete: { select: { birthDate: true } } },
   });
-  if (!user || user.accountStatus !== "ACTIVE") redirect("/profile");
+  if (!user || user.accountStatus !== "ACTIVE") redirectKeepingLocale("/profile", await getLocale());
   const birth = user.athlete?.birthDate ?? user.birthDate;
   const access = athleteAccess({
     birthDate: birth,
@@ -279,8 +322,9 @@ export async function optInPublicProfile(): Promise<void> {
     signedUpMinor: user.signedUpMinor,
     publicOptIn: false,
   });
-  if (access.band !== "18+") redirect("/profile");
+  if (access.band !== "18+") redirectKeepingLocale("/profile", await getLocale());
   await prisma.user.update({ where: { id: session.user.id }, data: { publicOptIn: true } });
   revalidatePath("/profile");
-  redirect("/profile");
+  revalidatePath("/pt/profile");
+  redirectKeepingLocale("/profile", await getLocale());
 }

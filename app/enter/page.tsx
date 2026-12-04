@@ -16,6 +16,7 @@ import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 import { weekCloseSentence } from "@/lib/week-close-copy";
 
@@ -25,15 +26,15 @@ export const maxDuration = 60;
 export default async function EnterPage() {
   const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (!account) return redirectToSignIn(locale);
   if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
-  if (!athlete) redirect("/profile");
+  if (!athlete) redirect(keepPtPath("/profile", locale));
   const access = athleteAccess({
     birthDate: athlete.birthDate,
     accountStatus: account?.accountStatus ?? "ACTIVE",
