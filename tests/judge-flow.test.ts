@@ -10,7 +10,8 @@ const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `flow-test-${Date.now()}`;
-const openWeek = judgingWeek(new Date());
+const TEST_NOW = new Date("2040-06-15T15:00:00.000Z");
+const openWeek = judgingWeek(TEST_NOW);
 
 async function ensureSeason() {
   if (!prisma) return;
@@ -49,7 +50,7 @@ async function ensureSeason() {
 describe.skipIf(!local)("judge assignment on a local database", () => {
   const previousNow = process.env.GSR_TEST_NOW;
   beforeAll(() => {
-    process.env.GSR_TEST_NOW = "2040-06-15T15:00:00.000Z";
+    process.env.GSR_TEST_NOW = TEST_NOW.toISOString();
   });
   afterAll(async () => {
     if (previousNow == null) delete process.env.GSR_TEST_NOW;
@@ -146,7 +147,7 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
     const order = ballots.map((card) => card.key).join(",");
     expect(await saveRankingOrder(judge.id, desk.ballot!.id, order)).toBe("rejected");
     const secret = watchSecret();
-    const servedAt = Date.now() - 20_000;
+    const servedAt = TEST_NOW.getTime() - 20_000;
     const map = new Map<string, string>();
     const store: WatchJar = {
       get(name) {
