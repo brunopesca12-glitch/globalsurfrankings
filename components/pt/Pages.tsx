@@ -13,7 +13,7 @@ export function PtTerms() {
       <p>{draft}</p>
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Termos de uso</h1>
-      <p className="mt-4 text-sm text-ink/60">Versão 2026-12-01. Estes termos regem gsr.surf e globalsurfrankings.com.</p>
+      <p className="mt-4 text-sm text-ink/60">Versão 2026-12-04. Estes termos regem gsr.surf e globalsurfrankings.com.</p>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">O serviço</h2>
