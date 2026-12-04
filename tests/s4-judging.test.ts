@@ -189,13 +189,11 @@ describe("E and F seal count", () => {
   });
 });
 
-describe("G athlete quota", () => {
-  it("keeps the quota on waves while Art. 17 does not define a distinct-athlete count", () => {
-    const constitution = readFileSync("lib/constitution.ts", "utf8");
-    const page = readFileSync("app/constitution/page.tsx", "utf8");
-    expect(constitution).toContain("Placements of other athletes' waves");
-    expect(constitution).not.toContain("distinct athletes");
-    expect(page).toContain("will be published on this page");
+describe("G wave quota", () => {
+  it("counts two waves from the same other athlete as 2", () => {
+    // Constitution S1, Art. 17, l.144: placed at least "3 waves of other athletes" that same week.
+    // l.146 repeats "judging at least 3 waves of other athletes".
+    // The quota is 3 waves of anyone other than the judge, even if two are from the same athlete.
     const at = midweek;
     expect(
       placementsInWeek(
