@@ -17,6 +17,7 @@ import { HomeExplainer } from "@/components/HomeExplainer";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { seasonStatus } from "@/lib/season-status";
 import { TERMS_VERSION } from "@/lib/legal";
+import { weekCloseSentence } from "@/lib/week-close-copy";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -225,6 +226,21 @@ describe("public audience pages", () => {
     expect(enter).toContain("t.recordHint");
     expect(enter).toContain("Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)");
     expect(enter).toContain("t.oneWaveWeek");
+    const enClose = "Entries for this week close Sunday at 20:59, Brasília time.";
+    expect(weekCloseSentence("en")).toBe(enClose);
+    expect(weekCloseSentence("en")).not.toMatch(/\d{4}-W\d{2}/);
+    expect(weekCloseSentence("en")).not.toContain("UTC");
+    const detailsAt = enter.indexOf("<details");
+    expect(enter.indexOf("weekCloseSentence(locale)")).toBeGreaterThan(-1);
+    expect(enter.indexOf("weekCloseSentence(locale)")).toBeLessThan(detailsAt);
+    expect(enter.slice(0, detailsAt)).not.toContain("UTC");
+    expect(enter.slice(detailsAt)).toContain("Monday 00:00 UTC");
+    expect(enter.slice(detailsAt)).toContain("{weekCode}");
+    expect(enter).toContain('data-iso-week={fact.icon === "week" ? weekCode : undefined}');
+    expect(enter).toContain("dateTime={closeAt}");
+    expect(enter).toContain("dateTime={weekCode}");
+    expect(enter).not.toContain("t.thisWeek");
+    expect(enter).not.toContain("`${t.thisWeek} ${weekCode}`");
     expect(enter).toContain('href="/judge/ballot"');
     expect(enter).toContain("afterStepOne");
     expect(form).toContain("min-h-12 w-full");

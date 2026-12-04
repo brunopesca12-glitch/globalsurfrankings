@@ -11,12 +11,13 @@ import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
-import { isoWeek } from "@/lib/iso-week";
+import { isoWeek, isoWeekBounds, weekKey } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
+import { weekCloseSentence } from "@/lib/week-close-copy";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 60;
@@ -41,7 +42,8 @@ export default async function EnterPage() {
 
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
-  const today = utcCalendarDay(new Date());
+  const now = new Date();
+  const today = utcCalendarDay(now);
   const themes = visibleModalities(
     themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
@@ -53,7 +55,7 @@ export default async function EnterPage() {
       oceanOnly: theme.oceanOnly,
     }));
   const queue = await ensureWeeklyQueue(session.user.id);
-  const week = isoWeek(new Date());
+  const week = isoWeek(now);
   const used = await prisma.entry.findMany({
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
     select: { theme: { select: { slug: true } } },
@@ -67,11 +69,12 @@ export default async function EnterPage() {
     name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
   }));
 
-  const weekCode = `${week.isoYear}-W${String(week.isoWeek).padStart(2, "0")}`;
+  const weekCode = weekKey(week.isoYear, week.isoWeek);
+  const closeAt = isoWeekBounds(now).end.toISOString();
   const facts = [
     { icon: "wave", text: t.oneWaveWeek },
     { icon: "video", text: t.recordLimit },
-    { icon: "week", text: `${t.thisWeek} ${weekCode}` },
+    { icon: "week", text: weekCloseSentence(locale) },
   ] as const;
 
   return (
@@ -79,9 +82,13 @@ export default async function EnterPage() {
       <h1 className="font-serif text-3xl">{t.enterTitle}</h1>
       <ul className="mt-3 space-y-1 text-sm">
         {facts.map((fact) => (
-          <li key={fact.icon} className="flex items-center gap-2">
+          <li
+            key={fact.icon}
+            className="flex items-center gap-2"
+            data-iso-week={fact.icon === "week" ? weekCode : undefined}
+          >
             <FactIcon name={fact.icon} />
-            <span>{fact.text}</span>
+            {fact.icon === "week" ? <time dateTime={closeAt}>{fact.text}</time> : <span>{fact.text}</span>}
           </li>
         ))}
       </ul>
@@ -92,7 +99,7 @@ export default async function EnterPage() {
           {locale === "pt"
             ? "Semana atual, de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00)"
             : "Current week, from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00)"}
-          : {week.isoYear}-W{String(week.isoWeek).padStart(2, "0")}.
+          : <time dateTime={weekCode}>{weekCode}</time>.
         </p>
       </details>
       <div className="mt-4">
