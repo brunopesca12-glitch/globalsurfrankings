@@ -7,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import CalendarPage from "@/app/calendar/page";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "@/components/PasswordScreens";
+import { InsertDemo } from "@/components/InsertDemo";
+import { PlaceBoard } from "@/components/PlaceBoard";
 import { EntryForm } from "@/components/Forms";
 import { JudgeFeed } from "@/components/DuelStage";
 import { POST } from "@/app/api/locale/route";
@@ -44,6 +46,10 @@ vi.mock("@/app/actions/review", () => ({
 
 vi.mock("@/app/actions/entry", () => ({
   submitEntry: async () => ({ error: null }),
+}));
+
+vi.mock("@/app/actions/ballot", () => ({
+  placeWave: async () => undefined,
 }));
 
 vi.mock("next-auth", () => ({
@@ -302,12 +308,25 @@ describe("Portuguese screens do not render English-only copy", () => {
     "Title in your division",
     "My waves",
     "Open The Lineup",
+    "Place this wave in your list.",
+    "Place above this wave",
+    "Place a wave in the list.",
+    "One new wave. Put it above the worse ones and below the better ones.",
   ];
 
   it("fails when a Portuguese judge, enter, or password screen shows those sentences", () => {
     const idle = { kind: "idle" as const, pending: 0, remaining: 0, waived: false, hasWave: false };
+    const board = {
+      ballotId: "ballot-1",
+      incomingSrc: "/demo-waves/ocean.mp4",
+      eventLine: "Best Tube",
+      tiles: [{ rank: 1, entryId: "entry-1", src: "/demo-waves/sand.mp4" }],
+      counter: "1 de 3",
+    };
     const markup = [
       html(createElement(JudgeFeed, { initial: idle, eye: null, locale: "pt" })),
+      html(createElement(PlaceBoard, { ...board, counter: "1 de 3", locale: "pt" })),
+      html(createElement(InsertDemo, { locale: "pt" })),
       html(createElement(ForgotPasswordScreen, { locale: "pt" })),
       html(createElement(ResetPasswordScreen, { locale: "pt", token: "" })),
       html(
@@ -329,6 +348,9 @@ describe("Portuguese screens do not render English-only copy", () => {
     expect(markup).toContain(copy("pt").sendReset);
     expect(markup).toContain(copy("pt").resetTitle);
     expect(markup).toContain(copy("pt").enterWave);
+    expect(markup).toContain(copy("pt").listTitle);
+    expect(markup).toContain(copy("pt").demoTitle);
+    expect(markup).toContain(copy("pt").placeAboveThis);
     expect(markup).not.toContain(copy("en").notJudging);
     expect(copy("pt").notJudging).not.toBe(copy("en").notJudging);
     expect(copy("pt").myWaves).not.toBe(copy("en").myWaves);
@@ -350,9 +372,15 @@ describe("Portuguese screens do not render English-only copy", () => {
       "Inscrever onda",
       "Minhas ondas",
       "Abrir o Lineup",
+      "Coloque esta onda na sua lista.",
+      "Coloque acima desta onda",
+      "Coloque uma onda na lista.",
+      "Uma onda nova. Coloque acima das piores e abaixo das melhores.",
     ];
     const englishMarkup = [
       html(createElement(JudgeFeed, { initial: idle, eye: null, locale: "en" })),
+      html(createElement(PlaceBoard, { ...board, counter: "1 of 3", locale: "en" })),
+      html(createElement(InsertDemo, { locale: "en" })),
       html(createElement(ForgotPasswordScreen, { locale: "en" })),
       html(createElement(ResetPasswordScreen, { locale: "en", token: "" })),
       html(
@@ -375,5 +403,9 @@ describe("Portuguese screens do not render English-only copy", () => {
     expect(englishMarkup).toContain("Forgot password");
     expect(englishMarkup).toContain("Seven modalities");
     expect(englishMarkup).toContain(copy("en").sendReset);
+    expect(englishMarkup).toContain(copy("en").listTitle);
+    expect(englishMarkup).toContain(copy("en").demoTitle);
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("locale={locale}");
+    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
   });
 });
