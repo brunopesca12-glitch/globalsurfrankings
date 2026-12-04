@@ -10,7 +10,10 @@ describe("localeHref", () => {
     expect(localeHref("/sign-in", "/pt")).toBe("/pt/sign-in");
     expect(localeHref("/sign-up", "/pt")).toBe("/pt/sign-up");
     expect(localeHref("/my-waves", "/pt")).toBe("/pt/my-waves");
-    // /judge, /lineup, and /profile keep Portuguese through the cookie, not a /pt prefix.
+    expect(localeHref("/profile", "/pt")).toBe("/pt/profile");
+    expect(localeHref("/profile", "/pt", "pt")).toBe("/pt/profile");
+    expect(localeHref("/profile", "/judge", "pt")).toBe("/pt/profile");
+    // /judge and /lineup keep Portuguese through the cookie, not a /pt prefix.
     expect(localeHref("/ranking", "/judge", "pt")).toBe("/pt/ranking");
     expect(localeHref("/about", "/lineup", "pt")).toBe("/pt/about");
     expect(localeHref("/", "/profile", "pt")).toBe("/pt");
@@ -20,11 +23,9 @@ describe("localeHref", () => {
   it("keeps the current URL when that screen has no Portuguese page", () => {
     expect(localeHref("/judge", "/pt")).toBe("/judge");
     expect(localeHref("/lineup", "/pt")).toBe("/lineup");
-    expect(localeHref("/profile", "/pt", "pt")).toBe("/profile");
-    expect(localeHref("/profile", "/judge", "pt")).toBe("/profile");
     expect(localeHref("/judge", "/profile", "pt")).toBe("/judge");
     expect(localeHref("/videos", "/pt")).toBe("/videos");
-    expect(localeHref("/profile", "/pt")).not.toBe("/pt/profile");
+    expect(localeHref("/judge", "/pt")).not.toBe("/pt/judge");
   });
 
   it("leaves an English page on English URLs", () => {

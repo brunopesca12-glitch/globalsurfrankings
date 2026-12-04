@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { saveRanking, undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { RankSet } from "@/components/RankSet";
@@ -13,7 +14,6 @@ import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } fro
 import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Place the wave" };
 
@@ -24,7 +24,7 @@ export default async function BallotPage({
 }) {
   const session = await auth();
   const locale = await getLocale();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);

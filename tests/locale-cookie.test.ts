@@ -32,6 +32,10 @@ describe("locale cookie", () => {
     expect(localeSwitchTarget("/my-waves", "pt")).toBe("/pt/my-waves");
     expect(localeSwitchTarget("/pt/my-waves", "en")).toBe("/my-waves");
     expect(keepPtPath("/my-waves", "pt")).toBe("/pt/my-waves");
+    expect(keepPtPath("/profile", "pt")).toBe("/pt/profile");
+    expect(keepPtPath("/profile", "en")).toBe("/profile");
+    expect(localeSwitchTarget("/profile", "pt")).toBe("/pt/profile");
+    expect(localeSwitchTarget("/pt/profile", "en")).toBe("/profile");
   });
 
   it("sets the cookie only from the language switcher", async () => {
@@ -77,6 +81,12 @@ describe("sign-in locale", () => {
     expect(signInHref({ pathname: "/judge", referer: "https://gsr.surf/pt" })).toBe("/pt/sign-in");
     expect(signInHref({ pathname: "/judge" })).toBe("/sign-in");
     expect(signInHref({ pathname: "/lineup", cookie: "pt" })).toBe("/pt/sign-in");
+    expect(signInHref({ pathname: "/enter", cookie: "pt" })).toBe("/pt/sign-in");
+    expect(signInHref({ pathname: "/enter" })).toBe("/sign-in");
+    expect(signInHref({ pathname: "/enter", acceptLanguage: "pt-BR,pt;q=0.9,en;q=0.8" })).toBe("/pt/sign-in");
+    expect(signInHref({ pathname: "/enter", acceptLanguage: "en-US,en;q=0.9,pt;q=0.8" })).toBe("/sign-in");
+    expect(signInHref({ pathname: "/enter", cookie: "en", acceptLanguage: "pt-BR" })).toBe("/sign-in");
+    expect(signInHref({ pathname: "/enter", cookie: "en", referer: "https://gsr.surf/pt" })).toBe("/pt/sign-in");
     expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("rememberAuthLocale");
     expect(readFileSync("app/actions/guardian.ts", "utf8")).not.toContain('formData.get("locale")');
     expect(readFileSync("app/guardian/manage/page.tsx", "utf8")).toContain("guardianDeleteConfirm");

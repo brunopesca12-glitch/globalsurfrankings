@@ -39,3 +39,8 @@ export function countryOptions(locale: Locale): CountryOption[] {
   cache.set(locale, options);
   return options;
 }
+
+export function countryName(code: string, locale: Locale): string {
+  const name = countryOptions(locale).find((item) => item.code === code.toUpperCase())?.name;
+  return name ?? code;
+}

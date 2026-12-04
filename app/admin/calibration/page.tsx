@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { castKeyVote, createCalibrationDuel, markCalibrationPro } from "@/app/actions/calibration";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
@@ -16,7 +17,7 @@ export default async function CalibrationPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const me = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { role: true, calibrationPro: true },

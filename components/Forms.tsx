@@ -79,7 +79,21 @@ export function BirthDateField({ minAge }: { minAge: MinimumAge }) {
   );
 }
 
-export function CompleteProfileForm({ privateProfile = false, locale = "en" }: { privateProfile?: boolean; locale?: Locale }) {
+export function CompleteProfileForm({
+  privateProfile = false,
+  locale = "en",
+  askSex = true,
+  askCountry = true,
+  sex = "",
+  country = "",
+}: {
+  privateProfile?: boolean;
+  locale?: Locale;
+  askSex?: boolean;
+  askCountry?: boolean;
+  sex?: "M" | "W" | "";
+  country?: string;
+}) {
   const [state, action, pending] = useActionState(completeAthleteProfile, { error: null, saved: false } satisfies ProfileState);
   const t = copy(locale);
   return (
@@ -87,17 +101,25 @@ export function CompleteProfileForm({ privateProfile = false, locale = "en" }: {
       <input type="hidden" name="locale" value={locale} />
       <ErrorNote message={signupRefusal(state.error, locale)} />
       {state.saved ? <p className="text-sm text-ocean">{t.profileSavedEnter}</p> : null}
-      <label className="block text-sm">
-        {t.gender}
-        <select className={field} name="sex" defaultValue="M">
-          <option value="M">{t.men}</option>
-          <option value="W">{t.women}</option>
-        </select>
-      </label>
-      <label className="block text-sm">
-        {t.country}
-        <input className={field} name="country" defaultValue="BR" maxLength={2} required />
-      </label>
+      {askSex ? (
+        <label className="block text-sm">
+          {t.gender}
+          <select className={field} name="sex" defaultValue={sex || "M"}>
+            <option value="M">{t.men}</option>
+            <option value="W">{t.women}</option>
+          </select>
+        </label>
+      ) : (
+        <input type="hidden" name="sex" value={sex} />
+      )}
+      {askCountry ? (
+        <label className="block text-sm">
+          {t.country}
+          <input className={field} name="country" defaultValue={country} maxLength={2} required />
+        </label>
+      ) : (
+        <input type="hidden" name="country" value={country} />
+      )}
       {privateProfile ? null : (
         <>
           <label className="block text-sm">
@@ -255,6 +277,7 @@ export function ProfileForm({
   showWallet = false,
   privateProfile = false,
   locale = "en",
+  askCountry = true,
 }: {
   displayName: string;
   city: string;
@@ -267,6 +290,7 @@ export function ProfileForm({
   showWallet?: boolean;
   privateProfile?: boolean;
   locale?: Locale;
+  askCountry?: boolean;
 }) {
   const [state, action, pending] = useActionState(updateProfile, { error: null, saved: false } satisfies ProfileState);
   const t = copy(locale);
@@ -297,10 +321,12 @@ export function ProfileForm({
           </label>
         </>
       )}
-      <label className="block text-sm">
-        {t.country}
-        <input className={field} name="country" defaultValue={country} maxLength={2} required />
-      </label>
+      {askCountry ? (
+        <label className="block text-sm">
+          {t.country}
+          <input className={field} name="country" defaultValue={country} maxLength={2} required />
+        </label>
+      ) : null}
       {privateProfile ? (
         <p className="text-xs text-ink/60">{t.privateFields}</p>
       ) : null}

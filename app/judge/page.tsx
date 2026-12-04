@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { JudgeFeed } from "@/components/DuelStage";
 import { currentEye } from "@/app/actions/feed";
 import { auth } from "@/lib/auth";
@@ -11,19 +11,18 @@ import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Judge" };
 
 export default async function JudgeHomePage() {
   const session = await auth();
   const locale = await getLocale();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: { seats: true, athlete: { select: { id: true } } },
   });
-  if (!user) redirect(keepPtPath("/sign-in", locale));
+  if (!user) return redirectToSignIn(locale);
   const t = copy(locale);
   if (user.bannedAt) {
     return (

@@ -30,7 +30,7 @@ export function LocaleHref({
   const path = usePathname() || "/";
   const locale = useActiveLocale();
   const dest = localeHref(href, path, locale);
-  // /judge, /lineup, and /profile have no /pt page. Remember Portuguese, then open the same URL.
+  // /judge and /lineup have no /pt page. Remember Portuguese, then open the same URL.
   if (isPtPath(path) && !isPtPath(dest)) {
     return (
       <form action="/api/locale" method="post" className="contents">

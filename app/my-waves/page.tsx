@@ -16,6 +16,7 @@ import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { shownSubmissionNote, submissionStatus } from "@/lib/submission-check";
 
 export const metadata: Metadata = { title: "My waves" };
@@ -23,15 +24,15 @@ export const metadata: Metadata = { title: "My waves" };
 export default async function MyEntriesPage() {
   const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true },
   });
-  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (!account) return redirectToSignIn(locale);
   if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await getAthleteByUser(session.user.id);
-  if (!athlete) redirect("/profile");
+  if (!athlete) redirect(keepPtPath("/profile", locale));
 
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();

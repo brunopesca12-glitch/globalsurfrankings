@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn, redirectKeepingLocale } from "@/lib/sign-in-redirect";
+import { keepPtPath } from "@/lib/locale-path";
 import { resendGuardianLink } from "@/app/actions/guardian";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -15,15 +16,16 @@ export default async function GuardianWaitingPage({
   searchParams: Promise<{ sent?: string; held?: string }>;
 }) {
   const query = await searchParams;
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect("/sign-in?callbackUrl=/guardian");
+  if (!session?.user) return redirectToSignIn(locale, "/guardian");
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true, name: true, guardian: { select: { email: true } } },
   });
-  if (!user) redirect("/sign-in");
-  if (user.accountStatus !== "PENDING_GUARDIAN") redirect("/profile");
-  const t = copy(await getLocale());
+  if (!user) return redirectToSignIn(locale);
+  if (user.accountStatus !== "PENDING_GUARDIAN") redirectKeepingLocale("/profile", locale);
+  const t = copy(locale);
   const body = t.guardianWaitingBody
     .replace("{name}", user.name)
     .replace("{email}", user.guardian?.email ?? t.guardianYourGuardian);
@@ -41,7 +43,7 @@ export default async function GuardianWaitingPage({
         </button>
       </form>
       <p className="mt-6 text-sm">
-        <Link href="/profile" className="text-ocean">
+        <Link href={keepPtPath("/profile", locale)} className="text-ocean">
           {t.guardianWaitingCheck}
         </Link>
       </p>

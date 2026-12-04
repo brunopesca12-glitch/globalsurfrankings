@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
@@ -10,7 +12,7 @@ import { assertQaHarness } from "@/lib/qa-clock";
 export async function qaOverrideBirthDate(formData: FormData) {
   assertQaHarness();
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
+  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const birth = String(formData.get("birthDate") ?? "");
   if (!email || !parseDateOnly(birth)) redirect("/admin/privacy?saved=qa");

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { setJudgeNamePublic } from "@/app/actions/judge-home";
 import { auth } from "@/lib/auth";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
@@ -10,7 +11,6 @@ import { entryWeekLabel } from "@/lib/season-clock";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { copy, longDatePt } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
 import { meanAbsoluteDeviation } from "@/lib/tribunal";
 
 export const metadata: Metadata = { title: "Judging history" };
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Judging history" };
 export default async function JudgeHistoryPage() {
   const session = await auth();
   const locale = await getLocale();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect("/judge");
