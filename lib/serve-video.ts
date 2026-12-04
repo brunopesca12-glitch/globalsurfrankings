@@ -14,7 +14,19 @@ function videoHeaders(mime: string, extra?: Record<string, string>): Headers {
   return headers;
 }
 
-function bytesResponse(bytes: Uint8Array, mime: string, rangeHeader: string | null): Response {
+/** Full bodies are streamed. A buffered function response is capped at 4.5 MB on Vercel. */
+function streamBytes(bytes: Uint8Array): ReadableStream<Uint8Array> {
+  const payload = new Uint8Array(bytes.byteLength);
+  payload.set(bytes);
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(payload);
+      controller.close();
+    },
+  });
+}
+
+export function videoBytesResponse(bytes: Uint8Array, mime: string, rangeHeader: string | null): Response {
   const range = byteRange(rangeHeader, bytes.byteLength);
   if (range === "invalid") {
     return new Response(null, {
@@ -23,7 +35,7 @@ function bytesResponse(bytes: Uint8Array, mime: string, rangeHeader: string | nu
     });
   }
   if (!range) {
-    return new Response(Buffer.from(bytes), {
+    return new Response(streamBytes(bytes), {
       status: 200,
       headers: videoHeaders(mime, { "Content-Length": String(bytes.byteLength) }),
     });
@@ -45,7 +57,7 @@ export async function serveStoredVideo(videoUrl: string, rangeHeader: string | n
   if (mediaId) {
     const media = await prisma.entryMedia.findUnique({ where: { entryId: mediaId } });
     if (!media) return null;
-    return bytesResponse(media.bytes, media.mimeType, rangeHeader);
+    return videoBytesResponse(media.bytes, media.mimeType, rangeHeader);
   }
   let current = videoUrl;
   try {

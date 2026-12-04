@@ -8,4 +8,7 @@ export const metadata: Metadata = {
   alternates: languageAlternates("/enter"),
 };
 
+// Same intake as /enter. Segment config is read from this file, not from the re-exported page.
+export const maxDuration = 300;
+
 export default Page;

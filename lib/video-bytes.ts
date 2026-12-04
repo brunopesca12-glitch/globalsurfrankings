@@ -93,14 +93,22 @@ export function entryMediaId(videoUrl: string): string | null {
   return match?.[1] ?? null;
 }
 
-/** null when the caller wants the whole body. "invalid" is a bad Range header. */
+/** null when the caller wants the whole body. "invalid" is a bad or unsatisfiable Range header. */
 export function byteRange(
   header: string | null,
   size: number,
 ): { start: number; end: number } | "invalid" | null {
   if (!header) return null;
-  const match = /^bytes=(\d+)-(\d*)$/.exec(header.trim());
-  if (!match || size <= 0) return "invalid";
+  const trimmed = header.trim();
+  if (size <= 0) return "invalid";
+  const suffix = /^bytes=-(\d+)$/.exec(trimmed);
+  if (suffix) {
+    const length = Number(suffix[1]);
+    if (!Number.isInteger(length) || length <= 0) return "invalid";
+    return { start: Math.max(0, size - length), end: size - 1 };
+  }
+  const match = /^bytes=(\d+)-(\d*)$/.exec(trimmed);
+  if (!match) return "invalid";
   const start = Number(match[1]);
   const end = match[2] ? Number(match[2]) : size - 1;
   if (!Number.isInteger(start) || !Number.isInteger(end) || start >= size || end < start) return "invalid";
