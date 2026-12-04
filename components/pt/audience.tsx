@@ -250,7 +250,6 @@ export function PtJudges() {
             Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você colocar pelo menos 3 ondas de outros atletas nessa semana. Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
           </p>
           <p>Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva.</p>
-          <p>Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.</p>
         </div>
       </section>
       <section className="mt-12">
@@ -500,7 +499,7 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você colocar pelo menos 3 ondas de outros atletas nessa semana. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03). Essa exigência é de 3 colocações. À parte, em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar. Uma comparação de verificação é um par de ondas cuja resposta já é
+          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você colocar pelo menos 3 ondas de outros atletas nessa semana. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03). Essa exigência é de 3 colocações. Uma comparação de verificação é um par de ondas cuja resposta já é
           conhecida. Ela não muda o lugar de um surfista. A página inicial oferece três comparações sem conta. Esse
           ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa

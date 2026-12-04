@@ -138,8 +138,11 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).not.toContain("domingo 21:00 a domingo 20:59");
     expect(pages[0]).not.toContain("20h59");
     expect(pages[2]).toContain("domingo às 23:59 (UTC−03)");
-    expect(pages[2]).toContain("Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
-    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). Essa exigência é de 3 colocações. À parte, em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
+    expect(pages[2]).not.toContain("32 comparações");
+    expect(pages[2]).not.toContain("44–49");
+    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). Essa exigência é de 3 colocações.");
+    expect(pages[5]).not.toContain("32 comparações");
+    expect(pages[5]).not.toContain("À parte");
     expect(pages[3]).toContain(IDENTITY_WHEN_PAID_PT);
     expect(pages[5]).toContain(IDENTITY_WHEN_PAID_PT);
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");

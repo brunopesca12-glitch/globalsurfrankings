@@ -168,7 +168,9 @@ describe("public audience pages", () => {
     );
     expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
-    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements. Separately, in an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
+    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements.");
+    expect(faq).not.toContain("32 comparisons");
+    expect(faq).not.toContain("Separately");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
     expect(judges).toContain("You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
