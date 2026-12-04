@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { cronAuthorized } from "@/lib/monday";
 import { eraseAccount } from "@/lib/erasure";
 import { OUTBOX_TTL_MS, abandonedUploadAgeMs } from "@/lib/cleanup";
+import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +33,13 @@ export async function GET(request: Request) {
   }
 
   let blobs = 0;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  const blobToken = blobReadWriteToken();
+  if (blobToken) {
     // Private originals only. The URL was never public. This deletes abandoned files after 24 hours.
-    const stored = await list({ prefix: "waves/" });
+    const stored = await list({ prefix: "waves/", token: blobToken });
     for (const blob of stored.blobs) {
       if (!abandonedUploadAgeMs(blob.uploadedAt, now)) continue;
-      await del(blob.url).catch(() => undefined);
+      await del(blob.url, { token: blobToken }).catch(() => undefined);
       blobs += 1;
     }
   }
