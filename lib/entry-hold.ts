@@ -2,7 +2,8 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
-import { judgingWeek, judgingWeekHasOpened, submissionWeek, weekKey } from "@/lib/iso-week";
+import { copy } from "@/lib/i18n";
+import { entryInOpenJudgingWeek, judgingHasClosed, judgingWeek, judgingWeekHasOpened, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
 import type { College } from "@/lib/median";
 import { canJudgeEntry, contestKey, dutyStatusLine, resolveSeatedCollege } from "@/lib/tribunal";
@@ -23,11 +24,19 @@ export const NO_WAVES_RELEASED = {
   pt: "Não há outras ondas para julgar agora, então sua onda foi liberada.",
 } as const;
 
-export type DutySeal = { sealedAt: Date; own: boolean };
+export type DutySeal = {
+  sealedAt: Date;
+  own: boolean;
+  /** One save can seal the same wave more than once in the list. The count is distinct waves. */
+  entryId?: string;
+  /** False when this seal is not a ballot the draw assigned to this judge. */
+  assigned?: boolean;
+};
 
 /**
  * Sealed placements of other athletes' waves whose seal falls in this judging week.
  * Art. 17's week is Monday 00:00 through Sunday 23:59:59.999 UTC−03, the same clock as undo.
+ * Repeated seals of one wave count once. A seal the draw did not assign does not count.
  */
 export function placementsInWeek(
   seals: readonly DutySeal[],
@@ -35,13 +44,16 @@ export function placementsInWeek(
   isoWeekNumber: number,
 ): number {
   const key = weekKey(isoYear, isoWeekNumber);
-  let count = 0;
+  const waves = new Set<string>();
+  let anonymous = 0;
   for (const seal of seals) {
-    if (seal.own) continue;
+    if (seal.own || seal.assigned === false) continue;
     const week = judgingWeek(seal.sealedAt);
-    if (weekKey(week.isoYear, week.isoWeek) === key) count += 1;
+    if (weekKey(week.isoYear, week.isoWeek) !== key) continue;
+    if (seal.entryId) waves.add(seal.entryId);
+    else anonymous += 1;
   }
-  return count;
+  return waves.size + anonymous;
 }
 
 /** Every wave in the week stays out of the pile until the weekly duty is met. */
@@ -103,22 +115,35 @@ export function summarizeDuty(states: Iterable<HoldState>): { remaining: number;
  * Someone with no wave this week does not get the pile phrase.
  */
 export function judgingDutyLine(
-  input: { remaining: number; waived: boolean; hasWave?: boolean },
+  input: {
+    remaining: number;
+    waived: boolean;
+    hasWave?: boolean;
+    /** Used only to tell a not-yet-opened judging week from an open week with no wave. */
+    entries?: readonly { isoYear: number; isoWeek: number }[];
+    now?: Date;
+  },
   locale: "en" | "pt",
 ): string {
   if (input.waived) return NO_WAVES_RELEASED[locale];
   if (input.hasWave === false && input.remaining <= 0) return locale === "pt" ? "3 de 3" : "3 of 3";
+  const now = input.now ?? new Date();
+  const waitingToOpen = (input.entries ?? []).some(
+    (entry) => !judgingWeekHasOpened(entry.isoYear, entry.isoWeek, now),
+  );
+  if (input.hasWave === false && input.remaining >= WEEKLY_DUTY && waitingToOpen) return copy(locale).countsFromMonday;
   return dutyStatusLine(input.remaining, locale);
 }
 
-/** True when one of these waves was sent in the current competition week. */
+/**
+ * True when one of these waves belongs to the judging week that is open now.
+ * A Friday wave is still that week on Saturday and Sunday. The submission clock has already rolled.
+ */
 export function hasEntryThisWeek(
   entries: readonly { isoYear: number; isoWeek: number }[],
   now = new Date(),
 ): boolean {
-  const week = submissionWeek(now);
-  const key = weekKey(week.isoYear, week.isoWeek);
-  return entries.some((entry) => weekKey(entry.isoYear, entry.isoWeek) === key);
+  return entries.some((entry) => entryInOpenJudgingWeek(entry, now));
 }
 
 /**
@@ -157,8 +182,9 @@ export function judgingHoldCopy(
 
 /**
  * The number on one wave's card. Hold and verdict stay on `remaining`.
- * Before that wave's judging week opens, the card shows 0 of 3. Seals from the
- * previous judging week are not part of this count.
+ * Before that wave's judging week opens, the draw offers no ballot for it, so the card
+ * has no duty count. After the week closes, the count stays where that week left it
+ * and the judge link is not shown. Seals from another judging week are not part of this count.
  */
 export function waveDutyCounter(input: {
   isoYear: number;
@@ -168,14 +194,19 @@ export function waveDutyCounter(input: {
   hasWave?: boolean;
   locale: "en" | "pt";
   now?: Date;
-}): { label: string | null; counter: string; countsFromMonday: boolean } {
+}): { label: string | null; counter: string; countsFromMonday: boolean; closed: boolean } {
   const now = input.now ?? new Date();
+  if (judgingHasClosed(input.isoYear, input.isoWeek, now)) {
+    const held = judgingHoldCopy(input.remaining, input.locale, input.waived, input.hasWave ?? true);
+    return { label: null, counter: held.counter, countsFromMonday: false, closed: true };
+  }
   if (!judgingWeekHasOpened(input.isoYear, input.isoWeek, now)) {
-    return { ...judgingHoldCopy(WEEKLY_DUTY, input.locale, false, false), countsFromMonday: true };
+    return { label: null, counter: "", countsFromMonday: true, closed: false };
   }
   return {
     ...judgingHoldCopy(input.remaining, input.locale, input.waived, input.hasWave ?? true),
     countsFromMonday: false,
+    closed: false,
   };
 }
 
@@ -207,14 +238,20 @@ export async function sealedPlacementsByWeek(
   if (userIds.length === 0) return counts;
   const sealed = await db.ballot.findMany({
     where: { userId: { in: [...userIds] }, status: "SEALED", sealedAt: { not: null } },
-    select: { userId: true, sealedAt: true, entry: { select: { athlete: { select: { userId: true } } } } },
+    select: { userId: true, sealedAt: true, entryId: true, entry: { select: { athlete: { select: { userId: true } } } } },
   });
+  const seen = new Map<string, Set<string>>();
   for (const ballot of sealed) {
     if (!ballot.sealedAt || ballot.entry.athlete.userId === ballot.userId) continue;
     const week = judgingWeek(ballot.sealedAt);
     const key = weekKey(week.isoYear, week.isoWeek);
+    const seenKey = `${ballot.userId}:${key}`;
+    const waves = seen.get(seenKey) ?? new Set<string>();
+    if (waves.has(ballot.entryId)) continue;
+    waves.add(ballot.entryId);
+    seen.set(seenKey, waves);
     const byWeek = counts.get(ballot.userId) ?? new Map<string, number>();
-    byWeek.set(key, (byWeek.get(key) ?? 0) + 1);
+    byWeek.set(key, waves.size);
     counts.set(ballot.userId, byWeek);
   }
   return counts;
@@ -223,7 +260,12 @@ export async function sealedPlacementsByWeek(
 export type StickyWave = { id: string; createdAt: number; contest: string };
 export type StickyContest = { contest: string; createdAt: number };
 export type StickyPoolWave = { id: string; createdAt: number; athleteId: string; contest: string };
-export type StickySeal = { entryId: string; sealedAt: number };
+export type StickySeal = {
+  entryId: string;
+  sealedAt: number;
+  /** False when the draw did not assign this ballot. Omitted seals count. */
+  counts?: boolean;
+};
 
 /**
  * Hold states from waves, contests, and seals that already exist.
@@ -248,11 +290,12 @@ export function resolveStickyHolds(input: {
   const states = new Map<string, HoldState>();
   if (waves.length === 0) return states;
 
+  const seals = countedSeals(input.seals);
   const late = lateContests(input.ownContests, input.pool, input.judgeAthleteId);
-  const times = eventTimes(waves, input.pool, input.seals);
+  const times = eventTimes(waves, input.pool, seals);
   const released = new Set<string>();
   for (const time of times) {
-    const sealedIds = sealedEntryIds(input.seals, time);
+    const sealedIds = sealedEntryIds(seals, time);
     const cap = cappedAvailable(input, time, late, sealedIds);
     const sealed = sealedIds.size;
     waves.forEach((wave, index) => {
@@ -261,7 +304,7 @@ export function resolveStickyHolds(input: {
     });
   }
 
-  const sealedNow = new Set(input.seals.map((seal) => seal.entryId));
+  const sealedNow = new Set(seals.map((seal) => seal.entryId));
   const realNow = countAvailable(input, Number.POSITIVE_INFINITY, late, true, sealedNow);
   waves.forEach((wave, index) => {
     if (!released.has(wave.id)) {
@@ -355,6 +398,10 @@ function eventTimes(
   for (const wave of pool) times.add(wave.createdAt);
   for (const seal of seals) times.add(seal.sealedAt);
   return [...times].sort((a, b) => a - b);
+}
+
+function countedSeals(seals: readonly StickySeal[]): StickySeal[] {
+  return seals.filter((seal) => seal.counts !== false);
 }
 
 function sealedEntryIds(seals: readonly StickySeal[], time: number): Set<string> {
@@ -487,7 +534,17 @@ async function loadStickyHoldStates(
         sealedAt: true,
         isoYear: true,
         isoWeek: true,
-        entry: { select: { athlete: { select: { userId: true } } } },
+        entry: {
+          select: {
+            athleteId: true,
+            themeId: true,
+            category: true,
+            sex: true,
+            isoYear: true,
+            isoWeek: true,
+            athlete: { select: { userId: true } },
+          },
+        },
       },
     }),
   ]);
@@ -512,7 +569,7 @@ async function loadStickyHoldStates(
     list.push({ contest: contestKey(entry), createdAt: entry.createdAt.getTime() });
     contestsByUser.set(entry.athlete.userId, list);
   }
-  const sealsByUser = new Map<string, (StickySeal & { week: string })[]>();
+  const sealsByUser = new Map<string, (StickySeal & { week: string; contest: string; athleteId: string; drawn: boolean })[]>();
   for (const ballot of sealed) {
     if (ballot.entry.athlete.userId === ballot.userId) continue;
     const list = sealsByUser.get(ballot.userId) ?? [];
@@ -521,6 +578,9 @@ async function loadStickyHoldStates(
       entryId: ballot.entryId,
       sealedAt: ballot.sealedAt?.getTime() ?? 0,
       week: weekKey(stamped.isoYear, stamped.isoWeek),
+      contest: contestKey(ballot.entry),
+      athleteId: ballot.entry.athleteId,
+      drawn: ballot.isoYear === ballot.entry.isoYear && ballot.isoWeek === ballot.entry.isoWeek,
     });
     sealsByUser.set(ballot.userId, list);
   }
@@ -534,7 +594,19 @@ async function loadStickyHoldStates(
   for (const user of users) {
     const ownWaves = wavesByUser.get(user.id) ?? [];
     const canJudge = canBeGivenABallot(user, enteredByUser.has(user.id), today);
-    const seals = sealsByUser.get(user.id) ?? [];
+    const forbidden = new Set((contestsByUser.get(user.id) ?? []).map((row) => row.contest));
+    const judgeAthleteId = user.athlete?.id ?? null;
+    const seals = (sealsByUser.get(user.id) ?? []).map((seal) => ({
+      ...seal,
+      counts:
+        seal.drawn &&
+        canJudgeEntry({
+          judgeAthleteId,
+          entryAthleteId: seal.athleteId,
+          contest: seal.contest,
+          forbidden,
+        }),
+    }));
     const byWeek = new Map<string, StickyWave[]>();
     for (const wave of ownWaves) {
       const list = byWeek.get(wave.week) ?? [];

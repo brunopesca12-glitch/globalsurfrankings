@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { WaveClip } from "@/components/WaveClip";
 
 /**
  * Hero slot. To use a real clip, add public/hero/hero.mp4 and a still at
@@ -21,14 +22,10 @@ export function HeroBackdrop() {
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <div className="absolute inset-0 bg-gradient-to-br from-[#0d3a48] via-[#14343a] to-[#07161c]" />
       {video ? (
-        <video
+        <WaveClip
           className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
           src={VIDEO}
           poster={poster ? POSTER : undefined}
-          autoPlay
-          muted
-          loop
-          playsInline
         />
       ) : null}
       {poster ? (

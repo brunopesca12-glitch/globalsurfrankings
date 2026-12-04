@@ -119,7 +119,9 @@ describe("judge access log retention", () => {
     expect(guardianManageNotice({ revokedAt: null, licenseVersion: "old" })).toBe("renew");
     const renewed = renewalConsentFields("pt");
     expect(renewed.licenseText).toContain("só no julgamento");
-    expect(renewed.choices).toBe(renewed.licenseText);
+    expect(renewed.choices).toContain(renewed.licenseText);
+    expect(renewed.choices).toContain("inclusive da Maior Onda Remada");
+    expect(renewed.shownText).toBe(renewed.choices);
     expect(renewed.licenseVersion).toBe("2026-12-04");
     expect(renewed.consentLocale).toBe("pt");
   });

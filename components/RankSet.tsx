@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveRanking } from "@/app/actions/ballot";
+import { WaveClip } from "@/components/WaveClip";
 import { rankDragStep, shiftRankKeys, type RankCard } from "@/lib/comparison";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
@@ -128,10 +129,9 @@ export function RankSet({
                   {failed[key] === "unavailable" ? t.videoUnavailable : t.wavePrivate}
                 </p>
               ) : (
-                <video
+                <WaveClip
                   className="aspect-video w-full bg-ocean"
                   controls
-                  playsInline
                   preload="metadata"
                   src={card.src}
                   onError={() => {

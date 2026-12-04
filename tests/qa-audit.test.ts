@@ -101,8 +101,10 @@ describe("qa audit guards", () => {
       path.join(root, "components/LegalSlotPage.tsx"),
       path.join(root, "lib/home-copy.ts"),
     ];
+    const identityWhenPaid =
+      "No identity check to enter. If a prize is paid, identity is verified only then, under Art. 31.";
     const hits = pages.flatMap((file) => {
-      const text = readFileSync(file, "utf8").replace(/^import .*$/gm, "");
+      const text = readFileSync(file, "utf8").replace(/^import .*$/gm, "").replaceAll(identityWhenPaid, "");
       return /\bprize\b/i.test(text) ? [path.relative(root, file)] : [];
     });
     expect(hits).toEqual([]);

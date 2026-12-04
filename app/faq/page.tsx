@@ -67,7 +67,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Can I use a pseudonym? Do you check identity?",
-        a: "A pseudonym is allowed. The nickname is the name on the boards. We do not ask for a legal name or an identity document. There is no identity check and no KYC.",
+        a: "A pseudonym is allowed. The nickname is the name on the boards. We do not ask for a legal name or an identity document. No identity check to enter. If a prize is paid, identity is verified only then, under Art. 31.",
       },
       {
         q: "What is Biggest Paddle-In Wave?",
@@ -94,7 +94,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.",
+        a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements.",
       },
       {
         q: "What is a check comparison?",

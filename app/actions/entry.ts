@@ -458,7 +458,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         }
         return null;
       },
-      { timeout: 20_000 },
+      // A 64 MB upload is written twice (private remux and public remux): about 128 MB of bytea.
+      // 100s is the previous 20s budget scaled by 300/60, so the transaction keeps the same share of maxDuration.
+      { timeout: 100_000 },
     );
   } catch (error) {
     await discardBlob(intake.blobUrl);

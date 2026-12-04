@@ -22,7 +22,7 @@ import { weekCloseSentence } from "@/lib/week-close-copy";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const metadata: Metadata = { title: "Enter a wave" };
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export default async function EnterPage() {
   const locale = await getLocale();
@@ -118,9 +118,11 @@ export default async function EnterPage() {
             <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
               <span className="font-serif text-lg">{t.judge}</span>
               <span className="text-ink/70">{queue.pending === 1 ? t.leftOne : `${queue.pending} ${t.leftMany}`}</span>
-              <Link href="/judge/ballot" className="text-ocean">
-                {t.judgeNow}
-              </Link>
+              {queue.open > 0 ? (
+                <Link href="/judge/ballot" className="text-ocean">
+                  {t.judgeNow}
+                </Link>
+              ) : null}
             </p>
           }
         />

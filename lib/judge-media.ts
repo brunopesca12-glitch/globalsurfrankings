@@ -5,7 +5,7 @@ import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { demoClipFor, isStandInHost } from "@/lib/demo-clips";
 import { playsAsFile } from "@/lib/playback";
 import { signPrivateBlobRead } from "@/lib/private-blob";
-import { serveStoredVideo } from "@/lib/serve-video";
+import { serveStoredVideo, videoBytesResponse } from "@/lib/serve-video";
 import { isVercelBlobUrl } from "@/lib/video-bytes";
 
 /** Plays a stored wave for a judge without putting a private link in the page. */
@@ -27,13 +27,7 @@ export async function respondWithVideo(videoUrl: string, request: Request, demoS
     const clip = demoClipFor(demoSeed);
     const bytes = await readFile(path.join(process.cwd(), "public", "demo-waves", clip)).catch(() => null);
     if (!bytes) return new Response("Not found", { status: 404 });
-    return new NextResponse(bytes, {
-      headers: {
-        "Content-Type": "video/mp4",
-        "Content-Length": String(bytes.byteLength),
-        "Cache-Control": "private, no-store",
-      },
-    });
+    return videoBytesResponse(bytes, "video/mp4", request.headers.get("range"));
   }
   return new Response("This wave is a link and cannot be played here.", { status: 415 });
 }
