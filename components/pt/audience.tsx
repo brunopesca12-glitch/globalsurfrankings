@@ -485,8 +485,7 @@ export function PtFaq() {
         <h2 className="font-serif text-3xl">Surfistas</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
-          piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. A
-          semana corre {week}. Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
+          piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores pontos semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
           define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
           divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo

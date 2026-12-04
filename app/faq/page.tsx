@@ -137,7 +137,7 @@ export default function FaqPage() {
           </div>
           <div className="mt-4 space-y-2">
             {group.items.map((item) => (
-              <details key={item.q} className="border border-line bg-white px-4 py-3">
+              <details open key={item.q} className="border border-line bg-white px-4 py-3">
                 <summary className="min-h-11 cursor-pointer py-2 font-medium">{item.q}</summary>
                 <p className="pb-2 leading-relaxed text-ink/80">
                   {item.a.includes("the Rules") ? (
