@@ -11,7 +11,9 @@ import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "Place the wave" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: copy(await getLocale()).placeTheWave };
+}
 
 export default async function WelcomePage() {
   const session = await auth();
