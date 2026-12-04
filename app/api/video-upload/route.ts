@@ -6,6 +6,7 @@ import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
 import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
+import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -19,6 +20,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   try {
     const result = await handleUpload({
+      token: blobReadWriteToken(),
       body,
       request,
       onBeforeGenerateToken: async (pathname, clientPayload) => {

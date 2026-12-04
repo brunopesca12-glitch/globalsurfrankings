@@ -39,6 +39,7 @@ import {
   mimeForUpload,
   sha256Hex,
 } from "@/lib/video-bytes";
+import { blobReadWriteToken } from "@/lib/blob-token";
 
 export type EntryState = { error: string | null };
 
@@ -145,7 +146,7 @@ async function discardBlob(url: string | null) {
     console.error("discardBlob: not a private blob");
     return;
   }
-  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  const token = blobReadWriteToken();
   try {
     await del(pathname, token ? { token } : undefined);
   } catch (error) {

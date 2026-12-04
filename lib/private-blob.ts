@@ -2,6 +2,7 @@ import { get, issueSignedToken, presignUrl } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS, isPrivateBlobUrl, privateOriginalUrlExpiry } from "@/lib/blob-access";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
 import { looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
+import { blobReadWriteToken } from "@/lib/blob-token";
 
 async function readStream(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array | "too-big" | "empty"> {
   const reader = stream.getReader();
@@ -32,7 +33,7 @@ async function readStream(stream: ReadableStream<Uint8Array>, max: number): Prom
 export async function fetchPrivateOriginal(raw: string, maxBytes = MAX_UPLOAD_BYTES): Promise<FetchedVideo> {
   if (!isPrivateBlobUrl(raw)) return { kind: "blocked" };
   try {
-    const result = await get(raw, { access: ORIGINAL_BLOB_ACCESS });
+    const result = await get(raw, { access: ORIGINAL_BLOB_ACCESS, token: blobReadWriteToken() });
     if (!result || result.statusCode !== 200 || !result.stream) return { kind: "failed" };
     if (result.blob.size > maxBytes) return { kind: "too-big" };
     const body = await readStream(result.stream, maxBytes);
@@ -56,7 +57,7 @@ export async function fetchPrivateOriginal(raw: string, maxBytes = MAX_UPLOAD_BY
  */
 export async function signPrivateBlobRead(pathname: string, now = Date.now()): Promise<string> {
   const validUntil = privateOriginalUrlExpiry(now);
-  const token = await issueSignedToken({ pathname, operations: ["get"], validUntil });
+  const token = await issueSignedToken({ pathname, operations: ["get"], validUntil, token: blobReadWriteToken() });
   const signed = await presignUrl(
     { clientSigningToken: token.clientSigningToken, delegationToken: token.delegationToken },
     { operation: "get", pathname, access: ORIGINAL_BLOB_ACCESS, validUntil },
