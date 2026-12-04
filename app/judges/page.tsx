@@ -23,6 +23,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
+          <p>You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59 (Brasília time, UTC−3).</p>
           <p>
             A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop every Monday at 12:00 São Paulo time.
           </p>
@@ -48,7 +49,7 @@ export default function JudgesPage() {
           <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 São Paulo time.</li>
           <li>
-            Declare ties you know about. Write to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse.
+            Declare ties you know about. Write to privacy@gsr.surf with the subject &apos;Ties&apos;. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.
           </li>
         </ul>
       </section>
@@ -57,10 +58,9 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">Independence and conflicts of interest</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            A judge is independent. Reputation comes from the volume of judgements and from agreement with the result —
-            never from the direction of a vote.
+            A judge is independent. A judge&apos;s score comes from how close their ranking is to Monday&apos;s result and from check comparisons with a known answer — never from the direction of a vote.
           </p>
-          <p>You do not judge the exact modality-and-division combination you have entered this season — you may judge every other combination — nor a wave of your own, a child or ward, a spouse or close relative, or anyone with whom you have a sponsorship, employment or representation tie. The operator filters what reaches your screen; you judge what is presented and do not recuse.</p>
+          <p>The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse.</p>
         </div>
       </section>
 
