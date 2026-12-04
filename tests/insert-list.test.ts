@@ -97,7 +97,8 @@ describe("list insertion", () => {
     const ballot = readFileSync("app/judge/ballot/page.tsx", "utf8");
     const home = readFileSync("app/page.tsx", "utf8");
     const pt = readFileSync("app/pt/page.tsx", "utf8");
-    expect(judge).toContain('redirect("/judge/ballot")');
+    expect(judge).toContain("redirect(judgeHomeRedirect(locale))");
+    expect(readFileSync("lib/judge-home-redirect.ts", "utf8")).toContain('"/judge/ballot"');
     expect(judge).not.toContain("DuelStage");
     expect(ballot).toContain("PlaceBoard");
     expect(ballot).not.toContain("RankSet");

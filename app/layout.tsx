@@ -31,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: pt ? "pt_BR" : "en_US",
       type: "website",
     },
+    twitter: { card: "summary", title: "GSR™ — Global Surf Rankings™", description },
   };
 }
 
