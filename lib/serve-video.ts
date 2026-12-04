@@ -42,7 +42,7 @@ export function videoBytesResponse(bytes: Uint8Array, mime: string, rangeHeader:
     });
   }
   const slice = bytes.subarray(range.start, range.end + 1);
-  return new Response(Buffer.from(slice), {
+  return new Response(streamBytes(slice), {
     status: 206,
     headers: videoHeaders(mime, {
       "Content-Length": String(slice.byteLength),

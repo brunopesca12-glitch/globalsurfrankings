@@ -117,14 +117,16 @@ describe("private blob video", () => {
       blobPath: "entries/play.mp4",
     });
     head.mockResolvedValue({ size: 10 });
+    const upstream = streamOf(Uint8Array.from([4, 5, 6, 7]));
     get.mockResolvedValue({
       statusCode: 200,
-      stream: streamOf(Uint8Array.from([4, 5, 6, 7])),
+      stream: upstream,
       headers: new Headers({ "content-range": "bytes 4-7/10", "content-length": "4" }),
       blob: { size: 4 },
     });
     const response = await serveStoredVideo("/media/entries/e1", "bytes=4-7");
     expect(response?.status).toBe(206);
+    expect(response?.body).toBe(upstream);
     expect(response?.headers.get("content-range")).toBe("bytes 4-7/10");
     expect(response?.headers.get("content-length")).toBe("4");
     expect(response?.headers.get("cache-control")).toBe("private, no-store");
