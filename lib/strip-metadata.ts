@@ -12,8 +12,9 @@ import { ffmpegPath } from "@/lib/video-frames";
  * The picture and audio streams are copied, not re-encoded, so coordinates drawn on the image are not removed.
  *
  * A direct upload lands in a private Blob. The address cannot be fetched without the store token,
- * and it is never a public URL. The server reads the bytes, remuxes them, stores the remux,
- * and deletes the Blob. Blob does not strip metadata before the bytes land.
+ * and it is never a public URL. The server reads the bytes, remuxes them, stores that remux
+ * in the private Blob, and deletes the intake object. Postgres keeps the pathname, not the bytes.
+ * Blob does not strip metadata before the bytes land.
  * An abandoned private file is deleted within 24 hours. That is not a public window.
  *
  * When ffmpeg cannot remux the file, the original is kept only in private storage, it is not given a

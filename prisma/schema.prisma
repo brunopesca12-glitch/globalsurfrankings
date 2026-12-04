@@ -278,12 +278,15 @@ model Entry {
   @@unique([athleteId, themeId, isoYear, isoWeek])
 }
 
-/// Bytes for a file uploaded on a host with no blob store. The public URL stays on Entry.videoUrl.
+/// Playback file. `bytes` remains for rows stored before private Blob, and for a host with no Blob token.
+/// New uploads set `blobPath` and leave `bytes` empty. The public URL stays on Entry.videoUrl.
 model EntryMedia {
-  entryId  String @id
-  entry    Entry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entryId  String  @id
+  entry    Entry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
   mimeType String
-  bytes    Bytes
+  bytes    Bytes?
+  /// Private Blob pathname. Null when this row still stores `bytes`.
+  blobPath String?
 }
 
 /// A signed-in surfer or judge reports that this wave was already published.
@@ -680,13 +683,15 @@ model EyeDay {
   @@unique([userId, day])
 }
 
-/// Original upload, including location metadata. Not served on any public URL.
+/// Original upload, including location metadata when no clean remux replaced it. Not served on any public URL.
 model PrivateFootage {
-  entryId     String   @id
-  entry       Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entryId     String    @id
+  entry       Entry     @relation(fields: [entryId], references: [id], onDelete: Cascade)
   mimeType    String
-  bytes       Bytes
-  storedAt    DateTime @default(now())
+  bytes       Bytes?
+  /// Private Blob pathname deleted when retention passes. Null when `bytes` still holds the file, or when only the playback copy was kept.
+  blobPath    String?
+  storedAt    DateTime  @default(now())
   retainUntil DateTime
 
   @@index([retainUntil])

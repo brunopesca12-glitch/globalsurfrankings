@@ -24,6 +24,7 @@ import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } fro
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { deletePrivateBlob, storePrivateVideo } from "@/lib/blob-object";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
@@ -343,11 +344,22 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   }
 
   const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
-  // Hash the upload for duplicate checks. Store the remux, which has no container GPS, when it exists.
-  const privateBytes = stripped ?? (intake.readable ? intake.bytes : null);
+  // Hash the upload for duplicate checks. The remux has no container GPS.
+  const cleaned = intake.readable ? (stripped ?? intake.bytes) : null;
   const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
   const publicSha256 = stripped ? sha256Hex(stripped) : null;
   const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
+
+  let stored: { pathname: string } | null = null;
+  if (intake.readable && blobReadWriteToken()) {
+    const body = stripped ?? intake.bytes;
+    stored = await storePrivateVideo(body, stripped ? "video/mp4" : intake.mime).catch(() => null);
+    if (!stored) {
+      await discardBlob(intake.blobUrl);
+      return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+    }
+  }
+  const dropStored = () => (stored ? deletePrivateBlob(stored.pathname) : Promise.resolve("skipped" as const));
 
   let rejection: string | null = null;
   try {
@@ -413,18 +425,24 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             ...confirmationRecord({ locale, minor: minorEntrant, at: now }),
           },
         });
-        if (intake.readable) {
+        if (intake.readable && cleaned) {
           await tx.privateFootage.create({
             data: {
               entryId: created.id,
               mimeType: intake.mime,
-              bytes: Buffer.from(privateBytes ?? intake.bytes),
+              bytes: stored ? null : Buffer.from(cleaned),
+              blobPath: stored && !stripped ? stored.pathname : null,
               retainUntil: keepUntil,
             },
           });
           if (stripped) {
             await tx.entryMedia.create({
-              data: { entryId: created.id, mimeType: "video/mp4", bytes: Buffer.from(stripped) },
+              data: {
+                entryId: created.id,
+                mimeType: "video/mp4",
+                bytes: stored ? null : Buffer.from(stripped),
+                blobPath: stored ? stored.pathname : null,
+              },
             });
             await tx.entry.update({
               where: { id: created.id },
@@ -458,11 +476,12 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
         }
         return null;
       },
-      // A 64 MB upload is written twice (private remux and public remux): about 128 MB of bytea.
-      // 100s is the previous 20s budget scaled by 300/60, so the transaction keeps the same share of maxDuration.
+      // Blob uploads finish before this transaction. 100s stays for a host with no token,
+      // which still writes the file into Postgres, and keeps the same share of maxDuration 300.
       { timeout: 100_000 },
     );
   } catch (error) {
+    await dropStored();
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = JSON.stringify(error.meta?.target ?? "").toLowerCase();
@@ -476,10 +495,14 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     throw error;
   }
   if (rejection) {
+    await dropStored();
     await discardBlob(intake.blobUrl);
     return { error: rejection };
   }
-  await discardBlob(intake.blobUrl);
+  const intakePath = intake.blobUrl ? privateBlobPathname(intake.blobUrl) : null;
+  if (!stored || intakePath !== stored.pathname) {
+    await discardBlob(intake.blobUrl);
+  }
 
   revalidatePath("/my-waves");
   revalidatePath("/pt/my-waves");

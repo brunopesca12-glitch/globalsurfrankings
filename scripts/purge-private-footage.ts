@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { purgeExpiredPrivateFootage } from "../lib/footage-purge";
 import { assertSeedAllowed } from "../prisma/seed-guard";
 
 // PrivateFootage only. Entry.contentSha256 and Entry.publicSha256 stay so a purged original still blocks a re-entry.
@@ -9,8 +10,8 @@ assertSeedAllowed();
 async function main() {
   const prisma = new PrismaClient();
   try {
-    const removed = await prisma.privateFootage.deleteMany({ where: { retainUntil: { lte: new Date() } } });
-    process.stdout.write(`Removed ${removed.count} private original${removed.count === 1 ? "" : "s"}.\n`);
+    const removed = await purgeExpiredPrivateFootage(prisma);
+    process.stdout.write(`Removed ${removed} private original${removed === 1 ? "" : "s"}.\n`);
   } finally {
     await prisma.$disconnect();
   }
