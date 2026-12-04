@@ -2,7 +2,7 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
-import { submissionWeek, weekKey } from "@/lib/iso-week";
+import { judgingWeek, submissionWeek, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
 import type { College } from "@/lib/median";
 import { canJudgeEntry, contestKey, dutyStatusLine, resolveSeatedCollege } from "@/lib/tribunal";
@@ -25,7 +25,10 @@ export const NO_WAVES_RELEASED = {
 
 export type DutySeal = { sealedAt: Date; own: boolean };
 
-/** Sealed placements of other athletes' waves whose seal falls in this competition week. */
+/**
+ * Sealed placements of other athletes' waves whose seal falls in this judging week.
+ * Art. 17's week is Monday 00:00 through Sunday 23:59:59.999 UTC−03, the same clock as undo.
+ */
 export function placementsInWeek(
   seals: readonly DutySeal[],
   isoYear: number,
@@ -35,7 +38,7 @@ export function placementsInWeek(
   let count = 0;
   for (const seal of seals) {
     if (seal.own) continue;
-    const week = submissionWeek(seal.sealedAt);
+    const week = judgingWeek(seal.sealedAt);
     if (weekKey(week.isoYear, week.isoWeek) === key) count += 1;
   }
   return count;
@@ -61,6 +64,8 @@ export type HoldState = { held: boolean; remaining: number; waived: boolean };
  * Cap the judgments still owed by the waves this surfer can still seal.
  * `available` is that surfer's own pool. Other people's ballots do not change it.
  * An infinite pool leaves the three-judgment quota unchanged.
+ * [d] If fewer than 3 waves from other athletes are available to judge, the duty
+ * drops to the number available. No one is required to do the impossible.
  * Pages do not call this on its own. `resolveStickyHolds` keeps a wave released
  * after this cap has already hit zero.
  */
@@ -182,7 +187,7 @@ export async function sealedPlacementsByWeek(
   });
   for (const ballot of sealed) {
     if (!ballot.sealedAt || ballot.entry.athlete.userId === ballot.userId) continue;
-    const week = submissionWeek(ballot.sealedAt);
+    const week = judgingWeek(ballot.sealedAt);
     const key = weekKey(week.isoYear, week.isoWeek);
     const byWeek = counts.get(ballot.userId) ?? new Map<string, number>();
     byWeek.set(key, (byWeek.get(key) ?? 0) + 1);
@@ -487,7 +492,7 @@ async function loadStickyHoldStates(
   for (const ballot of sealed) {
     if (ballot.entry.athlete.userId === ballot.userId) continue;
     const list = sealsByUser.get(ballot.userId) ?? [];
-    const stamped = ballot.sealedAt ? submissionWeek(ballot.sealedAt) : { isoYear: ballot.isoYear, isoWeek: ballot.isoWeek };
+    const stamped = ballot.sealedAt ? judgingWeek(ballot.sealedAt) : { isoYear: ballot.isoYear, isoWeek: ballot.isoWeek };
     list.push({
       entryId: ballot.entryId,
       sealedAt: ballot.sealedAt?.getTime() ?? 0,

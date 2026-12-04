@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { judgingWeek } from "@/lib/iso-week";
 import { openFreshComparison } from "@/lib/fresh-ballot";
 import { ensureWeeklyQueue, loadRankSession, saveRankingOrder } from "@/lib/judge-queue";
 import { entryIdFromWatchSrc, rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
@@ -9,6 +10,7 @@ const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `flow-test-${Date.now()}`;
+const openWeek = judgingWeek(new Date());
 
 async function ensureSeason() {
   if (!prisma) return;
@@ -101,8 +103,8 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
           seasonId: season!.id,
           environment: "OCEAN",
           videoUrl: `https://video.gsr.surf/demo/flow/${athlete.id}`,
-          isoYear: 2026,
-          isoWeek: 48,
+          isoYear: openWeek.isoYear,
+          isoWeek: openWeek.isoWeek,
           tollCents: 0,
           status: "SUBMITTED",
           category: "OPEN",
@@ -117,8 +119,8 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
         seasonId: season!.id,
         environment: "OCEAN",
         videoUrl: `https://video.gsr.surf/demo/flow/${ranked.id}`,
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         tollCents: 0,
         status: "PLACED",
         category: "OPEN",

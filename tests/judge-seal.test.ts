@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { probeInsertion } from "@/lib/binary-insertion";
+import { judgingWeek } from "@/lib/iso-week";
 import { applyBallotComparison, placeOnStack, sealFinishedBallot } from "@/lib/judge-queue";
 import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
 
@@ -9,6 +10,7 @@ const databaseUrl = process.env.DATABASE_URL ?? "";
 const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `seal-test-${Date.now()}`;
+const openWeek = judgingWeek(new Date());
 
 async function ensureSeason() {
   if (!prisma) return;
@@ -97,8 +99,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         seasonId: season!.id,
         environment: "OCEAN",
         videoUrl: `https://video.gsr.surf/demo/seal/${drawnAthlete.id}`,
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         tollCents: 0,
         status: "SUBMITTED",
         category: "OPEN",
@@ -112,8 +114,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         seasonId: season!.id,
         environment: "OCEAN",
         videoUrl: `https://video.gsr.surf/demo/seal/${secondAthlete.id}`,
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         tollCents: 0,
         status: "SUBMITTED",
         category: "OPEN",
@@ -126,8 +128,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         userId: judge.id,
         entryId: drawn.id,
         college: "PUBLIC",
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         status: "OPEN",
         boardEntryIds: board,
         lo: 0,
@@ -184,8 +186,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         userId: judge.id,
         entryId: second.id,
         college: "PUBLIC",
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         status: "OPEN",
         boardEntryIds: [],
         lo: 0,
@@ -207,8 +209,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
               seasonId: season!.id,
               environment: "OCEAN",
               videoUrl: `https://video.gsr.surf/demo/seal/third`,
-              isoYear: 2026,
-              isoWeek: 48,
+              isoYear: openWeek.isoYear,
+              isoWeek: openWeek.isoWeek,
               tollCents: 0,
               status: "SUBMITTED",
               category: "OPEN",
@@ -217,8 +219,8 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
           })
         ).id,
         college: "PUBLIC",
-        isoYear: 2026,
-        isoWeek: 48,
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         status: "OPEN",
         boardEntryIds: [drawn.id],
         lo: 0,

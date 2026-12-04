@@ -13,7 +13,7 @@ import {
   WEEKLY_DUTY,
   weekHeldForJudging,
 } from "@/lib/entry-hold";
-import { submissionWeek, weekKey } from "@/lib/iso-week";
+import { judgingWeek, sealWeekOpen, submissionWeek, weekKey } from "@/lib/iso-week";
 import { decideEntry } from "@/lib/entry-rules";
 import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
 import { themeBySlug } from "@/lib/catalogue";
@@ -81,10 +81,57 @@ describe("a competition week is held until three placements", () => {
       sealedAt: new Date(saturday.getTime() + minutes * 60_000),
       own: false,
     }));
-    expect(placementsInWeek(later, after.isoYear, after.isoWeek)).toBe(3);
+    // Saturday seals belong to the judging week that is still open, not the next submission week.
+    expect(placementsInWeek(later, after.isoYear, after.isoWeek)).toBe(0);
+    expect(placementsInWeek(later, before.isoYear, before.isoWeek)).toBe(3);
     const wave = { id: "saturday", isoYear: after.isoYear, isoWeek: after.isoWeek };
     expect(heldSubmissionIds([wave], placementsInWeek(previous, after.isoYear, after.isoWeek))).toEqual(new Set(["saturday"]));
-    expect(heldSubmissionIds([wave], placementsInWeek(later, after.isoYear, after.isoWeek))).toEqual(new Set());
+    expect(heldSubmissionIds([wave], placementsInWeek(later, after.isoYear, after.isoWeek))).toEqual(new Set(["saturday"]));
+    const fridayWave = { id: "friday", isoYear: before.isoYear, isoWeek: before.isoWeek };
+    expect(heldSubmissionIds([fridayWave], placementsInWeek(later, before.isoYear, before.isoWeek))).toEqual(new Set());
+  });
+
+  it("releases a Friday wave from Saturday and Sunday seals, and not from Monday", () => {
+    const saturday = new Date("2026-03-07T13:00:00.000Z");
+    const sunday = new Date("2026-03-09T02:58:00.000Z");
+    const monday = new Date("2026-03-09T03:05:00.000Z");
+    expect(weekKey(judgingWeek(saturday).isoYear, judgingWeek(saturday).isoWeek)).toBe("2026-W10");
+    expect(weekKey(judgingWeek(sunday).isoYear, judgingWeek(sunday).isoWeek)).toBe("2026-W10");
+    expect(weekKey(judgingWeek(monday).isoYear, judgingWeek(monday).isoWeek)).toBe("2026-W11");
+    const fridayWave = { id: "friday", isoYear: 2026, isoWeek: 10 };
+    const saturdayWave = { id: "saturday-entry", isoYear: 2026, isoWeek: 11 };
+    const three = (at: Date) => [0, 1, 2].map((index) => ({ sealedAt: new Date(at.getTime() + index * 1000), own: false }));
+
+    expect(placementsInWeek(three(saturday), 2026, 10)).toBe(3);
+    expect(heldSubmissionIds([fridayWave], placementsInWeek(three(saturday), 2026, 10))).toEqual(new Set());
+    expect(placementsInWeek(three(sunday), 2026, 10)).toBe(3);
+    expect(heldSubmissionIds([fridayWave], placementsInWeek(three(sunday), 2026, 10))).toEqual(new Set());
+
+    expect(placementsInWeek(three(monday), 2026, 10)).toBe(0);
+    expect(heldSubmissionIds([fridayWave], placementsInWeek(three(monday), 2026, 10))).toEqual(new Set(["friday"]));
+    expect(placementsInWeek(three(monday), 2026, 11)).toBe(3);
+    expect(heldSubmissionIds([saturdayWave], placementsInWeek(three(monday), 2026, 11))).toEqual(new Set());
+    expect(
+      heldSubmissionIds(
+        [fridayWave, saturdayWave],
+        new Map([
+          ["2026-W10", 0],
+          ["2026-W11", 3],
+        ]),
+      ),
+    ).toEqual(new Set(["friday"]));
+
+    expect(placementsInWeek(three(saturday), 2026, 11)).toBe(0);
+    expect(heldSubmissionIds([saturdayWave], placementsInWeek(three(saturday), 2026, 11))).toEqual(new Set(["saturday-entry"]));
+    expect(sealWeekOpen(fridayWave, saturday)).toBe(true);
+    expect(sealWeekOpen(fridayWave, sunday)).toBe(true);
+    expect(sealWeekOpen(fridayWave, monday)).toBe(false);
+    expect(sealWeekOpen(saturdayWave, monday)).toBe(true);
+    const queue = readFileSync("lib/judge-queue.ts", "utf8");
+    expect(queue).toContain("if (sealed && !sealWeekOpen(ballot.entry, new Date(now))) return \"rejected\";");
+    expect(queue).toContain("if (!sealWeekOpen(ballot.entry, new Date(now))) return \"rejected\";");
+    expect(readFileSync("lib/entry-hold.ts", "utf8")).toContain("[d]");
+    expect(readFileSync("lib/entry-hold.ts", "utf8")).toContain("No one is required to do the impossible.");
   });
 
   it("holds nothing when the surfer has not sent a wave", () => {
@@ -153,6 +200,9 @@ describe("a competition week is held until three placements", () => {
     expect(idle).not.toContain("SignOutButton");
     expect(idle).not.toContain("min-h-[calc(100dvh-5rem)]");
     expect(idle).toContain("judgingDutyLine");
+    for (const source of [profile, waves, judge, ballot]) {
+      expect(source).toMatch(/judgingDutyLine\(\{[^)]*hasWave/);
+    }
   });
 
   it("keeps a released wave released when judgeable waves arrive", () => {

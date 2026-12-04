@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
-import { judgingBounds, judgingWeek, weekIndex } from "@/lib/iso-week";
+import { judgingBounds, judgingWeek, sealWeekOpen, weekIndex } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
@@ -417,7 +417,7 @@ export async function applyBallotComparison(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true } } },
+        include: { entry: { select: { status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
@@ -430,6 +430,7 @@ export async function applyBallotComparison(
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
+      if (sealed && !sealWeekOpen(ballot.entry, new Date(now))) return "rejected";
       const updated = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: {
@@ -472,11 +473,12 @@ export async function sealFinishedBallot(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true } } },
+        include: { entry: { select: { status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
       }
+      if (!sealWeekOpen(ballot.entry, new Date(now))) return "rejected";
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
       if (!setWatchAllows([{ ballotId: ballot.id, entryId: ballot.entryId }], cookies, userId, watchSecret(), now)) return "rejected";
@@ -530,11 +532,12 @@ export async function placeOnStack(
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "OPEN" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
       }
+      if (!sealWeekOpen(ballot.entry, new Date(now))) return "rejected";
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
       const sealed = await tx.ballot.findMany({
@@ -901,7 +904,6 @@ export async function saveRankingOrder(
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const now = Date.now();
       let freshIndex = 0;
       for (let index = 0; index < order.length; index += 1) {
         const token = order[index]!;
@@ -909,10 +911,11 @@ export async function saveRankingOrder(
         const place = index + 1;
         const ballot = await tx.ballot.findFirst({
           where: { id: token.id, userId },
-          select: { status: true, entry: { select: { status: true } } },
+          select: { status: true, entry: { select: { status: true, isoYear: true, isoWeek: true } } },
         });
         if (!ballot) return "rejected";
         if (ballot.entry.status !== "SUBMITTED") continue;
+        if (!sealWeekOpen(ballot.entry, new Date(now))) return "rejected";
         if (ballot.status === "OPEN") {
           freshIndex += 1;
           await tx.ballot.update({

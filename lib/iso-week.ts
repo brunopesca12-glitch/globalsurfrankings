@@ -97,6 +97,14 @@ export function judgingHasClosed(isoYear: number, week: number, now: Date): bool
 }
 
 /**
+ * A new seal is accepted only while that wave's judging week is still open.
+ * Sunday 23:59:59.999 UTC−03 is the last instant. Monday belongs to the next week.
+ */
+export function sealWeekOpen(entry: { isoYear: number; isoWeek: number }, now: Date): boolean {
+  return !judgingHasClosed(entry.isoYear, entry.isoWeek, now);
+}
+
+/**
  * Inclusive start and exclusive end of the judging window.
  * Monday 00:00:00.000 UTC−03 through the next Monday 00:00:00.000 UTC−03.
  */

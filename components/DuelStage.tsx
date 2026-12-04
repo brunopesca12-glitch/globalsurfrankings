@@ -267,8 +267,9 @@ export function JudgeFeed({
   if (card.kind === "idle") {
     const remaining = card.remaining ?? 0;
     const waived = card.waived === true;
+    const hasWave = card.hasWave === true;
     const showDuty = waived || remaining > 0;
-    const dutyLine = judgingDutyLine({ remaining, waived }, locale);
+    const dutyLine = judgingDutyLine({ remaining, waived, hasWave }, locale);
     return (
       <section className="px-6 py-8 text-ink">
         {note ? (
@@ -280,6 +281,7 @@ export function JudgeFeed({
           <p className="text-xs uppercase tracking-[0.22em] text-[#3f6b00]">{t.nothingAssigned}</p>
         )}
         <h1 className="mt-3 max-w-xl font-serif text-4xl leading-tight">{showDuty ? dutyLine : t.noWavesNow}</h1>
+        {showDuty ? null : <p className="mt-4 max-w-sm text-sm text-[#59636a]">{dutyLine}</p>}
         {showDuty ? null : <p className="mt-4 max-w-sm text-[#59636a]">{t.quietBody}</p>}
         <div className="mt-8 flex w-full max-w-sm flex-col items-stretch gap-3">
           <Link
