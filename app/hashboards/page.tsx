@@ -5,10 +5,13 @@ import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getAthleteByUser, getHashtagBoard, listHashtags } from "@/lib/data";
 import { formatPoints, ordinal } from "@/lib/format";
+import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Hashboards" };
 
 export default async function HashboardsPage() {
+  const locale = await getLocale();
   const session = await auth();
   const athlete = session?.user ? await getAthleteByUser(session.user.id) : null;
   const tags = await listHashtags();
@@ -40,7 +43,7 @@ export default async function HashboardsPage() {
           {yours.length === 0 ? (
             <p className="mt-4 border border-line bg-white px-4 py-6 text-sm text-ink/70">
               No hashtags on your profile yet.{" "}
-              <Link href="/profile" className="text-ocean">
+              <Link href={keepPtPath("/profile", locale)} className="text-ocean">
                 Add some
               </Link>{" "}
               and each one becomes a hashboard.
@@ -65,7 +68,7 @@ export default async function HashboardsPage() {
                     {!board || board.rows.length === 0 ? (
                       <p className="px-4 py-4 text-sm text-ink/60">
                         Nobody placed on #{tag} yet.{" "}
-                        <Link href="/profile" className="text-ocean">
+                        <Link href={keepPtPath("/profile", locale)} className="text-ocean">
                           Add the tag on your profile
                         </Link>{" "}
                         or{" "}

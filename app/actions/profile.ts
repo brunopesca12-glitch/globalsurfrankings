@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { redirectToSignIn, redirectKeepingLocale } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/category";
@@ -14,6 +16,7 @@ import { eraseAccount } from "@/lib/erasure";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { slugify } from "@/lib/slug";
+import { countryToSave } from "@/lib/profile-asks";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 
 export type ProfileState = { error: string | null; saved: boolean };
@@ -44,11 +47,18 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) return { error: say(locale, "The house does not compete.", "A casa não compete."), saved: false };
 
+  const country = countryToSave(formData.get("country") == null ? null : String(formData.get("country")), athlete.country);
+  if (!country) {
+    return {
+      error: say(locale, "Select a country.", "Selecione um país."),
+      saved: false,
+    };
+  }
   const parsed = profileSchema.safeParse({
     displayName: formData.get("displayName"),
     city: String(formData.get("city") ?? ""),
     club: String(formData.get("club") ?? ""),
-    country: formData.get("country"),
+    country,
     bio: String(formData.get("bio") ?? ""),
     hashtags: String(formData.get("hashtags") ?? ""),
     walletNetwork: String(formData.get("walletNetwork") ?? ""),
@@ -101,7 +111,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
       displayName,
       city: access.publicProfile ? parsed.data.city || null : null,
       club: access.publicProfile ? parsed.data.club || null : null,
-      country: parsed.data.country.toUpperCase(),
+      country,
       bio: access.publicProfile ? parsed.data.bio || null : null,
       hashtags,
       ...(saveWallet
@@ -121,6 +131,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   });
 
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   revalidatePath(`/athlete/${athlete.slug}`);
   return { error: null, saved: true };
 }
@@ -198,13 +209,14 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     },
   });
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   return { error: null, saved: true };
 }
 
 /** Desk correction of a date of birth. The athlete's own form cannot do this. */
 export async function correctBirthDate(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
+  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const proposed = String(formData.get("birthDate") ?? "");
   const reason = String(formData.get("reason") ?? "");
@@ -261,17 +273,18 @@ export async function correctBirthDate(formData: FormData) {
   }
   revalidatePath("/admin/privacy");
   revalidatePath("/profile");
+  revalidatePath("/pt/profile");
   redirect("/admin/privacy?saved=birth");
 }
 
 export async function optInPublicProfile(): Promise<void> {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { birthDate: true, signedUpMinor: true, accountStatus: true, athlete: { select: { birthDate: true } } },
   });
-  if (!user || user.accountStatus !== "ACTIVE") redirect("/profile");
+  if (!user || user.accountStatus !== "ACTIVE") redirectKeepingLocale("/profile", await getLocale());
   const birth = user.athlete?.birthDate ?? user.birthDate;
   const access = athleteAccess({
     birthDate: birth,
@@ -279,8 +292,9 @@ export async function optInPublicProfile(): Promise<void> {
     signedUpMinor: user.signedUpMinor,
     publicOptIn: false,
   });
-  if (access.band !== "18+") redirect("/profile");
+  if (access.band !== "18+") redirectKeepingLocale("/profile", await getLocale());
   await prisma.user.update({ where: { id: session.user.id }, data: { publicOptIn: true } });
   revalidatePath("/profile");
-  redirect("/profile");
+  revalidatePath("/pt/profile");
+  redirectKeepingLocale("/profile", await getLocale());
 }

@@ -103,7 +103,7 @@ describe("deleted account session", () => {
     expect(authSource).toMatch(/return rejectDeletedUserToken\(/);
     expect(authSource).toContain("prisma.user.findUnique");
     for (const file of ["app/profile/page.tsx", "app/enter/page.tsx", "app/my-waves/page.tsx"]) {
-      expect(readFileSync(file, "utf8")).toContain('if (!account) redirect(keepPtPath("/sign-in", locale));');
+      expect(readFileSync(file, "utf8")).toContain("if (!account) return redirectToSignIn(locale);");
     }
   });
 

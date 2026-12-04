@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { loadEyeSnapshot } from "@/lib/eye-record";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Eye" };
 
 export default async function EyePage() {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in?callbackUrl=/eye");
+  if (!session?.user) return redirectToSignIn(await getLocale(), "/eye");
   const queue = await ensureWeeklyQueue(session.user.id);
   const eye = await loadEyeSnapshot(session.user.id, queue.accuracy?.mean ?? null, queue.accuracy?.verdicts ?? 0);
 

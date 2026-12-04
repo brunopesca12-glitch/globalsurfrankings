@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { DefenseForm } from "@/components/DefenseForm";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -8,8 +10,9 @@ import { prisma } from "@/lib/db";
 export const metadata: Metadata = { title: "Defense" };
 
 export default async function DefensePage() {
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect("/sign-in?callbackUrl=/account/defense");
+  if (!session?.user) return redirectToSignIn(locale, "/account/defense");
   const [user, open] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
@@ -47,7 +50,7 @@ export default async function DefensePage() {
         </>
       ) : (
         <p className="mt-6 text-sm text-ink/70">
-          There is no open review. <Link href="/profile" className="text-ocean">Back to your profile</Link>
+          There is no open review. <Link href={keepPtPath("/profile", locale)} className="text-ocean">Back to your profile</Link>
         </p>
       )}
     </div>

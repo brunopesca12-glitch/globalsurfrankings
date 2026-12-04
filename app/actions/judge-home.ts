@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -8,7 +10,7 @@ import { athleteAccess } from "@/lib/minor-privacy";
 
 export async function finishOnboarding(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   await prisma.user.update({
     where: { id: session.user.id },
     data: { judgeOnboardedAt: new Date() },
@@ -20,7 +22,7 @@ export async function finishOnboarding(formData: FormData) {
 
 export async function setJudgeNamePublic(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: {

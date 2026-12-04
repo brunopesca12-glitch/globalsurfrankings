@@ -2,6 +2,8 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
@@ -9,7 +11,7 @@ import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBall
 
 export async function castComparison(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
@@ -25,7 +27,7 @@ export async function castComparison(formData: FormData) {
 
 export async function sealPlacement(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
   const jar = await cookies();
@@ -37,7 +39,7 @@ export async function sealPlacement(formData: FormData) {
 
 export async function placeWave(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const place = Number(formData.get("place"));
   if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
@@ -50,7 +52,7 @@ export async function placeWave(formData: FormData) {
 
 export async function undoPlacement(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const outcome = await undoStackPlacement(session.user.id, ballotId);
   if (outcome === "closed") redirect("/judge/ballot?error=closed");
@@ -61,7 +63,7 @@ export async function undoPlacement(formData: FormData) {
 
 export async function saveRanking(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const order = String(formData.get("order") ?? "");
   if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
@@ -74,7 +76,7 @@ export async function saveRanking(formData: FormData) {
 
 export async function undoComparison(formData: FormData) {
   const session = await auth();
-  if (!session?.user) redirect("/sign-in");
+  if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const outcome = await undoBallotComparison(session.user.id, ballotId);
   if (outcome === "rejected") redirect("/judge/ballot?error=1");

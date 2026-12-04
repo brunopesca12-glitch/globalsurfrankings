@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { finishOnboarding } from "@/app/actions/judge-home";
 import { auth } from "@/lib/auth";
 import { eligibilityFor } from "@/lib/eligibility";
@@ -9,19 +10,18 @@ import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
 
 export const metadata: Metadata = { title: "Place the wave" };
 
 export default async function WelcomePage() {
   const session = await auth();
   const locale = await getLocale();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: { seats: true, athlete: { select: { id: true } } },
   });
-  if (!user) redirect(keepPtPath("/sign-in", locale));
+  if (!user) return redirectToSignIn(locale);
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
   const seat = eligibilityFor({

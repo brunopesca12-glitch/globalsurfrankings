@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { keyFromVotes, type HigherSideName } from "@/lib/calibration";
 import { prisma } from "@/lib/db";
@@ -19,7 +21,7 @@ async function requireKeyMaker() {
 
 export async function createCalibrationDuel(formData: FormData) {
   const user = await requireKeyMaker();
-  if (!user) redirect("/sign-in");
+  if (!user) return redirectToSignIn(await getLocale());
   const left = String(formData.get("left") ?? "");
   const right = String(formData.get("right") ?? "");
   if (!left || !right || left === right) redirect("/admin/calibration?error=pair");
@@ -44,7 +46,7 @@ export async function createCalibrationDuel(formData: FormData) {
 
 export async function castKeyVote(formData: FormData) {
   const user = await requireKeyMaker();
-  if (!user) redirect("/sign-in");
+  if (!user) return redirectToSignIn(await getLocale());
   const duelId = String(formData.get("duelId") ?? "");
   const side = String(formData.get("higher") ?? "");
   if (side !== "LEFT" && side !== "RIGHT") redirect("/admin/calibration?error=vote");
@@ -65,7 +67,7 @@ export async function castKeyVote(formData: FormData) {
 
 export async function markCalibrationPro(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") redirect("/sign-in");
+  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const on = formData.get("on") === "yes";
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });

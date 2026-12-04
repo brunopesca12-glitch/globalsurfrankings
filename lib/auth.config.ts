@@ -39,6 +39,7 @@ export const authConfig = {
           pathname,
           cookie: request.cookies.get("gsr-locale")?.value,
           referer: request.headers.get("referer"),
+          acceptLanguage: request.headers.get("accept-language"),
         }),
         origin,
       );

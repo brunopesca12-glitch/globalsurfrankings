@@ -228,6 +228,8 @@ describe("sign-up and sign-in landing", () => {
       guardian: { create: { email: "parent@example.com", signupBand: "16-17" } },
     });
     expect(db.created[0]).not.toHaveProperty("athlete");
+    expect(JSON.stringify(db.created[0])).not.toMatch(/"sex"/);
+    expect(JSON.stringify(db.created[0])).not.toContain("country");
     expect(guardianMail).toHaveBeenCalledOnce();
     expect(db.athleteUserLookups).toBe(0);
   });

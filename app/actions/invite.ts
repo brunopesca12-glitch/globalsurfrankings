@@ -3,6 +3,8 @@
 import { randomBytes } from "node:crypto";
 import { hash } from "bcryptjs";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { cookies } from "next/headers";
@@ -30,7 +32,7 @@ async function requireAdmin() {
 
 export async function createInvite(formData: FormData) {
   const session = await requireAdmin();
-  if (!session) redirect("/sign-in");
+  if (!session) return redirectToSignIn(await getLocale());
   const college = String(formData.get("college") ?? "");
   if (!isCollege(college)) redirect("/admin/judge?error=invite");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -49,7 +51,7 @@ export async function createInvite(formData: FormData) {
 
 export async function setCollegeOverride(formData: FormData) {
   const session = await requireAdmin();
-  if (!session) redirect("/sign-in");
+  if (!session) return redirectToSignIn(await getLocale());
   const userId = String(formData.get("userId") ?? "");
   const college = String(formData.get("college") ?? "");
   if (!userId) redirect("/admin/judge?error=override");

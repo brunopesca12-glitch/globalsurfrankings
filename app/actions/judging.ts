@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { setManualSeat } from "@/lib/desk";
@@ -15,7 +17,7 @@ async function requireAdmin() {
 
 export async function seatJudge(formData: FormData) {
   const session = await requireAdmin();
-  if (!session) redirect("/sign-in");
+  if (!session) return redirectToSignIn(await getLocale());
   const userId = String(formData.get("userId") ?? "");
   const college = String(formData.get("college") ?? "");
   const seated = formData.get("seated") === "yes";
@@ -28,7 +30,7 @@ export async function seatJudge(formData: FormData) {
 
 export async function runVerdict() {
   const session = await requireAdmin();
-  if (!session) redirect("/sign-in");
+  if (!session) return redirectToSignIn(await getLocale());
   let result: { placed: number; held: number };
   try {
     result = await runMondayVerdict();

@@ -15,8 +15,11 @@ import { prisma } from "@/lib/db";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
+import { countryName } from "@/lib/countries";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
+import { profileAsks } from "@/lib/profile-asks";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { judgingDutyLine } from "@/lib/entry-hold";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -24,18 +27,19 @@ export const metadata: Metadata = { title: "Profile" };
 export default async function ProfilePage() {
   const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) redirect(keepPtPath("/sign-in", locale));
+  if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (!account) return redirectToSignIn(locale);
   if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const t = copy(locale);
   const athlete = await getAthleteByUser(session.user.id);
 
   if (!athlete) {
     if (account?.role !== "ADMIN" && account?.birthDate) {
+      const missing = profileAsks({ sex: null, country: null });
       return (
         <div className="mx-auto max-w-xl px-5 py-12">
           <h1 className="font-serif text-5xl">{t.finishProfile}</h1>
@@ -43,6 +47,8 @@ export default async function ProfilePage() {
           <div className="mt-8">
             <CompleteProfileForm
               locale={locale}
+              askSex={missing.sex}
+              askCountry={missing.country}
               privateProfile={
                 !athleteAccess({
                   birthDate: account.birthDate,
@@ -75,6 +81,7 @@ export default async function ProfilePage() {
   const queue = await ensureWeeklyQueue(session.user.id);
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt, locale });
+  const asks = profileAsks({ sex: athlete.sex, country: athlete.country });
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
@@ -82,6 +89,7 @@ export default async function ProfilePage() {
       <h1 className="mt-2 font-serif text-5xl">{athlete.displayName}</h1>
       <p className="mt-3 text-sm text-ink/70">
         {CATEGORY_LABEL[category]}. {t.genderLine} {sexLabel(athlete.sex, locale)}.
+        {asks.country ? "" : ` ${t.country} ${countryName(athlete.country, locale)}.`}
       </p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[[t.seasonPoints, formatPoints(points)]].map(([label, value]) => (
@@ -118,6 +126,7 @@ export default async function ProfilePage() {
           showWallet={access.wallet && walletFieldEnabled()}
           privateProfile={!access.publicProfile}
           locale={locale}
+          askCountry={asks.country}
         />
       </div>
       <section className="mt-10">

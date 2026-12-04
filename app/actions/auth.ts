@@ -215,6 +215,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   const passwordHash = await hash(parsed.data.password, 10);
   try {
     if (decision.pending) {
+      // Terms: edition, country, and city are not kept until the guardian accepts.
       const user = await prisma.user.create({
         data: {
           email,

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
@@ -54,7 +56,7 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
 
 export async function clearReview(formData: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/sign-in");
+  if (!admin) return redirectToSignIn(await getLocale());
   const entryId = String(formData.get("entryId") ?? "");
   const entry = await prisma.entry.findUnique({ where: { id: entryId }, select: { modalityNote: true } });
   if (!entry) redirect("/admin/review?error=missing");
@@ -73,7 +75,7 @@ export async function clearReview(formData: FormData) {
 
 export async function dismissFlag(formData: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/sign-in");
+  if (!admin) return redirectToSignIn(await getLocale());
   const flagId = String(formData.get("flagId") ?? "");
   await prisma.publicationFlag.update({ where: { id: flagId }, data: { resolvedAt: new Date() } }).catch(() => undefined);
   revalidatePath("/admin/review");
@@ -82,7 +84,7 @@ export async function dismissFlag(formData: FormData) {
 
 export async function removeEntry(formData: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/sign-in");
+  if (!admin) return redirectToSignIn(await getLocale());
   const entryId = String(formData.get("entryId") ?? "");
   const entry = await prisma.entry.findUnique({
     where: { id: entryId },
@@ -100,7 +102,7 @@ export async function removeEntry(formData: FormData) {
 
 export async function suspendFromReport(formData: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/sign-in");
+  if (!admin) return redirectToSignIn(await getLocale());
   const flagId = String(formData.get("flagId") ?? "");
   const flag = await prisma.publicationFlag.findUnique({
     where: { id: flagId },

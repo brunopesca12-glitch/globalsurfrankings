@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
@@ -33,7 +35,7 @@ export async function submitDefense(_prev: { error: string | null; sent: boolean
 
 export async function decideConduct(formData: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/sign-in");
+  if (!admin) return redirectToSignIn(await getLocale());
   const caseId = String(formData.get("caseId") ?? "");
   const decision = String(formData.get("decision") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 2000);
