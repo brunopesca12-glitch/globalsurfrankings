@@ -27,7 +27,7 @@ export default function SponsorsPage() {
             surfers 18 or older. Each judge inserts one new wave into their own list. Submit your best wave each week, one per modality. A modality
             is each contest judged on its own, with its own board and its own points. The seven modalities are Best
             Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and
-            Wave Pool. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Boards drop
+            Pool Ride. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Boards drop
             every Monday at 12:00 UTC−03.
           </p>
           <p>

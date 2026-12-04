@@ -1,6 +1,8 @@
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
+import { longDatePt } from "@/lib/i18n";
 import { judgingWeek, submissionWeek, weekKey } from "@/lib/iso-week";
+import type { Locale } from "@/lib/locale-path";
 import { PRESEASON, SEASON_ONE, seasonOn, seasonWindow, utcCalendarDay, type SeasonSpan } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
@@ -13,25 +15,32 @@ export type CircuitClock = {
 };
 
 /** The public clock. Before opening day the calendar week is a demo week, not the circuit. */
-export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
+export function circuitClock(now: Date, season?: SeasonSpan, locale: Locale = "en"): CircuitClock {
   const today = utcCalendarDay(now);
   const week = submissionWeek(now);
   const key = weekKey(week.isoYear, week.isoWeek);
   const window = seasonWindow(today);
+  const pt = locale === "pt";
   if (window === "preseason") {
     return {
       phase: "preseason",
       weekKey: key,
-      headline: PRESEASON.name,
-      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 UTC−03.`,
+      headline: pt ? "Teste fechado" : "Closed test",
+      detail: pt
+        ? `Os pontos do teste fechado não contam para ${SEASON_ONE.name}, que começa em ${longDatePt(SEASON_ONE.startsOn)}. Os resultados ainda saem na segunda às 12:00 UTC−03.`
+        : `Points from the closed test do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 UTC−03.`,
     };
   }
   if (window === "before") {
     return {
       phase: "preseason",
       weekKey: key,
-      headline: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
-      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 UTC−03.`,
+      headline: pt
+        ? `${SEASON_ONE.name} começa em ${longDatePt(SEASON_ONE.startsOn)}`
+        : `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
+      detail: pt
+        ? `O teste fechado abre em ${longDatePt(PRESEASON.startsOn)}. Esta semana (${key}) é antes disso, e os pontos do teste fechado não contam para ${SEASON_ONE.name}. Os resultados ainda saem na segunda às 12:00 UTC−03.`
+        : `The closed test opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and points from the closed test will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 UTC−03.`,
     };
   }
   const active = season ?? seasonOn(today);

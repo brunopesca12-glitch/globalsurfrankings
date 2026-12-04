@@ -49,7 +49,8 @@ describe("season clock", () => {
     expect(clock.phase).toBe("preseason");
     expect(clock.headline).toContain("Jan 1, 2027");
     expect(clock.headline).toContain("Season One");
-    expect(clock.detail).toContain("preseason");
+    expect(clock.detail).toContain("closed test");
+    expect(clock.detail.toLowerCase()).not.toMatch(/preseason|pré-temporada|pre-season/);
   });
 
   it("counts down to Monday and keeps a streak that is still open this week", () => {

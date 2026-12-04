@@ -78,7 +78,7 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Envios</h2>
         <p>
-          A inscrição é gratuita. Uma onda por semana em cada modalidade. Wave Pool é uma modalidade e usa o mesmo
+          A inscrição é gratuita. Uma onda por semana em cada modalidade. Pool Ride é uma modalidade e usa o mesmo
           limite. Não se acumulam semanas não usadas.
         </p>
         <p>
@@ -89,7 +89,7 @@ export function PtTerms() {
         </p>
         <p>
           Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos
-          e leva a um banimento. A GSR pode recusar o envio, removê-lo e encerrar a conta. Um surfista ou juiz
+          e leva a um banimento de um ano. A GSR pode recusar o envio, removê-lo e encerrar a conta. Um surfista ou juiz
           autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos essa denúncia.
         </p>
         <p>
@@ -139,7 +139,7 @@ export function PtTerms() {
         <p>
           Uma denúncia de que uma onda já foi vista é uma denúncia, não uma prova. Podemos suspender a conta enquanto
           ela é analisada. A suspensão é preventiva. Enviamos um aviso por e-mail e você tem uma defesa escrita de sete
-          dias. Um banimento permanente é uma decisão posterior, registrada, com um motivo escrito.
+          dias. Um banimento de um ano é uma decisão posterior, registrada, com um motivo escrito.
         </p>
       </section>
 

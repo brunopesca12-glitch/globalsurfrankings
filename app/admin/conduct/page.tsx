@@ -38,7 +38,7 @@ export default async function ConductPage({
       </p>
       <h1 className="mt-2 font-serif text-5xl">Suspension and ban</h1>
       <p className="mt-4 max-w-2xl text-ink/75">
-        A report is not proof. Suspension is preventive. A permanent ban needs this recorded decision, with a reason,
+        A report is not proof. Suspension is preventive. A one-year ban needs this recorded decision, with a reason,
         after notice and the defense window. A published ranking is not reopened.
       </p>
       {query.saved === "decided" ? <p className="mt-4 text-sm text-ocean">Decision recorded.</p> : null}
@@ -73,7 +73,7 @@ export default async function ConductPage({
                     Restore
                   </button>
                   <button className="min-h-11 border border-line px-3" name="decision" value="BAN" type="submit">
-                    Permanent ban
+                    Ban for one year
                   </button>
                 </div>
               </form>
