@@ -1,6 +1,6 @@
 /**
  * Constitutional constants from the GSR white paper v11.9 and term sheet.
- * Season One is 1 January 2027 – 31 October 2027. The points curve is unchanged.
+ * Season One is 1 January 2027 – 31 October 2027. Weekly points are Art. 19.
  * Changing these is a governance act, not a product tweak.
  * The house never competes. Ocean athletes are never charged.
  * The platform mirrors the escrow. It does not hold or pay the purse.
@@ -60,10 +60,14 @@ export const CHAMBER_FRACTION = 0.2;
 
 export const CLUB_SERVICE_FEE_BPS = 2_000;
 
-export const POINTS_BASE = 100;
-export const PODIUM_POINT_FRACTIONS = [1, 0.6, 0.45, 0.35, 0.28, 0.22] as const;
-export const TOP_FIFTH_POINT_FRACTION = 0.12;
-export const ENTRANT_POINT_FRACTION = 0.04;
+/** Art. 19. 1st place on a weekly board. The table is not scaled by field size. */
+export const POINTS_BASE = 1_000;
+/** Art. 19. 1st through 10th. These places keep the table. The 25-point row starts at 11th. */
+export const PLACEMENT_POINTS = [POINTS_BASE, 571, 393, 321, 250, 179, 125, 89, 64, 43] as const;
+/** Art. 19. 11th through the 20% field cutoff. */
+export const CUTOFF_BAND_POINTS = 25;
+/** Art. 19. Every wave below the cutoff. */
+export const PARTICIPATION_POINTS = 5;
 
 /** Podium curve, shares of the six. Sum 100. On a large field this is 80% of the table. */
 export const PODIUM_CURVE = [35, 20, 14, 12, 10, 9] as const;

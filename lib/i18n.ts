@@ -200,7 +200,7 @@ const en = {
   allDivisions: "All divisions",
   rankingTitle: "Season championship",
   rankingBody:
-    "Each modality is its own contest. A division ranking is the sum of an athlete's best ten weekly points in that modality. Weekly points are that modality's points for the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The curve is 100 / 60 / 45 / 35 / 28 / 22 percent of the base, and the winner's base is 100 × √(S/100). Season points add the ten best weeks of each modality. N is the number of athletes already placed in the division. Points stay provisional until the season closes.",
+    "Each modality is its own contest. A division ranking is the sum of an athlete's best ten weekly points in that modality. Weekly points are that modality's points for the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The curve is 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 for 1st through 10th. From 11th through the top 20% of the field each wave scores 25, and every wave below that scores 5. Season points add the ten best weeks of each modality. N is the number of athletes already placed in the division. Points stay provisional until the season closes.",
   noResults: "No judged results in this modality.",
   rankedPrivately: "Ranked privately",
   result: "result",
@@ -520,7 +520,7 @@ const pt: typeof en = {
   allDivisions: "Todas as divisões",
   rankingTitle: "Campeonato da temporada",
   rankingBody:
-    "Cada modalidade é a própria disputa. O ranking de uma divisão é a soma dos dez melhores pontos semanais do atleta nessa modalidade. Os pontos semanais são os daquela modalidade na semana, as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). A curva é 100 / 60 / 45 / 35 / 28 / 22 por cento da base, e a base do vencedor é 100 × √(S/100). Os pontos da temporada somam as dez melhores semanas de cada modalidade. N é o número de atletas já colocados na divisão. Os pontos ficam provisórios até a temporada fechar.",
+    "Cada modalidade é a própria disputa. O ranking de uma divisão é a soma dos dez melhores pontos semanais do atleta nessa modalidade. Os pontos semanais são os daquela modalidade na semana, as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). A curva é 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 do 1º ao 10º. Do 11º até o corte de 20% do campo cada onda faz 25, e cada onda abaixo do corte faz 5. Os pontos da temporada somam as dez melhores semanas de cada modalidade. N é o número de atletas já colocados na divisão. Os pontos ficam provisórios até a temporada fechar.",
   noResults: "Nenhum resultado julgado nesta modalidade.",
   rankedPrivately: "Classificado em privado",
   result: "resultado",
