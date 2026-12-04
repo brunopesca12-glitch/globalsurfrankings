@@ -1,3 +1,4 @@
+import { DECLARATION_EN, DECLARATION_PT } from "@/lib/entry-confirmations";
 import type { Locale } from "@/lib/locale-path";
 
 export type AgreementPiece =
@@ -17,9 +18,8 @@ const DOCUMENTS: Record<Locale, { name: string; href: string }[]> = {
   ],
 };
 
-/** Splits a signup sentence so only the document name is a link. The words stay the same. */
-export function agreementPieces(sentence: string, locale: Locale): AgreementPiece[] {
-  const found = DOCUMENTS[locale]
+function linkPieces(sentence: string, documents: { name: string; href: string }[]): AgreementPiece[] {
+  const found = documents
     .map((doc) => ({ ...doc, index: sentence.indexOf(doc.name) }))
     .filter((doc) => doc.index >= 0)
     .sort((a, b) => a.index - b.index);
@@ -33,4 +33,23 @@ export function agreementPieces(sentence: string, locale: Locale): AgreementPiec
   }
   if (cursor < sentence.length) pieces.push({ kind: "text", text: sentence.slice(cursor) });
   return pieces;
+}
+
+/** Splits a signup sentence so only the document name is a link. The words stay the same. */
+export function agreementPieces(sentence: string, locale: Locale): AgreementPiece[] {
+  return linkPieces(sentence, DOCUMENTS[locale]);
+}
+
+/** The entry declaration. "Terms" and "Rules" (and the Portuguese names) link to the existing pages. */
+export function declarationPieces(locale: Locale): AgreementPiece[] {
+  if (locale === "pt") {
+    return linkPieces(DECLARATION_PT, [
+      { name: "Termos", href: "/pt/terms" },
+      { name: "Regras", href: "/pt/rules" },
+    ]);
+  }
+  return linkPieces(DECLARATION_EN, [
+    { name: "Terms", href: "/terms" },
+    { name: "Rules", href: "/rules" },
+  ]);
 }

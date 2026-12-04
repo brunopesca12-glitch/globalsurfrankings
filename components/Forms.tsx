@@ -12,7 +12,7 @@ import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
-import { confirmationLabel } from "@/lib/entry-confirmations";
+import { declarationPieces } from "@/lib/agreement-label";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 
@@ -368,6 +368,38 @@ export type ThemeOption = {
   oceanOnly: boolean;
 };
 
+function DeclarationBox({ locale }: { locale: Locale }) {
+  const id = "entry-declaration";
+  const pieces = declarationPieces(locale);
+  return (
+    <div className="flex items-start gap-2 py-1 text-sm">
+      <label htmlFor={id} className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center">
+        <input id={id} className="h-6 w-6" type="checkbox" name="declaration" value="on" required />
+      </label>
+      <span className="min-w-0 flex-1 py-2 leading-6">
+        {pieces.map((piece, index) =>
+          piece.kind === "link" ? (
+            <Link
+              key={`${piece.href}-${index}`}
+              href={piece.href}
+              target="_blank"
+              rel="noopener"
+              className="py-2 text-ocean"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {piece.text}
+            </Link>
+          ) : (
+            <label key={index} htmlFor={id} className="cursor-pointer py-2">
+              {piece.text}
+            </label>
+          ),
+        )}
+      </span>
+    </div>
+  );
+}
+
 export function EntryForm({
   themes,
   usedSlugs,
@@ -375,7 +407,6 @@ export function EntryForm({
   blobUpload = false,
   privateUpload = false,
   locale = "en",
-  minor = false,
   afterStepOne = null,
 }: {
   themes: ThemeOption[];
@@ -385,8 +416,6 @@ export function EntryForm({
   blobUpload?: boolean;
   privateUpload?: boolean;
   locale?: Locale;
-  /** Under 18. The terms box is an acknowledgement, not acceptance. */
-  minor?: boolean;
   afterStepOne?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
@@ -401,15 +430,9 @@ export function EntryForm({
   const modalityUsed = usedSlugs.includes(theme);
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
   const [spot, setSpot] = useState("");
-  const [unpublished, setUnpublished] = useState(false);
-  const [surfer, setSurfer] = useState(false);
-  const [owner, setOwner] = useState(false);
-  const [windowBox, setWindowBox] = useState(false);
-  const [terms, setTerms] = useState(false);
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
   const t = copy(locale);
-  const href = (path: string) => (locale === "pt" ? `/pt${path}` : path);
 
   // redirect() from sign-up keeps that page's scroll offset, so the title opens off screen.
   useLayoutEffect(() => {
@@ -572,69 +595,7 @@ export function EntryForm({
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
       <p className="font-serif text-lg leading-none">3</p>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          className="mt-1"
-          type="checkbox"
-          name="surfer"
-          required
-          checked={surfer}
-          onChange={(event) => setSurfer(event.target.checked)}
-        />
-        <span>{confirmationLabel({ n: 1, locale, minor })}</span>
-      </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          className="mt-1"
-          type="checkbox"
-          name="unpublished"
-          required
-          checked={unpublished}
-          onChange={(event) => setUnpublished(event.target.checked)}
-        />
-        <span>{confirmationLabel({ n: 2, locale, minor })}</span>
-      </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          className="mt-1"
-          type="checkbox"
-          name="owner"
-          required
-          checked={owner}
-          onChange={(event) => setOwner(event.target.checked)}
-        />
-        <span>{confirmationLabel({ n: 3, locale, minor })}</span>
-      </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          className="mt-1"
-          type="checkbox"
-          name="window"
-          required
-          checked={windowBox}
-          onChange={(event) => setWindowBox(event.target.checked)}
-        />
-        <span>{confirmationLabel({ n: 4, locale, minor })}</span>
-      </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          className="mt-1"
-          type="checkbox"
-          name="terms"
-          required
-          checked={terms}
-          onChange={(event) => setTerms(event.target.checked)}
-        />
-        <span>
-          {minor ? (
-            t.minorEntryAck
-          ) : (
-            <Link href={href("/terms")} className="text-ocean">
-              {t.agreeTerms}
-            </Link>
-          )}
-        </span>
-      </label>
+      <DeclarationBox locale={locale} />
       {uploading ? (
         <div>
           <p className="text-sm" role="status">

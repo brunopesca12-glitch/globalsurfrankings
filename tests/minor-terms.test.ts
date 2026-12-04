@@ -80,7 +80,12 @@ describe("minor acknowledgement and guardian acceptance", () => {
     expect(source).not.toContain("termsStamp(");
     expect(source).not.toMatch(/termsAcceptedAt:\s*accepted/);
     const form = readFileSync("components/Forms.tsx", "utf8");
-    expect(form).toContain("t.minorEntryAck");
+    const entry = form.slice(form.indexOf("function DeclarationBox"), form.indexOf("export function ForgotPasswordForm"));
+    expect(entry).toContain('name="declaration"');
+    expect(entry).not.toContain("t.minorEntryAck");
+    expect(entry).not.toContain("t.agreeTerms");
+    expect(copy("en").declaration).toContain("I accept the Terms and Rules.");
+    expect(copy("pt").declaration).toContain("Aceito os Termos e as Regras.");
     expect(copy("en").minorEntryAck).toBe(MINOR_ENTRY_ACK_EN);
     expect(copy("pt").minorEntryAck).toBe(MINOR_ENTRY_ACK_PT);
   });

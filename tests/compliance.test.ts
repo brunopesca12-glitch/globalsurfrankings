@@ -428,13 +428,13 @@ describe("compliance follow-up", () => {
     expect(bandNeedsGuardian("under-13")).toBe(true);
     for (const file of [
       "app/actions/entry.ts",
-      "app/enter/page.tsx",
       "app/judge/media/watch/[entryId]/route.ts",
       "app/judge/media/[ballotId]/[side]/route.ts",
       "app/judge/media/stack/[entryId]/route.ts",
     ]) {
       expect(readFileSync(file, "utf8")).toContain("bandNeedsGuardian");
     }
+    expect(readFileSync("app/actions/entry.ts", "utf8")).toContain("bandNeedsGuardian(access.band)");
     const underFloor = {
       previousIso: "2000-01-01",
       nextIso: "2015-01-01",
