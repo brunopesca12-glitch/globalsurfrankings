@@ -63,8 +63,7 @@ export default function TermsPage() {
               We do not copy that acceptance onto your account.
             </p>
             <p>
-              Judging is part of taking part. A 13–17 account that sends a wave must also judge: three sealed judgments
-              for each wave sent, or the wave is held back from the weekly verdict. Judgments are drawn from other
+              Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other
               surfers&apos; waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens,
               including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.
             </p>
@@ -104,11 +103,11 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
-          Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have sealed three judgments for that wave. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those judgments by Sunday 20:59 (São Paulo time). You
+          Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03. You
           compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
           not ranked and waits until the next Monday. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
-          are not named. Each judgment can be undone once, until Sunday 20:59 (São Paulo time). After that, it is final. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
+          are not named. A placement can be changed until Sunday 23:59 UTC−03. After that, it is final. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
           vote, the duel tallies, and the hashes anyone can recompute. The eye score is the judge&apos;s score, not a score given to a wave.
         </p>
       </section>

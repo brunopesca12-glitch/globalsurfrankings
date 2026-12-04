@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
-import { isoWeek, isoWeekBounds } from "@/lib/iso-week";
+import { judgingBounds, judgingWeek, weekIndex } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
@@ -24,7 +24,7 @@ import {
   contestKey,
   forbiddenContests,
   meanAbsoluteDeviation,
-  resolveCollege,
+  resolveSeatedCollege,
   type College as TribunalCollege,
 } from "@/lib/tribunal";
 
@@ -101,7 +101,8 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     (openedBirth != null && ageBand(openedBirth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
 
   const ctx = await loadJudgeContext();
-  const week = isoWeek(new Date());
+  const now = appNow();
+  const week = judgingWeek(now);
   const athleteId = user.athlete?.id ?? null;
   const forbidden = forbiddenContests(athleteId, ctx.entryContests);
 
@@ -112,14 +113,13 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       include: { seats: true, athlete: { select: { id: true } } },
     });
     if (!fresh) return;
-    const college = resolveCollege({
+    const college = resolveSeatedCollege({
       role: fresh.role,
-      seatedChamber: fresh.seats.some((seat) => seat.college === "CHAMBER"),
-      seatedRanked: fresh.seats.some((seat) => seat.college === "RANKED"),
-      upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-      enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+      seats: fresh.seats,
+      athleteId,
+      chamberAthleteIds: ctx.chamberAthleteIds,
+      enteredAthleteIds: ctx.enteredAthleteIds,
       override: fresh.collegeOverride,
-      hasAthlete: athleteId != null,
       minor,
     });
 
@@ -179,14 +179,15 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
         category: { in: ["OPEN", "MASTERS_40"] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      select: { id: true, athleteId: true, category: true, sex: true, themeId: true },
+      select: { id: true, athleteId: true, category: true, sex: true, themeId: true, isoYear: true, isoWeek: true },
     });
     // The draw refuses the surfer's own waves and the modality-and-division they
-    // entered this season. The hold count is not this list: lib/entry-hold.ts
-    // keeps a released wave released, and does not let a new entry zero that
-    // count when the contest already had a wave they could judge.
+    // entered this season. Waves from a later competition week wait until that
+    // week's judging clock opens.
+    const activeIndex = weekIndex(week.isoYear, week.isoWeek);
     const eligible = submitted.filter(
       (entry) =>
+        weekIndex(entry.isoYear, entry.isoWeek) <= activeIndex &&
         !heldIds.has(entry.id) &&
         canJudgeEntry({
           judgeAthleteId: athleteId,
@@ -253,7 +254,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
 
 /** The queue as it stands. Does not open ballots. Safe for a page render. */
 export async function readWeeklyQueue(userId: string): Promise<JudgeSession> {
-  const week = isoWeek(new Date());
+  const week = judgingWeek(appNow());
   return readJudgeSession(userId, week.isoYear, week.isoWeek);
 }
 
@@ -272,24 +273,23 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     (birth != null && ageBand(birth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
-  const college = resolveCollege({
+  const college = resolveSeatedCollege({
     role: user.role,
-    seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-    seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
-    upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-    enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+    seats: user.seats,
+    athleteId,
+    chamberAthleteIds: ctx.chamberAthleteIds,
+    enteredAthleteIds: ctx.enteredAthleteIds,
     override: user.collegeOverride,
-    hasAthlete: athleteId != null,
     minor,
   });
   const seat = eligibilityFor({
     role: user.role,
     hasAthlete: athleteId != null,
     minor,
-    seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-    seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
-    upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-    enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+    seatedLegends: user.seats.some((row) => row.college === "LEGENDS"),
+    seatedProfessionals: user.seats.some((row) => row.college === "PROFESSIONALS"),
+    chamber: athleteId != null && ctx.chamberAthleteIds.has(athleteId),
+    ranked: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
     override: user.collegeOverride,
   });
 
@@ -315,7 +315,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
       },
       orderBy: { createdAt: "asc" },
     }),
-    prisma.ballot.count({ where: { userId, status: "SEALED", college: "RANKED" } }),
+    prisma.ballot.count({ where: { userId, status: "SEALED", ...(college ? { college } : {}) } }),
     prisma.ballot.findMany({
       where: { userId, status: "SEALED", place: { not: null }, entry: { placement: { isNot: null } } },
       select: { place: true, entry: { select: { placement: { select: { place: true } } } } },
@@ -582,18 +582,17 @@ export async function placeOnStack(
 }
 
 /**
- * A sealed judgment reopens once, and only while `now` is still inside the ISO week of `sealedAt`.
- * That week ends at Monday 00:00:00.000 UTC, which is Sunday 21:00:00.000 in São Paulo,
- * so Sunday 20:59:59.999 there is still inside it. The ballot's creation week is not the clock.
+ * A judge may change a placement any number of times until judging closes,
+ * Sunday 23:59:59.999 UTC−03 of the week that contains `sealedAt`.
  */
 export function canReverseSeal(input: {
   reversalCount: number;
   sealedAt: Date | null;
   now: Date;
 }): boolean {
-  if (input.reversalCount >= 1 || input.sealedAt == null) return false;
-  const seal = isoWeek(input.sealedAt);
-  const week = isoWeek(input.now);
+  if (input.sealedAt == null) return false;
+  const seal = judgingWeek(input.sealedAt);
+  const week = judgingWeek(input.now);
   return week.isoYear === seal.isoYear && week.isoWeek === seal.isoWeek;
 }
 
@@ -628,25 +627,19 @@ export async function undoStackPlacement(
       }, sealed[0]);
       if (!latest || latest.id !== ballot.id) return "rejected";
       if (ballot.sealedAt == null) return "rejected";
-      const sealWeek = isoWeekBounds(ballot.sealedAt);
+      const sealWeek = judgingBounds(ballot.sealedAt);
       const open = canReverseSeal({ reversalCount: ballot.reversalCount, sealedAt: ballot.sealedAt, now });
-      if (!open) {
-        const seal = isoWeek(ballot.sealedAt);
-        const week = isoWeek(now);
-        const inWeek = week.isoYear === seal.isoYear && week.isoWeek === seal.isoWeek;
-        return inWeek ? "used" : "closed";
-      }
+      if (!open) return "closed";
       const rest = sealed.filter((row) => row.id !== ballot.id);
       const reopened = await tx.ballot.updateMany({
         where: {
           id: ballot.id,
           status: "SEALED",
-          reversalCount: 0,
           sealedAt: { gte: sealWeek.start, lt: sealWeek.end },
         },
         data: { status: "OPEN", place: null, sealedAt: null, reversalCount: { increment: 1 } },
       });
-      if (reopened.count !== 1) return ballot.reversalCount >= 1 ? "used" : "rejected";
+      if (reopened.count !== 1) return "rejected";
       for (let index = 0; index < rest.length; index += 1) {
         await tx.ballot.update({ where: { id: rest[index]!.id }, data: { place: index + 1 } });
       }
@@ -705,15 +698,14 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
     (seatBirth != null && ageBand(seatBirth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
   const ctx = await loadJudgeContext();
   const athleteId = user.athlete?.id ?? null;
-  const college = resolveCollege({
+  const college = resolveSeatedCollege({
     role: user.role,
-    seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-    seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
-    upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-    enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+    seats: user.seats,
+    athleteId,
+    chamberAthleteIds: ctx.chamberAthleteIds,
+    enteredAthleteIds: ctx.enteredAthleteIds,
     override: user.collegeOverride,
     minor: minorSeat,
-    hasAthlete: athleteId != null,
   });
   const forbidden = forbiddenContests(athleteId, ctx.entryContests);
   const ok =

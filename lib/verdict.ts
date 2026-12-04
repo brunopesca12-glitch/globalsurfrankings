@@ -1,6 +1,6 @@
 import type { CategoryCode, College, Prisma, Sex } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { isoWeek } from "@/lib/iso-week";
+import { judgingHasClosed, resultsWeek } from "@/lib/iso-week";
 import { calibrationMinimum, merkleRoot, mondayGate, verdictQuorum, type QuorumJudge } from "@/lib/receipt";
 import { groupByModalityContest } from "@/lib/leaderboard";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
@@ -16,12 +16,13 @@ type Tx = Prisma.TransactionClient;
 export type VerdictResult = { placed: number; held: number };
 
 /**
- * Publish a submitted wave once the surfer has three sealed ballots on other
- * people's waves for each wave they have sent, oldest first. Places follow
- * `nextBoard`: worst equal-median first, so the better wave ends in front.
+ * Publish a submitted wave once its competition week has closed and at least
+ * seven distinct judges have placed it. The surfer's own weekly duty is separate:
+ * three placements of other athletes' waves release every wave they sent that week.
+ * A short bench stays in the queue and keeps its submission week.
  */
 export async function runMondayVerdict(now = new Date()): Promise<VerdictResult> {
-  const week = isoWeek(now);
+  const week = resultsWeek(now);
   const quorum = verdictQuorum();
   const minimum = calibrationMinimum();
   return prisma.$transaction(
@@ -77,13 +78,14 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
         athleteId: string;
         createdAt: Date;
         place: number;
-        chamberPlace: number | null;
+        seats: { college: College; place: number | null }[];
         verdicts: { college: College; place: number | null; ballots: number }[];
       };
       const ready: Ready[] = [];
       let held = 0;
 
       for (const entry of submitted) {
+        if (!judgingHasClosed(entry.isoYear, entry.isoWeek, now)) continue;
         if (heldIds.has(entry.id)) {
           held += 1;
           continue;
@@ -100,7 +102,6 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
           held += 1;
           continue;
         }
-        const chamber = verdicts.find((verdict) => verdict.college === "CHAMBER")?.place ?? null;
         ready.push({
           id: entry.id,
           themeId: entry.themeId,
@@ -109,7 +110,7 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
           athleteId: entry.athleteId,
           createdAt: entry.createdAt,
           place,
-          chamberPlace: chamber,
+          seats: verdicts.map((verdict) => ({ college: verdict.college, place: verdict.place })),
           verdicts,
         });
       }
@@ -131,8 +132,8 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
         const proposed: ProposedVerdict[] = waves.map((wave) => ({
           id: wave.id,
           place: wave.place,
-          chamberPlace: wave.chamberPlace,
           createdAt: wave.createdAt.getTime(),
+          seats: wave.seats,
         }));
         for (const wave of verdictInsertionOrder(proposed)) {
           const source = waves.find((item) => item.id === wave.id)!;

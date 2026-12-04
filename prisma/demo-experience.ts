@@ -16,7 +16,7 @@ async function ensureAthlete(input: {
   displayName: string;
   slug: string;
   birthDate: string;
-  college: "CHAMBER" | null;
+  college: "LEGENDS" | null;
 }) {
   const existing = await prisma.user.findUnique({ where: { email: input.email } });
   if (existing) {
@@ -43,7 +43,7 @@ async function ensureAthlete(input: {
           judgingDutyCurrent: true,
         },
       },
-      seats: input.college === "CHAMBER" ? { create: [{ college: "CHAMBER" }] } : undefined,
+      seats: input.college === "LEGENDS" ? { create: [{ college: "LEGENDS" }] } : undefined,
     },
   });
   console.log(`created ${input.email}`);
@@ -56,7 +56,7 @@ async function main() {
     displayName: "Legend Costa",
     slug: "legend-costa",
     birthDate: "1970-01-15",
-    college: "CHAMBER",
+    college: "LEGENDS",
   });
   await ensureAthlete({
     email: "gallery@gsr.surf",

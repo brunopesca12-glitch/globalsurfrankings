@@ -1,15 +1,15 @@
 import type { College } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { loadJudgeContext } from "@/lib/judge-context";
-import { resolveCollege, type College as TribunalCollege, type ManualCollege } from "@/lib/tribunal";
+import { resolveSeatedCollege, type College as TribunalCollege, type ManualCollege } from "@/lib/tribunal";
 
 export type DeskPerson = {
   userId: string;
   name: string;
   email: string;
   college: TribunalCollege | null;
-  chamber: boolean;
-  ranked: boolean;
+  legends: boolean;
+  professionals: boolean;
 };
 
 export type DeskRun = {
@@ -32,20 +32,21 @@ export async function getDeskOverview(): Promise<{ people: DeskPerson[]; waiting
 
   const people = users.map((user) => {
     const athleteId = user.athlete?.id ?? null;
-    const college = resolveCollege({
+    const college = resolveSeatedCollege({
       role: user.role,
-      seatedChamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-      seatedRanked: user.seats.some((seat) => seat.college === "RANKED"),
-      upper: athleteId != null && ctx.upperAthleteIds.has(athleteId),
-      enteredThisSeason: athleteId != null && ctx.enteredAthleteIds.has(athleteId),
+      seats: user.seats,
+      athleteId,
+      chamberAthleteIds: ctx.chamberAthleteIds,
+      enteredAthleteIds: ctx.enteredAthleteIds,
+      override: user.collegeOverride,
     });
     return {
       userId: user.id,
       name: user.athlete?.displayName ?? user.name,
       email: user.email,
       college,
-      chamber: user.seats.some((seat) => seat.college === "CHAMBER"),
-      ranked: user.seats.some((seat) => seat.college === "RANKED"),
+      legends: user.seats.some((seat) => seat.college === "LEGENDS"),
+      professionals: user.seats.some((seat) => seat.college === "PROFESSIONALS"),
     };
   });
 

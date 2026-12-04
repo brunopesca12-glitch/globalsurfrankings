@@ -180,7 +180,7 @@ describe.skipIf(!local)("empty judging queue", () => {
       data: {
         userId: outsider.id,
         entryId: aerial.id,
-        college: "ATHLETES",
+        college: "PUBLIC",
         isoYear: 2026,
         isoWeek: 49,
         status: "SEALED",
@@ -266,7 +266,7 @@ describe.skipIf(!local)("empty judging queue", () => {
       data: {
         userId: account.id,
         entryId: judged.id,
-        college: "ATHLETES",
+        college: "PUBLIC",
         isoYear: week.isoYear,
         isoWeek: week.isoWeek,
         status: "SEALED",

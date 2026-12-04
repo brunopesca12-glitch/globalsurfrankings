@@ -12,77 +12,31 @@ import {
   forbiddenContests,
   nextBoard,
   resolveCollege,
-  upperAthleteIds,
+  chamberAthleteIds,
+  chamberCutoff,
 } from "@/lib/tribunal";
 
+const none = { seatedLegends: false, seatedProfessionals: false, chamber: false, ranked: false };
+
 describe("one college", () => {
-  it("seats a champion ahead of every other claim, and the Upper Chamber ahead of Athletes", () => {
-    expect(
-      resolveCollege({
-        role: "ATHLETE",
-        seatedChamber: true,
-        seatedRanked: true,
-        upper: true,
-        enteredThisSeason: true,
-      }),
-    ).toBe("CHAMBER");
-    expect(
-      resolveCollege({
-        role: "ATHLETE",
-        seatedChamber: false,
-        seatedRanked: true,
-        upper: true,
-        enteredThisSeason: true,
-      }),
-    ).toBe("RANKED");
-    expect(
-      resolveCollege({
-        role: "ATHLETE",
-        seatedChamber: false,
-        seatedRanked: false,
-        upper: true,
-        enteredThisSeason: true,
-      }),
-    ).toBe("UPPER");
-    expect(
-      resolveCollege({
-        role: "ATHLETE",
-        seatedChamber: false,
-        seatedRanked: false,
-        upper: false,
-        enteredThisSeason: true,
-      }),
-    ).toBe("ATHLETES");
-    expect(
-      resolveCollege({
-        role: "ATHLETE",
-        seatedChamber: false,
-        seatedRanked: false,
-        upper: false,
-        enteredThisSeason: false,
-      }),
-    ).toBe("PUBLIC");
+  it("seats Legends ahead of Professionals, then Chamber, Ranked, and Public", () => {
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedLegends: true, seatedProfessionals: true, chamber: true, ranked: true })).toBe("LEGENDS");
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedProfessionals: true, chamber: true, ranked: true })).toBe("PROFESSIONALS");
+    expect(resolveCollege({ role: "ATHLETE", ...none, chamber: true, ranked: true })).toBe("CHAMBER");
+    expect(resolveCollege({ role: "ATHLETE", ...none, ranked: true })).toBe("RANKED");
+    expect(resolveCollege({ role: "ATHLETE", ...none })).toBe("PUBLIC");
   });
 
-  it("leaves the desk unseated unless the desk puts them in Chamber or Ranked", () => {
-    expect(
-      resolveCollege({
-        role: "ADMIN",
-        seatedChamber: false,
-        seatedRanked: false,
-        upper: false,
-        enteredThisSeason: false,
-      }),
-    ).toBeNull();
-    expect(
-      resolveCollege({
-        role: "ADMIN",
-        seatedChamber: true,
-        seatedRanked: false,
-        upper: false,
-        enteredThisSeason: false,
-      }),
-    ).toBe("CHAMBER");
+  it("leaves the desk unseated unless the desk puts them in Legends or Professionals", () => {
+    expect(resolveCollege({ role: "ADMIN", ...none })).toBeNull();
+    expect(resolveCollege({ role: "ADMIN", ...none, seatedLegends: true })).toBe("LEGENDS");
+  });
+
+  it("keeps a minor out of the paid colleges and in Chamber and Ranked", () => {
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedLegends: true, chamber: true, ranked: true, minor: true })).toBe("CHAMBER");
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedProfessionals: true, ranked: true, minor: true })).toBe("RANKED");
+    expect(resolveCollege({ role: "ATHLETE", ...none, override: "LEGENDS", minor: true })).toBe("PUBLIC");
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedLegends: true })).toBe("LEGENDS");
   });
 });
 
@@ -117,24 +71,26 @@ describe("season contest block", () => {
   });
 });
 
-describe("upper chamber", () => {
-  it("keeps the top 10 of each ranking, with a stable tie break", () => {
-    const edition = Array.from({ length: 12 }, (_, index) => ({
-      athleteId: `a${String(index).padStart(2, "0")}`,
-      points: index === 10 ? 4 : 12 - index,
+describe("chamber", () => {
+  it("takes the top 20 percent, rounded up, and at least one", () => {
+    expect(chamberCutoff(0)).toBe(0);
+    expect(chamberCutoff(1)).toBe(1);
+    expect(chamberCutoff(2)).toBe(1);
+    expect(chamberCutoff(6)).toBe(2);
+    const table = Array.from({ length: 6 }, (_, index) => ({
+      athleteId: `a${index}`,
+      points: 10 - index,
     }));
-    edition.push({ athleteId: "a10b", points: 4 });
-    const ids = upperAthleteIds([edition]);
-    expect(ids).toHaveLength(10);
-    expect(ids).toContain("a10");
-    expect(ids).not.toContain("a10b");
+    const ids = chamberAthleteIds([table]);
+    expect(ids).toEqual(["a0", "a1"]);
+    expect(chamberAthleteIds([[{ athleteId: "only", points: 1 }]])).toEqual(["only"]);
   });
 });
 
 describe("duty copy", () => {
   it("uses the two status lines", () => {
-    expect(dutyStatusLine(0)).toBe("Your duty is current. Your entries are eligible for Monday.");
-    expect(dutyStatusLine(5)).toBe("Complete 5 ballots to keep your entries eligible.");
+    expect(dutyStatusLine(0)).toBe("3 of 3 — your waves are in the pile");
+    expect(dutyStatusLine(1)).toBe("2 of 3");
     expect(ballotProgressLine(3, 8)).toBe("3 of 8 ballots this week");
     expect(accuracyLine(null)).toBe("Your accuracy appears after Monday publishes a verdict you voted on.");
     expect(accuracyLine({ mean: 1.4, verdicts: 6 })).toBe(
@@ -159,26 +115,30 @@ describe("blind draw", () => {
 });
 
 describe("monday median", () => {
-  it("abstains every college below three ballots and inserts equal medians best-last", () => {
-    expect(collegeSeat("PUBLIC", [1, 2])).toBeNull();
+  it("uses every ballot and inserts the earlier wave in front of a tie", () => {
+    expect(collegeSeat("PUBLIC", [1, 2])).toBe(2);
     expect(collegeSeat("CHAMBER", [2, 2, 5])).toBe(2);
     const verdicts = collegeVerdictsFromBallots([
       { college: "CHAMBER", place: 1 },
       { college: "CHAMBER", place: 1 },
       { college: "CHAMBER", place: 2 },
-      { college: "ATHLETES", place: 8 },
+      { college: "RANKED", place: 8 },
     ]);
     expect(verdicts.find((verdict) => verdict.college === "CHAMBER")?.place).toBe(1);
-    expect(verdicts.find((verdict) => verdict.college === "ATHLETES")?.place).toBeNull();
-    expect(finalPlaceFromCollegeVerdicts(verdicts)).toBe(1);
+    expect(verdicts.find((verdict) => verdict.college === "RANKED")?.place).toBe(8);
+    expect(finalPlaceFromCollegeVerdicts(verdicts)).toBe(8);
+    const seats = [
+      { college: "PUBLIC" as const, place: 1 },
+      { college: "LEGENDS" as const, place: 1 },
+    ];
     expect(
       nextBoard(
         ["x", "y"],
         [
-          { id: "A", place: 1, chamberPlace: 1, createdAt: 2 },
-          { id: "B", place: 1, chamberPlace: 2, createdAt: 1 },
+          { id: "A", place: 1, createdAt: 2, seats },
+          { id: "B", place: 1, createdAt: 1, seats },
         ],
       ),
-    ).toEqual(["A", "B", "x", "y"]);
+    ).toEqual(["B", "A", "x", "y"]);
   });
 });

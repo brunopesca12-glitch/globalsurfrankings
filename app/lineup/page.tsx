@@ -14,7 +14,7 @@ import { athleteAccess } from "@/lib/minor-privacy";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
-import { isoWeek } from "@/lib/iso-week";
+import { submissionWeek } from "@/lib/iso-week";
 import { playbackFor } from "@/lib/playback";
 import { editionLine } from "@/lib/panel";
 import { shownEdition } from "@/lib/edition-label";
@@ -38,7 +38,7 @@ export default async function LineupPage({
   const t = copy(locale);
   const query = await searchParams;
   const userId = session?.user?.id ?? null;
-  const week = isoWeek(new Date());
+  const week = submissionWeek(new Date());
   const follows = userId
     ? await prisma.follow.findMany({ where: { followerId: userId }, select: { athleteId: true } })
     : [];

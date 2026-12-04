@@ -27,8 +27,8 @@ export default function SponsorsPage() {
             surfers 18 or older. Judges compare the waves. Submit your best wave each week, one per modality. A modality
             is each contest judged on its own, with its own board and its own points. The seven modalities are Best
             Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and
-            Wave Pool. A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop
-            every Monday at 12:00 São Paulo time.
+            Wave Pool. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Boards drop
+            every Monday at 12:00 UTC−03.
           </p>
           <p>
             Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free.

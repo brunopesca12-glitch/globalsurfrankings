@@ -39,8 +39,8 @@ export type SplitBasis =
   | "weekly_race"
   | "season_table"
   | "champions_fund"
-  | "judges_champions"
-  | "judges_pro_tour";
+  | "judges_legends"
+  | "judges_professionals";
 
 export type OrderClock = "monday" | "season_close";
 export type OrderStatus = "published" | "awaiting_wallet";
@@ -164,7 +164,7 @@ export type BoardField = {
 export type OrderBallot = {
   userId: string;
   displayName: string;
-  college: "CHAMBER" | "RANKED";
+  college: "LEGENDS" | "PROFESSIONALS";
   isoYear: number;
   isoWeek: number;
   walletNetwork: string | null;
@@ -340,7 +340,7 @@ export function buildDemoSample(): DemoFile {
         {
           userId: "demo-judge",
           displayName: "Demo Judge",
-          college: "RANKED",
+          college: "PROFESSIONALS",
           isoYear: year,
           isoWeek: week,
           walletNetwork: null,
@@ -470,17 +470,17 @@ function weeklyJudgeOrders(
   weekSet: ReadonlySet<string>,
 ): PaymentOrder[] {
   if (!weekSet.has(week.period)) return [];
-  const [chamberCents, rankedCents] = allocateByWeights(judgeCents, [1, 1]);
+  const [professionalsCents, legendsCents] = allocateByWeights(judgeCents, [1, 1]);
   return [
-    ...judgePanelOrders(week, "CHAMBER", "judges_champions", chamberCents ?? 0, ballots),
-    ...judgePanelOrders(week, "RANKED", "judges_pro_tour", rankedCents ?? 0, ballots),
+    ...judgePanelOrders(week, "PROFESSIONALS", "judges_professionals", professionalsCents ?? 0, ballots),
+    ...judgePanelOrders(week, "LEGENDS", "judges_legends", legendsCents ?? 0, ballots),
   ];
 }
 
 function judgePanelOrders(
   week: SeasonWeek,
-  college: "CHAMBER" | "RANKED",
-  splitBasis: "judges_champions" | "judges_pro_tour",
+  college: "LEGENDS" | "PROFESSIONALS",
+  splitBasis: "judges_legends" | "judges_professionals",
   panelCents: number,
   ballots: readonly OrderBallot[],
 ): PaymentOrder[] {
@@ -519,7 +519,7 @@ function judgePanelOrders(
         walletAddress: judge.row.walletAddress,
         amountCents: equal,
         splitBasis,
-        ruleRef: `${RULES_VERSION}#${splitBasis === "judges_champions" ? "judges-champions" : "judges-pro-tour"}`,
+        ruleRef: `${RULES_VERSION}#${splitBasis === "judges_legends" ? "judges-legends" : "judges-professionals"}`,
       }),
     );
   });

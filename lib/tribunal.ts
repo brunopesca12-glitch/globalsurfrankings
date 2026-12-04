@@ -1,7 +1,8 @@
-import { UPPER_CHAMBER_SIZE } from "@/lib/constitution";
+import { CHAMBER_FRACTION } from "@/lib/constitution";
 import {
   COLLEGES,
   collegeSeat,
+  compareRankedWaves,
   medianCollegePlace,
   type College,
   type CollegeBallot,
@@ -9,59 +10,83 @@ import {
 
 export type { College };
 
-export type ManualCollege = "CHAMBER" | "RANKED";
+export type ManualCollege = "LEGENDS" | "PROFESSIONALS";
 
 /**
- * One person sits in one college. Upper outranks Athletes: the top 10 are the
- * same people as the Athletes' College, and seating Athletes first would leave
- * the Upper Chamber empty.
+ * One person, one college. A lifetime or credential seat outranks a table seat.
+ * Chamber is a subset of athletes who have a wave, and Ranked is every such athlete.
  */
-export const SEAT_PRECEDENCE = ["CHAMBER", "RANKED", "UPPER", "ATHLETES", "PUBLIC"] as const;
+export const SEAT_PRECEDENCE = ["LEGENDS", "PROFESSIONALS", "CHAMBER", "RANKED", "PUBLIC"] as const;
 
 export const COLLEGE_PUBLIC_LABEL: Record<College, string> = {
+  LEGENDS: "Legends",
+  PROFESSIONALS: "Professionals",
   CHAMBER: "Chamber",
   RANKED: "Ranked",
-  ATHLETES: "Athletes",
-  UPPER: "Upper",
   PUBLIC: "Public",
 };
 
 export const COLLEGE_SEAT_LABEL: Record<College, string> = {
-  CHAMBER: "Chamber of Champions",
-  RANKED: "The Ranked",
-  ATHLETES: "Athletes' College",
-  UPPER: "Upper Chamber",
-  PUBLIC: "The Public",
+  LEGENDS: "Legends",
+  PROFESSIONALS: "Professionals",
+  CHAMBER: "Chamber",
+  RANKED: "Ranked",
+  PUBLIC: "Public",
 };
 
+/** Professionals and Legends share the 6% judging fee, 3% each. The other colleges are not paid. */
+export function isPaidCollege(college: College): boolean {
+  return college === "LEGENDS" || college === "PROFESSIONALS";
+}
+
 export function isManualCollege(value: string): value is ManualCollege {
-  return value === "CHAMBER" || value === "RANKED";
+  return value === "LEGENDS" || value === "PROFESSIONALS";
 }
 
 export function resolveCollege(input: {
   role: "ATHLETE" | "ADMIN";
-  seatedChamber: boolean;
-  seatedRanked: boolean;
-  upper: boolean;
-  enteredThisSeason: boolean;
+  seatedLegends: boolean;
+  seatedProfessionals: boolean;
+  /** Current top 20% of a modality season table. */
+  chamber: boolean;
+  /** Submitted a wave in the current season. */
+  ranked: boolean;
   /** Desk override. Wins over every automatic claim, including no claim. */
   override?: College | null;
-  /** A verified athlete profile. Without one, only an invited seat or an override counts. */
+  /** A verified athlete profile. Public does not require one. */
   hasAthlete?: boolean;
-  /** Under 18. Paid colleges (Chamber, Ranked, Upper) stay closed. */
+  /** Under 18. Paid colleges stay closed. Chamber and Ranked do not. */
   minor?: boolean;
 }): College | null {
   const minor = input.minor === true;
-  if (input.override && !(minor && (input.override === "CHAMBER" || input.override === "RANKED" || input.override === "UPPER"))) {
-    return input.override;
-  }
-  if (!minor && input.seatedChamber) return "CHAMBER";
-  if (!minor && input.seatedRanked) return "RANKED";
+  if (input.override && !(minor && isPaidCollege(input.override))) return input.override;
+  if (!minor && input.seatedLegends) return "LEGENDS";
+  if (!minor && input.seatedProfessionals) return "PROFESSIONALS";
   if (input.role === "ADMIN") return null;
-  if (input.hasAthlete === false) return null;
-  if (!minor && input.upper) return "UPPER";
-  if (input.enteredThisSeason) return "ATHLETES";
+  if (input.chamber) return "CHAMBER";
+  if (input.ranked) return "RANKED";
   return "PUBLIC";
+}
+
+export function resolveSeatedCollege(input: {
+  role: "ATHLETE" | "ADMIN";
+  seats: readonly { college: string }[];
+  athleteId: string | null;
+  chamberAthleteIds: ReadonlySet<string>;
+  enteredAthleteIds: ReadonlySet<string>;
+  override?: College | null;
+  minor?: boolean;
+}): College | null {
+  return resolveCollege({
+    role: input.role,
+    seatedLegends: input.seats.some((seat) => seat.college === "LEGENDS"),
+    seatedProfessionals: input.seats.some((seat) => seat.college === "PROFESSIONALS"),
+    chamber: input.athleteId != null && input.chamberAthleteIds.has(input.athleteId),
+    ranked: input.athleteId != null && input.enteredAthleteIds.has(input.athleteId),
+    override: input.override,
+    hasAthlete: input.athleteId != null,
+    minor: input.minor,
+  });
 }
 
 export type ContestSlot = { themeId: string; category: string; sex: string };
@@ -95,13 +120,27 @@ export function canJudgeEntry(input: {
   return !input.forbidden.has(input.contest);
 }
 
-export function upperAthleteIds(editions: readonly (readonly { athleteId: string; points: number }[])[]): string[] {
+/** Athletes in the top slice. Zero athletes is an empty chamber. One athlete is the minimum. */
+export function chamberCutoff(count: number): number {
+  if (!Number.isInteger(count) || count <= 0) return 0;
+  return Math.max(1, Math.ceil(count * CHAMBER_FRACTION));
+}
+
+/**
+ * Top 20% of each modality season table, among athletes with at least one wave on that table.
+ * Rounded up, minimum 1. A past champion who is not in this slice is not seated.
+ * Ties on points break by athlete id so the cutoff is stable.
+ */
+export function chamberAthleteIds(tables: readonly (readonly { athleteId: string; points: number }[])[]): string[] {
   const ids: string[] = [];
-  for (const edition of editions) {
-    const ranked = [...edition].sort(
-      (a, b) => b.points - a.points || (a.athleteId < b.athleteId ? -1 : a.athleteId > b.athleteId ? 1 : 0),
-    );
-    for (const row of ranked.slice(0, UPPER_CHAMBER_SIZE)) ids.push(row.athleteId);
+  for (const table of tables) {
+    const points = new Map<string, number>();
+    for (const row of table) {
+      const current = points.get(row.athleteId);
+      if (current == null || row.points > current) points.set(row.athleteId, row.points);
+    }
+    const ranked = [...points.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    for (const [id] of ranked.slice(0, chamberCutoff(ranked.length))) ids.push(id);
   }
   return ids;
 }
@@ -110,15 +149,15 @@ export function dutyIsCurrent(pendingBallots: number): boolean {
   return pendingBallots <= 0;
 }
 
-export function dutyStatusLine(pendingBallots: number, locale: "en" | "pt" = "en"): string {
+/** Weekly progress. `remaining` is how many of the three placements are still owed. */
+export function dutyStatusLine(remaining: number, locale: "en" | "pt" = "en"): string {
+  const placed = remaining <= 0 ? 3 : Math.max(0, Math.min(3, 3 - remaining));
   if (locale === "pt") {
-    if (pendingBallots <= 0) return "Seu dever está em dia. Suas inscrições estão elegíveis para a segunda.";
-    if (pendingBallots === 1) return "Complete 1 comparação para manter suas inscrições elegíveis.";
-    return `Complete ${pendingBallots} comparações para manter suas inscrições elegíveis.`;
+    if (placed >= 3) return "3 de 3 — suas ondas entraram na pilha";
+    return `${placed} de 3`;
   }
-  if (pendingBallots <= 0) return "Your duty is current. Your entries are eligible for Monday.";
-  const noun = pendingBallots === 1 ? "ballot" : "ballots";
-  return `Complete ${pendingBallots} ${noun} to keep your entries eligible.`;
+  if (placed >= 3) return "3 of 3 — your waves are in the pile";
+  return `${placed} of 3`;
 }
 
 export function ballotProgressLine(sealed: number, total: number): string {
@@ -223,20 +262,18 @@ export function finalPlaceFromCollegeVerdicts(verdicts: readonly CollegeBallot[]
 export type ProposedVerdict = {
   id: string;
   place: number;
-  chamberPlace: number | null;
   createdAt: number;
+  seats: readonly CollegeBallot[];
 };
 
-/** Best first, then reverse so equal places land with the better wave in front. */
+/** Best first, then reverse so the better wave is inserted in front. The order is never a tie. */
 export function verdictInsertionOrder(waves: readonly ProposedVerdict[]): ProposedVerdict[] {
-  const bestFirst = [...waves].sort((a, b) => {
-    if (a.place !== b.place) return a.place - b.place;
-    const chamberA = a.chamberPlace ?? Number.POSITIVE_INFINITY;
-    const chamberB = b.chamberPlace ?? Number.POSITIVE_INFINITY;
-    if (chamberA !== chamberB) return chamberA - chamberB;
-    if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
+  const bestFirst = [...waves].sort((a, b) =>
+    compareRankedWaves(
+      { id: a.id, createdAt: a.createdAt, seats: a.seats },
+      { id: b.id, createdAt: b.createdAt, seats: b.seats },
+    ),
+  );
   return bestFirst.reverse();
 }
 

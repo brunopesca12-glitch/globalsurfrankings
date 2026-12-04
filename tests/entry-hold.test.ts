@@ -3,21 +3,22 @@ import { readFileSync } from "node:fs";
 import {
   agreedDutyPending,
   heldSubmissionIds,
-  holdStateForWave,
+  holdStateForWeek,
   judgingDutyLine,
   judgingHoldCopy,
-  judgmentsStillRequired,
   NO_WAVES_RELEASED,
+  placementsInWeek,
   resolveStickyHolds,
-  waveHeldForJudging,
-  JUDGMENTS_PER_WAVE,
+  WEEKLY_DUTY,
+  weekHeldForJudging,
 } from "@/lib/entry-hold";
+import { submissionWeek, weekKey } from "@/lib/iso-week";
 import { decideEntry } from "@/lib/entry-rules";
 import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
 import { themeBySlug } from "@/lib/catalogue";
 import { dutyStatusLine } from "@/lib/tribunal";
 
-describe("a wave is held until three judgments each", () => {
+describe("a competition week is held until three placements", () => {
   it("accepts an entry while the weekly queue is still pending", () => {
     const tube = themeBySlug("best-tube")!;
     expect(WEEKLY_JUDGING_BALLOTS).toBe(8);
@@ -40,48 +41,73 @@ describe("a wave is held until three judgments each", () => {
     expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("t.undoUsed");
   });
 
-  it("holds a new surfer's wave until three sealed ballots, then releases it", () => {
-    const waves = [{ id: "one" }];
-    expect(JUDGMENTS_PER_WAVE).toBe(3);
-    expect(waveHeldForJudging(0, 0)).toBe(true);
+  it("holds one wave until three placements, then lets it in", () => {
+    const waves = [{ id: "one", isoYear: 2026, isoWeek: 10 }];
+    expect(WEEKLY_DUTY).toBe(3);
+    expect(weekHeldForJudging(0)).toBe(true);
+    expect(weekHeldForJudging(3)).toBe(false);
     expect(heldSubmissionIds(waves, 0)).toEqual(new Set(["one"]));
     expect(heldSubmissionIds(waves, 2)).toEqual(new Set(["one"]));
     expect(heldSubmissionIds(waves, 3)).toEqual(new Set());
   });
 
-  it("keeps the second wave held until six judgments", () => {
-    const waves = [{ id: "older" }, { id: "newer" }];
-    expect([...heldSubmissionIds(waves, 3)]).toEqual(["newer"]);
-    expect([...heldSubmissionIds(waves, 5)]).toEqual(["newer"]);
+  it("lets both waves from the same week in after three placements total", () => {
+    const waves = [
+      { id: "older", isoYear: 2026, isoWeek: 10 },
+      { id: "newer", isoYear: 2026, isoWeek: 10 },
+    ];
+    expect(heldSubmissionIds(waves, 2)).toEqual(new Set(["older", "newer"]));
+    expect(heldSubmissionIds(waves, 3)).toEqual(new Set());
     expect(heldSubmissionIds(waves, 6)).toEqual(new Set());
+  });
+
+  it("does not count a previous week's placements after Friday 23:59:59 UTC−03", () => {
+    const friday = new Date("2026-03-07T02:59:59.999Z");
+    const saturday = new Date("2026-03-07T03:00:00.000Z");
+    const before = submissionWeek(friday);
+    const after = submissionWeek(saturday);
+    expect(weekKey(before.isoYear, before.isoWeek)).not.toBe(weekKey(after.isoYear, after.isoWeek));
+    const previous = [
+      { sealedAt: friday, own: false },
+      { sealedAt: new Date(friday.getTime() - 60_000), own: false },
+      { sealedAt: new Date(friday.getTime() - 120_000), own: false },
+    ];
+    expect(placementsInWeek(previous, after.isoYear, after.isoWeek)).toBe(0);
+    expect(placementsInWeek(previous, before.isoYear, before.isoWeek)).toBe(3);
+    const own = [{ sealedAt: saturday, own: true }, { sealedAt: saturday, own: true }, { sealedAt: saturday, own: true }];
+    expect(placementsInWeek(own, after.isoYear, after.isoWeek)).toBe(0);
+    const later = [0, 1, 2].map((minutes) => ({
+      sealedAt: new Date(saturday.getTime() + minutes * 60_000),
+      own: false,
+    }));
+    expect(placementsInWeek(later, after.isoYear, after.isoWeek)).toBe(3);
+    const wave = { id: "saturday", isoYear: after.isoYear, isoWeek: after.isoWeek };
+    expect(heldSubmissionIds([wave], placementsInWeek(previous, after.isoYear, after.isoWeek))).toEqual(new Set(["saturday"]));
+    expect(heldSubmissionIds([wave], placementsInWeek(later, after.isoYear, after.isoWeek))).toEqual(new Set());
   });
 
   it("holds nothing when the surfer has not sent a wave", () => {
     expect(heldSubmissionIds([], 0)).toEqual(new Set());
   });
 
-  it("counts down on my waves and says when the wave is in", () => {
-    expect(judgmentsStillRequired(0, 1)).toBe(2);
-    expect(judgmentsStillRequired(0, 2)).toBe(1);
-    expect(judgmentsStillRequired(0, 3)).toBe(0);
-    expect(judgmentsStillRequired(1, 4)).toBe(2);
-    expect(judgingHoldCopy(2, "pt")).toEqual({ label: "Retida até julgar.", counter: "Faltam 2." });
-    expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até julgar.", counter: "Falta 1." });
-    expect(judgingHoldCopy(0, "pt")).toEqual({ label: null, counter: "Sua onda entrou." });
-    expect(judgingHoldCopy(2, "en")).toEqual({ label: "Held until you judge.", counter: "2 left." });
-    expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge.", counter: "1 left." });
-    expect(judgingHoldCopy(0, "en")).toEqual({ label: null, counter: "Your wave is in." });
-    expect(dutyStatusLine(4)).toBe("Complete 4 ballots to keep your entries eligible.");
+  it("counts the weekly placements on my waves", () => {
+    expect(judgingHoldCopy(2, "pt")).toEqual({ label: "Retida até julgar.", counter: "1 de 3" });
+    expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até julgar.", counter: "2 de 3" });
+    expect(judgingHoldCopy(0, "pt")).toEqual({ label: null, counter: "3 de 3 — suas ondas entraram na pilha" });
+    expect(judgingHoldCopy(2, "en")).toEqual({ label: "Held until you judge.", counter: "1 of 3" });
+    expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge.", counter: "2 of 3" });
+    expect(judgingHoldCopy(0, "en")).toEqual({ label: null, counter: "3 of 3 — your waves are in the pile" });
+    expect(dutyStatusLine(0)).toBe("3 of 3 — your waves are in the pile");
+    expect(dutyStatusLine(2)).toBe("1 of 3");
   });
 
   it("caps the hold at the waves this surfer can still judge", () => {
-    expect(holdStateForWave(0, 0, 0)).toEqual({ held: false, remaining: 0, waived: true });
-    expect(holdStateForWave(0, 0, 1)).toEqual({ held: true, remaining: 1, waived: false });
-    expect(holdStateForWave(0, 0, 5)).toEqual({ held: true, remaining: 3, waived: false });
-    expect(holdStateForWave(1, 0, 4)).toEqual({ held: true, remaining: 4, waived: false });
-    expect(holdStateForWave(0, 3, 0)).toEqual({ held: false, remaining: 0, waived: false });
-    expect(heldSubmissionIds([{ id: "one" }], 0, 0)).toEqual(new Set());
-    expect(heldSubmissionIds([{ id: "one" }], 0, 1)).toEqual(new Set(["one"]));
+    expect(holdStateForWeek(0, 0)).toEqual({ held: false, remaining: 0, waived: true });
+    expect(holdStateForWeek(0, 1)).toEqual({ held: true, remaining: 1, waived: false });
+    expect(holdStateForWeek(0, 5)).toEqual({ held: true, remaining: 3, waived: false });
+    expect(holdStateForWeek(3, 0)).toEqual({ held: false, remaining: 0, waived: false });
+    expect(heldSubmissionIds([{ id: "one", isoYear: 2026, isoWeek: 10 }], 0, 0)).toEqual(new Set());
+    expect(heldSubmissionIds([{ id: "one", isoYear: 2026, isoWeek: 10 }], 0, 1)).toEqual(new Set(["one"]));
     expect(agreedDutyPending({ remaining: 0, waived: true, openBallots: 4 })).toBe(0);
     expect(agreedDutyPending({ remaining: 2, waived: false, openBallots: 8 })).toBe(2);
     expect(agreedDutyPending({ remaining: 0, waived: false, openBallots: 5 })).toBe(5);
@@ -97,12 +123,8 @@ describe("a wave is held until three judgments each", () => {
     expect(judgingDutyLine({ remaining: 0, waived: true }, "pt")).toBe(NO_WAVES_RELEASED.pt);
     expect(judgingHoldCopy(3, "en", true).counter).toBe(NO_WAVES_RELEASED.en);
     expect(judgingHoldCopy(3, "pt", true).counter).toBe(NO_WAVES_RELEASED.pt);
-    expect(judgingDutyLine({ remaining: 3, waived: false }, "en")).toBe(
-      "Complete 3 ballots to keep your entries eligible.",
-    );
-    expect(judgingDutyLine({ remaining: 3, waived: false }, "pt")).toBe(
-      "Complete 3 comparações para manter suas inscrições elegíveis.",
-    );
+    expect(judgingDutyLine({ remaining: 3, waived: false }, "en")).toBe("0 of 3");
+    expect(judgingDutyLine({ remaining: 3, waived: false }, "pt")).toBe("0 de 3");
     const idle = judge.slice(judge.indexOf('card.kind === "idle"'), judge.indexOf("const leftSrc"));
     expect(idle).toContain("t.noWavesNow");
     expect(idle).not.toContain("SignOutButton");
@@ -125,8 +147,8 @@ describe("a wave is held until three judgments each", () => {
     });
     const a1 = released.get("a1");
     expect(a1).toEqual({ held: false, remaining: 0, waived: false });
-    expect(judgingHoldCopy(a1!.remaining, "en", a1!.waived).counter).toBe("Your wave is in.");
-    expect(judgingHoldCopy(a1!.remaining, "pt", a1!.waived).counter).toBe("Sua onda entrou.");
+    expect(judgingHoldCopy(a1!.remaining, "en", a1!.waived).counter).toBe("3 of 3 — your waves are in the pile");
+    expect(judgingHoldCopy(a1!.remaining, "pt", a1!.waived).counter).toBe("3 de 3 — suas ondas entraram na pilha");
 
     const stillEmpty = resolveStickyHolds({
       ownWaves: [{ id: "a1", createdAt: 1_000, contest: tube }],
@@ -199,7 +221,7 @@ describe("a wave is held until three judgments each", () => {
     });
     expect(states.get("a1")).toEqual({ held: true, remaining: 1, waived: false });
     expect(states.get("a2")).toEqual({ held: true, remaining: 1, waived: false });
-    expect(judgingHoldCopy(1, "en").counter).toBe("1 left.");
+    expect(judgingHoldCopy(1, "en").counter).toBe("2 of 3");
 
     const sameContest = resolveStickyHolds({
       ownWaves: [{ id: "a1", createdAt: 2_000, contest: tube }],

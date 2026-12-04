@@ -47,16 +47,16 @@ Três portas, no mesmo bloco, com o mesmo peso visual. Cada uma leva à página 
 
 Bloco curto, em quatro passos. Sem fórmula de pontos e sem jargão interno (ballot, desk, college, hashboard).
 
-1. **Você envia uma onda.** Uma por semana, em cada modalidade. O filme é o que a câmera viu — sem corte, sem trilha, sem letreiro. A mesma onda não entra em duas modalidades, e a onda precisa ter sido surfada naquela semana. A semana de competição corre de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00).
+1. **Você envia uma onda.** Uma por semana, em cada modalidade. O filme é o que a câmera viu — sem corte, sem trilha, sem letreiro. A mesma onda não entra em duas modalidades, e a onda precisa ter sido surfada naquela semana. As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03).
 2. **Juízes comparam as ondas, à cega.** A onda não recebe nota: recebe um lugar. Quem julga não vê o nome do surfista e não julga a própria onda. Quem envia uma onda na semana também compara outras ondas daquela semana. A inscrição entra no quadro quando essa fila da semana está completa.
-3. **Toda segunda, ao meio-dia de Brasília, sai o quadro.** É o veredito da semana, em cada modalidade e em cada divisão.
+3. **Toda segunda, ao 12:00 (UTC−03), sai o quadro.** É o veredito da semana, em cada modalidade e em cada divisão.
 4. **Os seus dez melhores resultados da temporada montam o ranking.** Ninguém é punido por uma semana ruim. No fechamento, em 31 de outubro de 2027, saem os títulos da Season One.
 
 ## Linha da segunda ao meio-dia
 
 Destaque, visível também fora do passo 3 — no hero menor, num selo ou numa faixa, à escolha do layout. O texto é este:
 
-A semana de competição corre de segunda 00:00 UTC até a segunda seguinte 00:00 UTC (em São Paulo: domingo 21:00 até o domingo seguinte 21:00). Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília.
+As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Os quadros saem toda segunda-feira às 12:00 (UTC−03).
 
 ## Modalidades e divisões
 
@@ -94,7 +94,7 @@ Duas ondas da mesma modalidade. Qual fica acima? Você pode comparar mesmo antes
 
 **Linha de marca:** GSR · Global Surf Rankings · Season One · 1º de janeiro a 31 de outubro de 2027
 
-**Linha de rito:** Os quadros saem toda segunda-feira ao meio-dia, horário de Brasília.
+**Linha de rito:** Os quadros saem toda segunda-feira às 12:00 (UTC−03).
 
 **Não afiliação:** A GSR não é afiliada, endossada nem patrocinada por nenhum outro circuito, liga ou marca de surfe.
 

@@ -22,7 +22,7 @@ describe("constitutional rails", () => {
       const split = splitTicketCents(cents);
       expect(split.athleteCents + split.platformCents).toBe(cents);
       expect(split.competitorCents + split.judgeCents).toBe(split.athleteCents);
-      expect(split.chamberCents + split.rankedCents).toBe(split.judgeCents);
+      expect(split.professionalsCents + split.legendsCents).toBe(split.judgeCents);
     }
   });
 

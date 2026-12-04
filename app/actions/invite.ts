@@ -15,11 +15,11 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { slugify } from "@/lib/slug";
-import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
+import { COLLEGE_SEAT_LABEL, isManualCollege, isPaidCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
 
 function isCollege(value: string): value is College {
-  return value === "CHAMBER" || value === "RANKED" || value === "ATHLETES" || value === "UPPER" || value === "PUBLIC";
+  return value === "LEGENDS" || value === "PROFESSIONALS" || value === "CHAMBER" || value === "RANKED" || value === "PUBLIC";
 }
 
 async function requireAdmin() {
@@ -76,7 +76,7 @@ async function acceptInviteFor(userId: string, token: string) {
   const minorSeat =
     seated.signedUpMinor ||
     (seated.birthDate != null && ageBand(seated.birthDate.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
-  if (minorSeat && (invite.college === "CHAMBER" || invite.college === "RANKED" || invite.college === "UPPER")) {
+  if (minorSeat && isPaidCollege(invite.college)) {
     return false;
   }
   await prisma.$transaction(async (tx) => {

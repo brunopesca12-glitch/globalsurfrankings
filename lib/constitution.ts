@@ -8,7 +8,7 @@
 
 export const OCEAN_ENTRY_TOLL_CENTS = 0;
 export const POOL_TOLL_CENTS = 2_000;
-/** One wave per athlete, per modality, per ISO week. Wave Pool counts. The week is UTC (`weekKey`). */
+/** One wave per athlete, per modality, per competition week. Wave Pool counts. The week key is `submissionWeek`. */
 export const WAVES_PER_MODALITY_PER_ISO_WEEK = 1;
 
 /** 84% of a theme ticket, all of it to surfers: competitors plus surfer-judges. */
@@ -16,10 +16,13 @@ export const SURFER_RAIL_BPS = 8_400;
 export const ATHLETE_RAIL_BPS = SURFER_RAIL_BPS;
 /** 78% prize money. */
 export const COMPETITOR_RAIL_BPS = 7_800;
-/** 6% judges' fee, 3% to each paid college. */
+/**
+ * 6% judges' fee. Professionals and Legends are the only paid colleges, 3% each.
+ * Public, Ranked, and Chamber are never paid. Payouts stay behind GSR_PAYOUTS_ENABLED.
+ */
 export const JUDGE_RAIL_BPS = 600;
-export const CHAMBER_RAIL_BPS = 300;
-export const RANKED_RAIL_BPS = 300;
+export const PROFESSIONALS_RAIL_BPS = 300;
+export const LEGENDS_RAIL_BPS = 300;
 export const PLATFORM_RAIL_BPS = 1_600;
 
 /** Seven titles, judged all season. */
@@ -38,17 +41,22 @@ export const PURSE_WEIGHTS = {
   overall: 1_100,
 } as const;
 
-/** Sealed ballots a college needs on a wave. Below this, that college abstains. */
-export const COLLEGE_QUORUM = 3;
-/** Annex B.3 names the same threshold for the Ranked payroll. */
-export const RANKED_QUORUM = COLLEGE_QUORUM;
 /**
- * Ballots in one ISO week. The white paper calls the duty about fifteen minutes;
+ * Distinct judges, summed across colleges, before a wave's verdict is valid.
+ * A college does not have its own quorum.
+ */
+export const VERDICT_JUDGE_QUORUM = 7;
+/**
+ * Placements of other athletes' waves that release every wave this athlete sent in that competition week.
+ */
+export const WEEKLY_PLACEMENTS = 3;
+/**
+ * Ballots in one competition week. The white paper calls the duty about fifteen minutes;
  * eight ballots is the queue this MVP draws.
  */
 export const WEEKLY_JUDGING_BALLOTS = 8;
-/** Automatic Upper Chamber: the top of each category ranking. */
-export const UPPER_CHAMBER_SIZE = 10;
+/** Chamber is the top fifth of each modality table, rounded up, and at least one athlete. */
+export const CHAMBER_FRACTION = 0.2;
 
 export const CLUB_SERVICE_FEE_BPS = 2_000;
 
@@ -92,8 +100,8 @@ export function splitTicketCents(ticketCents: number): {
   athleteCents: number;
   competitorCents: number;
   judgeCents: number;
-  chamberCents: number;
-  rankedCents: number;
+  professionalsCents: number;
+  legendsCents: number;
   platformCents: number;
 } {
   if (!Number.isInteger(ticketCents) || ticketCents < 0) {
@@ -101,13 +109,13 @@ export function splitTicketCents(ticketCents: number): {
   }
   const [athleteCents, platformCents] = allocateByWeights(ticketCents, [SURFER_RAIL_BPS, PLATFORM_RAIL_BPS]);
   const [competitorCents, judgeCents] = allocateByWeights(athleteCents!, [COMPETITOR_RAIL_BPS, JUDGE_RAIL_BPS]);
-  const [chamberCents, rankedCents] = allocateByWeights(judgeCents!, [CHAMBER_RAIL_BPS, RANKED_RAIL_BPS]);
+  const [professionalsCents, legendsCents] = allocateByWeights(judgeCents!, [PROFESSIONALS_RAIL_BPS, LEGENDS_RAIL_BPS]);
   return {
     athleteCents: athleteCents!,
     competitorCents: competitorCents!,
     judgeCents: judgeCents!,
-    chamberCents: chamberCents!,
-    rankedCents: rankedCents!,
+    professionalsCents: professionalsCents!,
+    legendsCents: legendsCents!,
     platformCents: platformCents!,
   };
 }

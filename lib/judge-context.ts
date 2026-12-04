@@ -1,13 +1,13 @@
 import { cache } from "react";
 import type { CategoryCode, Sex } from "@prisma/client";
 import { SEASON_SLUGS } from "@/lib/catalogue";
-import { ageBand, saoPauloToday } from "@/lib/age";
+import { saoPauloToday } from "@/lib/age";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import { entryVintage, SEASON_ONE } from "@/lib/seasons";
-import { upperAthleteIds, type ContestSlot } from "@/lib/tribunal";
+import { chamberAthleteIds, type ContestSlot } from "@/lib/tribunal";
 
 export type ContextAthlete = {
   id: string;
@@ -19,7 +19,7 @@ export type ContextAthlete = {
 export type JudgeContext = {
   seasonId: string | null;
   athletes: ContextAthlete[];
-  upperAthleteIds: Set<string>;
+  chamberAthleteIds: Set<string>;
   enteredAthleteIds: Set<string>;
   entryContests: Map<string, ContestSlot[]>;
 };
@@ -32,7 +32,7 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
     return {
       seasonId: null,
       athletes: [],
-      upperAthleteIds: new Set(),
+      chamberAthleteIds: new Set(),
       enteredAthleteIds: new Set(),
       entryContests: new Map(),
     };
@@ -93,25 +93,21 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
     scored.set(contest, list);
   }
 
-  const today = saoPauloToday();
-  const minorAthleteIds = new Set(
-    athletes
-      .filter((athlete) => {
-        const band = ageBand(athlete.birthDate.toISOString().slice(0, 10), today);
-        return band != null && band !== "18+";
-      })
-      .map((athlete) => athlete.id),
-  );
-  const editions = [...scored.values()].map((rows) =>
-    [...seasonRankingTotals(rows).entries()]
-      .filter(([athleteId]) => !minorAthleteIds.has(athleteId))
-      .map(([athleteId, total]) => ({ athleteId, points: total.points })),
+  const byModality = new Map<string, SeasonScoreInput[]>();
+  for (const [contest, rows] of scored) {
+    const modality = contest.split(":")[0] ?? contest;
+    const list = byModality.get(modality) ?? [];
+    list.push(...rows);
+    byModality.set(modality, list);
+  }
+  const tables = [...byModality.values()].map((rows) =>
+    [...seasonRankingTotals(rows).entries()].map(([athleteId, total]) => ({ athleteId, points: total.points })),
   );
 
   return {
     seasonId: season.id,
     athletes: profiles,
-    upperAthleteIds: new Set(upperAthleteIds(editions)),
+    chamberAthleteIds: new Set(chamberAthleteIds(tables)),
     enteredAthleteIds,
     entryContests,
   };

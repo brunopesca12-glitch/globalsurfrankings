@@ -490,24 +490,24 @@ describe("compliance follow-up", () => {
     expect(
       resolveCollege({
         role: "ATHLETE",
-        seatedChamber: true,
-        seatedRanked: false,
-        upper: true,
-        enteredThisSeason: true,
+        seatedLegends: true,
+        seatedProfessionals: false,
+        chamber: true,
+        ranked: true,
         hasAthlete: true,
         minor: true,
       }),
-    ).toBe("ATHLETES");
+    ).toBe("CHAMBER");
     expect(
       resolveCollege({
         role: "ATHLETE",
-        seatedChamber: true,
-        seatedRanked: false,
-        upper: true,
-        enteredThisSeason: true,
+        seatedLegends: true,
+        seatedProfessionals: false,
+        chamber: false,
+        ranked: true,
         hasAthlete: true,
       }),
-    ).toBe("CHAMBER");
+    ).toBe("LEGENDS");
   });
 
   it("treats an upload older than a day as abandoned", () => {

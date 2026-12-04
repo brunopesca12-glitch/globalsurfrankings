@@ -44,7 +44,7 @@ function ballot(overrides: Partial<OrderBallot> = {}): OrderBallot {
   return {
     userId: "judge-1",
     displayName: "Jules",
-    college: "RANKED",
+    college: "PROFESSIONALS",
     isoYear: firstYear,
     isoWeek: firstWeek,
     walletNetwork: "ethereum",
@@ -175,17 +175,17 @@ describe("payment orders", () => {
       placements: [],
       fields: [],
       ballots: [
-        ballot({ userId: "pro-1", college: "RANKED" }),
-        ballot({ userId: "pro-1", college: "RANKED" }),
-        ballot({ userId: "pro-2", college: "RANKED" }),
-        ballot({ userId: "champ-1", college: "CHAMBER", displayName: "Cleo" }),
-        ballot({ userId: "champ-2", college: "CHAMBER", displayName: "Ciro" }),
+        ballot({ userId: "pro-1", college: "PROFESSIONALS" }),
+        ballot({ userId: "pro-1", college: "PROFESSIONALS" }),
+        ballot({ userId: "pro-2", college: "PROFESSIONALS" }),
+        ballot({ userId: "champ-1", college: "LEGENDS", displayName: "Cleo" }),
+        ballot({ userId: "champ-2", college: "LEGENDS", displayName: "Ciro" }),
       ],
     });
     const week = publication.files.find((file) => file.period === first.period)!;
     expect(week.judgeCents).toBe(0);
-    expect(week.orders.filter((order) => order.splitBasis === "judges_pro_tour")).toEqual([]);
-    expect(week.orders.filter((order) => order.splitBasis === "judges_champions")).toEqual([]);
+    expect(week.orders.filter((order) => order.splitBasis === "judges_professionals")).toEqual([]);
+    expect(week.orders.filter((order) => order.splitBasis === "judges_legends")).toEqual([]);
     expect(week.orders.some((order) => order.ruleRef.includes("platform"))).toBe(false);
     expect(publication.files.some((file) => file.period === "2026-W42")).toBe(false);
   });

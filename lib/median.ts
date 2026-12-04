@@ -1,23 +1,13 @@
-import { COLLEGE_QUORUM } from "@/lib/constitution";
-
-export const COLLEGES = ["CHAMBER", "RANKED", "ATHLETES", "UPPER", "PUBLIC"] as const;
+export const COLLEGES = ["LEGENDS", "PROFESSIONALS", "CHAMBER", "RANKED", "PUBLIC"] as const;
 export type College = (typeof COLLEGES)[number];
 
-/** Every college abstains below three sealed ballots on that wave. */
-export function collegeQuorum(college: College): number {
-  switch (college) {
-    case "CHAMBER":
-    case "RANKED":
-    case "ATHLETES":
-    case "UPPER":
-    case "PUBLIC":
-      return COLLEGE_QUORUM;
-  }
-}
+/** Colleges dropped, in order, only when two waves still share a place. */
+export const TIE_DROP = ["PUBLIC", "RANKED", "CHAMBER", "PROFESSIONALS"] as const;
 
 /**
  * Median place inside one college. Even counts take the worse of the two
  * central places — an ordinal has no mean. Empty input abstains.
+ * A college has no minimum ballot count.
  */
 export function ordinalMedian(places: readonly number[]): number | null {
   if (places.length === 0) return null;
@@ -28,8 +18,7 @@ export function ordinalMedian(places: readonly number[]): number | null {
   return sorted[Math.floor(sorted.length / 2)]!;
 }
 
-export function collegeSeat(college: College, ballots: readonly number[]): number | null {
-  if (ballots.length < collegeQuorum(college)) return null;
+export function collegeSeat(_college: College, ballots: readonly number[]): number | null {
   return ordinalMedian(ballots);
 }
 
@@ -40,8 +29,7 @@ export type CollegeBallot = {
 
 /**
  * The wave's place is the median of the colleges that returned a seat.
- * An even split resolves toward the Chamber of Champions. If the Chamber
- * abstained, the worse of the two central places stands.
+ * Colleges have equal weight. An even count takes the worse central place.
  */
 export function medianCollegePlace(ballots: readonly CollegeBallot[]): number | null {
   const seen = new Set<College>();
@@ -49,16 +37,35 @@ export function medianCollegePlace(ballots: readonly CollegeBallot[]): number | 
     if (seen.has(ballot.college)) throw new Error("one ballot per college");
     seen.add(ballot.college);
   }
-  const voting = ballots.filter((ballot): ballot is { college: College; place: number } => ballot.place != null);
-  if (voting.length === 0) return null;
-  const sorted = [...voting].sort((a, b) => a.place - b.place);
-  if (sorted.length % 2 === 1) return sorted[Math.floor(sorted.length / 2)]!.place;
+  return ordinalMedian(ballots.flatMap((ballot) => (ballot.place == null ? [] : [ballot.place])));
+}
 
-  const lower = sorted[sorted.length / 2 - 1]!.place;
-  const upper = sorted[sorted.length / 2]!.place;
-  if (lower === upper) return lower;
+export function resultantPlace(seats: readonly CollegeBallot[], drop: ReadonlySet<College>): number | null {
+  return ordinalMedian(seats.flatMap((seat) => (seat.place == null || drop.has(seat.college) ? [] : [seat.place])));
+}
 
-  const chamber = voting.find((ballot) => ballot.college === "CHAMBER");
-  if (!chamber) return upper;
-  return Math.abs(chamber.place - lower) <= Math.abs(chamber.place - upper) ? lower : upper;
+export type RankedWave = {
+  id: string;
+  createdAt: number;
+  seats: readonly CollegeBallot[];
+};
+
+/**
+ * Strict order. On a tie only, drop Public, then Ranked, then Chamber, then Professionals.
+ * If only Legends remain and they are still level, the wave submitted first ranks higher.
+ */
+export function compareRankedWaves(a: RankedWave, b: RankedWave): number {
+  const drop = new Set<College>();
+  const steps: readonly (College | null)[] = [null, ...TIE_DROP];
+  for (const college of steps) {
+    if (college) drop.add(college);
+    const left = resultantPlace(a.seats, drop);
+    const right = resultantPlace(b.seats, drop);
+    if (left == null && right == null) continue;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    if (left !== right) return left - right;
+  }
+  if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }

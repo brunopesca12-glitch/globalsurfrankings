@@ -4,10 +4,10 @@ import { COLLEGE_SEAT_LABEL, resolveCollege } from "@/lib/tribunal";
 export type EligibilityInput = {
   role: "ATHLETE" | "ADMIN";
   hasAthlete: boolean;
-  seatedChamber: boolean;
-  seatedRanked: boolean;
-  upper: boolean;
-  enteredThisSeason: boolean;
+  seatedLegends: boolean;
+  seatedProfessionals: boolean;
+  chamber: boolean;
+  ranked: boolean;
   override: College | null;
   minor?: boolean;
 };
@@ -27,51 +27,50 @@ export type Eligibility = {
 };
 
 const CLAIM_COPY: Record<College, { yes: string; no: string }> = {
+  LEGENDS: {
+    yes: "You hold a Legends seat. It lasts for life.",
+    no: "Legends is a named list. The desk invites a world champion or a league title champion.",
+  },
+  PROFESSIONALS: {
+    yes: "You hold a Professionals seat. A WSL or CBSurf ranking, confirmed by the desk, opens it.",
+    no: "Professionals is for judges ranked by WSL or CBSurf, confirmed by the desk.",
+  },
   CHAMBER: {
-    yes: "You hold a Chamber seat. Former world champions sit here by invitation, for life, after they leave the elite tour.",
-    no: "The Chamber is by invitation. A legend is seated by the desk, or by a personal invite link.",
+    yes: "You are in the top 20% of a modality's season table this week.",
+    no: "Chamber is the top 20% of each modality table, rounded up, at least one athlete. It is recalculated every week.",
   },
   RANKED: {
-    yes: "You hold a Ranked seat. Surfers on a current professional circuit sit here once the desk verifies that ranking.",
-    no: "The Ranked is by verification. A current professional-circuit ranking, confirmed by the desk, opens this seat.",
-  },
-  UPPER: {
-    yes: "You are in the top 10 of a category ranking, so you judge the decisive band of other categories.",
-    no: "The Upper Chamber is the top 10 of each category ranking. It is earned on the board, not assigned.",
-  },
-  ATHLETES: {
-    yes: "You entered a wave this season, so you judge every category except your own.",
-    no: "Enter a wave this season and you join the Athletes' College automatically.",
+    yes: "You submitted a wave this season, so you sit in Ranked.",
+    no: "Submit a wave this season and you join Ranked.",
   },
   PUBLIC: {
-    yes: "Every verified account may judge. Each ballot is scored for accuracy against Monday's verdict.",
-    no: "A verified athlete profile opens the Public.",
+    yes: "Everyone on the platform may judge. Each ballot is scored for accuracy against Monday's verdict.",
+    no: "An account on the platform sits in Public.",
   },
 };
 
 /**
  * One college per person. The desk may override. Otherwise the order is
- * Chamber, Ranked, Upper Chamber, Athletes' College, Public.
- * The same ballot is used in every college.
+ * Legends, Professionals, Chamber, Ranked, Public.
  */
 export function eligibilityFor(input: EligibilityInput): Eligibility {
   const college = resolveCollege({
     role: input.role,
-    seatedChamber: input.seatedChamber,
-    seatedRanked: input.seatedRanked,
-    upper: input.upper,
-    enteredThisSeason: input.enteredThisSeason,
+    seatedLegends: input.seatedLegends,
+    seatedProfessionals: input.seatedProfessionals,
+    chamber: input.chamber,
+    ranked: input.ranked,
     override: input.override,
     hasAthlete: input.hasAthlete,
     minor: input.minor,
   });
 
   const automatic: Record<College, boolean> = {
-    CHAMBER: input.seatedChamber,
-    RANKED: input.seatedRanked,
-    UPPER: input.upper,
-    ATHLETES: input.enteredThisSeason,
-    PUBLIC: input.hasAthlete && input.role !== "ADMIN",
+    LEGENDS: input.seatedLegends,
+    PROFESSIONALS: input.seatedProfessionals,
+    CHAMBER: input.chamber,
+    RANKED: input.ranked,
+    PUBLIC: input.role !== "ADMIN",
   };
 
   const claims: CollegeClaim[] = (Object.keys(CLAIM_COPY) as College[]).map((name) => ({
@@ -96,8 +95,8 @@ export function eligibilityFor(input: EligibilityInput): Eligibility {
   if (!college) {
     const qualify =
       input.role === "ADMIN"
-        ? "The desk does not judge. An invitation to the Chamber or the Ranked is how this account sits."
-        : "Create an athlete profile. Every verified account joins the Public, and an invite opens the Chamber or the Ranked.";
+        ? "The desk does not judge. An invitation to Legends or Professionals is how this account sits."
+        : "Everyone on the platform sits in Public. A wave this season opens Ranked.";
     return {
       college: null,
       label: null,

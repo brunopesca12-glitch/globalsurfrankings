@@ -41,7 +41,7 @@ export default async function VerdictPage() {
       <h1 className="mt-3 font-serif text-5xl leading-none">The verdict.</h1>
       <p className="mt-4 text-ink/75">
         {mondayCountdown(new Date())} Each modality is its own contest. Judges compare the waves. The verdict is
-        published on Monday at 12:00 São Paulo time.
+        published on Monday at 12:00 UTC−03.
       </p>
       {rows.length === 0 ? (
         <p className="mt-10 text-ink/60">Nothing has been published yet.</p>

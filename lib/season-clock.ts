@@ -1,6 +1,6 @@
 import { mondayCountdown as boardDropCountdown } from "@/lib/board-drop";
 import { formatDate } from "@/lib/format";
-import { isoWeek, weekKey } from "@/lib/iso-week";
+import { judgingWeek, submissionWeek, weekKey } from "@/lib/iso-week";
 import { PRESEASON, SEASON_ONE, seasonOn, seasonWindow, utcCalendarDay, type SeasonSpan } from "@/lib/seasons";
 
 export type CircuitPhase = "preseason" | "live" | "closed";
@@ -15,7 +15,7 @@ export type CircuitClock = {
 /** The public clock. Before opening day the calendar week is a demo week, not the circuit. */
 export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
   const today = utcCalendarDay(now);
-  const week = isoWeek(now);
+  const week = submissionWeek(now);
   const key = weekKey(week.isoYear, week.isoWeek);
   const window = seasonWindow(today);
   if (window === "preseason") {
@@ -23,7 +23,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: PRESEASON.name,
-      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 São Paulo time.`,
+      detail: `Points from ${PRESEASON.name} do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 UTC−03.`,
     };
   }
   if (window === "before") {
@@ -31,7 +31,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
       phase: "preseason",
       weekKey: key,
       headline: `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
-      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 São Paulo time.`,
+      detail: `${PRESEASON.name} opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and preseason points will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 UTC−03.`,
     };
   }
   const active = season ?? seasonOn(today);
@@ -48,7 +48,7 @@ export function circuitClock(now: Date, season?: SeasonSpan): CircuitClock {
     phase: "live",
     weekKey: key,
     headline: `This week ${key}`,
-    detail: "Verdicts publish Monday at 12:00 São Paulo time.",
+    detail: "Verdicts publish Monday at 12:00 UTC−03.",
   };
 }
 
@@ -86,7 +86,7 @@ export type PurseMirror = {
 };
 
 export function purseMirror(input: {
-  college: "CHAMBER" | "RANKED" | "ATHLETES" | "UPPER" | "PUBLIC" | null;
+  college: "LEGENDS" | "PROFESSIONALS" | "CHAMBER" | "RANKED" | "PUBLIC" | null;
   today: string;
   startsOn: string;
 }): PurseMirror {
@@ -96,7 +96,7 @@ export function purseMirror(input: {
       text: "Season One. Rankings are season points.",
     };
   }
-  if (input.college === "CHAMBER" || input.college === "RANKED") {
+  if (input.college === "LEGENDS" || input.college === "PROFESSIONALS") {
     return {
       tone: "pending",
       text: "Rankings are season points.",
@@ -114,17 +114,17 @@ export function judgingStreak(
   now: Date,
 ): number {
   const have = new Set(sealedWeeks.map((week) => weekKey(week.isoYear, week.isoWeek)));
-  const cursor = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const current = isoWeek(cursor);
+  let cursor = new Date(now.getTime());
+  const current = judgingWeek(cursor);
   if (!have.has(weekKey(current.isoYear, current.isoWeek))) {
-    cursor.setUTCDate(cursor.getUTCDate() - 7);
+    cursor = new Date(cursor.getTime() - 7 * 86_400_000);
   }
   let streak = 0;
   for (let i = 0; i < 60; i += 1) {
-    const week = isoWeek(cursor);
+    const week = judgingWeek(cursor);
     if (!have.has(weekKey(week.isoYear, week.isoWeek))) break;
     streak += 1;
-    cursor.setUTCDate(cursor.getUTCDate() - 7);
+    cursor = new Date(cursor.getTime() - 7 * 86_400_000);
   }
   return streak;
 }

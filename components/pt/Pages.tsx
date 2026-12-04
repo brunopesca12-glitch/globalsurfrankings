@@ -65,8 +65,7 @@ export function PtTerms() {
               conta.
             </p>
             <p>
-              Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: três
-              julgamentos selados para cada onda enviada, senão a onda fica retida e não entra no veredito semanal. Os
+              Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os
               julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de
               adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os
               Termos.
@@ -107,11 +106,11 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Julgamento</h2>
         <p>
-          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
+          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você colocar pelo menos 3 ondas de outros atletas nessa semana. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
           Você compara ondas. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a compararam. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
-          podem ser conferidos. Os juízes não são nomeados. Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo. Cada onda julgada tem um recibo público: um pseudônimo
+          podem ser conferidos. Os juízes não são nomeados. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. Cada onda julgada tem um recibo público: um pseudônimo
           estável, a nota do juiz no momento do voto, os totais das comparações e os hashes que qualquer pessoa
           pode recalcular. A nota do juiz (eye score) é a pontuação do juiz, não da onda.
         </p>

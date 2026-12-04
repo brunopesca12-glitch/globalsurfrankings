@@ -37,7 +37,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 vi.mock("@/lib/judge-queue", () => ({
-  ensureWeeklyQueue: async () => ({ college: "ATHLETES", pending: 0 }),
+  ensureWeeklyQueue: async () => ({ college: "RANKED", pending: 0 }),
 }));
 
 import { Header } from "@/components/Header";

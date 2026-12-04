@@ -110,7 +110,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            Judges compare the waves. The verdict is published on Monday at 12:00 São Paulo time. GSR records that these judges judged, and that the votes are sealed and can be checked.
+            Judges compare the waves. The verdict is published on Monday at 12:00 UTC−03. GSR records that these judges judged, and that the votes are sealed and can be checked.
           </p>
         </>
       ) : null}
@@ -123,7 +123,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </p>
         <p className="mt-2 text-sm text-ink/70">
           Judges compare the waves. A judge counts once. Short of that, the wave is not ranked and rolls to the next
-          Monday. The verdict is published on Monday at 12:00 São Paulo time.
+          Monday. The verdict is published on Monday at 12:00 UTC−03.
         </p>
       </section>
 

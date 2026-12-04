@@ -124,7 +124,7 @@ async function ensureAthlete(input: DemoAthlete): Promise<{ id: string; userId: 
   return { id: created.athlete!.id, userId: created.id };
 }
 
-async function ensureSeat(userId: string, college: Extract<College, "CHAMBER" | "RANKED">) {
+async function ensureSeat(userId: string, college: Extract<College, "LEGENDS" | "PROFESSIONALS">) {
   await prisma.collegeSeat.upsert({
     where: { userId_college: { userId, college } },
     create: { userId, college },
@@ -147,10 +147,10 @@ async function main() {
   const week = isoWeek(dateOnly("2027-03-02"));
 
   const chamber = await ensureAthlete(ACCOUNTS.chamber);
-  await ensureSeat(chamber.userId, "CHAMBER");
+  await ensureSeat(chamber.userId, "LEGENDS");
 
   const ranked = await ensureAthlete(ACCOUNTS.ranked);
-  await ensureSeat(ranked.userId, "RANKED");
+  await ensureSeat(ranked.userId, "PROFESSIONALS");
 
   const athletes = await ensureAthlete(ACCOUNTS.athletes);
   await ensureEntry({

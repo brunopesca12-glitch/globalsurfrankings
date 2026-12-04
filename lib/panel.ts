@@ -3,11 +3,11 @@ import type { College } from "@/lib/median";
 
 /** Plain names. The word college is not shown. */
 export const PANEL_NAME: Record<College, string> = {
-  CHAMBER: "Champions",
-  RANKED: "Pro tour",
-  ATHLETES: "Athletes",
-  UPPER: "Top 10",
-  PUBLIC: "Everyone",
+  LEGENDS: "Legends",
+  PROFESSIONALS: "Professionals",
+  CHAMBER: "Chamber",
+  RANKED: "Ranked",
+  PUBLIC: "Public",
 };
 
 export function panelName(college: College): string {
