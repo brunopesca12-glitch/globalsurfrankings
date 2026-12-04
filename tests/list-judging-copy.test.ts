@@ -29,6 +29,9 @@ describe("list judging copy", () => {
     expect(invite).not.toContain("Compare the waves.");
     expect(copy("en").compareTitle).toBe("Judges place each wave in a list.");
     expect(copy("pt").compareTitle).toBe("Juízes encaixam cada onda numa lista.");
+    const privacy = source("components/pt/Pages.tsx");
+    expect(privacy).toContain("quais ondas você colocou na lista e a ordem que guardou");
+    expect(privacy).not.toContain("quais ondas você comparou");
   });
 
   it("keeps the desk line while a fresh ballot still needs two waves", () => {
