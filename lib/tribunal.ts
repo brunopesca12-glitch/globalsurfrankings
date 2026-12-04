@@ -155,10 +155,10 @@ export function dutyIsCurrent(pendingBallots: number): boolean {
 export function dutyStatusLine(remaining: number, locale: "en" | "pt" = "en"): string {
   const placed = remaining <= 0 ? 3 : Math.max(0, Math.min(3, 3 - remaining));
   if (locale === "pt") {
-    if (placed >= 3) return "3 de 3 — suas ondas entraram na pilha";
+    if (placed >= 3) return "3 de 3 — sua onda entrou";
     return `${placed} de 3`;
   }
-  if (placed >= 3) return "3 of 3 — your waves are in the pile";
+  if (placed >= 3) return "3 of 3 — your wave is in";
   return `${placed} of 3`;
 }
 

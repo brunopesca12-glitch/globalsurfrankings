@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    const bare = ["/lineup", "/videos", "/calendar", "/hashboards", "/judge"];
+    const bare = ["/lineup", "/videos", "/calendar", "/hashboards"];
     return bare.flatMap((path) => [
       { source: `/pt${path}`, destination: path, permanent: false },
       { source: `/pt${path}/:path*`, destination: `${path}/:path*`, permanent: false },

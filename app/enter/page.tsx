@@ -10,6 +10,7 @@ import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
+import { shownJudgeCount } from "@/lib/entry-hold";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { submissionClose, submissionWeek, weekKey } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
@@ -117,7 +118,7 @@ export default async function EnterPage() {
           afterStepOne={
             <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
               <span className="font-serif text-lg">{t.judge}</span>
-              <span className="text-ink/70">{queue.pending === 1 ? t.leftOne : `${queue.pending} ${t.leftMany}`}</span>
+              <span className="text-ink/70">{shownJudgeCount(queue) === 1 ? t.leftOne : `${shownJudgeCount(queue)} ${t.leftMany}`}</span>
               {queue.open > 0 ? (
                 <Link href="/judge/ballot" className="text-ocean">
                   {t.judgeNow}

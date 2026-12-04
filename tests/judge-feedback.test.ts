@@ -115,8 +115,8 @@ describe("idle judge screen", () => {
       expect(lineupLink).toContain('href="/lineup"');
       expect(lineupLink).not.toContain("min-h-12");
       expect(lineupLink).not.toContain("bg-[#c8ff3d]");
-      expect(markup).not.toContain(t === enCopy ? "your waves are in the pile" : "suas ondas entraram na pilha");
-      expect(markup).toContain(t === enCopy ? "3 of 3" : "3 de 3");
+      expect(markup).not.toContain(t === enCopy ? "your wave is in" : "sua onda entrou");
+      expect(markup).toContain(t === enCopy ? "0 of 3" : "0 de 3");
     }
   });
 
@@ -135,12 +135,10 @@ describe("idle judge screen", () => {
         locale: "pt",
       }),
     );
-    expect(withWave).toContain("3 of 3 — your waves are in the pile");
-    expect(without).toContain("3 de 3");
-    expect(without).not.toContain("suas ondas entraram na pilha");
-    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain(
-      "judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)",
-    );
+    expect(withWave).toContain("3 of 3 — your wave is in");
+    expect(without).toContain("0 de 3");
+    expect(without).not.toContain("sua onda entrou");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("sealed: queue.sealed");
     expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain(
       "judgingDutyLine({ remaining, waived, hasWave }, locale)",
     );

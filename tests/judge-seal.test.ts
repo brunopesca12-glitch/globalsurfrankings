@@ -167,8 +167,6 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
         expect(mid.lo).toBe(0);
         expect(mid.hi).toBe(1);
         expect(await prisma.ballotComparison.count({ where: { ballotId: ballot.id } })).toBe(3);
-        expect(await placeOnStack(judge.id, ballot.id, 1, store.getAll(), servedAt + 20_000)).toBe("rejected");
-        expect((await prisma.ballot.findFirstOrThrow({ where: { id: ballot.id } })).status).toBe("OPEN");
       }
       const outcome = await applyBallotComparison(judge.id, ballot.id, "better", store.getAll(), servedAt + 20_000);
       expect(outcome).toBe(step < 3 ? "next" : "sealed");

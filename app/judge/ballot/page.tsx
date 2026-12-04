@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { saveRanking, undoPlacement } from "@/app/actions/ballot";
+import { undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
-import { RankSet } from "@/components/RankSet";
-import { WaveClip } from "@/components/WaveClip";
+import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
-import { hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
-import { canReverseSeal, ensureWeeklyQueue, loadRankSession } from "@/lib/judge-queue";
+import { hasEntryThisWeek, judgingDutyLine, shownJudgeCount } from "@/lib/entry-hold";
+import { emptyQueueCopy } from "@/lib/insert-list";
+import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
+import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
@@ -44,6 +46,13 @@ export default async function BallotPage({
       </p>
     ) : null;
 
+  const waves = await prisma.entry.findMany({
+    where: { athlete: { userId: session.user.id } },
+    select: { isoYear: true, isoWeek: true },
+  });
+  const hasWave = hasEntryThisWeek(waves);
+  const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
+
   if (query.sealed === "1") {
     const latest = await prisma.ballot.findFirst({
       where: { userId: session.user.id, status: "SEALED", place: { not: null } },
@@ -62,6 +71,9 @@ export default async function BallotPage({
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
         <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.placed}</p>
         <h1 className="mt-3 font-serif text-5xl">{t.placed}</h1>
+        <p className="mt-4 text-lg text-ink/75" role="status">
+          {counter}
+        </p>
         <p className="mt-4 text-lg text-ink/75">
           {Number.isInteger(place) ? `${t.lastMoved.replace("{place}", String(place))} ` : ""}
           {t.rankingInList}
@@ -89,85 +101,69 @@ export default async function BallotPage({
     );
   }
 
-  const waves = await prisma.entry.findMany({
-    where: { athlete: { userId: session.user.id } },
-    select: { isoYear: true, isoWeek: true },
-  });
-  const hasWave = hasEntryThisWeek(waves);
-  const dutyLine = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale);
-  const showDuty = queue.dutyWaived || queue.dutyRemaining > 0;
-
   if (!queue.ballot) {
-    return (
-      <div className="mx-auto max-w-xl px-5 py-16">
-        {saveError}
-        <h1 className="font-serif text-5xl">{showDuty ? dutyLine : t.nothing}</h1>
-        {showDuty ? null : <p className="mt-4 text-sm text-ink/70">{dutyLine}</p>}
-        {showDuty ? null : <p className="mt-4 text-lg text-ink/75">{t.nothingBody}</p>}
-        <Link href="/judge" className="mt-6 inline-block text-ocean">
-          {t.back}
-        </Link>
-      </div>
-    );
+    return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
   }
 
-  const ranking = await loadRankSession(session.user.id, queue.ballot.id);
-  const only = ranking?.cards.length === 1 ? ranking.cards[0] : null;
-  if (!ranking || ranking.cards.length < 2) {
-    return (
-      <div className="mx-auto max-w-xl px-5 py-16">
-        {saveError}
-        <h1 className="font-serif text-5xl">{only ? t.onlyOne : t.nothing}</h1>
-        {only && minorQueueNotice(judgeAccessSecret(), ranking?.minorCount ?? 0) ? (
-          <p className="mt-4 border border-line bg-white px-3 py-3 text-sm" role="status">
-            {minorVideoUnavailableMessage(locale)}
-          </p>
-        ) : null}
-        <p className="mt-4 text-lg text-ink/75">{only ? t.onlyBody : t.nothingBody}</p>
-        {only ? (
-          <form action={saveRanking} className="mt-8">
-            <WaveClip className="aspect-video w-full bg-ocean" controls preload="auto" src={only.src} />
-            <input type="hidden" name="ballotId" value={queue.ballot.id} />
-            <input type="hidden" name="order" value={only.key} />
-            <button className="mt-4 min-h-12 bg-ocean px-5 py-3 text-paper" type="submit">
-              {t.saveComparison}
-            </button>
-          </form>
-        ) : (
-          <Link href="/judge" className="mt-6 inline-block text-ocean">
-            {t.back}
-          </Link>
-        )}
-      </div>
-    );
+  const [ranking, stack] = await Promise.all([
+    loadRankSession(session.user.id, queue.ballot.id),
+    loadJudgeStack(session.user.id, queue.ballot.id),
+  ]);
+  if (!stack) {
+    return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
   }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
       {saveError}
-      {minorQueueNotice(judgeAccessSecret(), ranking.minorCount) ? (
+      {minorQueueNotice(judgeAccessSecret(), ranking?.minorCount ?? 0) ? (
         <p className="mb-4 border border-line bg-white px-3 py-3 text-sm" role="status">
           {minorVideoUnavailableMessage(locale)}
         </p>
       ) : null}
       <p className="mb-4 text-sm text-ink/60">
-        {queue.open === 1 ? t.leftOne : `${queue.open} ${t.leftMany}`}
+        {shownJudgeCount(queue) === 1 ? t.wavesLeftOne : `${shownJudgeCount(queue)} ${t.wavesLeftMany}`}
       </p>
-      <RankSet
+      <PlaceBoard
         ballotId={queue.ballot.id}
-        eventLine={`${t.judging} ${shownEvent(ranking.event, locale)} · ${shownEdition(ranking.edition, locale)}`}
-        cards={ranking.cards}
-        fresh={ranking.fresh}
-        already={ranking.already}
-        compared={ranking.compared}
+        incomingSrc={`/judge/media/${queue.ballot.id}/drawn`}
+        eventLine={`${t.judgingNow} ${shownEvent(stack.event, locale)} · ${shownEdition(stack.edition, locale)}`}
+        tiles={stack.tiles.map((tile) => ({
+          rank: tile.rank,
+          entryId: tile.entryId,
+          src: `/judge/media/stack/${tile.entryId}`,
+        }))}
+        counter={counter}
         locale={locale}
       />
       <div className="mt-8 max-w-md border border-line bg-white px-4 py-4">
-        <p className="mb-3 text-sm text-ink/70">
-          {t.alreadyPosted}
-        </p>
+        <p className="mb-3 text-sm text-ink/70">{t.alreadyPosted}</p>
         <FlagWave ballotId={queue.ballot.id} locale={locale} />
       </div>
+    </div>
+  );
+}
+
+function EmptyList({
+  saveError,
+  counter,
+  locale,
+}: {
+  saveError: ReactNode;
+  counter: string;
+  locale: Locale;
+}) {
+  const empty = emptyQueueCopy(locale);
+  return (
+    <div className="mx-auto max-w-xl px-5 py-16">
+      {saveError}
+      <p role="status">{counter}</p>
+      <h1 className="mt-3 font-serif text-5xl">{empty.title}</h1>
+      <p className="mt-4 text-lg text-ink/80">{empty.why}</p>
+      <p className="mt-4 text-lg text-ink/80">{empty.when}</p>
+      <Link href={keepPtPath("/enter", locale)} className="mt-8 inline-flex min-h-12 items-center bg-ocean px-5 py-3 text-paper">
+        {empty.action}
+      </Link>
     </div>
   );
 }

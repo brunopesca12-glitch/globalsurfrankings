@@ -15,7 +15,7 @@ import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
-const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col text-ink";
+const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-ink md:pb-0";
 
 /** A saved judgment stays on the next card for a few seconds, or until the surfer acts. */
 export const JUDGMENT_NOTE_HOLD_MS = 5_000;
@@ -90,6 +90,7 @@ function Clip({
   return (
     <WaveClip
       videoRef={ref}
+      hold={!active}
       className={`absolute inset-0 h-full w-full bg-black object-contain ${active ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}
       src={src || undefined}
       controls={active}

@@ -104,11 +104,11 @@ export default function TermsPage() {
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
           Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03. You
-          compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show
-          the surfer. A wave is ranked when the judges for that modality have compared it. Short of that, the wave is
+          insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show
+          the surfer. A wave is ranked when the judges for that modality have inserted it into their own lists. Short of that, the wave is
           not ranked and waits until the next Monday. GSR records that the judges judged and that the votes stay sealed and can be checked. Judges
           are not named. A placement can be changed until Sunday 23:59 UTC−03. After that, it is final. Each judged wave has a public receipt: a stable pseudonym, the eye score at the time of the
-          vote, the duel tallies, and the hashes anyone can recompute. The eye score is the judge&apos;s score, not a score given to a wave.
+          vote, where the wave sat in each judge&apos;s list, and the hashes anyone can recompute. The eye score is the judge&apos;s score, not a score given to a wave.
         </p>
       </section>
 

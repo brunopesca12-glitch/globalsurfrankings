@@ -130,7 +130,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 
 ## Routes
 
-- `/` world rankings. A visitor with no account first plays three calibration duels and sees an eye score
+- `/` world rankings. A visitor with no account first inserts a wave into a list of three and sees the counter
 - `/about` the circuit thesis
 - `/rules` the public competition rules. The PDF is not served.
 - `/videos` verdicted waves only; `/videos/[id]` plays one. Unjudged waves stay off this page
@@ -142,7 +142,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 - `/hashboards` an athlete's hashtag rankings; `/hashboards/[tag]` is one tag. `/t/[tag]` redirects there
 - `/sign-up`, `/sign-in`, `/profile`, `/enter`, `/my-waves`
 - `/athlete/[slug]` public placements
-- `/judge` the first screen after sign-in: a full-screen blind duel, “Which wave goes higher?”. `/judge/ballot` is the list view. `/judge/history` your places
+- `/judge` the first screen after sign-in: it opens `/judge/ballot`, where one new wave is inserted into the judge's own list. `/judge/history` your places
 - `/lineup` The Lineup, verdicted waves only, with a Shaka and follow. A friend’s wave from this week stays locked until Monday
 - `/eye` eye score, level, streaks, badges. Season points still come only from Monday
 - `/verdict` the Monday drop

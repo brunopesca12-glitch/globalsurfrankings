@@ -38,7 +38,7 @@ describe("open judging week", () => {
   it("uses the Sunday close sentence only for a closed-week seal", () => {
     expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC−03.");
     expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC−03.");
-    expect(copy("en").notSaved).toBe("That comparison was not saved. Try again.");
+    expect(copy("en").notSaved).toBe("That place was not saved. Try again.");
   });
 });
 

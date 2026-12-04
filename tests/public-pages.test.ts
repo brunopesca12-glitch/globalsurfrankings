@@ -150,7 +150,7 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("Judge applications will be announced on this page.");
     expect(judges).not.toContain("How to apply");
     expect(judges).toContain("How judging works");
-    expect(judges).toContain("Judges compare the waves, blind.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("Each judge inserts one new wave into their own list, without the surfer's name.");
     expect(judges).not.toContain("Judges compare the waves in the same modality");
     expect(judges).not.toContain("Judges compare the waves. Do not");
     expect(judges).not.toContain("Judging is blind");
@@ -174,9 +174,9 @@ describe("public audience pages", () => {
     expect(faq).not.toContain("Separately");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
-    expect(judges).toContain("You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("You insert each new wave into your own list, without the surfer's name, and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
     expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their ranking is to Monday's result and from check comparisons with a known answer — never from the direction of a vote.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their list is to Monday's result and from known-answer waves they insert — never from which way one placement went.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
     expect(judges).not.toContain("The operator filters");
     expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
@@ -207,7 +207,7 @@ describe("public audience pages", () => {
     expect(header).toContain("min-h-11");
     expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-24");
     expect(readFileSync("next.config.ts", "utf8")).toContain('"/lineup"');
-    expect(readFileSync("next.config.ts", "utf8")).toContain('"/judge"');
+    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
     for (const link of AUDIENCE_LINKS) {
       expect(HEADER_LINKS.map((item) => item.href)).not.toContain(link.href);
       expect(footer).toContain(`href="${link.href}"`);
@@ -264,30 +264,29 @@ describe("public audience pages", () => {
     expect(waves).toContain('keepPtPath("/enter", locale)');
   });
 
-  it("puts the home definition first and the duel below it", () => {
+  it("puts the home definition first and the list demo below it", () => {
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     const page = readFileSync("app/page.tsx", "utf8");
     const header = readFileSync("components/Header.tsx", "utf8");
-    const duel = readFileSync("components/DuelStage.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
-    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<GuestEye"));
-    expect(page).toContain("guest.length > 0");
+    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<InsertDemo"));
     expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(readFileSync("components/HomeBoard.tsx", "utf8")).toContain("text-base text-ink");
     expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
     const ptPage = readFileSync("app/pt/page.tsx", "utf8");
-    expect(ptPage).toContain("guest.length > 0");
+    expect(ptPage).toContain("<InsertDemo");
     expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");
-    expect(page).toContain("Meanwhile, compare two waves.");
-    expect(page).toContain("Judges compare the waves.");
+    expect(page).not.toContain("Meanwhile, compare two waves.");
+    expect(page).not.toContain("DuelStage");
+    expect(ptPage).not.toContain("DuelStage");
     expect(page).not.toContain("Which one places higher?");
     expect(header).toContain("sticky top-0 z-40");
-    const guest = duel.slice(duel.indexOf("export function GuestEye"));
-    expect(guest).toContain("relative flex min-h-[70vh]");
-    expect(guest).not.toContain("fixed inset-0");
-    expect(guest).not.toContain("fixed inset-x-0");
+    const demo = readFileSync("components/InsertDemo.tsx", "utf8");
+    expect(demo).toContain("/demo-waves/ocean.mp4");
+    expect(demo).toContain("insertionConfirmReady");
+    expect(demo).not.toContain("fixed inset-0");
   });
 
   it("keeps an empty home to one card and makes Judge secondary", () => {
@@ -365,9 +364,9 @@ describe("public audience pages", () => {
     expect(faq).not.toMatch(/seat|slice/i);
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
-    expect(rules).toContain("Judges compare the waves.");
+    expect(rules).toContain("Each judge inserts one new wave into their own list.");
     expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
-    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You compare waves. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
+    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
     expect(rules).not.toContain("The operator filters");
     expect(terms).not.toContain("The operator filters");
     expect(rules).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");

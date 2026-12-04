@@ -59,10 +59,10 @@ describe("F3 hasWave uses the judging week", () => {
     expect(hasEntryThisWeek([fridayWave], sunday)).toBe(true);
     expect(hasEntryThisWeek([fridayWave], monday)).toBe(false);
     expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "en")).toBe(
-      "3 of 3 — your waves are in the pile",
+      "3 of 3 — your wave is in",
     );
     expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: true }, "pt")).toBe(
-      "3 de 3 — suas ondas entraram na pilha",
+      "3 de 3 — sua onda entrou",
     );
     const card = waveDutyCounter({
       ...fridayWave,
@@ -72,7 +72,7 @@ describe("F3 hasWave uses the judging week", () => {
       locale: "en",
       now: saturday,
     });
-    expect(card.counter).toBe("3 of 3 — your waves are in the pile");
+    expect(card.counter).toBe("3 of 3 — your wave is in");
   });
 });
 

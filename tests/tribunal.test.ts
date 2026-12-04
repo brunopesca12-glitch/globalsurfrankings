@@ -118,7 +118,7 @@ describe("chamber", () => {
 
 describe("duty copy", () => {
   it("uses the two status lines", () => {
-    expect(dutyStatusLine(0)).toBe("3 of 3 — your waves are in the pile");
+    expect(dutyStatusLine(0)).toBe("3 of 3 — your wave is in");
     expect(dutyStatusLine(1)).toBe("2 of 3");
     expect(ballotProgressLine(3, 8)).toBe("3 of 8 ballots this week");
     expect(accuracyLine(null)).toBe("Your accuracy appears after Monday publishes a verdict you voted on.");

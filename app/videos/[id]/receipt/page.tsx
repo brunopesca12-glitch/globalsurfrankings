@@ -111,25 +111,25 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            Judges compare the waves. The verdict is published on Monday at 12:00 UTC−03. GSR records that these judges judged, and that the votes are sealed and can be checked.
+            Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03. GSR records that these judges judged, and that the votes are sealed and can be checked.
           </p>
         </>
       ) : null}
       {hold && !ranked ? <p className="mt-4 border border-line bg-white px-4 py-3 text-sm leading-relaxed">{hold}</p> : null}
 
       <section className="mt-8 border border-line bg-white px-4 py-4">
-        <h2 className="font-serif text-3xl">Judges who compared this wave</h2>
+        <h2 className="font-serif text-3xl">Judges who placed this wave</h2>
         <p className="mt-2 text-3xl font-serif">
           {distinct}
         </p>
         <p className="mt-2 text-sm text-ink/70">
-          Judges compare the waves. A judge counts once. Short of that, the wave is not ranked and rolls to the next
+          Each judge inserts one new wave into their own list. A judge counts once. Short of that, the wave is not ranked and rolls to the next
           Monday. The verdict is published on Monday at 12:00 UTC−03.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="font-serif text-3xl">Who compared it</h2>
+        <h2 className="font-serif text-3xl">Who placed it</h2>
         <p className="mt-2 text-sm text-ink/70">
           Codes change with every wave. Eye scores are totals, not a score next to a vote. A single vote is not a public identity.
         </p>
@@ -149,7 +149,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       </section>
 
       <section className="mt-8">
-        <h2 className="font-serif text-3xl">Deciding duels</h2>
+        <h2 className="font-serif text-3xl">Where judges placed it</h2>
         <p className="mt-2 text-sm text-ink/70">
           {agreementCopy(places.length, agreement)} {marked === 0 ? "No confidence marks yet." : `${confident} confident, ${unsure} unsure, of ${marked} marks.`}
         </p>
@@ -160,7 +160,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                 {duel.agree}/{duel.total} agreed
               </p>
               <p className="mt-1 text-ink/70">
-                Judges compare the waves.
+                Each judge inserts the wave into their own list.
                 {duel.total >= 2 && duel.agree / duel.total < 0.6 ? " Split." : ""}
               </p>
             </li>
