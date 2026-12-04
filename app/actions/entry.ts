@@ -18,8 +18,8 @@ import { submissionWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
-import { TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
-import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
+import { entryFactStamp, entryLegalStamp } from "@/lib/legal";
+import { confirmationRecord, declarationText, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -238,17 +238,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   if (!theme || !catalogue) return stop(say(locale, "Choose an event from the season.", "Escolha um evento da temporada."));
   const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
   const confirmed = entryConfirmationDecision({
-    surfer: formData.get("surfer"),
-    unpublished: formData.get("unpublished"),
-    owner: formData.get("owner"),
-    window: formData.get("window"),
-    filmer: formData.get("filmer"),
+    declaration: formData.get("declaration"),
     locale,
   });
   if (!confirmed.ok) return stop(confirmed.message);
-  if (!termsBoxChecked(formData.get("terms"))) {
-    return stop(say(locale, TERMS_REQUIRED, "Marque a caixa para concordar com os Termos de uso."));
-  }
   if (minorEntrant) {
     const consent = await prisma.guardianConsent.findFirst({
       where: { userId: session.user.id, revokedAt: null },
@@ -462,7 +455,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             publicSha256: checked.publicSha256,
             frameHashes: checked.frameHashes,
             unpublishedAttested: true,
-            attestationText: checked.attestationText,
+            attestationText: declarationText(locale, minorEntrant),
             reviewStatus,
             reviewPriority: checked.reviewPriority,
             modalityCheck: checked.modalityCheck,

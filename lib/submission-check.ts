@@ -1,13 +1,13 @@
 import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
-import { CONFIRMATION_2_EN, CONFIRMATION_2_PT } from "@/lib/entry-confirmations";
+import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
 
-/** Confirmation 2, English. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
-export const UNPUBLISHED_ATTESTATION = CONFIRMATION_2_EN;
-export const UNPUBLISHED_ATTESTATION_PT = CONFIRMATION_2_PT;
+/** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
+export const UNPUBLISHED_ATTESTATION = DECLARATION_EN;
+export const UNPUBLISHED_ATTESTATION_PT = DECLARATION_PT;
 
-export const ATTESTATION_REQUIRED =
-  "Tick the box to confirm this wave has never been posted on any social network or platform.";
+export const ATTESTATION_REQUIRED = DECLARATION_REQUIRED;
+export const ATTESTATION_REQUIRED_PT = DECLARATION_REQUIRED_PT;
 
 export type ReviewStatusName = "CLEAR" | "PENDING_REVIEW";
 export type ModalityCheckName = "FIT" | "UNCERTAIN" | "UNAVAILABLE";
@@ -61,10 +61,7 @@ export function decideSubmission(input: {
   if (!input.attested) {
     return {
       ok: false,
-      error:
-        input.locale === "pt"
-          ? "Marque a caixa para confirmar que esta onda nunca foi publicada em rede social ou outra plataforma."
-          : ATTESTATION_REQUIRED,
+      error: input.locale === "pt" ? ATTESTATION_REQUIRED_PT : ATTESTATION_REQUIRED,
     };
   }
 

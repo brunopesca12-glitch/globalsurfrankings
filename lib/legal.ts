@@ -1,12 +1,6 @@
 /** Bump this when the published Terms of Use change in a way that needs a new acceptance. */
 export const TERMS_VERSION = "2026-12-04";
 
-export const SURFER_LICENSE =
-  "I am the surfer in this wave. I grant GSR a non-exclusive license to display, rank, and promote it. Authorship stays with me.";
-
-export const FILMER_LICENSE =
-  "I confirm I have the right to submit this footage. I grant GSR a non-exclusive license to display, rank, and promote it. Authorship stays with the surfer.";
-
 export const TERMS_REQUIRED = "Tick the box to agree to the Terms of Use.";
 
 export function termsBoxChecked(value: FormDataEntryValue | string | null | undefined): boolean {
@@ -38,7 +32,7 @@ export const MINOR_SURFER_FACT_PT = "Sou o surfista desta onda";
 export const MINOR_FILMER_FACT_PT = "Filmei ou tenho permissão de quem filmou";
 
 /**
- * Adults grant the display license with the two ticks.
+ * Adults grant the display license when they tick the declaration.
  * Minors only acknowledge the facts. The license stays on the guardian's consent.
  */
 export function entryFactStamp(minor: boolean, now = new Date()) {

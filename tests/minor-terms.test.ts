@@ -80,7 +80,16 @@ describe("minor acknowledgement and guardian acceptance", () => {
     expect(source).not.toContain("termsStamp(");
     expect(source).not.toMatch(/termsAcceptedAt:\s*accepted/);
     const form = readFileSync("components/Forms.tsx", "utf8");
-    expect(form).toContain("t.minorEntryAck");
+    const entry = form.slice(form.indexOf("function DeclarationBox"), form.indexOf("export function ForgotPasswordForm"));
+    expect(entry).toContain('name="declaration"');
+    expect(entry).not.toContain("t.minorEntryAck");
+    expect(entry).not.toContain("t.agreeTerms");
+    expect(copy("en").declaration).toContain("I accept the Terms and Rules.");
+    expect(copy("pt").declaration).toContain("Aceito os Termos e as Regras.");
+    expect(copy("en").declarationMinor).toBe("I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I have read the Terms and Rules.");
+    expect(copy("pt").declarationMinor).toBe("Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Li os Termos e Regras.");
+    expect(source).toContain("declarationText(locale, minorEntrant)");
+    expect(readFileSync("lib/legal.ts", "utf8")).toContain("minorAcknowledgedAt: now");
     expect(copy("en").minorEntryAck).toBe(MINOR_ENTRY_ACK_EN);
     expect(copy("pt").minorEntryAck).toBe(MINOR_ENTRY_ACK_PT);
   });

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CONFIRMATION_VERSION, DECLARATION_EN, DECLARATION_REQUIRED } from "@/lib/entry-confirmations";
+import { TERMS_VERSION } from "@/lib/legal";
 
 const TOKEN = "vercel_blob_rw_teststore_notasecret";
 const BLOB_URL = "https://storeid.private.blob.vercel-storage.com/waves/clip-AbCdEf.mp4?download=1";
@@ -128,11 +130,7 @@ function form(): FormData {
   const data = new FormData();
   data.set("theme", "best-tube");
   data.set("environment", "OCEAN");
-  data.set("surfer", "on");
-  data.set("unpublished", "on");
-  data.set("owner", "on");
-  data.set("window", "on");
-  data.set("terms", "on");
+  data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);
   return data;
 }
@@ -190,6 +188,27 @@ describe("discardBlob after submitEntry", () => {
         blobPath: STORED_PATH,
       }),
     });
+    expect(tx.entry.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        unpublishedAttested: true,
+        attestationText: DECLARATION_EN,
+        confirmationVersion: CONFIRMATION_VERSION,
+        surferConfirmationText: DECLARATION_EN,
+        unpublishedConfirmationText: DECLARATION_EN,
+        ownerConfirmationText: DECLARATION_EN,
+        windowConfirmationText: DECLARATION_EN,
+        surferConfirmedAt: expect.any(Date),
+        unpublishedConfirmedAt: expect.any(Date),
+        ownerConfirmedAt: expect.any(Date),
+        windowConfirmedAt: expect.any(Date),
+        termsAcceptedAt: expect.any(Date),
+        termsVersion: TERMS_VERSION,
+        surferLicenseAt: expect.any(Date),
+        surferLicenseVersion: TERMS_VERSION,
+        filmerLicenseAt: null,
+        filmerLicenseVersion: null,
+      }),
+    });
   });
 
   it("logs a del rejection without the query or token and still accepts the wave", async () => {
@@ -232,5 +251,20 @@ describe("discardBlob after submitEntry", () => {
     expect(tx.entryMedia.create).not.toHaveBeenCalled();
     expect(del).toHaveBeenCalledWith(PATHNAME, { token: TOKEN });
     expect(errorLog).not.toHaveBeenCalled();
+  });
+
+  it("refuses the submission when the declaration box is unticked", async () => {
+    const data = form();
+    data.delete("declaration");
+    data.set("surfer", "on");
+    data.set("unpublished", "on");
+    data.set("owner", "on");
+    data.set("window", "on");
+    data.set("terms", "on");
+    data.set("filmer", "on");
+    await expect(submitEntry({ error: null }, data)).resolves.toEqual({
+      error: DECLARATION_REQUIRED,
+    });
+    expect(tx.entry.create).not.toHaveBeenCalled();
   });
 });

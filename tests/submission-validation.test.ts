@@ -10,7 +10,7 @@ import { reviewQueue } from "@/lib/review-queue";
 import { dHashFromGray, hammingHex, informativeHash, isNearDuplicate } from "@/lib/perceptual-hash";
 import { playbackFor, playsAsFile } from "@/lib/playback";
 import { skipsVisitorGate } from "@/lib/site-gate";
-import { CONFIRMATION_2_EN, CONFIRMATION_2_PT } from "@/lib/entry-confirmations";
+import { DECLARATION_EN, DECLARATION_PT } from "@/lib/entry-confirmations";
 import { attestationGiven, decideSubmission, submissionStatus, UNPUBLISHED_ATTESTATION, UNPUBLISHED_ATTESTATION_PT } from "@/lib/submission-check";
 import { ffmpegPath, parseDuration, parseFrameRate, sampleFrames, sampleTimes, splitJpegs } from "@/lib/video-frames";
 import {
@@ -141,10 +141,14 @@ describe("duplicates and attestation", () => {
       modalityCheck: "FIT",
       attestationText: UNPUBLISHED_ATTESTATION,
     });
-    expect(UNPUBLISHED_ATTESTATION).toBe(CONFIRMATION_2_EN);
-    expect(UNPUBLISHED_ATTESTATION_PT).toBe(CONFIRMATION_2_PT);
-    expect(UNPUBLISHED_ATTESTATION).toBe("This wave is unpublished: I have not posted it anywhere else.");
-    expect(UNPUBLISHED_ATTESTATION_PT).toBe("Esta onda é inédita: não publiquei em nenhum outro lugar.");
+    expect(UNPUBLISHED_ATTESTATION).toBe(DECLARATION_EN);
+    expect(UNPUBLISHED_ATTESTATION_PT).toBe(DECLARATION_PT);
+    expect(UNPUBLISHED_ATTESTATION).toBe(
+      "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I accept the Terms and Rules.",
+    );
+    expect(UNPUBLISHED_ATTESTATION_PT).toBe(
+      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Aceito os Termos e as Regras.",
+    );
     const portuguese = decideSubmission({
       attested: true,
       themeSlug: "best-tube",
