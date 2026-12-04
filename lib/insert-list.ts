@@ -61,10 +61,10 @@ export function listDutyCounter(remaining: number, hasWave: boolean, locale: Loc
   const owed = Number.isFinite(remaining) ? remaining : 3;
   const placed = owed <= 0 ? 3 : Math.max(0, Math.min(3, 3 - Math.floor(owed)));
   if (locale === "pt") {
-    if (placed >= 3) return hasWave ? "3 de 3 — sua onda entrou" : "3 de 3";
+    if (placed >= 3) return hasWave ? "3 de 3 — sua onda entrou" : "0 de 3";
     return `${placed} de 3`;
   }
-  if (placed >= 3) return hasWave ? "3 of 3 — your wave is in" : "3 of 3";
+  if (placed >= 3) return hasWave ? "3 of 3 — your wave is in" : "0 of 3";
   return `${placed} of 3`;
 }
 
@@ -82,6 +82,6 @@ export function emptyQueueCopy(locale: Locale): { title: string; why: string; wh
     title: "No waves to place right now.",
     why: "No other surfer has a wave in the judging week that is open now.",
     when: "Waves open for judging on Monday at 00:00 UTC−03 and stay open until Sunday at 23:59 UTC−03. A wave sent after Friday at 23:59 UTC−03 waits until the next Monday at 00:00 UTC−03.",
-    action: "Send my wave",
+    action: "Submit my wave",
   };
 }

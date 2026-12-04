@@ -61,17 +61,17 @@ describe("list insertion", () => {
     expect(listDutyCounter(1, true, "en")).toBe("2 of 3");
     expect(listDutyCounter(0, true, "en")).toBe("3 of 3 — your wave is in");
     expect(listDutyCounter(3, true, "en")).toBe("0 of 3");
-    expect(listDutyCounter(0, false, "en")).toBe("3 of 3");
+    expect(listDutyCounter(0, false, "en")).toBe("0 of 3");
     expect(listDutyCounter(2, true, "pt")).toBe("1 de 3");
     expect(listDutyCounter(1, true, "pt")).toBe("2 de 3");
     expect(listDutyCounter(0, true, "pt")).toBe("3 de 3 — sua onda entrou");
-    expect(listDutyCounter(0, false, "pt")).toBe("3 de 3");
+    expect(listDutyCounter(0, false, "pt")).toBe("0 de 3");
   });
 
   it("explains an empty list in English and Portuguese, always in UTC−03", () => {
     const en = emptyQueueCopy("en");
     const pt = emptyQueueCopy("pt");
-    expect(en.action).toBe("Send my wave");
+    expect(en.action).toBe("Submit my wave");
     expect(pt.action).toBe("Enviar minha onda");
     expect(en.why.length).toBeGreaterThan(0);
     expect(pt.why.length).toBeGreaterThan(0);
@@ -87,7 +87,9 @@ describe("list insertion", () => {
     const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
     expect(page).toContain("emptyQueueCopy");
     expect(page).toContain('keepPtPath("/enter", locale)');
-    expect(page).toContain("listDutyCounter");
+    expect(page).toContain("sealed: queue.sealed");
+    expect(page).not.toContain("nothingAssigned");
+    expect(page).not.toContain("Nothing assigned");
   });
 
   it("routes /judge to the list and keeps the duel component off routes and links", () => {

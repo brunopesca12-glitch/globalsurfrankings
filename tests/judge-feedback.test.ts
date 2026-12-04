@@ -138,9 +138,7 @@ describe("idle judge screen", () => {
     expect(withWave).toContain("3 of 3 — your wave is in");
     expect(without).toContain("0 de 3");
     expect(without).not.toContain("sua onda entrou");
-    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain(
-      "judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)",
-    );
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("sealed: queue.sealed");
     expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain(
       "judgingDutyLine({ remaining, waived, hasWave }, locale)",
     );

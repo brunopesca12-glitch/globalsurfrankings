@@ -8,7 +8,7 @@ import { FlagWave } from "@/components/FlagWave";
 import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
 import { hasEntryThisWeek, judgingDutyLine, shownJudgeCount } from "@/lib/entry-hold";
-import { emptyQueueCopy, listDutyCounter } from "@/lib/insert-list";
+import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { appNow } from "@/lib/qa-clock";
@@ -51,8 +51,7 @@ export default async function BallotPage({
     select: { isoYear: true, isoWeek: true },
   });
   const hasWave = hasEntryThisWeek(waves);
-  const dutyLine = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale);
-  const counter = queue.dutyWaived ? dutyLine : listDutyCounter(queue.dutyRemaining, hasWave, locale);
+  const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
 
   if (query.sealed === "1") {
     const latest = await prisma.ballot.findFirst({
