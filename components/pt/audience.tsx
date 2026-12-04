@@ -239,9 +239,7 @@ export function PtJudges() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Só o resultado agregado é publicado; o voto individual não é atribuído em público.</p>
           <p>Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo às 20:59, horário de Brasília.</p>
-          <p>
-            A semana corre {week}. Os quadros saem toda segunda às {clock}.
-          </p>
+          <p>O ranking sai toda segunda às 12:00, horário de Brasília.</p>
         </div>
       </section>
       <section className="mt-8 md:mt-12">

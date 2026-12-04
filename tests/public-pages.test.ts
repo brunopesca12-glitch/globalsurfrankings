@@ -327,7 +327,8 @@ describe("public audience pages", () => {
     expect(readFileSync("app/about/page.tsx", "utf8")).not.toContain("crowned");
     expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
     expect(judges).toContain("Sunday 20:59 (São Paulo time)");
-    expect(judges).toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
+    expect(judges).toContain("Boards drop every Monday at 12:00, Brasília time.");
+    expect(judges).not.toContain("from Monday 00:00 UTC until the next Monday 00:00 UTC");
     for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
       expect(page).not.toMatch(JUDGING_MODEL);
       expect(page).not.toMatch(/<div hidden>[\s\S]*DRAFT|pending legal review/i);
