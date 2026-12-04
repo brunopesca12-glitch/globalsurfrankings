@@ -121,7 +121,7 @@ export default function PrivacyPage() {
           <li>The host of the database.</li>
           <li>
             The service that sends password-reset email
-            {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf, when that mail is configured. If it is
+            {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf. If it is
             not sent, we keep the message to send later.
           </li>
           <li>A vision-model provider, only for the automatic check of frames described above, when that check is on.</li>

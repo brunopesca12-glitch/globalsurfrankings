@@ -38,6 +38,8 @@ vi.mock("next/link", () => ({
 }));
 
 const BANNED = /quórum|câmara|painel|mediana|prêmio|premiação|seis modalidades|\b7[\s-]*juízes?\b|partners@|sponsors@|parcerias@/i;
+const IDENTITY_WHEN_PAID_PT =
+  "Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31.";
 
 function html(node: ReactNode): string {
   return renderToStaticMarkup(createElement(() => node));
@@ -58,7 +60,7 @@ describe("Portuguese public pages", () => {
 
   it("keeps the banned judging and prize words off every Portuguese page", () => {
     for (const page of pages) {
-      expect(page).not.toMatch(BANNED);
+      expect(page.replaceAll(IDENTITY_WHEN_PAID_PT, "")).not.toMatch(BANNED);
       expect(page).not.toContain("<div hidden");
     }
   });
@@ -137,7 +139,9 @@ describe("Portuguese public pages", () => {
     expect(pages[0]).not.toContain("20h59");
     expect(pages[2]).toContain("domingo às 23:59 (UTC−03)");
     expect(pages[2]).toContain("Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
-    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
+    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). Essa exigência é de 3 colocações. À parte, em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.");
+    expect(pages[3]).toContain(IDENTITY_WHEN_PAID_PT);
+    expect(pages[5]).toContain(IDENTITY_WHEN_PAID_PT);
     expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
     const minorJulga =
       "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";

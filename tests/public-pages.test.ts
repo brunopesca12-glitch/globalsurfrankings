@@ -35,6 +35,12 @@ function html(node: ReactNode): string {
 const COMPANY = /youtube|instagram|tiktok|facebook|vimeo|vercel|neon|resend|whatsapp|solana|ethereum|stripe/i;
 const ABSENT = /prize money|purse|judge fee|judge pay|to be announced|no appeal|the verdict is final|a published place is not corrected|keyed pair|category ranking|mint season|until a sponsor is affixed|\b7[\s-]*judges?\b|quorum of 7|7 distinct|7-judge|partners@|sponsors@/i;
 const PRIZE_WORD = /\bprize\b/i;
+const IDENTITY_WHEN_PAID =
+  "No identity check to enter. If a prize is paid, identity is verified only then, under Art. 31.";
+
+function withoutPaidIdentity(page: string): string {
+  return page.replaceAll(IDENTITY_WHEN_PAID, "");
+}
 const JUDGING_MODEL = /\b(chamber|quorum|colleges|median|desk|panel)\b|champions panel|the ranked/i;
 
 function expectPublic(page: string) {
@@ -42,7 +48,7 @@ function expectPublic(page: string) {
   expect(page).not.toMatch(COMPANY);
   expect(page).not.toMatch(/US\$|\$\d/);
   expect(page).not.toMatch(ABSENT);
-  expect(page).not.toMatch(PRIZE_WORD);
+  expect(withoutPaidIdentity(page)).not.toMatch(PRIZE_WORD);
   expect(page).not.toContain("{{OPERADOR}}");
   expect(page).not.toMatch(/\bLTDA\b|\bInc\./);
   expect(page).toContain('href="/terms"');
@@ -109,7 +115,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Ages 13 to 17");
     expect(surfers).toContain("Under 13");
     expect(surfers).toContain("pseudonym");
-    expect(surfers).toContain("no KYC");
+    expect(surfers).toContain(IDENTITY_WHEN_PAID);
     expect(surfers).toContain("Biggest Paddle-In Wave");
     expect(surfers).toContain("Paddle-in only");
     expect(surfers).toContain("18");
@@ -132,7 +138,7 @@ describe("public audience pages", () => {
     expect(surfers).not.toMatch(/Preseason|1 December 2026/);
     expect(surfers).toContain("receipt");
     expect(surfers).toContain('href="/verify"');
-    expect(faq).toContain("no KYC");
+    expect(faq).toContain(IDENTITY_WHEN_PAID);
     expect(faq).toContain("best 10");
     expect(faq).toContain('href="/rules"');
     expect(faq).toContain("the Rules");
@@ -160,7 +166,7 @@ describe("public audience pages", () => {
     );
     expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
     expect(judges).toContain("In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
-    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
+    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements. Separately, in an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
     expect(judges).toContain("You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
@@ -429,10 +435,10 @@ describe("public audience pages", () => {
       "app/board/[slug]/page.tsx",
     ];
     for (const file of files) {
-      expect(readFileSync(file, "utf8"), file).not.toMatch(PRIZE_WORD);
+      expect(withoutPaidIdentity(readFileSync(file, "utf8")), file).not.toMatch(PRIZE_WORD);
     }
     for (const page of [sponsors, surfers, judges, faq]) {
-      expect(page).not.toMatch(PRIZE_WORD);
+      expect(withoutPaidIdentity(page)).not.toMatch(PRIZE_WORD);
     }
     const about = readFileSync("app/about/page.tsx", "utf8");
     const rules = readFileSync("app/rules/page.tsx", "utf8");

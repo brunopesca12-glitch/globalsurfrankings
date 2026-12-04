@@ -288,8 +288,8 @@ export function PtPrivacy() {
           <li>O hospedeiro do banco de dados.</li>
           <li>
             O serviço que envia e-mail de redefinição de senha
-            {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf, quando esse correio está
-            configurado. Se não for enviado, guardamos a mensagem para enviar depois.
+            {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf. Se não for enviado,
+            guardamos a mensagem para enviar depois.
           </li>
           <li>Um provedor de modelo de visão, só para a checagem automática dos quadros descrita acima, quando essa checagem estiver ligada.</li>
         </ul>

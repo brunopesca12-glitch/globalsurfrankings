@@ -115,7 +115,7 @@ export default function SurfersPage() {
       <GuideSection title="Name and identity">
         <p>
           The nickname is the name on the boards. A pseudonym is allowed. We do not ask for a legal name. We do not
-          ask for an identity document to create an account or to enter a wave. There is no identity check and no KYC.
+          ask for an identity document to create an account or to enter a wave. No identity check to enter. If a prize is paid, identity is verified only then, under Art. 31.
         </p>
       </GuideSection>
 
