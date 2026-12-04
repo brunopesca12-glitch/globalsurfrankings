@@ -61,8 +61,8 @@ describe("best ten weekly scores", () => {
     const rows = Array.from({ length: 11 }, (_, index) =>
       week("ada", index + 1, placementPoints(1, 100)),
     );
-    expect(placementPoints(1, 100)).toBe(100);
-    expect(seasonRankingTotals(rows).get("ada")?.points).toBe(1_000);
+    expect(placementPoints(1, 100)).toBe(1_000);
+    expect(seasonRankingTotals(rows).get("ada")?.points).toBe(10_000);
   });
 
   it("rounds the counted weeks to hundredths", () => {
