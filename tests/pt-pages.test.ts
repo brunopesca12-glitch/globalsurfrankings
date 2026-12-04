@@ -87,10 +87,13 @@ describe("Portuguese public pages", () => {
     );
     expect(pages[2]).toContain("Julgar faz parte de participar.");
     const sealedHold = "Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda.";
-    expect(pages[2]).toContain(sealedHold);
-    expect(pages[3]).toContain(sealedHold);
-    expect(pages[5]).toContain(sealedHold);
-    expect(pages[7]).toContain(sealedHold);
+    expect(pages[2]).toContain(
+      `${sealedHold} Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar.`,
+    );
+    const releasedNow = `${sealedHold} Se não houver outras ondas para julgar agora, sua onda é liberada.`;
+    expect(pages[3]).toContain(releasedNow);
+    expect(pages[5]).toContain(releasedNow);
+    expect(pages[7]).toContain(releasedNow);
     expect(pages[2]).toContain("Juízes comparam as ondas, sem ver o nome.");
     expect(pages[2]).not.toContain("O julgamento é cego");
     const undo = "Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo.";
