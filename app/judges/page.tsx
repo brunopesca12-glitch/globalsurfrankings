@@ -23,7 +23,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
-          <p>You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59 (Brasília time, UTC−3).</p>
+          <p>You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59, Brasília time.</p>
           <p>
             A week runs from Monday 00:00 UTC until the next Monday 00:00 UTC (in São Paulo: Sunday 21:00 to the next Sunday 21:00). Boards drop every Monday at 12:00 São Paulo time.
           </p>

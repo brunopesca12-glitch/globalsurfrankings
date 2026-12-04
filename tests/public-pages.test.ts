@@ -162,7 +162,7 @@ describe("public audience pages", () => {
     expect(faq).toContain("finish those judgments by Sunday 20:59 (São Paulo time). In an internal test with sample clips on 30 November 2026, a full week of 32 comparisons took 44–49 minutes; real weeks may vary.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse.");
-    expect(judges).toContain("You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59 (Brasília time, UTC−3).");
+    expect(judges).toContain("You compare the waves blind and seal 3 judgments for each wave you enter, by Sunday 20:59, Brasília time.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their ranking is to Monday's result and from check comparisons with a known answer — never from the direction of a vote.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
     expect(judges).not.toContain("The operator filters");

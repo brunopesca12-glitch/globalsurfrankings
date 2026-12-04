@@ -103,7 +103,7 @@ describe("Portuguese public pages", () => {
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto 'Ties'. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.");
-    expect(pages[2]).toContain("Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo 20:59 (horário de Brasília, UTC−3).");
+    expect(pages[2]).toContain("Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo às 20:59, horário de Brasília.");
     expect(pages[2]).toContain("Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.");
     expect(pages[2]).not.toContain("A reputação vem do volume de julgamentos");
     expect(pages[2]).not.toContain("O operador filtra");

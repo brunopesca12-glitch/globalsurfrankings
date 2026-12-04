@@ -238,7 +238,7 @@ export function PtJudges() {
         <h2 className="font-serif text-3xl">O que um juiz da GSR faz</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Só o resultado agregado é publicado; o voto individual não é atribuído em público.</p>
-          <p>Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo 20:59 (horário de Brasília, UTC−3).</p>
+          <p>Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo às 20:59, horário de Brasília.</p>
           <p>
             A semana corre {week}. Os quadros saem toda segunda às {clock}.
           </p>
