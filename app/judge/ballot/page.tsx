@@ -36,7 +36,7 @@ export default async function BallotPage({
   if (!queue.college) redirect("/judge");
   if (!queue.onboarded) redirect("/judge/welcome");
   const saveError =
-    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "1" ? (
+    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
         {query.error === "closed"
           ? t.undoClosed
@@ -44,7 +44,9 @@ export default async function BallotPage({
             ? t.undoUsed
             : query.error === "week"
               ? t.weekClosed
-              : t.notSaved}
+              : query.error === "watch"
+                ? t.watchFloor
+                : t.notSaved}
       </p>
     ) : null;
 
@@ -71,8 +73,7 @@ export default async function BallotPage({
       });
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
-        <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.placed}</p>
-        <h1 className="mt-3 font-serif text-5xl">{t.placed}</h1>
+        <h1 className="font-serif text-5xl">{t.placed}</h1>
         <p className="mt-4 text-lg text-ink/75" role="status">
           {counter}
         </p>
