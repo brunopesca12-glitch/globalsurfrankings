@@ -19,7 +19,16 @@ export default async function GuardianManagePage({
   const token = query.token ?? "";
   const locale = await guardianPageLocale();
   const t = copy(locale);
-  const licenseState = token ? await guardianManageLicense(token) : null;
+  const licenseState = token ? await guardianManageLicense(token) : "invalid";
+  if (licenseState === "invalid") {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-16">
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.guardianKicker}</p>
+        <h1 className="mt-2 font-serif text-5xl">{t.guardianManageTitle}</h1>
+        <p className="mt-4 text-sm text-stamp">{t.guardianManageInvalid}</p>
+      </div>
+    );
+  }
   const showRenew = licenseState === "renew" && query.done !== "revoked";
   const showCurrent = query.done === "licensed" || licenseState === "current";
   const bundle = guardianConsentBundle(locale);

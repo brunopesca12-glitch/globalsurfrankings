@@ -1,11 +1,25 @@
+import { cache } from "react";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/db";
+import { rejectDeletedUserToken } from "@/lib/session-user";
+
+const userStillExists = cache(async (userId: string) => {
+  const row = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+  return row !== null;
+});
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt(params) {
+      const token = await authConfig.callbacks.jwt(params);
+      return rejectDeletedUserToken(token, params.trigger, userStillExists);
+    },
+  },
   providers: [
     Credentials({
       name: "E-mail",

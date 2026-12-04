@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { acceptGuardianConsent } from "@/app/actions/guardian";
+import { acceptGuardianConsent, guardianAcceptLinkOpen } from "@/app/actions/guardian";
 import { consentStatements, guardianConsentBundle } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { TERMS_VERSION } from "@/lib/legal";
@@ -15,9 +15,7 @@ export default async function GuardianAcceptPage({
 }) {
   const query = await searchParams;
   const locale = await guardianPageLocale();
-  const bundle = guardianConsentBundle(locale);
   const t = copy(locale);
-  const statements = consentStatements(locale);
   if (query.done === "1") {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
@@ -27,13 +25,24 @@ export default async function GuardianAcceptPage({
     );
   }
   const token = query.token ?? "";
+  if (!(await guardianAcceptLinkOpen(token))) {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-16">
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.guardianKicker}</p>
+        <h1 className="mt-2 font-serif text-5xl">{t.guardianAcceptTitle}</h1>
+        <p className="mt-4 text-sm text-stamp">{t.guardianInvalidLink}</p>
+      </div>
+    );
+  }
+  const bundle = guardianConsentBundle(locale);
+  const statements = consentStatements(locale);
   const termsHref = locale === "pt" ? "/pt/terms" : "/terms";
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{t.guardianKicker}</p>
       <h1 className="mt-2 font-serif text-5xl">{t.guardianAcceptTitle}</h1>
       <p className="mt-4 text-ink/80">
-        {t.guardianAcceptBody} {TERMS_VERSION}.
+        {t.guardianAcceptBody} {t.termsVersionLabel} {TERMS_VERSION}.
       </p>
       {query.error === "terms" ? <p className="mt-4 text-sm text-stamp">{t.guardianTermsError}</p> : null}
       {query.error === "invalid" ? <p className="mt-4 text-sm text-stamp">{t.guardianInvalidLink}</p> : null}

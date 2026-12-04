@@ -30,7 +30,8 @@ export default async function EnterPage() {
     where: { id: session.user.id },
     select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
+  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect("/profile");
   const access = athleteAccess({
