@@ -115,13 +115,23 @@ export function summarizeDuty(states: Iterable<HoldState>): { remaining: number;
  * Someone with no wave this week does not get the pile phrase.
  */
 export function judgingDutyLine(
-  input: { remaining: number; waived: boolean; hasWave?: boolean },
+  input: {
+    remaining: number;
+    waived: boolean;
+    hasWave?: boolean;
+    /** Used only to tell a not-yet-opened judging week from an open week with no wave. */
+    entries?: readonly { isoYear: number; isoWeek: number }[];
+    now?: Date;
+  },
   locale: "en" | "pt",
 ): string {
   if (input.waived) return NO_WAVES_RELEASED[locale];
   if (input.hasWave === false && input.remaining <= 0) return locale === "pt" ? "3 de 3" : "3 of 3";
-  // The draw offers ballots only for the open judging week. A full duty with no wave there is the weekend line.
-  if (input.hasWave === false && input.remaining >= WEEKLY_DUTY) return copy(locale).countsFromMonday;
+  const now = input.now ?? new Date();
+  const waitingToOpen = (input.entries ?? []).some(
+    (entry) => !judgingWeekHasOpened(entry.isoYear, entry.isoWeek, now),
+  );
+  if (input.hasWave === false && input.remaining >= WEEKLY_DUTY && waitingToOpen) return copy(locale).countsFromMonday;
   return dutyStatusLine(input.remaining, locale);
 }
 

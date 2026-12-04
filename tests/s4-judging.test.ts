@@ -15,6 +15,7 @@ import {
 import {
   isoWeek,
   judgingWeek,
+  judgingWeekHasOpened,
   judgingWeekKey,
   submissionWeek,
   submissionWeekKey,
@@ -131,8 +132,6 @@ describe("D duty line follows the draw", () => {
       expect(card.label).toBeNull();
       expect(card.countsFromMonday).toBe(true);
     }
-    expect(judgingDutyLine({ remaining: 3, waived: false, hasWave: false }, "en")).toBe(copy("en").countsFromMonday);
-    expect(judgingDutyLine({ remaining: 3, waived: false, hasWave: false }, "pt")).toBe(copy("pt").countsFromMonday);
     expect(judgingDutyLine({ remaining: 3, waived: false }, "en")).toBe("0 of 3");
     const open = waveDutyCounter({
       isoYear: 2026,
@@ -144,6 +143,40 @@ describe("D duty line follows the draw", () => {
     });
     expect(open.counter).toBe("0 of 3");
     expect(open.label).toBe("Held until you judge.");
+  });
+});
+
+describe("N1 counts from Monday", () => {
+  it("hides the Monday line on Wednesday for a closed week and shows it on Saturday for a new wave", () => {
+    const wednesday = new Date("2026-12-09T15:00:00.000Z");
+    const closed = submissionWeek(new Date("2026-12-04T15:00:00.000Z"));
+    expect(judgingWeekHasOpened(closed.isoYear, closed.isoWeek, wednesday)).toBe(true);
+    expect(hasEntryThisWeek([closed], wednesday)).toBe(false);
+    for (const locale of ["en", "pt"] as const) {
+      const line = judgingDutyLine(
+        { remaining: 3, waived: false, hasWave: false, entries: [closed], now: wednesday },
+        locale,
+      );
+      expect(line).not.toBe(copy(locale).countsFromMonday);
+      expect(line).toBe(locale === "pt" ? "0 de 3" : "0 of 3");
+    }
+
+    const saturdayNew = new Date("2026-12-12T15:00:00.000Z");
+    const fresh = submissionWeek(saturdayNew);
+    expect(judgingWeekHasOpened(fresh.isoYear, fresh.isoWeek, saturdayNew)).toBe(false);
+    expect(hasEntryThisWeek([fresh], saturdayNew)).toBe(false);
+    expect(
+      judgingDutyLine(
+        { remaining: 3, waived: false, hasWave: false, entries: [fresh], now: saturdayNew },
+        "en",
+      ),
+    ).toBe(copy("en").countsFromMonday);
+    expect(
+      judgingDutyLine(
+        { remaining: 3, waived: false, hasWave: false, entries: [fresh], now: saturdayNew },
+        "pt",
+      ),
+    ).toBe(copy("pt").countsFromMonday);
   });
 });
 

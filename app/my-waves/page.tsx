@@ -64,7 +64,7 @@ export default async function MyEntriesPage() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
-      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave }, locale)}</p>
+      <p className="mt-3 text-sm">{judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, entries: athlete.entries, now: appNow() }, locale)}</p>
       <p className="mt-3">
         <Link href={keepPtPath("/enter", locale)} className="text-ocean">
           {t.enter}
