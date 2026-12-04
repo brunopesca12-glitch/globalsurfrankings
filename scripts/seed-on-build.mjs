@@ -1,7 +1,8 @@
 /**
  * Staging only. Runs `prisma db seed` during the Vercel build, after
  * scripts/migrate-if-safe.mjs, when all of these hold:
- *   VERCEL_ENV=preview, VERCEL_GIT_COMMIT_REF=staging, GSR_SEED_ON_BUILD=1.
+ *   VERCEL_ENV=preview, VERCEL_GIT_COMMIT_REF=staging, the target host listed in
+ *   GSR_SEED_ALLOWED_HOSTS, GSR_SEED_ON_BUILD=1, and no URL on the production host.
  * Anything else is a no-op. The seed keeps its own guard (prisma/seed-guard.ts,
  * assertSeedAllowed): the database host must be in GSR_SEED_ALLOWED_HOSTS.
  * The seed wipes users, entries and the season, so GSR_SEED_ON_BUILD must be
@@ -12,28 +13,55 @@
  */
 import { spawnSync } from "node:child_process";
 
-const on =
-  process.env.VERCEL_ENV === "preview" &&
-  process.env.VERCEL_GIT_COMMIT_REF === "staging" &&
-  process.env.GSR_SEED_ON_BUILD === "1";
+const PRODUCTION_DB_HOST = "ep-broad-dust-au31jsy6";
 
-if (!on) {
+function hostOf(raw) {
+  try {
+    return new URL(raw).hostname.trim().toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+const target = process.env.PREVIEW_DATABASE_URL || process.env.DATABASE_URL || "";
+const host = hostOf(target);
+const allowed = (process.env.GSR_SEED_ALLOWED_HOSTS ?? "")
+  .split(",")
+  .map((item) => item.trim().toLowerCase())
+  .filter(Boolean);
+
+// Locks 1, 2 and 4: only a preview build of branch staging with the flag on.
+// Any other build (production, PR previews) skips here and never fails.
+const preview = process.env.VERCEL_ENV === "preview"; // lock 1
+const staging = process.env.VERCEL_GIT_COMMIT_REF === "staging"; // lock 2
+const seedOnBuild = process.env.GSR_SEED_ON_BUILD === "1"; // lock 4
+if (!(preview && staging && seedOnBuild)) {
   console.log("seed-on-build: skipped (needs preview, branch staging and GSR_SEED_ON_BUILD=1).");
   process.exit(0);
 }
 
-const target = process.env.PREVIEW_DATABASE_URL || process.env.DATABASE_URL || "";
-let host = "";
-try {
-  host = new URL(target).hostname;
-} catch {
-  console.error("seed-on-build: no usable database URL.");
+// Lock 5: abort if any database URL points at the production host.
+const productionHit = [process.env.DATABASE_URL, process.env.PREVIEW_DATABASE_URL, target].some((raw) =>
+  hostOf(raw ?? "").includes(PRODUCTION_DB_HOST),
+);
+if (productionHit) {
+  console.error("seed-on-build: refused, a database URL points at the production host.");
   process.exit(1);
 }
-console.log(`seed-on-build: seeding host ${host}.`);
+
+// Lock 3: the target host must be listed in GSR_SEED_ALLOWED_HOSTS.
+if (!host || !allowed.includes(host)) {
+  console.error("seed-on-build: refused, the target host is not in GSR_SEED_ALLOWED_HOSTS.");
+  process.exit(1);
+}
+
+console.log("seed-on-build: all 5 locks passed, seeding the staging database.");
 const seed = spawnSync("npx", ["prisma", "db", "seed"], {
   stdio: "inherit",
-  env: { ...process.env, DATABASE_URL: target },
+  // NODE_ENV=development only in this child: Vercel builds every preview with
+  // NODE_ENV=production, which the seed guard refuses. The guard still checks
+  // VERCEL_ENV and GSR_SEED_ALLOWED_HOSTS (prisma/seed-guard.ts).
+  env: { ...process.env, DATABASE_URL: target, NODE_ENV: "development" },
 });
 if (seed.status !== 0) {
   console.error("seed-on-build: seed failed.");
