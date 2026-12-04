@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rankDragStep, shiftRankKeys } from "@/lib/comparison";
 import { judgeVideoDecision, PRIVATE_NO_STORE, type OpenPairBallot } from "@/lib/judge-video";
-import { guardianLicenseCoversEntry } from "@/lib/guardian";
+import { GUARDIAN_VIDEO_LICENSE_VERSION, guardianLicenseCoversEntry } from "@/lib/guardian";
 import { LOCAL_INTAKE_BYTES, MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadCeiling, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
@@ -53,7 +53,9 @@ describe("guardian video license gate", () => {
     expect(guardianLicenseCoversEntry(null)).toBe(false);
     expect(guardianLicenseCoversEntry(undefined)).toBe(false);
     expect(guardianLicenseCoversEntry("2026-11-26")).toBe(false);
-    expect(guardianLicenseCoversEntry("2026-11-29")).toBe(true);
+    expect(guardianLicenseCoversEntry("2026-11-29")).toBe(false);
+    expect(guardianLicenseCoversEntry(GUARDIAN_VIDEO_LICENSE_VERSION)).toBe(true);
+    expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
   });
 });
 

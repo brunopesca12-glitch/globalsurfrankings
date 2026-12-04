@@ -112,6 +112,15 @@ export async function acceptGuardianConsent(formData: FormData) {
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/accept?token=${encodeURIComponent(token)}`);
+  const headerList = await headers();
+  const posted = validateGuardianConsentSubmission({
+    pathname: headerList.get("x-gsr-pathname") || headerList.get("next-url") || headerList.get("referer") || "",
+    locale: String(formData.get("consentLocale") ?? ""),
+    version: String(formData.get("consentVersion") ?? ""),
+    text: String(formData.get("consentText") ?? ""),
+    hash: String(formData.get("consentHash") ?? ""),
+  });
+  if (!posted.ok) redirect(`${back}&error=consent-text`);
   if (!termsBoxChecked(formData.get("terms"))) redirect(`${back}&error=terms`);
   const guardianName = String(formData.get("guardianName") ?? "").trim();
   const relationship = String(formData.get("relationship") ?? "");
@@ -132,17 +141,9 @@ export async function acceptGuardianConsent(formData: FormData) {
   if (!user?.guardian || user.accountStatus !== "PENDING_GUARDIAN") redirect(`${back}&error=invalid`);
   const guardianId = user.guardian.id;
 
-  const headerList = await headers();
+  if (posted.locale !== locale) redirect(`${back}&error=consent-text`);
   const ipAddress = requestClientIp(headerList.get("x-forwarded-for"));
   const userAgent = (headerList.get("user-agent") ?? "unknown").slice(0, 300);
-  const posted = validateGuardianConsentSubmission({
-    pathname: headerList.get("x-gsr-pathname") || headerList.get("next-url") || headerList.get("referer") || "",
-    locale: String(formData.get("consentLocale") ?? ""),
-    version: String(formData.get("consentVersion") ?? ""),
-    text: String(formData.get("consentText") ?? ""),
-    hash: String(formData.get("consentHash") ?? ""),
-  });
-  if (!posted.ok || posted.locale !== locale) redirect(`${back}&error=consent-text`);
   const acceptedAt = new Date();
   const shown = consentStatements(posted.locale);
   const choices = statements.map((key) => shown[key]).join("\n");
@@ -257,7 +258,15 @@ export async function renewGuardianVideoLicense(formData: FormData) {
   const go = (path: string) => keepPtPath(path, locale);
   const token = String(formData.get("token") ?? "");
   const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
-  if (formData.get("consentLocale") !== locale) redirect(`${back}&error=license`);
+  const headerList = await headers();
+  const posted = validateGuardianConsentSubmission({
+    pathname: headerList.get("x-gsr-pathname") || headerList.get("next-url") || headerList.get("referer") || "",
+    locale: String(formData.get("consentLocale") ?? ""),
+    version: String(formData.get("consentVersion") ?? ""),
+    text: String(formData.get("consentText") ?? ""),
+    hash: String(formData.get("consentHash") ?? ""),
+  });
+  if (!posted.ok || posted.locale !== locale) redirect(`${back}&error=consent-text`);
   if (formData.get("license") !== "on") redirect(`${back}&error=license`);
   const user = await manageUser(token);
   if (!user) redirect(`${back}&error=invalid`);
@@ -267,7 +276,6 @@ export async function renewGuardianVideoLicense(formData: FormData) {
   });
   if (!previous) redirect(`${back}&error=invalid`);
   if (guardianLicenseCoversEntry(previous.licenseVersion)) redirect(`${back}&done=licensed`);
-  const headerList = await headers();
   const renewed = renewalConsentFields(locale);
   await prisma.guardianConsent.create({
     data: {

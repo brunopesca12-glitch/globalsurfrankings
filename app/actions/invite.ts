@@ -15,7 +15,7 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { slugify } from "@/lib/slug";
-import { COLLEGE_SEAT_LABEL, isManualCollege, isPaidCollege } from "@/lib/tribunal";
+import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
 
 function isCollege(value: string): value is College {
@@ -70,15 +70,9 @@ async function acceptInviteFor(userId: string, token: string) {
   if (invite.email && invite.email !== user.email) return false;
   const seated = await prisma.user.findUnique({
     where: { id: userId },
-    select: { accountStatus: true, birthDate: true, signedUpMinor: true },
+    select: { accountStatus: true },
   });
   if (!seated || seated.accountStatus === "PENDING_GUARDIAN") return false;
-  const minorSeat =
-    seated.signedUpMinor ||
-    (seated.birthDate != null && ageBand(seated.birthDate.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
-  if (minorSeat && isPaidCollege(invite.college)) {
-    return false;
-  }
   await prisma.$transaction(async (tx) => {
     await tx.judgeInvite.update({
       where: { id: invite.id },

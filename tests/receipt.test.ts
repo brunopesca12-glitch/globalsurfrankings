@@ -32,15 +32,29 @@ describe("verdict quorum", () => {
     expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: "nope" })).toBe(7);
   });
 
-  it("counts a judge once, and only when calibrated for that title", () => {
+  it("counts every distinct judge who placed the wave, calibrated or not", () => {
     const judges = [
       { userId: "a", calibrated: true, qualified: true },
-      { userId: "a", calibrated: true, qualified: true },
+      { userId: "a", calibrated: false, qualified: false },
       { userId: "b", calibrated: true, qualified: false },
       { userId: "c", calibrated: false, qualified: true },
-      { userId: "d", calibrated: true, qualified: true },
+      { userId: "d", calibrated: false, qualified: false },
+      { userId: "surfer", own: true, calibrated: true, qualified: true },
+      { userId: "voided", voided: true, calibrated: true, qualified: true },
     ];
-    expect(quorumCount(judges)).toBe(2);
+    expect(quorumCount(judges)).toBe(4);
+  });
+
+  it("publishes on 7 distinct uncalibrated judges and holds on 6", () => {
+    const judges = Array.from({ length: 7 }, (_, index) => ({
+      userId: `j${index}`,
+      calibrated: false,
+      qualified: false,
+    }));
+    expect(mondayGate({ judges: judges.slice(0, 6), quorum: 7 })).toBe("quorum");
+    expect(mondayGate({ judges, quorum: 7 })).toBe("rank");
+    expect(quorumCount(judges)).toBe(7);
+    expect(quorumCount(judges.slice(0, 6))).toBe(6);
   });
 
   it("rolls a short bench to next Monday and ranks once the quorum is in", () => {

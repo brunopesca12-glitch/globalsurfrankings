@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { collegeSeat } from "@/lib/median";
 import {
@@ -11,7 +12,9 @@ import {
   contestKey,
   forbiddenContests,
   nextBoard,
+  isPaidCollege,
   resolveCollege,
+  resolveSeatedCollege,
   chamberAthleteIds,
   chamberCutoff,
 } from "@/lib/tribunal";
@@ -32,11 +35,37 @@ describe("one college", () => {
     expect(resolveCollege({ role: "ADMIN", ...none, seatedLegends: true })).toBe("LEGENDS");
   });
 
-  it("keeps a minor out of the paid colleges and in Chamber and Ranked", () => {
-    expect(resolveCollege({ role: "ATHLETE", ...none, seatedLegends: true, chamber: true, ranked: true, minor: true })).toBe("CHAMBER");
-    expect(resolveCollege({ role: "ATHLETE", ...none, seatedProfessionals: true, ranked: true, minor: true })).toBe("RANKED");
-    expect(resolveCollege({ role: "ATHLETE", ...none, override: "LEGENDS", minor: true })).toBe("PUBLIC");
-    expect(resolveCollege({ role: "ATHLETE", ...none, seatedLegends: true })).toBe("LEGENDS");
+  it("seats a minor in Legends or Professionals from a seat or an invite", () => {
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedLegends: true, chamber: true, ranked: true, minor: true })).toBe("LEGENDS");
+    expect(resolveCollege({ role: "ATHLETE", ...none, seatedProfessionals: true, ranked: true, minor: true })).toBe("PROFESSIONALS");
+    expect(resolveCollege({ role: "ATHLETE", ...none, override: "LEGENDS", minor: true })).toBe("LEGENDS");
+    expect(resolveCollege({ role: "ATHLETE", ...none, override: "PROFESSIONALS", minor: true })).toBe("PROFESSIONALS");
+    expect(
+      resolveSeatedCollege({
+        role: "ATHLETE",
+        seats: [{ college: "LEGENDS" }],
+        athleteId: "minor-1",
+        chamberAthleteIds: new Set(),
+        enteredAthleteIds: new Set(["minor-1"]),
+        minor: true,
+      }),
+    ).toBe("LEGENDS");
+    expect(
+      resolveSeatedCollege({
+        role: "ATHLETE",
+        seats: [{ college: "PROFESSIONALS" }],
+        athleteId: "minor-1",
+        chamberAthleteIds: new Set(),
+        enteredAthleteIds: new Set(["minor-1"]),
+        minor: true,
+      }),
+    ).toBe("PROFESSIONALS");
+    expect(isPaidCollege("LEGENDS")).toBe(true);
+    expect(isPaidCollege("PROFESSIONALS")).toBe(true);
+    expect(isPaidCollege("CHAMBER")).toBe(false);
+    expect(isPaidCollege("RANKED")).toBe(false);
+    expect(isPaidCollege("PUBLIC")).toBe(false);
+    expect(readFileSync("app/actions/invite.ts", "utf8")).not.toContain("isPaidCollege");
   });
 });
 

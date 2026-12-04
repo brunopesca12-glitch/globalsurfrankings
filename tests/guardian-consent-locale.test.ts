@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { consentStatements, consentTextHash, guardianConsentBundle, guardianConsentLetter, normalizeConsentNewlines, renewalConsentFields, validateGuardianConsentSubmission } from "@/lib/guardian";
+import { consentStatements, consentTextHash, guardianConsentBundle, guardianConsentFields, guardianConsentLetter, normalizeConsentNewlines, renewalConsentFields, validateGuardianConsentSubmission, GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
+import { TERMS_VERSION } from "@/lib/legal";
 import { copy } from "@/lib/i18n";
 import { minorQueueNotice } from "@/lib/judge-access-policy";
 import { guardianLinkLocale } from "@/lib/locale-path";
@@ -64,9 +65,53 @@ describe("guardian consent locale follows the link, not the cookie", () => {
 
   it("rejects a tampered hash, text, or version", () => {
     const shown = guardianConsentBundle("en");
-    expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", hash: `${shown.hash}ff` }).ok).toBe(false);
-    expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", text: `${shown.text}\nextra` }).ok).toBe(false);
-    expect(validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", version: "1999-01-01" }).ok).toBe(false);
+    const badHash = validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", hash: `${shown.hash}ff` });
+    const badText = validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", text: `${shown.text}\nextra` });
+    const badVersion = validateGuardianConsentSubmission({ ...shown, pathname: "/guardian/accept", version: "1999-01-01" });
+    expect(badHash.ok).toBe(false);
+    expect(badText.ok).toBe(false);
+    expect(badVersion.ok).toBe(false);
+    if (badHash.ok || badText.ok || badVersion.ok) return;
+    expect(badHash.reason).toBe("stale");
+    expect(badVersion.reason).toBe("stale");
+    expect(badText.reason).toBe("invalid");
+  });
+
+  it("records 2026-12-04 on a fresh consent and asks for a reload when the version or hash is old", () => {
+    expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
+    expect(TERMS_VERSION).toBe("2026-12-04");
+    const recorded = guardianConsentFields({
+      guardianEmail: "ada@example.com",
+      guardianName: "Ada Lima",
+      relationship: "parent",
+      termsVersion: TERMS_VERSION,
+      acceptedAt: new Date("2026-12-04T15:00:00.000Z"),
+      ipAddress: "203.0.113.8",
+      userAgent: "Browser",
+    });
+    expect(recorded.licenseVersion).toBe("2026-12-04");
+    expect(renewalConsentFields("en").licenseVersion).toBe("2026-12-04");
+    expect(renewalConsentFields("pt").licenseVersion).toBe("2026-12-04");
+    for (const locale of ["en", "pt"] as const) {
+      const shown = guardianConsentBundle(locale);
+      const path = locale === "pt" ? "/pt/guardian/accept" : "/guardian/accept";
+      const fresh = validateGuardianConsentSubmission({ ...shown, pathname: path });
+      expect(fresh.ok).toBe(true);
+      if (!fresh.ok) return;
+      expect(fresh.version).toBe("2026-12-04");
+      const oldVersion = validateGuardianConsentSubmission({ ...shown, pathname: path, version: "2026-11-29" });
+      const oldHash = validateGuardianConsentSubmission({ ...shown, pathname: path, hash: consentTextHash("previous consent") });
+      expect(oldVersion.ok).toBe(false);
+      expect(oldHash.ok).toBe(false);
+      if (oldVersion.ok || oldHash.ok) return;
+      expect(oldVersion.reason).toBe("stale");
+      expect(oldHash.reason).toBe("stale");
+      expect(copy(locale).guardianConsentTextError).toBe(
+        locale === "pt" ? "O texto mudou; recarregue a página e aceite de novo." : "The text changed. Reload the page and accept again.",
+      );
+      expect(copy(locale).guardianConsentTextError).not.toBe(copy(locale).guardianFillError);
+      expect(copy(locale).guardianConsentTextError).not.toBe(copy(locale).guardianManageInvalid);
+    }
   });
 
   it("accepts the current judging sentence in both languages and refuses the previous text", () => {
@@ -134,14 +179,23 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(action).toContain("validateGuardianConsentSubmission");
     expect(action).toContain("shownText: posted.text");
     expect(action).toContain("consentLocale: posted.locale");
+    expect(action).not.toContain("error=text-updated");
     expect(action).toContain("error=consent-text");
+    expect(page).not.toContain("text-updated");
     expect(page).toContain('query.error === "consent-text"');
+    expect(page).toContain("guardianConsentTextError");
     expect(copy("en").guardianConsentTextError).toBe("The text changed. Reload the page and accept again.");
     expect(copy("pt").guardianConsentTextError).toBe("O texto mudou; recarregue a página e aceite de novo.");
     expect(copy("en").guardianFillError).toBe("Fill your name, your relationship, and every statement.");
     expect(copy("pt").guardianFillError).toBe("Preencha seu nome, o vínculo e todas as declarações.");
     const manage = readFileSync("app/guardian/manage/page.tsx", "utf8");
+    expect(manage).toContain("guardianConsentBundle(locale)");
+    expect(manage).toContain('query.error === "consent-text"');
+    expect(manage).toContain("guardianConsentTextError");
+    expect(manage).not.toContain("text-updated");
+    expect(manage).toContain("guardianManageInvalid");
     expect(manage).toContain("consentStatements(locale).judges");
+    expect(readFileSync("app/actions/auth.ts", "utf8")).not.toContain("validateGuardianConsentSubmission");
     expect(consentStatements("en").judges).toContain("including Biggest Paddle-In Wave.");
     expect(consentStatements("pt").judges).toContain("inclusive da Maior Onda Remada.");
     expect(renewalConsentFields("en").shownText).not.toContain("Biggest Paddle-In Wave");

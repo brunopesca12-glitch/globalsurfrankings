@@ -12,6 +12,7 @@ import {
   finalLine,
   holdCopy,
   isOutlier,
+  quorumCount,
   verdictQuorum,
   agreementCopy,
   waveAgreement,
@@ -49,8 +50,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         }),
   ]);
 
-  const placeByUser = new Map(ballots.map((ballot) => [ballot.userId, ballot.place]));
-  const places = ballots.map((ballot) => ballot.place).filter((place): place is number => place != null);
+  const placed = ballots.filter((ballot) => ballot.userId !== entry.athlete.userId);
+  const placeByUser = new Map(placed.map((ballot) => [ballot.userId, ballot.place]));
+  const places = placed.map((ballot) => ballot.place).filter((place): place is number => place != null);
   const median = ordinalMedian(places);
   const judges = new Map<
     string,
@@ -69,8 +71,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       outlier: isOutlier({ place, median }),
     });
   }
-  const counted = entry.voteCommits.filter((commit) => commit.calibrated && commit.qualified);
-  const distinct = new Set(counted.map((commit) => commit.userId)).size;
+  const distinct = quorumCount(placed.map((ballot) => ({ userId: ballot.userId })));
   const pairMap = new Map<string, { subjectId: string; probeId: string; better: number; worse: number }>();
   for (const commit of entry.voteCommits) {
     const key = commit.probeEntryId;
@@ -139,7 +140,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             <li key={judge.pseudonym} className="border border-line bg-white px-3 py-3 text-sm">
               <p className="font-serif text-2xl">{judge.pseudonym}</p>
               <p className="mt-1 text-ink/70">
-                {judge.calibrated && judge.qualified ? "Counted." : "Not counted."}
+                {judge.place != null ? "Counted." : "Not counted."}
                 {judge.outlier ? " Outlier on the place." : ""}
               </p>
             </li>

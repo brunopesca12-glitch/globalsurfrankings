@@ -1,7 +1,7 @@
 import type { CategoryCode, College, Prisma, Sex } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { judgingHasClosed, resultsWeek } from "@/lib/iso-week";
-import { calibrationMinimum, merkleRoot, mondayGate, verdictQuorum, type QuorumJudge } from "@/lib/receipt";
+import { merkleRoot, mondayGate, verdictQuorum, type QuorumJudge } from "@/lib/receipt";
 import { groupByModalityContest } from "@/lib/leaderboard";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import {
@@ -24,7 +24,6 @@ export type VerdictResult = { placed: number; held: number };
 export async function runMondayVerdict(now = new Date()): Promise<VerdictResult> {
   const week = resultsWeek(now);
   const quorum = verdictQuorum();
-  const minimum = calibrationMinimum();
   return prisma.$transaction(
     async (tx) => {
       const submitted = await tx.entry.findMany({
@@ -47,26 +46,16 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
       });
       const byEntry = new Map<string, { college: College; place: number }[]>();
       const judgesByEntry = new Map<string, QuorumJudge[]>();
-      const calibrationRows = await tx.calibrationAnswer.findMany({
-        where: { userId: { not: null } },
-        select: { userId: true },
-      });
-      const calibrationCount = new Map<string, number>();
-      for (const row of calibrationRows) {
-        if (!row.userId) continue;
-        calibrationCount.set(row.userId, (calibrationCount.get(row.userId) ?? 0) + 1);
-      }
+      const ownerByEntry = new Map(submitted.map((entry) => [entry.id, entry.athlete.userId]));
       for (const ballot of sealed) {
         if (ballot.place == null) continue;
+        const own = ballot.userId === ownerByEntry.get(ballot.entryId);
+        if (own) continue;
         const list = byEntry.get(ballot.entryId) ?? [];
         list.push({ college: ballot.college, place: ballot.place });
         byEntry.set(ballot.entryId, list);
         const judges = judgesByEntry.get(ballot.entryId) ?? [];
-        judges.push({
-          userId: ballot.userId,
-          calibrated: (calibrationCount.get(ballot.userId) ?? 0) >= minimum,
-          qualified: true,
-        });
+        judges.push({ userId: ballot.userId });
         judgesByEntry.set(ballot.entryId, judges);
       }
 

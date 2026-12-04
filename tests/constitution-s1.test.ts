@@ -9,7 +9,7 @@ import {
   weekKey,
 } from "@/lib/iso-week";
 import { compareRankedWaves } from "@/lib/median";
-import { chamberAthleteIds, chamberCutoff } from "@/lib/tribunal";
+import { chamberAthleteIds, chamberCutoff, resolveCollege } from "@/lib/tribunal";
 import { bigWaveDecision, BIG_WAVE_SLUG } from "@/lib/big-wave";
 
 describe("competition week in UTC−03", () => {
@@ -68,9 +68,12 @@ describe("chamber size", () => {
 });
 
 describe("minors and big wave", () => {
-  it("blocks a minor from Biggest Paddle-In Wave", () => {
+  it("blocks a minor from Biggest Paddle-In Wave and seats one in a paid college", () => {
     expect(bigWaveDecision({ birthIso: "2012-01-01", onIso: "2027-06-01", modality: BIG_WAVE_SLUG }).ok).toBe(false);
     expect(bigWaveDecision({ birthIso: "2012-01-01", onIso: "2027-06-01", modality: "best-tube" }).ok).toBe(true);
+    expect(bigWaveDecision({ birthIso: "2000-01-01", onIso: "2027-06-01", modality: BIG_WAVE_SLUG }).ok).toBe(true);
+    expect(resolveCollege({ role: "ATHLETE", seatedLegends: true, seatedProfessionals: false, chamber: false, ranked: false, minor: true })).toBe("LEGENDS");
+    expect(resolveCollege({ role: "ATHLETE", seatedLegends: false, seatedProfessionals: true, chamber: false, ranked: true, minor: true })).toBe("PROFESSIONALS");
   });
 });
 

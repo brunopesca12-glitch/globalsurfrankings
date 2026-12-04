@@ -41,6 +41,8 @@ describe("minor acknowledgement and guardian acceptance", () => {
       licenseText: GUARDIAN_VIDEO_LICENSE,
       licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
     });
+    expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
+    expect(TERMS_VERSION).toBe("2026-12-04");
     expect(row.licenseText).not.toMatch(/display, rank, and promote/i);
     expect(row.licenseText.toLowerCase()).toContain("judging and ranking");
     expect(row.licenseText.toLowerCase()).toContain("does not include public display");

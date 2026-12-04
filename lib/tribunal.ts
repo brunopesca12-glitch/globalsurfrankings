@@ -55,13 +55,15 @@ export function resolveCollege(input: {
   override?: College | null;
   /** A verified athlete profile. Public does not require one. */
   hasAthlete?: boolean;
-  /** Under 18. Paid colleges stay closed. Chamber and Ranked do not. */
+  /**
+   * Under 18. A minor who sits in Professionals or Legends is seated like any other member.
+   * Only Biggest Paddle-In Wave is closed to minors.
+   */
   minor?: boolean;
 }): College | null {
-  const minor = input.minor === true;
-  if (input.override && !(minor && isPaidCollege(input.override))) return input.override;
-  if (!minor && input.seatedLegends) return "LEGENDS";
-  if (!minor && input.seatedProfessionals) return "PROFESSIONALS";
+  if (input.override) return input.override;
+  if (input.seatedLegends) return "LEGENDS";
+  if (input.seatedProfessionals) return "PROFESSIONALS";
   if (input.role === "ADMIN") return null;
   if (input.chamber) return "CHAMBER";
   if (input.ranked) return "RANKED";

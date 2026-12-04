@@ -39,13 +39,23 @@ function positiveInt(raw: string | undefined, fallback: number): number {
   return value;
 }
 
-export type QuorumJudge = { userId: string; calibrated: boolean; qualified: boolean };
+export type QuorumJudge = {
+  userId: string;
+  /** Reputation only. A verdict does not require calibration. */
+  calibrated?: boolean;
+  qualified?: boolean;
+  /** Art. 15. The athlete's own ranking does not count. */
+  own?: boolean;
+  /** Art. 39. A voided ballot does not count. */
+  voided?: boolean;
+};
 
-/** Distinct judges who are both calibrated and qualified for this wave's title. */
+/** Distinct judges who placed the wave. Calibration is not a gate. */
 export function quorumCount(judges: readonly QuorumJudge[]): number {
   const ids = new Set<string>();
   for (const judge of judges) {
-    if (judge.calibrated && judge.qualified) ids.add(judge.userId);
+    if (!judge.userId || judge.own || judge.voided) continue;
+    ids.add(judge.userId);
   }
   return ids.size;
 }

@@ -14,7 +14,7 @@ import {
   shouldRecordJudgeAccess,
   type JudgeAccessRow,
 } from "@/lib/judge-access-policy";
-import { guardianManageNotice, renewalConsentFields } from "@/lib/guardian";
+import { GUARDIAN_VIDEO_LICENSE_VERSION, guardianManageNotice, renewalConsentFields } from "@/lib/guardian";
 
 const now = new Date("2026-11-29T15:00:00.000Z");
 const secret = "test-judge-access-secret";
@@ -114,12 +114,13 @@ describe("judge access log retention", () => {
     expect(minorVideoUnavailableMessage("en")).toBe("This video is temporarily unavailable.");
     expect(minorVideoUnavailableMessage("pt")).toBe("Este vídeo está temporariamente indisponível.");
     expect(guardianManageNotice({ revokedAt: new Date(), licenseVersion: "2026-11-29" })).toBe("revoked");
-    expect(guardianManageNotice({ revokedAt: null, licenseVersion: "2026-11-29" })).toBe("current");
+    expect(guardianManageNotice({ revokedAt: null, licenseVersion: "2026-11-29" })).toBe("renew");
+    expect(guardianManageNotice({ revokedAt: null, licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION })).toBe("current");
     expect(guardianManageNotice({ revokedAt: null, licenseVersion: "old" })).toBe("renew");
     const renewed = renewalConsentFields("pt");
     expect(renewed.licenseText).toContain("só no julgamento");
     expect(renewed.choices).toBe(renewed.licenseText);
-    expect(renewed.licenseVersion).toBe("2026-11-29");
+    expect(renewed.licenseVersion).toBe("2026-12-04");
     expect(renewed.consentLocale).toBe("pt");
   });
 
