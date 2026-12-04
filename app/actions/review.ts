@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
+import { deleteBlobTargets } from "@/lib/blob-object";
 import { prisma } from "@/lib/db";
+import { footageBlobTargets } from "@/lib/erasure";
 
 export type FlagState = { error: string | null; sent: boolean };
 
@@ -88,10 +90,21 @@ export async function removeEntry(formData: FormData) {
   const entryId = String(formData.get("entryId") ?? "");
   const entry = await prisma.entry.findUnique({
     where: { id: entryId },
-    select: { status: true, placement: { select: { id: true } } },
+    select: {
+      status: true,
+      videoUrl: true,
+      placement: { select: { id: true } },
+      media: { select: { blobPath: true } },
+      privateFootage: { select: { blobPath: true } },
+    },
   });
   if (!entry) redirect("/admin/review?error=missing");
   if (entry.status === "PLACED" || entry.placement) redirect("/admin/review?error=placed");
+  try {
+    await deleteBlobTargets(footageBlobTargets([entry]));
+  } catch {
+    redirect("/admin/review?error=blob");
+  }
   await prisma.entry.delete({ where: { id: entryId } });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");

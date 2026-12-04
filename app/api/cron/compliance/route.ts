@@ -1,8 +1,9 @@
-import { list, del } from "@vercel/blob";
+import { list } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { cronAuthorized } from "@/lib/monday";
 import { eraseAccount } from "@/lib/erasure";
 import { OUTBOX_TTL_MS, abandonedUploadAgeMs } from "@/lib/cleanup";
+import { BlobDeleteError, deletePrivateBlob, listBlobPages, orphanedEntryBlobPaths, recordBlobDeleteFailure } from "@/lib/blob-object";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
@@ -28,8 +29,12 @@ export async function GET(request: Request) {
   for (const user of pending) {
     const open = user.guardianTokens.some((token) => token.expiresAt > now);
     if (open) continue;
-    await eraseAccount(user.id);
-    accounts += 1;
+    try {
+      await eraseAccount(user.id);
+      accounts += 1;
+    } catch (error) {
+      if (!(error instanceof BlobDeleteError)) throw error;
+    }
   }
 
   let blobs = 0;
@@ -39,8 +44,20 @@ export async function GET(request: Request) {
     const stored = await list({ prefix: "waves/", token: blobToken });
     for (const blob of stored.blobs) {
       if (!abandonedUploadAgeMs(blob.uploadedAt, now)) continue;
-      await del(blob.url, { token: blobToken }).catch(() => undefined);
-      blobs += 1;
+      const outcome = await deletePrivateBlob(blob.pathname || blob.url);
+      if (outcome === "deleted" || outcome === "missing") blobs += 1;
+      else recordBlobDeleteFailure(blob.pathname || blob.url);
+    }
+    const media = await prisma.entryMedia.findMany({ select: { blobPath: true } });
+    const footage = await prisma.privateFootage.findMany({ select: { blobPath: true } });
+    const referenced = new Set<string>();
+    for (const row of [...media, ...footage]) {
+      if (row.blobPath) referenced.add(row.blobPath);
+    }
+    for (const pathname of orphanedEntryBlobPaths(await listBlobPages("entries/"), referenced, now)) {
+      const outcome = await deletePrivateBlob(pathname);
+      if (outcome === "deleted" || outcome === "missing") blobs += 1;
+      else recordBlobDeleteFailure(pathname);
     }
   }
 

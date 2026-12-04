@@ -6,6 +6,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { BlobDeleteError } from "@/lib/blob-object";
 import { eraseAccount } from "@/lib/erasure";
 import { sendPlainEmail } from "@/lib/mailer";
 
@@ -21,7 +22,26 @@ export async function requestDataRights(_prev: RequestState, formData: FormData)
   const note = String(formData.get("note") ?? "").trim().slice(0, 2000);
   const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, name: true } });
   if (!user) return { error: "Sign in to make a request.", sent: false };
-  await prisma.dataRequest.create({ data: { userId: session.user.id, kind, note } });
+  if (kind === "DELETION") {
+    const filed = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`gsr-deletion-${session.user.id}`}))`;
+      const open = await tx.dataRequest.findFirst({
+        where: { userId: session.user.id, kind: "DELETION", status: "OPEN" },
+        select: { id: true },
+      });
+      if (open) return false;
+      await tx.dataRequest.create({ data: { userId: session.user.id, kind, note } });
+      return true;
+    });
+    if (!filed) {
+      revalidatePath("/profile");
+      revalidatePath("/pt/profile");
+      revalidatePath("/admin/privacy");
+      return { error: null, sent: true };
+    }
+  } else {
+    await prisma.dataRequest.create({ data: { userId: session.user.id, kind, note } });
+  }
   const mailed = await sendPlainEmail({
     apiKey: process.env.RESEND_API_KEY,
     to: user.email,
@@ -57,6 +77,12 @@ export async function resolveDataRequest(formData: FormData) {
   });
   if (!request || request.status === "DONE") redirect("/admin/privacy?saved=1");
   if (request.kind === "DELETION") {
+    try {
+      await eraseAccount(request.user.id);
+    } catch (error) {
+      if (error instanceof BlobDeleteError) redirect("/admin/privacy?error=blob");
+      throw error;
+    }
     await sendPlainEmail({
       apiKey: process.env.RESEND_API_KEY,
       to: request.user.email,
@@ -70,7 +96,6 @@ export async function resolveDataRequest(formData: FormData) {
         "GSR",
       ].join("\n"),
     });
-    await eraseAccount(request.user.id);
     revalidatePath("/admin/privacy");
     redirect("/admin/privacy?saved=deleted");
   }
