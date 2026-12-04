@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Termos de uso",
-  description: "Termos de uso da GSR, versão 2026-12-01. Minuta em revisão jurídica.",
+  description: "Termos de uso da GSR, versão 2026-12-04. Minuta em revisão jurídica.",
   alternates: languageAlternates("/terms"),
 };
 

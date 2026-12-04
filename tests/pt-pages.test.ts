@@ -88,10 +88,13 @@ describe("Portuguese public pages", () => {
     );
     expect(pages[2]).toContain("Julgar faz parte de participar.");
     const sealedHold = "Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda.";
-    expect(pages[2]).toContain(sealedHold);
-    expect(pages[3]).toContain(sealedHold);
-    expect(pages[5]).toContain(sealedHold);
-    expect(pages[7]).toContain(sealedHold);
+    expect(pages[2]).toContain(
+      `${sealedHold} Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar.`,
+    );
+    const releasedNow = `${sealedHold} Se não houver outras ondas para julgar agora, sua onda é liberada.`;
+    expect(pages[3]).toContain(releasedNow);
+    expect(pages[5]).toContain(releasedNow);
+    expect(pages[7]).toContain(releasedNow);
     expect(pages[2]).toContain("Juízes comparam as ondas, sem ver o nome.");
     expect(pages[2]).not.toContain("O julgamento é cego");
     const undo = "Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo.";
@@ -99,7 +102,20 @@ describe("Portuguese public pages", () => {
     expect(pages[4]).toContain(undo);
     expect(pages[7]).toContain(undo);
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
-    expect(pages[2].replace(/&#x27;/g, "'")).toContain("Escreva para privacy@gsr.surf com o assunto 'Ties'. Você julga o que lhe é apresentado e não se recusa.");
+    expect(pages[2].replace(/&#x27;/g, "'")).toContain("Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto 'Ties'. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.");
+    expect(pages[2].replace(/&#x27;/g, "'")).toContain("O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.");
+    expect(pages[2]).toContain("Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo às 20:59, horário de Brasília.");
+    expect(pages[2]).toContain("O ranking sai toda segunda às 12:00, horário de Brasília.");
+    expect(pages[2]).not.toContain("de segunda 00:00 UTC");
+    expect(pages[2]).toContain("Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.");
+    expect(pages[2]).not.toContain("A reputação vem do volume de julgamentos");
+    expect(pages[2]).not.toContain("O operador filtra");
+    const ties =
+      "O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.";
+    expect(pages[4].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`${ties} A tela não mostra o surfista.`);
+    expect(pages[7].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`Você compara ondas. ${ties} A tela não mostra o surfista.`);
+    expect(pages[4]).not.toContain("O operador filtra");
+    expect(pages[7]).not.toContain("O operador filtra");
     expect(pages[5]).toContain("O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail.");
     expect(pages[2]).toContain("Como funciona o julgamento");
     expect(pages[2]).not.toMatch(/13 a 17/);

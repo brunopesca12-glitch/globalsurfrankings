@@ -231,24 +231,23 @@ export function PtSponsors() {
 
 export function PtJudges() {
   return (
-    <article className="mx-auto max-w-3xl px-5 py-10 md:py-14">
+    <article className="mx-auto max-w-3xl px-5 pt-6 pb-10 md:py-14">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Juízes</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">Julgamento na GSR</h1>
-      <section className="mt-10">
+      <section className="mt-8 md:mt-10">
         <h2 className="font-serif text-3xl">O que um juiz da GSR faz</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Só o resultado agregado é publicado; o voto individual não é atribuído em público.</p>
-          <p>
-            A semana corre {week}. Os quadros saem toda segunda às {clock}.
-          </p>
+          <p>Você compara as ondas sem ver o nome e sela 3 julgamentos para cada onda sua inscrita, até domingo às 20:59, horário de Brasília.</p>
+          <p>O ranking sai toda segunda às 12:00, horário de Brasília.</p>
         </div>
       </section>
-      <section className="mt-12">
+      <section className="mt-8 md:mt-12">
         <h2 className="font-serif text-3xl">Como funciona o julgamento</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Juízes comparam as ondas, sem ver o nome.</p>
           <p>
-            Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
+            Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
           </p>
           <p>Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo.</p>
           <p>Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar.</p>
@@ -261,7 +260,7 @@ export function PtJudges() {
           <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>
-            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. Você julga o que lhe é apresentado e não se recusa.
+            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.
           </li>
         </ul>
       </section>
@@ -269,10 +268,9 @@ export function PtJudges() {
         <h2 className="font-serif text-3xl">Independência e conflitos de interesse</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            Um juiz é independente. A reputação vem do volume de julgamentos e da concordância com o resultado — nunca
-            da direção de um voto.
+            Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.
           </p>
-          <p>Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa.</p>
+          <p>O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa.</p>
         </div>
       </section>
       <Nav />
@@ -379,7 +377,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Vereditos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda.           Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
+          O veredito sai toda segunda às {clock}. Juízes comparam as ondas. Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo).
         </p>
       </section>
       <section className="mt-10">
@@ -439,7 +437,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo. Você não julga a combinação exata de modalidade e divisão em que se inscreveu nesta temporada — pode julgar todas as outras combinações — nem a própria onda, a de quem você é responsável, a de cônjuge ou parente próximo, nem a de quem tem com você patrocínio, emprego ou representação. O operador filtra o que chega à tela; você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Juízes comparam as ondas. O veredito é publicado na segunda às {clock}. Cada julgamento pode ser desfeito uma vez, até domingo às 20h59 (horário de São Paulo). Depois disso, ele fica definitivo. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -502,7 +500,7 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar. Uma comparação de verificação é um par de ondas cuja resposta já é
+          Julgar faz parte de participar. Cada onda enviada fica retida e não entra no veredito semanal até você selar três julgamentos para essa onda. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine esses julgamentos até domingo, 20:59 (horário de São Paulo). Em um teste interno com clipes de exemplo, em 30 de novembro de 2026, uma semana inteira de 32 comparações levou 44–49 minutos; semanas reais podem variar. Uma comparação de verificação é um par de ondas cuja resposta já é
           conhecida. Ela não muda o lugar de um surfista. A página inicial oferece três comparações sem conta. Esse
           ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Juízes
           comparam as ondas. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
