@@ -19,7 +19,7 @@ import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { entryFactStamp, entryLegalStamp } from "@/lib/legal";
-import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
+import { confirmationRecord, declarationText, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
@@ -420,7 +420,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             publicSha256: checked.publicSha256,
             frameHashes: checked.frameHashes,
             unpublishedAttested: true,
-            attestationText: checked.attestationText,
+            attestationText: declarationText(locale, minorEntrant),
             reviewStatus,
             reviewPriority: checked.reviewPriority,
             modalityCheck: checked.modalityCheck,

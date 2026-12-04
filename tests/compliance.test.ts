@@ -428,6 +428,7 @@ describe("compliance follow-up", () => {
     expect(bandNeedsGuardian("under-13")).toBe(true);
     for (const file of [
       "app/actions/entry.ts",
+      "app/enter/page.tsx",
       "app/judge/media/watch/[entryId]/route.ts",
       "app/judge/media/[ballotId]/[side]/route.ts",
       "app/judge/media/stack/[entryId]/route.ts",

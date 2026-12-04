@@ -1,10 +1,21 @@
 import { termsBoxChecked } from "@/lib/legal";
 
-/** Constitution Art. 8, plus acceptance of the Terms and the Rules. One box, one sentence. */
-export const DECLARATION_EN =
-  "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I accept the Terms and Rules.";
-export const DECLARATION_PT =
-  "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Aceito os Termos e as Regras.";
+const DECLARATION_FACTS_EN =
+  "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished.";
+const DECLARATION_FACTS_PT =
+  "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas.";
+
+/** An adult accepts the Terms. A minor has read them; the guardian accepts. */
+export const DECLARATION_TERMS_EN = "I accept the Terms and Rules.";
+export const DECLARATION_TERMS_MINOR_EN = "I have read the Terms and Rules.";
+export const DECLARATION_TERMS_PT = "Aceito os Termos e as Regras.";
+export const DECLARATION_TERMS_MINOR_PT = "Li os Termos e Regras.";
+
+/** Constitution Art. 8, plus the Terms sentence. One box, one sentence. */
+export const DECLARATION_EN = `${DECLARATION_FACTS_EN} ${DECLARATION_TERMS_EN}`;
+export const DECLARATION_PT = `${DECLARATION_FACTS_PT} ${DECLARATION_TERMS_PT}`;
+export const DECLARATION_MINOR_EN = `${DECLARATION_FACTS_EN} ${DECLARATION_TERMS_MINOR_EN}`;
+export const DECLARATION_MINOR_PT = `${DECLARATION_FACTS_PT} ${DECLARATION_TERMS_MINOR_PT}`;
 
 /** The sentence shown on the entry form. Bump when that sentence changes. */
 export const CONFIRMATION_VERSION = "2026-12-04";
@@ -12,20 +23,21 @@ export const CONFIRMATION_VERSION = "2026-12-04";
 export const DECLARATION_REQUIRED = "Tick the declaration before the wave can be entered.";
 export const DECLARATION_REQUIRED_PT = "Marque a declaração antes de inscrever a onda.";
 
-export function declarationText(locale: "en" | "pt"): string {
+export function declarationText(locale: "en" | "pt", minor = false): string {
+  if (minor) return locale === "pt" ? DECLARATION_MINOR_PT : DECLARATION_MINOR_EN;
   return locale === "pt" ? DECLARATION_PT : DECLARATION_EN;
 }
 
 /**
- * The line that was shown. One sentence covers all four stored confirmations,
- * for an adult and for a minor.
+ * The line that was shown. One sentence covers all four stored confirmations.
+ * A minor's closing sentence says they have read the Terms. An adult accepts them.
  */
 export function confirmationLabel(input: {
   n: 1 | 2 | 3 | 4;
   locale: "en" | "pt";
   minor: boolean;
 }): string {
-  return declarationText(input.locale);
+  return declarationText(input.locale, input.minor);
 }
 
 export function confirmationRecord(input: { locale: "en" | "pt"; minor: boolean; at: Date }) {

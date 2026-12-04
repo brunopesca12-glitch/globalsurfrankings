@@ -1,4 +1,4 @@
-import { DECLARATION_EN, DECLARATION_PT } from "@/lib/entry-confirmations";
+import { DECLARATION_EN, DECLARATION_MINOR_EN, DECLARATION_MINOR_PT, DECLARATION_PT } from "@/lib/entry-confirmations";
 import {
   MINOR_ENTRY_ACK_EN,
   MINOR_ENTRY_ACK_PT,
@@ -108,6 +108,7 @@ const en = {
   environment: "Environment",
   breakName: "Break",
   declaration: DECLARATION_EN,
+  declarationMinor: DECLARATION_MINOR_EN,
   minorSurferFact: MINOR_SURFER_FACT_EN,
   minorFilmerFact: MINOR_FILMER_FACT_EN,
   minorEntryAck: MINOR_ENTRY_ACK_EN,
@@ -427,6 +428,7 @@ const pt: typeof en = {
   environment: "Ambiente",
   breakName: "Pico",
   declaration: DECLARATION_PT,
+  declarationMinor: DECLARATION_MINOR_PT,
   minorSurferFact: MINOR_SURFER_FACT_PT,
   minorFilmerFact: MINOR_FILMER_FACT_PT,
   minorEntryAck: MINOR_ENTRY_ACK_PT,

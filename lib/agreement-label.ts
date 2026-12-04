@@ -1,4 +1,4 @@
-import { DECLARATION_EN, DECLARATION_PT } from "@/lib/entry-confirmations";
+import { declarationText } from "@/lib/entry-confirmations";
 import type { Locale } from "@/lib/locale-path";
 
 export type AgreementPiece =
@@ -41,14 +41,15 @@ export function agreementPieces(sentence: string, locale: Locale): AgreementPiec
 }
 
 /** The entry declaration. "Terms" and "Rules" (and the Portuguese names) link to the existing pages. */
-export function declarationPieces(locale: Locale): AgreementPiece[] {
+export function declarationPieces(locale: Locale, minor = false): AgreementPiece[] {
+  const sentence = declarationText(locale, minor);
   if (locale === "pt") {
-    return linkPieces(DECLARATION_PT, [
+    return linkPieces(sentence, [
       { name: "Termos", href: "/pt/terms" },
       { name: "Regras", href: "/pt/rules" },
     ]);
   }
-  return linkPieces(DECLARATION_EN, [
+  return linkPieces(sentence, [
     { name: "Terms", href: "/terms" },
     { name: "Rules", href: "/rules" },
   ]);

@@ -368,9 +368,9 @@ export type ThemeOption = {
   oceanOnly: boolean;
 };
 
-function DeclarationBox({ locale }: { locale: Locale }) {
+function DeclarationBox({ locale, minor }: { locale: Locale; minor: boolean }) {
   const id = "entry-declaration";
-  const pieces = declarationPieces(locale);
+  const pieces = declarationPieces(locale, minor);
   return (
     <div className="flex items-start gap-2 py-1 text-sm">
       <label htmlFor={id} className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center">
@@ -407,6 +407,7 @@ export function EntryForm({
   blobUpload = false,
   privateUpload = false,
   locale = "en",
+  minor = false,
   afterStepOne = null,
 }: {
   themes: ThemeOption[];
@@ -416,6 +417,8 @@ export function EntryForm({
   blobUpload?: boolean;
   privateUpload?: boolean;
   locale?: Locale;
+  /** Under 18. The Terms sentence is "I have read", and the guardian accepts. */
+  minor?: boolean;
   afterStepOne?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
@@ -595,7 +598,7 @@ export function EntryForm({
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
       <p className="font-serif text-lg leading-none">3</p>
-      <DeclarationBox locale={locale} />
+      <DeclarationBox locale={locale} minor={minor} />
       {uploading ? (
         <div>
           <p className="text-sm" role="status">
