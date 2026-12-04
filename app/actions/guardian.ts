@@ -241,9 +241,20 @@ async function manageUser(token: string) {
   });
 }
 
-export async function guardianManageLicense(token: string): Promise<"current" | "renew" | "revoked"> {
+/** Used and expired accept links are closed before the form is shown. */
+export async function guardianAcceptLinkOpen(token: string): Promise<boolean> {
+  const consumed = await consumeGuardianToken(token, "ACCEPT");
+  if (!consumed) return false;
+  const user = await prisma.user.findUnique({
+    where: { id: consumed.row.userId },
+    select: { accountStatus: true, guardian: { select: { id: true } } },
+  });
+  return Boolean(user?.guardian && user.accountStatus === "PENDING_GUARDIAN");
+}
+
+export async function guardianManageLicense(token: string): Promise<"current" | "renew" | "revoked" | "invalid"> {
   const user = await manageUser(token);
-  if (!user) return "revoked";
+  if (!user) return "invalid";
   const latest = await prisma.guardianConsent.findFirst({
     where: { userId: user.id },
     orderBy: { acceptedAt: "desc" },

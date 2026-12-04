@@ -28,7 +28,8 @@ export default async function MyEntriesPage() {
     where: { id: session.user.id },
     select: { accountStatus: true },
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
+  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await getAthleteByUser(session.user.id);
   if (!athlete) redirect("/profile");
 

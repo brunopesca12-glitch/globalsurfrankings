@@ -29,7 +29,8 @@ export default async function ProfilePage() {
     where: { id: session.user.id },
     select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
+  if (!account) redirect(keepPtPath("/sign-in", locale));
+  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const t = copy(locale);
   const athlete = await getAthleteByUser(session.user.id);
 
