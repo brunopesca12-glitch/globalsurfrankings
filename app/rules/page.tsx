@@ -76,7 +76,8 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Event points are 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 for 1st through 10th. From 11th
-          through the top 20% of the field each wave scores 25, and every wave below that scores 5. Weekly points are
+          through the top 20% of the field each wave scores 25, and every wave below that scores 5. In a field of 50
+          waves or fewer, 1st through 10th keep the table and every place from 11th scores 5. Weekly points are
           that modality&apos;s points for
           the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
