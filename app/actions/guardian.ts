@@ -32,6 +32,7 @@ import { guardianPageLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { sendPlainEmail } from "@/lib/mailer";
 import { emailDeliveryPlan } from "@/lib/outbox";
+import { issueGuardianLinks } from "@/lib/guardian-links";
 
 async function siteOrigin(): Promise<string> {
   const headerList = await headers();
@@ -55,26 +56,13 @@ export async function sendGuardianConsentEmail(input: {
   band: "under-13" | "13-15" | "16-17";
 }): Promise<"sent" | "outbox"> {
   if (!guardiansOpen(readMinimumAge())) return "outbox";
-  const secret = guardianSecret();
-  const accept = issueGuardianToken({ userId: input.userId, purpose: "ACCEPT", secret });
-  const deletion = issueGuardianToken({ userId: input.userId, purpose: "DELETE", secret });
-  const manage = issueGuardianToken({ userId: input.userId, purpose: "MANAGE", secret });
-  await prisma.guardianToken.deleteMany({ where: { userId: input.userId, purpose: { in: ["ACCEPT", "DELETE"] }, usedAt: null } });
-  await prisma.guardianToken.createMany({
-    data: [
-      { userId: input.userId, purpose: "ACCEPT", tokenHash: accept.tokenHash, expiresAt: accept.expiresAt },
-      { userId: input.userId, purpose: "DELETE", tokenHash: deletion.tokenHash, expiresAt: deletion.expiresAt },
-      { userId: input.userId, purpose: "MANAGE", tokenHash: manage.tokenHash, expiresAt: manage.expiresAt },
-    ],
-  });
   const origin = await siteOrigin();
+  const links = await issueGuardianLinks(input.userId, origin);
   const letter = guardianConsentLetter({
     nickname: input.nickname,
     band: input.band,
     termsVersion: TERMS_VERSION,
-    acceptUrl: `${origin}/guardian/accept?token=${encodeURIComponent(accept.token)}`,
-    deleteUrl: `${origin}/guardian/delete?token=${encodeURIComponent(deletion.token)}`,
-    manageUrl: `${origin}/guardian/manage?token=${encodeURIComponent(manage.token)}`,
+    ...links,
   });
   const mailed = await sendPlainEmail({
     apiKey: process.env.RESEND_API_KEY,
