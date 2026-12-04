@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { consentStatements, consentTextHash, guardianConsentBundle, guardianConsentFields, guardianConsentLetter, normalizeConsentNewlines, renewalConsentFields, validateGuardianConsentSubmission, GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
+import { consentStatements, consentTextHash, guardianConsentBundle, guardianConsentFields, guardianConsentLetter, licenseTextFor, normalizeConsentNewlines, renewalConsentFields, validateGuardianConsentSubmission, GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { TERMS_VERSION } from "@/lib/legal";
 import { copy } from "@/lib/i18n";
 import { minorQueueNotice } from "@/lib/judge-access-policy";
@@ -195,11 +195,10 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(manage).not.toContain("text-updated");
     expect(manage).toContain("guardianManageInvalid");
     expect(manage).toContain("consentStatements(locale).judges");
+    expect(manage.indexOf("licenseTextFor(locale)")).toBeGreaterThan(manage.indexOf("consentStatements(locale).judges"));
     expect(readFileSync("app/actions/auth.ts", "utf8")).not.toContain("validateGuardianConsentSubmission");
     expect(consentStatements("en").judges).toContain("including Biggest Paddle-In Wave.");
     expect(consentStatements("pt").judges).toContain("inclusive da Maior Onda Remada.");
-    expect(renewalConsentFields("en").shownText).not.toContain("Biggest Paddle-In Wave");
-    expect(renewalConsentFields("pt").shownText).not.toContain("Maior Onda Remada");
     const letter = guardianConsentLetter({
       nickname: "Reef",
       acceptUrl: "https://gsr.surf/guardian/accept?token=x",
@@ -209,6 +208,27 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     });
     expect(letter.text).not.toContain("Biggest Paddle-In Wave");
     expect(letter.text).not.toContain("Maior Onda Remada");
+  });
+
+  it("records the license and the judging sentence shown on renewal, in that locale", () => {
+    for (const locale of ["en", "pt"] as const) {
+      const license = licenseTextFor(locale);
+      const judges = consentStatements(locale).judges;
+      const shown = [judges, license].join("\n");
+      const recorded = renewalConsentFields(locale);
+      const other = locale === "en" ? "pt" : "en";
+      expect(recorded.consentLocale).toBe(locale);
+      expect(recorded.licenseText).toBe(license);
+      expect(recorded.licenseVersion).toBe(GUARDIAN_VIDEO_LICENSE_VERSION);
+      expect(recorded.shownText).toBe(shown);
+      expect(recorded.choices).toBe(shown);
+      expect(recorded.shownText).toContain(license);
+      expect(recorded.shownText).toContain(judges);
+      expect(recorded.consentTextHash).toBe(consentTextHash(shown));
+      expect(recorded.consentTextHash).toBe(consentTextHash(recorded.shownText));
+      expect(recorded.shownText).not.toContain(licenseTextFor(other));
+      expect(recorded.shownText).not.toContain(consentStatements(other).judges);
+    }
   });
 });
 
