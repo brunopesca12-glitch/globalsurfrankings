@@ -9,6 +9,7 @@ import { CATEGORY_LABEL } from "@/lib/category";
 import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
+import { judgingHasClosed } from "@/lib/iso-week";
 import { hasEntryThisWeek, judgingDutyLine, judgingHoldByEntry, judgingHoldHref, waveDutyCounter } from "@/lib/entry-hold";
 import { appNow } from "@/lib/qa-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
@@ -85,7 +86,7 @@ export default async function MyEntriesPage() {
                 isoWeek: entry.isoWeek,
                 remaining: hold.remaining,
                 waived: hold.waived,
-                hasWave,
+                hasWave: hasWave || judgingHasClosed(entry.isoYear, entry.isoWeek, appNow()),
                 locale,
                 now: appNow(),
               })
@@ -141,7 +142,7 @@ export default async function MyEntriesPage() {
                   <span>{judging.counter}</span>
                 </Link>
               </p>
-            ) : judging && !hold?.waived ? (
+            ) : judging && !hold?.waived && judging.counter ? (
               <p className="mt-2 text-sm text-ink/80">{judging.counter}</p>
             ) : null}
             {judging?.countsFromMonday ? <p className="mt-2 text-sm text-ink/70">{t.countsFromMonday}</p> : null}

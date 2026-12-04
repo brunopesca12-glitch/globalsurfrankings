@@ -229,6 +229,7 @@ describe.skipIf(!local)("open judging week on a local database", () => {
       rememberWatch(jar, { userId: mondayJudge.id, ballotId: row.id, entryId: row.entryId, secret, now: servedAt });
     }
     const closed = stillClosed[0]!;
+    expect(await saveRankingOrder(mondayJudge.id, closed.id, `b:${closed.id}`, jar.getAll(), MONDAY.getTime())).toBe("closed");
     const order = [`b:${closed.id}`, ...openIds.map((id) => `b:${id}`)].join(",");
     expect(await saveRankingOrder(mondayJudge.id, monday.ballot!.id, order, jar.getAll(), MONDAY.getTime())).toBe("saved");
 

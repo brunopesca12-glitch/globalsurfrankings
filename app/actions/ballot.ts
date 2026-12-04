@@ -74,6 +74,7 @@ export async function saveRanking(formData: FormData) {
   clearLegacyWatch(jar);
   const outcome = await saveRankingOrder(session.user.id, ballotId, order, jar.getAll());
   if (outcome === "saved") redirect("/judge/ballot?sealed=1");
+  if (outcome === "closed") redirect("/judge/ballot?error=week");
   redirect("/judge/ballot?error=1");
 }
 

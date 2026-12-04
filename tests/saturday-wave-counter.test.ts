@@ -23,7 +23,7 @@ describe("Saturday wave counter", () => {
   const threeOnSaturday = seals(saturday, 3);
   const threeOnMonday = seals(monday, 3);
 
-  it("shows 0 of 3 from submission until the new week, and ignores the previous judging week", () => {
+  it("shows no duty count until that week's ballots can be drawn, and ignores the previous judging week", () => {
     expect(placementsInWeek(weekendSeals, saturdayWave.isoYear, saturdayWave.isoWeek)).toBe(0);
     expect(placementsInWeek(weekendSeals, fridayWave.isoYear, fridayWave.isoWeek)).toBe(2);
     expect(placementsInWeek(threeOnMonday, fridayWave.isoYear, fridayWave.isoWeek)).toBe(0);
@@ -38,7 +38,8 @@ describe("Saturday wave counter", () => {
           locale,
           now,
         });
-        expect(card.counter).toBe(locale === "pt" ? "0 de 3" : "0 of 3");
+        expect(card.counter).toBe("");
+        expect(card.label).toBeNull();
         expect(card.countsFromMonday).toBe(true);
         expect(judgingWeekHasOpened(saturdayWave.isoYear, saturdayWave.isoWeek, now)).toBe(false);
       }
@@ -79,7 +80,8 @@ describe("Saturday wave counter", () => {
       locale: "en",
       now: saturday,
     });
-    expect(early.counter).toBe("0 of 3");
+    expect(early.counter).toBe("");
+    expect(early.label).toBeNull();
     expect(early.countsFromMonday).toBe(true);
     expect(copy("en").countsFromMonday).toBe("Counts from Monday 00:00 UTC\u221203.");
     expect(copy("pt").countsFromMonday).toBe("Conta a partir de segunda 00:00 UTC\u221203.");
