@@ -14,6 +14,8 @@ import TermsPage from "@/app/terms/page";
 import { Footer } from "@/components/Footer";
 import { HomeBoard } from "@/components/HomeBoard";
 import { HomeExplainer } from "@/components/HomeExplainer";
+import { PtPrivacy } from "@/components/pt/Pages";
+import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { seasonStatus } from "@/lib/season-status";
 import { TERMS_VERSION } from "@/lib/legal";
@@ -419,6 +421,24 @@ describe("public audience pages", () => {
     expect(receipt).not.toContain(">Quorum<");
     expect(receipt).not.toContain("toward the quorum");
     expect(receipt).not.toContain("the panel");
+  });
+
+  it("prints the guardian video-license version from the constant and keeps the policy date", () => {
+    const en = html(createElement(PrivacyPage));
+    const pt = html(createElement(PtPrivacy));
+    expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
+    expect(en).toContain(`the video-license version ${GUARDIAN_VIDEO_LICENSE_VERSION}`);
+    expect(pt).toContain(`a versão ${GUARDIAN_VIDEO_LICENSE_VERSION} dessa licença`);
+    expect(en).not.toContain("video-license version 2026-11-29");
+    expect(pt).not.toContain("versão 2026-11-29 dessa licença");
+    expect(en).toContain("Version 2026-11-29. This policy describes gsr.surf and globalsurfrankings.com.");
+    expect(pt).toContain("Versão 2026-11-29. Esta política descreve gsr.surf e globalsurfrankings.com.");
+    const enSrc = readFileSync("app/privacy/page.tsx", "utf8");
+    const ptSrc = readFileSync("components/pt/Pages.tsx", "utf8");
+    expect(enSrc).toContain("the video-license version {GUARDIAN_VIDEO_LICENSE_VERSION}");
+    expect(ptSrc).toContain("a versão {GUARDIAN_VIDEO_LICENSE_VERSION} dessa licença");
+    expect(enSrc).toContain("Version 2026-11-29. This policy describes gsr.surf and globalsurfrankings.com.");
+    expect(ptSrc).toContain("Versão 2026-11-29. Esta política descreve gsr.surf e globalsurfrankings.com.");
   });
 
   it("does not use the word prize on the public pages", () => {
