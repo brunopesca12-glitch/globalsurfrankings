@@ -39,6 +39,8 @@ describe("open judging week", () => {
     expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC−03.");
     expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC−03.");
     expect(copy("en").notSaved).toBe("That place was not saved. Try again.");
+    expect(copy("en").watchFloor).toBe("Watch the clip for 10 seconds, then confirm this place.");
+    expect(copy("pt").watchFloor).toBe("Assista o clipe por 10 segundos e depois confirme este lugar.");
   });
 });
 

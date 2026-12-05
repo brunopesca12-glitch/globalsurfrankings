@@ -171,5 +171,6 @@ describe("list insertion", () => {
     expect(source).toContain("disabled={!ready}");
     expect(source).toContain("insertionConfirmReady");
     expect(source).toContain("placeWave");
+    expect(source).toContain("aboveTile || belowTile");
   });
 });

@@ -7,6 +7,7 @@ import {
   canJudgeEntry,
   collegeVerdictsFromBallots,
   drawEntries,
+  drawNeighborBatch,
   dutyStatusLine,
   finalPlaceFromCollegeVerdicts,
   contestKey,
@@ -169,5 +170,47 @@ describe("monday median", () => {
         ],
       ),
     ).toEqual(["B", "A", "x", "y"]);
+  });
+});
+
+describe("unlock waves share one list", () => {
+  const wave = (id: string, edition: string, collegeBallots = 0) => ({ id, collegeBallots, edition });
+
+  it("gives a new judge the only edition that has at least three eligible waves", () => {
+    const waves = [
+      wave("front-1", "front:OPEN:M", 0),
+      ...Array.from({ length: 8 }, (_, index) => wave(`tube-${index}`, "tube:OPEN:M", index < 4 ? 1 : 0)),
+      wave("air-1", "air:OPEN:W", 0),
+      wave("air-2", "air:OPEN:W", 0),
+    ];
+    const drawn = drawNeighborBatch(waves, 8, () => 0, [], 3);
+    expect(drawn).toHaveLength(8);
+    expect(drawn.every((item) => item.edition === "tube:OPEN:M")).toBe(true);
+  });
+
+  it("prefers the edition whose sealed list already has the most entries", () => {
+    const waves = [
+      ...Array.from({ length: 8 }, (_, index) => wave(`air-${index}`, "air:OPEN:M")),
+      ...Array.from({ length: 4 }, (_, index) => wave(`tube-${index}`, "tube:OPEN:M")),
+    ];
+    const drawn = drawNeighborBatch(waves, 8, () => 0, ["tube:OPEN:M", "tube:OPEN:M"], 3);
+    expect(drawn).toHaveLength(4);
+    expect(drawn.every((item) => item.edition === "tube:OPEN:M")).toBe(true);
+  });
+
+  it("anchors one edition and does not add a modality with fewer than three waves", () => {
+    const waves = [
+      wave("front-1", "front:OPEN:M"),
+      wave("tube-1", "tube:OPEN:M"),
+      wave("tube-2", "tube:OPEN:M"),
+      wave("pool-1", "pool:OPEN:M"),
+    ];
+    const drawn = drawNeighborBatch(waves, 8, () => 0, [], 3);
+    expect(drawn.map((item) => item.id).sort()).toEqual(["tube-1", "tube-2"]);
+  });
+
+  it("still stops at the weekly cap", () => {
+    const waves = Array.from({ length: 12 }, (_, index) => wave(`w${index}`, "tube:OPEN:M"));
+    expect(drawNeighborBatch(waves, 8, () => 0, [], 3)).toHaveLength(8);
   });
 });

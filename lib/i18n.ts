@@ -163,6 +163,7 @@ const en = {
   onlyBody: "This division has no other wave yet, so there is nothing to place it against.",
   back: "Back",
   notSaved: "That place was not saved. Try again.",
+  watchFloor: "Watch the clip for 10 seconds, then confirm this place.",
   weekClosed: "Judging for that week closed on Sunday at 23:59 UTC−03.",
   countsFromMonday: "Counts from Monday 00:00 UTC−03.",
   leftOne: "1 wave left to place.",
@@ -355,6 +356,7 @@ const en = {
   cancelPlace: "Cancel",
   demoTitle: "Place a wave in the list.",
   demoHelp: "One new wave. Put it above the worse ones and below the better ones.",
+  demoExample: "Example clips. Nothing here is saved.",
   wavesLeftOne: "1 wave left to place.",
   wavesLeftMany: "waves left to place.",
 };
@@ -500,6 +502,7 @@ const pt: typeof en = {
   onlyBody: "Esta divisão ainda não tem outra onda, então não há onde colocá-la.",
   back: "Voltar",
   notSaved: "Esse lugar não foi salvo. Tente de novo.",
+  watchFloor: "Assista o clipe por 10 segundos e depois confirme este lugar.",
   weekClosed: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
   countsFromMonday: "Conta a partir de segunda 00:00 UTC−03.",
   leftOne: "Falta 1 onda para colocar.",
@@ -692,6 +695,7 @@ const pt: typeof en = {
   cancelPlace: "Cancelar",
   demoTitle: "Coloque uma onda na lista.",
   demoHelp: "Uma onda nova. Coloque acima das piores e abaixo das melhores.",
+  demoExample: "Clipes de exemplo. Nada aqui é salvo.",
   wavesLeftOne: "Falta 1 onda para colocar.",
   wavesLeftMany: "ondas faltando para colocar.",
 };

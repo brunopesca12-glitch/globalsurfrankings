@@ -100,7 +100,7 @@ export function PlaceBoard({
 
       {slot != null ? (
         <form action={placeWave} className="mt-6 border border-line bg-white p-4">
-          <p className="font-serif text-2xl">{t.rewatchNeighbors}</p>
+          {aboveTile || belowTile ? <p className="font-serif text-2xl">{t.rewatchNeighbors}</p> : null}
           <div className="mt-4">
             <RewatchSequence
               key={slot}
