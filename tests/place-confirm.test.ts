@@ -203,4 +203,14 @@ describe("rules copy", () => {
       "O juiz precisa assistir pelo menos 10 segundos antes de confirmar um lugar",
     );
   });
+
+  it("states the same 10 s sentence on /judges, /faq, /pt/judges and /pt/faq", () => {
+    const en = "A judge must watch at least 10 seconds before confirming a place; until then, the confirm button counts down the seconds left.";
+    const pt = "O juiz precisa assistir pelo menos 10 segundos antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.";
+    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain(en);
+    expect(readFileSync("app/judges/page.tsx", "utf8")).toContain(en);
+    expect(readFileSync("app/faq/page.tsx", "utf8")).toContain(en);
+    const audience = readFileSync("components/pt/audience.tsx", "utf8");
+    expect(audience.split(pt).length - 1).toBe(3);
+  });
 });
