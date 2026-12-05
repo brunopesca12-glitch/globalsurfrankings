@@ -79,7 +79,7 @@ describe("guardian consent locale follows the link, not the cookie", () => {
 
   it("records 2026-12-04 on a fresh consent and asks for a reload when the version or hash is old", () => {
     expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
-    expect(TERMS_VERSION).toBe("2026-12-04");
+    expect(TERMS_VERSION).toBe("2026-12-05");
     const recorded = guardianConsentFields({
       guardianEmail: "ada@example.com",
       guardianName: "Ada Lima",

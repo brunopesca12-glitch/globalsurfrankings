@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
+import { TermsReacceptForm } from "@/components/TermsReacceptForm";
 import { auth } from "@/lib/auth";
 import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
+import { termsCoverEntry } from "@/lib/legal";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
@@ -31,7 +33,7 @@ export default async function EnterPage() {
   if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true, termsVersion: true },
   });
   if (!account) return redirectToSignIn(locale);
   if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
@@ -68,6 +70,8 @@ export default async function EnterPage() {
   const t = copy(locale);
   const blobUpload = Boolean(blobReadWriteToken());
   const uploadLimit = uploadCeiling(blobUpload);
+  const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
+  const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);
   const themeOptions = themes.map((theme) => ({
     ...theme,
     name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
@@ -107,6 +111,9 @@ export default async function EnterPage() {
         </p>
       </details>
       <div className="mt-4">
+        {needsTermsReaccept ? (
+          <TermsReacceptForm locale={locale} />
+        ) : (
         <EntryForm
           themes={themeOptions}
           usedSlugs={usedSlugs}
@@ -127,6 +134,7 @@ export default async function EnterPage() {
             </p>
           }
         />
+        )}
       </div>
     </div>
   );
