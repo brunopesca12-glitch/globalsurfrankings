@@ -87,7 +87,6 @@ const WITHOUT_PT = [
   "/purse",
   "/regulamento",
   "/reset-password",
-  "/staging/guardian-link",
   "/t/[tag]",
   "/verdict",
   "/verify",
