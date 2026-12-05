@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomeBoard } from "@/components/HomeBoard";
 import { InsertDemo } from "@/components/InsertDemo";
+import { loadHomeDemoClips } from "@/lib/home-demo-clips";
 import { auth } from "@/lib/auth";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { languageAlternates } from "@/lib/alternates";
@@ -28,7 +29,7 @@ export default async function HomePage() {
     <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <HomeBoard locale="en" signedIn={Boolean(session?.user)} editions={editions} />
       <section id="list" className="scroll-mt-24 border-t border-line">
-        <InsertDemo locale="en" />
+        <InsertDemo locale="en" clips={await loadHomeDemoClips().catch(() => undefined)} />
       </section>
     </div>
   );
