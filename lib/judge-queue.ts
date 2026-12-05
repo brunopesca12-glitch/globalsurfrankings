@@ -574,7 +574,38 @@ export async function placeOnStack(
   return (await placeOnStackResult(userId, ballotId, place, cookies, now)).outcome;
 }
 
+/**
+ * Idempotent. A retry after a save whose answer was lost finds the ballot already sealed at
+ * that place and gets "sealed" back, with no write. It never places the wave twice and never
+ * refuses a seal that was recorded. Any other refusal is unchanged.
+ */
 export async function placeOnStackResult(
+  userId: string,
+  ballotId: string,
+  place: number,
+  cookies: readonly WatchCookie[] = [],
+  now = Date.now(),
+): Promise<PlaceOnStackResult> {
+  const result = await placeOnStackOnce(userId, ballotId, place, cookies, now);
+  if (result.outcome !== "rejected") return result;
+  return (await sealedAtPlace(userId, ballotId, place)) ? { outcome: "sealed" } : result;
+}
+
+/** This judge's ballot is already SEALED at exactly this place. */
+export async function sealedAtPlace(userId: string, ballotId: string, place: number): Promise<boolean> {
+  if (!Number.isInteger(place) || place < 1) return false;
+  try {
+    const row = await prisma.ballot.findFirst({
+      where: { id: ballotId, userId, status: "SEALED", place },
+      select: { id: true },
+    });
+    return row != null;
+  } catch {
+    return false;
+  }
+}
+
+async function placeOnStackOnce(
   userId: string,
   ballotId: string,
   place: number,

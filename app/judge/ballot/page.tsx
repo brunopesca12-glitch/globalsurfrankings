@@ -9,7 +9,7 @@ import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
 import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref, shownJudgeCount } from "@/lib/entry-hold";
 import { emptyQueueCopy } from "@/lib/insert-list";
-import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
+import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, sealedAtPlace } from "@/lib/judge-queue";
 import { judgeHomeRedirect, judgeSectionRedirect, judgeWelcomeRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COMPLETION_COPY, dutyJustCompleted } from "@/lib/place-confirm";
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BallotPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sealed?: string; error?: string; place?: string }>;
+  searchParams: Promise<{ sealed?: string; error?: string; place?: string; recheck?: string }>;
 }) {
   const session = await auth();
   const locale = await getLocale();
@@ -67,7 +67,14 @@ export default async function BallotPage({
   const hasWave = hasEntryThisWeek(waves);
   const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
 
-  if (query.sealed === "1") {
+  // "Try again" after a save that never answered. The seal may have been recorded: if this
+  // ballot is sealed at that place, show the saved screen. If not, it is still open and the
+  // list below shows it again. Nothing is written here.
+  const recorded =
+    query.sealed !== "1" && query.recheck
+      ? await sealedAtPlace(session.user.id, query.recheck, Number(query.place))
+      : false;
+  if (query.sealed === "1" || recorded) {
     const latest = await prisma.ballot.findFirst({
       where: { userId: session.user.id, status: "SEALED", place: { not: null } },
       orderBy: { sealedAt: "desc" },

@@ -14,6 +14,11 @@ import {
   floorFromRemaining,
   PLACE_IDLE,
   placeErrorMessage,
+  recheckHref,
+  retryLabel,
+  SAVE_STILL_MS,
+  saveUnconfirmed,
+  saveWithTimeout,
   watchSecondsLeft,
   type PlaceState,
 } from "@/lib/place-confirm";
@@ -63,17 +68,32 @@ export function PlaceBoard({
   const panelRef = useRef<HTMLFormElement | null>(null);
   const incomingRef = useRef<HTMLElement | null>(null);
   const incoming = usePlayClock();
+  const [lateHref, setLateHref] = useState<string | null>(null);
   const [state, formAction, pending] = useActionState(
-    async (previous: PlaceState, formData: FormData): Promise<PlaceState> => {
-      try {
-        return await placeWaveState(previous, formData);
-      } catch {
-        return { status: "error", code: "network" };
-      }
-    },
+    // The save never leaves the screen dead: after SAVE_TIMEOUT_MS it becomes an unconfirmed
+    // state with a retry, and an answer that arrives later still wins (a recorded seal).
+    (previous: PlaceState, formData: FormData): Promise<PlaceState> =>
+      saveWithTimeout(
+        () => placeWaveState(previous, formData),
+        (late) => {
+          if (late.status === "sealed" || late.status === "signin") setLateHref(late.href);
+        },
+      ),
     PLACE_IDLE,
   );
-  const navigating = state.status === "sealed" || state.status === "signin";
+  const [stillSaving, setStillSaving] = useState(false);
+  useEffect(() => {
+    if (!pending) {
+      setStillSaving(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setStillSaving(true), SAVE_STILL_MS);
+    return () => window.clearTimeout(timer);
+  }, [pending]);
+  useEffect(() => {
+    if (lateHref) window.location.assign(lateHref);
+  }, [lateHref]);
+  const navigating = state.status === "sealed" || state.status === "signin" || lateHref != null;
 
   function neighborIdsFor(place: number): ("above" | "below")[] {
     const ids: ("above" | "below")[] = [];
@@ -171,6 +191,8 @@ export function PlaceBoard({
       secondsLeft: left,
       confirmLabel: t.confirmPlace,
       newWaveCounting: incomingCounting,
+      stillSaving,
+      unconfirmed: saveUnconfirmed(state),
     },
     locale,
   );
@@ -202,8 +224,9 @@ export function PlaceBoard({
       >
         <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">{t.newWave}</figcaption>
         <WaveClip
-          className="aspect-video max-h-[max(30svh,9rem)] w-full bg-ocean"
+          className="block aspect-video max-h-[max(24svh,9rem)] w-full bg-ocean md:max-h-[min(24svh,14rem)]"
           controls
+          stallWatchdog
           preload="auto"
           src={incomingSrc}
           visibleThreshold={0.5}
@@ -247,6 +270,15 @@ export function PlaceBoard({
           {failure ? (
             <p className="mb-4 border border-line bg-paper px-3 py-3 text-base text-stamp" role="alert">
               {failure}
+              {saveUnconfirmed(state) && slot != null ? (
+                <button
+                  type="button"
+                  className="mt-3 block min-h-12 w-full bg-ocean px-4 py-3 text-paper"
+                  onClick={() => window.location.assign(recheckHref(locale, ballotId, slot))}
+                >
+                  {retryLabel(locale)}
+                </button>
+              ) : null}
             </p>
           ) : null}
           {aboveTile || belowTile ? <p className="font-serif text-2xl">{t.rewatchNeighbors}</p> : null}

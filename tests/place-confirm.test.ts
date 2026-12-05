@@ -15,6 +15,13 @@ import {
   placeOutcomeState,
   secondsLeft,
   watchSecondsLeft,
+  recheckHref,
+  retryLabel,
+  SAVE_STILL_MS,
+  SAVE_TIMEOUT_MS,
+  saveUnconfirmed,
+  saveWithTimeout,
+  type PlaceState,
 } from "@/lib/place-confirm";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
@@ -172,7 +179,7 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
   });
 
   it("has EN and PT text for every error", () => {
-    for (const code of ["watch", "week", "notSaved", "network"] as const) {
+    for (const code of ["watch", "week", "notSaved", "network", "timeout"] as const) {
       expect(placeErrorMessage(code, "en")).not.toBe(placeErrorMessage(code, "pt"));
       expect(placeErrorMessage(code, "en").length).toBeGreaterThan(10);
     }
@@ -193,7 +200,7 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     expect(board).toContain("useActionState");
     expect(board).toContain('role="alert"');
     expect(board).toContain("window.location.assign(state.href)");
-    expect(board).toContain('code: "network"');
+    expect(board).toContain("saveWithTimeout(");
     expect(board).toContain("{gate.label}");
     expect(board).toContain("{gate.reason}");
   });
@@ -295,5 +302,90 @@ describe("rules copy", () => {
     expect(readFileSync("app/faq/page.tsx", "utf8")).toContain(en);
     const audience = readFileSync("components/pt/audience.tsx", "utf8");
     expect(audience.split(pt).length - 1).toBe(3);
+  });
+});
+
+
+describe("a save that never answers (GD-45 A1)", () => {
+  const SEALED: PlaceState = { status: "sealed", href: "/judge/ballot?sealed=1&place=2" };
+
+  it("returns the answer when it arrives in time, and never fires the late handler", async () => {
+    vi.useFakeTimers();
+    const late = vi.fn();
+    const out = saveWithTimeout(() => Promise.resolve(SEALED), late, 20_000);
+    await expect(out).resolves.toEqual(SEALED);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(late).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("stops waiting after the timeout with an unconfirmed state, and still hands over a late seal", async () => {
+    vi.useFakeTimers();
+    const late = vi.fn();
+    let answer!: (state: PlaceState) => void;
+    const out = saveWithTimeout(() => new Promise<PlaceState>((resolve) => (answer = resolve)), late, 20_000);
+    await vi.advanceTimersByTimeAsync(19_999);
+    let done = false;
+    void out.then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    await expect(out).resolves.toEqual({ status: "error", code: "timeout" });
+    answer(SEALED);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(late).toHaveBeenCalledWith(SEALED);
+    vi.useRealTimers();
+  });
+
+  it("turns a thrown save into a network state", async () => {
+    const out = await saveWithTimeout(() => Promise.reject(new Error("network error")), () => undefined, 20_000);
+    expect(out).toEqual({ status: "error", code: "network" });
+  });
+
+  it("uses a 20 s timeout and says 'still saving' before it, in EN and PT", () => {
+    expect(SAVE_TIMEOUT_MS).toBe(20_000);
+    expect(SAVE_STILL_MS).toBeLessThan(SAVE_TIMEOUT_MS);
+    const pending = { ...base, pending: true };
+    expect(confirmGate({ ...pending, stillSaving: true }, "en")).toEqual({ disabled: true, label: "Saving…", reason: "Still saving…" });
+    expect(confirmGate({ ...pending, stillSaving: true }, "pt")).toEqual({ disabled: true, label: "Salvando…", reason: "Ainda salvando…" });
+    expect(confirmGate(pending, "pt").reason).toBe("Salvando…");
+  });
+
+  it("names the unconfirmed save and offers 'Tentar de novo', never 'not saved'", () => {
+    expect(saveUnconfirmed({ status: "error", code: "timeout" })).toBe(true);
+    expect(saveUnconfirmed({ status: "error", code: "network" })).toBe(true);
+    expect(saveUnconfirmed({ status: "error", code: "notSaved" })).toBe(false);
+    expect(placeErrorMessage("timeout", "pt")).toBe("Não confirmamos o salvamento.");
+    expect(placeErrorMessage("timeout", "en")).toBe("We could not confirm that the place was saved.");
+    expect(placeErrorMessage("network", "en")).not.toContain("was not saved");
+    expect(placeErrorMessage("network", "pt")).not.toContain("não foi salvo");
+    expect(retryLabel("pt")).toBe("Tentar de novo");
+    expect(retryLabel("en")).toBe("Try again");
+    const gate = confirmGate({ ...base, unconfirmed: true }, "pt");
+    expect(gate.disabled).toBe(true);
+    expect(gate.reason).toBe("Use Tentar de novo para ver se foi salvo.");
+  });
+
+  it("the retry is a page load that asks the server first, and the page only reads", () => {
+    expect(recheckHref("en", "b 1", 2)).toBe("/judge/ballot?recheck=b%201&place=2");
+    expect(recheckHref("pt", "b1", 3)).toBe("/pt/judge/ballot?recheck=b1&place=3");
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).toContain("window.location.assign(recheckHref(locale, ballotId, slot))");
+    expect(board).toContain("saveUnconfirmed(state)");
+    const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    expect(page).toContain("sealedAtPlace(session.user.id, query.recheck, Number(query.place))");
+    expect(page).toContain('query.sealed === "1" || recorded');
+    const recheck = page.slice(page.indexOf("const recorded"), page.indexOf("if (query.sealed"));
+    expect(recheck).not.toMatch(/\.(update|create|delete|upsert)/);
+  });
+
+  it("placeOnStackResult answers 'sealed' again for a ballot already sealed at that place, and writes nothing", () => {
+    const queue = readFileSync("lib/judge-queue.ts", "utf8");
+    const start = queue.indexOf("export async function placeOnStackResult");
+    const wrapper = queue.slice(start, queue.indexOf("async function placeOnStackOnce"));
+    expect(wrapper).toContain('result.outcome !== "rejected"');
+    expect(wrapper).toContain("sealedAtPlace(userId, ballotId, place)");
+    expect(wrapper).toContain('status: "SEALED", place');
+    expect(wrapper).not.toMatch(/\.(update|create|delete|upsert)/);
   });
 });
