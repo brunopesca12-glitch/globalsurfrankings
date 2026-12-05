@@ -39,6 +39,31 @@ function frameClass(className: string | undefined): { frame: string; video: stri
 }
 
 /** Sets the muted property. The attribute alone does not let autoplay start, and it does not lock the controls. */
+/** Pause, seek to where the clip stands, play. Wakes an element whose time is frozen. */
+function nudge(node: HTMLVideoElement) {
+  const at = node.currentTime;
+  node.pause();
+  try {
+    node.currentTime = at;
+  } catch {
+    // Not seekable yet: play() below still runs.
+  }
+  node.play()?.catch(() => undefined);
+}
+
+/** Save currentTime, reload the file, restore currentTime, play. For a frozen element and a tap. */
+function reloadAndPlay(node: HTMLVideoElement) {
+  const at = node.currentTime;
+  node.pause();
+  node.load();
+  try {
+    node.currentTime = at;
+  } catch {
+    // Metadata is not there yet: the position is applied once it loads.
+  }
+  node.play()?.catch(() => undefined);
+}
+
 export function WaveClip({
   videoRef,
   className,
@@ -144,8 +169,10 @@ export function WaveClip({
       watch = step.watch;
       if (watch.since === at) setStalled(false); // time moved: the clip is playing again
       if (step.action === "retry") {
-        const pending = node.play();
-        if (pending) pending.catch(() => undefined);
+        nudge(node);
+      } else if (step.action === "reload") {
+        reloadAndPlay(node);
+        setStalled(true);
       } else if (step.action === "button") {
         setStalled(true);
       }
@@ -155,20 +182,12 @@ export function WaveClip({
 
   // Real playback again: the button has done its job.
   const { onTimeUpdate } = props;
+  // The tap runs inside the user's gesture and forces the unstick: a plain play() resolves on a
+  // frozen WebKit element (paused is already false) and changes nothing. The button stays up until
+  // the watchdog sees currentTime move again.
   const resumeFromStall = useCallback(() => {
     const node = nodeRef.current;
-    if (!node) return;
-    const pending = node.play();
-    if (pending) {
-      pending.then(() => setStalled(false)).catch(() => {
-        // Last resort for a frozen WebKit element: reload the file, then play from where it stood.
-        const at = node.currentTime;
-        node.load();
-        node.currentTime = at;
-        const again = node.play();
-        if (again) again.then(() => setStalled(false)).catch(() => undefined);
-      });
-    }
+    if (node) reloadAndPlay(node);
   }, []);
 
   // A play() that was refused before the file had data is not retried by the browser.

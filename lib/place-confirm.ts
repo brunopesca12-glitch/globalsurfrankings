@@ -109,39 +109,27 @@ export function recheckHref(locale: Locale, ballotId: string, place: number): st
 }
 
 /**
- * Race the save against a timer. A late answer is still handed to `onLate`, so a seal that
- * lands after the warning still takes the judge to the saved screen. A thrown save is a network
- * state, never a thrown error.
+ * The save's own clock. It starts when the judge presses Confirm and belongs to nothing else:
+ * not the server action's promise, not a render inside the action's transition (React holds
+ * every update of that transition until the action finishes, so a state set from the promise
+ * never shows while the response is held). The caller keeps the stage in plain local state, set
+ * from these timers, and calls the returned function when the save ends.
  */
-export function saveWithTimeout(
-  save: () => Promise<PlaceState>,
-  onLate: (state: PlaceState) => void,
-  ms = SAVE_TIMEOUT_MS,
-): Promise<PlaceState> {
-  return new Promise((resolve) => {
-    let settled = false;
-    const timer = setTimeout(() => {
-      settled = true;
-      resolve({ status: "error", code: "timeout" });
-    }, ms);
-    save().then(
-      (state) => {
-        if (settled) {
-          onLate(state);
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve(state);
-      },
-      () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "error", code: "network" });
-      },
-    );
-  });
+export type SaveStage = "idle" | "still" | "timeout";
+
+export function startSaveWatch(
+  onStage: (stage: SaveStage) => void,
+  stillMs = SAVE_STILL_MS,
+  timeoutMs = SAVE_TIMEOUT_MS,
+): () => void {
+  onStage("idle");
+  const still = setTimeout(() => onStage("still"), stillMs);
+  const timeout = setTimeout(() => onStage("timeout"), timeoutMs);
+  return () => {
+    clearTimeout(still);
+    clearTimeout(timeout);
+    onStage("idle");
+  };
 }
 
 /** Whole seconds still to watch. 0 when the floor has passed. */
