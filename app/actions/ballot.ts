@@ -128,7 +128,11 @@ export async function undoPlacement(formData: FormData) {
   const outcome = await undoStackPlacement(session.user.id, ballotId);
   if (outcome === "closed") redirect("/judge/ballot?error=closed");
   if (outcome === "used") redirect("/judge/ballot?error=undo");
-  if (outcome === "rejected") redirect(await refusedTarget(session.user.id, [ballotId]));
+  if (outcome === "rejected") {
+    // A refused undo of a sealed placement leaves the vote as it was.
+    if (await waveLeftJudging(session.user.id, ballotId)) redirect("/judge/ballot?error=left-kept");
+    redirect(await refusedTarget(session.user.id, [ballotId]));
+  }
   redirect("/judge/ballot");
 }
 

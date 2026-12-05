@@ -46,7 +46,7 @@ export default async function BallotPage({
   if (!queue.college) redirect(judgeSectionRedirect(locale));
   if (!queue.onboarded) redirect(judgeWelcomeRedirect(locale));
   const saveError =
-    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "left" || query.error === "1" ? (
+    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "left" || query.error === "left-kept" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
         {query.error === "closed"
           ? t.undoClosed
@@ -58,7 +58,9 @@ export default async function BallotPage({
                 ? t.watchFloor
                 : query.error === "left"
                   ? placeErrorMessage("left", locale)
-                  : t.notSaved}
+                  : query.error === "left-kept"
+                    ? placeErrorMessage("leftKept", locale)
+                    : t.notSaved}
       </p>
     ) : null;
 
@@ -199,11 +201,12 @@ export default async function BallotPage({
         }))}
         counter={counter}
         locale={locale}
-      />
-      <div className="mt-8 max-w-md border border-line bg-white px-4 py-4">
-        <p className="mb-3 text-sm text-ink/70">{t.alreadyPosted}</p>
-        <FlagWave ballotId={queue.ballot.id} locale={locale} />
-      </div>
+      >
+        <div className="mt-8 max-w-md border border-line bg-white px-4 py-4">
+          <p className="mb-3 text-sm text-ink/70">{t.alreadyPosted}</p>
+          <FlagWave ballotId={queue.ballot.id} locale={locale} />
+        </div>
+      </PlaceBoard>
     </div>
   );
 }

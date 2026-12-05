@@ -354,9 +354,11 @@ describe("a save that never answers (GD-45 A1)", () => {
 
   it("the warning and 'Tentar de novo' sit next to Confirm, and clear the moment 'Salvo' arrives (GD-45 N3, N4)", () => {
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
-    const alert = board.indexOf('role="alert"');
     const rewatch = board.indexOf("<RewatchSequence");
     const confirm = board.indexOf('type="submit"');
+    // The left-judging early return also has role="alert"; this check is the
+    // timeout/failure line that sits in the confirm form, after RewatchSequence.
+    const alert = board.indexOf('role="alert"', rewatch);
     expect(rewatch).toBeGreaterThan(0);
     expect(alert).toBeGreaterThan(rewatch);
     expect(alert).toBeLessThan(confirm);
@@ -439,5 +441,49 @@ describe("a wave that left judging (S5)", () => {
     expect(deskHref("en")).toBe("/judge/ballot");
     expect(deskHref("pt")).toBe("/pt/judge/ballot");
     expect(LEFT_JUDGING_MS).toBeGreaterThanOrEqual(2_000);
+  });
+
+  it("when the wave left judging, only the left message stays on screen (N2)", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).toContain("const gone = state.status === \"error\" && state.code === \"left\"");
+    const start = board.indexOf("if (gone)");
+    const end = board.indexOf("return (\n    <>");
+    const left = board.slice(start, end);
+    expect(start).toBeGreaterThan(0);
+    expect(left).toContain('placeErrorMessage("left", locale)');
+    expect(left).toContain('role="alert"');
+    expect(left).not.toContain("WaveClip");
+    expect(left).not.toContain("t.cancelPlace");
+    expect(left).not.toContain("t.confirmPlace");
+    expect(left).not.toContain("{children}");
+    expect(left).not.toContain("t.seenBefore");
+    // FlagWave ("Seen this wave before") is a child, so it unmounts with this return.
+    const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    const open = page.indexOf("<PlaceBoard");
+    const close = page.indexOf("</PlaceBoard>");
+    expect(open).toBeGreaterThan(0);
+    expect(close).toBeGreaterThan(open);
+    expect(page.slice(open, close)).toContain("FlagWave");
+    expect(page.slice(open, close)).toContain("t.alreadyPosted");
+  });
+
+  it("a refused undo of a sealed placement says the vote was kept, in EN and PT (N3)", () => {
+    expect(placeErrorMessage("leftKept", "en")).toBe(
+      "This wave is no longer in judging. Your vote was kept and nothing changed.",
+    );
+    expect(placeErrorMessage("leftKept", "pt")).toBe(
+      "Esta onda saiu do julgamento. Seu voto foi mantido e nada mudou.",
+    );
+    expect(placeErrorMessage("leftKept", "en")).not.toBe(placeErrorMessage("left", "en"));
+    expect(saveUnconfirmed({ status: "error", code: "leftKept" })).toBe(false);
+    const action = readFileSync("app/actions/ballot.ts", "utf8");
+    const start = action.indexOf("export async function undoPlacement");
+    const body = action.slice(start, action.indexOf("export async function", start + 10));
+    expect(body).toContain('redirect("/judge/ballot?error=left-kept")');
+    expect(body).toContain("waveLeftJudging");
+    expect(body).not.toContain('?error=left"');
+    const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    expect(page).toContain('query.error === "left-kept"');
+    expect(page).toContain('placeErrorMessage("leftKept", locale)');
   });
 });
