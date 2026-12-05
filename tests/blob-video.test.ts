@@ -35,6 +35,7 @@ const prisma = vi.hoisted(() => ({
   voteCommit: { findMany: vi.fn(), updateMany: vi.fn() },
   entry: { deleteMany: vi.fn() },
   entryMedia: { findUnique: vi.fn(), findMany: vi.fn() },
+  $queryRaw: vi.fn(),
   privateFootage: { findMany: vi.fn(), deleteMany: vi.fn() },
 }));
 
@@ -77,6 +78,7 @@ describe("private blob video", () => {
     prisma.entryMedia.findUnique.mockReset();
     prisma.entryMedia.findMany.mockReset();
     prisma.entryMedia.findMany.mockResolvedValue([]);
+    prisma.$queryRaw.mockReset();
     prisma.privateFootage.findMany.mockReset();
     prisma.privateFootage.deleteMany.mockReset();
     prisma.user.findUnique.mockReset();
@@ -98,17 +100,28 @@ describe("private blob video", () => {
     else process.env.CRON_SECRET = saved.cron;
   });
 
-  it("plays an old row from its bytes, including a Range", async () => {
+  it("plays an old row from its bytes, including a Range, reading only the slice", async () => {
     const bytes = Uint8Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    prisma.entryMedia.findUnique.mockResolvedValue({ bytes, mimeType: "video/mp4", blobPath: null });
+    prisma.entryMedia.findUnique.mockResolvedValue({ mimeType: "video/mp4", blobPath: null });
+    // The database answers the size query, then one slice per pull (the test plays substring).
+    prisma.$queryRaw.mockImplementation(async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      if (strings.join("?").includes("octet_length")) return [{ size: bytes.byteLength }];
+      const [from, length] = values as [number, number];
+      return [{ chunk: Buffer.from(bytes.subarray(from - 1, from - 1 + length)) }];
+    });
     const whole = await serveStoredVideo("/media/entries/old", null);
     expect(whole?.status).toBe(200);
+    expect(whole?.headers.get("content-length")).toBe("10");
     expect(Array.from(new Uint8Array(await whole!.arrayBuffer()))).toEqual(Array.from(bytes));
     const part = await serveStoredVideo("/media/entries/old", "bytes=2-5");
     expect(part?.status).toBe(206);
     expect(part?.headers.get("content-range")).toBe("bytes 2-5/10");
     expect(part?.headers.get("accept-ranges")).toBe("bytes");
     expect(Array.from(new Uint8Array(await part!.arrayBuffer()))).toEqual([2, 3, 4, 5]);
+    // The row is read without `bytes`.
+    for (const call of prisma.entryMedia.findUnique.mock.calls) {
+      expect(call[0].select).toEqual({ mimeType: true, blobPath: true });
+    }
     expect(get).not.toHaveBeenCalled();
     expect(head).not.toHaveBeenCalled();
   });
