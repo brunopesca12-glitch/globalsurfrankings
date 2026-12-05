@@ -99,7 +99,7 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     // /judge/ballot page into this action's answer, which the browser then throws away
     // (it opens the saved screen itself). The legacy cookie is ignored here and cleared
     // by the media routes (`rememberWatch`). Pages under /judge are dynamic: nothing to revalidate.
-    // A wave that left judging still returns "left" (no revalidatePath: the desk load refreshes).
+    // A wave that left judging still returns "left" (the desk load refreshes; this action does not refresh routes).
     const jar = await cookies();
     const watched = jar.getAll().filter((cookie) => cookie.name !== LEGACY_WATCH_COOKIE);
     const result = await placeOnStackResult(session.user.id, ballotId, place, watched);

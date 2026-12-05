@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { leaveAfterSeal, SOFT_LEAVE_FALLBACK_MS } from "@/lib/place-confirm";
+import { leaveAfterSeal, leaveSavedForNextWave, needsFreshJudgeLoad, SOFT_LEAVE_FALLBACK_MS } from "@/lib/place-confirm";
 
 describe("after a seal the saved screen opens in-app, with a full-load fallback", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -103,5 +103,57 @@ describe("header badge follows the judging page", () => {
     const badge = readFileSync("components/JudgeBadge.tsx", "utf8");
     expect(badge).toContain("window.dispatchEvent(new CustomEvent(JUDGE_PENDING_EVENT");
     expect(badge).toContain("window.addEventListener(JUDGE_PENDING_EVENT");
+  });
+});
+
+describe("Next wave after a soft-nav Saved screen", () => {
+  it("full-loads a fresh ballot instead of reusing the cached /judge/ballot payload", () => {
+    // After router.replace to the saved screen, the Next client cache still holds the
+    // pre-seal RSC for /judge/ballot: the same already-sealed ballot, shown as "0 of 3".
+    const cache = new Map<string, string>([["/judge/ballot", "sealed-ballot-1"]]);
+    leaveAfterSeal(
+      "/judge/ballot?sealed=1&place=1",
+      (href) => {
+        cache.set(href, "saved-screen");
+      },
+      vi.fn(),
+    );
+    expect(cache.get("/judge/ballot?sealed=1&place=1")).toBe("saved-screen");
+    expect(cache.get("/judge/ballot")).toBe("sealed-ballot-1");
+
+    // A soft Next wave (Link / router.push) would reuse that cached payload — the S1 bug.
+    expect(cache.get("/judge/ballot")).toBe("sealed-ballot-1");
+
+    const hard = vi.fn((href: string) => {
+      cache.set(new URL(href, "https://gsr.surf").pathname, "open-ballot-2");
+    });
+    leaveSavedForNextWave("/judge/ballot", hard);
+    expect(hard).toHaveBeenCalledWith("/judge/ballot");
+    expect(cache.get("/judge/ballot")).toBe("open-ballot-2");
+    expect(cache.get("/judge/ballot")).not.toBe("sealed-ballot-1");
+  });
+
+  it("the Saved screen Next wave and Keep judging use a full-load link, not a Next Link", () => {
+    const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    expect(page).toContain('import { FreshJudgeNav, NextWaveLink } from "@/components/NextWaveLink"');
+    expect(page).toContain("<FreshJudgeNav />");
+    expect(page).toContain("<NextWaveLink href={judgeHomeRedirect(locale)}");
+    expect(page).toContain("{t.nextWave}");
+    expect(page).toContain("{c.keepJudging}");
+    const nextBlock = page.slice(page.indexOf("{t.nextWave}") - 180, page.indexOf("{t.nextWave}") + 30);
+    expect(nextBlock).toContain("NextWaveLink");
+    expect(nextBlock).not.toContain("<Link href={judgeHomeRedirect");
+    const link = readFileSync("components/NextWaveLink.tsx", "utf8");
+    expect(link).toContain("leaveSavedForNextWave(href, (next) => window.location.assign(next))");
+  });
+
+  it("needs a full load for the desk and the next ballot, not for the saved screen", () => {
+    expect(needsFreshJudgeLoad("/judge/ballot")).toBe(true);
+    expect(needsFreshJudgeLoad("/pt/judge/ballot")).toBe(true);
+    expect(needsFreshJudgeLoad("/judge")).toBe(true);
+    expect(needsFreshJudgeLoad("/pt/judge")).toBe(true);
+    expect(needsFreshJudgeLoad("/judge/ballot?sealed=1&place=1")).toBe(false);
+    expect(needsFreshJudgeLoad("/pt/judge/ballot?sealed=1")).toBe(false);
+    expect(needsFreshJudgeLoad("/enter")).toBe(false);
   });
 });

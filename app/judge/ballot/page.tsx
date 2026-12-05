@@ -18,6 +18,7 @@ import { prisma } from "@/lib/db";
 import { judgeUser } from "@/lib/judge-user";
 import { headerJudgeCount } from "@/lib/header-judge-count";
 import { JudgePendingSync } from "@/components/JudgeBadge";
+import { FreshJudgeNav, NextWaveLink } from "@/components/NextWaveLink";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
@@ -107,6 +108,7 @@ export default async function BallotPage({
       const c = COMPLETION_COPY[locale];
       return (
         <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16" data-testid="duty-complete">
+          <FreshJudgeNav />
           <JudgePendingSync count={await pendingCount} />
           <p className="text-xs uppercase tracking-[0.22em] text-gold" role="status">
             {counter}
@@ -124,9 +126,9 @@ export default async function BallotPage({
               </Link>
             )}
             {queue.open > 0 ? (
-              <Link href={judgeHomeRedirect(locale)} className="min-h-12 border border-line px-5 py-3 text-center">
+              <NextWaveLink href={judgeHomeRedirect(locale)} className="min-h-12 border border-line px-5 py-3 text-center">
                 {c.keepJudging}
-              </Link>
+              </NextWaveLink>
             ) : null}
             {undoOpen && latest ? (
               <form action={undoPlacement}>
@@ -142,6 +144,7 @@ export default async function BallotPage({
     }
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
+        <FreshJudgeNav />
         <JudgePendingSync count={await pendingCount} />
         <h1 className="font-serif text-5xl">{t.placed}</h1>
         <p className="mt-4 text-lg text-ink/75" role="status">
@@ -161,13 +164,13 @@ export default async function BallotPage({
             </form>
           ) : null}
           {queue.open > 0 ? (
-            <Link href={judgeHomeRedirect(locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+            <NextWaveLink href={judgeHomeRedirect(locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
               {t.nextWave}
-            </Link>
+            </NextWaveLink>
           ) : (
-            <Link href="/judge" className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+            <NextWaveLink href="/judge" className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
               {t.doneWeek}
-            </Link>
+            </NextWaveLink>
           )}
         </div>
       </div>
