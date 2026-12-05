@@ -51,7 +51,7 @@ const credentials = z.object({
  * An account with no athlete profile keeps /judge.
  */
 async function signedInDestination(
-  user: { id: string; accountStatus: string; suspendedAt: Date | null; bannedAt: Date | null } | null,
+  user: { id: string; accountStatus: string } | null,
   requested: string,
 ): Promise<string> {
   if (!user) return requested;
@@ -63,7 +63,7 @@ async function signedInDestination(
     select: { entries: { select: { id: true }, take: 1 } },
   });
   if (athlete && athlete.entries.length === 0) return "/enter";
-  return directJudgePath(requested, user);
+  return directJudgePath(requested);
 }
 
 async function signInAccount(
@@ -101,7 +101,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, bannedAt: true, suspendedAt: true, passwordHash: true, accountStatus: true },
+    select: { id: true, bannedAt: true, passwordHash: true, accountStatus: true },
   });
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
