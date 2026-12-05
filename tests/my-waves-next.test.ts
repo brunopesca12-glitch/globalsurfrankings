@@ -51,7 +51,7 @@ function formHtml(locale: "en" | "pt"): string {
     createElement(EntryForm, {
       themes: [theme],
       usedSlugs: [],
-      poolChoiceLabel: locale === "pt" ? "Piscina" : "Pool",
+      poolChoiceLabel: locale === "pt" ? "Piscina de ondas" : "Wave pool",
       locale,
       afterStepOne: createElement("p", null, "Judge now marker"),
     }),
@@ -104,8 +104,8 @@ describe("enter form next step", () => {
   it("places the judge line below the submit button in English and Portuguese", () => {
     const form = readFileSync("components/Forms.tsx", "utf8");
     const entry = form.slice(form.indexOf("export function EntryForm"));
-    const step2 = entry.indexOf('leading-none">2</p>');
-    const submit = entry.indexOf("{busy ? t.checking : t.enterWave}");
+    const step2 = entry.indexOf("{t.stepTwo}");
+    const submit = entry.indexOf("t.checking");
     const slot = entry.lastIndexOf("{afterStepOne}");
     expect(step2).toBeGreaterThan(-1);
     expect(submit).toBeGreaterThan(step2);
@@ -114,13 +114,13 @@ describe("enter form next step", () => {
     const en = formHtml("en");
     const pt = formHtml("pt");
     expect(en.indexOf("Enter wave")).toBeLessThan(en.indexOf("Judge now marker"));
-    expect(en.indexOf(">2</p>")).toBeLessThan(en.indexOf("Enter wave"));
+    expect(en.indexOf("Step 2 of 3 · Upload the video")).toBeLessThan(en.indexOf("Enter wave"));
     expect(pt.indexOf("Inscrever onda")).toBeLessThan(pt.indexOf("Judge now marker"));
-    expect(pt.indexOf(">2</p>")).toBeLessThan(pt.indexOf("Inscrever onda"));
+    expect(pt.indexOf("Passo 2 de 3 · Envie o vídeo")).toBeLessThan(pt.indexOf("Inscrever onda"));
 
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     expect(enter).toContain("afterStepOne");
-    expect(enter).toContain("{t.judge}");
+    expect(enter).toContain("{t.judgeDutyTitle}");
     expect(enter).toContain("{t.judgeNow}");
     expect(enter).toContain("t.leftOne");
     expect(enter).toContain("t.leftMany");
@@ -128,12 +128,10 @@ describe("enter form next step", () => {
     expect(enter).toContain("shownJudgeCount(queue)");
   });
 
-  it("leaves the Break label as it is", () => {
+  it("marks the surf break as optional", () => {
     const en = formHtml("en");
     const pt = formHtml("pt");
-    expect(en).toContain("Break");
-    expect(pt).toContain("Pico");
-    expect(en).not.toContain("optional");
-    expect(pt).not.toContain("opcional");
+    expect(en).toContain("Surf break (optional)");
+    expect(pt).toContain("Pico (opcional)");
   });
 });

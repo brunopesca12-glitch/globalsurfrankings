@@ -11,6 +11,15 @@ import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
+import {
+  classifyUploadFailure,
+  isAbortError,
+  uploadFailureMessage,
+  uploadRetryLabel,
+  watchUploadStall,
+  type UploadFailureKind,
+  type UploadStallWatch,
+} from "@/lib/upload-stall";
 import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { declarationPieces } from "@/lib/agreement-label";
 import { copy } from "@/lib/i18n";
@@ -426,7 +435,10 @@ export function EntryForm({
   const [fileBlocked, setFileBlocked] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [retryable, setRetryable] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const stallRef = useRef<UploadStallWatch | null>(null);
+  const uploadGen = useRef(0);
   const uploadLimit = uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
@@ -447,6 +459,25 @@ export function EntryForm({
     root.style.scrollBehavior = previous;
   }, []);
 
+  useEffect(() => {
+    return () => {
+      uploadGen.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+      stallRef.current?.stop();
+      stallRef.current = null;
+    };
+  }, []);
+
+  function failUpload(kind: UploadFailureKind) {
+    stallRef.current?.stop();
+    stallRef.current = null;
+    setUploading(false);
+    setProgress(null);
+    setLocalError(uploadFailureMessage(kind, locale));
+    setRetryable(true);
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     setLocalError(null);
     const form = event.currentTarget;
@@ -455,54 +486,79 @@ export function EntryForm({
       event.preventDefault();
       setFileBlocked(true);
       setLocalError(uploadTooLargeMessage(uploadLimit, locale));
+      setRetryable(false);
       return;
     }
     if (!blobUpload || !file || file.size === 0) return;
     event.preventDefault();
     setLocalError(null);
+    setRetryable(false);
     setUploading(true);
+    setProgress(0);
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const generation = ++uploadGen.current;
+    stallRef.current?.stop();
+    const stall = watchUploadStall({
+      onStall: () => {
+        if (uploadGen.current !== generation) return;
+        controller.abort();
+        failUpload("stall");
+      },
+    });
+    stallRef.current = stall;
+
     try {
       const { upload } = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
-      let blob: { url: string } | null = null;
-      let lastError: unknown;
-      for (let tryNumber = 1; tryNumber <= 3 && !blob; tryNumber += 1) {
-        setAttempt(tryNumber);
-        setProgress(0);
-        try {
-          blob = await upload(`waves/${safeName}`, file, {
-            access: ORIGINAL_BLOB_ACCESS,
-            handleUploadUrl: "/api/video-upload",
-            contentType: file.type || "video/mp4",
-            multipart: true,
-            clientPayload: JSON.stringify({ theme }),
-            onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
-          });
-        } catch (error) {
-          lastError = error;
-          setProgress(null);
-        }
-      }
-      if (!blob) throw lastError;
+      const blob = await upload(`waves/${safeName}`, file, {
+        access: ORIGINAL_BLOB_ACCESS,
+        handleUploadUrl: "/api/video-upload",
+        contentType: file.type || "video/mp4",
+        multipart: true,
+        clientPayload: JSON.stringify({ theme }),
+        abortSignal: controller.signal,
+        onUploadProgress: ({ percentage }) => {
+          if (uploadGen.current !== generation) return;
+          setProgress(Math.round(percentage));
+          stall.recordProgress();
+        },
+      });
+      if (uploadGen.current !== generation || controller.signal.aborted) return;
+      stall.stop();
+      stallRef.current = null;
+      // submitEntry creates the wave only after this client upload returns a url.
       const data = new FormData(form);
       data.delete("video");
       data.set("blobUrl", blob.url);
       startTransition(() => {
         action(data);
       });
-    } catch {
+    } catch (error) {
+      if (uploadGen.current !== generation || controller.signal.aborted || isAbortError(error)) {
+        return;
+      }
       const fileNow = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
-      setLocalError(
-        fileNow && fileNow.size > uploadLimit
-          ? uploadTooLargeMessage(uploadLimit, locale)
-          : locale === "pt"
-            ? "O envio não terminou. Tente o arquivo de novo."
-            : "The upload did not finish. Try the file again.",
-      );
+      if (fileNow && fileNow.size > uploadLimit) {
+        stall.stop();
+        stallRef.current = null;
+        setUploading(false);
+        setProgress(null);
+        setLocalError(uploadTooLargeMessage(uploadLimit, locale));
+        setRetryable(false);
+        return;
+      }
+      failUpload(classifyUploadFailure(error));
+      return;
     } finally {
-      setUploading(false);
-      setProgress(null);
-      setAttempt(0);
+      if (uploadGen.current === generation && !controller.signal.aborted) {
+        stallRef.current?.stop();
+        stallRef.current = null;
+        setUploading(false);
+        setProgress(null);
+      }
     }
   }
 
@@ -517,19 +573,20 @@ export function EntryForm({
             : `You already entered a wave in ${selected.name} this week.`}
         </p>
       ) : null}
-      <p className="font-serif text-lg leading-none">1</p>
+      <p className="font-serif text-lg leading-none">{t.stepOne}</p>
       <label className="block text-sm">
-        {locale === "pt" ? "Modalidade na sua divisão" : "Title in your division"}
+        {t.modality}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>
               {theme.name}
-              {theme.poolOnly ? (locale === "pt" ? " · piscina" : " · pool") : ""}
+              {theme.poolOnly ? (locale === "pt" ? " · só piscina de ondas" : " · wave pool only") : ""}
               {theme.oceanOnly ? (locale === "pt" ? " · só oceano" : " · ocean only") : ""}
               {usedSlugs.includes(theme.slug) ? (locale === "pt" ? " · inscrita nesta semana" : " · entered this week") : ""}
             </option>
           ))}
         </select>
+        <span className="mt-1 block text-xs text-ink/60">{t.modalityHelp}</span>
         {theme === BIG_WAVE_SLUG ? (
           <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
         ) : null}
@@ -569,7 +626,7 @@ export function EntryForm({
           {poolChoiceLabel}
         </label>
       </fieldset>
-      <p className="font-serif text-lg leading-none">2</p>
+      <p className="font-serif text-lg leading-none">{t.stepTwo}</p>
       <label className="block text-sm">
         {t.videoFile}
         <input
@@ -591,23 +648,20 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV, até" : "MP4, WebM, or MOV, up to"} {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV." : "MP4, WebM or MOV."} {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
-        {locale === "pt" ? t.breakName : "Break"}
+        {t.breakName}
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
-      <p className="font-serif text-lg leading-none">3</p>
+      <p className="font-serif text-lg leading-none">{t.stepThree}</p>
       <DeclarationBox locale={locale} minor={minor} />
       {uploading ? (
         <div>
           <p className="text-sm" role="status">
             {locale === "pt" ? "Enviando" : "Uploading"}
-            {progress == null ? "" : ` ${progress}%`}
-            {attempt > 1 ? (locale === "pt" ? " · tentando de novo" : " · trying again") : ""}.{" "}
-            {locale === "pt"
-              ? "Mantenha esta página aberta. Se a conexão cair, o envio recomeça."
-              : "Keep this page open. If the connection drops, the upload starts again."}
+            {progress == null ? "" : ` ${progress}%`}.{" "}
+            {locale === "pt" ? "Mantenha esta página aberta." : "Keep this page open."}
           </p>
           <div
             className="mt-2 h-1 bg-line"
@@ -620,9 +674,29 @@ export function EntryForm({
           </div>
         </div>
       ) : null}
-      <button className={`${button} min-h-12 w-full text-base`} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
-        {busy ? t.checking : t.enterWave}
-      </button>
+      {retryable && !uploading ? (
+        <button
+          className={`${button} min-h-12 w-full text-base`}
+          type="submit"
+          disabled={fileBlocked || themes.length === 0}
+        >
+          {uploadRetryLabel(locale)}
+        </button>
+      ) : (
+        <button className={`${button} min-h-12 w-full text-base`} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
+          {uploading
+            ? progress == null
+              ? locale === "pt"
+                ? "Enviando…"
+                : "Uploading…"
+              : locale === "pt"
+                ? `Enviando ${progress}%`
+                : `Uploading ${progress}%`
+            : pending
+              ? t.checking
+              : t.enterWave}
+        </button>
+      )}
       {afterStepOne}
     </form>
   );

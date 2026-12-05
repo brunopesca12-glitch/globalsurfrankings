@@ -238,7 +238,7 @@ describe("public audience pages", () => {
     expect(enter).toContain("<details");
     expect(enter).toContain("t.enterLead");
     expect(enter).toContain("t.recordHint");
-    expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.");
+    expect(enter).toContain('locale === "pt" ? "Semana atual: " : "Current week: "');
     expect(enter).toContain("t.oneWaveWeek");
     const enClose = "Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.";
     expect(weekCloseSentence("en")).toBe(enClose);
@@ -246,7 +246,7 @@ describe("public audience pages", () => {
     const detailsAt = enter.indexOf("<details");
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeGreaterThan(-1);
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeLessThan(detailsAt);
-    expect(enter.slice(detailsAt)).toContain("Friday at 23:59 UTC−03");
+    expect(enter.slice(detailsAt)).toContain("{weekCloseSentence(locale)}");
     expect(enter.slice(detailsAt)).toContain("{weekCode}");
     expect(enter).toContain('data-iso-week={fact.icon === "week" ? weekCode : undefined}');
     expect(enter).toContain("dateTime={closeAt}");
@@ -256,9 +256,9 @@ describe("public audience pages", () => {
     expect(enter).toContain('href="/judge/ballot"');
     expect(enter).toContain("afterStepOne");
     expect(form).toContain("min-h-12 w-full");
-    expect(form).toContain(">1</p>");
-    expect(form).toContain(">2</p>");
-    expect(form).toContain(">3</p>");
+    expect(form).toContain("{t.stepOne}");
+    expect(form).toContain("{t.stepTwo}");
+    expect(form).toContain("{t.stepThree}");
     expect(form).toContain('name="theme"');
     expect(form).toContain('name="video"');
     expect(waves).toContain('queue.open > 0');

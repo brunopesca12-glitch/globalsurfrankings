@@ -163,8 +163,8 @@ describe("Portuguese public pages", () => {
     expect(pages[3]).not.toContain("Paddle-in only");
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     const forms = readFileSync("components/Forms.tsx", "utf8");
-    expect(enter).toContain("Semana atual: as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte");
-    expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week");
+    expect(enter).toContain('locale === "pt" ? "Semana atual: " : "Current week: "');
+    expect(enter.slice(enter.indexOf("<details"))).toContain("{weekCloseSentence(locale)}");
     expect(weekCloseSentence("pt")).toBe(
       "As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte.",
     );
@@ -173,11 +173,11 @@ describe("Portuguese public pages", () => {
     const detailsAt = enter.indexOf("<details");
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeLessThan(detailsAt);
     expect(enter.slice(detailsAt)).toContain("{weekCode}");
-    expect(forms).toContain("Modalidade na sua divisão");
+    expect(forms).toContain("t.modality");
     expect(forms).not.toContain("Título na sua divisão");
-    expect(forms).toContain("Title in your division");
-    expect(forms).toContain("MP4, WebM ou MOV, até");
-    expect(forms).toContain("MP4, WebM, or MOV, up to");
+    expect(forms).toContain("t.stepOne");
+    expect(forms).toContain("MP4, WebM ou MOV.");
+    expect(forms).toContain("MP4, WebM or MOV.");
     expect(forms).toContain("Você precisa ter 13 anos ou mais para criar uma conta.");
     expect(readFileSync("lib/min-age.ts", "utf8")).toContain("You must be 13 or older to create an account.");
     expect(pages[3].replace(/\s+/g, " ").split("Toda onda é aceita e vai para revisão humana.").length - 1).toBe(1);
