@@ -10,7 +10,7 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
  * remaining ms and the button goes back to "Watch X more s" / "Assista mais X s".
  */
 
-export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout";
+export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout" | "nextScreen";
 
 export type PlaceState =
   | { status: "idle" }
@@ -46,6 +46,7 @@ const COPY = {
     notSaved: "That place was not saved. Try again.",
     network: "The connection dropped. We could not confirm that the place was saved.",
     timeout: "We could not confirm that the place was saved.",
+    nextScreen: "The place was saved, but the next screen did not open.",
     retry: "Try again",
     stillSaving: "Still saving…",
     retryHint: "Use Try again to check whether it was saved.",
@@ -65,6 +66,7 @@ const COPY = {
     notSaved: "Esse lugar não foi salvo. Tente de novo.",
     network: "A conexão caiu. Não confirmamos o salvamento do lugar.",
     timeout: "Não confirmamos o salvamento.",
+    nextScreen: "O lugar foi salvo, mas a próxima tela não abriu.",
     retry: "Tentar de novo",
     stillSaving: "Ainda salvando…",
     retryHint: "Use Tentar de novo para ver se foi salvo.",
@@ -93,6 +95,15 @@ export function retryLabel(locale: Locale): string {
 export const SAVE_STILL_MS = 8_000;
 /** The save did not answer for this long: stop waiting and offer a retry. */
 export const SAVE_TIMEOUT_MS = 20_000;
+
+/**
+ * The second leg of the 20 s clock: the seal came back and the page is leaving, but the next
+ * screen has not loaded. Own timer, like startSaveWatch. Returns the cancel function.
+ */
+export function startNavWatch(onTimeout: () => void, ms = SAVE_TIMEOUT_MS): () => void {
+  const timer = setTimeout(onTimeout, ms);
+  return () => clearTimeout(timer);
+}
 
 /** The error codes whose save may have been recorded anyway. Their retry reloads state first. */
 export function saveUnconfirmed(state: PlaceState): boolean {
@@ -255,12 +266,14 @@ export const BALLOT_ERROR_COPY = {
   en: {
     title: "This screen did not load",
     body: "Nothing you already saved was lost. Try again in a few seconds.",
+    nextScreen: "The place was saved, but the next screen did not open.",
     retry: "Try again",
     home: "Back to judging",
   },
   pt: {
     title: "Esta tela não carregou",
     body: "Nada do que você já salvou se perdeu. Tente de novo em alguns segundos.",
+    nextScreen: "O lugar foi salvo, mas a próxima tela não abriu.",
     retry: "Tentar de novo",
     home: "Voltar ao julgamento",
   },

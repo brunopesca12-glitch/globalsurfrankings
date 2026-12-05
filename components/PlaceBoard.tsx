@@ -17,6 +17,7 @@ import {
   recheckHref,
   retryLabel,
   saveUnconfirmed,
+  startNavWatch,
   startSaveWatch,
   watchSecondsLeft,
   type PlaceState,
@@ -89,7 +90,32 @@ export function PlaceBoard({
   const timedOut = pending && saveStage === "timeout";
   const stillSaving = pending && saveStage === "still";
   const navigating = state.status === "sealed" || state.status === "signin";
-  const unconfirmed = !navigating && (timedOut || saveUnconfirmed(state));
+  // Second leg of the 20 s clock (GD-45 P1): the seal came back and the page is leaving, but the
+  // next screen did not load. Own timer again: it must not wait for the navigation to finish.
+  const [navTimedOut, setNavTimedOut] = useState(false);
+  useEffect(() => {
+    if (!navigating) {
+      setNavTimedOut(false);
+      return;
+    }
+    return startNavWatch(() => setNavTimedOut(true));
+  }, [navigating]);
+  const navStuck = navigating && navTimedOut;
+  const unconfirmed = navStuck || (!navigating && (timedOut || saveUnconfirmed(state)));
+  // GD-45 P3: on a phone the fixed bottom bar can sit over the retry hint. When the retry shows,
+  // move the page just enough to bring the hint above the bar.
+  useEffect(() => {
+    if (!unconfirmed) return;
+    const frame = window.requestAnimationFrame(() => {
+      const hint = document.getElementById("confirm-reason");
+      if (!hint) return;
+      const bar = document.querySelector<HTMLElement>("nav.fixed.bottom-0");
+      const limit = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+      const overlap = hint.getBoundingClientRect().bottom + 12 - limit;
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [unconfirmed]);
 
   function neighborIdsFor(place: number): ("above" | "below")[] {
     const ids: ("above" | "below")[] = [];
@@ -178,7 +204,7 @@ export function PlaceBoard({
   const gate = confirmGate(
     {
       pending: pending && !timedOut,
-      navigating,
+      navigating: navigating && !navStuck,
       watchedNew,
       needAbove: aboveTile != null,
       needBelow: belowTile != null,
@@ -203,7 +229,9 @@ export function PlaceBoard({
       watchedBelow,
     });
   // The failure line clears the moment a seal arrives, and while a new save is running.
-  const failure = navigating
+  const failure = navStuck
+    ? placeErrorMessage("nextScreen", locale)
+    : navigating
     ? null
     : timedOut
       ? placeErrorMessage("timeout", locale)

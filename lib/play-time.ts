@@ -54,14 +54,20 @@ export function breakPlayClock(clock: PlayClock): PlayClock {
 export const STALL_RETRY_MS = 1_500;
 /** Still frozen this long after that retry: show a large play button over the clip. */
 export const STALL_GIVE_UP_MS = 3_000;
+/**
+ * While a request is still loading, wait this long before reloading by itself: a reload throws
+ * the request away, and on a slow origin that restarts the wait (GD-45 P2). With nothing loading
+ * the reload comes at STALL_GIVE_UP_MS.
+ */
+export const STALL_RELOAD_MS = 12_000;
 
 export type StallWatch = { time: number; since: number; retried: boolean; reloaded?: boolean };
 
 /**
  * retry: nudge the element (pause, seek to where it stands, play). WebKit can keep a frozen
  *   element frozen through a plain play() that resolves (paused is already false), GD-45 N2.
- * reload: still frozen: reload the file, seek back, play, and show the big button.
- * button: keep the button up.
+ * button: still frozen after the nudge: show the big button (and keep it up).
+ * reload: still frozen (3 s, or 12 s while a request is loading): reload the file, seek back, play.
  */
 export type StallStep = { watch: StallWatch; action: "none" | "retry" | "reload" | "button" };
 
@@ -70,14 +76,19 @@ export type StallStep = { watch: StallWatch; action: "none" | "retry" | "reload"
  * play, and is not paused. WebKit can report paused=false, readyState 4 and a frozen
  * currentTime after the clip was scrolled out and back. Moving time resets the watch.
  */
-export function stallStep(watch: StallWatch | null, sample: { at: number; currentTime: number }): StallStep {
+export function stallStep(
+  watch: StallWatch | null,
+  sample: { at: number; currentTime: number; loading?: boolean },
+): StallStep {
   if (!watch || Math.abs(sample.currentTime - watch.time) > 0.01) {
     return { watch: { time: sample.currentTime, since: sample.at, retried: false }, action: "none" };
   }
   const frozenMs = sample.at - watch.since;
-  if (frozenMs >= STALL_GIVE_UP_MS && watch.retried) {
-    return watch.reloaded ? { watch, action: "button" } : { watch: { ...watch, reloaded: true }, action: "reload" };
+  const reloadAfter = sample.loading ? STALL_RELOAD_MS : STALL_GIVE_UP_MS;
+  if (frozenMs >= reloadAfter && watch.retried && !watch.reloaded) {
+    return { watch: { ...watch, reloaded: true }, action: "reload" };
   }
+  if (frozenMs >= STALL_GIVE_UP_MS && watch.retried) return { watch, action: "button" };
   if (frozenMs >= STALL_RETRY_MS && !watch.retried) return { watch: { ...watch, retried: true }, action: "retry" };
   return { watch, action: "none" };
 }

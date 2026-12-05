@@ -165,7 +165,11 @@ export function WaveClip({
         return;
       }
       const at = Date.now();
-      const step = stallStep(watch, { at, currentTime: node.currentTime });
+      const step = stallStep(watch, {
+        at,
+        currentTime: node.currentTime,
+        loading: node.networkState === HTMLMediaElement.NETWORK_LOADING,
+      });
       watch = step.watch;
       if (watch.since === at) setStalled(false); // time moved: the clip is playing again
       if (step.action === "retry") {

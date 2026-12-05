@@ -6,6 +6,7 @@ import {
   NEIGHBOR_WATCH_MS,
   PLAY_CLOCK_START,
   STALL_GIVE_UP_MS,
+  STALL_RELOAD_MS,
   STALL_RETRY_MS,
   stallStep,
   type StallWatch,
@@ -97,11 +98,11 @@ describe("wiring", () => {
 });
 
 describe("stall watchdog (GD-45 A2)", () => {
-  function run(samples: [number, number][]) {
+  function run(samples: [number, number][], loading = false) {
     let watch: StallWatch | null = null;
     const actions: string[] = [];
     for (const [at, currentTime] of samples) {
-      const step = stallStep(watch, { at, currentTime });
+      const step = stallStep(watch, { at, currentTime, loading });
       watch = step.watch;
       actions.push(step.action);
     }
@@ -115,6 +116,13 @@ describe("stall watchdog (GD-45 A2)", () => {
   it("nudges once after 1.5 s frozen, then reloads the file and asks for the button after 3 s", () => {
     const actions = run([[0, 5.2], [500, 5.2], [1000, 5.2], [STALL_RETRY_MS, 5.2], [2000, 5.2], [2500, 5.2], [STALL_GIVE_UP_MS, 5.2], [3500, 5.2]]);
     expect(actions).toEqual(["none", "none", "none", "retry", "none", "none", "reload", "button"]);
+  });
+
+  it("keeps a request that is still loading: button at 3 s, reload only at 12 s (GD-45 P2)", () => {
+    const frozen: [number, number][] = [[0, 5.2], [STALL_RETRY_MS, 5.2], [STALL_GIVE_UP_MS, 5.2], [6000, 5.2], [11_500, 5.2], [STALL_RELOAD_MS, 5.2], [13_000, 5.2]];
+    expect(run(frozen, true)).toEqual(["none", "retry", "button", "button", "button", "reload", "button"]);
+    // Nothing loading: the reload comes at 3 s.
+    expect(run(frozen, false)).toEqual(["none", "retry", "reload", "button", "button", "button", "button"]);
   });
 
   it("recovers when play() works, and a later freeze starts a fresh watch", () => {
