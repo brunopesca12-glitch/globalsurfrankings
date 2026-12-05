@@ -59,3 +59,16 @@ export function minorWithoutActiveConsent(athlete: MinorConsentFacts, todayIso: 
   if (band == null || !bandNeedsGuardian(band)) return false;
   return (athlete.user?.guardianConsents.length ?? 0) === 0;
 }
+
+/**
+ * Sealed waves the judge can still see and must watch as insertion neighbours.
+ * Same rule as the stack tiles in loadJudgeStack: a minor without an active
+ * guardian consent is hidden (S3) and stays SEALED, but is not part of the
+ * visible set, the 10 s rule, or the weekly placement quota (Kai 16:31 S4).
+ */
+export function sealedStillInJudging<T extends { entry: { athlete: MinorConsentFacts } }>(
+  rows: readonly T[],
+  todayIso: string,
+): T[] {
+  return rows.filter((row) => !minorWithoutActiveConsent(row.entry.athlete, todayIso));
+}

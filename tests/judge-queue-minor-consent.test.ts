@@ -14,7 +14,9 @@ import {
 } from "@/lib/judge-queue";
 import { headerJudgeCount } from "@/lib/header-judge-count";
 import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
-import { minorWithoutActiveConsent } from "@/lib/judgeable";
+import { judgingDutyForUser, judgingDutyLine } from "@/lib/entry-hold";
+import { minorWithoutActiveConsent, sealedStillInJudging } from "@/lib/judgeable";
+import { dutyJustCompleted } from "@/lib/place-confirm";
 
 // A judging week of its own (51), so waves from other database tests are never in this draw.
 const SUNDAY = new Date("2026-12-20T15:00:00.000Z");
@@ -41,6 +43,14 @@ describe("minorWithoutActiveConsent", () => {
 
   it("treats a row that was erased with its account (no user) as having no consent", () => {
     expect(minorWithoutActiveConsent({ birthDate: new Date("2012-06-15"), user: null }, TODAY)).toBe(true);
+  });
+
+  it("sealedStillInJudging keeps adults and consented minors, and drops a revoked or unconsented minor", () => {
+    const asRow = (athlete: typeof adult | typeof minorConsented | typeof minorNoConsent) => ({ entry: { athlete } });
+    expect(sealedStillInJudging([asRow(adult), asRow(minorConsented), asRow(minorNoConsent)], TODAY).map((row) => row.entry.athlete)).toEqual([
+      adult,
+      minorConsented,
+    ]);
   });
 });
 
@@ -462,6 +472,77 @@ describe.skipIf(!local)("judge queue and a minor's guardian consent, local datab
     const hidden = await prisma.ballot.findUnique({ where: { id: minorBallot.id } });
     expect(hidden?.status).toBe("SEALED");
     expect(hidden?.place).toBe(2);
+  });
+
+  it("S4: 2 visible SEALED adults plus a hidden SEALED revoked minor count as 2 of 3, and a third adult can still be placed", async () => {
+    if (!prisma) return;
+    // Pool waves exist before this judge's own wave, so the hold is not waived at submit time.
+    const minor = await surfer("quota-minor", "2012-06-15", { minor: true, consent: true });
+    const minorWave = await wave(minor.athlete!.id);
+    const adults = await Promise.all(["a", "b", "c"].map((n) => surfer(`quota-adult-${n}`, "1991-01-01")));
+    const adultWaves = await Promise.all(adults.map((person) => wave(person.athlete!.id)));
+    const judge = await surfer("quota-judge", "1990-04-04");
+    await wave(judge.athlete!.id, tubeId);
+
+    await ensureWeeklyQueue(judge.id);
+    const minorBallot = (await openFor(judge.id, minorWave.id))!;
+    const first = (await openFor(judge.id, adultWaves[0]!.id))!;
+    const second = (await openFor(judge.id, adultWaves[1]!.id))!;
+    const third = (await openFor(judge.id, adultWaves[2]!.id))!;
+    await seal(minorBallot.id, 1);
+    await seal(first.id, 2);
+    await seal(second.id, 3);
+    await revoke(minor.id);
+
+    const session = await readWeeklyQueue(judge.id);
+    expect(session.sealed).toBe(2);
+    expect(session.dutyRemaining).toBe(1);
+    expect(session.dutyWaived).toBe(false);
+    const duty = await judgingDutyForUser(prisma, judge.id);
+    expect(duty).toEqual({ remaining: 1, waived: false });
+    expect(
+      judgingDutyLine(
+        { remaining: session.dutyRemaining, waived: session.dutyWaived, hasWave: true, sealed: session.sealed },
+        "en",
+      ),
+    ).toBe("2 of 3");
+    expect(
+      dutyJustCompleted({
+        sealedThisWeek: session.sealed,
+        remaining: session.dutyRemaining,
+        waived: session.dutyWaived,
+        hasWave: true,
+      }),
+    ).toBe(false);
+
+    const jar = new Map<string, string>();
+    const watchJar: WatchJar = {
+      get: (name) => (jar.has(name) ? { value: jar.get(name)! } : undefined),
+      getAll: () => [...jar.entries()].map(([name, value]) => ({ name, value })),
+      set: (name, value) => {
+        if (!value) jar.delete(name);
+        else jar.set(name, value);
+      },
+    };
+    const servedAt = SUNDAY.getTime() - 12_000;
+    for (const row of [first, second, third]) {
+      rememberWatch(watchJar, {
+        userId: judge.id,
+        ballotId: row.id,
+        entryId: row.entryId,
+        secret: watchSecret(),
+        now: servedAt,
+      });
+    }
+    expect(await placeOnStackResult(judge.id, third.id, 3, watchJar.getAll(), SUNDAY.getTime())).toEqual({
+      outcome: "sealed",
+    });
+    const placed = await prisma.ballot.findUnique({ where: { id: third.id } });
+    expect(placed?.status).toBe("SEALED");
+    const after = await readWeeklyQueue(judge.id);
+    expect(after.sealed).toBe(3);
+    const hidden = await prisma.ballot.findUnique({ where: { id: minorBallot.id } });
+    expect(hidden?.status).toBe("SEALED");
   });
 
   it("waveLeftJudging tells a revoked wave and a missing ballot from a live one", async () => {

@@ -3,6 +3,7 @@ import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { copy } from "@/lib/i18n";
+import { ACTIVE_CONSENT_SELECT, sealedStillInJudging } from "@/lib/judgeable";
 import { entryInOpenJudgingWeek, judgingHasClosed, judgingWeek, judgingWeekHasOpened, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
 import type { College } from "@/lib/median";
@@ -253,10 +254,28 @@ export async function sealedPlacementsByWeek(
 ): Promise<Map<string, Map<string, number>>> {
   const counts = new Map<string, Map<string, number>>();
   if (userIds.length === 0) return counts;
-  const sealed = await db.ballot.findMany({
-    where: { userId: { in: [...userIds] }, status: "SEALED", sealedAt: { not: null } },
-    select: { userId: true, sealedAt: true, entryId: true, entry: { select: { athlete: { select: { userId: true } } } } },
-  });
+  const sealed = sealedStillInJudging(
+    await db.ballot.findMany({
+      where: { userId: { in: [...userIds] }, status: "SEALED", sealedAt: { not: null } },
+      select: {
+        userId: true,
+        sealedAt: true,
+        entryId: true,
+        entry: {
+          select: {
+            athlete: {
+              select: {
+                userId: true,
+                birthDate: true,
+                user: { select: { guardianConsents: ACTIVE_CONSENT_SELECT } },
+              },
+            },
+          },
+        },
+      },
+    }),
+    saoPauloToday(),
+  );
   const seen = new Map<string, Set<string>>();
   for (const ballot of sealed) {
     if (!ballot.sealedAt || ballot.entry.athlete.userId === ballot.userId) continue;
@@ -559,7 +578,13 @@ async function loadStickyHoldStates(
             sex: true,
             isoYear: true,
             isoWeek: true,
-            athlete: { select: { userId: true } },
+            athlete: {
+              select: {
+                userId: true,
+                birthDate: true,
+                user: { select: { guardianConsents: ACTIVE_CONSENT_SELECT } },
+              },
+            },
           },
         },
       },
@@ -567,6 +592,7 @@ async function loadStickyHoldStates(
   ]);
 
   const today = saoPauloToday();
+  const visibleSealed = sealedStillInJudging(sealed, today);
   const wavesByUser = new Map<string, (StickyWave & { week: string })[]>();
   for (const wave of waves) {
     const list = wavesByUser.get(wave.athlete.userId) ?? [];
@@ -587,7 +613,7 @@ async function loadStickyHoldStates(
     contestsByUser.set(entry.athlete.userId, list);
   }
   const sealsByUser = new Map<string, (StickySeal & { week: string; contest: string; athleteId: string; drawn: boolean })[]>();
-  for (const ballot of sealed) {
+  for (const ballot of visibleSealed) {
     if (ballot.entry.athlete.userId === ballot.userId) continue;
     const list = sealsByUser.get(ballot.userId) ?? [];
     const stamped = ballot.sealedAt ? judgingWeek(ballot.sealedAt) : { isoYear: ballot.isoYear, isoWeek: ballot.isoWeek };

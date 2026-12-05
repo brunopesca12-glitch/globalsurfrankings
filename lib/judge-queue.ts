@@ -25,6 +25,7 @@ import {
   canSubmitOpenBallot,
   isJudgeableEntryStatus,
   minorWithoutActiveConsent,
+  sealedStillInJudging,
   visibleOpenBallots,
 } from "@/lib/judgeable";
 import {
@@ -409,7 +410,11 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
   const open = visibleOpenBallots(asView(stillOpen(weekBallots)), asView(stillOpen(earlierOpen))).sort(
     (a, b) => Number(b.hi > b.lo) - Number(a.hi > a.lo) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  const sealed = weekBallots.filter((ballot) => ballot.status === "SEALED").length;
+  // Same visible set as loadJudgeStack: a hidden SEALED ballot is not a weekly placement (Kai 16:31 S4).
+  const sealed = sealedStillInJudging(
+    weekBallots.filter((ballot) => ballot.status === "SEALED"),
+    today,
+  ).length;
   const duty = await judgingDutyForUser(prisma, userId);
   const openCount = open.length;
   const pairs = sealedFinal
@@ -561,18 +566,6 @@ export async function sealFinishedBallot(
   } catch {
     return "rejected";
   }
-}
-
-/**
- * Sealed waves the judge can still see and must watch as insertion neighbours.
- * Same rule as the stack tiles: a minor without an active guardian consent is
- * hidden (S3) and stays SEALED, but it is not part of the list or the 10 s rule.
- */
-function sealedStillInJudging<T extends { entry: { athlete: MinorConsentFacts } }>(
-  rows: readonly T[],
-  todayIso: string,
-): T[] {
-  return rows.filter((row) => !minorWithoutActiveConsent(row.entry.athlete, todayIso));
 }
 
 export async function loadJudgeStack(userId: string, ballotId: string) {
