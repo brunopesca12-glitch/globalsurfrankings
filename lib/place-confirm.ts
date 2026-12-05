@@ -10,7 +10,7 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
  * remaining ms and the button goes back to "Watch X more s" / "Assista mais X s".
  */
 
-export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout" | "left";
+export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout" | "left" | "leftKept";
 
 export type PlaceState =
   | { status: "idle" }
@@ -45,6 +45,7 @@ const COPY = {
     week: "Judging for that week closed on Sunday at 23:59 UTC−03.",
     notSaved: "That place was not saved. Try again.",
     left: "This wave is no longer in judging, so nothing was saved.",
+    leftKept: "This wave is no longer in judging. Your vote was kept and nothing changed.",
     leftOpening: "Opening your next wave…",
     network: "The connection dropped. We could not confirm that the place was saved.",
     timeout: "We could not confirm that the place was saved.",
@@ -66,6 +67,7 @@ const COPY = {
     week: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
     notSaved: "Esse lugar não foi salvo. Tente de novo.",
     left: "Esta onda saiu do julgamento, então nada foi salvo.",
+    leftKept: "Esta onda saiu do julgamento. Seu voto foi mantido e nada mudou.",
     leftOpening: "Abrindo a sua próxima onda…",
     network: "A conexão caiu. Não confirmamos o salvamento do lugar.",
     timeout: "Não confirmamos o salvamento.",

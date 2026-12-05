@@ -440,4 +440,40 @@ describe("a wave that left judging (S5)", () => {
     expect(deskHref("pt")).toBe("/pt/judge/ballot");
     expect(LEFT_JUDGING_MS).toBeGreaterThanOrEqual(2_000);
   });
+
+  it("unmounts the incoming clip while the left-judging message is on screen (N2)", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).toContain("const gone = state.status === \"error\" && state.code === \"left\"");
+    const start = board.indexOf("{gone ? null : (");
+    const figureEnd = board.indexOf("</figure>", start);
+    expect(start).toBeGreaterThan(0);
+    expect(figureEnd).toBeGreaterThan(start);
+    expect(board.slice(start, figureEnd)).toContain("<WaveClip");
+    expect(board.slice(start, figureEnd)).toContain("src={incomingSrc}");
+    expect(board.slice(start, figureEnd)).toContain("stallWatchdog");
+    // Thumbnails on the list may stay; the incoming (minor's) clip must not.
+    expect(board.slice(0, start)).not.toContain("src={incomingSrc}");
+    expect(board.slice(figureEnd)).not.toContain("src={incomingSrc}");
+    expect(board.slice(figureEnd)).not.toContain("stallWatchdog");
+  });
+
+  it("a refused undo of a sealed placement says the vote was kept, in EN and PT (N3)", () => {
+    expect(placeErrorMessage("leftKept", "en")).toBe(
+      "This wave is no longer in judging. Your vote was kept and nothing changed.",
+    );
+    expect(placeErrorMessage("leftKept", "pt")).toBe(
+      "Esta onda saiu do julgamento. Seu voto foi mantido e nada mudou.",
+    );
+    expect(placeErrorMessage("leftKept", "en")).not.toBe(placeErrorMessage("left", "en"));
+    expect(saveUnconfirmed({ status: "error", code: "leftKept" })).toBe(false);
+    const action = readFileSync("app/actions/ballot.ts", "utf8");
+    const start = action.indexOf("export async function undoPlacement");
+    const body = action.slice(start, action.indexOf("export async function", start + 10));
+    expect(body).toContain('redirect("/judge/ballot?error=left-kept")');
+    expect(body).toContain("waveLeftJudging");
+    expect(body).not.toContain('?error=left"');
+    const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    expect(page).toContain('query.error === "left-kept"');
+    expect(page).toContain('placeErrorMessage("leftKept", locale)');
+  });
 });

@@ -229,6 +229,7 @@ export function PlaceBoard({
       <h1 className="mt-1 font-serif text-4xl">{t.listTitle}</h1>
       <p className="mt-3 text-ink/75">{t.listHelp}</p>
 
+      {gone ? null : (
       <figure
         ref={incomingRef}
         className="sticky z-30 -mx-4 mt-6 bg-paper px-4 pb-2 pt-2 md:mx-0 md:px-0"
@@ -251,6 +252,7 @@ export function PlaceBoard({
           onEmptied={incoming.onBreak}
         />
       </figure>
+      )}
 
       {tiles.length === 0 ? (
         <button className="mt-4 min-h-14 w-full bg-ocean px-4 py-3 text-paper disabled:opacity-40" type="button" onClick={() => choose(1)} disabled={pending || navigating}>
