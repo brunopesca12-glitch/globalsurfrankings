@@ -9,8 +9,21 @@ import { auth } from "@/lib/auth";
 import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
+import { parseRankOrder } from "@/lib/comparison";
 import { placeOutcomeState, type PlaceState } from "@/lib/place-confirm";
-import { applyBallotComparison, placeOnStack, placeOnStackResult, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
+import { waveLeftJudging, applyBallotComparison, placeOnStack, placeOnStackResult, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
+
+/**
+ * Where a refused save goes. When the wave left judging (its ballot is gone, or its minor surfer
+ * has no active guardian consent) the page says so and shows the refreshed desk. Any other
+ * refusal keeps the generic "not saved" notice.
+ */
+async function refusedTarget(userId: string, ballotIds: readonly string[]): Promise<string> {
+  for (const id of ballotIds) {
+    if (await waveLeftJudging(userId, id)) return "/judge/ballot?error=left";
+  }
+  return "/judge/ballot?error=1";
+}
 
 export async function castComparison(formData: FormData) {
   const session = await auth();
@@ -18,14 +31,14 @@ export async function castComparison(formData: FormData) {
   const ballotId = String(formData.get("ballotId") ?? "");
   const raw = String(formData.get("comparison") ?? "");
   if (raw !== "better" && raw !== "worse") redirect("/judge/ballot?error=1");
-  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect(await refusedTarget(session.user.id, [ballotId]));
   const jar = await cookies();
   clearLegacyWatch(jar);
   const watched = jar.getAll() as WatchCookie[];
   const outcome = await applyBallotComparison(session.user.id, ballotId, raw, watched);
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
   if (outcome === "closed") redirect("/judge/ballot?error=week");
-  if (outcome === "rejected") redirect("/judge/ballot?error=1");
+  if (outcome === "rejected") redirect(await refusedTarget(session.user.id, [ballotId]));
   redirect("/judge/ballot");
 }
 
@@ -33,13 +46,13 @@ export async function sealPlacement(formData: FormData) {
   const session = await auth();
   if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
-  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect(await refusedTarget(session.user.id, [ballotId]));
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await sealFinishedBallot(session.user.id, ballotId, jar.getAll());
   if (outcome === "sealed") redirect("/judge/ballot?sealed=1");
   if (outcome === "closed") redirect("/judge/ballot?error=week");
-  redirect("/judge/ballot?error=1");
+  redirect(await refusedTarget(session.user.id, [ballotId]));
 }
 
 export async function placeWave(formData: FormData) {
@@ -47,14 +60,14 @@ export async function placeWave(formData: FormData) {
   if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const place = Number(formData.get("place"));
-  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect(await refusedTarget(session.user.id, [ballotId]));
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
   if (outcome === "sealed") redirect(`/judge/ballot?sealed=1&place=${place}`);
   if (outcome === "closed") redirect("/judge/ballot?error=week");
   if (outcome === "early") redirect("/judge/ballot?error=watch");
-  redirect("/judge/ballot?error=1");
+  redirect(await refusedTarget(session.user.id, [ballotId]));
 }
 
 /**
@@ -80,10 +93,18 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     }
     const ballotId = String(formData.get("ballotId") ?? "");
     const place = Number(formData.get("place"));
-    if (await judgeMediaRefusesBallot(session.user.id, ballotId)) return { status: "error", code: "notSaved" };
+    if (await judgeMediaRefusesBallot(session.user.id, ballotId)) {
+      return { status: "error", code: (await waveLeftJudging(session.user.id, ballotId)) ? "left" : "notSaved" };
+    }
     const jar = await cookies();
     clearLegacyWatch(jar);
     const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
+    if (result.outcome === "rejected" && (await waveLeftJudging(session.user.id, ballotId))) {
+      // Not "Try again": the wave is no longer in this judge's queue. The screen moves on.
+      revalidatePath("/judge", "layout");
+      revalidatePath("/pt/judge", "layout");
+      return { status: "error", code: "left" };
+    }
     if (result.outcome === "sealed") {
       revalidatePath("/judge", "layout");
       revalidatePath("/pt/judge", "layout");
@@ -107,7 +128,7 @@ export async function undoPlacement(formData: FormData) {
   const outcome = await undoStackPlacement(session.user.id, ballotId);
   if (outcome === "closed") redirect("/judge/ballot?error=closed");
   if (outcome === "used") redirect("/judge/ballot?error=undo");
-  if (outcome === "rejected") redirect("/judge/ballot?error=1");
+  if (outcome === "rejected") redirect(await refusedTarget(session.user.id, [ballotId]));
   redirect("/judge/ballot");
 }
 
@@ -116,13 +137,14 @@ export async function saveRanking(formData: FormData) {
   if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const order = String(formData.get("order") ?? "");
-  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect("/judge/ballot?error=1");
+  const ranked = [ballotId, ...(parseRankOrder(order) ?? []).filter((token) => token.kind === "ballot").map((token) => token.id)];
+  if (await judgeMediaRefusesBallot(session.user.id, ballotId)) redirect(await refusedTarget(session.user.id, ranked));
   const jar = await cookies();
   clearLegacyWatch(jar);
   const outcome = await saveRankingOrder(session.user.id, ballotId, order, jar.getAll());
   if (outcome === "saved") redirect("/judge/ballot?sealed=1");
   if (outcome === "closed") redirect("/judge/ballot?error=week");
-  redirect("/judge/ballot?error=1");
+  redirect(await refusedTarget(session.user.id, ranked));
 }
 
 export async function undoComparison(formData: FormData) {
@@ -130,6 +152,6 @@ export async function undoComparison(formData: FormData) {
   if (!session?.user) return redirectToSignIn(await getLocale());
   const ballotId = String(formData.get("ballotId") ?? "");
   const outcome = await undoBallotComparison(session.user.id, ballotId);
-  if (outcome === "rejected") redirect("/judge/ballot?error=1");
+  if (outcome === "rejected") redirect(await refusedTarget(session.user.id, [ballotId]));
   redirect("/judge/ballot");
 }

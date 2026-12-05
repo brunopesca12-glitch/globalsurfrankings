@@ -1,7 +1,18 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
-import { ensureWeeklyQueue, applyBallotComparison, loadRankSession, readWeeklyQueue } from "@/lib/judge-queue";
+import {
+  applyBallotComparison,
+  ensureWeeklyQueue,
+  loadJudgeStack,
+  loadRankSession,
+  readWeeklyQueue,
+  saveRankingOrder,
+  undoStackPlacement,
+  waveLeftJudging,
+} from "@/lib/judge-queue";
+import { headerJudgeCount } from "@/lib/header-judge-count";
+import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
 import { minorWithoutActiveConsent } from "@/lib/judgeable";
 
 // A judging week of its own (51), so waves from other database tests are never in this draw.
@@ -275,5 +286,149 @@ describe.skipIf(!local)("judge queue and a minor's guardian consent, local datab
     await ensureWeeklyQueue(judge.id);
     const kept = await prisma.ballot.findUnique({ where: { id: ballot.id } });
     expect(kept?.status).toBe("SEALED");
+  });
+  async function seal(ballotId: string, place: number) {
+    await prisma!.ballot.update({ where: { id: ballotId }, data: { status: "SEALED", place, sealedAt: SUNDAY } });
+  }
+
+  async function revoke(userId: string) {
+    await prisma!.guardianConsent.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date(SUNDAY.getTime() + 60_000) },
+    });
+  }
+
+  it("S1: refuses to reopen a SEALED placement on a revoked minor's wave, and keeps the SEALED ballot", async () => {
+    if (!prisma) return;
+    const judge = await surfer("undo-judge", "1990-04-04");
+    await wave(judge.athlete!.id, tubeId);
+    const minor = await surfer("undo-minor", "2012-06-15", { minor: true, consent: true });
+    const minorWave = await wave(minor.athlete!.id);
+    await ensureWeeklyQueue(judge.id);
+    const ballot = (await openFor(judge.id, minorWave.id))!;
+    await seal(ballot.id, 1);
+
+    // Control: with the consent active the same undo is accepted (so the refusal below is the filter).
+    expect(await undoStackPlacement(judge.id, ballot.id)).toBe("undone");
+    expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.status).toBe("OPEN");
+    await seal(ballot.id, 1);
+
+    await revoke(minor.id);
+    expect(await undoStackPlacement(judge.id, ballot.id)).toBe("rejected");
+    const kept = await prisma.ballot.findUnique({ where: { id: ballot.id } });
+    expect(kept?.status).toBe("SEALED");
+    expect(kept?.place).toBe(1);
+    expect(kept?.reversalCount).toBe(1);
+
+    // The next queue read does not delete it either, because it was never reopened.
+    await ensureWeeklyQueue(judge.id);
+    expect((await prisma.ballot.findUnique({ where: { id: ballot.id } }))?.status).toBe("SEALED");
+  });
+
+  it("S2: the header count drops the revoked minor's wave at once and matches the desk", async () => {
+    if (!prisma) return;
+    const judge = await surfer("header-judge", "1990-04-04");
+    await wave(judge.athlete!.id, tubeId);
+    const minor = await surfer("header-minor", "2012-06-15", { minor: true, consent: true });
+    const minorWave = await wave(minor.athlete!.id);
+    const grown = await surfer("header-adult", "1991-01-01");
+    const adultWave = await wave(grown.athlete!.id);
+    // Turned 18 today: no longer a minor, counted even though they signed up as one and have no consent row.
+    const former = await surfer("header-former", "2008-12-20", { minor: true });
+    const formerWave = await wave(former.athlete!.id);
+
+    await ensureWeeklyQueue(judge.id);
+    expect(await headerJudgeCount(judge.id, SUNDAY)).toBe(3);
+    expect((await readWeeklyQueue(judge.id)).open).toBe(3);
+
+    await revoke(minor.id);
+    expect(await openFor(judge.id, minorWave.id)).not.toBeNull(); // not swept yet: the header must not wait for the sweep
+    expect(await headerJudgeCount(judge.id, SUNDAY)).toBe(2);
+    expect((await readWeeklyQueue(judge.id)).open).toBe(2);
+    expect(await openFor(judge.id, adultWave.id)).not.toBeNull();
+    expect(await openFor(judge.id, formerWave.id)).not.toBeNull();
+
+    // A minor who never had a consent is not counted either, even with a ballot forced onto the judge.
+    const bare = await surfer("header-bare", "2012-06-15", { minor: true });
+    const bareWave = await wave(bare.athlete!.id);
+    await prisma.ballot.create({
+      data: {
+        userId: judge.id,
+        entryId: bareWave.id,
+        college: "RANKED",
+        isoYear: WEEK.isoYear,
+        isoWeek: WEEK.isoWeek,
+        boardEntryIds: [],
+        lo: 0,
+        hi: 0,
+      },
+    });
+    expect(await headerJudgeCount(judge.id, SUNDAY)).toBe(2);
+  });
+
+  it("S3: a revoked minor's wave leaves the ranking list and the stack, OPEN and SEALED, and no ballot is deleted", async () => {
+    if (!prisma) return;
+    const judge = await surfer("hide-judge", "1990-04-04");
+    await wave(judge.athlete!.id, tubeId);
+    const minor = await surfer("hide-minor", "2012-06-15", { minor: true, consent: true });
+    const minorWave = await wave(minor.athlete!.id);
+    const adults = await Promise.all(["a", "b", "c"].map((n) => surfer(`hide-adult-${n}`, "1991-01-01")));
+    const adultWaves = await Promise.all(adults.map((person) => wave(person.athlete!.id)));
+
+    await ensureWeeklyQueue(judge.id);
+    const minorBallot = (await openFor(judge.id, minorWave.id))!;
+    const sealedAdult = (await openFor(judge.id, adultWaves[0]!.id))!;
+    const anchor = (await openFor(judge.id, adultWaves[1]!.id))!;
+    await seal(minorBallot.id, 1);
+    await seal(sealedAdult.id, 2);
+
+    const before = await loadRankSession(judge.id, anchor.id);
+    expect(before?.cards.some((card) => card.src.endsWith(minorWave.id))).toBe(true);
+    expect((await loadJudgeStack(judge.id, anchor.id))?.tiles.map((tile) => tile.entryId)).toContain(minorWave.id);
+
+    await revoke(minor.id);
+    const after = await loadRankSession(judge.id, anchor.id);
+    expect(after?.cards.some((card) => card.src.endsWith(minorWave.id))).toBe(false);
+    expect(after?.cards.some((card) => card.src.endsWith(adultWaves[0]!.id))).toBe(true);
+    expect(after?.already).toBe(1);
+    const stack = await loadJudgeStack(judge.id, anchor.id);
+    expect(stack?.tiles.map((tile) => tile.entryId)).toEqual([adultWaves[0]!.id]);
+
+    // Hidden, not deleted.
+    expect((await prisma.ballot.findUnique({ where: { id: minorBallot.id } }))?.status).toBe("SEALED");
+
+    // A ranking save that names the hidden SEALED ballot is refused and changes nothing.
+    const jar = new Map<string, string>();
+    const watchJar: WatchJar = {
+      get: (name) => (jar.has(name) ? { value: jar.get(name)! } : undefined),
+      getAll: () => [...jar.entries()].map(([name, value]) => ({ name, value })),
+      set: (name, value) => {
+        if (!value) jar.delete(name);
+        else jar.set(name, value);
+      },
+    };
+    const servedAt = SUNDAY.getTime() - 20_000;
+    for (const row of [sealedAdult, anchor]) {
+      rememberWatch(watchJar, { userId: judge.id, ballotId: row.id, entryId: row.entryId, secret: watchSecret(), now: servedAt });
+    }
+    const order = [`b:${minorBallot.id}`, `b:${sealedAdult.id}`, `b:${anchor.id}`].join(",");
+    expect(await saveRankingOrder(judge.id, anchor.id, order, watchJar.getAll(), SUNDAY.getTime())).toBe("rejected");
+    const untouched = await prisma.ballot.findUnique({ where: { id: minorBallot.id } });
+    expect(untouched?.status).toBe("SEALED");
+    expect(untouched?.place).toBe(1);
+  });
+
+  it("waveLeftJudging tells a revoked wave and a missing ballot from a live one", async () => {
+    if (!prisma) return;
+    const judge = await surfer("left-judge", "1990-04-04");
+    await wave(judge.athlete!.id, tubeId);
+    const minor = await surfer("left-minor", "2012-06-15", { minor: true, consent: true });
+    const minorWave = await wave(minor.athlete!.id);
+    await ensureWeeklyQueue(judge.id);
+    const ballot = (await openFor(judge.id, minorWave.id))!;
+    expect(await waveLeftJudging(judge.id, ballot.id)).toBe(false);
+    await revoke(minor.id);
+    expect(await waveLeftJudging(judge.id, ballot.id)).toBe(true);
+    expect(await waveLeftJudging(judge.id, "no-such-ballot")).toBe(true);
   });
 });

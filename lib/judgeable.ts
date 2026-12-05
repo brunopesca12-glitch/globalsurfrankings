@@ -34,10 +34,12 @@ export function canSubmitOpenBallot(ballot: { status: string; entryStatus: strin
  * definition the code already uses everywhere: a GuardianConsent row with revokedAt null
  * (lib/monday.ts, app/actions/profile.ts, app/actions/entry.ts, app/actions/guardian.ts).
  */
+export const ACTIVE_CONSENT_SELECT = { where: { revokedAt: null }, select: { id: true }, take: 1 } as const;
+
 export const MINOR_CONSENT_SELECT = {
   select: {
     birthDate: true,
-    user: { select: { guardianConsents: { where: { revokedAt: null }, select: { id: true }, take: 1 } } },
+    user: { select: { guardianConsents: ACTIVE_CONSENT_SELECT } },
   },
 } as const;
 

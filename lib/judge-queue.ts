@@ -580,12 +580,15 @@ export async function loadJudgeStack(userId: string, ballotId: string) {
       },
     },
     orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
-    select: { entryId: true },
+    select: { entryId: true, entry: { select: { athlete: MINOR_CONSENT_SELECT } } },
   });
+  // A sealed wave by a minor without an active guardian consent is not shown. Its ballot stays.
+  const today = saoPauloToday();
+  const visible = sealed.filter((row) => !minorWithoutActiveConsent(row.entry.athlete, today));
   return {
     event: eventTitle(ballot.entry.theme.slug, ballot.entry.theme.name),
     edition: editionLine(ballot.entry.category, ballot.entry.sex),
-    tiles: sealed.map((row, index) => ({ rank: index + 1, entryId: row.entryId })),
+    tiles: visible.map((row, index) => ({ rank: index + 1, entryId: row.entryId })),
   };
 }
 
@@ -723,9 +726,12 @@ export async function undoStackPlacement(
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "SEALED" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, athlete: MINOR_CONSENT_SELECT } } },
       });
       if (!ballot || !isJudgeableEntryStatus(ballot.entry.status)) return "rejected";
+      // The wave of a minor without an active guardian consent cannot be reopened. Reopening it
+      // would hand it to the next queue sweep, which deletes OPEN ballots. The SEALED ballot stays.
+      if (minorWithoutActiveConsent(ballot.entry.athlete, saoPauloToday())) return "rejected";
       const sealed = await tx.ballot.findMany({
         where: {
           userId,
@@ -792,6 +798,19 @@ export async function undoBallotComparison(userId: string, ballotId: string): Pr
   } catch {
     return "rejected";
   }
+}
+
+/**
+ * True when this judge's ballot is gone, or its wave left judging because its minor surfer has no
+ * active guardian consent. Read-only: used to tell the judge why a save was refused.
+ */
+export async function waveLeftJudging(userId: string, ballotId: string): Promise<boolean> {
+  const ballot = await prisma.ballot.findFirst({
+    where: { id: ballotId, userId },
+    select: { entry: { select: { athlete: MINOR_CONSENT_SELECT } } },
+  });
+  if (!ballot) return true;
+  return minorWithoutActiveConsent(ballot.entry.athlete, saoPauloToday());
 }
 
 async function ballotStillAllowed(userId: string, ballotId: string): Promise<boolean> {
@@ -906,7 +925,8 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
   const shown = ballots.filter(
     (row) =>
       entryInOpenJudgingWeek(row.entry, now) &&
-      !(row.status === "OPEN" && minorWithoutActiveConsent(row.entry.athlete, today)),
+      // OPEN and SEALED alike: the wave is not in the list and cannot be played. Nothing is deleted here.
+      !minorWithoutActiveConsent(row.entry.athlete, today),
   );
   const open = shown
     .filter((row) => row.status === "OPEN")

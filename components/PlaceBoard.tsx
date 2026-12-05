@@ -11,7 +11,9 @@ import type { Locale } from "@/lib/locale-path";
 import {
   alignedFloorFrom,
   confirmGate,
+  deskHref,
   floorFromRemaining,
+  LEFT_JUDGING_MS,
   PLACE_IDLE,
   placeErrorMessage,
   recheckHref,
@@ -90,6 +92,8 @@ export function PlaceBoard({
   const stillSaving = pending && saveStage === "still";
   const navigating = state.status === "sealed" || state.status === "signin";
   const unconfirmed = !navigating && (timedOut || saveUnconfirmed(state));
+  // The wave left judging while this screen was open. There is nothing to retry.
+  const gone = state.status === "error" && state.code === "left";
 
   function neighborIdsFor(place: number): ("above" | "below")[] {
     const ids: ("above" | "below")[] = [];
@@ -137,8 +141,12 @@ export function PlaceBoard({
       const at = Date.now();
       setServerFloorFrom(floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at));
       setNow(at);
+    } else if (state.status === "error" && state.code === "left") {
+      // A plain timer, outside the action (GD-45 N1): show the message, then load the refreshed desk.
+      const timer = window.setTimeout(() => window.location.assign(deskHref(locale)), LEFT_JUDGING_MS);
+      return () => window.clearTimeout(timer);
     }
-  }, [state]);
+  }, [state, locale]);
 
   // Bring the neighbors up under the new wave. Never scroll the new wave out of sight:
   // it is sticky, so the panel stops just below it.
@@ -189,6 +197,7 @@ export function PlaceBoard({
       newWaveCounting: incomingCounting,
       stillSaving,
       unconfirmed,
+      gone,
     },
     locale,
   );

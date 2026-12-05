@@ -7,6 +7,8 @@ import { RewatchSequence } from "@/components/RewatchSequence";
 import {
   COMPLETION_COPY,
   confirmGate,
+  deskHref,
+  LEFT_JUDGING_MS,
   dutyJustCompleted,
   alignedFloorFrom,
   floorFromRemaining,
@@ -406,5 +408,36 @@ describe("a save that never answers (GD-45 A1)", () => {
     expect(wrapper).toContain("sealedAtPlace(userId, ballotId, place)");
     expect(wrapper).toContain('status: "SEALED", place');
     expect(wrapper).not.toMatch(/\.(update|create|delete|upsert)/);
+  });
+});
+
+describe("a wave that left judging (S5)", () => {
+  it("has its own message, never 'Try again', and an Opening line in both languages", () => {
+    expect(placeErrorMessage("left", "en")).toBe("This wave is no longer in judging, so nothing was saved.");
+    expect(placeErrorMessage("left", "pt")).toBe("Esta onda saiu do julgamento, então nada foi salvo.");
+    expect(saveUnconfirmed({ status: "error", code: "left" })).toBe(false);
+  });
+
+  it("disables Confirm and says the next wave is opening", () => {
+    const base = {
+      pending: false,
+      navigating: false,
+      watchedNew: true,
+      needAbove: false,
+      needBelow: false,
+      watchedAbove: true,
+      watchedBelow: true,
+      secondsLeft: 0,
+      confirmLabel: "Confirm",
+    };
+    expect(confirmGate({ ...base, gone: true }, "en")).toEqual({ disabled: true, label: "Confirm", reason: "Opening your next wave…" });
+    expect(confirmGate({ ...base, gone: true }, "pt").reason).toBe("Abrindo a sua próxima onda…");
+    expect(confirmGate(base, "en").disabled).toBe(false);
+  });
+
+  it("opens the desk on the same language and waits long enough to read", () => {
+    expect(deskHref("en")).toBe("/judge/ballot");
+    expect(deskHref("pt")).toBe("/pt/judge/ballot");
+    expect(LEFT_JUDGING_MS).toBeGreaterThanOrEqual(2_000);
   });
 });

@@ -10,7 +10,7 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
  * remaining ms and the button goes back to "Watch X more s" / "Assista mais X s".
  */
 
-export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout";
+export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout" | "left";
 
 export type PlaceState =
   | { status: "idle" }
@@ -44,6 +44,8 @@ const COPY = {
     watch: "Watch the clip for 10 seconds, then confirm this place.",
     week: "Judging for that week closed on Sunday at 23:59 UTC−03.",
     notSaved: "That place was not saved. Try again.",
+    left: "This wave is no longer in judging, so nothing was saved.",
+    leftOpening: "Opening your next wave…",
     network: "The connection dropped. We could not confirm that the place was saved.",
     timeout: "We could not confirm that the place was saved.",
     retry: "Try again",
@@ -63,6 +65,8 @@ const COPY = {
     watch: "Assista o clipe por 10 segundos e depois confirme este lugar.",
     week: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
     notSaved: "Esse lugar não foi salvo. Tente de novo.",
+    left: "Esta onda saiu do julgamento, então nada foi salvo.",
+    leftOpening: "Abrindo a sua próxima onda…",
     network: "A conexão caiu. Não confirmamos o salvamento do lugar.",
     timeout: "Não confirmamos o salvamento.",
     retry: "Tentar de novo",
@@ -97,6 +101,14 @@ export const SAVE_TIMEOUT_MS = 20_000;
 /** The error codes whose save may have been recorded anyway. Their retry reloads state first. */
 export function saveUnconfirmed(state: PlaceState): boolean {
   return state.status === "error" && (state.code === "timeout" || state.code === "network");
+}
+
+/** How long the "wave left judging" message stays before the screen loads the refreshed desk. */
+export const LEFT_JUDGING_MS = 2_500;
+
+/** The desk to open when the wave left judging. /pt stays on /pt. */
+export function deskHref(locale: Locale): string {
+  return locale === "pt" ? "/pt/judge/ballot" : "/judge/ballot";
 }
 
 /**
@@ -197,10 +209,13 @@ export function confirmGate(
     stillSaving?: boolean;
     /** The last save never answered or the connection dropped; a retry reloads state first. Default false. */
     unconfirmed?: boolean;
+    /** The server said the wave left judging. Nothing can be confirmed; the screen is moving on. Default false. */
+    gone?: boolean;
   },
   locale: Locale,
 ): ConfirmGate {
   const t = COPY[locale];
+  if (input.gone) return { disabled: true, label: input.confirmLabel, reason: t.leftOpening };
   if (input.navigating) return { disabled: true, label: t.saving, reason: t.saved };
   if (input.pending) return { disabled: true, label: t.saving, reason: input.stillSaving ? t.stillSaving : t.saving };
   // A second save would queue behind the one that never answered. The retry button reloads state instead.
