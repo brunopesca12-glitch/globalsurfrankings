@@ -92,8 +92,8 @@ describe("constitution public copy", () => {
     expect(pool?.name).toBe("Pool Ride");
     expect(pool?.namePt).toBe("Pool Ride");
     expect(pool?.note).toBe("Pool rides only.");
-    expect(copy("en").enterLead).toContain("Pool Ride counts as its own modality.");
-    expect(copy("pt").enterLead).toContain("Pool Ride conta como a própria modalidade.");
+    expect(copy("en").enterLead).toContain("Pool Ride, filmed only in a wave pool, is its own modality.");
+    expect(copy("pt").enterLead).toContain("Pool Ride, gravada só em piscina de ondas, é uma modalidade própria.");
     expect(copy("en").hashboards).toBe("Sub-rankings");
     expect(copy("pt").hashboards).toBe("Sub-rankings");
   });

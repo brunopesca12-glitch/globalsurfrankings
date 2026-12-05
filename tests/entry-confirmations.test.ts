@@ -53,7 +53,7 @@ function formHtml(locale: "en" | "pt", privateUpload = false, minor = false): st
     createElement(EntryForm, {
       themes: [theme],
       usedSlugs: [],
-      poolChoiceLabel: locale === "pt" ? "Piscina" : "Pool",
+      poolChoiceLabel: locale === "pt" ? "Piscina de ondas" : "Wave pool",
       locale,
       privateUpload,
       minor,

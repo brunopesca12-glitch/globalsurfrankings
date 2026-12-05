@@ -573,19 +573,20 @@ export function EntryForm({
             : `You already entered a wave in ${selected.name} this week.`}
         </p>
       ) : null}
-      <p className="font-serif text-lg leading-none">1</p>
+      <p className="font-serif text-lg leading-none">{t.stepOne}</p>
       <label className="block text-sm">
-        {locale === "pt" ? "Modalidade na sua divisão" : "Title in your division"}
+        {t.modality}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>
               {theme.name}
-              {theme.poolOnly ? (locale === "pt" ? " · piscina" : " · pool") : ""}
+              {theme.poolOnly ? (locale === "pt" ? " · só piscina de ondas" : " · wave pool only") : ""}
               {theme.oceanOnly ? (locale === "pt" ? " · só oceano" : " · ocean only") : ""}
               {usedSlugs.includes(theme.slug) ? (locale === "pt" ? " · inscrita nesta semana" : " · entered this week") : ""}
             </option>
           ))}
         </select>
+        <span className="mt-1 block text-xs text-ink/60">{t.modalityHelp}</span>
         {theme === BIG_WAVE_SLUG ? (
           <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
         ) : null}
@@ -625,7 +626,7 @@ export function EntryForm({
           {poolChoiceLabel}
         </label>
       </fieldset>
-      <p className="font-serif text-lg leading-none">2</p>
+      <p className="font-serif text-lg leading-none">{t.stepTwo}</p>
       <label className="block text-sm">
         {t.videoFile}
         <input
@@ -647,13 +648,13 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV, até" : "MP4, WebM, or MOV, up to"} {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV." : "MP4, WebM or MOV."} {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
-        {locale === "pt" ? t.breakName : "Break"}
+        {t.breakName}
         <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
       </label>
-      <p className="font-serif text-lg leading-none">3</p>
+      <p className="font-serif text-lg leading-none">{t.stepThree}</p>
       <DeclarationBox locale={locale} minor={minor} />
       {uploading ? (
         <div>
@@ -683,7 +684,17 @@ export function EntryForm({
         </button>
       ) : (
         <button className={`${button} min-h-12 w-full text-base`} type="submit" disabled={busy || fileBlocked || themes.length === 0}>
-          {busy ? t.checking : t.enterWave}
+          {uploading
+            ? progress == null
+              ? locale === "pt"
+                ? "Enviando…"
+                : "Uploading…"
+              : locale === "pt"
+                ? `Enviando ${progress}%`
+                : `Uploading ${progress}%`
+            : pending
+              ? t.checking
+              : t.enterWave}
         </button>
       )}
       {afterStepOne}

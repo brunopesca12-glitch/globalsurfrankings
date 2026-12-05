@@ -77,7 +77,7 @@ export default async function EnterPage() {
   const closeAt = submissionClose(week.isoYear, week.isoWeek).toISOString();
   const facts = [
     { icon: "wave", text: t.oneWaveWeek },
-    { icon: "video", text: t.recordLimit },
+    { icon: "video", text: `${t.recordLimit} ${uploadLimitLabel(uploadLimit)}` },
     { icon: "week", text: weekCloseSentence(locale) },
   ] as const;
 
@@ -100,9 +100,8 @@ export default async function EnterPage() {
         <summary className="cursor-pointer text-ink">{t.details}</summary>
         <p className="mt-2">
           {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}.{" "}
-          {locale === "pt"
-            ? "Semana atual: as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte."
-            : "Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week."}{" "}
+          {locale === "pt" ? "Semana atual: " : "Current week: "}
+          {weekCloseSentence(locale)}{" "}
           <time dateTime={weekCode}>{weekCode}</time>.
         </p>
       </details>
@@ -110,14 +109,14 @@ export default async function EnterPage() {
         <EntryForm
           themes={themeOptions}
           usedSlugs={usedSlugs}
-          poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
+          poolChoiceLabel={locale === "pt" ? "Piscina de ondas" : "Wave pool"}
           blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
           locale={locale}
           minor={access.band != null && bandNeedsGuardian(access.band)}
           afterStepOne={
             <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
-              <span className="font-serif text-lg">{t.judge}</span>
+              <span className="font-serif text-lg">{t.judgeDutyTitle}</span>
               <span className="text-ink/70">{shownJudgeCount(queue) === 1 ? t.leftOne : `${shownJudgeCount(queue)} ${t.leftMany}`}</span>
               {queue.open > 0 ? (
                 <Link href="/judge/ballot" className="text-ocean">
