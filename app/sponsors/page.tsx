@@ -33,7 +33,7 @@ export default function SponsorsPage() {
           <p>
             Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free.
           </p>
-          <p>Season One has no sponsor. Nothing here is an offer. There is no price, placement or exclusivity.
+          <p>Season One has no sponsor. This page is not an offer and creates no commitment on either side. There is no price, placement or exclusivity.
           </p>
         </div>
       </section>

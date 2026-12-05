@@ -89,7 +89,7 @@ export function PtTerms() {
         </p>
         <p>
           Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos
-          e leva a um banimento de um ano. A GSR pode recusar o envio, removê-lo e encerrar a conta. Um surfista ou juiz
+          e leva a um banimento de um ano. A onda e os seus pontos são anulados. A GSR pode recusar o envio e removê-lo. Um surfista ou juiz
           autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos essa denúncia.
         </p>
         <p>

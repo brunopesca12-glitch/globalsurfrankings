@@ -63,7 +63,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How is my division chosen?",
-        a: `Age on ${longDate(SEASON_ONE.ageAsOf)}. Under 40 is Open. 40 or older is Masters 40+. Each is men's and women's. There is no Junior division. You cannot change the date of birth.`,
+        a: `Your division is set by your age on ${longDate(SEASON_ONE.ageAsOf)}. You must be 13 or older on the day you submit the wave (18 or older for Onda Grande).`,
       },
       {
         q: "I am 13 to 17, or under 13.",

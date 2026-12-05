@@ -3,11 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { auth } from "@/lib/auth";
-import { bandNeedsGuardian } from "@/lib/age";
+import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
-import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
+import { SEASON_ONE } from "@/lib/seasons";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { shownJudgeCount } from "@/lib/entry-hold";
@@ -47,7 +47,7 @@ export default async function EnterPage() {
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
   const now = new Date();
-  const today = utcCalendarDay(now);
+  const today = saoPauloToday(now);
   const themes = visibleModalities(
     themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
@@ -110,7 +110,7 @@ export default async function EnterPage() {
         <EntryForm
           themes={themeOptions}
           usedSlugs={usedSlugs}
-          poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
+          poolChoiceLabel={locale === "pt" ? "Piscina de ondas" : "Wave pool"}
           blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
           locale={locale}
