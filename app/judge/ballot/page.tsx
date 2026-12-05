@@ -15,6 +15,9 @@ import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COMPLETION_COPY, dutyJustCompleted, placeErrorMessage } from "@/lib/place-confirm";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
+import { judgeUser } from "@/lib/judge-user";
+import { headerJudgeCount } from "@/lib/header-judge-count";
+import { JudgePendingSync } from "@/components/JudgeBadge";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
 import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
@@ -34,15 +37,19 @@ export default async function BallotPage({
   if (!session?.user) return redirectToSignIn(locale);
   // Same fields /judge already reads. That page explains a closed or suspended
   // account; this screen only sends them there, with the /pt prefix kept.
-  const account = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true },
-  });
+  const account = await judgeUser(session.user.id);
   if (!account) return redirectToSignIn(locale);
   if (account.bannedAt || account.suspendedAt) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
-  const queue = await ensureWeeklyQueue(session.user.id);
+  // Independent reads, one round trip together instead of one after the other.
+  const [queue, waves] = await Promise.all([
+    ensureWeeklyQueue(session.user.id),
+    prisma.entry.findMany({
+      where: { athlete: { userId: session.user.id } },
+      select: { isoYear: true, isoWeek: true },
+    }),
+  ]);
   if (!queue.college) redirect(judgeSectionRedirect(locale));
   if (!queue.onboarded) redirect(judgeWelcomeRedirect(locale));
   const saveError =
@@ -62,10 +69,10 @@ export default async function BallotPage({
       </p>
     ) : null;
 
-  const waves = await prisma.entry.findMany({
-    where: { athlete: { userId: session.user.id } },
-    select: { isoYear: true, isoWeek: true },
-  });
+  // The header badge is in the root layout, which an in-app navigation does not re-render.
+  // Every render of this page sends it the fresh count, with the header's own query
+  // (headerJudgeCount), started now so it overlaps the reads below.
+  const pendingCount = headerJudgeCount(session.user.id).catch(() => null);
   const hasWave = hasEntryThisWeek(waves);
   const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
 
@@ -100,6 +107,7 @@ export default async function BallotPage({
       const c = COMPLETION_COPY[locale];
       return (
         <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16" data-testid="duty-complete">
+          <JudgePendingSync count={await pendingCount} />
           <p className="text-xs uppercase tracking-[0.22em] text-gold" role="status">
             {counter}
           </p>
@@ -134,6 +142,7 @@ export default async function BallotPage({
     }
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
+        <JudgePendingSync count={await pendingCount} />
         <h1 className="font-serif text-5xl">{t.placed}</h1>
         <p className="mt-4 text-lg text-ink/75" role="status">
           {counter}
@@ -166,7 +175,12 @@ export default async function BallotPage({
   }
 
   if (!queue.ballot) {
-    return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
+    return (
+      <>
+        <JudgePendingSync count={await pendingCount} />
+        <EmptyList saveError={saveError} counter={counter} locale={locale} />
+      </>
+    );
   }
 
   const [ranking, stack] = await Promise.all([
@@ -174,11 +188,17 @@ export default async function BallotPage({
     loadJudgeStack(session.user.id, queue.ballot.id),
   ]);
   if (!stack) {
-    return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
+    return (
+      <>
+        <JudgePendingSync count={await pendingCount} />
+        <EmptyList saveError={saveError} counter={counter} locale={locale} />
+      </>
+    );
   }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
+      <JudgePendingSync count={await pendingCount} />
       {saveError}
       {minorQueueNotice(judgeAccessSecret(), ranking?.minorCount ?? 0) ? (
         <p className="mb-4 border border-line bg-white px-3 py-3 text-sm" role="status">

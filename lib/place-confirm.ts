@@ -144,6 +144,36 @@ export function startSaveWatch(
   };
 }
 
+/** How long the in-app move to the saved screen may take before a full page load takes over. */
+export const SOFT_LEAVE_FALLBACK_MS = 8_000;
+
+/**
+ * After a seal: open the saved screen with an in-app navigation (only the page is rendered;
+ * no new document, no new header/layout render, no re-hydration). If it has not landed after
+ * `fallbackMs` (this board is still mounted), load the page the old way. The returned cleanup
+ * runs when the saved screen replaces this board, which cancels the fallback.
+ */
+export function leaveAfterSeal(
+  href: string,
+  soft: (href: string) => void,
+  hard: (href: string) => void,
+  fallbackMs = SOFT_LEAVE_FALLBACK_MS,
+): () => void {
+  let left = false;
+  const timer = setTimeout(() => {
+    left = true;
+    hard(href);
+  }, fallbackMs);
+  try {
+    soft(href);
+  } catch {
+    clearTimeout(timer);
+    if (!left) hard(href);
+    return () => undefined;
+  }
+  return () => clearTimeout(timer);
+}
+
 /** Whole seconds still to watch. 0 when the floor has passed. */
 export function secondsLeft(startedAt: number | null, now: number, floorMs = WATCH_FLOOR_MS): number {
   if (startedAt == null) return Math.ceil(floorMs / 1000);

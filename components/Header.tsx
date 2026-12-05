@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
+import { JudgeBadge } from "@/components/JudgeBadge";
 import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
 import { NavLink } from "@/components/NavLink";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -70,6 +72,17 @@ function navLabel(href: (typeof HEADER_LINKS)[number]["href"], locale: "en" | "p
   return href === "/judge" && pending > 0 ? `${label} (${pending})` : label;
 }
 
+/** Nav label (desktop and bottom bar). For /judge the count is a client badge, so a judging page can refresh it. */
+function liveLabel(href: (typeof HEADER_LINKS)[number]["href"], locale: "en" | "pt", pending: number): ReactNode {
+  if (href !== "/judge") return navLabel(href, locale, pending);
+  return (
+    <>
+      {navLabel(href, locale, 0)}
+      <JudgeBadge initial={pending} />
+    </>
+  );
+}
+
 const deskIdle = "text-[#59636a]";
 const deskOn = "border-b-2 border-[#3f6b00] font-semibold text-[#0b0d0e]";
 const barIdle = "text-[#59636a]";
@@ -106,7 +119,7 @@ export async function Header() {
                   name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : link.href === "/judge" ? "scale" : "help"}
                   className="h-[17px] w-[17px]"
                 />
-                {navLabel(link.href, locale, pending)}
+                {liveLabel(link.href, locale, pending)}
               </NavLink>
             ))}
           </nav>
@@ -219,7 +232,7 @@ export async function Header() {
                 name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : "scale"}
                 className="h-[22px] w-[22px]"
               />
-              {navLabel(link.href, locale, pending)}
+              {liveLabel(link.href, locale, pending)}
             </NavLink>
           ))}
           <NavLink
