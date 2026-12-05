@@ -17,6 +17,7 @@ import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
 import { directJudgePath, landingPath } from "@/lib/login-destination";
+import { timed, type PhaseLog } from "@/lib/phase-log";
 
 import { slugify } from "@/lib/slug";
 import {
@@ -92,6 +93,10 @@ async function signInAccount(
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
+  return timed("login", (log) => loginTimed(formData, log));
+}
+
+async function loginTimed(formData: FormData, log: PhaseLog): Promise<FormState> {
   const parsed = credentials.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -103,6 +108,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     where: { email },
     select: { id: true, bannedAt: true, passwordHash: true, accountStatus: true },
   });
+  log.mark("lookup");
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
     if (matches) return { error: "This account is closed." };
@@ -113,6 +119,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
       ? "/guardian"
       : safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
   const redirectTo = await signedInDestination(existing, requested);
+  log.mark("destination");
   return signInAccount(email, parsed.data.password, redirectTo);
 }
 
@@ -137,6 +144,10 @@ async function uniqueSlug(name: string): Promise<string> {
 }
 
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
+  return timed("register", (log) => registerTimed(formData, log));
+}
+
+async function registerTimed(formData: FormData, log: PhaseLog): Promise<FormState> {
   const parsed = signup.safeParse({
     displayName: formData.get("displayName"),
     email: formData.get("email"),
@@ -212,7 +223,9 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     return { ...signedIn, values: signupFieldValues(formData) };
   }
 
+  log.mark("checks");
   const passwordHash = await hash(parsed.data.password, 10);
+  log.mark("hash");
   try {
     if (decision.pending) {
       // Terms: edition, country, and city are not kept until the guardian accepts.
@@ -282,6 +295,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     throw error;
   }
 
+  log.mark("create");
   const created = await signInAccount(
     email,
     parsed.data.password,

@@ -19,18 +19,22 @@ import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } fro
 import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { timed, type PhaseLog } from "@/lib/phase-log";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: copy(await getLocale()).placeTheWave };
 }
 
-export default async function BallotPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ sealed?: string; error?: string; place?: string; recheck?: string }>;
-}) {
+type BallotSearch = Promise<{ sealed?: string; error?: string; place?: string; recheck?: string }>;
+
+export default async function BallotPage({ searchParams }: { searchParams: BallotSearch }) {
+  return timed("judge/ballot", (log) => renderBallot(searchParams, log));
+}
+
+async function renderBallot(searchParams: BallotSearch, log: PhaseLog) {
   const session = await auth();
   const locale = await getLocale();
+  log.mark("auth");
   if (!session?.user) return redirectToSignIn(locale);
   // Same fields /judge already reads. That page explains a closed or suspended
   // account; this screen only sends them there, with the /pt prefix kept.
@@ -38,11 +42,13 @@ export default async function BallotPage({
     where: { id: session.user.id },
     select: { bannedAt: true, suspendedAt: true },
   });
+  log.mark("account");
   if (!account) return redirectToSignIn(locale);
   if (account.bannedAt || account.suspendedAt) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
+  log.mark("queue");
   if (!queue.college) redirect(judgeSectionRedirect(locale));
   if (!queue.onboarded) redirect(judgeWelcomeRedirect(locale));
   const saveError =
@@ -64,6 +70,7 @@ export default async function BallotPage({
     where: { athlete: { userId: session.user.id } },
     select: { isoYear: true, isoWeek: true },
   });
+  log.mark("waves");
   const hasWave = hasEntryThisWeek(waves);
   const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
 
@@ -80,6 +87,8 @@ export default async function BallotPage({
       orderBy: { sealedAt: "desc" },
       select: { id: true, place: true, reversalCount: true, sealedAt: true },
     });
+    log.mark("sealedRead");
+    log.outcome("sealed");
     const place = latest?.place ?? Number(query.place);
     const undoOpen =
       latest != null &&
@@ -171,6 +180,7 @@ export default async function BallotPage({
     loadRankSession(session.user.id, queue.ballot.id),
     loadJudgeStack(session.user.id, queue.ballot.id),
   ]);
+  log.mark("stack");
   if (!stack) {
     return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
   }

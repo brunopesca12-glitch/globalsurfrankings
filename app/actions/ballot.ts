@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
+import { phaseLog } from "@/lib/phase-log";
 import { placeOutcomeState, type PlaceState } from "@/lib/place-confirm";
 import { applyBallotComparison, placeOnStack, placeOnStackResult, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
 
@@ -65,10 +66,13 @@ export async function placeWave(formData: FormData) {
  */
 export async function placeWaveState(_previous: PlaceState, formData: FormData): Promise<PlaceState> {
   let locale: "en" | "pt" = "en";
+  const log = phaseLog("placeWaveState");
   try {
     locale = await getLocale();
     const session = await auth();
+    log.mark("auth");
     if (!session?.user) {
+      log.outcome("signin");
       const jar = await cookies();
       const head = await headers();
       const path = signInHref({
@@ -80,10 +84,17 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     }
     const ballotId = String(formData.get("ballotId") ?? "");
     const place = Number(formData.get("place"));
-    if (await judgeMediaRefusesBallot(session.user.id, ballotId)) return { status: "error", code: "notSaved" };
+    const refused = await judgeMediaRefusesBallot(session.user.id, ballotId);
+    log.mark("mediaGuard");
+    if (refused) {
+      log.outcome("refused");
+      return { status: "error", code: "notSaved" };
+    }
     const jar = await cookies();
     clearLegacyWatch(jar);
     const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
+    log.mark("place");
+    log.outcome(result.outcome);
     if (result.outcome === "sealed") {
       revalidatePath("/judge", "layout");
       revalidatePath("/pt/judge", "layout");
@@ -96,7 +107,10 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     );
   } catch (error) {
     console.error("placeWaveState failed", error instanceof Error ? error.message : error);
+    log.outcome("error");
     return { status: "error", code: "notSaved" };
+  } finally {
+    log.done();
   }
 }
 
