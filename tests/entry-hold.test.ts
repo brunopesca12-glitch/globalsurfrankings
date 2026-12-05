@@ -10,6 +10,7 @@ import {
   NO_WAVES_RELEASED,
   placementsInWeek,
   isDutyPoolWave,
+  dutyPoolAvailability,
   resolveStickyHolds,
   summarizeDuty,
   WEEKLY_DUTY,
@@ -396,13 +397,89 @@ describe("the judging-duty pool uses the same guardian rule as the queue", () =>
     expect(dutyForPool(pool)).toEqual({ remaining: 1, waived: false });
   });
 
-  it("loadStickyHoldStates reads consent facts and filters the pool with the shared helper", () => {
+  it("loadStickyHoldStates reads consent history so a re-grant cannot erase a prior revoke", () => {
     const source = readFileSync("lib/entry-hold.ts", "utf8");
     const start = source.indexOf("async function loadStickyHoldStates");
     const body = source.slice(start);
     expect(source).toContain("from \"@/lib/judgeable\"");
-    expect(body).toContain("athlete: MINOR_CONSENT_SELECT");
-    expect(body).toContain("isDutyPoolWave(entry.athlete, today)");
+    expect(body).toContain("select: { createdAt: true, revokedAt: true }");
+    expect(body).toContain("dutyPoolAvailability(entry.athlete, today)");
     expect(readFileSync("lib/judgeable.ts", "utf8")).toContain("export function minorWithoutActiveConsent");
+  });
+
+  it("a waived wave stays released after consent is re-granted, and a new duty counts the minor again", () => {
+    const air = "air:OPEN:M";
+    const tube = "tube:OPEN:M";
+    // Production re-grant creates a new GuardianConsent row and leaves the
+    // revoked row in place (app/actions/guardian.ts:169, :280).
+    const afterRevokeWindows = [{ start: 400, end: 1_500 }];
+    const afterRegrantWindows = [
+      { start: 400, end: 1_500 },
+      { start: 2_000, end: null },
+    ];
+    const minorAfterRevoke = {
+      id: "minor-1",
+      createdAt: 500,
+      athleteId: "minor",
+      contest: air,
+      available: afterRevokeWindows,
+    };
+    const minorAfterRegrant = { ...minorAfterRevoke, available: afterRegrantWindows };
+
+    const afterRevoke = resolveStickyHolds({
+      ownWaves: [{ id: "mine", createdAt: 1_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 1_000 }],
+      pool: [minorAfterRevoke],
+      seals: [],
+      judgeAthleteId: "judge",
+    });
+    expect(afterRevoke.get("mine")).toEqual({ held: false, remaining: 0, waived: true });
+    expect(summarizeDuty(afterRevoke.values())).toEqual({ remaining: 0, waived: true });
+
+    const afterRegrant = resolveStickyHolds({
+      ownWaves: [{ id: "mine", createdAt: 1_000, contest: tube }],
+      ownContests: [{ contest: tube, createdAt: 1_000 }],
+      pool: [minorAfterRegrant],
+      seals: [],
+      judgeAthleteId: "judge",
+    });
+    // Already waived: stays released. The minor is in the pool again, so the
+    // empty-pool sentence is not used (same as a later judgeable wave).
+    expect(afterRegrant.get("mine")).toEqual({ held: false, remaining: 0, waived: false });
+    expect(summarizeDuty(afterRegrant.values())).toEqual({ remaining: 0, waived: false });
+
+    const newDuty = resolveStickyHolds({
+      ownWaves: [
+        { id: "mine", createdAt: 1_000, contest: tube },
+        { id: "later", createdAt: 2_500, contest: "barrel:OPEN:M" },
+      ],
+      ownContests: [
+        { contest: tube, createdAt: 1_000 },
+        { contest: "barrel:OPEN:M", createdAt: 2_500 },
+      ],
+      pool: [minorAfterRegrant],
+      seals: [],
+      judgeAthleteId: "judge",
+    });
+    expect(newDuty.get("mine")).toEqual({ held: false, remaining: 0, waived: false });
+    expect(newDuty.get("later")).toEqual({ held: true, remaining: 1, waived: false });
+    expect(summarizeDuty(newDuty.values())).toEqual({ remaining: 1, waived: false });
+  });
+
+  it("dutyPoolAvailability records every consent window, including revoked ones", () => {
+    const minor = {
+      birthDate: new Date("2012-06-01T00:00:00.000Z"),
+      user: {
+        guardianConsents: [
+          { createdAt: new Date(400), revokedAt: new Date(1_500) },
+          { createdAt: new Date(2_000), revokedAt: null },
+        ],
+      },
+    };
+    expect(dutyPoolAvailability(minor, today)).toEqual([
+      { start: 400, end: 1_500 },
+      { start: 2_000, end: null },
+    ]);
+    expect(dutyPoolAvailability(adult, today)).toBeUndefined();
   });
 });

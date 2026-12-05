@@ -1,8 +1,8 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
-import { ageBand, saoPauloToday } from "@/lib/age";
-import { MINOR_CONSENT_SELECT, minorWithoutActiveConsent, type MinorConsentFacts } from "@/lib/judgeable";
+import { ageBand, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
+import { minorWithoutActiveConsent, type MinorConsentFacts } from "@/lib/judgeable";
 import { copy } from "@/lib/i18n";
 import { entryInOpenJudgingWeek, judgingHasClosed, judgingWeek, judgingWeekHasOpened, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
@@ -277,7 +277,21 @@ export async function sealedPlacementsByWeek(
 
 export type StickyWave = { id: string; createdAt: number; contest: string };
 export type StickyContest = { contest: string; createdAt: number };
-export type StickyPoolWave = { id: string; createdAt: number; athleteId: string; contest: string };
+/** A consent window. `end` is the revoke instant; null means still active. */
+export type DutyPoolAvailability = { start: number; end: number | null };
+export type StickyPoolWave = {
+  id: string;
+  createdAt: number;
+  athleteId: string;
+  contest: string;
+  /**
+   * When set, the wave is only in the duty pool during these intervals.
+   * Adults omit this and stay in the pool from createdAt. A later re-grant
+   * does not put an already-released wave back on the hold (`resolveStickyHolds`);
+   * it only counts for a duty that was not yet waived.
+   */
+  available?: readonly DutyPoolAvailability[];
+};
 
 /**
  * Whether a submitted wave belongs in the judging-duty pool. Same rule as the
@@ -287,6 +301,36 @@ export type StickyPoolWave = { id: string; createdAt: number; athleteId: string;
  */
 export function isDutyPoolWave(athlete: MinorConsentFacts, todayIso: string): boolean {
   return !minorWithoutActiveConsent(athlete, todayIso);
+}
+
+/**
+ * Consent windows for a minor's wave in the sticky duty timeline.
+ * Adults return undefined (always in the pool from createdAt). A minor
+ * returns every GuardianConsent row, including revoked ones, so a revoke
+ * is an event that can release the hold, and a later re-grant cannot
+ * put that released wave back (Kai 16:49).
+ */
+type DutyPoolAthlete = {
+  birthDate: Date;
+  user: { guardianConsents: { createdAt?: Date; revokedAt?: Date | null }[] } | null;
+} | null;
+
+export function dutyPoolAvailability(athlete: DutyPoolAthlete, todayIso: string): DutyPoolAvailability[] | undefined {
+  if (!athlete) return undefined;
+  const band = ageBand(athlete.birthDate.toISOString().slice(0, 10), todayIso);
+  if (band == null || !bandNeedsGuardian(band)) return undefined;
+  const rows = athlete.user?.guardianConsents ?? [];
+  return rows.map((row) => ({
+    start: row.createdAt instanceof Date ? row.createdAt.getTime() : 0,
+    end: row.revokedAt instanceof Date ? row.revokedAt.getTime() : null,
+  }));
+}
+
+/** Whether a pool wave is offered at `time`. */
+export function poolWaveAvailableAt(wave: StickyPoolWave, time: number): boolean {
+  if (wave.createdAt > time) return false;
+  if (!wave.available) return true;
+  return wave.available.some((span) => span.start <= time && (span.end == null || span.end > time));
 }
 
 export type StickySeal = {
@@ -403,6 +447,7 @@ function lateContests(
         (wave) =>
           wave.createdAt < entry.createdAt &&
           wave.contest === entry.contest &&
+          poolWaveAvailableAt(wave, entry.createdAt) &&
           canJudgeEntry({
             judgeAthleteId,
             entryAthleteId: wave.athleteId,
@@ -424,7 +469,13 @@ function eventTimes(
 ): number[] {
   const times = new Set<number>([Number.POSITIVE_INFINITY]);
   for (const wave of waves) times.add(wave.createdAt);
-  for (const wave of pool) times.add(wave.createdAt);
+  for (const wave of pool) {
+    times.add(wave.createdAt);
+    for (const span of wave.available ?? []) {
+      times.add(span.start);
+      if (span.end != null) times.add(span.end);
+    }
+  }
   for (const seal of seals) times.add(seal.sealedAt);
   return [...times].sort((a, b) => a - b);
 }
@@ -461,7 +512,7 @@ function countAvailable(
   }
   let available = 0;
   for (const wave of input.pool) {
-    if (wave.createdAt > time || sealedIds.has(wave.id)) continue;
+    if (!poolWaveAvailableAt(wave, time) || sealedIds.has(wave.id)) continue;
     if (
       canJudgeEntry({
         judgeAthleteId: input.judgeAthleteId,
@@ -543,7 +594,9 @@ async function loadStickyHoldStates(
         category: { in: ["OPEN", "MASTERS_40"] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      // Athlete consent facts for isDutyPoolWave / minorWithoutActiveConsent.
+      // Consent history (createdAt / revokedAt), not only the active row: a
+      // revoke must appear in the sticky timeline, or a later re-grant would
+      // look as if the wave had always been in the pool.
       select: {
         id: true,
         createdAt: true,
@@ -551,7 +604,16 @@ async function loadStickyHoldStates(
         themeId: true,
         category: true,
         sex: true,
-        athlete: MINOR_CONSENT_SELECT,
+        athlete: {
+          select: {
+            birthDate: true,
+            user: {
+              select: {
+                guardianConsents: { select: { createdAt: true, revokedAt: true } },
+              },
+            },
+          },
+        },
       },
     }),
     db.entry.findMany({
@@ -622,14 +684,13 @@ async function loadStickyHoldStates(
     });
     sealsByUser.set(ballot.userId, list);
   }
-  const pool: StickyPoolWave[] = submitted
-    .filter((entry) => isDutyPoolWave(entry.athlete, today))
-    .map((entry) => ({
-      id: entry.id,
-      createdAt: entry.createdAt.getTime(),
-      athleteId: entry.athleteId,
-      contest: contestKey(entry),
-    }));
+  const pool: StickyPoolWave[] = submitted.map((entry) => ({
+    id: entry.id,
+    createdAt: entry.createdAt.getTime(),
+    athleteId: entry.athleteId,
+    contest: contestKey(entry),
+    available: dutyPoolAvailability(entry.athlete, today),
+  }));
 
   for (const user of users) {
     const ownWaves = wavesByUser.get(user.id) ?? [];
