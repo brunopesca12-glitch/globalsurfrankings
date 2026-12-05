@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
-import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
+import { clearLegacyWatch, LEGACY_WATCH_COOKIE, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
 import { parseRankOrder } from "@/lib/comparison";
@@ -97,18 +97,23 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
       return { status: "error", code: (await waveLeftJudging(session.user.id, ballotId)) ? "left" : "notSaved" };
     }
     const jar = await cookies();
-    clearLegacyWatch(jar);
-    const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
+    // Read only. Writing a cookie or revalidating here makes Next re-render the
+    // /judge/ballot page into this action's answer, so a last-open-wave seal
+    // remounts EmptyList and PlaceBoard never assigns the Saved href. The
+    // legacy cookie is ignored here and cleared by the media routes. Same
+    // shape as the speed-confirm branch.
+    const watched = jar.getAll().filter((cookie) => cookie.name !== LEGACY_WATCH_COOKIE);
+    const result = await placeOnStackResult(session.user.id, ballotId, place, watched);
     if (result.outcome === "rejected" && (await waveLeftJudging(session.user.id, ballotId))) {
       // Not "Try again": the wave is no longer in this judge's queue. The screen moves on.
       revalidatePath("/judge", "layout");
       revalidatePath("/pt/judge", "layout");
       return { status: "error", code: "left" };
     }
-    if (result.outcome === "sealed") {
-      revalidatePath("/judge", "layout");
-      revalidatePath("/pt/judge", "layout");
-    }
+    // A sealed save must not refresh the current page: that remounts /judge/ballot as
+    // EmptyList when this was the last OPEN wave, and PlaceBoard never assigns ?sealed=1,
+    // so the judge sees "NO WAVES TO PLACE RIGHT NOW" with no Undo. The client already
+    // loads the saved screen itself. The "left" path above still refreshes the desk.
     return placeOutcomeState(
       result.outcome,
       locale,

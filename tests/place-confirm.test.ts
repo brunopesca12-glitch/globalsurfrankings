@@ -199,6 +199,15 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     expect(body).toContain("revalidatePath");
     expect(body).toContain("catch (error)");
     expect(body).not.toContain("redirect(");
+    // A path refresh stays only on the "left" refusal, so the desk can update after the message.
+    const leftReturn = 'return { status: "error", code: "left" }';
+    const leftAt = body.indexOf(leftReturn);
+    const outcomeAt = body.indexOf("return placeOutcomeState");
+    expect(leftAt).toBeGreaterThan(0);
+    expect(outcomeAt).toBeGreaterThan(leftAt);
+    expect(body.slice(0, leftAt)).toContain("revalidatePath");
+    const afterLeft = body.slice(leftAt + leftReturn.length, outcomeAt).replace(/\/\/.*$/gm, "");
+    expect(afterLeft).not.toContain("revalidatePath");
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
     expect(board).toContain("useActionState");
     expect(board).toContain('role="alert"');
@@ -206,6 +215,38 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     expect(board).toContain("startSaveWatch(setSaveStage)");
     expect(board).toContain("{gate.label}");
     expect(board).toContain("{gate.reason}");
+  });
+
+  it("after confirming the last OPEN wave, the client still opens the SAVED screen with Undo (N1)", () => {
+    const source = readFileSync("app/actions/ballot.ts", "utf8");
+    const start = source.indexOf("export async function placeWaveState");
+    const body = source.slice(start, source.indexOf("export async function", start + 10));
+    const leftReturn = 'return { status: "error", code: "left" }';
+    const leftAt = body.indexOf(leftReturn);
+    const outcomeAt = body.indexOf("return placeOutcomeState");
+    // Root cause: refreshing the page on a sealed save remounted it as EmptyList when
+    // queue.ballot was gone, before PlaceBoard assigned ?sealed=1 (app/actions/ballot.ts
+    // used to call revalidatePath in a sealed block between the "left" return and
+    // placeOutcomeState; PlaceBoard.tsx window.location.assign(state.href) on status === "sealed").
+    expect(leftAt).toBeGreaterThan(0);
+    expect(outcomeAt).toBeGreaterThan(leftAt);
+    const afterLeft = body.slice(leftAt + leftReturn.length, outcomeAt).replace(/\/\/.*$/gm, "");
+    expect(afterLeft).not.toContain("revalidatePath");
+    expect(afterLeft).not.toContain('outcome === "sealed"');
+    // Cookie writes also remount the route in Next 15.5 (same EmptyList bug).
+    expect(body.replace(/\/\/.*$/gm, "")).not.toContain("clearLegacyWatch");
+    expect(body).toContain("cookie.name !== LEGACY_WATCH_COOKIE");
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).toContain("window.location.assign(state.href)");
+    expect(board).toContain("startSaveWatch(setSaveStage)");
+    const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    const sealedAt = page.indexOf('query.sealed === "1" || recorded');
+    const emptyAt = page.indexOf("if (!queue.ballot)");
+    expect(sealedAt).toBeGreaterThan(0);
+    expect(emptyAt).toBeGreaterThan(sealedAt);
+    expect(page).toContain("undoPlacement");
+    expect(page).toContain("{t.placed}");
+    expect(page).toContain("dutyJustCompleted");
   });
 
   it("puts an error boundary on /judge and /judge/ballot, in EN and PT", () => {
