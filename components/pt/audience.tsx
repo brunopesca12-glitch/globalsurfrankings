@@ -156,10 +156,18 @@ export function PtSponsors() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 13 anos, um surfista entra de
-            graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
-            privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
-            surfistas de 18 anos ou mais. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
-            modalidade. {modality} A semana corre {week}. Os quadros saem toda segunda às {clock}.
+            graça, com o filme de uma onda, uma por modalidade.
+          </p>
+          <p>
+            Veja como funciona para{" "}
+            <Link href="/pt/surfers" className="text-ocean hover:underline">
+              surfistas
+            </Link>{" "}
+            e nas{" "}
+            <Link href="/pt/rules" className="text-ocean hover:underline">
+              regras
+            </Link>
+            .
           </p>
           <p>
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita.
@@ -172,7 +180,7 @@ export function PtSponsors() {
         <h2 className="font-serif text-3xl">O que é o Founding Presenter</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            Founding Presenter apresenta o Global Surf Rankings. Quem ocupa esse lugar não é dono da liga, do nome, da
+            O Founding Presenter é o papel que apresenta o Global Surf Rankings. Quem o ocupa não é dono da liga, do nome, da
             plataforma nem da propriedade intelectual.
           </p>
           <p>Nenhum Founding Presenter foi escolhido; esta página descreve o papel. Não há lista de preço.</p>
@@ -182,7 +190,8 @@ export function PtSponsors() {
         <h2 className="font-serif text-3xl">O que um Founding Presenter recebe</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            <span className="font-medium text-ink">O selo.</span> Global Surf Rankings apresentado por Founding Presenter.
+            <span className="font-medium text-ink">O selo.</span>{" "}
+            <em>Global Surf Rankings apresentado por [sua marca]</em>.
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
@@ -209,12 +218,6 @@ export function PtSponsors() {
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Como falar com a gente</h2>
-        <p className="mt-3 leading-relaxed text-ink/80">
-          Parcerias:{" "}
-          <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
-            partnerships@gsr.surf
-          </a>
-        </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Para manifestar interesse, escreva para{" "}
           <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
@@ -569,7 +572,7 @@ export function PtAbout() {
           Na GSR, uma modalidade é um torneio: uma dimensão do surfe, com o próprio quadro e os próprios pontos, aberta
           toda semana de {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Uma onda por semana em
           cada modalidade. Envie sua melhor onda a cada semana, uma por modalidade. Os dez melhores pontos semanais
-          nessa modalidade decidem a temporada. A onda pode ter sido surfada em qualquer lugar. {modality} Cada juiz coloca uma onda nova na própria lista.
+          nessa modalidade decidem a temporada. A onda pode ter sido surfada em qualquer lugar. {modality}
         </p>
         <blockquote className="mt-8 border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;Uma onda não recebe uma nota. Ela recebe um lugar.&rdquo;</p>

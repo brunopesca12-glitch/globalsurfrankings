@@ -22,13 +22,18 @@ export default function SponsorsPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
-            film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
-            private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
-            surfers 18 or older. Each judge inserts one new wave into their own list. Submit your best wave each week, one per modality. A modality
-            is each contest judged on its own, with its own board and its own points. The seven modalities are Best
-            Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and
-            Pool Ride. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Boards drop
-            every Monday at 12:00 UTC−03.
+            film of a wave, one per modality.
+          </p>
+          <p>
+            See how it works for{" "}
+            <Link href="/surfers" className="text-ocean hover:underline">
+              surfers
+            </Link>{" "}
+            and in the{" "}
+            <Link href="/rules" className="text-ocean hover:underline">
+              rules
+            </Link>
+            .
           </p>
           <p>
             Season One runs from {seasonRange}. It is the league&apos;s first season: worldwide, free.
@@ -42,8 +47,8 @@ export default function SponsorsPage() {
         <h2 className="font-serif text-3xl">What the Founding Presenter is</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            Founding Presenter presents Global Surf Rankings. Whoever holds it does not own the league, the name, the
-            platform, or the intellectual property.
+            The Founding Presenter is the role that presents Global Surf Rankings. Whoever holds it does not own the
+            league, the name, the platform, or the intellectual property.
           </p>
           <p>No Founding Presenter has been chosen; this page describes the role. There is no price list.</p>
         </div>
@@ -54,7 +59,7 @@ export default function SponsorsPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <span className="font-medium text-ink">The seal.</span>{" "}
-            <em>Global Surf Rankings presented by Founding Presenter</em>.
+            <em>Global Surf Rankings presented by [your brand]</em>.
           </p>
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
@@ -84,12 +89,6 @@ export default function SponsorsPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">How to talk to us</h2>
         <div className="mt-3 leading-relaxed text-ink/80">
-          <p>
-            Partnerships:{" "}
-            <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
-              partnerships@gsr.surf
-            </a>
-          </p>
           <p>
             To express interest, write to{" "}
             <a className="inline-flex min-h-11 items-center text-ocean hover:underline" href="mailto:partnerships@gsr.surf">
