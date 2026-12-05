@@ -20,6 +20,7 @@ import {
   SAVE_STILL_MS,
   SAVE_TIMEOUT_MS,
   saveUnconfirmed,
+  startNavWatch,
   startSaveWatch,
   type SaveStage,
   type PlaceState,
@@ -358,7 +359,43 @@ describe("a save that never answers (GD-45 A1)", () => {
     expect(rewatch).toBeGreaterThan(0);
     expect(alert).toBeGreaterThan(rewatch);
     expect(alert).toBeLessThan(confirm);
-    expect(board).toMatch(/const failure = navigating\s*\? null/);
+    expect(board).toMatch(/const failure = navStuck[\s\S]*?: navigating\s*\? null/);
+  });
+
+  it("the seal came back but the next screen never loads: «Tentar de novo» at 20 s, from the arrival of the seal (GD-45 P1)", () => {
+    vi.useFakeTimers();
+    const onTimeout = vi.fn();
+    const stop = startNavWatch(onTimeout);
+    vi.advanceTimersByTime(SAVE_TIMEOUT_MS - 1);
+    expect(onTimeout).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onTimeout).toHaveBeenCalledTimes(1);
+    stop();
+    vi.useRealTimers();
+  });
+
+  it("a page that does leave cancels the navigation timer", () => {
+    vi.useFakeTimers();
+    const onTimeout = vi.fn();
+    const stop = startNavWatch(onTimeout);
+    vi.advanceTimersByTime(5_000);
+    stop();
+    vi.advanceTimersByTime(60_000);
+    expect(onTimeout).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("the board wires the navigation leg: stuck navigation shows the saved-but-not-opened line and the retry", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).toContain("startNavWatch(() => setNavTimedOut(true))");
+    expect(board).toContain("const navStuck = navigating && navTimedOut");
+    expect(board).toContain('placeErrorMessage("nextScreen", locale)');
+    expect(board).toContain("navigating: navigating && !navStuck");
+    expect(placeErrorMessage("nextScreen", "pt")).toBe("O lugar foi salvo, mas a próxima tela não abriu.");
+    expect(placeErrorMessage("nextScreen", "en")).toBe("The place was saved, but the next screen did not open.");
+    // The retry hint stays above the fixed bottom bar (GD-45 P3).
+    expect(board).toContain('document.querySelector<HTMLElement>("nav.fixed.bottom-0")');
+    expect(board).toContain("window.scrollBy(");
   });
 
   it("uses a 20 s timeout and says 'still saving' before it, in EN and PT", () => {
