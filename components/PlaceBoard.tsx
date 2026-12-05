@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { placeWaveState } from "@/app/actions/ballot";
 import { RewatchSequence } from "@/components/RewatchSequence";
 import { usePlayClock } from "@/components/use-play-clock";
@@ -47,6 +47,7 @@ export function PlaceBoard({
   tiles,
   counter,
   locale = "en",
+  children,
 }: {
   ballotId: string;
   incomingSrc: string;
@@ -54,6 +55,7 @@ export function PlaceBoard({
   tiles: StackTile[];
   counter: string;
   locale?: Locale;
+  children?: ReactNode;
 }) {
   const t = copy(locale);
   const [slot, setSlot] = useState<number | null>(null);
@@ -220,7 +222,20 @@ export function PlaceBoard({
         ? placeErrorMessage(state.code, locale)
         : null;
 
+  // The wave left judging: only the message stays. Clip, Cancel, Confirm and
+  // "Seen this wave before" (passed as children) all go (Kai 16:29).
+  if (gone) {
+    return (
+      <div className="mx-auto max-w-xl">
+        <p className="mt-4 border border-line bg-paper px-3 py-3 text-base text-stamp" role="alert">
+          {placeErrorMessage("left", locale)}
+        </p>
+      </div>
+    );
+  }
+
   return (
+    <>
     <div className="mx-auto max-w-xl">
       <p className="text-sm text-ink/70" role="status">
         {counter}
@@ -229,7 +244,6 @@ export function PlaceBoard({
       <h1 className="mt-1 font-serif text-4xl">{t.listTitle}</h1>
       <p className="mt-3 text-ink/75">{t.listHelp}</p>
 
-      {gone ? null : (
       <figure
         ref={incomingRef}
         className="sticky z-30 -mx-4 mt-6 bg-paper px-4 pb-2 pt-2 md:mx-0 md:px-0"
@@ -252,7 +266,6 @@ export function PlaceBoard({
           onEmptied={incoming.onBreak}
         />
       </figure>
-      )}
 
       {tiles.length === 0 ? (
         <button className="mt-4 min-h-14 w-full bg-ocean px-4 py-3 text-paper disabled:opacity-40" type="button" onClick={() => choose(1)} disabled={pending || navigating}>
@@ -340,5 +353,7 @@ export function PlaceBoard({
         </form>
       ) : null}
     </div>
+    {children}
+    </>
   );
 }

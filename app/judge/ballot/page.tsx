@@ -201,11 +201,12 @@ export default async function BallotPage({
         }))}
         counter={counter}
         locale={locale}
-      />
-      <div className="mt-8 max-w-md border border-line bg-white px-4 py-4">
-        <p className="mb-3 text-sm text-ink/70">{t.alreadyPosted}</p>
-        <FlagWave ballotId={queue.ballot.id} locale={locale} />
-      </div>
+      >
+        <div className="mt-8 max-w-md border border-line bg-white px-4 py-4">
+          <p className="mb-3 text-sm text-ink/70">{t.alreadyPosted}</p>
+          <FlagWave ballotId={queue.ballot.id} locale={locale} />
+        </div>
+      </PlaceBoard>
     </div>
   );
 }
