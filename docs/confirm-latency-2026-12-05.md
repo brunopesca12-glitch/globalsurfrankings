@@ -46,4 +46,4 @@ the saved screen loads.
 3. In `placeOnStackResult`, replace the sequential per-row `update` loop with one statement
    (saves about N × 114 ms for N stack rows).
 4. Stop reading every athlete and every entry of the season for each render in
-   `loadJudgeContext` (`lib/judge-context.ts:39-54`).
+   `loadJudgeContext` (`lib/judge-context.ts:42-60`).
