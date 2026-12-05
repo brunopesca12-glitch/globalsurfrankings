@@ -5,9 +5,9 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 /**
  * What the "Confirm this place" form shows and does.
  * The server floor is `WATCH_FLOOR_MS` (lib/watch-floor.ts) since the latest clip serve.
- * The browser counts from when those clips were actually served or started playing,
- * never from page mount. If the server still refuses, it returns the remaining ms
- * and the button goes back to "Watch X more s" / "Assista mais X s".
+ * The browser counts the new wave's real playback (lib/play-time.ts), never the time
+ * since page mount or a "canplay" event. If the server still refuses, it returns the
+ * remaining ms and the button goes back to "Watch X more s" / "Assista mais X s".
  */
 
 export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network";
@@ -47,6 +47,7 @@ const COPY = {
     network: "The connection dropped and the place was not saved. Try again.",
     countdown: (seconds: number) => `Watch ${seconds} more s`,
     floorReason: "You must watch at least 10 s before confirming.",
+    keepNewOnScreen: "The count only moves while the new wave is playing on screen. Keep it playing.",
     playNew: "Play the new wave first.",
     playNeighbors: "Play the wave above and the wave below first.",
     playAbove: "Play the wave above first.",
@@ -61,6 +62,7 @@ const COPY = {
     network: "A conexão caiu e o lugar não foi salvo. Tente de novo.",
     countdown: (seconds: number) => `Assista mais ${seconds} s`,
     floorReason: "Você precisa assistir pelo menos 10 s antes de confirmar.",
+    keepNewOnScreen: "A contagem só anda enquanto a onda nova está tocando na tela. Deixe-a tocando.",
     playNew: "Dê play na onda nova primeiro.",
     playNeighbors: "Dê play na onda de cima e na onda de baixo primeiro.",
     playAbove: "Dê play na onda de cima primeiro.",
@@ -99,6 +101,23 @@ export function alignedFloorFrom(clipReadyAt: number | null, serverFloorFrom: nu
   return Math.max(clipReadyAt, serverFloorFrom);
 }
 
+/**
+ * Whole seconds the button still counts down. Two things must both pass:
+ * the new wave's real playback (lib/play-time.ts) reaches the floor, and no
+ * wall-clock floor is still running (a neighbor that only just started, or the
+ * remaining time the server returned after a refusal). Page load time is not
+ * one of them.
+ */
+export function watchSecondsLeft(
+  input: { playedMs: number; wallFloorFrom: number | null; now: number },
+  floorMs = WATCH_FLOOR_MS,
+): number {
+  const played = Math.max(0, Math.min(floorMs, input.playedMs));
+  const playLeft = Math.ceil((floorMs - played) / 1000);
+  const wallLeft = input.wallFloorFrom == null ? 0 : secondsLeft(input.wallFloorFrom, input.now, floorMs);
+  return Math.max(playLeft, wallLeft);
+}
+
 export type ConfirmGate = { disabled: boolean; label: string; reason: string | null };
 
 /**
@@ -116,6 +135,8 @@ export function confirmGate(
     watchedBelow: boolean;
     secondsLeft: number;
     confirmLabel: string;
+    /** False while the count is waiting because the new wave is not playing on screen. Default true. */
+    newWaveCounting?: boolean;
   },
   locale: Locale,
 ): ConfirmGate {
@@ -128,7 +149,10 @@ export function confirmGate(
   if (missAbove && missBelow) return { disabled: true, label: input.confirmLabel, reason: t.playNeighbors };
   if (missAbove) return { disabled: true, label: input.confirmLabel, reason: t.playAbove };
   if (missBelow) return { disabled: true, label: input.confirmLabel, reason: t.playBelow };
-  if (input.secondsLeft > 0) return { disabled: true, label: t.countdown(input.secondsLeft), reason: t.floorReason };
+  if (input.secondsLeft > 0) {
+    const reason = input.newWaveCounting === false ? t.keepNewOnScreen : t.floorReason;
+    return { disabled: true, label: t.countdown(input.secondsLeft), reason };
+  }
   return { disabled: false, label: input.confirmLabel, reason: null };
 }
 

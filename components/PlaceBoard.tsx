@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { placeWaveState } from "@/app/actions/ballot";
 import { RewatchSequence } from "@/components/RewatchSequence";
+import { usePlayClock } from "@/components/use-play-clock";
 import { WaveClip } from "@/components/WaveClip";
 import { insertionConfirmReady } from "@/lib/insert-list";
 import { copy } from "@/lib/i18n";
@@ -13,7 +14,7 @@ import {
   floorFromRemaining,
   PLACE_IDLE,
   placeErrorMessage,
-  secondsLeft,
+  watchSecondsLeft,
   type PlaceState,
 } from "@/lib/place-confirm";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
@@ -23,9 +24,12 @@ export type StackTile = { rank: number; entryId: string; src: string };
 /**
  * One new wave inserted into the judge's own list.
  * Choose a slot, rewatch the neighbors, then confirm.
- * Confirm shows a live "Watch X more s" until the 10 s floor has passed, and every
- * disabled state says why. The countdown starts when the clips were served or
- * started playing, not when the page mounted. A save loads the saved screen; a
+ * Confirm shows a live "Watch X more s" until the new wave has really played for
+ * 10 s, and every disabled state says why. The count follows the new wave's real
+ * playback (currentTime advancing while it plays and is on screen, lib/play-time.ts),
+ * not the time since the page loaded or since a "canplay" event. The new wave sticks
+ * under the header, so it stays on screen and playing while the judge picks a slot
+ * and rewatches the two neighbors side by side. A save loads the saved screen; a
  * refusal or a failure stays on this screen with a message. A watch refusal
  * re-arms the countdown from the remaining time the server returned.
  */
@@ -50,13 +54,15 @@ export function PlaceBoard({
   const [watchedAbove, setWatchedAbove] = useState(false);
   const [watchedBelow, setWatchedBelow] = useState(false);
 
-  const incomingReadyAt = useRef<number | null>(null);
   const neighborReadyAt = useRef<Partial<Record<"above" | "below", number>>>({});
   const slotRef = useRef<number | null>(null);
-  const [clipReadyAt, setClipReadyAt] = useState<number | null>(null);
+  const [neighborFloorFrom, setNeighborFloorFrom] = useState<number | null>(null);
   const [serverFloorFrom, setServerFloorFrom] = useState<number | null>(null);
   const [now, setNow] = useState<number>(0);
+  const [stickyTop, setStickyTop] = useState<number>(72);
   const panelRef = useRef<HTMLFormElement | null>(null);
+  const incomingRef = useRef<HTMLElement | null>(null);
+  const incoming = usePlayClock();
   const [state, formAction, pending] = useActionState(
     async (previous: PlaceState, formData: FormData): Promise<PlaceState> => {
       try {
@@ -76,31 +82,36 @@ export function PlaceBoard({
     return ids;
   }
 
-  function computeClipReady(place: number): number | null {
-    const incoming = incomingReadyAt.current;
+  /** Wall-clock floor for the neighbors: the latest moment one of them first really played. */
+  function computeNeighborFloor(place: number): number | null {
     const ids = neighborIdsFor(place);
-    if (ids.length === 0) return incoming;
-    if (incoming == null) return null;
+    if (ids.length === 0) return null;
     const times = ids.map((id) => neighborReadyAt.current[id]);
     if (times.some((at) => at == null)) return null;
-    return Math.max(incoming, ...(times as number[]));
-  }
-
-  function noteIncomingReady() {
-    if (incomingReadyAt.current == null) incomingReadyAt.current = Date.now();
-    const place = slotRef.current;
-    if (place != null) setClipReadyAt(computeClipReady(place));
+    return Math.max(...(times as number[]));
   }
 
   function noteNeighborReady(id: string) {
     if (id !== "above" && id !== "below") return;
     if (neighborReadyAt.current[id] == null) neighborReadyAt.current[id] = Date.now();
     const place = slotRef.current;
-    if (place != null) setClipReadyAt(computeClipReady(place));
+    if (place != null) setNeighborFloorFrom(computeNeighborFloor(place));
   }
 
   useEffect(() => {
     setNow(Date.now());
+  }, []);
+
+  // The site header is sticky. The new wave sticks right under it, whatever its height.
+  useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) return;
+    const measure = () => setStickyTop(Math.ceil(header.getBoundingClientRect().height));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -113,9 +124,18 @@ export function PlaceBoard({
     }
   }, [state]);
 
+  // Bring the neighbors up under the new wave. Never scroll the new wave out of sight:
+  // it is sticky, so the panel stops just below it.
   useEffect(() => {
     if (slot == null) return;
-    panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const panel = panelRef.current;
+    if (!panel) return;
+    const stuck = (incomingRef.current?.getBoundingClientRect().height ?? 0) + stickyTop + 8;
+    const box = panel.getBoundingClientRect();
+    if (box.top >= stuck && box.bottom <= window.innerHeight) return;
+    window.scrollTo({ top: Math.max(0, box.top + window.scrollY - stuck), behavior: "smooth" });
+    // Only when the slot changes, not on every header resize.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slot]);
 
   function choose(place: number) {
@@ -124,12 +144,13 @@ export function PlaceBoard({
     setWatchedAbove(false);
     setWatchedBelow(false);
     neighborReadyAt.current = {};
-    setClipReadyAt(computeClipReady(place));
+    setNeighborFloorFrom(null);
     setNow(Date.now());
   }
 
-  const floorFrom = alignedFloorFrom(clipReadyAt, serverFloorFrom);
-  const left = secondsLeft(floorFrom, now);
+  const wallFloorFrom = alignedFloorFrom(neighborFloorFrom, serverFloorFrom);
+  const left = watchSecondsLeft({ playedMs: incoming.playedMs, wallFloorFrom, now });
+  const incomingCounting = now - incoming.lastCreditAt < 1_200;
   useEffect(() => {
     if (slot == null || left <= 0) return;
     const timer = window.setInterval(() => setNow(Date.now()), 250);
@@ -149,6 +170,7 @@ export function PlaceBoard({
       watchedBelow,
       secondsLeft: left,
       confirmLabel: t.confirmPlace,
+      newWaveCounting: incomingCounting,
     },
     locale,
   );
@@ -173,28 +195,36 @@ export function PlaceBoard({
       <h1 className="mt-1 font-serif text-4xl">{t.listTitle}</h1>
       <p className="mt-3 text-ink/75">{t.listHelp}</p>
 
-      <figure className="mt-6">
+      <figure
+        ref={incomingRef}
+        className="sticky z-30 -mx-4 mt-6 bg-paper px-4 pb-2 pt-2 md:mx-0 md:px-0"
+        style={{ top: stickyTop }}
+      >
         <figcaption className="mb-2 text-xs uppercase tracking-wider text-ink/60">{t.newWave}</figcaption>
         <WaveClip
-          className="aspect-video w-full bg-ocean"
+          className="aspect-video max-h-[max(30svh,9rem)] w-full bg-ocean"
           controls
           preload="auto"
           src={incomingSrc}
+          visibleThreshold={0.5}
+          onVisibleChange={incoming.onVisibleChange}
           onPlay={() => setWatchedNew(true)}
-          onLoadedData={noteIncomingReady}
-          onPlaying={noteIncomingReady}
-          onCanPlay={noteIncomingReady}
+          onTimeUpdate={incoming.onTimeUpdate}
+          onPause={incoming.onBreak}
+          onWaiting={incoming.onBreak}
+          onSeeking={incoming.onBreak}
+          onEmptied={incoming.onBreak}
         />
       </figure>
 
       {tiles.length === 0 ? (
-        <button className="mt-4 min-h-14 w-full bg-ocean px-4 py-3 text-paper" type="button" onClick={() => choose(1)}>
+        <button className="mt-4 min-h-14 w-full bg-ocean px-4 py-3 text-paper disabled:opacity-40" type="button" onClick={() => choose(1)} disabled={pending || navigating}>
           {t.placeFirst}
         </button>
       ) : (
         <ol className="mt-6">
           <li>
-            <button className="min-h-11 w-full text-left text-sm text-ocean" type="button" onClick={() => choose(1)}>
+            <button className="min-h-11 w-full text-left text-sm text-ocean disabled:opacity-40" type="button" onClick={() => choose(1)} disabled={pending || navigating}>
               {t.placeAboveThis}
             </button>
           </li>
@@ -204,7 +234,7 @@ export function PlaceBoard({
                 <span className="w-8 font-serif text-2xl">{tile.rank}</span>
                 <WaveClip className="h-12 w-20 bg-ocean object-cover" preload="metadata" src={tile.src} />
               </div>
-              <button className="min-h-11 w-full text-left text-sm text-ocean" type="button" onClick={() => choose(tile.rank + 1)}>
+              <button className="min-h-11 w-full text-left text-sm text-ocean disabled:opacity-40" type="button" onClick={() => choose(tile.rank + 1)} disabled={pending || navigating}>
                 {t.placeBelowThis}
               </button>
             </li>
@@ -213,7 +243,7 @@ export function PlaceBoard({
       )}
 
       {slot != null ? (
-        <form action={formAction} ref={panelRef} className="mt-6 border border-line bg-white p-4">
+        <form action={formAction} ref={panelRef} aria-busy={pending || navigating} className="mt-6 border border-line bg-white p-4">
           {failure ? (
             <p className="mb-4 border border-line bg-paper px-3 py-3 text-base text-stamp" role="alert">
               {failure}
@@ -253,7 +283,11 @@ export function PlaceBoard({
             </button>
           </div>
           {gate.reason ? (
-            <p id="confirm-reason" className="mt-3 text-sm text-ink/70" aria-live="polite">
+            <p
+              id="confirm-reason"
+              className={`mt-3 text-sm text-ink/70${pending || navigating ? " animate-pulse font-medium text-ink" : ""}`}
+              aria-live="polite"
+            >
               {gate.reason}
             </p>
           ) : null}

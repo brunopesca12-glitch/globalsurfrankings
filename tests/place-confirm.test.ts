@@ -14,6 +14,7 @@ import {
   placeErrorMessage,
   placeOutcomeState,
   secondsLeft,
+  watchSecondsLeft,
 } from "@/lib/place-confirm";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
@@ -106,22 +107,57 @@ describe("no-neighbor floor starts from the clip serve, not page mount", () => {
     expect(secondsLeft(floor, now)).toBe(5);
   });
 
-  it("PlaceBoard counts from the incoming clip ready time when there is no neighbor, and re-arms after a refusal", () => {
+  it("PlaceBoard counts the new wave's real playback, keeps it on screen, and re-arms after a refusal", () => {
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
     expect(board).not.toContain("mountedAt");
-    expect(board).toContain("incomingReadyAt");
-    expect(board).toContain("computeClipReady");
-    expect(board).toContain("ids.length === 0) return incoming");
-    expect(board).toContain("onLoadedData={noteIncomingReady}");
-    expect(board).toContain("onPlaying={noteIncomingReady}");
-    expect(board).toContain("alignedFloorFrom(clipReadyAt, serverFloorFrom)");
+    // Real playback, not canplay/loadeddata/playing events or page load.
+    expect(board).toContain("usePlayClock()");
+    expect(board).toContain("onTimeUpdate={incoming.onTimeUpdate}");
+    expect(board).toContain("onVisibleChange={incoming.onVisibleChange}");
+    expect(board).toContain("playedMs: incoming.playedMs");
+    expect(board).not.toContain("onLoadedData={noteIncomingReady}");
+    expect(board).not.toContain("onPlaying={noteIncomingReady}");
+    expect(board).toContain("alignedFloorFrom(neighborFloorFrom, serverFloorFrom)");
     expect(board).toContain("floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at)");
-    expect(board).toContain("scrollIntoView");
-    expect(board).toContain('block: "nearest"');
+    expect(board).toContain("newWaveCounting: incomingCounting");
+    // The new wave stays visible: sticky under the header, no scroll that hides it.
+    expect(board).toContain("sticky");
+    expect(board).not.toContain("scrollIntoView");
+    expect(board).not.toContain('block: "nearest"');
+    expect(board).toContain("window.scrollTo");
     expect(board).toContain("onReady={noteNeighborReady}");
+    // Immediate saving feedback and no slot change mid-save.
+    expect(board).toContain("aria-busy={pending || navigating}");
+    expect(board).toContain("disabled={pending || navigating}");
     const action = readFileSync("app/actions/ballot.ts", "utf8");
     expect(action).toContain("placeOnStackResult");
     expect(action).toContain("result.remainingMs");
+  });
+});
+
+describe("countdown follows real playback", () => {
+  it("counts whole seconds from played ms, and never from the wall clock alone", () => {
+    expect(watchSecondsLeft({ playedMs: 0, wallFloorFrom: null, now: 99_999 })).toBe(10);
+    expect(watchSecondsLeft({ playedMs: 3_200, wallFloorFrom: null, now: 99_999 })).toBe(7);
+    expect(watchSecondsLeft({ playedMs: 10_000, wallFloorFrom: null, now: 0 })).toBe(0);
+    expect(watchSecondsLeft({ playedMs: 25_000, wallFloorFrom: null, now: 0 })).toBe(0);
+  });
+
+  it("keeps the later of real playback and a wall-clock floor (neighbor start, server re-arm)", () => {
+    const now = 50_000;
+    expect(watchSecondsLeft({ playedMs: 10_000, wallFloorFrom: floorFromRemaining(4_000, now), now })).toBe(4);
+    expect(watchSecondsLeft({ playedMs: 6_000, wallFloorFrom: floorFromRemaining(1_000, now), now })).toBe(4);
+    expect(watchSecondsLeft({ playedMs: 10_000, wallFloorFrom: now - WATCH_FLOOR_MS, now })).toBe(0);
+  });
+
+  it("says why when the new wave is not counting, in EN and PT", () => {
+    const en = confirmGate({ ...base, secondsLeft: 6, newWaveCounting: false }, "en");
+    expect(en.disabled).toBe(true);
+    expect(en.label).toBe("Watch 6 more s");
+    expect(en.reason).toBe("The count only moves while the new wave is playing on screen. Keep it playing.");
+    const pt = confirmGate({ ...base, secondsLeft: 6, newWaveCounting: false }, "pt");
+    expect(pt.reason).toBe("A contagem só anda enquanto a onda nova está tocando na tela. Deixe-a tocando.");
+    expect(confirmGate({ ...base, secondsLeft: 6 }, "en").reason).toBe("You must watch at least 10 s before confirming.");
   });
 });
 
