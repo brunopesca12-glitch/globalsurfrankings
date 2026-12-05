@@ -7,7 +7,7 @@ import { undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
-import { hasEntryThisWeek, judgingDutyLine, shownJudgeCount } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref, shownJudgeCount } from "@/lib/entry-hold";
 import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
@@ -30,6 +30,14 @@ export default async function BallotPage({
   const session = await auth();
   const locale = await getLocale();
   if (!session?.user) return redirectToSignIn(locale);
+  // Same fields /judge already reads. That page explains a closed or suspended
+  // account; this screen only sends them there, with the /pt prefix kept.
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { bannedAt: true, suspendedAt: true },
+  });
+  if (!account) return redirectToSignIn(locale);
+  if (account.bannedAt || account.suspendedAt) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
