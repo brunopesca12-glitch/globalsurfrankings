@@ -10,9 +10,17 @@ import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
 import { bandNeedsGuardian } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { timed, type PhaseLog } from "@/lib/phase-log";
 
-export async function GET(request: Request, { params }: { params: Promise<{ ballotId: string; side: string }> }) {
+type Params = { params: Promise<{ ballotId: string; side: string }> };
+
+export async function GET(request: Request, context: Params) {
+  return timed("judge/media/side", (log) => serveSide(request, context, log));
+}
+
+async function serveSide(request: Request, { params }: Params, log: PhaseLog) {
   const session = await auth();
+  log.mark("auth");
   if (!session?.user) return new Response("Not found", { status: 404 });
   const { ballotId, side } = await params;
   if (side !== "drawn" && side !== "board") return new Response("Not found", { status: 404 });
@@ -38,6 +46,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
       },
     },
   });
+  log.mark("ballot");
   if (!ballot) return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
   let videoUrl = ballot.entry.videoUrl;
   let watchedId = ballot.entryId;
@@ -78,6 +87,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
   if (decision.log && !minorVideoMayBeServed(judgeAccessSecret())) return refuseMinorVideo(request, watchedId);
   if (decision.status === 404) return new Response("Not found", { status: 404, headers: decision.headers });
   if (decision.log) await recordJudgeMinorAccess(session.user.id, watchedId);
+  log.mark("decision");
   const jar = await cookies();
   rememberWatch(jar, {
     userId: session.user.id,
@@ -86,6 +96,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
     secret: watchSecret(),
   });
   const served = await respondWithVideo(videoUrl, request, `${ballotId}:${side}`);
+  log.mark("video");
+  log.outcome(String(served.status));
   const headers = new Headers(served.headers);
   for (const [key, value] of Object.entries(decision.headers)) headers.set(key, value);
   return new Response(served.body, { status: served.status, statusText: served.statusText, headers });

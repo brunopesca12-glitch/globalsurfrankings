@@ -31,7 +31,8 @@ export const LOCATION_STRIPPING = {
 
 /**
  * Remux a copy with no container metadata. The picture and audio streams are copied, not re-encoded.
- * Location, device, and other tags do not survive. Returns null when ffmpeg cannot remux the file.
+ * Location, device, and other tags do not survive. The MP4 index (moov) is written at the front
+ * (`+faststart`), so playback can start from the first bytes. Returns null when ffmpeg cannot remux the file.
  */
 export async function stripContainerMetadata(bytes: Uint8Array): Promise<Uint8Array | null> {
   const dir = await mkdtemp(path.join(tmpdir(), "gsr-strip-"));
@@ -60,6 +61,10 @@ export async function stripContainerMetadata(bytes: Uint8Array): Promise<Uint8Ar
       "-1",
       "-fflags",
       "+bitexact",
+      // Index (moov) before the media data: a browser can start playing after the first
+      // range instead of fetching the end of the file first. Still a stream copy.
+      "-movflags",
+      "+faststart",
       output,
     ]);
     if (code !== 0) return null;

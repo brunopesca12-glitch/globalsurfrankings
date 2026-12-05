@@ -11,21 +11,29 @@ import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { judgeHomeRedirect, judgeSectionRedirect } from "@/lib/judge-home-redirect";
 import { getLocale } from "@/lib/locale";
+import { timed, type PhaseLog } from "@/lib/phase-log";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: copy(await getLocale()).placeTheWave };
 }
 
 export default async function WelcomePage() {
+  return timed("judge/welcome", (log) => renderWelcome(log));
+}
+
+async function renderWelcome(log: PhaseLog) {
   const session = await auth();
   const locale = await getLocale();
+  log.mark("auth");
   if (!session?.user) return redirectToSignIn(locale);
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: { seats: true, athlete: { select: { id: true } } },
   });
+  log.mark("user");
   if (!user) return redirectToSignIn(locale);
   const ctx = await loadJudgeContext();
+  log.mark("context");
   const athleteId = user.athlete?.id ?? null;
   const seat = eligibilityFor({
     role: user.role,
@@ -38,6 +46,7 @@ export default async function WelcomePage() {
   });
   if (!seat.college) redirect("/judge");
   const queue = await ensureWeeklyQueue(session.user.id);
+  log.mark("queue");
   const t = copy(locale);
   const destination = queue.destination
     ? `${t.judgingNow} ${shownEvent(queue.destination.event, locale)} · ${shownEdition(queue.destination.edition, locale)}.`
