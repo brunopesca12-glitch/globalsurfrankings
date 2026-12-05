@@ -375,8 +375,13 @@ describe("public audience pages", () => {
     expect(rules).not.toMatch(/Wave Pool|permanent ban|preseason|pré-temporada|pre-season/i);
     expect(terms).toContain("Pool Ride is a modality");
     expect(terms).toContain("the athlete is banned from the platform for one year");
-    expect(terms).toContain("The wave and its points are voided");
+    const termsFlat = terms.replace(/\s+/g, " ");
+    expect(termsFlat).toContain(
+      "A false declaration — a wave from a previous season, previously published footage, a wave edited, sped up, generated or altered by any means, or submitted without right: the wave and its points are voided and the athlete is banned from the platform for one year. Verification uses metadata, automated analysis and community reporting.",
+    );
     expect(terms).not.toContain("close the account");
+    expect(readFileSync("app/surfers/page.tsx", "utf8").replace(/\s+/g, " ")).toContain("was already published, leads to a one-year ban.");
+    expect(readFileSync("app/surfers/page.tsx", "utf8")).not.toContain("close the account");
     expect(terms).toContain("A one-year ban is a later recorded decision");
     expect(terms).not.toMatch(/permanent ban|Wave Pool/i);
     expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");

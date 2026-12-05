@@ -17,7 +17,7 @@ import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
 import { activeBanMessage } from "@/lib/ban";
-import { keepPtPath } from "@/lib/locale-path";
+import { directJudgePath, landingPath } from "@/lib/login-destination";
 
 import { slugify } from "@/lib/slug";
 import {
@@ -64,7 +64,7 @@ async function signedInDestination(
     select: { entries: { select: { id: true }, take: 1 } },
   });
   if (athlete && athlete.entries.length === 0) return "/enter";
-  return requested;
+  return directJudgePath(requested);
 }
 
 async function signInAccount(
@@ -74,7 +74,7 @@ async function signInAccount(
   failure = "Invalid email or password.",
 ): Promise<FormState> {
   const locale = await rememberAuthLocale();
-  const next = keepPtPath(redirectTo, locale);
+  const next = landingPath(redirectTo, locale);
   try {
     const destination = await signIn("credentials", {
       email,

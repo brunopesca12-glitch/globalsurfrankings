@@ -31,6 +31,14 @@ export function isBanActive(user: BanFields, now = new Date()): boolean {
   return until != null && now.getTime() < until.getTime();
 }
 
+/** The judging screens send an account to /judge while it is banned (not yet expired) or suspended. */
+export function judgingOnHold(
+  user: BanFields & { suspendedAt: Date | null },
+  now = new Date(),
+): boolean {
+  return isBanActive(user, now) || user.suspendedAt != null;
+}
+
 export function banWriteData(now: Date, reason: string) {
   return {
     bannedAt: now,

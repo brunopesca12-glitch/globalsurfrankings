@@ -315,7 +315,7 @@ export function PtSurfers() {
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
-          publicada, pode encerrar a conta. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
+          publicada, leva a um banimento de um ano. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">
@@ -435,7 +435,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. O juiz precisa assistir pelo menos 10 segundos antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">

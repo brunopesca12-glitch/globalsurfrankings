@@ -1,0 +1,34 @@
+import type { Prisma } from "@prisma/client";
+import { SEASON_SLUGS } from "@/lib/catalogue";
+import { CURRENT_CATEGORY_CODES } from "@/lib/comparison";
+import { judgingWeek } from "@/lib/iso-week";
+import { prisma } from "@/lib/db";
+import { appNow } from "@/lib/qa-clock";
+
+/**
+ * The header badge needs one number: how many waves this judge can place now.
+ * It must not open ballots. Drawing and the weekly transaction stay on the
+ * judging screens (`ensureWeeklyQueue` on /judge/ballot, /judge/welcome, /enter),
+ * so a page that only shows the header costs one round trip, not ~25.
+ *
+ * Same rules as the open list in `readJudgeSession`: OPEN ballot, wave still
+ * SUBMITTED, wave in the judging week open now, current modality and division.
+ */
+export function headerOpenBallotWhere(userId: string, now: Date): Prisma.BallotWhereInput {
+  const week = judgingWeek(now);
+  return {
+    userId,
+    status: "OPEN",
+    entry: {
+      status: "SUBMITTED",
+      isoYear: week.isoYear,
+      isoWeek: week.isoWeek,
+      category: { in: [...CURRENT_CATEGORY_CODES] },
+      theme: { slug: { in: [...SEASON_SLUGS] } },
+    },
+  };
+}
+
+export async function headerJudgeCount(userId: string, now: Date = appNow()): Promise<number> {
+  return prisma.ballot.count({ where: headerOpenBallotWhere(userId, now) });
+}

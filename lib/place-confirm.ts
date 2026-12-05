@@ -1,0 +1,161 @@
+import { WEEKLY_PLACEMENTS as WEEKLY_DUTY } from "@/lib/constitution";
+import type { Locale } from "@/lib/locale-path";
+import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
+
+/**
+ * What the "Confirm this place" form shows and does.
+ * The server floor is `WATCH_FLOOR_MS` (lib/watch-floor.ts) since the latest clip serve.
+ * The browser counts from a moment that is never earlier than that serve, so the
+ * countdown reaching 0 means the server will accept, and the button never refuses in silence.
+ */
+
+export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network";
+
+export type PlaceState =
+  | { status: "idle" }
+  | { status: "sealed"; href: string }
+  | { status: "signin"; href: string }
+  | { status: "error"; code: PlaceErrorCode };
+
+export const PLACE_IDLE: PlaceState = { status: "idle" };
+
+/** After a saved placement. /pt stays on /pt so the visit keeps its language. */
+export function placedHref(locale: Locale, place: number): string {
+  const base = locale === "pt" ? "/pt/judge/ballot" : "/judge/ballot";
+  return Number.isInteger(place) && place > 0 ? `${base}?sealed=1&place=${place}` : `${base}?sealed=1`;
+}
+
+/** Map a placeOnStack outcome to what the client shows. */
+export function placeOutcomeState(
+  outcome: "sealed" | "rejected" | "closed" | "early",
+  locale: Locale,
+  place: number,
+): PlaceState {
+  if (outcome === "sealed") return { status: "sealed", href: placedHref(locale, place) };
+  if (outcome === "early") return { status: "error", code: "watch" };
+  if (outcome === "closed") return { status: "error", code: "week" };
+  return { status: "error", code: "notSaved" };
+}
+
+const COPY = {
+  en: {
+    watch: "Watch the clip for 10 seconds, then confirm this place.",
+    week: "Judging for that week closed on Sunday at 23:59 UTC−03.",
+    notSaved: "That place was not saved. Try again.",
+    network: "The connection dropped and the place was not saved. Try again.",
+    countdown: (seconds: number) => `Watch ${seconds} more s`,
+    floorReason: "You must watch at least 10 s before confirming.",
+    playNew: "Play the new wave first.",
+    playNeighbors: "Play the wave above and the wave below first.",
+    playAbove: "Play the wave above first.",
+    playBelow: "Play the wave below first.",
+    saving: "Saving…",
+    saved: "Saved. Opening the next screen…",
+  },
+  pt: {
+    watch: "Assista o clipe por 10 segundos e depois confirme este lugar.",
+    week: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
+    notSaved: "Esse lugar não foi salvo. Tente de novo.",
+    network: "A conexão caiu e o lugar não foi salvo. Tente de novo.",
+    countdown: (seconds: number) => `Assista mais ${seconds} s`,
+    floorReason: "Você precisa assistir pelo menos 10 s antes de confirmar.",
+    playNew: "Dê play na onda nova primeiro.",
+    playNeighbors: "Dê play na onda de cima e na onda de baixo primeiro.",
+    playAbove: "Dê play na onda de cima primeiro.",
+    playBelow: "Dê play na onda de baixo primeiro.",
+    saving: "Salvando…",
+    saved: "Salvo. Abrindo a próxima tela…",
+  },
+} as const;
+
+export function placeErrorMessage(code: PlaceErrorCode, locale: Locale): string {
+  return COPY[locale][code];
+}
+
+/** Whole seconds still to watch. 0 when the floor has passed. */
+export function secondsLeft(startedAt: number | null, now: number, floorMs = WATCH_FLOOR_MS): number {
+  if (startedAt == null) return Math.ceil(floorMs / 1000);
+  const left = startedAt + floorMs - now;
+  return left <= 0 ? 0 : Math.ceil(left / 1000);
+}
+
+export type ConfirmGate = { disabled: boolean; label: string; reason: string | null };
+
+/**
+ * Label and reason for the confirm button. A disabled button always carries its reason in text.
+ * Order: saving, clips not played yet, then the 10 s countdown.
+ */
+export function confirmGate(
+  input: {
+    pending: boolean;
+    navigating: boolean;
+    watchedNew: boolean;
+    needAbove: boolean;
+    needBelow: boolean;
+    watchedAbove: boolean;
+    watchedBelow: boolean;
+    secondsLeft: number;
+    confirmLabel: string;
+  },
+  locale: Locale,
+): ConfirmGate {
+  const t = COPY[locale];
+  if (input.navigating) return { disabled: true, label: t.saving, reason: t.saved };
+  if (input.pending) return { disabled: true, label: t.saving, reason: t.saving };
+  if (!input.watchedNew) return { disabled: true, label: input.confirmLabel, reason: t.playNew };
+  const missAbove = input.needAbove && !input.watchedAbove;
+  const missBelow = input.needBelow && !input.watchedBelow;
+  if (missAbove && missBelow) return { disabled: true, label: input.confirmLabel, reason: t.playNeighbors };
+  if (missAbove) return { disabled: true, label: input.confirmLabel, reason: t.playAbove };
+  if (missBelow) return { disabled: true, label: input.confirmLabel, reason: t.playBelow };
+  if (input.secondsLeft > 0) return { disabled: true, label: t.countdown(input.secondsLeft), reason: t.floorReason };
+  return { disabled: false, label: input.confirmLabel, reason: null };
+}
+
+/**
+ * The placement that reached 3 of 3 this week. The saved screen turns into the
+ * completion screen once, instead of moving on as if nothing happened.
+ */
+export function dutyJustCompleted(input: { sealedThisWeek: number; remaining: number; waived: boolean; hasWave: boolean }): boolean {
+  if (input.waived) return false;
+  if (input.sealedThisWeek !== WEEKLY_DUTY) return false;
+  return input.hasWave ? input.remaining <= 0 : true;
+}
+
+export const COMPLETION_COPY = {
+  en: {
+    waveTitle: "Your wave is in",
+    waveBody: "You placed 3 of 3. Your wave is eligible for Monday. Places are published every Monday at 12:00 UTC−03.",
+    judgeTitle: "3 of 3 placed",
+    judgeBody: "You placed 3 waves this week. Send a wave of your own to compete. Places are published every Monday at 12:00 UTC−03.",
+    keepJudging: "Keep judging (optional)",
+    myWaves: "See my waves",
+    submit: "Submit my wave",
+    done: "Done for this week",
+  },
+  pt: {
+    waveTitle: "Sua onda entrou",
+    waveBody: "Você colocou 3 de 3. Sua onda está elegível para a segunda. Os lugares saem toda segunda às 12:00 (UTC−03).",
+    judgeTitle: "3 de 3 colocadas",
+    judgeBody: "Você colocou 3 ondas nesta semana. Envie uma onda sua para competir. Os lugares saem toda segunda às 12:00 (UTC−03).",
+    keepJudging: "Continuar julgando (opcional)",
+    myWaves: "Ver minhas ondas",
+    submit: "Enviar minha onda",
+    done: "Pronto nesta semana",
+  },
+} as const;
+
+export const BALLOT_ERROR_COPY = {
+  en: {
+    title: "This screen did not load",
+    body: "Nothing you already saved was lost. Try again in a few seconds.",
+    retry: "Try again",
+    home: "Back to judging",
+  },
+  pt: {
+    title: "Esta tela não carregou",
+    body: "Nada do que você já salvou se perdeu. Tente de novo em alguns segundos.",
+    retry: "Tentar de novo",
+    home: "Voltar ao julgamento",
+  },
+} as const;

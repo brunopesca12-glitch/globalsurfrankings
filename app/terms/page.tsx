@@ -83,10 +83,14 @@ export default function TermsPage() {
           be entered twice, and it cannot be entered in a second modality, including a copy that was saved again,
           trimmed, or cropped. The clip has to fit the modality you chose.
         </p>
+        {/* Constitution Art. 38 (legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md:283): the list and the penalty below are its literal words. */}
         <p>
-          Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms. The wave
-          and its points are voided and the athlete is banned from the platform for one year. GSR may refuse the entry
-          and remove it. A signed-in surfer or judge may report a wave that was already published. We review that report.
+          Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms. A false
+          declaration — a wave from a previous season, previously published footage, a wave edited, sped up, generated
+          or altered by any means, or submitted without right: the wave and its points are voided and the athlete is
+          banned from the platform for one year. Verification uses metadata, automated analysis and community
+          reporting. GSR may refuse the entry and remove it. A signed-in surfer or judge may report a wave that was
+          already published. We review that report.
         </p>
         <p>
           When you upload, you confirm: You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. Authorship stays with the surfer. If you are 18 or older,

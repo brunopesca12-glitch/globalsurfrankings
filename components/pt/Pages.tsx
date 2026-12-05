@@ -87,11 +87,14 @@ export function PtTerms() {
           onda não pode ser inscrita duas vezes, nem em uma segunda modalidade, inclusive uma cópia salva de novo,
           cortada ou recortada. O clipe tem de caber na modalidade que você escolheu. {camera}
         </p>
+        {/* Constituição Art. 38 (legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md:283, texto em inglês): a lista e a pena abaixo seguem as palavras dele. */}
         <p>
           Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos.
-          A onda e os seus pontos são anulados e o atleta é banido da plataforma por um ano. A GSR pode recusar o envio
-          e removê-lo. Um surfista ou juiz autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos
-          essa denúncia.
+          Uma declaração falsa — uma onda de temporada anterior, filmagem já publicada, uma onda editada, acelerada,
+          gerada ou alterada por qualquer meio, ou enviada sem direito: a onda e os seus pontos são anulados e o atleta
+          é banido da plataforma por um ano. A verificação usa metadados, análise automatizada e denúncia da
+          comunidade. A GSR pode recusar o envio e removê-lo. Um surfista ou juiz autenticado pode denunciar uma onda
+          que já tenha sido publicada. Nós analisamos essa denúncia.
         </p>
         <p>
           Ao enviar, você confirma: Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas

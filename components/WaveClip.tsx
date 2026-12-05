@@ -97,6 +97,16 @@ export function WaveClip({
     if (pending) pending.catch(() => undefined);
   }, [playing, src]);
 
+  // A play() that was refused before the file had data is not retried by the browser.
+  // When data arrives and the clip should be playing, start it again.
+  const retry = useCallback(() => {
+    const node = nodeRef.current;
+    if (!node || !playing || !node.paused) return;
+    const pending = node.play();
+    if (pending) pending.catch(() => undefined);
+  }, [playing]);
+  const { onCanPlay, onLoadedData } = props;
+
   const { frame, video } = frameClass(className);
   const showPlay = reduced && !userPlayed;
 
@@ -111,6 +121,14 @@ export function WaveClip({
         loop={loop !== false}
         playsInline
         preload={showPlay ? "metadata" : props.preload}
+        onCanPlay={(event) => {
+          retry();
+          onCanPlay?.(event);
+        }}
+        onLoadedData={(event) => {
+          retry();
+          onLoadedData?.(event);
+        }}
       >
         {children}
       </video>

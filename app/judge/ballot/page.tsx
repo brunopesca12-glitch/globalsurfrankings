@@ -7,10 +7,13 @@ import { undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
 import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
-import { hasEntryThisWeek, judgingDutyLine, shownJudgeCount } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref, shownJudgeCount } from "@/lib/entry-hold";
 import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
+import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
+import { COMPLETION_COPY, dutyJustCompleted } from "@/lib/place-confirm";
+import { judgingOnHold } from "@/lib/ban";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
@@ -30,6 +33,15 @@ export default async function BallotPage({
   const session = await auth();
   const locale = await getLocale();
   if (!session?.user) return redirectToSignIn(locale);
+  // Same fields /judge already reads. That page explains a banned or suspended
+  // account; this screen only sends them there, with the /pt prefix kept.
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { bannedAt: true, bannedUntil: true, suspendedAt: true },
+  });
+  if (!account) return redirectToSignIn(locale);
+  // A ban that has ended (now > bannedUntil) is not a hold. Only an active ban or a suspension is.
+  if (judgingOnHold(account)) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
@@ -71,6 +83,48 @@ export default async function BallotPage({
         sealedAt: latest.sealedAt,
         now: appNow(),
       });
+    const done = dutyJustCompleted({
+      sealedThisWeek: queue.sealed,
+      remaining: queue.dutyRemaining,
+      waived: queue.dutyWaived,
+      hasWave,
+    });
+    if (done) {
+      const c = COMPLETION_COPY[locale];
+      return (
+        <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16" data-testid="duty-complete">
+          <p className="text-xs uppercase tracking-[0.22em] text-gold" role="status">
+            {counter}
+          </p>
+          <h1 className="mt-2 font-serif text-5xl">{hasWave ? c.waveTitle : c.judgeTitle}</h1>
+          <p className="mt-4 text-lg text-ink/75">{hasWave ? c.waveBody : c.judgeBody}</p>
+          <div className="mt-8 flex flex-col gap-3">
+            {hasWave ? (
+              <Link href={keepPtPath("/my-waves", locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+                {c.myWaves}
+              </Link>
+            ) : (
+              <Link href={keepPtPath("/enter", locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+                {c.submit}
+              </Link>
+            )}
+            {queue.open > 0 ? (
+              <Link href={judgeHomeRedirect(locale)} className="min-h-12 border border-line px-5 py-3 text-center">
+                {c.keepJudging}
+              </Link>
+            ) : null}
+            {undoOpen && latest ? (
+              <form action={undoPlacement}>
+                <input type="hidden" name="ballotId" value={latest.id} />
+                <button className="min-h-12 w-full border border-line" type="submit">
+                  {t.undo}
+                </button>
+              </form>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
         <h1 className="font-serif text-5xl">{t.placed}</h1>
@@ -91,7 +145,7 @@ export default async function BallotPage({
             </form>
           ) : null}
           {queue.open > 0 ? (
-            <Link href="/judge/ballot" className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
+            <Link href={judgeHomeRedirect(locale)} className="min-h-12 bg-ocean px-5 py-3 text-center text-paper">
               {t.nextWave}
             </Link>
           ) : (

@@ -50,6 +50,7 @@ vi.mock("@/app/actions/entry", () => ({
 
 vi.mock("@/app/actions/ballot", () => ({
   placeWave: async () => undefined,
+  placeWaveState: async () => ({ status: "idle" }),
 }));
 
 vi.mock("next-auth", () => ({

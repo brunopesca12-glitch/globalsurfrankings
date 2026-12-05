@@ -9,6 +9,7 @@ import {
   banWriteData,
   formatBanEnd,
   isBanActive,
+  judgingOnHold,
 } from "@/lib/ban";
 
 describe("one-year ban expiry", () => {
@@ -83,12 +84,24 @@ describe("one-year ban expiry", () => {
     );
   });
 
+  it("judgingOnHold: active ban or suspension holds; an expired ban does not", () => {
+    const bannedAt = new Date("2026-01-01T00:00:00.000Z");
+    const bannedUntil = new Date("2027-01-01T00:00:00.000Z");
+    const now = new Date("2027-06-01T00:00:00.000Z");
+    expect(judgingOnHold({ bannedAt, bannedUntil, suspendedAt: null }, new Date("2026-06-01T00:00:00.000Z"))).toBe(true);
+    expect(judgingOnHold({ bannedAt, bannedUntil, suspendedAt: null }, now)).toBe(false);
+    expect(judgingOnHold({ bannedAt, bannedUntil, suspendedAt: new Date("2027-05-01T00:00:00.000Z") }, now)).toBe(true);
+    expect(judgingOnHold({ bannedAt: null, bannedUntil: null, suspendedAt: null }, now)).toBe(false);
+  });
+
   it("wires conduct, login, entry, and judge screens to the expiry helper", () => {
     const conduct = readFileSync("app/actions/conduct.ts", "utf8");
     const auth = readFileSync("app/actions/auth.ts", "utf8");
     const entry = readFileSync("app/actions/entry.ts", "utf8");
     const layout = readFileSync("app/judge/layout.tsx", "utf8");
     const defense = readFileSync("app/account/defense/page.tsx", "utf8");
+    const ballot = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    const judgeHome = readFileSync("app/judge/page.tsx", "utf8");
     const migration = readFileSync("prisma/migrations/20261204223000_banned_until/migration.sql", "utf8");
     const schema = readFileSync("prisma/schema.prisma", "utf8");
     expect(conduct).toContain("banWriteData");
@@ -99,6 +112,10 @@ describe("one-year ban expiry", () => {
     expect(entry).not.toContain("This account is closed.");
     expect(layout).toContain("isBanActive");
     expect(defense).toContain("isBanActive");
+    expect(ballot).toContain("judgingOnHold(account)");
+    expect(ballot).not.toMatch(/account\.bannedAt \|\|/);
+    expect(judgeHome).toContain("activeBanMessage(user, locale)");
+    expect(judgeHome).not.toMatch(/if \(user\.bannedAt\)/);
     expect(schema).toContain("bannedUntil");
     expect(migration).toContain('ADD COLUMN "bannedUntil" TIMESTAMP(3)');
     expect(migration).not.toMatch(/DROP |RENAME /i);
