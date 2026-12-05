@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { finishOnboarding } from "@/app/actions/judge-home";
+import { PendingSubmit } from "@/components/PendingSubmit";
 import { auth } from "@/lib/auth";
 import { eligibilityFor } from "@/lib/eligibility";
 import { shownEdition, shownEvent } from "@/lib/edition-label";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { readWeeklyQueue } from "@/lib/judge-queue";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
@@ -37,7 +38,9 @@ export default async function WelcomePage() {
     override: user.collegeOverride,
   });
   if (!seat.college) redirect("/judge");
-  const queue = await ensureWeeklyQueue(session.user.id);
+  // Read only: no ballots are drawn on this screen. The draw happens on /judge/ballot after
+  // Start, which draws anyway. If ballots already exist (e.g. drawn on /enter), name the event.
+  const queue = await readWeeklyQueue(session.user.id);
   const t = copy(locale);
   const destination = queue.destination
     ? `${t.judgingNow} ${shownEvent(queue.destination.event, locale)} · ${shownEdition(queue.destination.edition, locale)}.`
@@ -52,15 +55,11 @@ export default async function WelcomePage() {
       </p>
       <form action={finishOnboarding} className="mt-8">
         <input type="hidden" name="next" value={judgeHomeRedirect(locale)} />
-        <button className="min-h-12 w-full bg-ocean px-4 py-3 text-paper" type="submit">
-          {t.start}
-        </button>
+        <PendingSubmit className="min-h-12 w-full bg-ocean px-4 py-3 text-paper" label={t.start} pendingLabel={t.starting} />
       </form>
       <form action={finishOnboarding} className="mt-3">
         <input type="hidden" name="next" value={judgeSectionRedirect(locale)} />
-        <button className="min-h-12 w-full text-sm text-ink/60" type="submit">
-          {t.skip}
-        </button>
+        <PendingSubmit className="min-h-12 w-full text-sm text-ink/60" label={t.skip} pendingLabel={t.skip} />
       </form>
     </div>
   );
