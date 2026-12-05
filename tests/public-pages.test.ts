@@ -137,6 +137,8 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Sunday 23:59 UTC−03");
     expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
     expect(faq).not.toContain("Onda Grande entries are 18+");
+    expect(faq).toContain("You must be 13 or older on the day you submit the wave (18 or older for Biggest Paddle-In Wave).");
+    expect(faq).not.toContain("Onda Grande");
     expect(surfers).not.toMatch(/Preseason|1 December 2026/);
     expect(surfers).toContain("receipt");
     expect(surfers).toContain('href="/verify"');
@@ -237,7 +239,9 @@ describe("public audience pages", () => {
     const waves = readFileSync("app/my-waves/page.tsx", "utf8");
     expect(enter).toContain("<details");
     expect(enter).toContain("t.enterLead");
-    expect(enter).toContain("t.recordHint");
+    expect(enter).not.toContain("t.recordHint");
+    expect(enter).not.toContain("uploadLimitLabel");
+    expect(form).toContain("{t.recordHint} {uploadLimitLabel(uploadLimit)}");
     expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.");
     expect(enter).toContain("t.oneWaveWeek");
     const enClose = "Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.";
