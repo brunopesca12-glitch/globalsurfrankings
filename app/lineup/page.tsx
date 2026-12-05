@@ -166,9 +166,6 @@ export default async function LineupPage({
             <article key={src}>
               <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0b0d0e]">
                 <Image src={src} alt="" fill className="object-cover" sizes="(min-width: 768px) 400px, 100vw" />
-                <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#c8ff3d] text-[#0b0d0e]">
-                  <PlayGlyph className="h-5 w-5" />
-                </span>
                 <span className="absolute right-3 top-3 rounded bg-black/55 px-2 py-1 text-[11px] text-white">{illustrativeLabel(locale)}</span>
               </div>
               <div className="mt-3 flex items-center gap-3">

@@ -32,7 +32,9 @@ export function illustrativeLabel(locale: Locale): string {
 }
 
 export function exampleNotice(locale: Locale): string {
-  return locale === "pt" ? "Exemplo de layout. Ainda sem dados reais." : "Example layout. No real data yet.";
+  return locale === "pt"
+    ? "Exemplo de layout ilustrativo. Ainda sem dados reais."
+    : "Illustrative example layout. No real data yet.";
 }
 
 export function ExampleNote({ locale }: { locale: Locale }) {

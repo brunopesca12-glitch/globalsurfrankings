@@ -54,11 +54,11 @@ describe("home ranking tabs", () => {
     const ptDate = seasonStatus(new Date(), "pt").date;
     expect(tabs(en)).toBe(THEMES.length);
     expect(tabs(pt)).toBe(THEMES.length);
-    expect(en).toContain("Example layout. No real data yet.");
+    expect(en).toContain("Illustrative example layout. No real data yet.");
     expect(en).toContain("Surfer");
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");
-    expect(pt).toContain("Exemplo de layout. Ainda sem dados reais.");
+    expect(pt).toContain("Exemplo de layout ilustrativo. Ainda sem dados reais.");
     expect(pt).toContain(`A Season One abre em ${ptDate}.`);
     expect(pt).toContain("Seja o primeiro.");
     for (const theme of THEMES) {
@@ -85,12 +85,12 @@ describe("home ranking tabs", () => {
     expect(tabs(en)).toBe(THEMES.length);
     expect(en).toContain("Best Tube");
     expect(en).toContain("Kai Tube");
-    expect(en).not.toContain("Example layout. No real data yet.");
+    expect(en).not.toContain("Illustrative example layout. No real data yet.");
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");
     expect(pt).toContain("Melhor Tubo");
     expect(pt).toContain("Kai Tubo");
-    expect(pt).not.toContain("Exemplo de layout. Ainda sem dados reais.");
+    expect(pt).not.toContain("Exemplo de layout ilustrativo. Ainda sem dados reais.");
     expect(en).not.toContain("Kai Tubo");
   });
 

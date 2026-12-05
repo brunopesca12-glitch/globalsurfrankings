@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BoardName } from "@/components/BoardName";
-import { PlayGlyph } from "@/components/icons";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip, ViewSwitch } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
@@ -81,9 +80,6 @@ export default async function RankingPage({
                 <span className="w-8 text-center font-serif text-2xl text-[#59636a] md:text-[32px]">{index + 1}</span>
                 <span className="relative aspect-video w-[124px] shrink-0 overflow-hidden rounded-md md:w-[220px]">
                   <Image src={src} alt="" fill className="object-cover" sizes="(min-width: 768px) 220px, 124px" />
-                  <span className="absolute bottom-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#c8ff3d] text-[#0b0d0e]">
-                    <PlayGlyph className="h-3 w-3" />
-                  </span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-serif text-xl leading-tight md:text-[26px]">Surfer</span>
