@@ -435,6 +435,7 @@ describe("compliance follow-up", () => {
     ]) {
       expect(readFileSync(file, "utf8")).toContain("bandNeedsGuardian");
     }
+    expect(readFileSync("app/actions/entry.ts", "utf8")).toContain("bandNeedsGuardian(access.band)");
     const underFloor = {
       previousIso: "2000-01-01",
       nextIso: "2015-01-01",

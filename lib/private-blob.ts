@@ -1,7 +1,8 @@
-import { get, issueSignedToken, presignUrl } from "@vercel/blob";
+import { get, head, issueSignedToken, presignUrl } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS, isPrivateBlobUrl, privateOriginalUrlExpiry } from "@/lib/blob-access";
+import { blobObjectMissing } from "@/lib/blob-object";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
-import { looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
+import { byteRange, looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 async function readStream(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array | "too-big" | "empty"> {
@@ -63,4 +64,75 @@ export async function signPrivateBlobRead(pathname: string, now = Date.now()): P
     { operation: "get", pathname, access: ORIGINAL_BLOB_ACCESS, validUntil },
   );
   return signed.presignedUrl;
+}
+
+function videoHeaders(mime: string, extra?: Record<string, string>): Headers {
+  const headers = new Headers({
+    "Content-Type": mime.startsWith("video/") ? mime : "video/mp4",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "private, no-store",
+  });
+  if (extra) {
+    for (const [key, value] of Object.entries(extra)) headers.set(key, value);
+  }
+  return headers;
+}
+
+/**
+ * Streams a private Blob through an already-authorized route.
+ * A Range header is forwarded so the response can be 206. The signed URL is not returned.
+ */
+export async function streamPrivateBlob(
+  pathname: string,
+  mime: string,
+  rangeHeader: string | null,
+): Promise<Response | null> {
+  const token = blobReadWriteToken();
+  if (!token) return null;
+  try {
+    if (!rangeHeader) {
+      const result = await get(pathname, { access: ORIGINAL_BLOB_ACCESS, token });
+      if (!result || result.statusCode !== 200 || !result.stream) return null;
+      const length = result.headers.get("content-length") ?? String(result.blob.size);
+      return new Response(result.stream, {
+        status: 200,
+        headers: videoHeaders(mime, { "Content-Length": length }),
+      });
+    }
+    const meta = await head(pathname, { token });
+    const range = byteRange(rangeHeader, meta.size);
+    if (range === "invalid" || !range) {
+      return new Response(null, {
+        status: 416,
+        headers: { "Content-Range": `bytes */${meta.size}` },
+      });
+    }
+    const sliceLength = range.end - range.start + 1;
+    const result = await get(pathname, {
+      access: ORIGINAL_BLOB_ACCESS,
+      token,
+      headers: { Range: `bytes=${range.start}-${range.end}` },
+    });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const upstreamRange = result.headers.get("content-range");
+    const lengthHeader = result.headers.get("content-length");
+    const partial = Boolean(upstreamRange) || lengthHeader === String(sliceLength);
+    if (!partial) {
+      const length = lengthHeader ?? String(result.blob.size || meta.size);
+      return new Response(result.stream, {
+        status: 200,
+        headers: videoHeaders(mime, { "Content-Length": length }),
+      });
+    }
+    return new Response(result.stream, {
+      status: 206,
+      headers: videoHeaders(mime, {
+        "Content-Length": lengthHeader ?? String(sliceLength),
+        "Content-Range": upstreamRange ?? `bytes ${range.start}-${range.end}/${meta.size}`,
+      }),
+    });
+  } catch (error) {
+    if (blobObjectMissing(error)) return null;
+    return null;
+  }
 }

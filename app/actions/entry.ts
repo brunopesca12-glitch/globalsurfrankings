@@ -18,12 +18,13 @@ import { submissionWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
-import { TERMS_REQUIRED, entryFactStamp, entryLegalStamp, termsBoxChecked } from "@/lib/legal";
-import { confirmationRecord, entryConfirmationDecision } from "@/lib/entry-confirmations";
+import { entryFactStamp, entryLegalStamp } from "@/lib/legal";
+import { confirmationRecord, declarationText, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { deletePrivateBlob, storePrivateVideo } from "@/lib/blob-object";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
@@ -237,17 +238,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   if (!theme || !catalogue) return stop(say(locale, "Choose an event from the season.", "Escolha um evento da temporada."));
   const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
   const confirmed = entryConfirmationDecision({
-    surfer: formData.get("surfer"),
-    unpublished: formData.get("unpublished"),
-    owner: formData.get("owner"),
-    window: formData.get("window"),
-    filmer: formData.get("filmer"),
+    declaration: formData.get("declaration"),
     locale,
   });
   if (!confirmed.ok) return stop(confirmed.message);
-  if (!termsBoxChecked(formData.get("terms"))) {
-    return stop(say(locale, TERMS_REQUIRED, "Marque a caixa para concordar com os Termos de uso."));
-  }
   if (minorEntrant) {
     const consent = await prisma.guardianConsent.findFirst({
       where: { userId: session.user.id, revokedAt: null },
@@ -298,7 +292,17 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     );
   }
 
+  const started = Date.now();
+  const phase = { intake: 0, frames: 0, strip: 0, blob: 0, tx: 0, keyframes: 0 };
+  const mark = () => Date.now();
+  const report = (outcome: string, bytes: number) => {
+    console.info(
+      `submitEntry ${outcome} ms intake=${phase.intake} frames=${phase.frames} strip=${phase.strip} blob=${phase.blob} tx=${phase.tx} keyframes=${phase.keyframes} total=${Date.now() - started} bytes=${bytes}`,
+    );
+  };
+  let t = mark();
   const intake = await readIntake(formData, locale);
+  phase.intake = Date.now() - t;
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;
@@ -306,7 +310,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   let probeText = "";
   if (intake.readable) {
     try {
+      t = mark();
       const sampled = await sampleFrames(intake.bytes);
+      phase.frames = Date.now() - t;
       frameHashes = sampled.hashes;
       jpegs = sampled.jpegs;
       probeText = sampled.probeText;
@@ -346,15 +352,31 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
 
+  t = mark();
   const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
-  // Hash the upload for duplicate checks. Store the remux, which has no container GPS, when it exists.
-  const privateBytes = stripped ?? (intake.readable ? intake.bytes : null);
+  phase.strip = Date.now() - t;
+  // Hash the upload for duplicate checks. The remux has no container GPS.
+  const cleaned = intake.readable ? (stripped ?? intake.bytes) : null;
   const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
   const publicSha256 = stripped ? sha256Hex(stripped) : null;
   const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
 
+  let stored: { pathname: string } | null = null;
+  if (intake.readable && blobReadWriteToken()) {
+    const body = stripped ?? intake.bytes;
+    t = mark();
+    stored = await storePrivateVideo(body, stripped ? "video/mp4" : intake.mime).catch(() => null);
+    phase.blob = Date.now() - t;
+    if (!stored) {
+      await discardBlob(intake.blobUrl);
+      return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+    }
+  }
+  const dropStored = () => (stored ? deletePrivateBlob(stored.pathname) : Promise.resolve("skipped" as const));
+
   let rejection: string | null = null;
   try {
+    t = mark();
     rejection = await prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('gsr-submission-originality'))`;
@@ -402,7 +424,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             publicSha256: checked.publicSha256,
             frameHashes: checked.frameHashes,
             unpublishedAttested: true,
-            attestationText: checked.attestationText,
+            attestationText: declarationText(locale, minorEntrant),
             reviewStatus,
             reviewPriority: checked.reviewPriority,
             modalityCheck: checked.modalityCheck,
@@ -417,18 +439,24 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
             ...confirmationRecord({ locale, minor: minorEntrant, at: now }),
           },
         });
-        if (intake.readable) {
+        if (intake.readable && cleaned) {
           await tx.privateFootage.create({
             data: {
               entryId: created.id,
               mimeType: intake.mime,
-              bytes: Buffer.from(privateBytes ?? intake.bytes),
+              bytes: stored ? null : Buffer.from(cleaned),
+              blobPath: stored && !stripped ? stored.pathname : null,
               retainUntil: keepUntil,
             },
           });
           if (stripped) {
             await tx.entryMedia.create({
-              data: { entryId: created.id, mimeType: "video/mp4", bytes: Buffer.from(stripped) },
+              data: {
+                entryId: created.id,
+                mimeType: "video/mp4",
+                bytes: stored ? null : Buffer.from(stripped),
+                blobPath: stored ? stored.pathname : null,
+              },
             });
             await tx.entry.update({
               where: { id: created.id },
@@ -452,6 +480,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
           });
         }
         if (jpegs.length > 0) {
+          const keyframesAt = mark();
           await tx.entryKeyframe.createMany({
             data: jpegs.slice(0, 6).map((frame, position) => ({
               entryId: created.id,
@@ -459,14 +488,19 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
               bytes: Uint8Array.from(frame),
             })),
           });
+          phase.keyframes = Date.now() - keyframesAt;
         }
         return null;
       },
-      // A 64 MB upload is written twice (private remux and public remux): about 128 MB of bytea.
-      // 100s is the previous 20s budget scaled by 300/60, so the transaction keeps the same share of maxDuration.
+      // Blob uploads finish before this transaction. 100s stays for a host with no token,
+      // which still writes the file into Postgres, and keeps the same share of maxDuration 300.
       { timeout: 100_000 },
     );
+    phase.tx = Date.now() - t;
   } catch (error) {
+    phase.tx = Date.now() - t;
+    report("error", intake.readable ? intake.bytes.byteLength : 0);
+    await dropStored();
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = JSON.stringify(error.meta?.target ?? "").toLowerCase();
@@ -480,10 +514,15 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     throw error;
   }
   if (rejection) {
+    report("rejected", intake.readable ? intake.bytes.byteLength : 0);
+    await dropStored();
     await discardBlob(intake.blobUrl);
     return { error: rejection };
   }
-  await discardBlob(intake.blobUrl);
+  const intakePath = intake.blobUrl ? privateBlobPathname(intake.blobUrl) : null;
+  if (!stored || intakePath !== stored.pathname) {
+    await discardBlob(intake.blobUrl);
+  }
 
   revalidatePath("/my-waves");
   revalidatePath("/pt/my-waves");
@@ -491,5 +530,6 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   revalidatePath("/ranking");
   revalidatePath("/videos");
   revalidatePath("/admin/review");
+  report("ok", intake.readable ? intake.bytes.byteLength : 0);
   redirect(keepPtPath("/my-waves", locale));
 }

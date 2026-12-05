@@ -1,10 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CONFIRMATION_VERSION, DECLARATION_EN, DECLARATION_REQUIRED } from "@/lib/entry-confirmations";
+import { TERMS_VERSION } from "@/lib/legal";
 
 const TOKEN = "vercel_blob_rw_teststore_notasecret";
 const BLOB_URL = "https://storeid.private.blob.vercel-storage.com/waves/clip-AbCdEf.mp4?download=1";
 const PATHNAME = "waves/clip-AbCdEf.mp4";
 
+const STORED_PATH = "entries/wave-xyz.mp4";
+
 const del = vi.hoisted(() => vi.fn(async () => undefined));
+const put = vi.hoisted(() =>
+  vi.fn(async () => ({
+    url: "https://storeid.private.blob.vercel-storage.com/entries/wave-xyz.mp4",
+    pathname: "entries/wave-xyz.mp4",
+  })),
+);
 const auth = vi.hoisted(() => vi.fn());
 const order = vi.hoisted(() => [] as string[]);
 
@@ -13,6 +23,7 @@ mp4.set([0, 0, 0, 24, 102, 116, 121, 112], 0);
 
 vi.mock("@vercel/blob", () => ({
   del,
+  put,
   get: vi.fn(async () => ({
     statusCode: 200,
     stream: new ReadableStream({
@@ -119,11 +130,7 @@ function form(): FormData {
   const data = new FormData();
   data.set("theme", "best-tube");
   data.set("environment", "OCEAN");
-  data.set("surfer", "on");
-  data.set("unpublished", "on");
-  data.set("owner", "on");
-  data.set("window", "on");
-  data.set("terms", "on");
+  data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);
   return data;
 }
@@ -139,9 +146,11 @@ describe("discardBlob after submitEntry", () => {
     del.mockImplementation(async () => {
       order.push("del");
     });
+    put.mockClear();
     tx.entry.count.mockResolvedValue(0);
     tx.entry.create.mockClear();
     tx.entryMedia.create.mockClear();
+    tx.privateFootage.create.mockClear();
     process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
     delete process.env.GSR_PRESEASON_ENABLED;
     signedIn();
@@ -160,8 +169,46 @@ describe("discardBlob after submitEntry", () => {
     await expect(submitEntry({ error: null }, form())).rejects.toThrow("REDIRECT /my-waves");
     expect(del).toHaveBeenCalledTimes(1);
     expect(del).toHaveBeenCalledWith(PATHNAME, { token: TOKEN });
+    expect(del).not.toHaveBeenCalledWith(STORED_PATH, expect.anything());
     expect(order).toEqual(["entry", "media", "del"]);
     expect(errorLog).not.toHaveBeenCalled();
+    expect(put).toHaveBeenCalledWith(
+      "entries/wave.mp4",
+      expect.any(Uint8Array),
+      expect.objectContaining({ access: "private", token: TOKEN, contentType: "video/mp4" }),
+    );
+    expect(tx.privateFootage.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ bytes: null, blobPath: null }),
+    });
+    expect(tx.entryMedia.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        entryId: "entry1",
+        mimeType: "video/mp4",
+        bytes: null,
+        blobPath: STORED_PATH,
+      }),
+    });
+    expect(tx.entry.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        unpublishedAttested: true,
+        attestationText: DECLARATION_EN,
+        confirmationVersion: CONFIRMATION_VERSION,
+        surferConfirmationText: DECLARATION_EN,
+        unpublishedConfirmationText: DECLARATION_EN,
+        ownerConfirmationText: DECLARATION_EN,
+        windowConfirmationText: DECLARATION_EN,
+        surferConfirmedAt: expect.any(Date),
+        unpublishedConfirmedAt: expect.any(Date),
+        ownerConfirmedAt: expect.any(Date),
+        windowConfirmedAt: expect.any(Date),
+        termsAcceptedAt: expect.any(Date),
+        termsVersion: TERMS_VERSION,
+        surferLicenseAt: expect.any(Date),
+        surferLicenseVersion: TERMS_VERSION,
+        filmerLicenseAt: null,
+        filmerLicenseVersion: null,
+      }),
+    });
   });
 
   it("logs a del rejection without the query or token and still accepts the wave", async () => {
@@ -204,5 +251,20 @@ describe("discardBlob after submitEntry", () => {
     expect(tx.entryMedia.create).not.toHaveBeenCalled();
     expect(del).toHaveBeenCalledWith(PATHNAME, { token: TOKEN });
     expect(errorLog).not.toHaveBeenCalled();
+  });
+
+  it("refuses the submission when the declaration box is unticked", async () => {
+    const data = form();
+    data.delete("declaration");
+    data.set("surfer", "on");
+    data.set("unpublished", "on");
+    data.set("owner", "on");
+    data.set("window", "on");
+    data.set("terms", "on");
+    data.set("filmer", "on");
+    await expect(submitEntry({ error: null }, data)).resolves.toEqual({
+      error: DECLARATION_REQUIRED,
+    });
+    expect(tx.entry.create).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { playsAsFile } from "@/lib/playback";
+import { streamPrivateBlob } from "@/lib/private-blob";
 import { byteRange, entryMediaId, publicHttpUrl } from "@/lib/video-bytes";
 
 function videoHeaders(mime: string, extra?: Record<string, string>): Headers {
@@ -41,7 +42,7 @@ export function videoBytesResponse(bytes: Uint8Array, mime: string, rangeHeader:
     });
   }
   const slice = bytes.subarray(range.start, range.end + 1);
-  return new Response(Buffer.from(slice), {
+  return new Response(streamBytes(slice), {
     status: 206,
     headers: videoHeaders(mime, {
       "Content-Length": String(slice.byteLength),
@@ -57,7 +58,13 @@ export async function serveStoredVideo(videoUrl: string, rangeHeader: string | n
   if (mediaId) {
     const media = await prisma.entryMedia.findUnique({ where: { entryId: mediaId } });
     if (!media) return null;
-    return videoBytesResponse(media.bytes, media.mimeType, rangeHeader);
+    if (media.bytes != null && media.bytes.byteLength > 0) {
+      return videoBytesResponse(media.bytes, media.mimeType, rangeHeader);
+    }
+    if (media.blobPath) {
+      return streamPrivateBlob(media.blobPath, media.mimeType, rangeHeader);
+    }
+    return null;
   }
   let current = videoUrl;
   try {

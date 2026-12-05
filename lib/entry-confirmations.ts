@@ -1,99 +1,70 @@
 import { termsBoxChecked } from "@/lib/legal";
 
-export const CONFIRMATION_1_EN = "I am the surfer in this wave.";
-export const CONFIRMATION_1_PT = "Sou eu o surfista nesta onda.";
-export const CONFIRMATION_1_MINOR_EN = CONFIRMATION_1_EN;
-export const CONFIRMATION_1_MINOR_PT = CONFIRMATION_1_PT;
-export const CONFIRMATION_2_EN = "This wave is unpublished: I have not posted it anywhere else.";
-export const CONFIRMATION_2_PT = "Esta onda é inédita: não publiquei em nenhum outro lugar.";
-export const CONFIRMATION_2_MINOR_EN = CONFIRMATION_2_EN;
-export const CONFIRMATION_2_MINOR_PT = CONFIRMATION_2_PT;
-export const CONFIRMATION_3_EN = "I own this footage.";
-export const CONFIRMATION_3_PT = "Sou o proprietário destas imagens.";
-export const CONFIRMATION_3_MINOR_EN = CONFIRMATION_3_EN;
-export const CONFIRMATION_3_MINOR_PT = CONFIRMATION_3_PT;
-export const CONFIRMATION_4_EN = "I surfed this wave within this contest's window.";
-export const CONFIRMATION_4_PT = "Surfei esta onda dentro da janela deste campeonato.";
-export const CONFIRMATION_4_MINOR_EN = CONFIRMATION_4_EN;
-export const CONFIRMATION_4_MINOR_PT = CONFIRMATION_4_PT;
+const DECLARATION_FACTS_EN =
+  "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished.";
+const DECLARATION_FACTS_PT =
+  "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas.";
 
-/** The set of four lines approved on 30 Nov 2026. Bump when those lines change. */
-export const CONFIRMATION_VERSION = "2026-11-30";
+/** An adult accepts the Terms. A minor has read them; the guardian accepts. */
+export const DECLARATION_TERMS_EN = "I accept the Terms and Rules.";
+export const DECLARATION_TERMS_MINOR_EN = "I have read the Terms and Rules.";
+export const DECLARATION_TERMS_PT = "Aceito os Termos e as Regras.";
+export const DECLARATION_TERMS_MINOR_PT = "Li os Termos e Regras.";
 
-export function confirmationRecord(input: { locale: "en" | "pt"; minor: boolean; at: Date }) {
-  return {
-    confirmationVersion: CONFIRMATION_VERSION,
-    surferConfirmedAt: input.at,
-    surferConfirmationText: confirmationLabel({ n: 1, locale: input.locale, minor: input.minor }),
-    unpublishedConfirmedAt: input.at,
-    unpublishedConfirmationText: confirmationLabel({ n: 2, locale: input.locale, minor: input.minor }),
-    ownerConfirmedAt: input.at,
-    ownerConfirmationText: confirmationLabel({ n: 3, locale: input.locale, minor: input.minor }),
-    windowConfirmedAt: input.at,
-    windowConfirmationText: confirmationLabel({ n: 4, locale: input.locale, minor: input.minor }),
-  };
+/** Constitution Art. 8, plus the Terms sentence. One box, one sentence. */
+export const DECLARATION_EN = `${DECLARATION_FACTS_EN} ${DECLARATION_TERMS_EN}`;
+export const DECLARATION_PT = `${DECLARATION_FACTS_PT} ${DECLARATION_TERMS_PT}`;
+export const DECLARATION_MINOR_EN = `${DECLARATION_FACTS_EN} ${DECLARATION_TERMS_MINOR_EN}`;
+export const DECLARATION_MINOR_PT = `${DECLARATION_FACTS_PT} ${DECLARATION_TERMS_MINOR_PT}`;
+
+/** The sentence shown on the entry form. Bump when that sentence changes. */
+export const CONFIRMATION_VERSION = "2026-12-04";
+
+export const DECLARATION_REQUIRED = "Tick the declaration before the wave can be entered.";
+export const DECLARATION_REQUIRED_PT = "Marque a declaração antes de inscrever a onda.";
+
+export function declarationText(locale: "en" | "pt", minor = false): string {
+  if (minor) return locale === "pt" ? DECLARATION_MINOR_PT : DECLARATION_MINOR_EN;
+  return locale === "pt" ? DECLARATION_PT : DECLARATION_EN;
 }
 
-export const OLD_ENTRY_FORM_REFUSAL =
-  "This entry form is out of date. Confirm that you are the surfer, that the wave is unpublished, that you own the image, and that it was surfed in this championship window. The older filmer box is not enough.";
-
-export const CONFIRMATIONS_REQUIRED = "Tick all four confirmations before the wave can be entered.";
-
-type Field = FormDataEntryValue | string | null | undefined;
-
-export function entryConfirmationDecision(fields: {
-  surfer: Field;
-  unpublished: Field;
-  owner: Field;
-  window: Field;
-  filmer?: Field;
-  locale?: "en" | "pt";
-}): { ok: true } | { ok: false; message: string } {
-  const surfer = termsBoxChecked(fields.surfer);
-  const unpublished = termsBoxChecked(fields.unpublished);
-  const owner = termsBoxChecked(fields.owner);
-  const window = termsBoxChecked(fields.window);
-  if (surfer && unpublished && owner && window) return { ok: true };
-  const filmerOnly = termsBoxChecked(fields.filmer) && !owner && !window;
-  const pt = fields.locale === "pt";
-  if (filmerOnly) {
-    return {
-      ok: false,
-      message: pt
-        ? "Este formulário de inscrição está desatualizado. Confirme que você é o surfista, que a onda é inédita, que a imagem é sua e que foi surfada nesta janela do campeonato. A caixa antiga de quem filmou não basta."
-        : OLD_ENTRY_FORM_REFUSAL,
-    };
-  }
-  return {
-    ok: false,
-    message: pt
-      ? "Marque as quatro confirmações antes de inscrever a onda."
-      : CONFIRMATIONS_REQUIRED,
-  };
-}
-
+/**
+ * The line that was shown. One sentence covers all four stored confirmations.
+ * A minor's closing sentence says they have read the Terms. An adult accepts them.
+ */
 export function confirmationLabel(input: {
   n: 1 | 2 | 3 | 4;
   locale: "en" | "pt";
   minor: boolean;
 }): string {
-  const table = {
-    1: {
-      en: input.minor ? CONFIRMATION_1_MINOR_EN : CONFIRMATION_1_EN,
-      pt: input.minor ? CONFIRMATION_1_MINOR_PT : CONFIRMATION_1_PT,
-    },
-    2: {
-      en: input.minor ? CONFIRMATION_2_MINOR_EN : CONFIRMATION_2_EN,
-      pt: input.minor ? CONFIRMATION_2_MINOR_PT : CONFIRMATION_2_PT,
-    },
-    3: {
-      en: input.minor ? CONFIRMATION_3_MINOR_EN : CONFIRMATION_3_EN,
-      pt: input.minor ? CONFIRMATION_3_MINOR_PT : CONFIRMATION_3_PT,
-    },
-    4: {
-      en: input.minor ? CONFIRMATION_4_MINOR_EN : CONFIRMATION_4_EN,
-      pt: input.minor ? CONFIRMATION_4_MINOR_PT : CONFIRMATION_4_PT,
-    },
-  } as const;
-  return table[input.n][input.locale];
+  return declarationText(input.locale, input.minor);
+}
+
+export function confirmationRecord(input: { locale: "en" | "pt"; minor: boolean; at: Date }) {
+  const text = confirmationLabel({ n: 1, locale: input.locale, minor: input.minor });
+  return {
+    confirmationVersion: CONFIRMATION_VERSION,
+    surferConfirmedAt: input.at,
+    surferConfirmationText: text,
+    unpublishedConfirmedAt: input.at,
+    unpublishedConfirmationText: text,
+    ownerConfirmedAt: input.at,
+    ownerConfirmationText: text,
+    windowConfirmedAt: input.at,
+    windowConfirmationText: text,
+  };
+}
+
+type Field = FormDataEntryValue | string | null | undefined;
+
+/** The entry stands only when the single declaration box is ticked. */
+export function entryConfirmationDecision(fields: {
+  declaration: Field;
+  locale?: "en" | "pt";
+}): { ok: true } | { ok: false; message: string } {
+  if (termsBoxChecked(fields.declaration)) return { ok: true };
+  return {
+    ok: false,
+    message: fields.locale === "pt" ? DECLARATION_REQUIRED_PT : DECLARATION_REQUIRED,
+  };
 }
