@@ -18,7 +18,7 @@ import { submissionWeek } from "@/lib/iso-week";
 import { guardianLicenseCoversEntry } from "@/lib/guardian";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
-import { entryFactStamp, entryLegalStamp } from "@/lib/legal";
+import { entryFactStamp, entryLegalStamp, termsCoverEntry } from "@/lib/legal";
 import { confirmationRecord, declarationText, entryConfirmationDecision } from "@/lib/entry-confirmations";
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
@@ -167,7 +167,7 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
+    select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true, termsVersion: true },
   });
   if (account?.bannedAt) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
   if (account?.suspendedAt) {
@@ -249,6 +249,8 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
       select: { licenseVersion: true },
     });
     if (!guardianLicenseCoversEntry(consent?.licenseVersion)) return stop(copy(locale).licenseReaccept);
+  } else if (!termsCoverEntry(account?.termsVersion)) {
+    return stop(copy(locale).termsReaccept);
   }
   const legal = entryLegalStamp(minorEntrant, now);
   const facts = entryFactStamp(minorEntrant, now);

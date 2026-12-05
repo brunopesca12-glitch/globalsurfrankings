@@ -579,17 +579,20 @@ export function EntryForm({
       ) : null}
       <p className="font-serif text-lg leading-none">1</p>
       <label className="block text-sm">
-        {locale === "pt" ? "Modalidade na sua divisão" : "Title in your division"}
+        {locale === "pt" ? "Modalidade" : "Modality"}
         <select className={field} name="theme" required value={theme} onChange={(event) => setTheme(event.target.value)}>
           {themes.map((theme) => (
             <option key={theme.slug} value={theme.slug}>
               {theme.name}
-              {theme.poolOnly ? (locale === "pt" ? " · piscina" : " · pool") : ""}
+              {theme.poolOnly ? (locale === "pt" ? " · só piscina de ondas" : " · wave pool only") : ""}
               {theme.oceanOnly ? (locale === "pt" ? " · só oceano" : " · ocean only") : ""}
               {usedSlugs.includes(theme.slug) ? (locale === "pt" ? " · inscrita nesta semana" : " · entered this week") : ""}
             </option>
           ))}
         </select>
+        <span className="mt-1 block text-xs text-ink/60">
+          {locale === "pt" ? "Sua divisão é definida pela sua idade." : "Your division is set by your age."}
+        </span>
         {theme === BIG_WAVE_SLUG ? (
           <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
         ) : null}
@@ -651,7 +654,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV, até" : "MP4, WebM, or MOV, up to"} {uploadLimitLabel(uploadLimit)}. {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV." : "MP4, WebM, or MOV."} {t.recordHint} {uploadLimitLabel(uploadLimit)}.
       </p>
       <label className="block text-sm">
         {locale === "pt" ? t.breakName : "Break"}

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
+import { TermsReacceptForm } from "@/components/TermsReacceptForm";
 import { auth } from "@/lib/auth";
-import { bandNeedsGuardian } from "@/lib/age";
+import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
+import { termsCoverEntry } from "@/lib/legal";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
 import { themesFor } from "@/lib/catalogue";
-import { SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
+import { SEASON_ONE } from "@/lib/seasons";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { shownJudgeCount } from "@/lib/entry-hold";
@@ -31,7 +33,7 @@ export default async function EnterPage() {
   if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true },
+    select: { accountStatus: true, signedUpMinor: true, publicOptIn: true, termsVersion: true },
   });
   if (!account) return redirectToSignIn(locale);
   if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
@@ -47,7 +49,7 @@ export default async function EnterPage() {
   const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
   const category = categoryFor(athlete.birthDate, asOf);
   const now = new Date();
-  const today = utcCalendarDay(now);
+  const today = saoPauloToday(now);
   const themes = visibleModalities(
     themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
@@ -68,6 +70,8 @@ export default async function EnterPage() {
   const t = copy(locale);
   const blobUpload = Boolean(blobReadWriteToken());
   const uploadLimit = uploadCeiling(blobUpload);
+  const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
+  const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);
   const themeOptions = themes.map((theme) => ({
     ...theme,
     name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
@@ -107,10 +111,13 @@ export default async function EnterPage() {
         </p>
       </details>
       <div className="mt-4">
+        {needsTermsReaccept ? (
+          <TermsReacceptForm locale={locale} />
+        ) : (
         <EntryForm
           themes={themeOptions}
           usedSlugs={usedSlugs}
-          poolChoiceLabel={locale === "pt" ? "Piscina" : "Pool"}
+          poolChoiceLabel={locale === "pt" ? "Piscina de ondas" : "Wave pool"}
           blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
           locale={locale}
@@ -127,6 +134,7 @@ export default async function EnterPage() {
             </p>
           }
         />
+        )}
       </div>
     </div>
   );

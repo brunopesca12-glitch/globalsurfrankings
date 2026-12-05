@@ -386,7 +386,7 @@ describe("public audience pages", () => {
     expect(terms.replace(/&#x27;/g, "'")).toContain("The eye score is the judge's score, not a score given to a wave.");
     expect(rules).toContain("12:00 UTC−03");
     expect(terms).toContain(TERMS_VERSION);
-    expect(TERMS_VERSION).toBe("2026-12-04");
+    expect(TERMS_VERSION).toBe("2026-12-05");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
     const notice = "Draft — under legal review; final version before launch";
     for (const page of [terms, privacy]) {

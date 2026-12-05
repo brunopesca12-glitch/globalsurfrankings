@@ -164,7 +164,7 @@ export function PtSponsors() {
           <p>
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita.
           </p>
-          <p>A Season One não tem patrocinador. Nada nesta página é uma oferta. Não há preço, posicionamento nem exclusividade.
+          <p>A Season One não tem patrocinador. Esta página não é uma oferta e não cria compromisso de nenhuma das partes. Não há preço, posicionamento nem exclusividade.
           </p>
         </div>
       </section>
@@ -316,7 +316,7 @@ export function PtSurfers() {
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
-          publicada, pode encerrar a conta. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
+          publicada, leva a um banimento de um ano. A onda e os seus pontos são anulados. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">
@@ -487,9 +487,9 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
           piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
-          melhores pontos semanais naquela modalidade e divisão entram. A idade em {longDatePt(SEASON_ONE.ageAsOf)}{" "}
-          define a divisão. Abaixo de 40 é Open. 40 ou mais é Masters 40+. Cada uma é masculina e feminina. Não há
-          divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
+          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão é definida pela sua idade em{" "}
+          {longDatePt(SEASON_ONE.ageAsOf)}. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
+          mais para a Maior Onda Remada). Não há divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, onde a onda ficou na lista de cada juiz e hashes que você

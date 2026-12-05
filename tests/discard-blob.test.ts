@@ -96,6 +96,7 @@ vi.mock("@/lib/db", () => ({
         accountStatus: "ACTIVE",
         signedUpMinor: false,
         publicOptIn: true,
+        termsVersion: TERMS_VERSION,
       })),
     },
     athlete: {

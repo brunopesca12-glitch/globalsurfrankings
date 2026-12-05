@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from "@/lib/legal";
 import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { readMinimumAge } from "@/lib/min-age";
 import { controllerLabel } from "@/lib/public-site";
@@ -14,7 +15,7 @@ export function PtTerms() {
       <p>{draft}</p>
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-5xl">Termos de uso</h1>
-      <p className="mt-4 text-sm text-ink/60">Versão 2026-12-04. Estes termos regem gsr.surf e globalsurfrankings.com.</p>
+      <p className="mt-4 text-sm text-ink/60">Versão {TERMS_VERSION}. Estes termos regem gsr.surf e globalsurfrankings.com.</p>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">O serviço</h2>
@@ -89,7 +90,7 @@ export function PtTerms() {
         </p>
         <p>
           Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos
-          e leva a um banimento de um ano. A GSR pode recusar o envio, removê-lo e encerrar a conta. Um surfista ou juiz
+          e leva a um banimento de um ano. A onda e os seus pontos são anulados. A GSR pode recusar o envio e removê-lo. Um surfista ou juiz
           autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos essa denúncia.
         </p>
         <p>
