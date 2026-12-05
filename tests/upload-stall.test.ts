@@ -123,6 +123,9 @@ describe("EntryForm upload wiring", () => {
     expect(entry).toContain('failUpload("stall")');
     expect(entry).toContain("classifyUploadFailure");
     expect(entry).toContain("uploadRetryLabel(locale)");
+    expect(form).toContain('role="alert"');
+    const note = form.slice(form.indexOf("function ErrorNote"), form.indexOf("function useSubmitLock"));
+    expect(note).toContain('role="alert"');
     expect(entry).toContain('data.set("blobUrl", blob.url)');
     expect(entry.indexOf("await upload(")).toBeLessThan(entry.indexOf('data.set("blobUrl", blob.url)'));
     expect(entry.indexOf('data.set("blobUrl", blob.url)')).toBeLessThan(entry.indexOf("action(data)"));

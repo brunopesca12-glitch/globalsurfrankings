@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import FaqPage from "@/app/faq/page";
 import { PtFaq } from "@/components/pt/Pages";
-import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
+import { judgeHomeRedirect, judgeSectionRedirect, judgeWelcomeRedirect } from "@/lib/judge-home-redirect";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) =>
@@ -34,5 +34,28 @@ describe("judge home redirect", () => {
     expect(judgeHomeRedirect("en")).toBe("/judge/ballot");
     const page = readFileSync("app/judge/page.tsx", "utf8");
     expect(page).toContain("redirect(judgeHomeRedirect(locale))");
+  });
+});
+
+describe("welcome and ballot keep the Portuguese locale", () => {
+  it("sends a PT visit to /pt/judge/welcome and then /pt/judge/ballot", () => {
+    expect(judgeWelcomeRedirect("pt")).toBe("/pt/judge/welcome");
+    expect(judgeWelcomeRedirect("en")).toBe("/judge/welcome");
+    expect(judgeSectionRedirect("pt")).toBe("/pt/judge");
+    expect(judgeSectionRedirect("en")).toBe("/judge");
+    const welcome = readFileSync("app/judge/welcome/page.tsx", "utf8");
+    expect(welcome).toContain("judgeHomeRedirect(locale)");
+    expect(welcome).toContain("judgeSectionRedirect(locale)");
+    expect(welcome).not.toContain('value="/judge/ballot"');
+    expect(welcome).not.toContain('value="/judge"');
+    const ballot = readFileSync("app/judge/ballot/page.tsx", "utf8");
+    expect(ballot).toContain("judgeWelcomeRedirect(locale)");
+    expect(ballot).toContain("judgeSectionRedirect(locale)");
+    expect(ballot).not.toContain('redirect("/judge/welcome")');
+    const action = readFileSync("app/actions/judge-home.ts", "utf8");
+    expect(action).toContain("judgeHomeRedirect(locale)");
+    expect(action).toContain("judgeSectionRedirect(locale)");
+    expect(action).toContain('next === "/pt/judge/ballot"');
+    expect(action).not.toContain('redirect(next === "/judge/ballot" ? "/judge/ballot" : "/judge")');
   });
 });

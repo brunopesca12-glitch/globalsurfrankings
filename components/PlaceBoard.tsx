@@ -7,7 +7,16 @@ import { WaveClip } from "@/components/WaveClip";
 import { insertionConfirmReady } from "@/lib/insert-list";
 import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
-import { confirmGate, PLACE_IDLE, placeErrorMessage, secondsLeft, type PlaceState } from "@/lib/place-confirm";
+import {
+  alignedFloorFrom,
+  confirmGate,
+  floorFromRemaining,
+  PLACE_IDLE,
+  placeErrorMessage,
+  secondsLeft,
+  type PlaceState,
+} from "@/lib/place-confirm";
+import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
 export type StackTile = { rank: number; entryId: string; src: string };
 
@@ -15,8 +24,10 @@ export type StackTile = { rank: number; entryId: string; src: string };
  * One new wave inserted into the judge's own list.
  * Choose a slot, rewatch the neighbors, then confirm.
  * Confirm shows a live "Watch X more s" until the 10 s floor has passed, and every
- * disabled state says why. A save loads the saved screen; a refusal or a failure
- * stays on this screen with a message.
+ * disabled state says why. The countdown starts when the clips were served or
+ * started playing, not when the page mounted. A save loads the saved screen; a
+ * refusal or a failure stays on this screen with a message. A watch refusal
+ * re-arms the countdown from the remaining time the server returned.
  */
 export function PlaceBoard({
   ballotId,
@@ -39,9 +50,13 @@ export function PlaceBoard({
   const [watchedAbove, setWatchedAbove] = useState(false);
   const [watchedBelow, setWatchedBelow] = useState(false);
 
-  const mountedAt = useRef<number | null>(null);
-  const [floorFrom, setFloorFrom] = useState<number | null>(null);
+  const incomingReadyAt = useRef<number | null>(null);
+  const neighborReadyAt = useRef<Partial<Record<"above" | "below", number>>>({});
+  const slotRef = useRef<number | null>(null);
+  const [clipReadyAt, setClipReadyAt] = useState<number | null>(null);
+  const [serverFloorFrom, setServerFloorFrom] = useState<number | null>(null);
   const [now, setNow] = useState<number>(0);
+  const panelRef = useRef<HTMLFormElement | null>(null);
   const [state, formAction, pending] = useActionState(
     async (previous: PlaceState, formData: FormData): Promise<PlaceState> => {
       try {
@@ -54,35 +69,66 @@ export function PlaceBoard({
   );
   const navigating = state.status === "sealed" || state.status === "signin";
 
+  function neighborIdsFor(place: number): ("above" | "below")[] {
+    const ids: ("above" | "below")[] = [];
+    if (place > 1) ids.push("above");
+    if (place <= tiles.length) ids.push("below");
+    return ids;
+  }
+
+  function computeClipReady(place: number): number | null {
+    const incoming = incomingReadyAt.current;
+    const ids = neighborIdsFor(place);
+    if (ids.length === 0) return incoming;
+    if (incoming == null) return null;
+    const times = ids.map((id) => neighborReadyAt.current[id]);
+    if (times.some((at) => at == null)) return null;
+    return Math.max(incoming, ...(times as number[]));
+  }
+
+  function noteIncomingReady() {
+    if (incomingReadyAt.current == null) incomingReadyAt.current = Date.now();
+    const place = slotRef.current;
+    if (place != null) setClipReadyAt(computeClipReady(place));
+  }
+
+  function noteNeighborReady(id: string) {
+    if (id !== "above" && id !== "below") return;
+    if (neighborReadyAt.current[id] == null) neighborReadyAt.current[id] = Date.now();
+    const place = slotRef.current;
+    if (place != null) setClipReadyAt(computeClipReady(place));
+  }
+
   useEffect(() => {
-    const at = Date.now();
-    mountedAt.current = at;
-    setNow(at);
+    setNow(Date.now());
   }, []);
 
   useEffect(() => {
     if (state.status === "sealed" || state.status === "signin") {
       window.location.assign(state.href);
     } else if (state.status === "error" && state.code === "watch") {
-      // The server counted fewer than 10 s. Count again from now instead of refusing in silence.
       const at = Date.now();
-      setFloorFrom(at);
+      setServerFloorFrom(floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at));
       setNow(at);
     }
   }, [state]);
 
+  useEffect(() => {
+    if (slot == null) return;
+    panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [slot]);
+
   function choose(place: number) {
+    slotRef.current = place;
     setSlot(place);
     setWatchedAbove(false);
     setWatchedBelow(false);
-    const at = Date.now();
-    const hasNeighbor = place > 1 || place <= tiles.length;
-    // Neighbor clips are requested when this panel opens, so the floor counts from here.
-    // With no neighbor, only the new wave counts, and it was requested when the page loaded.
-    setFloorFrom(hasNeighbor ? at : (mountedAt.current ?? at));
-    setNow(at);
+    neighborReadyAt.current = {};
+    setClipReadyAt(computeClipReady(place));
+    setNow(Date.now());
   }
 
+  const floorFrom = alignedFloorFrom(clipReadyAt, serverFloorFrom);
   const left = secondsLeft(floorFrom, now);
   useEffect(() => {
     if (slot == null || left <= 0) return;
@@ -135,6 +181,9 @@ export function PlaceBoard({
           preload="auto"
           src={incomingSrc}
           onPlay={() => setWatchedNew(true)}
+          onLoadedData={noteIncomingReady}
+          onPlaying={noteIncomingReady}
+          onCanPlay={noteIncomingReady}
         />
       </figure>
 
@@ -164,7 +213,7 @@ export function PlaceBoard({
       )}
 
       {slot != null ? (
-        <form action={formAction} className="mt-6 border border-line bg-white p-4">
+        <form action={formAction} ref={panelRef} className="mt-6 border border-line bg-white p-4">
           {failure ? (
             <p className="mb-4 border border-line bg-paper px-3 py-3 text-base text-stamp" role="alert">
               {failure}
@@ -182,12 +231,16 @@ export function PlaceBoard({
                 if (id === "above") setWatchedAbove(true);
                 if (id === "below") setWatchedBelow(true);
               }}
+              onReady={noteNeighborReady}
             />
           </div>
           <input type="hidden" name="ballotId" value={ballotId} />
           <input type="hidden" name="place" value={slot} />
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <button className="min-h-12 border border-line" type="button" onClick={() => setSlot(null)} disabled={pending || navigating}>
+            <button className="min-h-12 border border-line" type="button" onClick={() => {
+                slotRef.current = null;
+                setSlot(null);
+              }} disabled={pending || navigating}>
               {t.cancelPlace}
             </button>
             <button

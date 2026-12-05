@@ -6,18 +6,22 @@ import { getLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { judgeHomeRedirect, judgeSectionRedirect } from "@/lib/judge-home-redirect";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 export async function finishOnboarding(formData: FormData) {
   const session = await auth();
-  if (!session?.user) return redirectToSignIn(await getLocale());
+  const locale = await getLocale();
+  if (!session?.user) return redirectToSignIn(locale);
   await prisma.user.update({
     where: { id: session.user.id },
     data: { judgeOnboardedAt: new Date() },
   });
   revalidatePath("/judge");
-  const next = String(formData.get("next") ?? "/judge");
-  redirect(next === "/judge/ballot" ? "/judge/ballot" : "/judge");
+  revalidatePath("/pt/judge");
+  const next = String(formData.get("next") ?? "");
+  const toBallot = next === "/judge/ballot" || next === "/pt/judge/ballot";
+  redirect(toBallot ? judgeHomeRedirect(locale) : judgeSectionRedirect(locale));
 }
 
 export async function setJudgeNamePublic(formData: FormData) {
