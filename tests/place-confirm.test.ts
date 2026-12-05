@@ -8,6 +8,8 @@ import {
   COMPLETION_COPY,
   confirmGate,
   dutyJustCompleted,
+  alignedFloorFrom,
+  floorFromRemaining,
   placedHref,
   placeErrorMessage,
   placeOutcomeState,
@@ -78,11 +80,56 @@ describe("confirm countdown (10 s floor stays, and is visible)", () => {
   });
 });
 
+describe("no-neighbor floor starts from the clip serve, not page mount", () => {
+  it("re-arms the countdown from the remaining ms the server returns", () => {
+    const now = 50_000;
+    expect(floorFromRemaining(3_000, now)).toBe(now + 3_000 - WATCH_FLOOR_MS);
+    expect(secondsLeft(floorFromRemaining(3_000, now), now)).toBe(3);
+    expect(secondsLeft(floorFromRemaining(10_000, now), now)).toBe(10);
+    expect(secondsLeft(floorFromRemaining(0, now), now)).toBe(0);
+    const en = confirmGate({ ...base, secondsLeft: secondsLeft(floorFromRemaining(4_000, now), now) }, "en");
+    expect(en).toEqual({ disabled: true, label: "Watch 4 more s", reason: "You must watch at least 10 s before confirming." });
+    const pt = confirmGate({ ...base, secondsLeft: 2, confirmLabel: "Confirmar este lugar" }, "pt");
+    expect(pt.label).toBe("Assista mais 2 s");
+  });
+
+  it("uses the later of the clip-ready time and the server re-arm", () => {
+    expect(alignedFloorFrom(null, null)).toBeNull();
+    expect(alignedFloorFrom(1_000, null)).toBe(1_000);
+    expect(alignedFloorFrom(null, 4_000)).toBe(4_000);
+    expect(alignedFloorFrom(1_000, 4_000)).toBe(4_000);
+    expect(alignedFloorFrom(8_000, 4_000)).toBe(8_000);
+    // A floor that started at 0 has already passed at 11 s; a server re-arm of 5 s keeps the button in countdown.
+    const now = 11_000;
+    expect(secondsLeft(0, now)).toBe(0);
+    const floor = alignedFloorFrom(0, floorFromRemaining(5_000, now));
+    expect(secondsLeft(floor, now)).toBe(5);
+  });
+
+  it("PlaceBoard counts from the incoming clip ready time when there is no neighbor, and re-arms after a refusal", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).not.toContain("mountedAt");
+    expect(board).toContain("incomingReadyAt");
+    expect(board).toContain("computeClipReady");
+    expect(board).toContain("ids.length === 0) return incoming");
+    expect(board).toContain("onLoadedData={noteIncomingReady}");
+    expect(board).toContain("onPlaying={noteIncomingReady}");
+    expect(board).toContain("alignedFloorFrom(clipReadyAt, serverFloorFrom)");
+    expect(board).toContain("floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at)");
+    expect(board).toContain("scrollIntoView");
+    expect(board).toContain('block: "nearest"');
+    expect(board).toContain("onReady={noteNeighborReady}");
+    const action = readFileSync("app/actions/ballot.ts", "utf8");
+    expect(action).toContain("placeOnStackResult");
+    expect(action).toContain("result.remainingMs");
+  });
+});
+
 describe("confirm result (no silent refusal, no blank screen)", () => {
   it("maps every outcome to a saved screen or an on-screen message", () => {
     expect(placeOutcomeState("sealed", "en", 2)).toEqual({ status: "sealed", href: "/judge/ballot?sealed=1&place=2" });
     expect(placeOutcomeState("sealed", "pt", 1)).toEqual({ status: "sealed", href: "/pt/judge/ballot?sealed=1&place=1" });
-    expect(placeOutcomeState("early", "en", 1)).toEqual({ status: "error", code: "watch" });
+    expect(placeOutcomeState("early", "en", 1, 3_000)).toEqual({ status: "error", code: "watch", remainingMs: 3_000 });
     expect(placeOutcomeState("closed", "en", 1)).toEqual({ status: "error", code: "week" });
     expect(placeOutcomeState("rejected", "en", 1)).toEqual({ status: "error", code: "notSaved" });
     expect(placedHref("en", Number.NaN)).toBe("/judge/ballot?sealed=1");
@@ -102,7 +149,7 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     const start = source.indexOf("export async function placeWaveState");
     const body = source.slice(start, source.indexOf("export async function", start + 10));
     expect(body).toContain("judgeMediaRefusesBallot");
-    expect(body).toContain("placeOnStack");
+    expect(body).toContain("placeOnStackResult");
     expect(body).toContain("revalidatePath");
     expect(body).toContain("catch (error)");
     expect(body).not.toContain("redirect(");

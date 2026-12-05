@@ -9,6 +9,7 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
+import { judgeHomeRedirect, judgeSectionRedirect } from "@/lib/judge-home-redirect";
 import { getLocale } from "@/lib/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,13 +51,13 @@ export default async function WelcomePage() {
         {destination} {t.namesHiddenMonday}
       </p>
       <form action={finishOnboarding} className="mt-8">
-        <input type="hidden" name="next" value="/judge/ballot" />
+        <input type="hidden" name="next" value={judgeHomeRedirect(locale)} />
         <button className="min-h-12 w-full bg-ocean px-4 py-3 text-paper" type="submit">
           {t.start}
         </button>
       </form>
       <form action={finishOnboarding} className="mt-3">
-        <input type="hidden" name="next" value="/judge" />
+        <input type="hidden" name="next" value={judgeSectionRedirect(locale)} />
         <button className="min-h-12 w-full text-sm text-ink/60" type="submit">
           {t.skip}
         </button>

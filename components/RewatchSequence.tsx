@@ -11,9 +11,11 @@ import { WaveClip } from "@/components/WaveClip";
 export function RewatchSequence({
   clips,
   onPlayed,
+  onReady,
 }: {
   clips: { id: string; src: string; label: string }[];
   onPlayed: (id: string) => void;
+  onReady?: (id: string) => void;
 }) {
   if (clips.length === 0) return null;
   return (
@@ -27,6 +29,8 @@ export function RewatchSequence({
             preload="auto"
             src={clip.src}
             onPlay={() => onPlayed(clip.id)}
+            onLoadedData={() => onReady?.(clip.id)}
+            onPlaying={() => onReady?.(clip.id)}
           />
         </figure>
       ))}

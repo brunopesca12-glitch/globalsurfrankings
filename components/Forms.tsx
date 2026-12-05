@@ -30,7 +30,11 @@ const button = "bg-ocean px-4 py-2 text-paper disabled:opacity-60";
 
 function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
-  return <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{message}</p>;
+  return (
+    <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp" role="alert">
+      {message}
+    </p>
+  );
 }
 
 /** The signup refusal stays English in the action. /pt only changes what the form shows. */

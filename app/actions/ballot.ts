@@ -10,7 +10,7 @@ import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
 import { placeOutcomeState, type PlaceState } from "@/lib/place-confirm";
-import { applyBallotComparison, placeOnStack, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
+import { applyBallotComparison, placeOnStack, placeOnStackResult, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
 
 export async function castComparison(formData: FormData) {
   const session = await auth();
@@ -83,12 +83,17 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     if (await judgeMediaRefusesBallot(session.user.id, ballotId)) return { status: "error", code: "notSaved" };
     const jar = await cookies();
     clearLegacyWatch(jar);
-    const outcome = await placeOnStack(session.user.id, ballotId, place, jar.getAll());
-    if (outcome === "sealed") {
+    const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
+    if (result.outcome === "sealed") {
       revalidatePath("/judge", "layout");
       revalidatePath("/pt/judge", "layout");
     }
-    return placeOutcomeState(outcome, locale, place);
+    return placeOutcomeState(
+      result.outcome,
+      locale,
+      place,
+      result.outcome === "early" ? result.remainingMs : undefined,
+    );
   } catch (error) {
     console.error("placeWaveState failed", error instanceof Error ? error.message : error);
     return { status: "error", code: "notSaved" };

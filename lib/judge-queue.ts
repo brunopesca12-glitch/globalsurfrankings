@@ -12,7 +12,7 @@ import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
-import { comparisonWatchAllows, entryIdFromWatchSrc, rankWatchBallotId, setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
+import { comparisonWatchAllows, entryIdFromWatchSrc, rankWatchBallotId, setWatchAllows, watchFloorRemainingMs, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
@@ -560,6 +560,10 @@ export async function loadJudgeStack(userId: string, ballotId: string) {
   };
 }
 
+export type PlaceOnStackResult =
+  | { outcome: "sealed" | "rejected" | "closed" }
+  | { outcome: "early"; remainingMs: number };
+
 export async function placeOnStack(
   userId: string,
   ballotId: string,
@@ -567,8 +571,18 @@ export async function placeOnStack(
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
 ): Promise<"sealed" | "rejected" | "closed" | "early"> {
+  return (await placeOnStackResult(userId, ballotId, place, cookies, now)).outcome;
+}
+
+export async function placeOnStackResult(
+  userId: string,
+  ballotId: string,
+  place: number,
+  cookies: readonly WatchCookie[] = [],
+  now = Date.now(),
+): Promise<PlaceOnStackResult> {
   const allowed = await ballotStillAllowed(userId, ballotId);
-  if (!allowed) return "rejected";
+  if (!allowed) return { outcome: "rejected" };
   try {
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
@@ -576,9 +590,9 @@ export async function placeOnStack(
         include: { entry: { select: { themeId: true, category: true, sex: true, status: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
-        return "rejected";
+        return { outcome: "rejected" };
       }
-      if (!sealWeekOpen(ballot.entry, new Date(now))) return "closed";
+      if (!sealWeekOpen(ballot.entry, new Date(now))) return { outcome: "closed" };
       const sealed = await tx.ballot.findMany({
         where: {
           userId,
@@ -602,8 +616,9 @@ export async function placeOnStack(
         ballot.id,
         place,
       );
-      if (!pairs || !next) return "rejected";
-      if (!setWatchAllows(pairs, cookies, userId, watchSecret(), now)) return "early";
+      if (!pairs || !next) return { outcome: "rejected" };
+      const remainingMs = watchFloorRemainingMs(pairs, cookies, userId, watchSecret(), now);
+      if (remainingMs > 0) return { outcome: "early", remainingMs };
       const stamped = new Date();
       for (let index = 0; index < next.length; index += 1) {
         const id = next[index]!;
@@ -617,10 +632,10 @@ export async function placeOnStack(
           await tx.ballot.update({ where: { id }, data: { place: rank } });
         }
       }
-      return "sealed";
+      return { outcome: "sealed" };
     });
   } catch {
-    return "rejected";
+    return { outcome: "rejected" };
   }
 }
 
