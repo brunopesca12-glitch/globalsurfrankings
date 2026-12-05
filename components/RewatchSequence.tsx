@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { WaveClip } from "@/components/WaveClip";
 
-/** One clip at a time. A second simultaneous autoplay is what browsers drop. */
+/**
+ * The neighbors of the chosen slot, all on screen at once.
+ * Every clip autoplays muted, loops, and plays inline (WaveClip). Off screen and
+ * under reduced motion WaveClip still pauses or waits for Play. Controls stay, so a
+ * clip a browser did not start can still be played by hand.
+ */
 export function RewatchSequence({
   clips,
   onPlayed,
@@ -11,23 +15,21 @@ export function RewatchSequence({
   clips: { id: string; src: string; label: string }[];
   onPlayed: (id: string) => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const clip = clips[index];
-
-  if (!clip) return null;
+  if (clips.length === 0) return null;
   return (
-    <figure>
-      <figcaption className="mb-1 text-xs uppercase tracking-wider text-ink/60">{clip.label}</figcaption>
-      <WaveClip
-        key={clip.id}
-        className="aspect-video w-full bg-ocean"
-        controls
-        loop={false}
-        preload="auto"
-        src={clip.src}
-        onPlay={() => onPlayed(clip.id)}
-        onEnded={() => setIndex((current) => current + 1)}
-      />
-    </figure>
+    <div className="grid gap-4">
+      {clips.map((clip) => (
+        <figure key={clip.id}>
+          <figcaption className="mb-1 text-xs uppercase tracking-wider text-ink/60">{clip.label}</figcaption>
+          <WaveClip
+            className="aspect-video w-full bg-ocean"
+            controls
+            preload="auto"
+            src={clip.src}
+            onPlay={() => onPlayed(clip.id)}
+          />
+        </figure>
+      ))}
+    </div>
   );
 }

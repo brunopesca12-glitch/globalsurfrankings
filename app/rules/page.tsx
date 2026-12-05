@@ -65,6 +65,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           A wave does not get a score. Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03.
           A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.
+          A judge must watch at least 10 seconds before confirming a place; until then, the confirm button counts down the seconds left.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show the surfer.
