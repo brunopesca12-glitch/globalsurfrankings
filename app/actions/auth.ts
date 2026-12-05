@@ -16,7 +16,8 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
-import { directJudgePath, landingPath } from "@/lib/login-destination";
+import { landingPath, postAuthPath } from "@/lib/login-destination";
+import { ensureWeeklyQueue } from "@/lib/judge-queue";
 
 import { slugify } from "@/lib/slug";
 import {
@@ -46,9 +47,10 @@ const credentials = z.object({
 });
 
 /**
- * /judge with nothing submitted is an empty screen and no way to enter a wave.
+ * After sign-in or sign-up, land on judging when a wave is available.
+ * /enter only when the queue has nothing to judge. The open count comes from
+ * ensureWeeklyQueue, the same draw used on the judging screens.
  * A guardian account still goes to /guardian. Any other requested path stays put.
- * An account with no athlete profile keeps /judge.
  */
 async function signedInDestination(
   user: { id: string; accountStatus: string } | null,
@@ -56,14 +58,13 @@ async function signedInDestination(
 ): Promise<string> {
   if (!user) return requested;
   if (user.accountStatus === "PENDING_GUARDIAN") return "/guardian";
-  const pathname = requested.split("?")[0] ?? requested;
-  if (pathname !== "/judge") return requested;
-  const athlete = await prisma.athlete.findUnique({
-    where: { userId: user.id },
-    select: { entries: { select: { id: true }, take: 1 } },
+  const queue = await ensureWeeklyQueue(user.id);
+  return postAuthPath({
+    accountStatus: user.accountStatus,
+    requested,
+    openBallots: queue.open,
+    onboarded: queue.onboarded,
   });
-  if (athlete && athlete.entries.length === 0) return "/enter";
-  return directJudgePath(requested);
 }
 
 async function signInAccount(
@@ -213,6 +214,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
+  let createdUser: { id: string; accountStatus: string } | null = null;
   try {
     if (decision.pending) {
       // Terms: edition, country, and city are not kept until the guardian accepts.
@@ -238,7 +240,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       });
     } else {
       const slug = await uniqueSlug(nickname);
-      await prisma.user.create({
+      createdUser = await prisma.user.create({
         data: {
           email,
           name: nickname,
@@ -285,7 +287,9 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   const created = await signInAccount(
     email,
     parsed.data.password,
-    decision.pending ? "/guardian" : "/enter",
+    decision.pending
+      ? "/guardian"
+      : await signedInDestination(createdUser, "/judge"),
     SIGN_IN_FAILED,
   );
   return { ...created, values: signupFieldValues(formData) };

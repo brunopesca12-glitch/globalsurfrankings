@@ -10,6 +10,8 @@ const db = vi.hoisted(() => ({
   created: [] as { accountStatus?: string; signedUpMinor?: boolean; athlete?: unknown; guardian?: unknown }[],
 }));
 
+const queue = vi.hoisted(() => ({ open: 0, onboarded: false }));
+
 const req = vi.hoisted(() => ({
   headers: new Headers(),
 }));
@@ -62,6 +64,10 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("@/lib/auth", () => ({
   signIn: async () => "https://gsr.surf/ok",
+}));
+
+vi.mock("@/lib/judge-queue", () => ({
+  ensureWeeklyQueue: async () => ({ open: queue.open, onboarded: queue.onboarded }),
 }));
 
 vi.mock("@/app/actions/guardian", () => ({
@@ -133,6 +139,8 @@ describe("sign-up and sign-in landing", () => {
     db.athleteByUser = null;
     db.athleteUserLookups = 0;
     db.created.length = 0;
+    queue.open = 0;
+    queue.onboarded = false;
     guardianMail.mockClear();
     useRoute("/sign-up");
     delete process.env.GSR_MIN_AGE;
@@ -146,19 +154,27 @@ describe("sign-up and sign-in landing", () => {
     else process.env.GSR_WALLET_FIELD = savedWallet;
   });
 
-  it("sends a new adult to /enter", async () => {
-    await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/enter");
+  it("sends a new adult to /enter with a notice when nothing is waiting, and to welcome when a wave is", async () => {
+    await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/enter?notice=no-waves");
     expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
     expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "M", country: "BR" } });
     expect(db.athleteUserLookups).toBe(0);
     expect(guardianMail).not.toHaveBeenCalled();
+
+    db.users.clear();
+    db.created.length = 0;
+    queue.open = 8;
+    queue.onboarded = false;
+    await expect(redirectOf(() => register({ error: null }, adultForm("ada2@example.com")))).resolves.toBe(
+      "/judge/welcome",
+    );
   });
 
   it("stores Women as W", async () => {
     const data = adultForm("willa@example.com");
     data.set("sex", "W");
     data.set("country", "PT");
-    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/enter");
+    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/enter?notice=no-waves");
     expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "W", country: "PT" } });
   });
 
@@ -207,7 +223,9 @@ describe("sign-up and sign-in landing", () => {
 
   it("sends a new adult who signed up in Portuguese to /pt/enter", async () => {
     useRoute("/pt/sign-up");
-    await expect(redirectOf(() => register({ error: null }, adultForm("ana@example.com")))).resolves.toBe("/pt/enter");
+    await expect(redirectOf(() => register({ error: null }, adultForm("ana@example.com")))).resolves.toBe(
+      "/pt/enter?notice=no-waves",
+    );
   });
 
   it("refuses a minor sign-up without a gender and does not create a user", async () => {
@@ -246,32 +264,36 @@ describe("sign-up and sign-in landing", () => {
     expect(db.created).toHaveLength(0);
   });
 
-  it("sends a returning surfer with no wave to /enter and a surfer who already entered straight to /judge/ballot", async () => {
+  it("sends a returning surfer to judging when a wave is waiting, and to /enter with a notice when none is", async () => {
     account("ada@example.com", "ACTIVE");
-    db.athleteByUser = { entries: [] };
     useRoute("/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/enter");
+    queue.open = 0;
+    queue.onboarded = false;
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/enter?notice=no-waves");
 
-    db.athleteUserLookups = 0;
-    db.athleteByUser = { entries: [{ id: "wave-1" }] };
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
+    queue.open = 8;
+    queue.onboarded = false;
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/welcome");
 
-    db.athleteByUser = null;
+    queue.onboarded = true;
     await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
   });
 
   it("keeps the Portuguese locale on the direct ballot landing", async () => {
     account("ana@example.com", "ACTIVE");
-    db.athleteByUser = { entries: [{ id: "wave-1" }] };
+    queue.open = 8;
+    queue.onboarded = true;
     useRoute("/pt/sign-in");
     await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/judge/ballot");
   });
 
-  it("sends a Portuguese returning surfer with no wave to /pt/enter", async () => {
+  it("sends a Portuguese returning surfer with nothing to judge to /pt/enter with the notice", async () => {
     account("ana@example.com", "ACTIVE");
-    db.athleteByUser = { entries: [] };
+    queue.open = 0;
     useRoute("/pt/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/enter");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe(
+      "/pt/enter?notice=no-waves",
+    );
   });
 
   it("keeps a callback that is not the empty judge screen", async () => {

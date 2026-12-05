@@ -114,7 +114,7 @@ describe("deleted account session", () => {
   it("sends profile, enter, and my waves to sign-in and never shows the operator account", async () => {
     const operator = copy("en").houseBody;
     const profile = await outcome(() => ProfilePage());
-    const enter = await outcome(() => EnterPage());
+    const enter = await outcome(() => EnterPage({}));
     const waves = await outcome(() => MyWavesPage());
     expect(profile).toEqual({ url: "/sign-in", html: "" });
     expect(enter).toEqual({ url: "/sign-in", html: "" });
@@ -125,7 +125,7 @@ describe("deleted account session", () => {
 
     gate.locale = "pt";
     expect(await outcome(() => ProfilePage())).toEqual({ url: "/pt/sign-in", html: "" });
-    expect((await outcome(() => EnterPage())).url).toBe("/pt/sign-in");
+    expect((await outcome(() => EnterPage({}))).url).toBe("/pt/sign-in");
     expect((await outcome(() => MyWavesPage())).url).toBe("/pt/sign-in");
   });
 
@@ -152,7 +152,7 @@ describe("deleted account session", () => {
       signedUpMinor: true,
       publicOptIn: false,
     };
-    expect((await outcome(() => EnterPage())).url).toBe("/profile");
+    expect((await outcome(() => EnterPage({}))).url).toBe("/profile");
     expect((await outcome(() => MyWavesPage())).url).toBe("/profile");
   });
 });
