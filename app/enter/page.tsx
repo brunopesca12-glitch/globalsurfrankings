@@ -20,7 +20,6 @@ import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { uploadCeiling, uploadLimitLabel } from "@/lib/upload-limit";
 import { weekCloseSentence } from "@/lib/week-close-copy";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
@@ -69,7 +68,6 @@ export default async function EnterPage() {
   const usedSlugs = used.map((entry) => entry.theme.slug);
   const t = copy(locale);
   const blobUpload = Boolean(blobReadWriteToken());
-  const uploadLimit = uploadCeiling(blobUpload);
   const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
   const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);
   const themeOptions = themes.map((theme) => ({
@@ -103,7 +101,7 @@ export default async function EnterPage() {
       <details className="mt-3 text-sm text-ink/75">
         <summary className="cursor-pointer text-ink">{t.details}</summary>
         <p className="mt-2">
-          {t.enterLead} {t.recordHint} {uploadLimitLabel(uploadLimit)}.{" "}
+          {t.enterLead}{" "}
           {locale === "pt"
             ? "Semana atual: as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte."
             : "Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week."}{" "}
