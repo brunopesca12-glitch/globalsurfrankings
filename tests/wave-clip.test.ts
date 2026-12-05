@@ -23,7 +23,6 @@ import { WavePlayer } from "@/components/WavePlayer";
 
 const WAVE_FILES = [
   "app/lineup/page.tsx",
-  "components/BallotDesk.tsx",
   "components/BlindWave.tsx",
   "components/DuelStage.tsx",
   "components/HeroBackdrop.tsx",
@@ -35,7 +34,6 @@ const WAVE_FILES = [
 ];
 
 const KEEPS_CONTROLS = [
-  "components/BallotDesk.tsx",
   "components/BlindWave.tsx",
   "components/DuelStage.tsx",
   "components/InsertDemo.tsx",

@@ -114,7 +114,7 @@ describe("list insertion", () => {
 
   it("gives no screen a path to the pair stage or applyBallotComparison", () => {
     const banned = /DuelStage|BallotDesk|voteLive|castComparison|applyBallotComparison/;
-    const skip = new Set(["components/DuelStage.tsx", "components/BallotDesk.tsx"]);
+    const skip = new Set(["components/DuelStage.tsx"]);
     const files: string[] = [];
     function walk(dir: string) {
       for (const name of readdirSync(dir)) {
