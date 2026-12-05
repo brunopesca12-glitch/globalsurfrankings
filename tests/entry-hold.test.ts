@@ -9,7 +9,9 @@ import {
   judgingHoldCopy,
   NO_WAVES_RELEASED,
   placementsInWeek,
+  isDutyPoolWave,
   resolveStickyHolds,
+  summarizeDuty,
   WEEKLY_DUTY,
   weekHeldForJudging,
 } from "@/lib/entry-hold";
@@ -336,5 +338,71 @@ describe("a competition week is held until three placements", () => {
       seals: [{ entryId: "p1", sealedAt: 6_000 }],
     });
     expect(datedAfter.get("a1")).toEqual({ held: true, remaining: 2, waived: false });
+  });
+});
+
+describe("the judging-duty pool uses the same guardian rule as the queue", () => {
+  const today = "2026-12-05";
+  const adult = { birthDate: new Date("2000-01-15T00:00:00.000Z"), user: { guardianConsents: [] } };
+  const activeMinor = {
+    birthDate: new Date("2012-06-01T00:00:00.000Z"),
+    user: { guardianConsents: [{ id: "consent-1" }] },
+  };
+  const revokedMinor = { birthDate: new Date("2012-06-01T00:00:00.000Z"), user: { guardianConsents: [] } };
+
+  function dutyForPool(
+    pool: { id: string; createdAt: number; athleteId: string; contest: string }[],
+  ): { remaining: number; waived: boolean } {
+    const states = resolveStickyHolds({
+      ownWaves: [{ id: "mine", createdAt: 1_000, contest: "tube:OPEN:M" }],
+      ownContests: [{ contest: "tube:OPEN:M", createdAt: 1_000 }],
+      pool,
+      seals: [],
+      judgeAthleteId: "judge",
+    });
+    return summarizeDuty(states.values());
+  }
+
+  it("a judge whose only remaining waves belong to a revoked minor shows no pending duty", () => {
+    expect(isDutyPoolWave(revokedMinor, today)).toBe(false);
+    const submitted = [
+      { id: "revoked", createdAt: 500, athleteId: "minor", contest: "air:OPEN:M", athlete: revokedMinor },
+    ];
+    const pool = submitted
+      .filter((row) => isDutyPoolWave(row.athlete, today))
+      .map((row) => ({ id: row.id, createdAt: row.createdAt, athleteId: row.athleteId, contest: row.contest }));
+    expect(dutyForPool(pool)).toEqual({ remaining: 0, waived: true });
+  });
+
+  it("an adult wave still counts toward the duty pool", () => {
+    expect(isDutyPoolWave(adult, today)).toBe(true);
+    const submitted = [
+      { id: "adult", createdAt: 500, athleteId: "adult", contest: "air:OPEN:M", athlete: adult },
+    ];
+    const pool = submitted
+      .filter((row) => isDutyPoolWave(row.athlete, today))
+      .map((row) => ({ id: row.id, createdAt: row.createdAt, athleteId: row.athleteId, contest: row.contest }));
+    expect(dutyForPool(pool)).toEqual({ remaining: 1, waived: false });
+  });
+
+  it("a minor with active guardian consent still counts toward the duty pool", () => {
+    expect(isDutyPoolWave(activeMinor, today)).toBe(true);
+    const submitted = [
+      { id: "active", createdAt: 500, athleteId: "minor", contest: "air:OPEN:M", athlete: activeMinor },
+    ];
+    const pool = submitted
+      .filter((row) => isDutyPoolWave(row.athlete, today))
+      .map((row) => ({ id: row.id, createdAt: row.createdAt, athleteId: row.athleteId, contest: row.contest }));
+    expect(dutyForPool(pool)).toEqual({ remaining: 1, waived: false });
+  });
+
+  it("loadStickyHoldStates reads consent facts and filters the pool with the shared helper", () => {
+    const source = readFileSync("lib/entry-hold.ts", "utf8");
+    const start = source.indexOf("async function loadStickyHoldStates");
+    const body = source.slice(start);
+    expect(source).toContain("from \"@/lib/judgeable\"");
+    expect(body).toContain("athlete: MINOR_CONSENT_SELECT");
+    expect(body).toContain("isDutyPoolWave(entry.athlete, today)");
+    expect(readFileSync("lib/judgeable.ts", "utf8")).toContain("export function minorWithoutActiveConsent");
   });
 });

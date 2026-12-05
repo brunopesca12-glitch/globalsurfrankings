@@ -2,6 +2,7 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
+import { MINOR_CONSENT_SELECT, minorWithoutActiveConsent, type MinorConsentFacts } from "@/lib/judgeable";
 import { copy } from "@/lib/i18n";
 import { entryInOpenJudgingWeek, judgingHasClosed, judgingWeek, judgingWeekHasOpened, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
@@ -277,6 +278,17 @@ export async function sealedPlacementsByWeek(
 export type StickyWave = { id: string; createdAt: number; contest: string };
 export type StickyContest = { contest: string; createdAt: number };
 export type StickyPoolWave = { id: string; createdAt: number; athleteId: string; contest: string };
+
+/**
+ * Whether a submitted wave belongs in the judging-duty pool. Same rule as the
+ * queue and the header count: a minor without an active guardian consent
+ * (`revokedAt` null) is not offered, so they must not count toward
+ * `min(3, available)` either. Uses `minorWithoutActiveConsent` (lib/judgeable.ts).
+ */
+export function isDutyPoolWave(athlete: MinorConsentFacts, todayIso: string): boolean {
+  return !minorWithoutActiveConsent(athlete, todayIso);
+}
+
 export type StickySeal = {
   entryId: string;
   sealedAt: number;
@@ -531,7 +543,16 @@ async function loadStickyHoldStates(
         category: { in: ["OPEN", "MASTERS_40"] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      select: { id: true, createdAt: true, athleteId: true, themeId: true, category: true, sex: true },
+      // Athlete consent facts for isDutyPoolWave / minorWithoutActiveConsent.
+      select: {
+        id: true,
+        createdAt: true,
+        athleteId: true,
+        themeId: true,
+        category: true,
+        sex: true,
+        athlete: MINOR_CONSENT_SELECT,
+      },
     }),
     db.entry.findMany({
       where: { seasonId: { in: seasonIds }, athlete: { userId: { in: [...userIds] } } },
@@ -601,12 +622,14 @@ async function loadStickyHoldStates(
     });
     sealsByUser.set(ballot.userId, list);
   }
-  const pool: StickyPoolWave[] = submitted.map((entry) => ({
-    id: entry.id,
-    createdAt: entry.createdAt.getTime(),
-    athleteId: entry.athleteId,
-    contest: contestKey(entry),
-  }));
+  const pool: StickyPoolWave[] = submitted
+    .filter((entry) => isDutyPoolWave(entry.athlete, today))
+    .map((entry) => ({
+      id: entry.id,
+      createdAt: entry.createdAt.getTime(),
+      athleteId: entry.athleteId,
+      contest: contestKey(entry),
+    }));
 
   for (const user of users) {
     const ownWaves = wavesByUser.get(user.id) ?? [];
