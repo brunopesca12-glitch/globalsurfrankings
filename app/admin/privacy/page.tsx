@@ -8,10 +8,15 @@ import { resolveDataRequest } from "@/app/actions/privacy-request";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { harnessAllowed } from "@/lib/qa-clock";
+import { PRIVACY_ERASE_FAILED } from "@/lib/notices";
 
 export const metadata: Metadata = { title: "Privacy requests" };
 
-export default async function PrivacyDeskPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function PrivacyDeskPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
   const session = await auth();
   if (!session?.user) return redirectToSignIn(await getLocale());
   if (session.user.role !== "ADMIN") {
@@ -36,7 +41,11 @@ export default async function PrivacyDeskPage({ searchParams }: { searchParams: 
       </p>
       <h1 className="mt-2 font-serif text-5xl">Privacy requests</h1>
       <p className="mt-4 text-ink/75">Access, correction, and deletion. Mark a row done after it is carried out.</p>
-      {query.saved === "erased" ? (
+      {query.error ? (
+        <p className="mt-4 text-sm text-stamp" role="alert">
+          {PRIVACY_ERASE_FAILED}
+        </p>
+      ) : query.saved === "erased" ? (
         <p className="mt-4 text-sm text-stamp" role="status">
           The account was deleted. The new date of birth is below the minimum age.
         </p>

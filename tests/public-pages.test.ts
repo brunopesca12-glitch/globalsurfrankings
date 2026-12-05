@@ -368,6 +368,7 @@ describe("public audience pages", () => {
     expect(faq).not.toMatch(/seat|slice/i);
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
+    expect(rules).toContain("Judges place each wave in a list.");
     expect(rules).toContain("Each judge inserts one new wave into their own list.");
     expect(rules).toContain("Pool Ride");
     expect(rules).toContain("leads to a one-year ban");

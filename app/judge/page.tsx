@@ -7,6 +7,7 @@ import { eligibilityFor } from "@/lib/eligibility";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
+import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
 import { getLocale } from "@/lib/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -68,5 +69,5 @@ export default async function JudgeHomePage() {
     );
   }
 
-  redirect("/judge/ballot");
+  redirect(judgeHomeRedirect(locale));
 }
