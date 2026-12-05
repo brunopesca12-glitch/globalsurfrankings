@@ -1,6 +1,7 @@
 import { SEASON_SLUGS, themeBySlug } from "@/lib/catalogue";
 
-const CURRENT_CATEGORIES = new Set(["OPEN", "MASTERS_40"]);
+export const CURRENT_CATEGORY_CODES = ["OPEN", "MASTERS_40"] as const;
+const CURRENT_CATEGORIES = new Set<string>(CURRENT_CATEGORY_CODES);
 
 /** Season One titles and the four current divisions. Retired rows stay in the database. */
 export function isCurrentModality(themeSlug: string, category: string): boolean {

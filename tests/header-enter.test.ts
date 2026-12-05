@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
+  open: 0,
+  countWhere: null as unknown,
+  queueCalls: 0,
   locale: "en" as "en" | "pt",
   path: "/",
   session: null as { user: { id: string; role: "ATHLETE" | "ADMIN" } } | null,
@@ -33,11 +36,20 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/db", () => ({
   prisma: {
     user: { findUnique: async () => state.user },
+    ballot: {
+      count: async (args: unknown) => {
+        state.countWhere = args;
+        return state.open;
+      },
+    },
   },
 }));
 
 vi.mock("@/lib/judge-queue", () => ({
-  ensureWeeklyQueue: async () => ({ college: "RANKED", pending: 0 }),
+  ensureWeeklyQueue: async () => {
+    state.queueCalls += 1;
+    return { college: "RANKED", pending: 0 };
+  },
 }));
 
 import { Header } from "@/components/Header";
@@ -56,6 +68,9 @@ describe("submit-your-wave header link", () => {
     state.path = "/";
     state.session = null;
     state.user = null;
+    state.open = 0;
+    state.countWhere = null;
+    state.queueCalls = 0;
   });
 
   it("stays off the header and the bottom bar for a signed-out visitor", async () => {
@@ -118,5 +133,31 @@ describe("submit-your-wave header link", () => {
     expect(count(onJudge, "/pt/enter")).toBe(2);
     expect(onJudge).toContain("Enviar sua onda");
     expect(count(onJudge, "/enter")).toBe(0);
+  });
+});
+
+describe("judge counter in the header", () => {
+  beforeEach(() => {
+    state.locale = "en";
+    state.path = "/";
+    state.session = { user: { id: "u1", role: "ATHLETE" } };
+    state.user = { role: "ATHLETE" };
+    state.open = 0;
+    state.countWhere = null;
+    state.queueCalls = 0;
+  });
+
+  it("shows the open-ballot count from one count query and never draws the queue", async () => {
+    state.open = 3;
+    const html = await markup();
+    expect(html).toContain("Judge (3)");
+    expect(state.queueCalls).toBe(0);
+    expect(state.countWhere).toMatchObject({ where: { userId: "u1", status: "OPEN" } });
+  });
+
+  it("shows no number when nothing is open", async () => {
+    const html = await markup();
+    expect(html).not.toContain("Judge (");
+    expect(state.queueCalls).toBe(0);
   });
 });
