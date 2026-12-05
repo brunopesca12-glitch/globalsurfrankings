@@ -20,7 +20,8 @@ import {
   SAVE_STILL_MS,
   SAVE_TIMEOUT_MS,
   saveUnconfirmed,
-  saveWithTimeout,
+  startSaveWatch,
+  type SaveStage,
   type PlaceState,
 } from "@/lib/place-confirm";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
@@ -200,7 +201,7 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     expect(board).toContain("useActionState");
     expect(board).toContain('role="alert"');
     expect(board).toContain("window.location.assign(state.href)");
-    expect(board).toContain("saveWithTimeout(");
+    expect(board).toContain("startSaveWatch(setSaveStage)");
     expect(board).toContain("{gate.label}");
     expect(board).toContain("{gate.reason}");
   });
@@ -307,39 +308,57 @@ describe("rules copy", () => {
 
 
 describe("a save that never answers (GD-45 A1)", () => {
-  const SEALED: PlaceState = { status: "sealed", href: "/judge/ballot?sealed=1&place=2" };
 
-  it("returns the answer when it arrives in time, and never fires the late handler", async () => {
+  it("a response that never arrives still shows 'still saving' at 8 s and the retry at 20 s (GD-45 N1)", () => {
     vi.useFakeTimers();
-    const late = vi.fn();
-    const out = saveWithTimeout(() => Promise.resolve(SEALED), late, 20_000);
-    await expect(out).resolves.toEqual(SEALED);
-    await vi.advanceTimersByTimeAsync(30_000);
-    expect(late).not.toHaveBeenCalled();
+    const seen: SaveStage[] = [];
+    // The server action is pending forever: nothing here ever settles a promise.
+    const stop = startSaveWatch((stage) => seen.push(stage));
+    expect(seen.at(-1)).toBe("idle");
+    vi.advanceTimersByTime(SAVE_STILL_MS - 1);
+    expect(seen.at(-1), "before 8 s").toBe("idle");
+    vi.advanceTimersByTime(1);
+    expect(seen.at(-1), "at 8 s the warning must appear").toBe("still");
+    vi.advanceTimersByTime(SAVE_TIMEOUT_MS - SAVE_STILL_MS - 1);
+    expect(seen.at(-1), "before 20 s").toBe("still");
+    vi.advanceTimersByTime(1);
+    expect(seen.at(-1), "at 20 s the retry must appear").toBe("timeout");
+    stop();
+    expect(seen.at(-1)).toBe("idle");
     vi.useRealTimers();
   });
 
-  it("stops waiting after the timeout with an unconfirmed state, and still hands over a late seal", async () => {
+  it("an answer that arrives in time stops both timers", () => {
     vi.useFakeTimers();
-    const late = vi.fn();
-    let answer!: (state: PlaceState) => void;
-    const out = saveWithTimeout(() => new Promise<PlaceState>((resolve) => (answer = resolve)), late, 20_000);
-    await vi.advanceTimersByTimeAsync(19_999);
-    let done = false;
-    void out.then(() => (done = true));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(done).toBe(false);
-    await vi.advanceTimersByTimeAsync(2);
-    await expect(out).resolves.toEqual({ status: "error", code: "timeout" });
-    answer(SEALED);
-    await vi.advanceTimersByTimeAsync(0);
-    expect(late).toHaveBeenCalledWith(SEALED);
+    const seen: SaveStage[] = [];
+    const stop = startSaveWatch((stage) => seen.push(stage));
+    vi.advanceTimersByTime(3_000);
+    stop();
+    vi.advanceTimersByTime(60_000);
+    expect(seen).toEqual(["idle", "idle"]);
     vi.useRealTimers();
   });
 
-  it("turns a thrown save into a network state", async () => {
-    const out = await saveWithTimeout(() => Promise.reject(new Error("network error")), () => undefined, 20_000);
-    expect(out).toEqual({ status: "error", code: "network" });
+  it("the timeout is not tied to the action's promise or to a render inside its transition", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    // The old design resolved a timeout state from the action; React held that update until the response came.
+    expect(board).not.toContain("saveWithTimeout");
+    expect(board).toContain("startSaveWatch(setSaveStage)");
+    expect(board).toMatch(/const \[saveStage, setSaveStage\] = useState<SaveStage>\("idle"\)/);
+    expect(board).toContain("const timedOut = pending && saveStage === \"timeout\"");
+    // The gate leaves "Saving…" at the timeout, so Confirm and the retry button come back.
+    expect(board).toContain("pending: pending && !timedOut");
+  });
+
+  it("the warning and 'Tentar de novo' sit next to Confirm, and clear the moment 'Salvo' arrives (GD-45 N3, N4)", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    const alert = board.indexOf('role="alert"');
+    const rewatch = board.indexOf("<RewatchSequence");
+    const confirm = board.indexOf('type="submit"');
+    expect(rewatch).toBeGreaterThan(0);
+    expect(alert).toBeGreaterThan(rewatch);
+    expect(alert).toBeLessThan(confirm);
+    expect(board).toMatch(/const failure = navigating\s*\? null/);
   });
 
   it("uses a 20 s timeout and says 'still saving' before it, in EN and PT", () => {

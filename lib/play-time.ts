@@ -55,9 +55,15 @@ export const STALL_RETRY_MS = 1_500;
 /** Still frozen this long after that retry: show a large play button over the clip. */
 export const STALL_GIVE_UP_MS = 3_000;
 
-export type StallWatch = { time: number; since: number; retried: boolean };
+export type StallWatch = { time: number; since: number; retried: boolean; reloaded?: boolean };
 
-export type StallStep = { watch: StallWatch; action: "none" | "retry" | "button" };
+/**
+ * retry: nudge the element (pause, seek to where it stands, play). WebKit can keep a frozen
+ *   element frozen through a plain play() that resolves (paused is already false), GD-45 N2.
+ * reload: still frozen: reload the file, seek back, play, and show the big button.
+ * button: keep the button up.
+ */
+export type StallStep = { watch: StallWatch; action: "none" | "retry" | "reload" | "button" };
 
 /**
  * One tick of the stall watchdog. Only call it for a clip that is on screen, wants to
@@ -69,7 +75,9 @@ export function stallStep(watch: StallWatch | null, sample: { at: number; curren
     return { watch: { time: sample.currentTime, since: sample.at, retried: false }, action: "none" };
   }
   const frozenMs = sample.at - watch.since;
-  if (frozenMs >= STALL_GIVE_UP_MS && watch.retried) return { watch, action: "button" };
+  if (frozenMs >= STALL_GIVE_UP_MS && watch.retried) {
+    return watch.reloaded ? { watch, action: "button" } : { watch: { ...watch, reloaded: true }, action: "reload" };
+  }
   if (frozenMs >= STALL_RETRY_MS && !watch.retried) return { watch: { ...watch, retried: true }, action: "retry" };
   return { watch, action: "none" };
 }
