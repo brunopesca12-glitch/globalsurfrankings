@@ -233,6 +233,9 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     const afterLeft = body.slice(leftAt + leftReturn.length, outcomeAt).replace(/\/\/.*$/gm, "");
     expect(afterLeft).not.toContain("revalidatePath");
     expect(afterLeft).not.toContain('outcome === "sealed"');
+    // Cookie writes also remount the route in Next 15.5 (same EmptyList bug).
+    expect(body.replace(/\/\/.*$/gm, "")).not.toContain("clearLegacyWatch");
+    expect(body).toContain("cookie.name !== LEGACY_WATCH_COOKIE");
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
     expect(board).toContain("window.location.assign(state.href)");
     expect(board).toContain("startSaveWatch(setSaveStage)");
