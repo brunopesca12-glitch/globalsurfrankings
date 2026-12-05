@@ -43,6 +43,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What is expected</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Do not give a wave a number.</li>
+          <li>A judge must watch at least 10 seconds before confirming a place; until then, the confirm button counts down the seconds left.</li>
           <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 UTC−03.</li>
           <li>
