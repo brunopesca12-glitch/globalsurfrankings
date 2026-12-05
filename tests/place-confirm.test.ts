@@ -194,13 +194,18 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     const body = source.slice(start, source.indexOf("export async function", start + 10));
     expect(body).toContain("judgeMediaRefusesBallot");
     expect(body).toContain("placeOnStackResult");
-    expect(body).toContain("revalidatePath");
+    // Speed PR-3: no revalidate and no cookie write, so the answer carries no page re-render.
+    expect(body).not.toContain("revalidatePath");
+    expect(body).not.toContain("clearLegacyWatch");
+    expect(body).not.toContain("jar.set");
     expect(body).toContain("catch (error)");
     expect(body).not.toContain("redirect(");
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
     expect(board).toContain("useActionState");
     expect(board).toContain('role="alert"');
-    expect(board).toContain("window.location.assign(state.href)");
+    expect(board).toContain("window.location.assign(state.href)"); // sign-in still loads a page
+    expect(board).toContain("return leaveAfterSeal(");
+    expect(board).toContain("router.replace(href, { scroll: true })");
     expect(board).toContain("startSaveWatch(setSaveStage)");
     expect(board).toContain("{gate.label}");
     expect(board).toContain("{gate.reason}");

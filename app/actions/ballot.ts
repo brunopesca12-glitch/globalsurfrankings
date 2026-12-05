@@ -1,12 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
-import { clearLegacyWatch, type WatchCookie } from "@/lib/judge-watch";
+import { clearLegacyWatch, LEGACY_WATCH_COOKIE, type WatchCookie } from "@/lib/judge-watch";
 import { judgeMediaRefusesBallot } from "@/lib/judge-media-guard";
 import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
 import { placeOutcomeState, type PlaceState } from "@/lib/place-confirm";
@@ -81,13 +80,13 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     const ballotId = String(formData.get("ballotId") ?? "");
     const place = Number(formData.get("place"));
     if (await judgeMediaRefusesBallot(session.user.id, ballotId)) return { status: "error", code: "notSaved" };
+    // Read only. Writing a cookie or revalidating here makes Next re-render the whole
+    // /judge/ballot page into this action's answer, which the browser then throws away
+    // (it opens the saved screen itself). The legacy cookie is ignored here and cleared
+    // by the media routes (`rememberWatch`). Pages under /judge are dynamic: nothing to revalidate.
     const jar = await cookies();
-    clearLegacyWatch(jar);
-    const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
-    if (result.outcome === "sealed") {
-      revalidatePath("/judge", "layout");
-      revalidatePath("/pt/judge", "layout");
-    }
+    const watched = jar.getAll().filter((cookie) => cookie.name !== LEGACY_WATCH_COOKIE);
+    const result = await placeOnStackResult(session.user.id, ballotId, place, watched);
     return placeOutcomeState(
       result.outcome,
       locale,

@@ -7,6 +7,7 @@ import { idempotentTransaction } from "@/lib/tx-retry";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
+import { judgeUser } from "@/lib/judge-user";
 import { entryInOpenJudgingWeek, judgingBounds, judgingWeek, sealWeekOpen } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
@@ -99,11 +100,29 @@ async function lockWeek(tx: Tx, userId: string, isoYear: number, isoWeekNumber: 
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
 }
 
-export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSession> => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
+function readOwnBallots(userId: string) {
+  return prisma.ballot.findMany({
+    where: { userId },
+    include: {
+      entry: {
+        select: {
+          id: true,
+          status: true,
+          athleteId: true,
+          category: true,
+          sex: true,
+          themeId: true,
+          theme: { select: { slug: true } },
+        },
+      },
+    },
   });
+}
+
+export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSession> => {
+  // Three independent reads in one round trip. The user row is shared with the layout,
+  // the page and readJudgeSession (judgeUser, per-request cache).
+  const [user, ctx, existing] = await Promise.all([judgeUser(userId), loadJudgeContext(), readOwnBallots(userId)]);
   if (!user) return EMPTY;
   if (user.accountStatus === "PENDING_GUARDIAN") {
     return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
@@ -113,7 +132,6 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     user.signedUpMinor ||
     (openedBirth != null && ageBand(openedBirth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
 
-  const ctx = await loadJudgeContext();
   const now = appNow();
   const week = judgingWeek(now);
   const athleteId = user.athlete?.id ?? null;
@@ -131,23 +149,6 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     enteredAthleteIds: ctx.enteredAthleteIds,
     override: user.collegeOverride,
     minor,
-  });
-
-  const existing = await prisma.ballot.findMany({
-    where: { userId },
-    include: {
-      entry: {
-        select: {
-          id: true,
-          status: true,
-          athleteId: true,
-          category: true,
-          sex: true,
-          themeId: true,
-          theme: { select: { slug: true } },
-        },
-      },
-    },
   });
 
   const dropIds = existing
@@ -297,10 +298,7 @@ export async function readWeeklyQueue(userId: string): Promise<JudgeSession> {
 }
 
 async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: number): Promise<JudgeSession> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
-  });
+  const user = await judgeUser(userId);
   if (!user) return EMPTY;
   if (user.accountStatus === "PENDING_GUARDIAN") {
     return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
@@ -651,18 +649,18 @@ async function placeOnStackOnce(
       const remainingMs = watchFloorRemainingMs(pairs, cookies, userId, watchSecret(), now);
       if (remainingMs > 0) return { outcome: "early", remainingMs };
       const stamped = new Date();
-      for (let index = 0; index < next.length; index += 1) {
-        const id = next[index]!;
-        const rank = index + 1;
-        if (id === ballot.id) {
-          await tx.ballot.update({
-            where: { id },
-            data: { status: "SEALED", place: rank, sealedAt: stamped },
-          });
-        } else {
-          await tx.ballot.update({ where: { id }, data: { place: rank } });
-        }
-      }
+      // One statement instead of one UPDATE per ballot in the list: every ballot gets its new
+      // place (1..n); only the new one turns SEALED with sealedAt. Same rows as before, all the
+      // judge's own; a short count rolls the transaction back.
+      const ranks = next.map((_, index) => index + 1);
+      const changed = await tx.$executeRaw`
+        UPDATE "Ballot" AS b
+        SET "place" = v.rank,
+            "status" = CASE WHEN b."id" = ${ballot.id} THEN 'SEALED'::"BallotStatus" ELSE b."status" END,
+            "sealedAt" = CASE WHEN b."id" = ${ballot.id} THEN ${stamped} ELSE b."sealedAt" END
+        FROM unnest(${next}::text[], ${ranks}::int[]) AS v(id, rank)
+        WHERE b."id" = v.id AND b."userId" = ${userId}`;
+      if (changed !== next.length) throw new Error("place update count");
       return { outcome: "sealed" };
     });
   } catch {
