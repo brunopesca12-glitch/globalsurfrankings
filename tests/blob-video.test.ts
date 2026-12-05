@@ -34,7 +34,7 @@ const prisma = vi.hoisted(() => ({
   emailOutbox: { deleteMany: vi.fn() },
   voteCommit: { findMany: vi.fn(), updateMany: vi.fn() },
   entry: { deleteMany: vi.fn() },
-  entryMedia: { findUnique: vi.fn() },
+  entryMedia: { findUnique: vi.fn(), findMany: vi.fn() },
   privateFootage: { findMany: vi.fn(), deleteMany: vi.fn() },
 }));
 
@@ -42,6 +42,7 @@ vi.mock("@/lib/db", () => ({ prisma }));
 
 import { GET as compliance } from "@/app/api/cron/compliance/route";
 import { GET as purgeFootage } from "@/app/api/cron/purge-footage/route";
+import { orphanedEntryBlobPaths } from "@/lib/blob-object";
 import { eraseAccount, footageBlobTargets } from "@/lib/erasure";
 import { signPrivateBlobRead } from "@/lib/private-blob";
 import { serveStoredVideo } from "@/lib/serve-video";
@@ -74,6 +75,8 @@ describe("private blob video", () => {
     issueSignedToken.mockReset();
     presignUrl.mockReset();
     prisma.entryMedia.findUnique.mockReset();
+    prisma.entryMedia.findMany.mockReset();
+    prisma.entryMedia.findMany.mockResolvedValue([]);
     prisma.privateFootage.findMany.mockReset();
     prisma.privateFootage.deleteMany.mockReset();
     prisma.user.findUnique.mockReset();
@@ -224,10 +227,35 @@ describe("private blob video", () => {
     expect(prisma.user.delete).toHaveBeenCalledWith({ where: { id: "u1" } });
   });
 
+  it("does not erase the account when a Blob delete fails, and records the failure", async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: "u1",
+      email: "surfer@gsr.surf",
+      athlete: {
+        entries: [
+          {
+            id: "e1",
+            videoUrl: "/media/entries/e1",
+            media: { blobPath: "entries/play.mp4" },
+            privateFootage: { blobPath: null },
+          },
+        ],
+      },
+    });
+    prisma.guardian.findUnique.mockResolvedValue(null);
+    del.mockRejectedValue(new Error("store suspended"));
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(eraseAccount("u1")).rejects.toThrow("blob delete failed");
+    expect(errorLog.mock.calls.flat().join(" ")).toContain("gsr-blob-delete-failed entries/play.mp4");
+    expect(prisma.user.delete).not.toHaveBeenCalled();
+    expect(prisma.entry.deleteMany).not.toHaveBeenCalled();
+  });
+
   it("deletes abandoned intake blobs from the compliance cron", async () => {
     prisma.guardianConsent.deleteMany.mockResolvedValue({ count: 0 });
     prisma.emailOutbox.deleteMany.mockResolvedValue({ count: 0 });
     prisma.user.findMany.mockResolvedValue([]);
+    prisma.privateFootage.findMany.mockResolvedValue([]);
     list.mockResolvedValue({
       hasMore: false,
       blobs: [
@@ -253,6 +281,22 @@ describe("private blob video", () => {
     expect(del).toHaveBeenCalledWith("waves/old.mp4", { token: TOKEN });
   });
 
+  it("selects stale entries/ objects that no row references, and leaves fresh and referenced ones", () => {
+    const now = new Date("2026-12-04T20:00:00.000Z");
+    const day = 24 * 60 * 60 * 1000;
+    const selected = orphanedEntryBlobPaths(
+      [
+        { pathname: "entries/orphan.mp4", uploadedAt: new Date(now.getTime() - 2 * day) },
+        { pathname: "entries/fresh.mp4", uploadedAt: new Date(now.getTime() - 60 * 60 * 1000) },
+        { pathname: "entries/kept.mp4", uploadedAt: new Date(now.getTime() - 3 * day) },
+        { pathname: "waves/old.mp4", uploadedAt: new Date(now.getTime() - 3 * day) },
+      ],
+      new Set(["entries/kept.mp4"]),
+      now,
+    );
+    expect(selected).toEqual(["entries/orphan.mp4"]);
+  });
+
   it("deletes retained private originals from the purge cron, including a missing object", async () => {
     prisma.privateFootage.findMany.mockResolvedValue([
       { entryId: "gone", blobPath: "entries/old.mp4" },
@@ -271,6 +315,9 @@ describe("private blob video", () => {
     expect(del).toHaveBeenCalledWith("entries/old.mp4", { token: TOKEN });
     expect(del).toHaveBeenCalledWith("entries/missing.mp4", { token: TOKEN });
     expect(del).toHaveBeenCalledWith("entries/locked.mp4", { token: TOKEN });
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await purgeFootage(cronRequest("/api/cron/purge-footage"));
+    expect(errorLog.mock.calls.flat().join(" ")).toContain("gsr-blob-delete-failed entries/locked.mp4");
     expect(prisma.privateFootage.deleteMany).toHaveBeenCalledWith({
       where: { entryId: { in: ["gone", "already", "legacy"] } },
     });

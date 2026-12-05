@@ -24,7 +24,7 @@ import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } fro
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
-import { deletePrivateBlob, storePrivateVideo } from "@/lib/blob-object";
+import { deleteBlobTargets, storePrivateVideo } from "@/lib/blob-object";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
@@ -361,6 +361,30 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
   const publicSha256 = stripped ? sha256Hex(stripped) : null;
   const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
 
+  if (intake.readable) {
+    const known = await prisma.entry.findMany({
+      select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
+    });
+    const early = decideSubmission({
+      attested: true,
+      themeSlug: theme.slug,
+      videoUrl: intake.sourceUrl,
+      contentSha256,
+      publicSha256,
+      frameHashes,
+      readable: true,
+      known,
+      observation,
+      visionConfigured: vision != null,
+      locale,
+      minorHold,
+    });
+    if (!early.ok) {
+      await discardBlob(intake.blobUrl);
+      return { error: early.error };
+    }
+  }
+
   let stored: { pathname: string } | null = null;
   if (intake.readable && blobReadWriteToken()) {
     const body = stripped ?? intake.bytes;
@@ -372,7 +396,14 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
       return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
     }
   }
-  const dropStored = () => (stored ? deletePrivateBlob(stored.pathname) : Promise.resolve("skipped" as const));
+  const dropStored = async () => {
+    if (!stored) return;
+    try {
+      await deleteBlobTargets([stored.pathname]);
+    } catch {
+      // The failure is already logged. No row points at this object, so the entries sweep retries it.
+    }
+  };
 
   let rejection: string | null = null;
   try {

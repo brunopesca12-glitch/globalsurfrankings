@@ -1,4 +1,5 @@
-import { del, put } from "@vercel/blob";
+import { del, list, put } from "@vercel/blob";
+import { abandonedUploadAgeMs } from "./cleanup";
 import { ORIGINAL_BLOB_ACCESS } from "./blob-access";
 import { blobReadWriteToken } from "./blob-token";
 
@@ -6,6 +7,23 @@ import { blobReadWriteToken } from "./blob-token";
 export const PRIVATE_VIDEO_PREFIX = "entries/";
 
 export type BlobDeleteResult = "deleted" | "missing" | "failed" | "skipped";
+
+/** Thrown when a removal could not delete every Blob. The database row stays so a later run can retry. */
+export class BlobDeleteError extends Error {
+  readonly count: number;
+
+  constructor(count: number) {
+    super("blob delete failed");
+    this.name = "BlobDeleteError";
+    this.count = count;
+  }
+}
+
+/** A stable log line. The query string is dropped so a signed URL is not written out. */
+export function recordBlobDeleteFailure(target: string): void {
+  const safe = target.split("?")[0] ?? "blob";
+  console.error(`gsr-blob-delete-failed ${safe}`);
+}
 
 export function blobObjectMissing(error: unknown): boolean {
   if (error instanceof Error && error.name === "BlobNotFoundError") return true;
@@ -28,6 +46,57 @@ export async function deletePrivateBlob(target: string | null | undefined): Prom
     if (blobObjectMissing(error)) return "missing";
     return "failed";
   }
+}
+
+/**
+ * Deletes every target. A missing object counts as done.
+ * A failure is logged and thrown so the caller does not drop the database row.
+ */
+export async function deleteBlobTargets(targets: readonly string[]): Promise<void> {
+  const failed: string[] = [];
+  for (const target of targets) {
+    const outcome = await deletePrivateBlob(target);
+    if (outcome === "deleted" || outcome === "missing") continue;
+    failed.push(target);
+    recordBlobDeleteFailure(target);
+  }
+  if (failed.length > 0) throw new BlobDeleteError(failed.length);
+}
+
+export type ListedBlob = { pathname: string; uploadedAt: Date };
+
+/**
+ * `entries/` objects with no row, older than the abandoned-upload window.
+ * Pure: it does not delete. Callers pass the list they already read.
+ */
+export function orphanedEntryBlobPaths(
+  blobs: readonly ListedBlob[],
+  referenced: ReadonlySet<string>,
+  now: Date,
+  maxAgeMs?: number,
+): string[] {
+  const paths: string[] = [];
+  for (const blob of blobs) {
+    const pathname = blob.pathname.replace(/^\/+/, "");
+    if (!pathname.startsWith(PRIVATE_VIDEO_PREFIX)) continue;
+    if (referenced.has(pathname)) continue;
+    if (!abandonedUploadAgeMs(blob.uploadedAt, now, maxAgeMs)) continue;
+    paths.push(pathname);
+  }
+  return paths;
+}
+
+export async function listBlobPages(prefix: string): Promise<ListedBlob[]> {
+  const token = blobReadWriteToken();
+  if (!token) return [];
+  const found: ListedBlob[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, token, cursor, limit: 1000 });
+    for (const blob of page.blobs) found.push({ pathname: blob.pathname, uploadedAt: blob.uploadedAt });
+    cursor = page.hasMore && page.cursor ? page.cursor : undefined;
+  } while (cursor);
+  return found;
 }
 
 /** A view of `bytes`. `Buffer.from(arrayBuffer, offset, length)` does not copy. */

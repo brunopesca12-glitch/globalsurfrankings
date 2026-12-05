@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { deletePrivateBlob } from "./blob-object";
+import { deletePrivateBlob, recordBlobDeleteFailure } from "./blob-object";
 
 /**
  * Deletes private originals whose retention date has passed, including the Blob object.
@@ -15,7 +15,10 @@ export async function purgeExpiredPrivateFootage(db: PrismaClient, now = new Dat
   for (const row of due) {
     if (row.blobPath) {
       const outcome = await deletePrivateBlob(row.blobPath);
-      if (outcome !== "deleted" && outcome !== "missing") continue;
+      if (outcome !== "deleted" && outcome !== "missing") {
+        recordBlobDeleteFailure(row.blobPath);
+        continue;
+      }
     }
     gone.push(row.entryId);
   }
