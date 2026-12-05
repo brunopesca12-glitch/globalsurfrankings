@@ -44,13 +44,24 @@ export function WaveClip({
   hold = false,
   loop,
   children,
+  onVisibleChange,
+  visibleThreshold = 0,
   ...props
-}: VideoHTMLAttributes<HTMLVideoElement> & { videoRef?: Ref<HTMLVideoElement>; hold?: boolean }) {
+}: VideoHTMLAttributes<HTMLVideoElement> & {
+  videoRef?: Ref<HTMLVideoElement>;
+  hold?: boolean;
+  /** Called when the clip enters or leaves the screen (at `visibleThreshold`). */
+  onVisibleChange?: (visible: boolean) => void;
+  /** Share of the clip that must be on screen to count as visible. Default 0: any pixel. */
+  visibleThreshold?: number;
+}) {
   const nodeRef = useRef<HTMLVideoElement | null>(null);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(true);
   const [userPlayed, setUserPlayed] = useState(false);
   const src = props.src;
+  const notifyVisible = useRef(onVisibleChange);
+  notifyVisible.current = onVisibleChange;
 
   const ref = useCallback(
     (node: HTMLVideoElement | null) => {
@@ -76,13 +87,18 @@ export function WaveClip({
   useEffect(() => {
     const node = nodeRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => {
-      const entry = entries[entries.length - 1];
-      setVisible(Boolean(entry?.isIntersecting));
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        const next = Boolean(entry?.isIntersecting);
+        setVisible(next);
+        notifyVisible.current?.(next);
+      },
+      { threshold: visibleThreshold },
+    );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [src]);
+  }, [src, visibleThreshold]);
 
   const playing = waveShouldPlay({ reducedMotion: reduced, visible, hold, userPlayed });
 
@@ -105,7 +121,7 @@ export function WaveClip({
     const pending = node.play();
     if (pending) pending.catch(() => undefined);
   }, [playing]);
-  const { onCanPlay, onLoadedData } = props;
+  const { onCanPlay, onLoadedData, onLoadedMetadata } = props;
 
   const { frame, video } = frameClass(className);
   const showPlay = reduced && !userPlayed;
@@ -128,6 +144,10 @@ export function WaveClip({
         onLoadedData={(event) => {
           retry();
           onLoadedData?.(event);
+        }}
+        onLoadedMetadata={(event) => {
+          retry();
+          onLoadedMetadata?.(event);
         }}
       >
         {children}
