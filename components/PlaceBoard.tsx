@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { placeWaveState } from "@/app/actions/ballot";
 import { RewatchSequence } from "@/components/RewatchSequence";
 import { usePlayClock } from "@/components/use-play-clock";
@@ -13,6 +14,7 @@ import {
   confirmGate,
   deskHref,
   floorFromRemaining,
+  leaveAfterSeal,
   LEFT_JUDGING_MS,
   PLACE_IDLE,
   placeErrorMessage,
@@ -70,6 +72,7 @@ export function PlaceBoard({
   const panelRef = useRef<HTMLFormElement | null>(null);
   const incomingRef = useRef<HTMLElement | null>(null);
   const incoming = usePlayClock();
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(
     // A save that throws is a network state, never a thrown error. The wait is NOT bounded here:
     // React holds this action's state update until the server action answers, so a timeout
@@ -135,7 +138,15 @@ export function PlaceBoard({
   }, []);
 
   useEffect(() => {
-    if (state.status === "sealed" || state.status === "signin") {
+    if (state.status === "sealed") {
+      // In-app move to the saved screen; a full load only if it has not landed in 8 s.
+      return leaveAfterSeal(
+        state.href,
+        (href) => router.replace(href, { scroll: true }),
+        (href) => window.location.assign(href),
+      );
+    }
+    if (state.status === "signin") {
       window.location.assign(state.href);
     } else if (state.status === "error" && state.code === "watch") {
       const at = Date.now();
@@ -146,7 +157,7 @@ export function PlaceBoard({
       const timer = window.setTimeout(() => window.location.assign(deskHref(locale)), LEFT_JUDGING_MS);
       return () => window.clearTimeout(timer);
     }
-  }, [state, locale]);
+  }, [state, router, locale]);
 
   // Bring the neighbors up under the new wave. Never scroll the new wave out of sight:
   // it is sticky, so the panel stops just below it.

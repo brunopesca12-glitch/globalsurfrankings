@@ -144,6 +144,65 @@ export function startSaveWatch(
   };
 }
 
+/** How long the in-app move to the saved screen may take before a full page load takes over. */
+export const SOFT_LEAVE_FALLBACK_MS = 8_000;
+
+/**
+ * After a seal: open the saved screen with an in-app navigation (only the page is rendered;
+ * no new document, no new header/layout render, no re-hydration). If it has not landed after
+ * `fallbackMs` (this board is still mounted), load the page the old way. The returned cleanup
+ * runs when the saved screen replaces this board, which cancels the fallback.
+ */
+export function leaveAfterSeal(
+  href: string,
+  soft: (href: string) => void,
+  hard: (href: string) => void,
+  fallbackMs = SOFT_LEAVE_FALLBACK_MS,
+): () => void {
+  let left = false;
+  const timer = setTimeout(() => {
+    left = true;
+    hard(href);
+  }, fallbackMs);
+  try {
+    soft(href);
+  } catch {
+    clearTimeout(timer);
+    if (!left) hard(href);
+    return () => undefined;
+  }
+  return () => clearTimeout(timer);
+}
+
+const JUDGE_DESK_PATHS = new Set(["/judge", "/judge/ballot", "/pt/judge", "/pt/judge/ballot"]);
+
+/**
+ * Paths back to the judging desk or the next ballot, after the saved screen was
+ * reached by in-app navigation. `/judge/ballot?sealed=1` is the saved screen itself.
+ */
+export function needsFreshJudgeLoad(href: string, origin = "https://gsr.surf"): boolean {
+  let url: URL;
+  try {
+    url = new URL(href, origin);
+  } catch {
+    return false;
+  }
+  const path = url.pathname.replace(/\/$/, "") || "/";
+  if (!JUDGE_DESK_PATHS.has(path)) return false;
+  return url.searchParams.get("sealed") !== "1";
+}
+
+/**
+ * After a soft `router.replace` to the saved screen, the Next client cache still
+ * holds the RSC payload for `/judge/ballot` (and `/pt/judge/ballot`) from before
+ * the seal: the same already-sealed ballot, shown as "0 of 3". A <Link> or
+ * `router.push` to that URL reuses the cache and the next Confirm fails. A full
+ * document load fetches a fresh open ballot.
+ */
+export function leaveSavedForNextWave(href: string, hard: (href: string) => void): void {
+  hard(href);
+}
+
 /** Whole seconds still to watch. 0 when the floor has passed. */
 export function secondsLeft(startedAt: number | null, now: number, floorMs = WATCH_FLOOR_MS): number {
   if (startedAt == null) return Math.ceil(floorMs / 1000);

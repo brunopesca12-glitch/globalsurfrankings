@@ -23,6 +23,11 @@ import {
   ptEquivalent,
 } from "@/lib/locale-path";
 
+// PlaceBoard opens the saved screen with the app router (Speed PR-3); this test renders it bare.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ replace: () => undefined, push: () => undefined, refresh: () => undefined, prefetch: () => undefined, back: () => undefined, forward: () => undefined }),
+}));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) =>
     createElement("a", { ...props, href }, children),
