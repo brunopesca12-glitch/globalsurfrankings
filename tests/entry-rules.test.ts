@@ -69,7 +69,7 @@ describe("entry gate", () => {
     expect(decideEntry(base).ok).toBe(true);
   });
 
-  it("allows one wave per modality per ISO week, and Wave Pool uses the same cap", () => {
+  it("allows one wave per modality per ISO week, and Pool Ride uses the same cap", () => {
     expect(decideEntry(base)).toEqual({ ok: true, tollCents: 0 });
     const tubeWeek = [{ themeSlug: tube.slug, isoYear: 2026, isoWeek: 39 }];
     expect(decideEntry({ ...base, existingWeeks: tubeWeek })).toEqual({
@@ -94,7 +94,7 @@ describe("entry gate", () => {
         environment: "POOL",
         existingWeeks: [{ themeSlug: pool.slug, isoYear: 2026, isoWeek: 39 }],
       }),
-    ).toEqual({ ok: false, code: "QUOTA", modalityName: "Wave Pool" });
+    ).toEqual({ ok: false, code: "QUOTA", modalityName: pool.name });
     expect(quotaMessage("Best Tube")).toBe("You already entered a wave in Best Tube this week.");
     expect(decideEntry({ ...base, environment: "POOL", poolTollCents: 2_000 })).toEqual({ ok: true, tollCents: 2_000 });
   });

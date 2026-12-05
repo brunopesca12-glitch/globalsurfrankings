@@ -36,7 +36,7 @@ export default async function DefensePage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Review</p>
       <h1 className="mt-2 font-serif text-5xl">Write a defense</h1>
       <p className="mt-4 text-ink/75">
-        A report is not a finding. Suspension is preventive. A published ranking is not changed here. A permanent ban,
+        A report is not a finding. Suspension is preventive. A published ranking is not changed here. A one-year ban,
         if one is made, is a separate recorded decision after this window.
       </p>
       {user?.suspensionReason ? <p className="mt-4 text-sm">{user.suspensionReason}</p> : null}

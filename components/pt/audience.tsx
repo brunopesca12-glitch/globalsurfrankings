@@ -20,7 +20,7 @@ const week = "as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda env
 const clock = "12:00 (UTC−03)";
 const free = "A inscrição é gratuita.";
 const modality =
-  "Uma modalidade é cada campeonato julgado à parte, com o próprio quadro e os próprios pontos. As sete modalidades são Melhor Tubo, Melhor Aéreo, Maior Onda Remada, Melhor Performance em Onda Pequena, Linhas de Frontside, Linhas de Backside e Wave Pool.";
+  "Uma modalidade é cada campeonato julgado à parte, com o próprio quadro e os próprios pontos. As sete modalidades são Melhor Tubo, Melhor Aéreo, Maior Onda Remada, Melhor Performance em Onda Pequena, Linhas de Frontside, Linhas de Backside e Pool Ride.";
 const camera = "Exigimos o arquivo original da câmera, inteiro, sem cortes.";
 
 function Nav() {
@@ -421,15 +421,15 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Ondas originais</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           {camera} Inscreva uma onda que nunca tenha sido publicada em rede social ou outra plataforma. Uma onda por
-          semana em cada modalidade, inclusive Wave Pool. O mesmo arquivo não pode entrar em duas modalidades. Um
+          semana em cada modalidade, inclusive Pool Ride. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
-          recortada. Cada modalidade tem uma forma: um envio de Wave Pool fica em Wave Pool, uma onda de oceano não;
+          recortada. Cada modalidade tem uma forma: um envio de Pool Ride fica em Pool Ride, uma onda de oceano não;
           uma linha de frontside fica em Linhas de Frontside; uma linha de backside fica em Linhas de Backside; um
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
           pequena. Toda onda é aceita e vai para revisão humana. Uma checagem automática dos quadros do arquivo será
-          ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser originais e
-          não publicados. Republicar uma onda antiga ou já publicada leva a um banimento.
+          ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser filmagem original, não publicada e da temporada corrente.
+          Republicar uma onda antiga ou já publicada leva a um banimento de um ano.
         </p>
       </section>
       <section className="mt-12">

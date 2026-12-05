@@ -90,14 +90,14 @@ export const THEMES: readonly ThemeDefinition[] = [
   },
   {
     slug: "wave-pool",
-    name: "Wave Pool",
-    namePt: "Wave Pool",
+    name: "Pool Ride",
+    namePt: "Pool Ride",
     finaleOn: SEASON_END,
     categories: ALL,
     oceanOnly: false,
     poolOnly: true,
     proposedDate: false,
-    note: "Wave pools only.",
+    note: "Pool rides only.",
   },
 ];
 

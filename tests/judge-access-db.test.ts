@@ -297,8 +297,8 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
         themes: {
           create: {
             slug: "wave-pool",
-            name: "Wave Pool",
-            namePt: "Wave Pool",
+            name: "Pool Ride",
+            namePt: "Pool Ride",
             finaleOn: new Date("2027-10-31"),
             sortOrder: 1,
             open: true,

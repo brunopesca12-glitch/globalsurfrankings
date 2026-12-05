@@ -7,11 +7,13 @@ import { getAthleteByUser, getHashtagBoard, listHashtags } from "@/lib/data";
 import { formatPoints, ordinal } from "@/lib/format";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
+import { subRankingCopy } from "@/lib/sub-ranking-copy";
 
-export const metadata: Metadata = { title: "Hashboards" };
+export const metadata: Metadata = { title: "Sub-rankings" };
 
 export default async function HashboardsPage() {
   const locale = await getLocale();
+  const copy = subRankingCopy(locale);
   const session = await auth();
   const athlete = session?.user ? await getAthleteByUser(session.user.id) : null;
   const tags = await listHashtags();
@@ -27,26 +29,23 @@ export default async function HashboardsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Your tags</p>
-      <h1 className="mt-2 font-serif text-5xl">Hashboards</h1>
-      <p className="mt-4 max-w-2xl text-ink/80">
-        A hashtag you put on your profile opens its own ranking. The tag filters the world board and renumbers the
-        athletes on it. Nothing is judged again, and nothing is paid apart.
-      </p>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">{copy.kicker}</p>
+      <h1 className="mt-2 font-serif text-5xl">{copy.listTitle}</h1>
+      <p className="mt-4 max-w-2xl text-ink/80">{copy.lead}</p>
 
       {athlete && category ? (
         <section className="mt-10">
-          <h2 className="font-serif text-3xl">Your hashboards</h2>
+          <h2 className="font-serif text-3xl">{copy.yoursHeading}</h2>
           <p className="mt-2 text-sm text-ink/60">
             {CATEGORY_LABEL[category]} · shown on Best Tube.
           </p>
           {yours.length === 0 ? (
             <p className="mt-4 border border-line bg-white px-4 py-6 text-sm text-ink/70">
-              No hashtags on your profile yet.{" "}
+              {copy.emptyBefore}
               <Link href={keepPtPath("/profile", locale)} className="text-ocean">
-                Add some
-              </Link>{" "}
-              and each one becomes a hashboard.
+                {copy.emptyLink}
+              </Link>
+              {copy.emptyAfter}
             </p>
           ) : (
             <div className="mt-4 space-y-6">
@@ -61,7 +60,7 @@ export default async function HashboardsPage() {
                         </Link>
                       </h3>
                       <p className="text-sm text-ink/70">
-                        {mine ? `You are ${ordinal(mine.derivedPlace)}` : "You are not on this hashboard yet"}
+                        {mine ? `You are ${ordinal(mine.derivedPlace)}` : copy.notOnYet}
                         {board ? ` · ${board.rows.length} on the tag` : ""}
                       </p>
                     </div>
@@ -104,22 +103,22 @@ export default async function HashboardsPage() {
       ) : (
         <p className="mt-6 text-sm text-ink/70">
           <Link href="/sign-in" className="text-ocean">
-            Sign in
+            {copy.signIn}
           </Link>{" "}
-          to see the hashboards your own hashtags open.{" "}
+          {copy.signInSee}{" "}
           <Link href="/enter" className="text-ocean">
-            Enter a wave
+            {copy.enterWave}
           </Link>{" "}
-          or{" "}
+          {copy.signInOr}{" "}
           <Link href="/judge" className="text-ocean">
-            judge
+            {copy.judge}
           </Link>{" "}
-          after you have an account.
+          {copy.signInAfter}
         </p>
       )}
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">All hashboards</h2>
+        <h2 className="font-serif text-3xl">{copy.allHeading}</h2>
         {tags.length === 0 ? (
           <p className="mt-3 text-sm text-ink/60">No hashtags on the circuit yet.</p>
         ) : (

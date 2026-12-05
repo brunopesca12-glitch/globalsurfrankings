@@ -11,8 +11,9 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { subRankingCopy } from "@/lib/sub-ranking-copy";
 
-export const metadata: Metadata = { title: "Hashboard" };
+export const metadata: Metadata = { title: "Sub-ranking" };
 
 export default async function HashboardPage({
   params,
@@ -22,6 +23,7 @@ export default async function HashboardPage({
   searchParams: Promise<{ category?: string; sex?: string }>;
 }) {
   const locale = await getLocale();
+  const copy = subRankingCopy(locale);
   const { tag: raw } = await params;
   const query = await searchParams;
   const tag = normalizeHashtag(decodeURIComponent(raw));
@@ -36,14 +38,11 @@ export default async function HashboardPage({
     <div className="mx-auto max-w-4xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">
         <Link href="/hashboards" className="hover:text-ocean">
-          Hashboards
+          {copy.listTitle}
         </Link>
       </p>
       <h1 className="mt-2 font-serif text-5xl">#{tag || "—"}</h1>
-      <p className="mt-4 max-w-2xl text-ink/80">
-        This hashboard filters {theme.name} and renumbers the athletes who carry the tag. Nothing is judged again and
-        nothing is paid apart.
-      </p>
+      <p className="mt-4 max-w-2xl text-ink/80">{copy.tagLead(locale === "pt" ? theme.namePt : theme.name)}</p>
       <div className="mt-6 flex flex-wrap gap-2 text-sm">
         {tags.map((item) => (
           <Link

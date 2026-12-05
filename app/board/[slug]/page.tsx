@@ -174,7 +174,7 @@ export default async function BoardPage({
         </>
       )}
       <p className="mt-8 text-sm text-ink/60">
-        <Link href="/hashboards" className="text-ocean">Hashboards</Link> renumber this board by hashtag without a new
+        <Link href="/hashboards" className="text-ocean">Sub-rankings</Link> renumber this board by hashtag without a new
         judgment. <Link href="/videos" className="text-ocean">Videos</Link> plays the waves. Catalogue editions:{" "}
         {CATEGORY_CODES.length} categories, each for men and for women.
       </p>

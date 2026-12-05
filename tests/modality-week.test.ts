@@ -40,7 +40,7 @@ describe("one wave per modality per ISO week", () => {
     expect(existing).toHaveLength(7);
   });
 
-  it("rejects a second wave in the same modality and week, including Wave Pool", () => {
+  it("rejects a second wave in the same modality and week, including Pool Ride", () => {
     const taken = [{ themeSlug: tube.slug, isoYear: 2027, isoWeek: 10 }];
     expect(decideEntry({ ...openEntry, existingWeeks: taken })).toEqual({
       ok: false,
@@ -55,8 +55,8 @@ describe("one wave per modality per ISO week", () => {
         environment: "POOL",
         existingWeeks: [{ themeSlug: pool.slug, isoYear: 2027, isoWeek: 10 }],
       }),
-    ).toEqual({ ok: false, code: "QUOTA", modalityName: "Wave Pool" });
-    expect(quotaMessage("Wave Pool")).toBe("You already entered a wave in Wave Pool this week.");
+    ).toEqual({ ok: false, code: "QUOTA", modalityName: pool.name });
+    expect(quotaMessage(pool.name)).toBe(`You already entered a wave in ${pool.name} this week.`);
   });
 
   it("keeps the next ISO week open in a modality that was used last week", () => {
