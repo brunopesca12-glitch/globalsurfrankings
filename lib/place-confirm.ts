@@ -10,7 +10,7 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
  * remaining ms and the button goes back to "Watch X more s" / "Assista mais X s".
  */
 
-export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network";
+export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network" | "timeout";
 
 export type PlaceState =
   | { status: "idle" }
@@ -44,7 +44,11 @@ const COPY = {
     watch: "Watch the clip for 10 seconds, then confirm this place.",
     week: "Judging for that week closed on Sunday at 23:59 UTC−03.",
     notSaved: "That place was not saved. Try again.",
-    network: "The connection dropped and the place was not saved. Try again.",
+    network: "The connection dropped. We could not confirm that the place was saved.",
+    timeout: "We could not confirm that the place was saved.",
+    retry: "Try again",
+    stillSaving: "Still saving…",
+    retryHint: "Use Try again to check whether it was saved.",
     countdown: (seconds: number) => `Watch ${seconds} more s`,
     floorReason: "You must watch at least 10 s before confirming.",
     keepNewOnScreen: "The count only moves while the new wave is playing on screen. Keep it playing.",
@@ -59,7 +63,11 @@ const COPY = {
     watch: "Assista o clipe por 10 segundos e depois confirme este lugar.",
     week: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
     notSaved: "Esse lugar não foi salvo. Tente de novo.",
-    network: "A conexão caiu e o lugar não foi salvo. Tente de novo.",
+    network: "A conexão caiu. Não confirmamos o salvamento do lugar.",
+    timeout: "Não confirmamos o salvamento.",
+    retry: "Tentar de novo",
+    stillSaving: "Ainda salvando…",
+    retryHint: "Use Tentar de novo para ver se foi salvo.",
     countdown: (seconds: number) => `Assista mais ${seconds} s`,
     floorReason: "Você precisa assistir pelo menos 10 s antes de confirmar.",
     keepNewOnScreen: "A contagem só anda enquanto a onda nova está tocando na tela. Deixe-a tocando.",
@@ -74,6 +82,66 @@ const COPY = {
 
 export function placeErrorMessage(code: PlaceErrorCode, locale: Locale): string {
   return COPY[locale][code];
+}
+
+/** "Try again" label for the button under an unconfirmed save. */
+export function retryLabel(locale: Locale): string {
+  return COPY[locale].retry;
+}
+
+/** The save did not answer for this long: say it is still going. */
+export const SAVE_STILL_MS = 8_000;
+/** The save did not answer for this long: stop waiting and offer a retry. */
+export const SAVE_TIMEOUT_MS = 20_000;
+
+/** The error codes whose save may have been recorded anyway. Their retry reloads state first. */
+export function saveUnconfirmed(state: PlaceState): boolean {
+  return state.status === "error" && (state.code === "timeout" || state.code === "network");
+}
+
+/**
+ * Where "Try again" goes. A full page load that first asks the server what it recorded:
+ * a seal that was recorded shows the saved screen, an open ballot shows the list again.
+ */
+export function recheckHref(locale: Locale, ballotId: string, place: number): string {
+  const base = locale === "pt" ? "/pt/judge/ballot" : "/judge/ballot";
+  return `${base}?recheck=${encodeURIComponent(ballotId)}&place=${place}`;
+}
+
+/**
+ * Race the save against a timer. A late answer is still handed to `onLate`, so a seal that
+ * lands after the warning still takes the judge to the saved screen. A thrown save is a network
+ * state, never a thrown error.
+ */
+export function saveWithTimeout(
+  save: () => Promise<PlaceState>,
+  onLate: (state: PlaceState) => void,
+  ms = SAVE_TIMEOUT_MS,
+): Promise<PlaceState> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      settled = true;
+      resolve({ status: "error", code: "timeout" });
+    }, ms);
+    save().then(
+      (state) => {
+        if (settled) {
+          onLate(state);
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve(state);
+      },
+      () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "error", code: "network" });
+      },
+    );
+  });
 }
 
 /** Whole seconds still to watch. 0 when the floor has passed. */
@@ -137,12 +205,18 @@ export function confirmGate(
     confirmLabel: string;
     /** False while the count is waiting because the new wave is not playing on screen. Default true. */
     newWaveCounting?: boolean;
+    /** The save has been going for SAVE_STILL_MS without an answer. Default false. */
+    stillSaving?: boolean;
+    /** The last save never answered or the connection dropped; a retry reloads state first. Default false. */
+    unconfirmed?: boolean;
   },
   locale: Locale,
 ): ConfirmGate {
   const t = COPY[locale];
   if (input.navigating) return { disabled: true, label: t.saving, reason: t.saved };
-  if (input.pending) return { disabled: true, label: t.saving, reason: t.saving };
+  if (input.pending) return { disabled: true, label: t.saving, reason: input.stillSaving ? t.stillSaving : t.saving };
+  // A second save would queue behind the one that never answered. The retry button reloads state instead.
+  if (input.unconfirmed) return { disabled: true, label: input.confirmLabel, reason: t.retryHint };
   if (!input.watchedNew) return { disabled: true, label: input.confirmLabel, reason: t.playNew };
   const missAbove = input.needAbove && !input.watchedAbove;
   const missBelow = input.needBelow && !input.watchedBelow;

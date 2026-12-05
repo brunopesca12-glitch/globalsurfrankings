@@ -5,6 +5,10 @@ import {
   breakPlayClock,
   NEIGHBOR_WATCH_MS,
   PLAY_CLOCK_START,
+  STALL_GIVE_UP_MS,
+  STALL_RETRY_MS,
+  stallStep,
+  type StallWatch,
   type PlayClock,
   type PlaySample,
 } from "@/lib/play-time";
@@ -89,5 +93,52 @@ describe("wiring", () => {
     expect(seq).toContain("NEIGHBOR_WATCH_MS");
     expect(seq).toContain("onTimeUpdate={clock.onTimeUpdate}");
     expect(seq).not.toContain("onPlay=");
+  });
+});
+
+describe("stall watchdog (GD-45 A2)", () => {
+  function run(samples: [number, number][]) {
+    let watch: StallWatch | null = null;
+    const actions: string[] = [];
+    for (const [at, currentTime] of samples) {
+      const step = stallStep(watch, { at, currentTime });
+      watch = step.watch;
+      actions.push(step.action);
+    }
+    return actions;
+  }
+
+  it("does nothing while currentTime moves", () => {
+    expect(run([[0, 0], [500, 0.5], [1000, 1], [1500, 1.5], [2000, 2], [2500, 2.5]]).every((a) => a === "none")).toBe(true);
+  });
+
+  it("calls play() once after 1.5 s frozen, then asks for the button after 3 s", () => {
+    const actions = run([[0, 5.2], [500, 5.2], [1000, 5.2], [STALL_RETRY_MS, 5.2], [2000, 5.2], [2500, 5.2], [STALL_GIVE_UP_MS, 5.2], [3500, 5.2]]);
+    expect(actions).toEqual(["none", "none", "none", "retry", "none", "none", "button", "button"]);
+  });
+
+  it("recovers when play() works, and a later freeze starts a fresh watch", () => {
+    const actions = run([[0, 5.2], [1500, 5.2], [2000, 5.7], [3500, 7.2], [5000, 7.2], [6500, 7.2]]);
+    expect(actions).toEqual(["none", "retry", "none", "none", "retry", "button"]);
+  });
+
+  it("is wired into the new wave and the neighbors, with a large icon-only button", () => {
+    const clip = readFileSync("components/WaveClip.tsx", "utf8");
+    expect(clip).toContain("stallWatchdog");
+    expect(clip).toContain("stallStep(");
+    expect(clip).toContain('data-testid="stall-play"');
+    expect(clip).toContain('error.name === "NotAllowedError"');
+    const stallButton = clip.slice(clip.indexOf('data-testid="stall-play"'), clip.indexOf("</button>", clip.indexOf('data-testid="stall-play"')));
+    expect(stallButton).toContain("<svg");
+    expect(stallButton).not.toMatch(/>\s*Play\s*</);
+    expect(readFileSync("components/PlaceBoard.tsx", "utf8")).toContain("stallWatchdog");
+    expect(readFileSync("components/RewatchSequence.tsx", "utf8")).toContain("stallWatchdog");
+  });
+
+  it("caps the sticky new wave on desktop and makes the clip boxes real blocks (A3)", () => {
+    const board = readFileSync("components/PlaceBoard.tsx", "utf8");
+    expect(board).toContain("block aspect-video");
+    expect(board).toContain("md:max-h-[min(24svh,14rem)]");
+    expect(readFileSync("components/RewatchSequence.tsx", "utf8")).toContain("block aspect-video");
   });
 });

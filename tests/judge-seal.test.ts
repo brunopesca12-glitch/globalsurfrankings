@@ -230,5 +230,24 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
     rememberWatch(store, { userId: judge.id, ballotId: ballot.id, entryId: drawn.id, secret, now: servedAt });
     rememberWatch(store, { userId: judge.id, ballotId: seat.id, entryId: second.id, secret, now: servedAt });
     expect(await placeOnStack(judge.id, placed.id, 1, store.getAll(), servedAt + 20_000)).toBe("sealed");
+
+    // GD-45 A1: a retry after the answer was lost. The seal is already recorded.
+    const before = await prisma.ballot.findMany({
+      where: { userId: judge.id },
+      orderBy: { id: "asc" },
+      select: { id: true, status: true, place: true, sealedAt: true },
+    });
+    expect(await placeOnStack(judge.id, placed.id, 1, store.getAll(), servedAt + 40_000)).toBe("sealed");
+    expect(await placeOnStack(judge.id, placed.id, 1, [])).toBe("sealed"); // even with no watch cookies
+    const after = await prisma.ballot.findMany({
+      where: { userId: judge.id },
+      orderBy: { id: "asc" },
+      select: { id: true, status: true, place: true, sealedAt: true },
+    });
+    expect(after).toEqual(before); // no duplicate, no shifted places, same sealedAt
+    expect(await prisma.ballot.count({ where: { userId: judge.id, status: "SEALED", place: 1 } })).toBe(1);
+    // A different place for a sealed ballot, or a ballot that is not this judge's, is still refused.
+    expect(await placeOnStack(judge.id, placed.id, 2, store.getAll(), servedAt + 40_000)).toBe("rejected");
+    expect(await placeOnStack(drawnAthlete.id, placed.id, 1, store.getAll(), servedAt + 40_000)).toBe("rejected");
   });
 });
