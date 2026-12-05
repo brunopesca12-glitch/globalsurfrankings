@@ -31,7 +31,12 @@ describe("header counter filter", () => {
     expect(headerOpenBallotWhere("u1", now)).toMatchObject({
       userId: "u1",
       status: "OPEN",
-      entry: { status: "SUBMITTED", isoYear: week.isoYear, isoWeek: week.isoWeek },
+      entry: {
+        status: "SUBMITTED",
+        isoYear: week.isoYear,
+        isoWeek: week.isoWeek,
+        NOT: { athlete: { user: { guardianConsents: { none: { revokedAt: null } } } } },
+      },
     });
   });
 });

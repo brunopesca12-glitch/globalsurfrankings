@@ -563,6 +563,18 @@ export async function sealFinishedBallot(
   }
 }
 
+/**
+ * Sealed waves the judge can still see and must watch as insertion neighbours.
+ * Same rule as the stack tiles: a minor without an active guardian consent is
+ * hidden (S3) and stays SEALED, but it is not part of the list or the 10 s rule.
+ */
+function sealedStillInJudging<T extends { entry: { athlete: MinorConsentFacts } }>(
+  rows: readonly T[],
+  todayIso: string,
+): T[] {
+  return rows.filter((row) => !minorWithoutActiveConsent(row.entry.athlete, todayIso));
+}
+
 export async function loadJudgeStack(userId: string, ballotId: string) {
   const ballot = await prisma.ballot.findFirst({
     where: { id: ballotId, userId },
@@ -584,7 +596,7 @@ export async function loadJudgeStack(userId: string, ballotId: string) {
   });
   // A sealed wave by a minor without an active guardian consent is not shown. Its ballot stays.
   const today = saoPauloToday();
-  const visible = sealed.filter((row) => !minorWithoutActiveConsent(row.entry.athlete, today));
+  const visible = sealedStillInJudging(sealed, today);
   return {
     event: eventTitle(ballot.entry.theme.slug, ballot.entry.theme.name),
     edition: editionLine(ballot.entry.category, ballot.entry.sex),
@@ -668,14 +680,19 @@ async function placeOnStackOnce(
           },
         },
         orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
+        select: { id: true, entryId: true, entry: { select: { athlete: MINOR_CONSENT_SELECT } } },
       });
+      // Same visible set as loadJudgeStack, so the 10 s neighbours match the tiles the judge can watch.
+      const today = saoPauloToday(new Date(now));
+      const visible = sealedStillInJudging(sealed, today);
+      const hidden = sealed.filter((row) => !visible.some((item) => item.id === row.id));
       const pairs = insertionWatchPairs(
         { ballotId: ballot.id, entryId: ballot.entryId },
-        sealed.map((row) => ({ ballotId: row.id, entryId: row.entryId })),
+        visible.map((row) => ({ ballotId: row.id, entryId: row.entryId })),
         place,
       );
       const next = stackAfterInsert(
-        sealed.map((row) => row.id),
+        visible.map((row) => row.id),
         ballot.id,
         place,
       );
@@ -694,6 +711,13 @@ async function placeOnStackOnce(
         } else {
           await tx.ballot.update({ where: { id }, data: { place: rank } });
         }
+      }
+      // Hidden SEALED ballots stay sealed and move after the visible stack so places stay unique.
+      for (let index = 0; index < hidden.length; index += 1) {
+        await tx.ballot.update({
+          where: { id: hidden[index]!.id },
+          data: { place: next.length + index + 1 },
+        });
       }
       return { outcome: "sealed" };
     });
