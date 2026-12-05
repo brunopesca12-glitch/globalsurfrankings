@@ -16,11 +16,11 @@ import {
   placeErrorMessage,
   recheckHref,
   retryLabel,
-  SAVE_STILL_MS,
   saveUnconfirmed,
-  saveWithTimeout,
+  startSaveWatch,
   watchSecondsLeft,
   type PlaceState,
+  type SaveStage,
 } from "@/lib/place-confirm";
 import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
@@ -68,32 +68,28 @@ export function PlaceBoard({
   const panelRef = useRef<HTMLFormElement | null>(null);
   const incomingRef = useRef<HTMLElement | null>(null);
   const incoming = usePlayClock();
-  const [lateHref, setLateHref] = useState<string | null>(null);
   const [state, formAction, pending] = useActionState(
-    // The save never leaves the screen dead: after SAVE_TIMEOUT_MS it becomes an unconfirmed
-    // state with a retry, and an answer that arrives later still wins (a recorded seal).
+    // A save that throws is a network state, never a thrown error. The wait is NOT bounded here:
+    // React holds this action's state update until the server action answers, so a timeout
+    // resolved from this promise never shows while the response is held (GD-45 N1).
     (previous: PlaceState, formData: FormData): Promise<PlaceState> =>
-      saveWithTimeout(
-        () => placeWaveState(previous, formData),
-        (late) => {
-          if (late.status === "sealed" || late.status === "signin") setLateHref(late.href);
-        },
-      ),
+      placeWaveState(previous, formData).catch((): PlaceState => ({ status: "error", code: "network" })),
     PLACE_IDLE,
   );
-  const [stillSaving, setStillSaving] = useState(false);
+  // The save's own clock: plain local state set from timers started when `pending` turns on.
+  // It shows "Still saving…" at 8 s and the retry at 20 s even while the action is pending.
+  const [saveStage, setSaveStage] = useState<SaveStage>("idle");
   useEffect(() => {
     if (!pending) {
-      setStillSaving(false);
+      setSaveStage("idle");
       return;
     }
-    const timer = window.setTimeout(() => setStillSaving(true), SAVE_STILL_MS);
-    return () => window.clearTimeout(timer);
+    return startSaveWatch(setSaveStage);
   }, [pending]);
-  useEffect(() => {
-    if (lateHref) window.location.assign(lateHref);
-  }, [lateHref]);
-  const navigating = state.status === "sealed" || state.status === "signin" || lateHref != null;
+  const timedOut = pending && saveStage === "timeout";
+  const stillSaving = pending && saveStage === "still";
+  const navigating = state.status === "sealed" || state.status === "signin";
+  const unconfirmed = !navigating && (timedOut || saveUnconfirmed(state));
 
   function neighborIdsFor(place: number): ("above" | "below")[] {
     const ids: ("above" | "below")[] = [];
@@ -181,7 +177,7 @@ export function PlaceBoard({
   const belowTile = slot != null && slot <= tiles.length ? tiles[slot - 1] : null;
   const gate = confirmGate(
     {
-      pending,
+      pending: pending && !timedOut,
       navigating,
       watchedNew,
       needAbove: aboveTile != null,
@@ -192,7 +188,7 @@ export function PlaceBoard({
       confirmLabel: t.confirmPlace,
       newWaveCounting: incomingCounting,
       stillSaving,
-      unconfirmed: saveUnconfirmed(state),
+      unconfirmed,
     },
     locale,
   );
@@ -206,7 +202,14 @@ export function PlaceBoard({
       watchedAbove,
       watchedBelow,
     });
-  const failure = state.status === "error" ? placeErrorMessage(state.code, locale) : null;
+  // The failure line clears the moment a seal arrives, and while a new save is running.
+  const failure = navigating
+    ? null
+    : timedOut
+      ? placeErrorMessage("timeout", locale)
+      : state.status === "error" && !pending
+        ? placeErrorMessage(state.code, locale)
+        : null;
 
   return (
     <div className="mx-auto max-w-xl">
@@ -267,20 +270,6 @@ export function PlaceBoard({
 
       {slot != null ? (
         <form action={formAction} ref={panelRef} aria-busy={pending || navigating} className="mt-6 border border-line bg-white p-4">
-          {failure ? (
-            <p className="mb-4 border border-line bg-paper px-3 py-3 text-base text-stamp" role="alert">
-              {failure}
-              {saveUnconfirmed(state) && slot != null ? (
-                <button
-                  type="button"
-                  className="mt-3 block min-h-12 w-full bg-ocean px-4 py-3 text-paper"
-                  onClick={() => window.location.assign(recheckHref(locale, ballotId, slot))}
-                >
-                  {retryLabel(locale)}
-                </button>
-              ) : null}
-            </p>
-          ) : null}
           {aboveTile || belowTile ? <p className="font-serif text-2xl">{t.rewatchNeighbors}</p> : null}
           <div className="mt-4">
             <RewatchSequence
@@ -298,6 +287,20 @@ export function PlaceBoard({
           </div>
           <input type="hidden" name="ballotId" value={ballotId} />
           <input type="hidden" name="place" value={slot} />
+          {failure ? (
+            <p className="mt-4 border border-line bg-paper px-3 py-3 text-base text-stamp" role="alert">
+              {failure}
+              {unconfirmed && slot != null ? (
+                <button
+                  type="button"
+                  className="mt-3 block min-h-12 w-full bg-ocean px-4 py-3 text-paper"
+                  onClick={() => window.location.assign(recheckHref(locale, ballotId, slot))}
+                >
+                  {retryLabel(locale)}
+                </button>
+              ) : null}
+            </p>
+          ) : null}
           <div className="mt-4 grid grid-cols-2 gap-3">
             <button className="min-h-12 border border-line" type="button" onClick={() => {
                 slotRef.current = null;

@@ -112,14 +112,14 @@ describe("stall watchdog (GD-45 A2)", () => {
     expect(run([[0, 0], [500, 0.5], [1000, 1], [1500, 1.5], [2000, 2], [2500, 2.5]]).every((a) => a === "none")).toBe(true);
   });
 
-  it("calls play() once after 1.5 s frozen, then asks for the button after 3 s", () => {
+  it("nudges once after 1.5 s frozen, then reloads the file and asks for the button after 3 s", () => {
     const actions = run([[0, 5.2], [500, 5.2], [1000, 5.2], [STALL_RETRY_MS, 5.2], [2000, 5.2], [2500, 5.2], [STALL_GIVE_UP_MS, 5.2], [3500, 5.2]]);
-    expect(actions).toEqual(["none", "none", "none", "retry", "none", "none", "button", "button"]);
+    expect(actions).toEqual(["none", "none", "none", "retry", "none", "none", "reload", "button"]);
   });
 
   it("recovers when play() works, and a later freeze starts a fresh watch", () => {
     const actions = run([[0, 5.2], [1500, 5.2], [2000, 5.7], [3500, 7.2], [5000, 7.2], [6500, 7.2]]);
-    expect(actions).toEqual(["none", "retry", "none", "none", "retry", "button"]);
+    expect(actions).toEqual(["none", "retry", "none", "none", "retry", "reload"]);
   });
 
   it("is wired into the new wave and the neighbors, with a large icon-only button", () => {
@@ -133,6 +133,23 @@ describe("stall watchdog (GD-45 A2)", () => {
     expect(stallButton).not.toMatch(/>\s*Play\s*</);
     expect(readFileSync("components/PlaceBoard.tsx", "utf8")).toContain("stallWatchdog");
     expect(readFileSync("components/RewatchSequence.tsx", "utf8")).toContain("stallWatchdog");
+  });
+
+  it("recovers a frozen element even when play() resolves: nudge, reload, and a tap that reloads inside the gesture (GD-45 N2)", () => {
+    const clip = readFileSync("components/WaveClip.tsx", "utf8");
+    const nudge = clip.slice(clip.indexOf("function nudge("), clip.indexOf("function reloadAndPlay("));
+    expect(nudge.indexOf("node.pause()")).toBeGreaterThan(0);
+    expect(nudge.indexOf("node.currentTime = at")).toBeGreaterThan(nudge.indexOf("node.pause()"));
+    expect(nudge.indexOf("node.play()")).toBeGreaterThan(nudge.indexOf("node.currentTime = at"));
+    const reload = clip.slice(clip.indexOf("function reloadAndPlay("), clip.indexOf("export function WaveClip"));
+    const order = ["const at = node.currentTime", "node.pause()", "node.load()", "node.currentTime = at", "node.play()"].map((part) => reload.indexOf(part));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // The tap does the reload itself, not "play() and hope".
+    const tap = clip.slice(clip.indexOf("const resumeFromStall"), clip.indexOf("// A play() that was refused"));
+    expect(tap).toContain("reloadAndPlay(node)");
+    expect(tap).not.toContain(".then(");
+    expect(clip).toContain('step.action === "reload"');
   });
 
   it("caps the sticky new wave on desktop and makes the clip boxes real blocks (A3)", () => {
