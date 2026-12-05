@@ -80,8 +80,14 @@ describe("Portuguese public pages", () => {
       "Para manifestar interesse, escreva para partnerships@gsr.surf. Isso não é uma oferta nem cria compromisso de nenhuma das partes.",
     );
     expect(pages[1]).not.toContain("sem patrocinador no lançamento");
-    expect(pages[1]).toContain("Global Surf Rankings apresentado por Founding Presenter");
+    expect(pages[1]).toContain("Global Surf Rankings apresentado por [sua marca]");
+    expect(pages[1]).not.toContain("apresentado por Founding Presenter");
+    expect(pages[1]).not.toContain("Founding Presenter apresenta o Global Surf Rankings");
     expect(pages[1]).not.toContain("o nome do Founding Presenter");
+    expect(pages[1]).toContain('href="/pt/surfers"');
+    expect(pages[1]).toContain('href="/pt/rules"');
+    expect(pages[1].split('href="mailto:partnerships@gsr.surf"').length - 1).toBe(1);
+    expect(pages[1]).not.toContain("Parcerias:");
     expect(pages[4].replace(/\s+/g, " ")).toContain("Os campeões são coroados depois de 31 de outubro de 2027.");
     expect(pages[1]).not.toContain("[Founding Presenter]");
     expect(pages[5]).toContain("A Season One não tem patrocinador.");
