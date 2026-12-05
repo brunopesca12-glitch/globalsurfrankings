@@ -105,10 +105,10 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
       revalidatePath("/pt/judge", "layout");
       return { status: "error", code: "left" };
     }
-    if (result.outcome === "sealed") {
-      revalidatePath("/judge", "layout");
-      revalidatePath("/pt/judge", "layout");
-    }
+    // A sealed save must not refresh the current page: that remounts /judge/ballot as
+    // EmptyList when this was the last OPEN wave, and PlaceBoard never assigns ?sealed=1,
+    // so the judge sees "NO WAVES TO PLACE RIGHT NOW" with no Undo. The client already
+    // loads the saved screen itself. The "left" path above still refreshes the desk.
     return placeOutcomeState(
       result.outcome,
       locale,
