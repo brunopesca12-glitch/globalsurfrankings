@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    // /pt/judge stays on that URL and is rewritten to the judge screen in Portuguese.
+    // These paths have no Portuguese page. Middleware sets the pt cookie and redirects;
+    // this list is the same fallback, and it does not include /judge.
     const bare = ["/lineup", "/videos", "/calendar", "/hashboards"];
     return bare.flatMap((path) => [
       { source: `/pt${path}`, destination: path, permanent: false },

@@ -16,6 +16,7 @@ import { judgingHasClosed } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { worldBoardHref } from "@/lib/board-link";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { editionLine } from "@/lib/panel";
@@ -78,17 +79,22 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
         })
       : Promise.resolve(null),
   ]);
-  const status = submissionStatus(video);
-  const showNote = status.label === "Pending review" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";
-  const placeLabel = shownPlace({
-    place: video.placement?.place ?? null,
-    points: publishedWavePoints(video),
-  });
+  const status = submissionStatus(video, locale);
+  const showNote = video.reviewStatus === "PENDING_REVIEW" || session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";
+  const points = publishedWavePoints(video);
+  const waiting = (video.placement?.place ?? null) == null || points <= 0;
+  const placeLabel = shownPlace(
+    {
+      place: video.placement?.place ?? null,
+      points,
+    },
+    locale,
+  );
   const theme = themeBySlug(video.theme.slug);
   const titleName = (locale === "pt" ? theme?.namePt : theme?.name) ?? video.theme.name;
   const title = `${video.athlete.displayName} · ${titleName}`;
   const division = shownEdition(editionLine(video.category, video.sex), locale);
-  const shareHref = video.placement && placeLabel !== "Awaiting verdict" ? `/videos/${video.id}/share` : "";
+  const shareHref = waiting ? "" : `/videos/${video.id}/share`;
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16">
@@ -134,7 +140,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
       </div>
       <p className="mt-4 text-sm text-[#59636a]">
         {CATEGORY_LABEL[video.category]} · {environmentLabel(video.environment, locale)}
-        {placeLabel === "Awaiting verdict" ? "" : ` · ${placeLabel}`}
+        {waiting ? "" : ` · ${placeLabel}`}
         {video.spot ? ` · ${video.spot}` : ""}
       </p>
       {showNote ? (
@@ -147,41 +153,39 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
         <Link href={`/athlete/${video.athlete.slug}`} className="text-ocean">
           {video.athlete.displayName}
         </Link>
-        {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt }) ? (
+        {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt, locale }) ? (
           <>
             <span className="mx-2 text-ink/40">·</span>
-            {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt })}
+            {verificationBadge({ tier: video.athlete.verification, verifiedAt: video.athlete.verifiedAt, locale })}
             <span className="mx-2 text-ink/40">·</span>
           </>
         ) : (
           <span className="mx-2 text-ink/40">·</span>
         )}
         <Link href={worldBoardHref(video.theme.slug, video.category, video.sex)} className="text-ocean">
-          World board
+          {locale === "pt" ? "Quadro mundial" : "World board"}
         </Link>
       </p>
-      {video.placement && placeLabel !== "Awaiting verdict" ? (
-        <>
-          <p className="mt-4">
-            <Link href={`/videos/${video.id}/share`} className="text-ocean">
-              Instagram story card
-            </Link>
-            <span className="mx-2 text-ink/40">·</span>
-            <Link href={`/videos/${video.id}/receipt`} className="text-ocean">
-              Verdict receipt
-            </Link>
-          </p>
-        </>
-      ) : null}
+      {waiting ? null : (
+        <p className="mt-4">
+          <Link href={`/videos/${video.id}/share`} className="text-ocean">
+            {locale === "pt" ? "Cartão de story" : "Instagram story card"}
+          </Link>
+          <span className="mx-2 text-ink/40">·</span>
+          <Link href={`/videos/${video.id}/receipt`} className="text-ocean">
+            {t.receipt}
+          </Link>
+        </p>
+      )}
       <div className="mt-8 max-w-xl">
         {session?.user ? (
-          <FlagWave entryId={video.id} />
+          <FlagWave entryId={video.id} locale={locale} />
         ) : (
           <p className="text-sm text-ink/70">
-            <Link href="/sign-in" className="text-ocean">
-              Sign in
+            <Link href={keepPtPath("/sign-in", locale)} className="text-ocean">
+              {t.signIn}
             </Link>{" "}
-            to report a wave that was already posted.
+            {locale === "pt" ? "para avisar de uma onda que já foi publicada." : "to report a wave that was already posted."}
           </p>
         )}
       </div>

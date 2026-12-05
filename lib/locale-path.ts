@@ -31,6 +31,183 @@ export function isPtPath(path: string): boolean {
 }
 
 /**
+ * Cookie that remembers the language for the rest of the visit.
+ * The name stays `gsr-locale` so the switcher and existing sessions keep working.
+ * One year, SameSite=Lax. Not HttpOnly: the switcher reads it in the browser.
+ */
+export const LOCALE_COOKIE = "gsr-locale";
+export const LOCALE_MAX_AGE = 60 * 60 * 24 * 365;
+
+export function localeCookieOptions(): { path: string; sameSite: "lax"; maxAge: number } {
+  return { path: "/", sameSite: "lax", maxAge: LOCALE_MAX_AGE };
+}
+
+/** Set-Cookie header for responses that are not a NextResponse. */
+export function localeSetCookie(locale: Locale): string {
+  return `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${LOCALE_MAX_AGE}; SameSite=Lax`;
+}
+
+/**
+ * /pt prefixes that have no Portuguese page. The visit is still Portuguese:
+ * the cookie is set to pt and the browser is sent to the English URL.
+ */
+export const BARE_AFTER_PT = ["/lineup", "/videos", "/calendar", "/hashboards"] as const;
+
+/**
+ * Bodies with no Portuguese copy. A pt cookie still stands for the rest of the
+ * visit, but this screen is English from the header through the footer.
+ * `/videos` and `/videos/:id` are not in this list: those pages already have
+ * Portuguese copy. The receipt and the story card do not.
+ * Invite stays here: "I agree to the Terms of Use" has no Portuguese version,
+ * so the whole invite screen stays English.
+ * `/staging` is the QA page that prints both guardian links. Its chrome stays English.
+ */
+export const EN_ONLY_BODIES = [
+  "/account/defense",
+  "/admin",
+  "/athlete",
+  "/board",
+  "/calendar",
+  "/escrow",
+  "/eye",
+  "/hashboards",
+  "/invite",
+  "/purse",
+  "/staging",
+  "/t",
+  "/verdict",
+  "/verify",
+  "/videos/:id/receipt",
+  "/videos/:id/share",
+] as const;
+
+/** True when this URL's body has no Portuguese copy, including nested admin and board pages. */
+export function englishOnlyBody(pathname: string): boolean {
+  const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  return EN_ONLY_BODIES.some((pattern) => {
+    if (pattern.includes("/:")) {
+      const expression = `^${pattern.replace(/:[^/]+/g, "[^/]+")}$`;
+      return new RegExp(expression).test(bare);
+    }
+    return bare === pattern || bare.startsWith(`${pattern}/`);
+  });
+}
+
+/**
+ * Guardian consent, deletion, and management links carry their language in the URL.
+ * A pt cookie does not move them, and an English link does not clear that cookie.
+ */
+export function guardianLinkPath(pathname: string): boolean {
+  const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  return (
+    bare === "/guardian/accept" ||
+    bare.startsWith("/guardian/accept/") ||
+    bare === "/guardian/delete" ||
+    bare.startsWith("/guardian/delete/") ||
+    bare === "/guardian/manage" ||
+    bare.startsWith("/guardian/manage/")
+  );
+}
+
+/** True when this English path has a /pt page, including the guardian waiting screen. */
+export function hasPortuguesePage(pathname: string): boolean {
+  const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  if ((LOCALE_PATHS as readonly string[]).includes(bare)) return true;
+  return bare === "/guardian" || bare.startsWith("/guardian/");
+}
+
+/** Portuguese URL for a path that has one. Null when the screen has no /pt page. */
+export function ptEquivalent(pathname: string): string | null {
+  const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  if (!hasPortuguesePage(bare)) return null;
+  return bare === "/" ? "/pt" : `/pt${bare}`;
+}
+
+/** /pt/judge and /pt/judge/ballot become /judge and /judge/ballot. Other /pt paths stay. */
+export function bareAfterPtPrefix(pathname: string): string | null {
+  if (!isPtPath(pathname)) return null;
+  const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  for (const root of BARE_AFTER_PT) {
+    if (bare === root || bare.startsWith(`${root}/`)) return bare;
+  }
+  return null;
+}
+
+/** Pages and app routes. Static files, Next internals, and APIs do not choose a language. */
+export function localeDocument(pathname: string): boolean {
+  if (pathname.startsWith("/_next")) return false;
+  if (pathname.startsWith("/api")) return false;
+  if (pathname.startsWith("/eye/media") || pathname.startsWith("/judge/media") || pathname.startsWith("/media/")) return false;
+  if (/\.[a-z0-9]+$/i.test(pathname)) return false;
+  return true;
+}
+
+export type VisitLocale = {
+  locale: Locale;
+  /** Write this value when the cookie is missing or the URL chose the other language. */
+  setCookie: Locale | null;
+  /** 307 target, including the query string. Null stays on this URL. */
+  redirectTo: string | null;
+};
+
+/**
+ * One language for the visit.
+ * No cookie: Accept-Language pt (and pt-*) chooses Portuguese, otherwise English, and the cookie is set.
+ * A /pt URL sets pt. The language switcher is what sets en on an English URL.
+ * A pt cookie on an English URL that has a /pt page redirects there.
+ * Screens with no Portuguese page, and guardian token links, are not redirected.
+ */
+export function chooseVisitLocale(input: {
+  pathname: string;
+  search?: string;
+  cookie?: string | null;
+  acceptLanguage?: string | null;
+  prefetch?: boolean;
+}): VisitLocale {
+  const search = input.search && input.search !== "?" ? (input.search.startsWith("?") ? input.search : `?${input.search}`) : "";
+  const cookie = input.cookie === "pt" || input.cookie === "en" ? input.cookie : null;
+  const prefetch = input.prefetch === true;
+  const write = (locale: Locale): Locale | null => (prefetch || cookie === locale ? null : locale);
+  const pathname = input.pathname.split("?")[0] || "/";
+
+  const stripped = bareAfterPtPrefix(pathname);
+  if (stripped) {
+    return { locale: "pt", setCookie: write("pt"), redirectTo: `${stripped}${search}` };
+  }
+
+  if (isPtPath(pathname)) {
+    return { locale: "pt", setCookie: write("pt"), redirectTo: null };
+  }
+
+  if (guardianLinkPath(pathname)) {
+    return { locale: "en", setCookie: null, redirectTo: null };
+  }
+
+  if (englishOnlyBody(pathname)) {
+    if (!cookie) {
+      const visit: Locale = prefersPortuguese(input.acceptLanguage) ? "pt" : "en";
+      return { locale: "en", setCookie: write(visit), redirectTo: null };
+    }
+    return { locale: "en", setCookie: null, redirectTo: null };
+  }
+
+  const twin = ptEquivalent(pathname);
+  if (cookie === "pt" && twin) {
+    return { locale: "pt", setCookie: null, redirectTo: `${twin}${search}` };
+  }
+
+  if (!cookie) {
+    const locale: Locale = prefersPortuguese(input.acceptLanguage) ? "pt" : "en";
+    if (locale === "pt" && twin) {
+      return { locale: "pt", setCookie: write("pt"), redirectTo: `${twin}${search}` };
+    }
+    return { locale, setCookie: write(locale), redirectTo: null };
+  }
+
+  return { locale: cookie, setCookie: null, redirectTo: null };
+}
+
+/**
  * Guardian links carry their language in the URL. /pt wins. An English link stays English
  * even when the gsr-locale cookie says pt, and the reverse.
  */
@@ -46,11 +223,20 @@ export function guardianLinkLocale(pathname: string): Locale {
   return isPtPath(path) ? "pt" : "en";
 }
 
-/** Path selects the locale. Other screens keep the cookie, so /judge stays Portuguese after /pt. */
-export function pathLocale(pathname: string, cookie: string | undefined): Locale {
+/**
+ * Path selects the locale. A /pt URL is Portuguese. An English URL that has a /pt page,
+ * an English guardian token link, and a body with no Portuguese copy stay English.
+ * Middleware sends a pt cookie off the public English URLs before the page renders.
+ * Other screens (/judge, /lineup, /videos) keep the cookie, then Accept-Language.
+ */
+export function pathLocale(pathname: string, cookie: string | undefined, acceptLanguage?: string | null): Locale {
   if (isPtPath(pathname)) return "pt";
-  if ((LOCALE_PATHS as readonly string[]).includes(pathname)) return "en";
-  return cookie === "pt" ? "pt" : "en";
+  if (englishOnlyBody(pathname)) return "en";
+  if (guardianLinkPath(pathname)) return "en";
+  if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian") return "en";
+  if (cookie === "pt") return "pt";
+  if (cookie === "en") return "en";
+  return prefersPortuguese(acceptLanguage) ? "pt" : "en";
 }
 
 export function toLocale(path: string, locale: Locale): string {
@@ -60,7 +246,7 @@ export function toLocale(path: string, locale: Locale): string {
   return target === "/" ? "/pt" : `/pt${target}`;
 }
 
-/** Prefetch and ordinary navigation must not write the locale cookie. */
+/** Prefetch must not write the locale cookie. A real navigation may. */
 export function isPrefetchRequest(headers: { get(name: string): string | null }): boolean {
   if (headers.get("next-router-prefetch")) return true;
   if (headers.get("purpose")?.toLowerCase() === "prefetch") return true;
@@ -68,7 +254,7 @@ export function isPrefetchRequest(headers: { get(name: string): string | null })
   return false;
 }
 
-/** The cookie changes only on the language switcher's POST. */
+/** The language switcher writes the cookie only from its own POST, never from a prefetch. */
 export function shouldSetLocaleCookie(input: { method: string; prefetch: boolean }): boolean {
   return input.method.toUpperCase() === "POST" && !input.prefetch;
 }
@@ -163,7 +349,7 @@ export function signInHref(input: {
   return "/sign-in";
 }
 
-/** /pt/judge and its children render the English route with the Portuguese header. */
+/** /pt/judge and its children render the judge screen in Portuguese. The URL stays /pt/judge. */
 export function portugueseJudgeRewrite(pathname: string): string | null {
   if (pathname === "/pt/judge" || pathname.startsWith("/pt/judge/")) return pathname.slice(3);
   return null;

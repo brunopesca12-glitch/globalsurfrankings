@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { isPtPath, localeHref, pathLocale, type Locale } from "@/lib/locale-path";
+import { isPtPath, localeHref, LOCALE_COOKIE, pathLocale, type Locale } from "@/lib/locale-path";
 
 export { isPtPath, barePath, toLocale } from "@/lib/locale-path";
 
@@ -60,7 +60,7 @@ export function LocaleSwitch() {
   const [cookie, setCookie] = useState<string | undefined>(undefined);
   useEffect(() => {
     setNext(`${window.location.pathname}${window.location.search}`);
-    const match = document.cookie.match(/(?:^|; )gsr-locale=([^;]*)/);
+    const match = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`));
     setCookie(match?.[1] ? decodeURIComponent(match[1]) : undefined);
   }, [path]);
   // The cookie is read after paint. Until then the server locale keeps /judge in Portuguese.
