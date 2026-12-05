@@ -14,6 +14,7 @@ const databaseTests = [
   "tests/judge-flow.test.ts",
   "tests/judge-seal.test.ts",
   "tests/judge-empty-queue.test.ts",
+  "tests/judge-queue-concurrency.test.ts",
 ];
 
 export default defineConfig({
