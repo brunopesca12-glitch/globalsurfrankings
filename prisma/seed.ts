@@ -2,7 +2,7 @@ import { hashSync } from "bcryptjs";
 import { CategoryCode, Environment, PrismaClient, Sex, VerificationTier } from "@prisma/client";
 import { THEMES } from "../lib/catalogue";
 import { PRESEASON, SEASON_ONE } from "../lib/seasons";
-import { isoWeek } from "../lib/iso-week";
+import { seedStagingTarget } from "./seed-clock";
 import { saoPauloToday } from "../lib/age";
 import { readMinimumAge } from "../lib/min-age";
 import { seedRoster, skipSeedLine } from "../lib/seed-roster";
@@ -227,7 +227,8 @@ async function main() {
   await prisma.passwordResetToken.deleteMany();
   await prisma.user.deleteMany();
 
-  const week = isoWeek(dateOnly("2027-03-02"));
+  const staged = seedStagingTarget(new Date());
+  const week = { isoYear: staged.isoYear, isoWeek: staged.isoWeek };
 
   await prisma.user.create({
     data: {
@@ -259,8 +260,9 @@ async function main() {
       countsForRanking: false,
     },
   });
+  const preseasonThemes = new Map<string, string>();
   for (const [index, theme] of THEMES.entries()) {
-    await prisma.theme.create({
+    const created = await prisma.theme.create({
       data: {
         seasonId: preseason.id,
         slug: theme.slug,
@@ -278,6 +280,7 @@ async function main() {
         note: "Preseason. Points do not count toward Season One.",
       },
     });
+    preseasonThemes.set(theme.slug, created.id);
   }
 
   const themes = new Map<string, string>();
@@ -337,7 +340,9 @@ async function main() {
     bySlug.set(athlete.slug, { id: user.athlete!.id, sex: athlete.sex });
   }
 
-  const barrelId = themes.get("best-tube")!;
+  const activeSeason = staged.season === "preseason" ? preseason : season;
+  const activeThemes = staged.season === "preseason" ? preseasonThemes : themes;
+  const barrelId = activeThemes.get("best-tube")!;
   const category: CategoryCode = "OPEN";
   const board = await prisma.board.create({
     data: { themeId: barrelId, category, sex: "M" },
@@ -352,7 +357,7 @@ async function main() {
       data: {
         athleteId: athlete.id,
         themeId: barrelId,
-        seasonId: season.id,
+        seasonId: activeSeason.id,
         environment: "OCEAN",
         videoUrl: `https://video.gsr.surf/demo/best-tube/${String(index + 1).padStart(2, "0")}`,
         spot: "demo break",
@@ -428,8 +433,8 @@ async function main() {
     await prisma.entry.create({
       data: {
         athleteId: athlete.id,
-        themeId: themes.get(extra.theme)!,
-        seasonId: season.id,
+        themeId: activeThemes.get(extra.theme)!,
+        seasonId: activeSeason.id,
         environment: extra.environment,
         videoUrl: `https://video.gsr.surf/demo/${extra.theme}/${extra.slug}`,
         spot: extra.spot,

@@ -4,6 +4,7 @@ import { POST } from "@/app/api/locale/route";
 import {
   isPrefetchRequest,
   keepPtPath,
+  portugueseJudgeRewrite,
   signInHref,
   localeFromRoute,
   localeSwitchTarget,
@@ -76,6 +77,9 @@ describe("sign-in locale", () => {
     expect(keepPtPath("/guardian/delete?done=1", "pt")).toBe("/pt/guardian/delete?done=1");
     expect(keepPtPath("/guardian/manage?token=abc&done=revoked", "pt")).toBe("/pt/guardian/manage?token=abc&done=revoked");
     expect(keepPtPath("/judge", "pt")).toBe("/judge");
+    expect(portugueseJudgeRewrite("/pt/judge")).toBe("/judge");
+    expect(portugueseJudgeRewrite("/pt/judge/ballot")).toBe("/judge/ballot");
+    expect(portugueseJudgeRewrite("/pt/ranking")).toBeNull();
     expect(signInHref({ pathname: "/pt/enter", cookie: undefined })).toBe("/pt/sign-in");
     expect(signInHref({ pathname: "/judge", cookie: "pt" })).toBe("/pt/sign-in");
     expect(signInHref({ pathname: "/judge", referer: "https://gsr.surf/pt" })).toBe("/pt/sign-in");

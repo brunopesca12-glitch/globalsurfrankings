@@ -203,7 +203,7 @@ describe.skipIf(!local)("empty judging queue", () => {
         select: { entryId: true },
       });
       expect(drawn?.entryId).toBe(aerial.id);
-      expect(judgingDutyLine(duty, "en")).toBe("3 of 3 — your waves are in the pile");
+      expect(judgingDutyLine(duty, "en")).toBe("3 of 3 — your wave is in");
     }
     const heldCross = await loadHeldSubmissionIds(prisma, [ana.id, bia.id, caio.id]);
     for (const entry of tube) expect(heldCross.has(entry.id)).toBe(false);

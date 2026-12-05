@@ -9,7 +9,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: { absolute: "Judging at GSR" },
-  description: "What a GSR judge does. Judges compare the waves.",
+  description: "What a GSR judge does. Each judge inserts one new wave into their own list.",
   alternates: languageAlternates("/judges"),
 };
 
@@ -23,7 +23,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
-          <p>You compare the waves blind and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.</p>
+          <p>You insert each new wave into your own list, without the surfer&apos;s name, and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.</p>
           <p>Boards drop every Monday at 12:00 UTC−03.</p>
         </div>
       </section>
@@ -31,7 +31,7 @@ export default function JudgesPage() {
       <section className="mt-8 md:mt-12">
         <h2 className="font-serif text-3xl">How judging works</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>Judges compare the waves, blind.</p>
+          <p>Each judge inserts one new wave into their own list, without the surfer&apos;s name.</p>
           <p>
             Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves you can judge yet, your wave is released without waiting. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
           </p>
@@ -55,7 +55,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">Independence and conflicts of interest</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            A judge is independent. A judge&apos;s score comes from how close their ranking is to Monday&apos;s result and from check comparisons with a known answer — never from the direction of a vote.
+            A judge is independent. A judge&apos;s score comes from how close their list is to Monday&apos;s result and from known-answer waves they insert — never from which way one placement went.
           </p>
           <p>The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse.</p>
         </div>

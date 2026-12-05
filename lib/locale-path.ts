@@ -163,6 +163,12 @@ export function signInHref(input: {
   return "/sign-in";
 }
 
+/** /pt/judge and its children render the English route with the Portuguese header. */
+export function portugueseJudgeRewrite(pathname: string): string | null {
+  if (pathname === "/pt/judge" || pathname.startsWith("/pt/judge/")) return pathname.slice(3);
+  return null;
+}
+
 /** Guardian confirmations stay on /pt. Other signed-in paths keep their URL and use the cookie. */
 export function keepPtPath(path: string, locale: Locale): string {
   if (locale !== "pt") return path;

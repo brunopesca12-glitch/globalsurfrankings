@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { JudgeFeed } from "@/components/DuelStage";
-import { currentEye } from "@/app/actions/feed";
 import { auth } from "@/lib/auth";
 import { eligibilityFor } from "@/lib/eligibility";
-import { loadJudgeCard } from "@/lib/feed";
-import { verdictQuorum } from "@/lib/receipt";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
@@ -69,7 +66,5 @@ export default async function JudgeHomePage() {
     );
   }
 
-  const [card, eye] = await Promise.all([loadJudgeCard(session.user.id), currentEye()]);
-
-  return <JudgeFeed initial={card} eye={eye} quorum={verdictQuorum()} locale={locale} />;
+  redirect("/judge/ballot");
 }

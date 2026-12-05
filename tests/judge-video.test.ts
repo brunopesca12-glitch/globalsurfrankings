@@ -37,14 +37,14 @@ describe("judge video access", () => {
     expect(decision.log).toBe(false);
   });
 
-  it("refuses the wave after the pair is closed", () => {
-    const decision = judgeVideoDecision({
-      entryId: "drawn",
-      minor: true,
-      ballots: [{ ...open, status: "SEALED" }],
-    });
-    expect(decision.status).toBe(404);
-    expect(decision.log).toBe(false);
+  it("lets a judge rewatch a wave on their own list after it is sealed", () => {
+    const sealed = { ...open, status: "SEALED" as const };
+    const own = judgeVideoDecision({ entryId: "drawn", minor: true, ballots: [sealed] });
+    expect(own.status).toBe(200);
+    expect(own.log).toBe(true);
+    const partner = judgeVideoDecision({ entryId: "paired", minor: true, ballots: [sealed] });
+    expect(partner.status).toBe(404);
+    expect(partner.log).toBe(false);
   });
 });
 
@@ -76,7 +76,8 @@ describe("upload limit", () => {
     expect(shiftRankKeys(["a", "b", "c"], "b", 1)).toEqual(["a", "c", "b"]);
     expect(shiftRankKeys(["a", "b"], "b", 1)).toEqual(["a", "b"]);
     expect(shiftRankKeys(["a", "b"], "a", -1)).toEqual(["a", "b"]);
-    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("src={only.src}");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("PlaceBoard");
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("incomingSrc=");
     const ranking = readFileSync("components/RankSet.tsx", "utf8");
     expect(ranking).toContain("setPointerCapture");
     expect(ranking).toContain("{t.better}");

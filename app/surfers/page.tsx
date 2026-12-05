@@ -121,7 +121,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 UTC−03. Judges compare the waves. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
+          The verdict is published every Monday at 12:00 UTC−03. Each judge inserts one new wave into their own list. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.
@@ -131,7 +131,7 @@ export default function SurfersPage() {
       <GuideSection title="Receipts">
         <p>
           A ranked wave has a public receipt. It shows the place, a code for each judge, the eye level at
-          the time of the vote, the duel tallies, and hashes anyone can recompute. The code changes with every wave.
+          the time of the vote, where the wave sat in each judge&apos;s list, and hashes anyone can recompute. The code changes with every wave.
           It is not the judge&apos;s name. You can check a published hash at{" "}
           <Link href="/verify" className="text-ocean hover:underline">verify</Link>.
         </p>
