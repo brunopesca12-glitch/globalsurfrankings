@@ -246,7 +246,7 @@ describe("sign-up and sign-in landing", () => {
     expect(db.created).toHaveLength(0);
   });
 
-  it("sends a returning surfer with no wave to /enter and leaves a surfer who already entered on /judge", async () => {
+  it("sends a returning surfer with no wave to /enter and a surfer who already entered straight to /judge/ballot", async () => {
     account("ada@example.com", "ACTIVE");
     db.athleteByUser = { entries: [] };
     useRoute("/sign-in");
@@ -254,10 +254,17 @@ describe("sign-up and sign-in landing", () => {
 
     db.athleteUserLookups = 0;
     db.athleteByUser = { entries: [{ id: "wave-1" }] };
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
 
     db.athleteByUser = null;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
+  });
+
+  it("keeps the Portuguese locale on the direct ballot landing", async () => {
+    account("ana@example.com", "ACTIVE");
+    db.athleteByUser = { entries: [{ id: "wave-1" }] };
+    useRoute("/pt/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/judge/ballot");
   });
 
   it("sends a Portuguese returning surfer with no wave to /pt/enter", async () => {

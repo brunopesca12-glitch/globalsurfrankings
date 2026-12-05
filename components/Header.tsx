@@ -6,15 +6,14 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
-import { shownJudgeCount } from "@/lib/entry-hold";
-import { ensureWeeklyQueue, type JudgeSession } from "@/lib/judge-queue";
+import { headerJudgeCount } from "@/lib/header-judge-count";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { HEADER_LINKS } from "@/lib/public-site";
 
 type HeaderViewer =
   | { signedIn: false }
-  | { signedIn: true; role: "ADMIN" | "ATHLETE"; judge: JudgeSession | null };
+  | { signedIn: true; role: "ADMIN" | "ATHLETE"; pending: number };
 
 async function readSession() {
   try {
@@ -30,21 +29,18 @@ async function loadViewer(): Promise<HeaderViewer> {
   if (!userId) return { signedIn: false };
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { role: true },
-    });
+    // Two independent reads, one round trip each, in parallel. No queue draw here.
+    const [user, pending] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { role: true } }),
+      headerJudgeCount(userId).catch(() => 0),
+    ]);
     if (!user) return { signedIn: false };
-    try {
-      return { signedIn: true, role: user.role, judge: await ensureWeeklyQueue(userId) };
-    } catch {
-      return { signedIn: true, role: user.role, judge: null };
-    }
+    return { signedIn: true, role: user.role, pending };
   } catch {
     return {
       signedIn: true,
       role: session?.user?.role === "ADMIN" ? "ADMIN" : "ATHLETE",
-      judge: null,
+      pending: 0,
     };
   }
 }
@@ -83,7 +79,7 @@ export async function Header() {
   const locale = await getLocale();
   const t = copy(locale);
   const viewer = await loadViewer();
-  const pending = viewer.signedIn && viewer.judge?.college ? shownJudgeCount(viewer.judge) : 0;
+  const pending = viewer.signedIn ? viewer.pending : 0;
   const accountHref = viewer.signedIn ? "/profile" : "/sign-in";
   const accountLabel = locale === "en" ? "Account" : t.guardianAccountKicker;
   const logIn = locale === "en" ? "Log in" : t.signIn;

@@ -16,7 +16,7 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
+import { directJudgePath, landingPath } from "@/lib/login-destination";
 
 import { slugify } from "@/lib/slug";
 import {
@@ -51,7 +51,7 @@ const credentials = z.object({
  * An account with no athlete profile keeps /judge.
  */
 async function signedInDestination(
-  user: { id: string; accountStatus: string } | null,
+  user: { id: string; accountStatus: string; suspendedAt: Date | null; bannedAt: Date | null } | null,
   requested: string,
 ): Promise<string> {
   if (!user) return requested;
@@ -63,7 +63,7 @@ async function signedInDestination(
     select: { entries: { select: { id: true }, take: 1 } },
   });
   if (athlete && athlete.entries.length === 0) return "/enter";
-  return requested;
+  return directJudgePath(requested, user);
 }
 
 async function signInAccount(
@@ -73,7 +73,7 @@ async function signInAccount(
   failure = "Invalid email or password.",
 ): Promise<FormState> {
   const locale = await rememberAuthLocale();
-  const next = keepPtPath(redirectTo, locale);
+  const next = landingPath(redirectTo, locale);
   try {
     const destination = await signIn("credentials", {
       email,
@@ -101,7 +101,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, bannedAt: true, passwordHash: true, accountStatus: true },
+    select: { id: true, bannedAt: true, suspendedAt: true, passwordHash: true, accountStatus: true },
   });
   if (existing?.bannedAt) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
