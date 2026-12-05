@@ -15,6 +15,7 @@ const databaseTests = [
   "tests/judge-seal.test.ts",
   "tests/judge-empty-queue.test.ts",
   "tests/judge-queue-concurrency.test.ts",
+  "tests/serve-video-db.test.ts",
 ];
 
 export default defineConfig({

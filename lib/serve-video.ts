@@ -51,20 +51,90 @@ export function videoBytesResponse(bytes: Uint8Array, mime: string, rangeHeader:
   });
 }
 
+/** Rows whose video still lives in Postgres are read in slices this big (one query each). */
+export const DB_VIDEO_CHUNK_BYTES = 2 * 1024 * 1024;
+
+/**
+ * A video stored in `EntryMedia.bytes` (old rows, or a send with no Blob token).
+ * Never loads the whole column: the size comes from `octet_length`, and only the requested
+ * range is read, with `substring` (bytea is 1-indexed), in slices pulled as the client reads.
+ * A client that stops reading stops the queries, so a 2-byte probe costs one small slice, not the file.
+ */
+async function respondFromDatabase(
+  entryId: string,
+  mime: string,
+  rangeHeader: string | null,
+): Promise<Response | null> {
+  const rows = await prisma.$queryRaw<{ size: number | null }[]>`
+    SELECT octet_length("bytes")::int AS size FROM "EntryMedia" WHERE "entryId" = ${entryId}`;
+  const size = rows[0]?.size ?? 0;
+  if (size <= 0) return null;
+  const range = byteRange(rangeHeader, size);
+  if (range === "invalid") {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+  const start = range ? range.start : 0;
+  const end = range ? range.end : size - 1;
+  const length = end - start + 1;
+  if (!range) {
+    return new Response(streamDatabaseBytes(entryId, start, end), {
+      status: 200,
+      headers: videoHeaders(mime, { "Content-Length": String(size) }),
+    });
+  }
+  return new Response(streamDatabaseBytes(entryId, start, end), {
+    status: 206,
+    headers: videoHeaders(mime, {
+      "Content-Length": String(length),
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+    }),
+  });
+}
+
+function streamDatabaseBytes(entryId: string, start: number, end: number): ReadableStream<Uint8Array> {
+  let next = start;
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (next > end) {
+        controller.close();
+        return;
+      }
+      const wanted = Math.min(DB_VIDEO_CHUNK_BYTES, end - next + 1);
+      try {
+        const rows = await prisma.$queryRaw<{ chunk: Uint8Array | null }[]>`
+          SELECT substring("bytes" from ${next + 1}::int for ${wanted}::int) AS chunk
+          FROM "EntryMedia" WHERE "entryId" = ${entryId}`;
+        const chunk = rows[0]?.chunk;
+        if (!chunk || chunk.byteLength === 0) {
+          controller.error(new Error("video bytes are gone"));
+          return;
+        }
+        next += chunk.byteLength;
+        controller.enqueue(new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength));
+        if (next > end) controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+  });
+}
+
 /** Serves a checked video without putting its storage URL in the judge's address bar. */
 export async function serveStoredVideo(videoUrl: string, rangeHeader: string | null): Promise<Response | null> {
   if (!playsAsFile(videoUrl)) return null;
   const mediaId = entryMediaId(videoUrl);
   if (mediaId) {
-    const media = await prisma.entryMedia.findUnique({ where: { entryId: mediaId } });
+    // No `bytes` here: that column can hold a whole video (38 MB on staging) and every Range
+    // request used to read it all. A row has either `bytes` or `blobPath`, never both.
+    const media = await prisma.entryMedia.findUnique({
+      where: { entryId: mediaId },
+      select: { mimeType: true, blobPath: true },
+    });
     if (!media) return null;
-    if (media.bytes != null && media.bytes.byteLength > 0) {
-      return videoBytesResponse(media.bytes, media.mimeType, rangeHeader);
-    }
     if (media.blobPath) {
       return streamPrivateBlob(media.blobPath, media.mimeType, rangeHeader);
     }
-    return null;
+    return respondFromDatabase(mediaId, media.mimeType, rangeHeader);
   }
   let current = videoUrl;
   try {
