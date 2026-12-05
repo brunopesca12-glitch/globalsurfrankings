@@ -10,7 +10,13 @@ const db = vi.hoisted(() => ({
   created: [] as { accountStatus?: string; signedUpMinor?: boolean; athlete?: unknown; guardian?: unknown }[],
 }));
 
-const queue = vi.hoisted(() => ({ open: 0, onboarded: false }));
+const queue = vi.hoisted(() => ({
+  open: 0,
+  onboarded: false,
+  ensureCalls: 0,
+  landingCalls: 0,
+  ballotWrites: 0,
+}));
 
 const req = vi.hoisted(() => ({
   headers: new Headers(),
@@ -59,15 +65,38 @@ vi.mock("@/lib/db", () => ({
         return null;
       },
     },
+    ballot: {
+      create: async () => {
+        queue.ballotWrites += 1;
+        return { id: "ballot" };
+      },
+      createMany: async () => {
+        queue.ballotWrites += 1;
+        return { count: 0 };
+      },
+    },
   },
 }));
 
 vi.mock("@/lib/auth", () => ({
-  signIn: async () => "https://gsr.surf/ok",
+  signIn: async (_provider: string, creds: { password?: string }) => {
+    if (creds.password !== "password1") {
+      return "https://gsr.surf/sign-in?error=CredentialsSignin";
+    }
+    return "https://gsr.surf/ok";
+  },
 }));
 
 vi.mock("@/lib/judge-queue", () => ({
-  ensureWeeklyQueue: async () => ({ open: queue.open, onboarded: queue.onboarded }),
+  ensureWeeklyQueue: async () => {
+    queue.ensureCalls += 1;
+    queue.ballotWrites += 1;
+    return { open: queue.open, onboarded: queue.onboarded };
+  },
+  readPostAuthJudgeState: async () => {
+    queue.landingCalls += 1;
+    return { hasEligibleWave: queue.open > 0, onboarded: queue.onboarded };
+  },
 }));
 
 vi.mock("@/app/actions/guardian", () => ({
@@ -141,6 +170,9 @@ describe("sign-up and sign-in landing", () => {
     db.created.length = 0;
     queue.open = 0;
     queue.onboarded = false;
+    queue.ensureCalls = 0;
+    queue.landingCalls = 0;
+    queue.ballotWrites = 0;
     guardianMail.mockClear();
     useRoute("/sign-up");
     delete process.env.GSR_MIN_AGE;
@@ -312,5 +344,88 @@ describe("sign-up and sign-in landing", () => {
     useRoute("/pt/sign-in");
     await expect(redirectOf(() => login({ error: null }, loginForm("lia@example.com")))).resolves.toBe("/pt/guardian");
     expect(db.athleteUserLookups).toBe(0);
+  });
+
+  it("creates no ballots and makes no write when the password is wrong", async () => {
+    account("ada@example.com", "ACTIVE");
+    queue.open = 8;
+    useRoute("/sign-in");
+    const data = loginForm();
+    data.set("password", "wrongpass");
+    await expect(login({ error: null }, data)).resolves.toEqual({ error: "Invalid email or password." });
+    expect(queue.ensureCalls).toBe(0);
+    expect(queue.landingCalls).toBe(0);
+    expect(queue.ballotWrites).toBe(0);
+  });
+
+  it("respects callbackUrl=/enter and /pt/enter in both locales and does not draw", async () => {
+    account("ada@example.com", "ACTIVE");
+    queue.open = 8;
+    queue.onboarded = false;
+    useRoute("/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/enter")))).resolves.toBe(
+      "/enter",
+    );
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/pt/enter")))).resolves.toBe(
+      "/pt/enter",
+    );
+    useRoute("/pt/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/enter")))).resolves.toBe(
+      "/pt/enter",
+    );
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/pt/enter")))).resolves.toBe(
+      "/pt/enter",
+    );
+    expect(queue.ensureCalls).toBe(0);
+    expect(queue.landingCalls).toBe(0);
+    expect(queue.ballotWrites).toBe(0);
+  });
+
+  it("lands on /judge/welcome when there is no callback and a wave is eligible, without drawing", async () => {
+    account("ada@example.com", "ACTIVE");
+    queue.open = 8;
+    queue.onboarded = false;
+    useRoute("/sign-in");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/welcome");
+    expect(queue.ensureCalls).toBe(0);
+    expect(queue.landingCalls).toBe(1);
+    expect(queue.ballotWrites).toBe(0);
+  });
+
+  it("sends Bruno's case — a new adult with no own entry and open waves — to /judge/welcome, without drawing", async () => {
+    db.athleteByUser = { entries: [] };
+    queue.open = 8;
+    queue.onboarded = false;
+    useRoute("/sign-up");
+    await expect(redirectOf(() => register({ error: null }, adultForm("pesca@example.com")))).resolves.toBe(
+      "/judge/welcome",
+    );
+    expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
+    expect(queue.ensureCalls).toBe(0);
+    expect(queue.ballotWrites).toBe(0);
+    expect(queue.landingCalls).toBe(1);
+  });
+
+  it("adds no draw cost on sign-up when nothing is waiting, and still does not call the draw", async () => {
+    queue.open = 0;
+    useRoute("/sign-up");
+    await expect(redirectOf(() => register({ error: null }, adultForm("new@example.com")))).resolves.toBe(
+      "/enter?notice=no-waves",
+    );
+    expect(queue.ensureCalls).toBe(0);
+    expect(queue.ballotWrites).toBe(0);
+    expect(queue.landingCalls).toBe(1);
+  });
+
+  it("keeps an unsafe callback off the destination and still does not draw", async () => {
+    account("ada@example.com", "ACTIVE");
+    queue.open = 8;
+    queue.onboarded = false;
+    useRoute("/sign-in");
+    await expect(
+      redirectOf(() => login({ error: null }, loginForm("ada@example.com", "//evil.example"))),
+    ).resolves.toBe("/judge/welcome");
+    expect(queue.ensureCalls).toBe(0);
+    expect(queue.ballotWrites).toBe(0);
   });
 });

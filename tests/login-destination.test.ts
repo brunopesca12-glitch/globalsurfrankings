@@ -6,6 +6,7 @@ import {
   ENTER_NO_WAVES_NOTICE,
   ENTER_NO_WAVES_PATH,
   directJudgePath,
+  isGenericAuthPath,
   landingPath,
   postAuthPath,
 } from "@/lib/login-destination";
@@ -38,30 +39,65 @@ describe("login lands straight on the ballot", () => {
 describe("after login or sign-up, land on judging when a wave is waiting", () => {
   const base = { accountStatus: "ACTIVE", requested: "/judge" };
 
-  it("sends a judge with an open wave to welcome, or to the ballot once onboarded", () => {
-    expect(postAuthPath({ ...base, openBallots: 8, onboarded: false })).toBe("/judge/welcome");
-    expect(postAuthPath({ ...base, openBallots: 1, onboarded: true })).toBe("/judge/ballot");
-    expect(postAuthPath({ ...base, requested: "/enter", openBallots: 3, onboarded: false })).toBe("/judge/welcome");
-    expect(postAuthPath({ ...base, requested: "/judge/ballot", openBallots: 3, onboarded: true })).toBe(
-      "/judge/ballot",
+  it("sends a judge with an eligible wave to welcome, or to the ballot once onboarded", () => {
+    expect(postAuthPath({ ...base, hasEligibleWave: true, onboarded: false })).toBe("/judge/welcome");
+    expect(postAuthPath({ ...base, hasEligibleWave: true, onboarded: true })).toBe("/judge/ballot");
+    expect(postAuthPath({ ...base, requested: "/judge?x=1", hasEligibleWave: true, onboarded: false })).toBe(
+      "/judge/welcome",
     );
   });
 
-  it("sends /enter with the no-waves notice when nothing is waiting", () => {
-    expect(postAuthPath({ ...base, openBallots: 0, onboarded: false })).toBe(ENTER_NO_WAVES_PATH);
-    expect(postAuthPath({ ...base, requested: "/enter", openBallots: 0, onboarded: true })).toBe(
-      ENTER_NO_WAVES_PATH,
-    );
+  it("sends /enter with the no-waves notice only when there is no explicit callback", () => {
+    expect(postAuthPath({ ...base, hasEligibleWave: false, onboarded: false })).toBe(ENTER_NO_WAVES_PATH);
     expect(landingPath(ENTER_NO_WAVES_PATH, "en")).toBe(ENTER_NO_WAVES_PATH);
     expect(landingPath(ENTER_NO_WAVES_PATH, "pt")).toBe(`/pt/enter?notice=${ENTER_NO_WAVES_NOTICE}`);
   });
 
-  it("keeps a guardian on /guardian and leaves a deep link alone", () => {
+  it("respects an explicit /enter and /pt/enter callback the same way, even when a wave is waiting", () => {
+    expect(postAuthPath({ ...base, requested: "/enter", hasEligibleWave: true, onboarded: false })).toBe("/enter");
+    expect(postAuthPath({ ...base, requested: "/pt/enter", hasEligibleWave: true, onboarded: true })).toBe(
+      "/pt/enter",
+    );
+    expect(postAuthPath({ ...base, requested: "/enter", hasEligibleWave: false, onboarded: true })).toBe("/enter");
+    expect(landingPath("/enter", "en")).toBe("/enter");
+    expect(landingPath("/enter", "pt")).toBe("/pt/enter");
+    expect(landingPath("/pt/enter", "en")).toBe("/pt/enter");
+    expect(landingPath("/pt/enter", "pt")).toBe("/pt/enter");
+  });
+
+  it("treats only the generic /judge screen as a landing path, in both locales", () => {
+    expect(isGenericAuthPath("/judge")).toBe(true);
+    expect(isGenericAuthPath("/pt/judge")).toBe(true);
+    expect(isGenericAuthPath("/judge?x=1")).toBe(true);
+    expect(isGenericAuthPath("")).toBe(true);
+    expect(isGenericAuthPath("/enter")).toBe(false);
+    expect(isGenericAuthPath("/pt/enter")).toBe(false);
+    expect(isGenericAuthPath("/judge/welcome")).toBe(false);
+    expect(isGenericAuthPath("/judge/ballot")).toBe(false);
+    expect(isGenericAuthPath("/ranking")).toBe(false);
+  });
+
+  it("keeps a guardian on /guardian and leaves a deep link or explicit callback alone", () => {
     expect(
-      postAuthPath({ accountStatus: "PENDING_GUARDIAN", requested: "/judge", openBallots: 8, onboarded: true }),
+      postAuthPath({
+        accountStatus: "PENDING_GUARDIAN",
+        requested: "/judge",
+        hasEligibleWave: true,
+        onboarded: true,
+      }),
     ).toBe("/guardian");
-    expect(postAuthPath({ ...base, requested: "/ranking", openBallots: 8, onboarded: true })).toBe("/ranking");
-    expect(postAuthPath({ ...base, requested: "/profile", openBallots: 0, onboarded: true })).toBe("/profile");
+    expect(postAuthPath({ ...base, requested: "/ranking", hasEligibleWave: true, onboarded: true })).toBe(
+      "/ranking",
+    );
+    expect(postAuthPath({ ...base, requested: "/profile", hasEligibleWave: false, onboarded: true })).toBe(
+      "/profile",
+    );
+    expect(
+      postAuthPath({ ...base, requested: "/enter?recheck=1", hasEligibleWave: true, onboarded: false }),
+    ).toBe("/enter?recheck=1");
+    expect(postAuthPath({ ...base, requested: "/judge/welcome", hasEligibleWave: true, onboarded: true })).toBe(
+      "/judge/welcome",
+    );
   });
 
   it("shows the EN and PT notice on /enter and keeps the existing quiet-desk copy", () => {

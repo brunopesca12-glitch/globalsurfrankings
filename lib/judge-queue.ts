@@ -106,6 +106,95 @@ async function lockWeek(tx: Tx, userId: string, isoYear: number, isoWeekNumber: 
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
 }
 
+
+const SUBMITTED_DRAW_WHERE: Pick<Prisma.EntryWhereInput, "status" | "category" | "theme"> = {
+  status: "SUBMITTED",
+  category: { in: ["OPEN", "MASTERS_40"] },
+  theme: { slug: { in: [...SEASON_SLUGS] } },
+};
+
+type DrawCandidate = {
+  id: string;
+  athleteId: string;
+  category: CategoryCode;
+  sex: Sex;
+  themeId: string;
+  isoYear: number;
+  isoWeek: number;
+  athlete: MinorConsentFacts;
+};
+
+/** Same filters the weekly draw uses. Shared so the login exists-check cannot drift. */
+export function isEligibleForJudgeDraw(
+  entry: DrawCandidate,
+  input: {
+    now: Date;
+    today: string;
+    heldIds: Set<string>;
+    judgeAthleteId: string | null;
+    forbidden: ReturnType<typeof forbiddenContests>;
+  },
+): boolean {
+  return (
+    entryInOpenJudgingWeek(entry, input.now) &&
+    !input.heldIds.has(entry.id) &&
+    !minorWithoutActiveConsent(entry.athlete, input.today) &&
+    canJudgeEntry({
+      judgeAthleteId: input.judgeAthleteId,
+      entryAthleteId: entry.athleteId,
+      contest: contestKey({
+        themeId: entry.themeId,
+        category: entry.category,
+        sex: entry.sex,
+      }),
+      forbidden: input.forbidden,
+    })
+  );
+}
+
+type ExistingDrawBallot = {
+  id: string;
+  status: string;
+  college: TribunalCollege | null;
+  entryId: string;
+  entry: {
+    status: string;
+    athleteId: string;
+    category: CategoryCode;
+    sex: Sex;
+    themeId: string;
+    theme: { slug: string };
+    athlete: MinorConsentFacts;
+  };
+};
+
+function shouldDropOpenBallot(
+  ballot: ExistingDrawBallot,
+  input: {
+    college: TribunalCollege | null;
+    today: string;
+    judgeAthleteId: string | null;
+    forbidden: ReturnType<typeof forbiddenContests>;
+  },
+): boolean {
+  if (ballot.status !== "OPEN") return false;
+  if (!input.college || ballot.college !== input.college) return true;
+  if (ballot.entry.status !== "SUBMITTED") return true;
+  // A minor's wave whose guardian consent was revoked after submit leaves the judge's queue.
+  if (minorWithoutActiveConsent(ballot.entry.athlete, input.today)) return true;
+  if (!isCurrentModality(ballot.entry.theme.slug, ballot.entry.category)) return true;
+  return !canJudgeEntry({
+    judgeAthleteId: input.judgeAthleteId,
+    entryAthleteId: ballot.entry.athleteId,
+    contest: contestKey({
+      themeId: ballot.entry.themeId,
+      category: ballot.entry.category,
+      sex: ballot.entry.sex,
+    }),
+    forbidden: input.forbidden,
+  });
+}
+
 export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSession> => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -160,24 +249,9 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
 
   const today = saoPauloToday();
   const dropIds = existing
-    .filter((ballot) => {
-      if (ballot.status !== "OPEN") return false;
-      if (!college || ballot.college !== college) return true;
-      if (ballot.entry.status !== "SUBMITTED") return true;
-      // A minor's wave whose guardian consent was revoked after submit leaves the judge's queue.
-      if (minorWithoutActiveConsent(ballot.entry.athlete, today)) return true;
-      if (!isCurrentModality(ballot.entry.theme.slug, ballot.entry.category)) return true;
-      return !canJudgeEntry({
-        judgeAthleteId: athleteId,
-        entryAthleteId: ballot.entry.athleteId,
-        contest: contestKey({
-          themeId: ballot.entry.themeId,
-          category: ballot.entry.category,
-          sex: ballot.entry.sex,
-        }),
-        forbidden,
-      });
-    })
+    .filter((ballot) =>
+      shouldDropOpenBallot(ballot, { college, today, judgeAthleteId: athleteId, forbidden }),
+    )
     .map((ballot) => ballot.id);
 
   const kept = existing.filter((ballot) => !dropIds.includes(ballot.id));
@@ -194,9 +268,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     const submitted = await prisma.entry.findMany({
       where: {
         seasonId: ctx.seasonId,
-        status: "SUBMITTED",
-        category: { in: ["OPEN", "MASTERS_40"] },
-        theme: { slug: { in: [...SEASON_SLUGS] } },
+        ...SUBMITTED_DRAW_WHERE,
       },
       select: {
         id: true,
@@ -212,21 +284,8 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     // The draw refuses the surfer's own waves and the modality-and-division they
     // entered this season. Only the judging week that is open now is drawn.
     // A closed week's waves stay in the database and are not offered again.
-    const eligible = submitted.filter(
-      (entry) =>
-        entryInOpenJudgingWeek(entry, now) &&
-        !heldIds.has(entry.id) &&
-        !minorWithoutActiveConsent(entry.athlete, today) &&
-        canJudgeEntry({
-          judgeAthleteId: athleteId,
-          entryAthleteId: entry.athleteId,
-          contest: contestKey({
-            themeId: entry.themeId,
-            category: entry.category,
-            sex: entry.sex,
-          }),
-          forbidden,
-        }),
+    const eligible = submitted.filter((entry) =>
+      isEligibleForJudgeDraw(entry, { now, today, heldIds, judgeAthleteId: athleteId, forbidden }),
     );
     if (eligible.length > 0) {
       const counts = await prisma.ballot.groupBy({
@@ -312,6 +371,98 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
 });
 
 /** The queue as it stands. Does not open ballots. Safe for a page render. */
+
+/**
+ * Read-only landing check used after a successful sign-in. Returns whether at
+ * least one wave is already on this judge's desk or could be drawn for them,
+ * using the same eligibility rules as ensureWeeklyQueue. It never writes.
+ */
+export async function readPostAuthJudgeState(userId: string): Promise<{
+  hasEligibleWave: boolean;
+  onboarded: boolean;
+}> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
+  });
+  if (!user || user.accountStatus === "PENDING_GUARDIAN") {
+    return { hasEligibleWave: false, onboarded: Boolean(user?.judgeOnboardedAt) };
+  }
+  const openedBirth = user.athlete?.birthDate ?? user.birthDate;
+  const minor =
+    user.signedUpMinor ||
+    (openedBirth != null && ageBand(openedBirth.toISOString().slice(0, 10), saoPauloToday()) !== "18+");
+
+  const ctx = await loadJudgeContext();
+  const now = appNow();
+  const week = judgingWeek(now);
+  const athleteId = user.athlete?.id ?? null;
+  const forbidden = forbiddenContests(athleteId, ctx.entryContests);
+  const college = resolveSeatedCollege({
+    role: user.role,
+    seats: user.seats,
+    athleteId,
+    chamberAthleteIds: ctx.chamberAthleteIds,
+    enteredAthleteIds: ctx.enteredAthleteIds,
+    override: user.collegeOverride,
+    minor,
+  });
+
+  const existing = await prisma.ballot.findMany({
+    where: { userId },
+    include: {
+      entry: {
+        select: {
+          id: true,
+          status: true,
+          athleteId: true,
+          category: true,
+          sex: true,
+          themeId: true,
+          theme: { select: { slug: true } },
+          athlete: MINOR_CONSENT_SELECT,
+        },
+      },
+    },
+  });
+
+  const today = saoPauloToday();
+  const kept = existing.filter(
+    (ballot) => !shouldDropOpenBallot(ballot, { college, today, judgeAthleteId: athleteId, forbidden }),
+  );
+  if (kept.some((ballot) => ballot.status === "OPEN")) {
+    return { hasEligibleWave: true, onboarded: Boolean(user.judgeOnboardedAt) };
+  }
+
+  if (!college || !ctx.seasonId) {
+    return { hasEligibleWave: false, onboarded: Boolean(user.judgeOnboardedAt) };
+  }
+
+  const heldIds = new Set(kept.map((ballot) => ballot.entryId));
+  const submitted = await prisma.entry.findMany({
+    where: {
+      seasonId: ctx.seasonId,
+      ...SUBMITTED_DRAW_WHERE,
+      isoYear: week.isoYear,
+      isoWeek: week.isoWeek,
+    },
+    select: {
+      id: true,
+      athleteId: true,
+      category: true,
+      sex: true,
+      themeId: true,
+      isoYear: true,
+      isoWeek: true,
+      athlete: MINOR_CONSENT_SELECT,
+    },
+  });
+  const hasEligibleWave = submitted.some((entry) =>
+    isEligibleForJudgeDraw(entry, { now, today, heldIds, judgeAthleteId: athleteId, forbidden }),
+  );
+  return { hasEligibleWave, onboarded: Boolean(user.judgeOnboardedAt) };
+}
+
 export async function readWeeklyQueue(userId: string): Promise<JudgeSession> {
   const week = judgingWeek(appNow());
   return readJudgeSession(userId, week.isoYear, week.isoWeek);

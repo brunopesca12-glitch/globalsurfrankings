@@ -6,25 +6,42 @@ export const JUDGE_WELCOME_PATH = "/judge/welcome";
 export const ENTER_NO_WAVES_NOTICE = "no-waves";
 export const ENTER_NO_WAVES_PATH = `/enter?notice=${ENTER_NO_WAVES_NOTICE}`;
 
-/** Default post-login/sign-up screens. A deep link such as /ranking stays put. */
-const LANDING_PATHS = new Set(["/judge", JUDGE_WELCOME_PATH, JUDGE_BALLOT_PATH, "/enter"]);
+/**
+ * Strip a trailing slash and an optional /pt prefix so /pt/enter and /enter
+ * are compared the same way. Query strings stay out of the comparison.
+ */
+export function authPathname(path: string): string {
+  const raw = (path.split("?")[0] ?? path).replace(/\/+$/, "") || "/";
+  return raw.replace(/^\/pt(?=\/|$)/, "") || "/";
+}
 
 /**
- * After sign-in or sign-up: if a wave is waiting, go to judging (welcome first
- * when the explanation has not been seen). /enter only when there is nothing
- * to judge, with the no-waves notice. A guardian account still goes to
- * /guardian. Any other requested path stays put.
+ * The judging rule applies only when there is no callback, or the callback is
+ * the generic /judge screen (including /pt/judge). An explicit path such as
+ * /enter, /pt/enter, or /ranking is respected as-is in both locales.
+ */
+export function isGenericAuthPath(requested: string): boolean {
+  if (!requested.trim()) return true;
+  const path = authPathname(requested);
+  return path === "/judge";
+}
+
+/**
+ * After sign-in or sign-up, with no explicit callback: if a wave is eligible
+ * for this judge, go to judging (welcome first when the explanation has not
+ * been seen). /enter only when there is nothing to judge, with the no-waves
+ * notice. A guardian account still goes to /guardian. An explicit callback
+ * is left alone, in English and Portuguese alike. This function does not draw.
  */
 export function postAuthPath(input: {
   accountStatus: string;
   requested: string;
-  openBallots: number;
+  hasEligibleWave: boolean;
   onboarded: boolean;
 }): string {
   if (input.accountStatus === "PENDING_GUARDIAN") return "/guardian";
-  const pathname = input.requested.split("?")[0] ?? input.requested;
-  if (!LANDING_PATHS.has(pathname)) return input.requested;
-  if (input.openBallots > 0) return input.onboarded ? JUDGE_BALLOT_PATH : JUDGE_WELCOME_PATH;
+  if (!isGenericAuthPath(input.requested)) return input.requested;
+  if (input.hasEligibleWave) return input.onboarded ? JUDGE_BALLOT_PATH : JUDGE_WELCOME_PATH;
   return ENTER_NO_WAVES_PATH;
 }
 
