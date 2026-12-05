@@ -60,7 +60,6 @@ export const BARE_AFTER_PT = ["/lineup", "/videos", "/calendar", "/hashboards"] 
  * Portuguese copy. The receipt and the story card do not.
  * Invite stays here: "I agree to the Terms of Use" has no Portuguese version,
  * so the whole invite screen stays English.
- * `/staging` is the QA page that prints both guardian links. Its chrome stays English.
  */
 export const EN_ONLY_BODIES = [
   "/account/defense",
@@ -73,7 +72,6 @@ export const EN_ONLY_BODIES = [
   "/hashboards",
   "/invite",
   "/purse",
-  "/staging",
   "/t",
   "/verdict",
   "/verify",
