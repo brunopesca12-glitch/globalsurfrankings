@@ -53,7 +53,7 @@ export default function SurfersPage() {
         </p>
         <p>
           You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. The wave has never been posted on any social network or other platform. Reposting an old
-          wave, or a wave that was already published, can close the account.
+          wave, or a wave that was already published, leads to a one-year ban. The wave and its points are voided.
         </p>
         <p>
           The clip has to fit the modality.

@@ -85,7 +85,7 @@ export default function TermsPage() {
         </p>
         <p>
           Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms and leads
-          to a one-year ban. GSR may refuse the entry, remove it, and close the account. A signed-in surfer or judge may
+          to a one-year ban. The wave and its points are voided. GSR may refuse the entry and remove it. A signed-in surfer or judge may
           report a wave that was already published. We review that report.
         </p>
         <p>
