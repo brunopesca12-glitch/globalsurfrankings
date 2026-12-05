@@ -56,7 +56,7 @@ import EnterPage from "@/app/enter/page";
 
 async function landed(): Promise<string> {
   try {
-    await EnterPage();
+    await EnterPage({});
     return "";
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("REDIRECT:")) return error.message.slice("REDIRECT:".length);

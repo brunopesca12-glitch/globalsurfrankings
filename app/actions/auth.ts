@@ -16,7 +16,8 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
-import { directJudgePath, landingPath } from "@/lib/login-destination";
+import { isGenericAuthPath, landingPath, postAuthPath } from "@/lib/login-destination";
+import { readPostAuthJudgeState } from "@/lib/judge-queue";
 
 import { slugify } from "@/lib/slug";
 import {
@@ -46,9 +47,11 @@ const credentials = z.object({
 });
 
 /**
- * /judge with nothing submitted is an empty screen and no way to enter a wave.
- * A guardian account still goes to /guardian. Any other requested path stays put.
- * An account with no athlete profile keeps /judge.
+ * After a successful sign-in or sign-up, land on judging when a wave is
+ * eligible for this judge. The check is read-only: it never draws and never
+ * writes a ballot. The draw stays on /judge/welcome and /judge/ballot.
+ * /enter only when nothing is eligible. A guardian account still goes to
+ * /guardian. An explicit callback is respected as-is, in English and Portuguese.
  */
 async function signedInDestination(
   user: { id: string; accountStatus: string } | null,
@@ -56,30 +59,27 @@ async function signedInDestination(
 ): Promise<string> {
   if (!user) return requested;
   if (user.accountStatus === "PENDING_GUARDIAN") return "/guardian";
-  const pathname = requested.split("?")[0] ?? requested;
-  if (pathname !== "/judge") return requested;
-  const athlete = await prisma.athlete.findUnique({
-    where: { userId: user.id },
-    select: { entries: { select: { id: true }, take: 1 } },
+  if (!isGenericAuthPath(requested)) return requested;
+  const state = await readPostAuthJudgeState(user.id);
+  return postAuthPath({
+    accountStatus: user.accountStatus,
+    requested,
+    hasEligibleWave: state.hasEligibleWave,
+    onboarded: state.onboarded,
   });
-  if (athlete && athlete.entries.length === 0) return "/enter";
-  return directJudgePath(requested);
 }
 
-async function signInAccount(
+async function authenticateAccount(
   email: string,
   password: string,
-  redirectTo: string,
   failure = "Invalid email or password.",
-): Promise<FormState> {
-  const locale = await rememberAuthLocale();
-  const next = landingPath(redirectTo, locale);
+): Promise<FormState | null> {
   try {
     const destination = await signIn("credentials", {
       email,
       password,
       redirect: false,
-      redirectTo: next,
+      redirectTo: "/judge",
     });
     if (typeof destination !== "string" || /[?&]error=/.test(destination)) {
       return { error: failure };
@@ -88,7 +88,12 @@ async function signInAccount(
     if (error instanceof AuthError) return { error: failure };
     throw error;
   }
-  redirect(next);
+  return null;
+}
+
+async function finishSignIn(redirectTo: string): Promise<never> {
+  const locale = await rememberAuthLocale();
+  redirect(landingPath(redirectTo, locale));
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -112,8 +117,11 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     existing?.accountStatus === "PENDING_GUARDIAN"
       ? "/guardian"
       : safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
-  const redirectTo = await signedInDestination(existing, requested);
-  return signInAccount(email, parsed.data.password, redirectTo);
+
+  // Destination and the eligibility read run only after the password checks out.
+  const failed = await authenticateAccount(email, parsed.data.password);
+  if (failed) return failed;
+  return finishSignIn(await signedInDestination(existing, requested));
 }
 
 const signup = z.object({
@@ -203,16 +211,13 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (taken) {
     const samePassword = await compare(parsed.data.password, taken.passwordHash);
     if (!samePassword) return keep(formData, EMAIL_TAKEN);
-    const signedIn = await signInAccount(
-      email,
-      parsed.data.password,
-      await signedInDestination(taken, "/judge"),
-      SIGN_IN_FAILED,
-    );
-    return { ...signedIn, values: signupFieldValues(formData) };
+    const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
+    if (failed) return { ...failed, values: signupFieldValues(formData) };
+    return finishSignIn(await signedInDestination(taken, "/judge"));
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
+  let createdUser: { id: string; accountStatus: string } | null = null;
   try {
     if (decision.pending) {
       // Terms: edition, country, and city are not kept until the guardian accepts.
@@ -238,7 +243,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       });
     } else {
       const slug = await uniqueSlug(nickname);
-      await prisma.user.create({
+      createdUser = await prisma.user.create({
         data: {
           email,
           name: nickname,
@@ -271,22 +276,17 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       const existing = await prisma.user.findUnique({ where: { email } });
       const samePassword = existing ? await compare(parsed.data.password, existing.passwordHash) : false;
       if (!existing || !samePassword) return keep(formData, EMAIL_TAKEN);
-      const signedIn = await signInAccount(
-        email,
-        parsed.data.password,
-        await signedInDestination(existing, "/judge"),
-        SIGN_IN_FAILED,
-      );
-      return { ...signedIn, values: signupFieldValues(formData) };
+      const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
+      if (failed) return { ...failed, values: signupFieldValues(formData) };
+      return finishSignIn(await signedInDestination(existing, "/judge"));
     }
     throw error;
   }
 
-  const created = await signInAccount(
-    email,
-    parsed.data.password,
-    decision.pending ? "/guardian" : "/enter",
-    SIGN_IN_FAILED,
-  );
-  return { ...created, values: signupFieldValues(formData) };
+  const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
+  if (failed) return { ...failed, values: signupFieldValues(formData) };
+  const redirectTo = decision.pending
+    ? "/guardian"
+    : await signedInDestination(createdUser, "/judge");
+  return finishSignIn(redirectTo);
 }

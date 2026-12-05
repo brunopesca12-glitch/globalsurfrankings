@@ -21,14 +21,20 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { weekCloseSentence } from "@/lib/week-close-copy";
+import { ENTER_NO_WAVES_NOTICE } from "@/lib/login-destination";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 300;
 
-export default async function EnterPage() {
+export default async function EnterPage(props: {
+  searchParams?: Promise<{ notice?: string | string[] }>;
+}) {
   const locale = await getLocale();
   const session = await auth();
+  const query = props.searchParams ? await props.searchParams : {};
+  const notice = query.notice;
+  const showNoWavesNotice = (Array.isArray(notice) ? notice[0] : notice) === ENTER_NO_WAVES_NOTICE;
   if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -85,6 +91,11 @@ export default async function EnterPage() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-4">
+      {showNoWavesNotice ? (
+        <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-ink/80" role="status">
+          {t.enterNoWavesNotice}
+        </p>
+      ) : null}
       <h1 className="font-serif text-3xl">{t.enterTitle}</h1>
       <ul className="mt-3 space-y-1 text-sm">
         {facts.map((fact) => (
