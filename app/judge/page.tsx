@@ -24,13 +24,6 @@ export default async function JudgeHomePage() {
   });
   if (!user) return redirectToSignIn(locale);
   const t = copy(locale);
-  if (user.bannedAt) {
-    return (
-      <div className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="font-serif text-5xl">{t.closed}</h1>
-      </div>
-    );
-  }
   if (user.suspendedAt) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">

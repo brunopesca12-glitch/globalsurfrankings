@@ -16,6 +16,7 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
+import { activeBanMessage } from "@/lib/ban";
 import { keepPtPath } from "@/lib/locale-path";
 
 import { slugify } from "@/lib/slug";
@@ -101,11 +102,12 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, bannedAt: true, passwordHash: true, accountStatus: true },
+    select: { id: true, bannedAt: true, bannedUntil: true, passwordHash: true, accountStatus: true },
   });
-  if (existing?.bannedAt) {
+  const banned = existing ? activeBanMessage(existing, await rememberAuthLocale()) : null;
+  if (existing && banned) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
-    if (matches) return { error: "This account is closed." };
+    if (matches) return { error: banned };
   }
 
   const requested =

@@ -88,9 +88,10 @@ export function PtTerms() {
           cortada ou recortada. O clipe tem de caber na modalidade que você escolheu. {camera}
         </p>
         <p>
-          Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos
-          e leva a um banimento de um ano. A GSR pode recusar o envio, removê-lo e encerrar a conta. Um surfista ou juiz
-          autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos essa denúncia.
+          Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos.
+          A onda e os seus pontos são anulados e o atleta é banido da plataforma por um ano. A GSR pode recusar o envio
+          e removê-lo. Um surfista ou juiz autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos
+          essa denúncia.
         </p>
         <p>
           Ao enviar, você confirma: Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas

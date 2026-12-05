@@ -121,7 +121,9 @@ describe("Portuguese public pages", () => {
     expect(pages[4]).toContain("banimento de um ano");
     expect(pages[4]).not.toMatch(/Wave Pool|banimento permanente|pré-temporada|preseason|pre-season/i);
     expect(pages[7]).toContain("Pool Ride é uma modalidade");
-    expect(pages[7]).toContain("banimento de um ano");
+    expect(pages[7]).toContain("o atleta é banido da plataforma por um ano");
+    expect(pages[7]).toContain("A onda e os seus pontos são anulados");
+    expect(pages[7]).not.toContain("encerrar a conta");
     expect(pages[7]).not.toContain("banimento permanente");
     expect(pages[4]).not.toContain("O operador filtra");
     expect(pages[7]).not.toContain("O operador filtra");

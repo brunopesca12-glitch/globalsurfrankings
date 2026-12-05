@@ -374,7 +374,9 @@ describe("public audience pages", () => {
     expect(rules).toContain("leads to a one-year ban");
     expect(rules).not.toMatch(/Wave Pool|permanent ban|preseason|pré-temporada|pre-season/i);
     expect(terms).toContain("Pool Ride is a modality");
-    expect(terms).toContain("leads to a one-year ban");
+    expect(terms).toContain("the athlete is banned from the platform for one year");
+    expect(terms).toContain("The wave and its points are voided");
+    expect(terms).not.toContain("close the account");
     expect(terms).toContain("A one-year ban is a later recorded decision");
     expect(terms).not.toMatch(/permanent ban|Wave Pool/i);
     expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");

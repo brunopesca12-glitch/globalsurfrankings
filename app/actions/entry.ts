@@ -23,6 +23,7 @@ import { confirmationRecord, declarationText, entryConfirmationDecision } from "
 import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
+import { activeBanMessage } from "@/lib/ban";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { deleteBlobTargets, storePrivateVideo } from "@/lib/blob-object";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
@@ -167,9 +168,10 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
+    select: { bannedAt: true, bannedUntil: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true },
   });
-  if (account?.bannedAt) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
+  const banned = account ? activeBanMessage(account, locale) : null;
+  if (banned) return stop(banned);
   if (account?.suspendedAt) {
     return stop(say(locale, "This account is suspended while a report is reviewed.", "Esta conta está suspensa enquanto uma denúncia é analisada."));
   }

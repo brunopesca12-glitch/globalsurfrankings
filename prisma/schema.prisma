@@ -102,6 +102,9 @@ model User {
   suspensionReason String    @default("")
   /// Set only after notice, a defense window, and a recorded decision.
   bannedAt         DateTime?
+  /// When the one-year ban ends. Null on rows banned before this column existed.
+  /// Those rows are treated in code as bannedAt + 1 year until a backfill is applied.
+  bannedUntil      DateTime?
   banReason        String    @default("")
   /// May lock calibration keys with the desk.
   calibrationPro   Boolean   @default(false)

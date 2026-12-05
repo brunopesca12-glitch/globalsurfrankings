@@ -7,6 +7,7 @@ import { DefenseForm } from "@/components/DefenseForm";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
+import { activeBanMessage, isBanActive } from "@/lib/ban";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: copy(await getLocale()).writeDefense };
@@ -19,7 +20,7 @@ export default async function DefensePage() {
   const [user, open] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { suspendedAt: true, bannedAt: true, suspensionReason: true },
+      select: { suspendedAt: true, bannedAt: true, bannedUntil: true, suspensionReason: true },
     }),
     prisma.conductCase.findFirst({
       where: { userId: session.user.id, status: { in: ["OPEN", "DEFENSE"] } },
@@ -27,10 +28,11 @@ export default async function DefensePage() {
     }),
   ]);
   const t = copy(locale);
-  if (user?.bannedAt) {
+  const banned = user && isBanActive(user) ? activeBanMessage(user, locale) : null;
+  if (banned) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
-        <h1 className="font-serif text-5xl">{t.closed}</h1>
+        <h1 className="font-serif text-5xl">{banned}</h1>
       </div>
     );
   }

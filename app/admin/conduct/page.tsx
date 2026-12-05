@@ -24,7 +24,7 @@ export default async function ConductPage({
   }
   const query = await searchParams;
   const cases = await prisma.conductCase.findMany({
-    include: { user: { select: { name: true, email: true, suspendedAt: true, bannedAt: true } } },
+    include: { user: { select: { name: true, email: true, suspendedAt: true, bannedAt: true, bannedUntil: true } } },
     orderBy: { createdAt: "desc" },
     take: 40,
   });
@@ -55,6 +55,7 @@ export default async function ConductPage({
               <div>Defense received: {row.defenseAt ? row.defenseAt.toISOString() : "Not received"}</div>
               <div>Decision: {row.decidedAt ? row.decidedAt.toISOString() : "Not decided"}</div>
               <div>Defense due {row.defenseDueAt.toISOString().slice(0, 10)}.</div>
+              {row.user.bannedUntil ? <div>Banned until: {row.user.bannedUntil.toISOString()}</div> : null}
             </dl>
             {row.defenseText ? <p className="mt-2 text-sm">{row.defenseText}</p> : <p className="mt-2 text-sm text-ink/50">No defense yet.</p>}
             {row.status === "DECIDED" ? (
