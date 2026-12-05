@@ -3,6 +3,7 @@ import {
   comparisonWatchAllows,
   rememberWatch,
   setWatchAllows,
+  watchFloorRemainingMs,
   rankWatchBallotId,
   watchCookieName,
   watchCookieOptions,
@@ -74,6 +75,9 @@ describe("one cookie per clip", () => {
     expect(store.all()).toHaveLength(8);
     const pairs = ids.map((entryId) => ({ ballotId: `ballot-${entryId}`, entryId }));
     expect(setWatchAllows(pairs, store.all(), "judge-1", secret, now + WATCH_FLOOR_MS)).toBe(true);
+    expect(watchFloorRemainingMs(pairs, store.all(), "judge-1", secret, now + 4_000)).toBe(6_000);
+    expect(watchFloorRemainingMs(pairs, store.all(), "judge-1", secret, now + WATCH_FLOOR_MS)).toBe(0);
+    expect(watchFloorRemainingMs(pairs, store.all(), "judge-1", secret, now + 3_000)).toBe(7_000);
     for (let index = 0; index < WATCH_CLIP_CAP; index += 1) {
       rememberWatch(store, {
         userId: "judge-1",
@@ -93,5 +97,20 @@ describe("one cookie per clip", () => {
     expect(watchCookieName(secret, "judge-1", "ballot-1", "drawn").startsWith(WATCH_COOKIE_PREFIX)).toBe(true);
     expect(rankWatchBallotId("b:sealed-1", "open-1")).toBe("sealed-1");
     expect(rankWatchBallotId("p:peer-1", "open-1")).toBe("open-1");
+  });
+});
+
+describe("watch floor remaining time", () => {
+  it("returns the leftover ms, or the full floor when a clip was not served", () => {
+    const store = jar();
+    rememberWatch(store, { userId: "judge-1", ballotId: "ballot-1", entryId: "drawn", secret, now });
+    const pairs = [{ ballotId: "ballot-1", entryId: "drawn" }];
+    expect(watchFloorRemainingMs(pairs, store.all(), "judge-1", secret, now)).toBe(WATCH_FLOOR_MS);
+    expect(watchFloorRemainingMs(pairs, store.all(), "judge-1", secret, now + 2_500)).toBe(7_500);
+    expect(watchFloorRemainingMs(pairs, store.all(), "judge-1", secret, now + WATCH_FLOOR_MS)).toBe(0);
+    expect(setWatchAllows(pairs, store.all(), "judge-1", secret, now + 9_999)).toBe(false);
+    expect(setWatchAllows(pairs, store.all(), "judge-1", secret, now + WATCH_FLOOR_MS)).toBe(true);
+    expect(watchFloorRemainingMs(pairs, store.all(), "other-judge", secret, now + WATCH_FLOOR_MS)).toBe(WATCH_FLOOR_MS);
+    expect(watchFloorRemainingMs([], store.all(), "judge-1", secret, now)).toBe(WATCH_FLOOR_MS);
   });
 });

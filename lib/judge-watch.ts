@@ -140,6 +140,28 @@ export function comparisonWatchAllows(
   );
 }
 
+/**
+ * Milliseconds still to wait for the 10 s floor. 0 when every clip was served
+ * and the floor has passed. If a clip was not served, the full floor remains.
+ */
+export function watchFloorRemainingMs(
+  pairs: readonly { ballotId: string; entryId: string }[],
+  cookies: readonly WatchCookie[],
+  userId: string,
+  secret: string,
+  now = Date.now(),
+): number {
+  if (!secret || pairs.length === 0) return WATCH_FLOOR_MS;
+  const times: number[] = [];
+  for (const pair of pairs) {
+    const at = clipServedAt(cookies, userId, pair.ballotId, pair.entryId, secret, now);
+    if (at == null) return WATCH_FLOOR_MS;
+    times.push(at);
+  }
+  const elapsed = now - Math.max(...times);
+  return elapsed >= WATCH_FLOOR_MS ? 0 : WATCH_FLOOR_MS - elapsed;
+}
+
 /** Every pair was served to this judge, and 10 seconds have passed since the latest serve. */
 export function setWatchAllows(
   pairs: readonly { ballotId: string; entryId: string }[],
@@ -148,14 +170,7 @@ export function setWatchAllows(
   secret: string,
   now = Date.now(),
 ): boolean {
-  if (!secret || pairs.length === 0) return false;
-  const times: number[] = [];
-  for (const pair of pairs) {
-    const at = clipServedAt(cookies, userId, pair.ballotId, pair.entryId, secret, now);
-    if (at == null) return false;
-    times.push(at);
-  }
-  return now - Math.max(...times) >= WATCH_FLOOR_MS;
+  return watchFloorRemainingMs(pairs, cookies, userId, secret, now) === 0;
 }
 
 export function entryIdFromWatchSrc(src: string): string | null {

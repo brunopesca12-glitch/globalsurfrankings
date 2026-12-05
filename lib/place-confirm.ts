@@ -5,8 +5,9 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 /**
  * What the "Confirm this place" form shows and does.
  * The server floor is `WATCH_FLOOR_MS` (lib/watch-floor.ts) since the latest clip serve.
- * The browser counts from a moment that is never earlier than that serve, so the
- * countdown reaching 0 means the server will accept, and the button never refuses in silence.
+ * The browser counts from when those clips were actually served or started playing,
+ * never from page mount. If the server still refuses, it returns the remaining ms
+ * and the button goes back to "Watch X more s" / "Assista mais X s".
  */
 
 export type PlaceErrorCode = "watch" | "week" | "notSaved" | "network";
@@ -15,7 +16,7 @@ export type PlaceState =
   | { status: "idle" }
   | { status: "sealed"; href: string }
   | { status: "signin"; href: string }
-  | { status: "error"; code: PlaceErrorCode };
+  | { status: "error"; code: PlaceErrorCode; remainingMs?: number };
 
 export const PLACE_IDLE: PlaceState = { status: "idle" };
 
@@ -30,9 +31,10 @@ export function placeOutcomeState(
   outcome: "sealed" | "rejected" | "closed" | "early",
   locale: Locale,
   place: number,
+  remainingMs = WATCH_FLOOR_MS,
 ): PlaceState {
   if (outcome === "sealed") return { status: "sealed", href: placedHref(locale, place) };
-  if (outcome === "early") return { status: "error", code: "watch" };
+  if (outcome === "early") return { status: "error", code: "watch", remainingMs };
   if (outcome === "closed") return { status: "error", code: "week" };
   return { status: "error", code: "notSaved" };
 }
@@ -77,6 +79,24 @@ export function secondsLeft(startedAt: number | null, now: number, floorMs = WAT
   if (startedAt == null) return Math.ceil(floorMs / 1000);
   const left = startedAt + floorMs - now;
   return left <= 0 ? 0 : Math.ceil(left / 1000);
+}
+
+/**
+ * A start time that still has `remainingMs` to run at `now`.
+ * Used when the server refuses so the button goes back to "Watch X more s".
+ */
+export function floorFromRemaining(remainingMs: number, now: number, floorMs = WATCH_FLOOR_MS): number {
+  return now + Math.max(0, remainingMs) - floorMs;
+}
+
+/**
+ * The later of the client clip-ready time and a server re-arm.
+ * A missing clip-ready time keeps the full countdown (startedAt is null).
+ */
+export function alignedFloorFrom(clipReadyAt: number | null, serverFloorFrom: number | null): number | null {
+  if (clipReadyAt == null) return serverFloorFrom;
+  if (serverFloorFrom == null) return clipReadyAt;
+  return Math.max(clipReadyAt, serverFloorFrom);
 }
 
 export type ConfirmGate = { disabled: boolean; label: string; reason: string | null };

@@ -10,7 +10,7 @@ import { auth } from "@/lib/auth";
 import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref, shownJudgeCount } from "@/lib/entry-hold";
 import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } from "@/lib/judge-queue";
-import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
+import { judgeHomeRedirect, judgeSectionRedirect, judgeWelcomeRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COMPLETION_COPY, dutyJustCompleted } from "@/lib/place-confirm";
 import { appNow } from "@/lib/qa-clock";
@@ -43,8 +43,8 @@ export default async function BallotPage({
   const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
-  if (!queue.college) redirect("/judge");
-  if (!queue.onboarded) redirect("/judge/welcome");
+  if (!queue.college) redirect(judgeSectionRedirect(locale));
+  if (!queue.onboarded) redirect(judgeWelcomeRedirect(locale));
   const saveError =
     query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
