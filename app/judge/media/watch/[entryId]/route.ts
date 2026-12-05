@@ -9,7 +9,8 @@ import { judgeVideoDecision, openPairEntryIds, PRIVATE_NO_STORE } from "@/lib/ju
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
-import { bandNeedsGuardian } from "@/lib/age";
+import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
+import { ACTIVE_CONSENT_SELECT, minorWithoutActiveConsent } from "@/lib/judgeable";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 function withPrivate(response: Response): Response {
@@ -30,12 +31,23 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
       athlete: {
         select: {
           birthDate: true,
-          user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+          user: {
+            select: {
+              accountStatus: true,
+              signedUpMinor: true,
+              publicOptIn: true,
+              guardianConsents: ACTIVE_CONSENT_SELECT,
+            },
+          },
         },
       },
     },
   });
   if (!entry) return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  // A minor's wave without an active guardian consent is not played for any judge, whatever the ballot.
+  if (minorWithoutActiveConsent(entry.athlete, saoPauloToday())) {
+    return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  }
   const access = athleteAccess({
     birthDate: entry.athlete.birthDate,
     accountStatus: entry.athlete.user.accountStatus,

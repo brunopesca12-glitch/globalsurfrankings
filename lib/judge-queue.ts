@@ -19,7 +19,14 @@ import { judgingStreak } from "@/lib/season-clock";
 import { insertionWatchPairs } from "@/lib/insert-list";
 import { stackAfterInsert } from "@/lib/stack";
 import { agreedDutyPending, judgingDutyForUser } from "@/lib/entry-hold";
-import { canSubmitOpenBallot, isJudgeableEntryStatus, visibleOpenBallots } from "@/lib/judgeable";
+import {
+  MINOR_CONSENT_SELECT,
+  type MinorConsentFacts,
+  canSubmitOpenBallot,
+  isJudgeableEntryStatus,
+  minorWithoutActiveConsent,
+  visibleOpenBallots,
+} from "@/lib/judgeable";
 import {
   canJudgeEntry,
   drawNeighborBatch,
@@ -145,16 +152,20 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
           sex: true,
           themeId: true,
           theme: { select: { slug: true } },
+          athlete: MINOR_CONSENT_SELECT,
         },
       },
     },
   });
 
+  const today = saoPauloToday();
   const dropIds = existing
     .filter((ballot) => {
       if (ballot.status !== "OPEN") return false;
       if (!college || ballot.college !== college) return true;
       if (ballot.entry.status !== "SUBMITTED") return true;
+      // A minor's wave whose guardian consent was revoked after submit leaves the judge's queue.
+      if (minorWithoutActiveConsent(ballot.entry.athlete, today)) return true;
       if (!isCurrentModality(ballot.entry.theme.slug, ballot.entry.category)) return true;
       return !canJudgeEntry({
         judgeAthleteId: athleteId,
@@ -187,7 +198,16 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
         category: { in: ["OPEN", "MASTERS_40"] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      select: { id: true, athleteId: true, category: true, sex: true, themeId: true, isoYear: true, isoWeek: true },
+      select: {
+        id: true,
+        athleteId: true,
+        category: true,
+        sex: true,
+        themeId: true,
+        isoYear: true,
+        isoWeek: true,
+        athlete: MINOR_CONSENT_SELECT,
+      },
     });
     // The draw refuses the surfer's own waves and the modality-and-division they
     // entered this season. Only the judging week that is open now is drawn.
@@ -196,6 +216,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       (entry) =>
         entryInOpenJudgingWeek(entry, now) &&
         !heldIds.has(entry.id) &&
+        !minorWithoutActiveConsent(entry.athlete, today) &&
         canJudgeEntry({
           judgeAthleteId: athleteId,
           entryAthleteId: entry.athleteId,
@@ -335,7 +356,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     prisma.ballot.findMany({
       where: { userId, isoYear, isoWeek: isoWeekNumber },
       include: {
-        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } } } },
+        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } }, athlete: MINOR_CONSENT_SELECT } },
         comparisons: { orderBy: { createdAt: "desc" }, select: { anchored: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -348,7 +369,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
         NOT: { AND: [{ isoYear }, { isoWeek: isoWeekNumber }] },
       },
       include: {
-        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } } } },
+        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } }, athlete: MINOR_CONSENT_SELECT } },
         comparisons: { orderBy: { createdAt: "desc" }, select: { anchored: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -375,8 +396,16 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
       current: isCurrentModality(ballot.entry.theme.slug, ballot.entry.category),
     }));
   const clock = appNow();
-  const stillOpen = <T extends { entry: { isoYear: number; isoWeek: number } }>(rows: T[]) =>
-    rows.filter((row) => entryInOpenJudgingWeek(row.entry, clock));
+  const today = saoPauloToday();
+  // An open ballot on a minor's wave without an active guardian consent is not on the desk.
+  const stillOpen = <T extends { status: string; entry: { isoYear: number; isoWeek: number; athlete: MinorConsentFacts } }>(
+    rows: T[],
+  ) =>
+    rows.filter(
+      (row) =>
+        entryInOpenJudgingWeek(row.entry, clock) &&
+        !(row.status === "OPEN" && minorWithoutActiveConsent(row.entry.athlete, today)),
+    );
   const open = visibleOpenBallots(asView(stillOpen(weekBallots)), asView(stillOpen(earlierOpen))).sort(
     (a, b) => Number(b.hi > b.lo) - Number(a.hi > a.lo) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
@@ -551,12 +580,15 @@ export async function loadJudgeStack(userId: string, ballotId: string) {
       },
     },
     orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
-    select: { entryId: true },
+    select: { entryId: true, entry: { select: { athlete: MINOR_CONSENT_SELECT } } },
   });
+  // A sealed wave by a minor without an active guardian consent is not shown. Its ballot stays.
+  const today = saoPauloToday();
+  const visible = sealed.filter((row) => !minorWithoutActiveConsent(row.entry.athlete, today));
   return {
     event: eventTitle(ballot.entry.theme.slug, ballot.entry.theme.name),
     edition: editionLine(ballot.entry.category, ballot.entry.sex),
-    tiles: sealed.map((row, index) => ({ rank: index + 1, entryId: row.entryId })),
+    tiles: visible.map((row, index) => ({ rank: index + 1, entryId: row.entryId })),
   };
 }
 
@@ -694,9 +726,12 @@ export async function undoStackPlacement(
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "SEALED" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, athlete: MINOR_CONSENT_SELECT } } },
       });
       if (!ballot || !isJudgeableEntryStatus(ballot.entry.status)) return "rejected";
+      // The wave of a minor without an active guardian consent cannot be reopened. Reopening it
+      // would hand it to the next queue sweep, which deletes OPEN ballots. The SEALED ballot stays.
+      if (minorWithoutActiveConsent(ballot.entry.athlete, saoPauloToday())) return "rejected";
       const sealed = await tx.ballot.findMany({
         where: {
           userId,
@@ -765,13 +800,32 @@ export async function undoBallotComparison(userId: string, ballotId: string): Pr
   }
 }
 
+/**
+ * True when this judge's ballot is gone, or its wave left judging because its minor surfer has no
+ * active guardian consent. Read-only: used to tell the judge why a save was refused.
+ */
+export async function waveLeftJudging(userId: string, ballotId: string): Promise<boolean> {
+  const ballot = await prisma.ballot.findFirst({
+    where: { id: ballotId, userId },
+    select: { entry: { select: { athlete: MINOR_CONSENT_SELECT } } },
+  });
+  if (!ballot) return true;
+  return minorWithoutActiveConsent(ballot.entry.athlete, saoPauloToday());
+}
+
 async function ballotStillAllowed(userId: string, ballotId: string): Promise<boolean> {
   const ballot = await prisma.ballot.findFirst({
     where: { id: ballotId, userId, status: "OPEN" },
-    include: { entry: { select: { athleteId: true, themeId: true, category: true, sex: true, status: true } } },
+    include: {
+      entry: { select: { athleteId: true, themeId: true, category: true, sex: true, status: true, athlete: MINOR_CONSENT_SELECT } },
+    },
   });
   if (!ballot) return false;
   if (!isJudgeableEntryStatus(ballot.entry.status)) {
+    await prisma.ballot.delete({ where: { id: ballot.id } }).catch(() => undefined);
+    return false;
+  }
+  if (minorWithoutActiveConsent(ballot.entry.athlete, saoPauloToday())) {
     await prisma.ballot.delete({ where: { id: ballot.id } }).catch(() => undefined);
     return false;
   }
@@ -858,9 +912,22 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
         isoWeek: anchor.entry.isoWeek,
       },
     },
-    select: { id: true, status: true, place: true, entryId: true, createdAt: true, entry: { select: { isoYear: true, isoWeek: true } } },
+    select: {
+      id: true,
+      status: true,
+      place: true,
+      entryId: true,
+      createdAt: true,
+      entry: { select: { isoYear: true, isoWeek: true, athlete: MINOR_CONSENT_SELECT } },
+    },
   });
-  const shown = ballots.filter((row) => entryInOpenJudgingWeek(row.entry, now));
+  const today = saoPauloToday();
+  const shown = ballots.filter(
+    (row) =>
+      entryInOpenJudgingWeek(row.entry, now) &&
+      // OPEN and SEALED alike: the wave is not in the list and cannot be played. Nothing is deleted here.
+      !minorWithoutActiveConsent(row.entry.athlete, today),
+  );
   const open = shown
     .filter((row) => row.status === "OPEN")
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
@@ -881,10 +948,22 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
         status: { in: ["SUBMITTED", "PLACED"] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      select: { id: true, createdAt: true, isoYear: true, isoWeek: true, placement: { select: { place: true } } },
+      select: {
+        id: true,
+        createdAt: true,
+        isoYear: true,
+        isoWeek: true,
+        placement: { select: { place: true } },
+        athlete: MINOR_CONSENT_SELECT,
+      },
     });
     peers = rows
-      .filter((row) => !taken.has(row.id) && entryInOpenJudgingWeek(row, now))
+      .filter(
+        (row) =>
+          !taken.has(row.id) &&
+          entryInOpenJudgingWeek(row, now) &&
+          !minorWithoutActiveConsent(row.athlete, today),
+      )
       .sort(
         (a, b) =>
           (a.placement?.place ?? 999) - (b.placement?.place ?? 999) || a.createdAt.getTime() - b.createdAt.getTime(),

@@ -7,7 +7,8 @@ import { judgeVideoDecision, PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { refuseMinorVideo } from "@/lib/minor-video-refusal";
 import { recordJudgeMinorAccess } from "@/lib/record-judge-access";
 import { respondWithVideo } from "@/lib/judge-media";
-import { bandNeedsGuardian } from "@/lib/age";
+import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
+import { ACTIVE_CONSENT_SELECT, minorWithoutActiveConsent } from "@/lib/judgeable";
 import { athleteAccess } from "@/lib/minor-privacy";
 
 export async function GET(request: Request, { params }: { params: Promise<{ entryId: string }> }) {
@@ -29,7 +30,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
           athlete: {
             select: {
               birthDate: true,
-              user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
+              user: {
+                select: {
+                  accountStatus: true,
+                  signedUpMinor: true,
+                  publicOptIn: true,
+                  guardianConsents: ACTIVE_CONSENT_SELECT,
+                },
+              },
             },
           },
         },
@@ -37,6 +45,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
     },
   });
   if (!ballot) return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  if (minorWithoutActiveConsent(ballot.entry.athlete, saoPauloToday())) {
+    return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  }
   const access = athleteAccess({
     birthDate: ballot.entry.athlete.birthDate,
     accountStatus: ballot.entry.athlete.user.accountStatus,

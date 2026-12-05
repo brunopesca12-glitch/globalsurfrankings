@@ -1,3 +1,5 @@
+import { ageBand, bandNeedsGuardian } from "@/lib/age";
+
 /** A wave can be judged only before Monday publishes its place. A verdict is not reopened. */
 export const JUDGEABLE_ENTRY_STATUSES = ["SUBMITTED"] as const;
 
@@ -25,4 +27,35 @@ export function visibleOpenBallots<T>(week: readonly DeskBallotView<T>[], earlie
 /** An open ballot can be submitted only while its wave is still waiting for Monday. */
 export function canSubmitOpenBallot(ballot: { status: string; entryStatus: string } | null): boolean {
   return ballot != null && ballot.status === "OPEN" && isJudgeableEntryStatus(ballot.entryStatus);
+}
+
+/**
+ * What the queue reads about a wave's surfer to apply the guardian rule. "Active" is the
+ * definition the code already uses everywhere: a GuardianConsent row with revokedAt null
+ * (lib/monday.ts, app/actions/profile.ts, app/actions/entry.ts, app/actions/guardian.ts).
+ */
+export const ACTIVE_CONSENT_SELECT = { where: { revokedAt: null }, select: { id: true }, take: 1 } as const;
+
+export const MINOR_CONSENT_SELECT = {
+  select: {
+    birthDate: true,
+    user: { select: { guardianConsents: ACTIVE_CONSENT_SELECT } },
+  },
+} as const;
+
+export type MinorConsentFacts = {
+  birthDate: Date;
+  user: { guardianConsents: { id: string }[] } | null;
+} | null;
+
+/**
+ * A wave by a surfer who is under 18 today (São Paulo) and has no active guardian consent is
+ * not offered to a judge. "Minor" is the same test the entry form uses (app/actions/entry.ts:240):
+ * the age band needs a guardian. An adult, including a former minor, is never filtered here.
+ */
+export function minorWithoutActiveConsent(athlete: MinorConsentFacts, todayIso: string): boolean {
+  if (!athlete) return false;
+  const band = ageBand(athlete.birthDate.toISOString().slice(0, 10), todayIso);
+  if (band == null || !bandNeedsGuardian(band)) return false;
+  return (athlete.user?.guardianConsents.length ?? 0) === 0;
 }

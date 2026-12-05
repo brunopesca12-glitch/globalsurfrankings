@@ -12,7 +12,7 @@ import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, sealedAtPlace } from "@/lib/judge-queue";
 import { judgeHomeRedirect, judgeSectionRedirect, judgeWelcomeRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
-import { COMPLETION_COPY, dutyJustCompleted } from "@/lib/place-confirm";
+import { COMPLETION_COPY, dutyJustCompleted, placeErrorMessage } from "@/lib/place-confirm";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
@@ -46,7 +46,7 @@ export default async function BallotPage({
   if (!queue.college) redirect(judgeSectionRedirect(locale));
   if (!queue.onboarded) redirect(judgeWelcomeRedirect(locale));
   const saveError =
-    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "1" ? (
+    query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "left" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
         {query.error === "closed"
           ? t.undoClosed
@@ -56,7 +56,9 @@ export default async function BallotPage({
               ? t.weekClosed
               : query.error === "watch"
                 ? t.watchFloor
-                : t.notSaved}
+                : query.error === "left"
+                  ? placeErrorMessage("left", locale)
+                  : t.notSaved}
       </p>
     ) : null;
 

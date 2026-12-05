@@ -32,10 +32,15 @@ describe("judgment actions use the media route guard", () => {
       const next = source.indexOf("export async function", start + 10);
       const body = source.slice(start, next);
       expect(body).toContain("judgeMediaRefusesBallot");
-      expect(body).toContain('redirect("/judge/ballot?error=1")');
+      // A refusal still lands on the desk. refusedTarget picks "?error=left" when the wave left judging,
+      // and "?error=1" (the generic notice) for everything else.
+      expect(body).toContain("refusedTarget");
       expect(body.toLowerCase()).not.toContain("minor");
       expect(body).not.toContain("error=held");
     }
+    const helper = source.slice(source.indexOf("async function refusedTarget"), source.indexOf("export async function castComparison"));
+    expect(helper).toContain('"/judge/ballot?error=left"');
+    expect(helper).toContain('"/judge/ballot?error=1"');
     expect(readFileSync("app/actions/feed.ts", "utf8")).toContain("judgeMediaRefusesBallot");
   });
 });
