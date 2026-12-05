@@ -9,13 +9,13 @@ import { copy } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale-path";
 
 /** The three stand-in clips already shipped for playback. No new footage. */
-const CLIPS = {
+const DEFAULT_CLIPS = {
   ocean: "/demo-waves/ocean.mp4",
   sand: "/demo-waves/sand.mp4",
   foam: "/demo-waves/foam.mp4",
 } as const;
 
-type Wave = { id: keyof typeof CLIPS };
+type Wave = { id: keyof typeof DEFAULT_CLIPS };
 
 const START: Wave[] = [{ id: "sand" }, { id: "foam" }];
 
@@ -23,7 +23,8 @@ const START: Wave[] = [{ id: "sand" }, { id: "foam" }];
  * The home demo is the same act as judging: insert one wave into a vertical list, then the Art. 17 counter moves.
  * Playback of these short clips is the rewatch. Nothing is saved.
  */
-export function InsertDemo({ locale = "en" }: { locale?: Locale }) {
+export function InsertDemo({ locale = "en", clips }: { locale?: Locale; clips?: Record<keyof typeof DEFAULT_CLIPS, string> }) {
+  const CLIPS: Record<keyof typeof DEFAULT_CLIPS, string> = clips ?? DEFAULT_CLIPS;
   const t = copy(locale);
   const [list, setList] = useState<Wave[]>(START);
   const [incoming, setIncoming] = useState<Wave | null>({ id: "ocean" });

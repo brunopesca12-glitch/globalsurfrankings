@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { birthIsoForAge, saoPauloToday } from "@/lib/age";
-import { submissionWeek } from "@/lib/iso-week";
+import { judgingWeek } from "@/lib/iso-week";
 import { barePathLocale } from "@/lib/locale-path";
 
 const bag = vi.hoisted(() => ({
@@ -277,7 +277,8 @@ describe("profile duty copy", () => {
   });
 
   it("keeps the pile phrase when the surfer has a wave this week", async () => {
-    const week = submissionWeek(new Date());
+    // Open judging week, not submissionWeek: on Sat/Sun the submission clock has already rolled.
+    const week = judgingWeek(new Date());
     bag.athlete = { ...bag.athlete!, entries: [{ isoYear: week.isoYear, isoWeek: week.isoWeek }] };
     const english = await outcome(() => ProfilePage());
     expect(english.html).toContain("3 of 3 — your wave is in");
