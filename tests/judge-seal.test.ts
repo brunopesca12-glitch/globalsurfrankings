@@ -229,7 +229,23 @@ describe.skipIf(!local)("sealing a ballot on a local database", () => {
     rememberWatch(store, { userId: judge.id, ballotId: placed.id, entryId: placed.entryId, secret, now: servedAt });
     rememberWatch(store, { userId: judge.id, ballotId: ballot.id, entryId: drawn.id, secret, now: servedAt });
     rememberWatch(store, { userId: judge.id, ballotId: seat.id, entryId: second.id, secret, now: servedAt });
+    const stackBefore = await prisma.ballot.findMany({
+      where: { userId: judge.id, status: "SEALED" },
+      orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
+      select: { id: true, sealedAt: true },
+    });
     expect(await placeOnStack(judge.id, placed.id, 1, store.getAll(), servedAt + 20_000)).toBe("sealed");
+    // Speed PR-3: one UPDATE re-ranks the list. The new wave is #1 and SEALED with a sealedAt;
+    // the earlier ones move down one place, keep their order and keep their own sealedAt.
+    const stackAfter = await prisma.ballot.findMany({
+      where: { userId: judge.id, status: "SEALED" },
+      orderBy: { place: "asc" },
+      select: { id: true, place: true, sealedAt: true },
+    });
+    expect(stackAfter.map((row) => row.id)).toEqual([placed.id, ...stackBefore.map((row) => row.id)]);
+    expect(stackAfter.map((row) => row.place)).toEqual(stackAfter.map((_, index) => index + 1));
+    expect(stackAfter[0]!.sealedAt).not.toBeNull();
+    expect(stackAfter.slice(1).map((row) => row.sealedAt?.getTime())).toEqual(stackBefore.map((row) => row.sealedAt?.getTime()));
 
     // GD-45 A1: a retry after the answer was lost. The seal is already recorded.
     const before = await prisma.ballot.findMany({
