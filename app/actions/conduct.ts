@@ -6,6 +6,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { banWriteData } from "@/lib/ban";
 
 async function requireAdmin() {
   const session = await auth();
@@ -57,7 +58,7 @@ export async function decideConduct(formData: FormData) {
   if (decision === "BAN") {
     await prisma.user.update({
       where: { id: row.userId },
-      data: { bannedAt: new Date(), banReason: reason, suspendedAt: null },
+      data: banWriteData(new Date(), reason),
     });
   } else {
     await prisma.user.update({

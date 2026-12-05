@@ -7,6 +7,7 @@ import { eligibilityFor } from "@/lib/eligibility";
 import { loadJudgeContext } from "@/lib/judge-context";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
+import { activeBanMessage } from "@/lib/ban";
 import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
 import { getLocale } from "@/lib/locale";
 
@@ -24,10 +25,12 @@ export default async function JudgeHomePage() {
   });
   if (!user) return redirectToSignIn(locale);
   const t = copy(locale);
-  if (user.bannedAt) {
+  // An expired ban (now > bannedUntil) is not a ban: activeBanMessage returns null.
+  const banned = activeBanMessage(user, locale);
+  if (banned) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="font-serif text-5xl">{t.closed}</h1>
+        <h1 className="font-serif text-5xl">{banned}</h1>
       </div>
     );
   }

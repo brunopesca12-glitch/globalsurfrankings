@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const bag = vi.hoisted(() => ({
   locale: "en" as "en" | "pt",
   session: { user: { id: "u1", role: "ATHLETE" as const } } as { user: { id: string; role: "ATHLETE" } } | null,
-  account: { bannedAt: null as Date | null, suspendedAt: null as Date | null } as {
+  account: { bannedAt: null as Date | null, bannedUntil: null as Date | null, suspendedAt: null as Date | null } as {
     bannedAt: Date | null;
+    bannedUntil?: Date | null;
     suspendedAt: Date | null;
   } | null,
   queueCalls: 0,
@@ -65,29 +66,57 @@ async function redirectedTo(): Promise<string> {
   }
 }
 
-describe("ballot sends a closed or suspended account to /judge", () => {
+const DAY = 24 * 60 * 60 * 1000;
+const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
+const daysAhead = (n: number) => new Date(Date.now() + n * DAY);
+
+describe("ballot sends a banned or suspended account to /judge", () => {
   beforeEach(() => {
     bag.locale = "en";
     bag.session = { user: { id: "u1", role: "ATHLETE" } };
-    bag.account = { bannedAt: null, suspendedAt: null };
+    bag.account = { bannedAt: null, bannedUntil: null, suspendedAt: null };
     bag.queueCalls = 0;
   });
 
   it("redirects a suspended account to /judge and does not draw the queue", async () => {
-    bag.account = { bannedAt: null, suspendedAt: new Date("2026-12-04T12:00:00.000Z") };
+    bag.account = { bannedAt: null, bannedUntil: null, suspendedAt: new Date("2026-12-04T12:00:00.000Z") };
     await expect(redirectedTo()).resolves.toBe("/judge");
     expect(bag.queueCalls).toBe(0);
   });
 
-  it("redirects a closed account to /judge and does not draw the queue", async () => {
-    bag.account = { bannedAt: new Date("2026-12-04T12:00:00.000Z"), suspendedAt: null };
+  it("redirects a banned account (legacy row, no bannedUntil, banned a day ago) to /judge and does not draw the queue", async () => {
+    bag.account = { bannedAt: daysAgo(1), bannedUntil: null, suspendedAt: null };
+    await expect(redirectedTo()).resolves.toBe("/judge");
+    expect(bag.queueCalls).toBe(0);
+  });
+
+  it("redirects an active ban (now < bannedUntil) to /judge and does not draw the queue", async () => {
+    bag.account = { bannedAt: daysAgo(10), bannedUntil: daysAhead(355), suspendedAt: null };
+    await expect(redirectedTo()).resolves.toBe("/judge");
+    expect(bag.queueCalls).toBe(0);
+  });
+
+  it("treats an expired ban (now > bannedUntil) as not banned: no redirect, the queue is drawn", async () => {
+    bag.account = { bannedAt: daysAgo(400), bannedUntil: daysAgo(35), suspendedAt: null };
+    await BallotPage({ searchParams: Promise.resolve({}) });
+    expect(bag.queueCalls).toBe(1);
+  });
+
+  it("treats a legacy ban older than one year (bannedUntil null) as expired", async () => {
+    bag.account = { bannedAt: daysAgo(400), bannedUntil: null, suspendedAt: null };
+    await BallotPage({ searchParams: Promise.resolve({}) });
+    expect(bag.queueCalls).toBe(1);
+  });
+
+  it("still holds a suspension even when an old ban has expired", async () => {
+    bag.account = { bannedAt: daysAgo(400), bannedUntil: daysAgo(35), suspendedAt: daysAgo(1) };
     await expect(redirectedTo()).resolves.toBe("/judge");
     expect(bag.queueCalls).toBe(0);
   });
 
   it("keeps the /pt locale", async () => {
     bag.locale = "pt";
-    bag.account = { bannedAt: null, suspendedAt: new Date("2026-12-04T12:00:00.000Z") };
+    bag.account = { bannedAt: null, bannedUntil: null, suspendedAt: new Date("2026-12-04T12:00:00.000Z") };
     await expect(redirectedTo()).resolves.toBe("/pt/judge");
     expect(bag.queueCalls).toBe(0);
   });

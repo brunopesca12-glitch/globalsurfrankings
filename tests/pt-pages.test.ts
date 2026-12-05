@@ -121,7 +121,13 @@ describe("Portuguese public pages", () => {
     expect(pages[4]).toContain("banimento de um ano");
     expect(pages[4]).not.toMatch(/Wave Pool|banimento permanente|pré-temporada|preseason|pre-season/i);
     expect(pages[7]).toContain("Pool Ride é uma modalidade");
-    expect(pages[7]).toContain("banimento de um ano");
+    expect(pages[7]).toContain("o atleta é banido da plataforma por um ano");
+    expect(pages[7].replace(/\s+/g, " ")).toContain(
+      "Uma declaração falsa — uma onda de temporada anterior, filmagem já publicada, uma onda editada, acelerada, gerada ou alterada por qualquer meio, ou enviada sem direito: a onda e os seus pontos são anulados e o atleta é banido da plataforma por um ano. A verificação usa metadados, análise automatizada e denúncia da comunidade.",
+    );
+    expect(pages[7]).not.toContain("encerrar a conta");
+    expect(pages[3]).not.toContain("encerrar a conta");
+    expect(pages[3].replace(/\s+/g, " ")).toContain("já publicada, leva a um banimento de um ano.");
     expect(pages[7]).not.toContain("banimento permanente");
     expect(pages[4]).not.toContain("O operador filtra");
     expect(pages[7]).not.toContain("O operador filtra");

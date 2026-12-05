@@ -13,6 +13,7 @@ import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession } fr
 import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COMPLETION_COPY, dutyJustCompleted } from "@/lib/place-confirm";
+import { judgingOnHold } from "@/lib/ban";
 import { appNow } from "@/lib/qa-clock";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorQueueNotice, minorVideoUnavailableMessage } from "@/lib/judge-access-policy";
@@ -32,14 +33,15 @@ export default async function BallotPage({
   const session = await auth();
   const locale = await getLocale();
   if (!session?.user) return redirectToSignIn(locale);
-  // Same fields /judge already reads. That page explains a closed or suspended
+  // Same fields /judge already reads. That page explains a banned or suspended
   // account; this screen only sends them there, with the /pt prefix kept.
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true },
+    select: { bannedAt: true, bannedUntil: true, suspendedAt: true },
   });
   if (!account) return redirectToSignIn(locale);
-  if (account.bannedAt || account.suspendedAt) redirect(judgingHoldHref(locale));
+  // A ban that has ended (now > bannedUntil) is not a hold. Only an active ban or a suspension is.
+  if (judgingOnHold(account)) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
