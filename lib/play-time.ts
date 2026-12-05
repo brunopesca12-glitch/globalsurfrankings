@@ -49,3 +49,27 @@ export function advancePlayClock(clock: PlayClock, sample: PlaySample): PlayCloc
 export function breakPlayClock(clock: PlayClock): PlayClock {
   return clock.last ? { playedMs: clock.playedMs, last: null } : clock;
 }
+
+/** A clip that should be playing but whose currentTime has not moved this long gets play() again. */
+export const STALL_RETRY_MS = 1_500;
+/** Still frozen this long after that retry: show a large play button over the clip. */
+export const STALL_GIVE_UP_MS = 3_000;
+
+export type StallWatch = { time: number; since: number; retried: boolean };
+
+export type StallStep = { watch: StallWatch; action: "none" | "retry" | "button" };
+
+/**
+ * One tick of the stall watchdog. Only call it for a clip that is on screen, wants to
+ * play, and is not paused. WebKit can report paused=false, readyState 4 and a frozen
+ * currentTime after the clip was scrolled out and back. Moving time resets the watch.
+ */
+export function stallStep(watch: StallWatch | null, sample: { at: number; currentTime: number }): StallStep {
+  if (!watch || Math.abs(sample.currentTime - watch.time) > 0.01) {
+    return { watch: { time: sample.currentTime, since: sample.at, retried: false }, action: "none" };
+  }
+  const frozenMs = sample.at - watch.since;
+  if (frozenMs >= STALL_GIVE_UP_MS && watch.retried) return { watch, action: "button" };
+  if (frozenMs >= STALL_RETRY_MS && !watch.retried) return { watch: { ...watch, retried: true }, action: "retry" };
+  return { watch, action: "none" };
+}

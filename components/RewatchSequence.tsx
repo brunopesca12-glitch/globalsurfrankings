@@ -59,8 +59,9 @@ function RewatchClip({
     <figure>
       <figcaption className="mb-1 text-xs uppercase tracking-wider text-ink/60">{clip.label}</figcaption>
       <WaveClip
-        className="aspect-video w-full bg-ocean"
+        className="block aspect-video w-full bg-ocean"
         controls
+        stallWatchdog
         preload="auto"
         src={clip.src}
         visibleThreshold={0.5}
