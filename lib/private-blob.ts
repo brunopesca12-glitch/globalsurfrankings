@@ -2,7 +2,7 @@ import { get, head, issueSignedToken, presignUrl } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS, isPrivateBlobUrl, privateOriginalUrlExpiry } from "@/lib/blob-access";
 import { blobObjectMissing } from "@/lib/blob-object";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
-import { byteRange, looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
+import { looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 async function readStream(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array | "too-big" | "empty"> {
@@ -96,8 +96,42 @@ function videoHeaders(mime: string, extra?: Record<string, string>): Headers {
 }
 
 /**
+ * A single Range the Blob CDN can answer as-is: `bytes=a-b`, `bytes=a-`, or `bytes=-n`.
+ * Anything else (several ranges, a reversed or empty range) is answered 416 here.
+ */
+export function forwardableRange(header: string): string | null {
+  const trimmed = header.trim();
+  const suffix = /^bytes=-(\d+)$/.exec(trimmed);
+  if (suffix) return Number(suffix[1]) > 0 ? trimmed : null;
+  const match = /^bytes=(\d+)-(\d*)$/.exec(trimmed);
+  if (!match) return null;
+  if (match[2] && Number(match[2]) < Number(match[1])) return null;
+  return trimmed;
+}
+
+/** `bytes 0-99/1234` → 1234. null when the total is missing or `*`. */
+export function totalFromContentRange(value: string | null): number | null {
+  if (!value) return null;
+  const match = /^bytes\s+(?:\d+-\d+|\*)\/(\d+)$/i.exec(value.trim());
+  return match ? Number(match[1]) : null;
+}
+
+async function unsatisfiable(pathname: string, token: string): Promise<Response> {
+  const meta = await head(pathname, { token }).catch(() => null);
+  return new Response(null, {
+    status: 416,
+    headers: { "Content-Range": meta ? `bytes */${meta.size}` : "bytes */*" },
+  });
+}
+
+function isRangeNotSatisfiable(error: unknown): boolean {
+  return error instanceof Error && /\b416\b/.test(error.message);
+}
+
+/**
  * Streams a private Blob through an already-authorized route.
- * A Range header is forwarded so the response can be 206. The signed URL is not returned.
+ * A Range header is forwarded as-is so the response can be 206; the total size comes from the
+ * Blob's Content-Range, so a Range costs one Blob request (no extra head()). The signed URL is not returned.
  */
 export async function streamPrivateBlob(
   pathname: string,
@@ -122,41 +156,31 @@ export async function streamPrivateBlob(
         headers: videoHeaders(mime, { "Content-Length": length }),
       });
     }
-    const meta = await head(pathname, { token });
-    const range = byteRange(rangeHeader, meta.size);
-    if (range === "invalid" || !range) {
-      return new Response(null, {
-        status: 416,
-        headers: { "Content-Range": `bytes */${meta.size}` },
-      });
+    const range = forwardableRange(rangeHeader);
+    if (!range) return await unsatisfiable(pathname, token);
+    let result: Awaited<ReturnType<typeof get>>;
+    try {
+      result = await get(pathname, { access: ORIGINAL_BLOB_ACCESS, token, headers: { Range: range } });
+    } catch (error) {
+      if (isRangeNotSatisfiable(error)) return await unsatisfiable(pathname, token);
+      throw error;
     }
-    const sliceLength = range.end - range.start + 1;
-    const result = await get(pathname, {
-      access: ORIGINAL_BLOB_ACCESS,
-      token,
-      headers: { Range: `bytes=${range.start}-${range.end}` },
-    });
     if (!result || result.statusCode !== 200 || !result.stream) {
       recordBlobReadFailure(pathname, "range-get", result?.statusCode ?? "empty");
       return null;
     }
     const upstreamRange = result.headers.get("content-range");
     const lengthHeader = result.headers.get("content-length");
-    const partial = Boolean(upstreamRange) || lengthHeader === String(sliceLength);
-    if (!partial) {
-      const length = lengthHeader ?? String(result.blob.size || meta.size);
+    if (!upstreamRange || totalFromContentRange(upstreamRange) == null) {
+      // The CDN sent the whole object: pass it on as a plain 200.
       return new Response(result.stream, {
         status: 200,
-        headers: videoHeaders(mime, { "Content-Length": length }),
+        headers: videoHeaders(mime, lengthHeader ? { "Content-Length": lengthHeader } : undefined),
       });
     }
-    return new Response(result.stream, {
-      status: 206,
-      headers: videoHeaders(mime, {
-        "Content-Length": lengthHeader ?? String(sliceLength),
-        "Content-Range": upstreamRange ?? `bytes ${range.start}-${range.end}/${meta.size}`,
-      }),
-    });
+    const extra: Record<string, string> = { "Content-Range": upstreamRange };
+    if (lengthHeader) extra["Content-Length"] = lengthHeader;
+    return new Response(result.stream, { status: 206, headers: videoHeaders(mime, extra) });
   } catch (error) {
     recordBlobReadFailure(pathname, rangeHeader ? "range" : "get", error);
     return null;
