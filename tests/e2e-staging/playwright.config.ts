@@ -39,6 +39,9 @@ export default defineConfig({
   use: {
     baseURL,
     httpCredentials: gatePassword ? { username: gateUser, password: gatePassword, send: "always" } : undefined,
+    // Run B (07/12 16:12): sign-in/up submits and one reload stalled with no server error logged; the
+    // box→staging link is slow (/ranking 5 s, 0.4 MB/s). Fail fast with a clear navigation error.
+    navigationTimeout: 90_000,
     trace: "off",
     video: "off",
     screenshot: "off",
