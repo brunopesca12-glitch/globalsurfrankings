@@ -149,10 +149,12 @@ describe("private blob video", () => {
       blobPath: "entries/play.mp4",
     });
     head.mockResolvedValue({ size: 10 });
+    // The Range is forwarded once; the Blob store answers 416 (the SDK throws), and only then is the size read.
+    get.mockRejectedValueOnce(new Error("Failed to fetch blob: 416 Range Not Satisfiable"));
     const response = await serveStoredVideo("/media/entries/e1", "bytes=20-");
     expect(response?.status).toBe(416);
     expect(response?.headers.get("content-range")).toBe("bytes */10");
-    expect(get).not.toHaveBeenCalled();
+    expect(get).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a signed read under one hour and on the private host", async () => {
