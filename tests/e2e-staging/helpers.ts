@@ -24,9 +24,14 @@ export const LOCAL_NO_BLOB = !!process.env.GSR_E2E_LOCAL_NO_BLOB;
  */
 export async function expect206(page: Page, statuses: number[], selector = "video"): Promise<void> {
   if (LOCAL_NO_BLOB) return;
-  const srcs = await page.locator(selector).evaluateAll((nodes) =>
-    (nodes as HTMLVideoElement[]).map((n) => n.currentSrc || n.getAttribute("src") || "").filter(Boolean),
-  );
+  // Read src attributes one by one; evaluateAll died when the page navigated (run E1).
+  const srcs: string[] = [];
+  const videos = page.locator(selector);
+  const n = await videos.count().catch(() => 0);
+  for (let i = 0; i < n; i += 1) {
+    const src = await videos.nth(i).getAttribute("src", { timeout: 5_000 }).catch(() => null);
+    if (src) srcs.push(src);
+  }
   const media = srcs.find((src) => /^\/(judge\/)?media\//.test(new URL(src, page.url()).pathname));
   let probe: number | null = null;
   if (media) {

@@ -117,3 +117,16 @@ describe("the gate user string is only a leak when it is part of a credential", 
     expect(scanArtifacts(dir, secrets).gateUserHits).toBe(0);
   });
 });
+
+describe("password inside a longer word", () => {
+  const secrets = { password: "pwfix", gateUser: "gateuser-fixture-Z9" };
+  it("is reported separately and does not fail the scan", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "gsr-scan-"));
+    writeFileSync(path.join(dir, "titles.txt"), "topwfixture xp9 12 › pwfixable");
+    const r = scanArtifacts(dir, secrets);
+    expect(r.passwordHits).toBe(0);
+    expect(r.passwordEmbeddedInWords).toBe(2);
+    writeFileSync(path.join(dir, "leak.txt"), "password=pwfix");
+    expect(scanArtifacts(dir, secrets).passwordHits).toBe(1);
+  });
+});

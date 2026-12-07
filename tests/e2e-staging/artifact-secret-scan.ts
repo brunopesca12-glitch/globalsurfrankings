@@ -11,6 +11,7 @@ export type ScanResult = {
   skippedBinary: number;
   passwordFiles: number;
   passwordHits: number;
+  passwordEmbeddedInWords: number;
   gateUserFiles: number;
   gateUserHits: number;
   basicAuthHeaderKey: number;
@@ -50,6 +51,29 @@ export function gateUserCredentialHits(text: string, gateUser: string, password:
   return n;
 }
 
+/**
+ * Password occurrences. The staging gate password is a short common word, so it also appears
+ * inside other words in test titles and paths (e.g. a word that merely contains those letters).
+ * A hit that is part of a longer word is not a leak; count it separately for transparency.
+ */
+function countPassword(haystack: string, needle: string): { standalone: number; embedded: number } {
+  if (!needle) return { standalone: 0, embedded: 0 };
+  let standalone = 0;
+  let embedded = 0;
+  const word = /[\p{L}\p{N}]/u;
+  let i = haystack.toLowerCase().indexOf(needle.toLowerCase());
+  const lower = haystack.toLowerCase();
+  const nd = needle.toLowerCase();
+  while (i !== -1) {
+    const before = haystack[i - 1] ?? " ";
+    const after = haystack[i + needle.length] ?? " ";
+    if (word.test(before) || word.test(after)) embedded += 1;
+    else standalone += 1;
+    i = lower.indexOf(nd, i + nd.length);
+  }
+  return { standalone, embedded };
+}
+
 function count(haystack: string, needle: string): number {
   if (!needle) return 0;
   let n = 0;
@@ -71,6 +95,7 @@ export function scanArtifacts(
     skippedBinary: 0,
     passwordFiles: 0,
     passwordHits: 0,
+    passwordEmbeddedInWords: 0,
     gateUserFiles: 0,
     gateUserHits: 0,
     basicAuthHeaderKey: 0,
@@ -87,11 +112,12 @@ export function scanArtifacts(
       continue;
     }
     result.scanned += 1;
-    const pw = count(text, secrets.password);
-    if (pw) {
+    const pw = countPassword(text, secrets.password);
+    if (pw.standalone) {
       result.passwordFiles += 1;
-      result.passwordHits += pw;
+      result.passwordHits += pw.standalone;
     }
+    result.passwordEmbeddedInWords += pw.embedded;
     const user = gateUserCredentialHits(text, secrets.gateUser, secrets.password);
     if (user) {
       result.gateUserFiles += 1;
@@ -106,7 +132,7 @@ export function scanArtifacts(
 export function formatScan(result: ScanResult): string {
   return [
     `artifact scan: scanned=${result.scanned} images-not-scanned=${result.skippedBinary}`,
-    `gate password: files=${result.passwordFiles} hits=${result.passwordHits}`,
+    `gate password: files=${result.passwordFiles} hits=${result.passwordHits} (inside other words, not a leak: ${result.passwordEmbeddedInWords})`,
     `gate user: files=${result.gateUserFiles} hits=${result.gateUserHits}`,
     `recorded authorization headers: ${result.basicAuthHeaderKey}`,
   ].join(" | ");
