@@ -26,7 +26,7 @@ test.describe.serial("synthetic judge in Pesca12's state", () => {
     expect(firstCount).toBeLessThanOrEqual(8);
     await expectPlays(page, 'video[src*="/judge/media/"]');
     await shot(page, info, "judge-01-cold-ballot");
-    expect206(media.statuses);
+    expect206(page, media.statuses);
     // /judge (the section link) also lands on the same ballot.
     await page.goto("/judge");
     await expect(page).toHaveURL(/\/judge\/ballot/);

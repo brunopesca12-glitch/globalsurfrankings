@@ -36,12 +36,13 @@ test.describe.serial("Pesca12-clone judge", () => {
     firstSrc = (await video.getAttribute("src")) ?? "";
     firstCount = await waitingCount(page);
     // 8 of 8 on the first run; each seal (one per project per run) may lower it until the draw refills.
-    expect(firstCount).toBeGreaterThanOrEqual(2);
+    // The clone had 4 OPEN W50 ballots when D1 started (4 sealed by earlier runs); the draw can add more.
+    expect(firstCount).toBeGreaterThanOrEqual(1);
     expect(firstCount).toBeLessThanOrEqual(8);
     await expect(page.getByTestId("judge-intro")).toHaveCount(0);
     await expectPlays(page, 'video[src*="/judge/media/"]');
     await shot(page, info, "clone-judge-01-ballot");
-    expect206(media.statuses);
+    expect206(page, media.statuses);
   });
 
   test("reload: same clip, same count", async ({ page }, info) => {
@@ -66,7 +67,7 @@ test.describe.serial("Pesca12-clone judge", () => {
     await expect(next).toBeVisible();
     expect(await next.getAttribute("src")).not.toBe(firstSrc);
     await shot(page, info, "clone-judge-03-after-seal");
-    expect206(media.statuses);
+    expect206(page, media.statuses);
   });
 
   test("rankings as the clone; logout", async ({ page }, info) => {

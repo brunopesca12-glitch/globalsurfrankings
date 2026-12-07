@@ -119,7 +119,7 @@ test.describe.serial("brand-new surfer", () => {
     }, id);
     await expectPlays(page, "video#e2e-own-wave");
     await shot(page, info, "surfer-04-own-video");
-    expect206(media.statuses);
+    expect206(page, media.statuses, "video#e2e-own-wave, video");
   });
 
   test("rankings: real rows with a playable clip; athlete page; playback 206", async ({ page }, info) => {
@@ -140,7 +140,7 @@ test.describe.serial("brand-new surfer", () => {
       }
     });
     await expectPlays(page, '[data-testid="ranking-clip"]');
-    expect206(media.statuses);
+    expect206(page, media.statuses, "[data-testid=\"ranking-clip\"]");
     await page.locator('ol a[href^="/athlete/"]').first().click();
     await expect(page.getByRole("heading", { name: "Placements" })).toBeVisible();
     await page.getByTestId("athlete-watch").first().click();

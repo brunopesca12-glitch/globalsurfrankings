@@ -15,10 +15,27 @@ export const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
 /** Local dry-run against a server with no Blob store: media checks become presence checks. */
 export const LOCAL_NO_BLOB = !!process.env.GSR_E2E_LOCAL_NO_BLOB;
 
-/** Staging must stream media with HTTP 206 (Range). */
-export function expect206(statuses: number[]): void {
+/**
+ * Staging must stream media with HTTP 206 (Range). WebKit only sends a Range header when it
+ * needs one: on /media/entries (ranking rows, own wave) the iPhone fetches the whole file and
+ * gets 200 (probe 07/12 19:3x: requests "no-range" → 200, Accept-Ranges: bytes), while
+ * /judge/media does get 206. So besides what the page received, ask the same media URL for
+ * bytes=0-1023 through the page's own session (carries the gate and the login) and require 206.
+ */
+export async function expect206(page: Page, statuses: number[], selector = "video"): Promise<void> {
   if (LOCAL_NO_BLOB) return;
-  expect(statuses).toContain(206);
+  const srcs = await page.locator(selector).evaluateAll((nodes) =>
+    (nodes as HTMLVideoElement[]).map((n) => n.currentSrc || n.getAttribute("src") || "").filter(Boolean),
+  );
+  const media = srcs.find((src) => /^\/(judge\/)?media\//.test(new URL(src, page.url()).pathname));
+  let probe: number | null = null;
+  if (media) {
+    const res = await page.request.get(new URL(media, page.url()).pathname, { headers: { range: "bytes=0-1023" } });
+    probe = res.status();
+    appendTiming({ kind: "range-probe", status: probe, contentRange: res.headers()["content-range"] ?? null, media: new URL(media, page.url()).pathname, page: new URL(page.url()).pathname });
+  }
+  if (statuses.includes(206)) return;
+  expect(probe, `page media statuses ${JSON.stringify(statuses)}; Range probe of ${media ?? "no media element"}`).toBe(206);
 }
 
 const NAMES = ["Caio Menezes", "Bruna Teixeira", "Otávio Rezende", "Marina Costa", "Igor Valadares", "Renata Sampaio"];
@@ -136,19 +153,30 @@ export async function headerButton(page: Page, name: RegExp): Promise<void> {
 }
 
 export async function signOut(page: Page): Promise<void> {
-  await headerButton(page, /^(Sign out|Sair)$/);
-  // Signed out = the "Sign in" link is back (header, or the phone "Menu" sheet) — Kai 07/12,
-  // run C1: the header link stayed hidden on desktop and the test failed while the page showed "Sign out".
+  // A click before the page is hydrated does nothing (SignOutButton is a client onClick,
+  // components/SignOutButton.tsx:15). Kai 07/12 19:18: chromium logout failed in run D1 with the
+  // header still showing "Sign out". Wait for load, then click again once if still signed in.
+  await page.waitForLoadState("load");
+  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
   const signInLink = page.locator('a[href$="/sign-in"]');
-  const deadline = Date.now() + 45_000;
-  while (Date.now() < deadline) {
-    if (await signInLink.filter({ visible: true }).count()) return;
+  const signedOut = async (): Promise<boolean> => {
+    if (await signInLink.filter({ visible: true }).count()) return true;
     const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
     if (await menu.count()) {
       await menu.click().catch(() => undefined);
-      if (await signInLink.filter({ visible: true }).count()) return;
+      const seen = (await signInLink.filter({ visible: true }).count()) > 0;
+      if (!seen) await menu.click().catch(() => undefined);
+      return seen;
     }
-    await page.waitForTimeout(1_000);
+    return false;
+  };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await headerButton(page, /^(Sign out|Sair)$/);
+    const deadline = Date.now() + 20_000;
+    while (Date.now() < deadline) {
+      if (await signedOut()) return;
+      await page.waitForTimeout(1_000);
+    }
   }
   // Last resort: a protected page must bounce to /sign-in when the session is really gone.
   await page.goto("/my-waves");
