@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { randomInt } from "node:crypto";
+import { tmpdir } from "node:os";
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -150,7 +153,47 @@ export async function sealFirstBallot(page: Page): Promise<void> {
       void node.play().catch(() => undefined);
     });
   }
+  const sealedSrc = await incoming.getAttribute("src");
   const confirm = page.locator('form[aria-busy] button[type="submit"]').first();
   await expect(confirm).toBeEnabled({ timeout: 180_000 });
   await confirm.click();
+  // Wait until the seal has really landed: the incoming clip changes (or the desk empties).
+  // Navigating away before that can cancel the server action (run 1, 07/12: webkit never sealed,
+  // chromium re-read the counter before the seal committed).
+  const failure = page.locator('form[aria-busy] [role="alert"]').filter({ hasText: /\S/ });
+  await expect
+    .poll(
+      async () => {
+        if (await failure.count()) return `alert: ${(await failure.first().innerText()).trim()}`;
+        const now = page.locator('video[src*="/judge/media/"][src$="/drawn"]').first();
+        if (!(await now.count())) return "moved";
+        return (await now.getAttribute("src")) !== sealedSrc ? "moved" : "pending";
+      },
+      { timeout: 90_000, intervals: [500, 1_000, 2_000] },
+    )
+    .toBe("moved");
+}
+
+/**
+ * A fresh, unique 1080p60 clip for each upload. The app refuses exact and near duplicates
+ * (lib/duplicates.ts), so a fixed test file only works once per staging database (run 1, 07/12).
+ * GSR_E2E_UPLOAD_FILE still wins when set.
+ */
+export function uploadFileFor(project: string): string {
+  if (process.env.GSR_E2E_UPLOAD_FILE) return process.env.GSR_E2E_UPLOAD_FILE;
+  const seed = randomInt(1, 2 ** 31 - 1);
+  const colour = () => randomBytes(3).toString("hex");
+  const out = path.join(tmpdir(), `gsr-e2e-upload-${project.replace(/[^a-z0-9]/gi, "")}-${seed}.mp4`);
+  execFileSync(
+    "ffmpeg",
+    [
+      "-hide_banner", "-loglevel", "error", "-y",
+      "-f", "lavfi",
+      "-i", `life=s=1920x1080:r=60:ratio=0.3:mold=6:random_seed=${seed}:life_color=#${colour()}:death_color=#${colour()}:mold_color=#${colour()}`,
+      "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-b:v", "12M", "-maxrate", "16M", "-bufsize", "32M",
+      "-pix_fmt", "yuv420p", "-movflags", "+faststart", out,
+    ],
+    { stdio: "ignore" },
+  );
+  return out;
 }
