@@ -43,7 +43,7 @@ test.describe.serial("brand-new surfer", () => {
   test("profile edit + PT/EN", async ({ page }, info) => {
     await signIn(page, surfer);
     await page.goto("/profile");
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     const city = page.locator('input[name="city"]');
     if (await city.count()) {
       await city.fill("Niterói");

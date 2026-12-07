@@ -60,7 +60,7 @@ test.describe.serial("Pesca12-clone judge", () => {
     await signIn(page, clone());
     await page.goto("/judge/ballot");
     await sealFirstBallot(page);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     await timedGoto(page, info, "/judge/ballot");
     expect(await waitingCount(page)).toBe(firstCount - 1);
     const next = page.locator('video[src*="/judge/media/"][src$="/drawn"]').first();

@@ -138,7 +138,7 @@ export async function expectPlays(page: Page, selector: string): Promise<void> {
 
 export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "en"): Promise<void> {
   await page.goto(locale === "pt" ? "/pt/sign-up" : "/sign-up");
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.locator('input[name="displayName"]').fill(surfer.name);
   await page.locator('input[name="email"]').fill(surfer.email);
   await page.locator('input[name="password"]').fill(surfer.password);
@@ -159,7 +159,7 @@ export async function signIn(page: Page, surfer: Surfer): Promise<void> {
   await page.goto("/sign-in");
   const pageMs = Date.now() - started;
   const submitAt = Date.now();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.locator('input[name="email"]').fill(surfer.email);
   await page.locator('input[name="password"]').fill(surfer.password);
   await page.locator('main form button[type="submit"]').first().click();

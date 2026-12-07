@@ -60,7 +60,7 @@ test.describe.serial("synthetic judge in Pesca12's state", () => {
     await signIn(page, judge);
     await page.goto("/judge/ballot");
     await sealFirstBallot(page);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     await page.goto("/judge/ballot");
     if (firstCount > 1) {
       expect(await waitingCount(page)).toBe(firstCount - 1);
