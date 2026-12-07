@@ -23,6 +23,7 @@ import {
  */
 test.describe.serial("brand-new surfer", () => {
   let surfer: Surfer;
+  let uploaded = false;
 
   test("cold: sign-up lands signed in; forgot-password page answers", async ({ page }, info) => {
     surfer = newSurfer("surfer", info.project.name);
@@ -36,55 +37,7 @@ test.describe.serial("brand-new surfer", () => {
     await other.close();
   });
 
-  test("submit a wave ≤64 MB → My waves shows it as mine with a status", async ({ page }, info) => {
-    test.setTimeout(10 * 60_000);
-    test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
-    const uploadFile = uploadFileFor(info.project.name);
-    expect(statSync(uploadFile).size).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
-    await signIn(page, surfer);
-    await page.goto("/enter");
-    const theme = page.locator('select[name="theme"]');
-    const values = await theme.locator("option").evaluateAll((options) =>
-      (options as HTMLOptionElement[]).map((option) => option.value).filter(Boolean),
-    );
-    expect(values.length).toBeGreaterThan(0);
-    await theme.selectOption(values[0]!);
-    await page.locator('input[name="environment"]').first().check();
-    await page.locator('input[name="video"]').setInputFiles(uploadFile);
-    await page.locator('input[name="spot"]').fill("Itacoatiara");
-    for (const box of await page.locator('main form input[type="checkbox"][required]').all()) {
-      if (await box.isVisible()) await box.check();
-    }
-    await expect(page.getByRole("alert").filter({ hasText: /too large|grande demais/i })).toHaveCount(0);
-    await shot(page, info, "surfer-02-enter-filled");
-    await page.locator('main form button[type="submit"]').filter({ visible: true }).last().click();
-    // Fail fast on a refusal (duplicate, quota, unreadable) instead of waiting out the upload timeout.
-    const refusal = page.locator('main form [role="alert"]').filter({ hasText: /\S/ }).first();
-    const outcome = await Promise.race([
-      page.waitForURL(/\/my-waves/, { timeout: 8 * 60_000 }).then(() => "my-waves"),
-      refusal.waitFor({ state: "visible", timeout: 8 * 60_000 }).then(async () => `refused: ${(await refusal.innerText()).trim()}`),
-    ]);
-    expect(outcome).toBe("my-waves");
-    await expect(page.locator("main")).toContainText(/Submitted|Inscrita|Awaiting|Aguardando|review|análise/i);
-    await shot(page, info, "surfer-03-my-waves");
-  });
 
-  test("after reload: sign in again, My waves still shows the wave and its clip plays", async ({ page }, info) => {
-    test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
-    const media = recordMedia(page, info, "surfer-own-wave");
-    await signIn(page, surfer);
-    await page.goto("/my-waves");
-    await page.reload();
-    // My waves links only the receipt (/videos/<id>/receipt); the wave itself plays on /videos/<id>
-    // (run 2, 07/12: the receipt page has no player).
-    const receipt = page.locator('a[href^="/videos/"][href$="/receipt"]').first();
-    await expect(receipt).toBeVisible();
-    const href = (await receipt.getAttribute("href"))!;
-    await page.goto(href.replace(/\/receipt$/, ""));
-    await expectPlays(page, "video");
-    await shot(page, info, "surfer-04-own-video");
-    expect206(media.statuses);
-  });
 
   test("profile edit + PT/EN", async ({ page }, info) => {
     await signIn(page, surfer);
@@ -131,4 +84,66 @@ test.describe.serial("brand-new surfer", () => {
     await page.goto("/my-waves");
     await expect(page).toHaveURL(/sign-in/);
   });
+
+  test("submit a wave ≤64 MB → My waves shows it as mine with a status", async ({ page }, info) => {
+    test.setTimeout(10 * 60_000);
+    test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
+    const uploadFile = uploadFileFor(info.project.name);
+    expect(statSync(uploadFile).size).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
+    await signIn(page, surfer);
+    await page.goto("/enter");
+    const theme = page.locator('select[name="theme"]');
+    const values = await theme.locator("option").evaluateAll((options) =>
+      (options as HTMLOptionElement[]).map((option) => option.value).filter(Boolean),
+    );
+    expect(values.length).toBeGreaterThan(0);
+    await theme.selectOption(values[0]!);
+    await page.locator('input[name="environment"]').first().check();
+    await page.locator('input[name="video"]').setInputFiles(uploadFile);
+    await page.locator('input[name="spot"]').fill("Itacoatiara");
+    for (const box of await page.locator('main form input[type="checkbox"][required]').all()) {
+      if (await box.isVisible()) await box.check();
+    }
+    await expect(page.getByRole("alert").filter({ hasText: /too large|grande demais/i })).toHaveCount(0);
+    await shot(page, info, "surfer-02-enter-filled");
+    await page.locator('main form button[type="submit"]').filter({ visible: true }).last().click();
+    // Fail fast on a refusal (duplicate, quota, unreadable) instead of waiting out the upload timeout.
+    const refusal = page.locator('main form [role="alert"]').filter({ hasText: /\S/ }).first();
+    const outcome = await Promise.race([
+      page.waitForURL(/\/my-waves/, { timeout: 8 * 60_000 }).then(() => "my-waves"),
+      refusal.waitFor({ state: "visible", timeout: 8 * 60_000 }).then(async () => `refused: ${(await refusal.innerText()).trim()}`),
+    ]);
+    expect(outcome).toBe("my-waves");
+    uploaded = true;
+    await expect(page.locator("main")).toContainText(/Submitted|Inscrita|Awaiting|Aguardando|review|análise/i);
+    await shot(page, info, "surfer-03-my-waves");
+  });
+
+  test("after reload: sign in again, My waves still shows the wave and its clip plays (206)", async ({ page }, info) => {
+    test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
+    test.skip(!uploaded, "No wave was stored in the upload step (see that step's failure).");
+    const media = recordMedia(page, info, "surfer-own-wave");
+    await signIn(page, surfer);
+    await page.goto("/my-waves");
+    await page.reload();
+    // A wave awaiting review has no public /videos/<id> page (only PLACED waves do). The owner's own
+    // media route is /media/entries/<id>; the receipt link carries the id.
+    const receipt = page.locator('a[href^="/videos/"][href$="/receipt"]').first();
+    await expect(receipt).toBeVisible();
+    const id = (await receipt.getAttribute("href"))!.split("/")[2]!;
+    await page.evaluate((entryId) => {
+      const v = document.createElement("video");
+      v.id = "e2e-own-wave";
+      v.src = `/media/entries/${entryId}`;
+      v.controls = true;
+      v.muted = true;
+      v.playsInline = true;
+      v.style.cssText = "position:fixed;top:80px;left:8px;width:320px;z-index:99999;background:#000";
+      document.body.appendChild(v);
+    }, id);
+    await expectPlays(page, "video#e2e-own-wave");
+    await shot(page, info, "surfer-04-own-video");
+    expect206(media.statuses);
+  });
+
 });
