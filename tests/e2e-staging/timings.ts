@@ -23,7 +23,8 @@ export async function timedGoto(page: Page, info: TestInfo, url: string): Promis
  * growth after an automatic muted play). Written as kind "time-to-first-frame-page".
  */
 export async function timeToFirstFrame(page: Page, info: TestInfo, selector: string, label: string): Promise<number | null> {
-  const ms = await page
+  const ms = await Promise.race([
+    page
     .evaluate(async (sel) => {
       const start = performance.now();
       const deadline = start + 90_000;
@@ -38,7 +39,9 @@ export async function timeToFirstFrame(page: Page, info: TestInfo, selector: str
       }
       return null;
     }, selector)
-    .catch(() => null);
+    .catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 95_000)),
+  ]);
   appendTiming({ kind: "time-to-first-frame-page", label, ms: ms === null ? null : Math.round(ms), page: new URL(page.url()).pathname, project: info.project.name });
   return ms;
 }

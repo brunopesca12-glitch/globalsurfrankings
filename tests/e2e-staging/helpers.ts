@@ -86,7 +86,8 @@ export function newSurfer(role: "surfer" | "judge", project: string): Surfer {
 export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
   const dir = path.join(ARTIFACTS, "screens");
   mkdirSync(dir, { recursive: true });
-  await page.screenshot({ path: path.join(dir, `${info.project.name}-${name}.png`), fullPage: true });
+  // Bounded: a full-page screenshot can hang until the test timeout (run H1, chromium logout steps).
+  await page.screenshot({ path: path.join(dir, `${info.project.name}-${name}.png`), fullPage: true, timeout: 20_000 }).catch(() => undefined);
 }
 
 /** Logs every media response (path without query, status, Content-Range). No request headers. */
@@ -182,42 +183,45 @@ export async function headerButton(page: Page, name: RegExp): Promise<void> {
   await page.getByRole("button", { name }).filter({ visible: true }).first().click();
 }
 
+/**
+ * Logs out through the header "Sign out" (phone: inside the "Menu" sheet), then proves it on a
+ * protected page (/my-waves must bounce to /sign-in). Every step is bounded; the signed-out state
+ * is read from /api/auth/session in this process, not from header links (run H1: two chromium
+ * logout steps hit the 6-min test timeout on a page that already showed "Log in").
+ */
 export async function signOut(page: Page): Promise<void> {
-  // A click before the page is hydrated does nothing (SignOutButton is a client onClick,
-  // components/SignOutButton.tsx:15). Kai 07/12 19:18: chromium logout failed in run D1 with the
-  // header still showing "Sign out". Wait for load, then click again once if still signed in.
-  await page.waitForLoadState("load");
-  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
-  const signInLink = page.locator('a[href$="/sign-in"]');
-  const signedOut = async (): Promise<boolean> => {
-    if (await signInLink.filter({ visible: true }).count()) return true;
+  await page.waitForLoadState("load", { timeout: 30_000 }).catch(() => undefined);
+  if (!(await sessionActive(page))) return assertSignedOut(page);
+  const out = page.getByRole("button", { name: /^(Sign out|Sair)$/ }).filter({ visible: true });
+  if (!(await out.count())) {
     const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
-    if (await menu.count()) {
-      await menu.click().catch(() => undefined);
-      const seen = (await signInLink.filter({ visible: true }).count()) > 0;
-      if (!seen) await menu.click().catch(() => undefined);
-      return seen;
-    }
-    return false;
-  };
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    // Already signed out (run F1: the /pt home showed "Entrar" and the loop still waited 6 min
-    // for a "Sign out" button that no longer existed).
-    if (await signedOut()) return;
-    const out = page.getByRole("button", { name: /^(Sign out|Sair)$/ }).filter({ visible: true });
-    if (!(await out.count())) {
-      const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
-      if (await menu.count()) await menu.click({ timeout: 5_000 }).catch(() => undefined);
-    }
-    await out.first().click({ timeout: 15_000 });
-    const deadline = Date.now() + 20_000;
-    while (Date.now() < deadline) {
-      if (await signedOut()) return;
-      await page.waitForTimeout(1_000);
-    }
+    if (await menu.count()) await menu.click({ timeout: 10_000 }).catch(() => undefined);
   }
-  // Last resort: a protected page must bounce to /sign-in when the session is really gone.
-  await page.goto("/my-waves");
+  await out.first().click({ timeout: 15_000 }).catch(() => undefined);
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline && (await sessionActive(page))) await page.waitForTimeout(1_000);
+  await assertSignedOut(page);
+}
+
+async function sessionActive(page: Page): Promise<boolean> {
+  try {
+    const res = await fetch(new URL("/api/auth/session", page.url()).toString(), {
+      headers: {
+        authorization: `Basic ${Buffer.from(`${process.env.GSR_STAGING_GATE_USER ?? ""}:${process.env.GSR_STAGING_GATE_PASSWORD ?? ""}`).toString("base64")}`,
+        cookie: await sessionCookie(page),
+      },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) return true;
+    const body = (await res.json().catch(() => null)) as { user?: unknown } | null;
+    return Boolean(body && body.user);
+  } catch {
+    return true;
+  }
+}
+
+async function assertSignedOut(page: Page): Promise<void> {
+  await page.goto("/my-waves", { timeout: 60_000 });
   await expect(page).toHaveURL(/sign-in/, { timeout: 30_000 });
 }
 

@@ -74,7 +74,9 @@ test.describe.serial("Pesca12-clone judge", () => {
     await signIn(page, clone());
     const tRank = Date.now();
     await page.goto("/ranking");
-    await timeToFirstFrame(page, info, "video", "ranking");
+    // Only where the page has a <video>: page.evaluate can hang for the whole test timeout on a
+    // home page without one (run H1, chromium, 6 min).
+    if (await page.locator("video").count()) await timeToFirstFrame(page, info, "video", "ranking");
     recordTiming(info, "goto /ranking", Date.now() - tRank, {});
     await shot(page, info, "clone-judge-04-ranking");
     await signOut(page);
