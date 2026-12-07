@@ -61,32 +61,6 @@ test.describe.serial("brand-new surfer", () => {
     await expect(page).toHaveURL(/\/profile/);
   });
 
-  test("rankings: real rows with a playable clip; athlete page; playback 206", async ({ page }, info) => {
-    const media = recordMedia(page, info, "rankings");
-    await page.goto("/ranking");
-    await shot(page, info, "surfer-06-ranking");
-    const clip = page.getByTestId("ranking-clip");
-    test.skip(LOCAL_NO_BLOB && (await clip.count()) === 0, "Local dry-run has no ranked rows.");
-    // On staging this fails while /ranking is still in example mode (no Season One placements).
-    expect(await clip.count(), "/ranking is in example mode: no ranked row with a clip").toBeGreaterThan(0);
-    // Five rows preload five 10–20 MB files at once (moov atom at the end), and on a slow link the first
-    // clip starves (run A, 07/12: 0 s played in 60 s). Release the other rows, then prove the first plays.
-    await page.getByTestId("ranking-clip").evaluateAll((nodes) => {
-      for (const node of nodes.slice(1) as HTMLVideoElement[]) {
-        node.pause();
-        node.removeAttribute("src");
-        node.load();
-      }
-    });
-    await expectPlays(page, '[data-testid="ranking-clip"]');
-    expect206(media.statuses);
-    await page.locator('ol a[href^="/athlete/"]').first().click();
-    await expect(page.getByRole("heading", { name: "Placements" })).toBeVisible();
-    await page.getByTestId("athlete-watch").first().click();
-    await expectPlays(page, "video");
-    await shot(page, info, "surfer-07-athlete-video");
-  });
-
   test("submit a wave ≤64 MB → My waves shows it as mine with a status", async ({ page }, info) => {
     test.setTimeout(10 * 60_000);
     test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
@@ -146,6 +120,32 @@ test.describe.serial("brand-new surfer", () => {
     await expectPlays(page, "video#e2e-own-wave");
     await shot(page, info, "surfer-04-own-video");
     expect206(media.statuses);
+  });
+
+  test("rankings: real rows with a playable clip; athlete page; playback 206", async ({ page }, info) => {
+    const media = recordMedia(page, info, "rankings");
+    await page.goto("/ranking");
+    await shot(page, info, "surfer-06-ranking");
+    const clip = page.getByTestId("ranking-clip");
+    test.skip(LOCAL_NO_BLOB && (await clip.count()) === 0, "Local dry-run has no ranked rows.");
+    // On staging this fails while /ranking is still in example mode (no Season One placements).
+    expect(await clip.count(), "/ranking is in example mode: no ranked row with a clip").toBeGreaterThan(0);
+    // Five rows preload five 10–20 MB files at once (moov atom at the end), and on a slow link the first
+    // clip starves (run A, 07/12: 0 s played in 60 s). Release the other rows, then prove the first plays.
+    await page.getByTestId("ranking-clip").evaluateAll((nodes) => {
+      for (const node of nodes.slice(1) as HTMLVideoElement[]) {
+        node.pause();
+        node.removeAttribute("src");
+        node.load();
+      }
+    });
+    await expectPlays(page, '[data-testid="ranking-clip"]');
+    expect206(media.statuses);
+    await page.locator('ol a[href^="/athlete/"]').first().click();
+    await expect(page.getByRole("heading", { name: "Placements" })).toBeVisible();
+    await page.getByTestId("athlete-watch").first().click();
+    await expectPlays(page, "video");
+    await shot(page, info, "surfer-07-athlete-video");
   });
 
   test("logout", async ({ page }) => {

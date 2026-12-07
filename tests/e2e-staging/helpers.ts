@@ -48,7 +48,9 @@ export function recordMedia(page: Page, info: TestInfo, label: string): { status
   mkdirSync(ARTIFACTS, { recursive: true });
   page.on("response", (response) => {
     const url = new URL(response.url());
-    if (!/\/media\//.test(url.pathname)) return;
+    // Only the site's media routes (/media/…, /judge/media/…), not /_next/static/media/ fonts.
+    if (!/^\/(judge\/)?media\//.test(url.pathname)) return;
+    if (/\.(woff2?|css|js)$/.test(url.pathname)) return;
     const headers = response.headers();
     seen.statuses.push(response.status());
     appendFileSync(
