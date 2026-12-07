@@ -15,7 +15,8 @@
     "db:demo-experience": "tsx prisma/demo-experience.ts",
     "db:reset": "tsx scripts/reset-database.ts",
     "db:remove-demo": "tsx scripts/remove-demo-records.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:e2e:staging": "playwright test -c tests/e2e-staging/playwright.config.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4.1.13",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.18.6",

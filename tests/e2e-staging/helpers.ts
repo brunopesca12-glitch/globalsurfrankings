@@ -1,0 +1,156 @@
+import { appendFileSync, mkdirSync } from "node:fs";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+import { expect, type Page, type TestInfo } from "@playwright/test";
+
+/** Where screenshots and HTTP 206 evidence go (Kai: auditoria/2026-12-07-e2e-staging). */
+export const ARTIFACTS = process.env.GSR_E2E_ARTIFACTS ?? path.resolve(__dirname, "../../.e2e-artifacts");
+export const UPLOAD_FILE =
+  process.env.GSR_E2E_UPLOAD_FILE ?? "/workspace/gsr-hub/auditoria/test-media/teste-413-38mb-1080p60.mp4";
+/** MAX_UPLOAD_MB stays 64 (Kai). The suite refuses to upload anything larger. */
+export const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
+/** Local dry-run against a server with no Blob store: media checks become presence checks. */
+export const LOCAL_NO_BLOB = !!process.env.GSR_E2E_LOCAL_NO_BLOB;
+
+/** Staging must stream media with HTTP 206 (Range). */
+export function expect206(statuses: number[]): void {
+  if (LOCAL_NO_BLOB) return;
+  expect(statuses).toContain(206);
+}
+
+const NAMES = ["Caio Menezes", "Bruna Teixeira", "Otávio Rezende", "Marina Costa", "Igor Valadares", "Renata Sampaio"];
+
+export type Surfer = { name: string; email: string; password: string };
+
+/** A synthetic third party. The password lives only in this process's memory. */
+export function newSurfer(role: "surfer" | "judge", project: string): Surfer {
+  const stamp = `${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
+  const name = NAMES[Math.floor(Math.random() * NAMES.length)]!;
+  return {
+    name,
+    email: `e2e-${role}-${project.replace(/[^a-z0-9]/gi, "")}-${stamp}@staging.gsr.invalid`.toLowerCase(),
+    password: `E2e-${randomBytes(12).toString("base64url")}`,
+  };
+}
+
+export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
+  const dir = path.join(ARTIFACTS, "screens");
+  mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: path.join(dir, `${info.project.name}-${name}.png`), fullPage: true });
+}
+
+/** Logs every media response (path without query, status, Content-Range). No request headers. */
+export function recordMedia(page: Page, info: TestInfo, label: string): { statuses: number[] } {
+  const seen = { statuses: [] as number[] };
+  mkdirSync(ARTIFACTS, { recursive: true });
+  page.on("response", (response) => {
+    const url = new URL(response.url());
+    if (!/\/media\//.test(url.pathname)) return;
+    const headers = response.headers();
+    seen.statuses.push(response.status());
+    appendFileSync(
+      path.join(ARTIFACTS, "http-media.jsonl"),
+      `${JSON.stringify({
+        at: new Date().toISOString(),
+        project: info.project.name,
+        step: label,
+        path: url.pathname,
+        status: response.status(),
+        contentRange: headers["content-range"] ?? null,
+        contentType: headers["content-type"] ?? null,
+        contentLength: headers["content-length"] ?? null,
+      })}\n`,
+    );
+  });
+  return seen;
+}
+
+/** Plays a <video> muted and waits until time moves, which proves the bytes stream. */
+export async function expectPlays(page: Page, selector: string): Promise<void> {
+  const video = page.locator(selector).first();
+  await expect(video).toBeVisible();
+  if (LOCAL_NO_BLOB) return;
+  await video.evaluate((node: HTMLVideoElement) => {
+    node.muted = true;
+    void node.play().catch(() => undefined);
+  });
+  await expect
+    .poll(async () => video.evaluate((node: HTMLVideoElement) => node.currentTime), { timeout: 60_000 })
+    .toBeGreaterThan(0.3);
+}
+
+export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "en"): Promise<void> {
+  await page.goto(locale === "pt" ? "/pt/sign-up" : "/sign-up");
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[name="displayName"]').fill(surfer.name);
+  await page.locator('input[name="email"]').fill(surfer.email);
+  await page.locator('input[name="password"]').fill(surfer.password);
+  await page.locator('input[name="birthDate"]').fill("1994-03-18");
+  const sex = page.locator('select[name="sex"]');
+  if (await sex.count()) await sex.selectOption("M");
+  const country = page.locator('select[name="country"], input[name="country"]').first();
+  if ((await country.evaluate((node) => node.tagName)) === "SELECT") await country.selectOption("BR");
+  else await country.fill("BR");
+  await page.locator('input[name="rules"]').check();
+  await page.locator('input[name="terms"]').check();
+  await page.locator('main form button[type="submit"]').last().click();
+  await page.waitForURL((url) => !/\/sign-up/.test(url.pathname), { timeout: 60_000 });
+}
+
+export async function signIn(page: Page, surfer: Surfer): Promise<void> {
+  await page.goto("/sign-in");
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[name="email"]').fill(surfer.email);
+  await page.locator('input[name="password"]').fill(surfer.password);
+  await page.locator('main form button[type="submit"]').first().click();
+  await page.waitForURL((url) => !/\/sign-in/.test(url.pathname), { timeout: 60_000 });
+}
+
+/** Clicks a header control; on a phone it sits in the "Menu" sheet. */
+export async function headerButton(page: Page, name: RegExp): Promise<void> {
+  const visible = page.getByRole("button", { name }).filter({ visible: true });
+  if (!(await visible.count())) {
+    // The phone menu is a <details>/<summary aria-label="Menu">, not a button.
+    await page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first().click();
+  }
+  await page.getByRole("button", { name }).filter({ visible: true }).first().click();
+}
+
+export async function signOut(page: Page): Promise<void> {
+  await headerButton(page, /^(Sign out|Sair)$/);
+  // Signed out = the header offers "Sign in" again (the page may already have been / or /pt).
+  await expect(page.locator('header a[href$="/sign-in"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForLoadState("networkidle");
+}
+
+/** Reads "N of 8 waiting" / "N de 8 aguardando" on the ballot. */
+export async function waitingCount(page: Page): Promise<number> {
+  const text = (await page.getByTestId("judge-waiting").textContent()) ?? "";
+  const match = text.match(/(\d+)\s+(?:of|de)\s+8/);
+  expect(match, `counter text: ${text}`).not.toBeNull();
+  return Number(match![1]);
+}
+
+/** Watches the drawn wave and places it; waits for the app's watch gate. */
+export async function sealFirstBallot(page: Page): Promise<void> {
+  const incoming = page.locator('video[src*="/judge/media/"][src$="/drawn"]').first();
+  await incoming.scrollIntoViewIfNeeded();
+  await incoming.evaluate((node: HTMLVideoElement) => {
+    node.muted = true;
+    void node.play().catch(() => undefined);
+  });
+  const place = page
+    .getByRole("button", { name: /Place this wave first|Place above this wave|Coloque esta onda em primeiro|Coloque acima desta onda/ })
+    .first();
+  await place.click();
+  // Neighbour clips (if any) must be watched too.
+  for (const clip of await page.locator("form video").all()) {
+    await clip.evaluate((node: HTMLVideoElement) => {
+      node.muted = true;
+      void node.play().catch(() => undefined);
+    });
+  }
+  const confirm = page.locator('form[aria-busy] button[type="submit"]').first();
+  await expect(confirm).toBeEnabled({ timeout: 180_000 });
+  await confirm.click();
+}

@@ -17,6 +17,7 @@ const databaseTests = [
   "tests/judge-queue-concurrency.test.ts",
   "tests/judge-queue-minor-consent.test.ts",
   "tests/judge-welcome-no-block-db.test.ts",
+  "tests/ranking-clips-db.test.ts",
 ];
 
 export default defineConfig({
