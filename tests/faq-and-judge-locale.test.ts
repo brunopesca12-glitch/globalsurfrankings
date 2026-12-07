@@ -43,13 +43,12 @@ describe("welcome and ballot keep the Portuguese locale", () => {
     expect(judgeWelcomeRedirect("en")).toBe("/judge/welcome");
     expect(judgeSectionRedirect("pt")).toBe("/pt/judge");
     expect(judgeSectionRedirect("en")).toBe("/judge");
+    // Kai 05/12 21:14: the welcome screen no longer blocks. It only forwards to the ballot, locale kept.
     const welcome = readFileSync("app/judge/welcome/page.tsx", "utf8");
-    expect(welcome).toContain("judgeHomeRedirect(locale)");
-    expect(welcome).toContain("judgeSectionRedirect(locale)");
-    expect(welcome).not.toContain('value="/judge/ballot"');
-    expect(welcome).not.toContain('value="/judge"');
+    expect(welcome).toContain("redirect(judgeHomeRedirect(await getLocale()))");
+    expect(welcome).not.toContain("finishOnboarding");
     const ballot = readFileSync("app/judge/ballot/page.tsx", "utf8");
-    expect(ballot).toContain("judgeWelcomeRedirect(locale)");
+    expect(ballot).not.toContain("judgeWelcomeRedirect");
     expect(ballot).toContain("judgeSectionRedirect(locale)");
     expect(ballot).not.toContain('redirect("/judge/welcome")');
     const action = readFileSync("app/actions/judge-home.ts", "utf8");

@@ -186,7 +186,7 @@ describe("sign-up and sign-in landing", () => {
     else process.env.GSR_WALLET_FIELD = savedWallet;
   });
 
-  it("sends a new adult to /enter with a notice when nothing is waiting, and to welcome when a wave is", async () => {
+  it("sends a new adult to /enter with a notice when nothing is waiting, and to the ballot when a wave is", async () => {
     await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/enter?notice=no-waves");
     expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
     expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "M", country: "BR" } });
@@ -198,7 +198,7 @@ describe("sign-up and sign-in landing", () => {
     queue.open = 8;
     queue.onboarded = false;
     await expect(redirectOf(() => register({ error: null }, adultForm("ada2@example.com")))).resolves.toBe(
-      "/judge/welcome",
+      "/judge/ballot",
     );
   });
 
@@ -305,7 +305,7 @@ describe("sign-up and sign-in landing", () => {
 
     queue.open = 8;
     queue.onboarded = false;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/welcome");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
 
     queue.onboarded = true;
     await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
@@ -381,24 +381,24 @@ describe("sign-up and sign-in landing", () => {
     expect(queue.ballotWrites).toBe(0);
   });
 
-  it("lands on /judge/welcome when there is no callback and a wave is eligible, without drawing", async () => {
+  it("lands on /judge/ballot when there is no callback and a wave is eligible, without drawing", async () => {
     account("ada@example.com", "ACTIVE");
     queue.open = 8;
     queue.onboarded = false;
     useRoute("/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/welcome");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
     expect(queue.ensureCalls).toBe(0);
     expect(queue.landingCalls).toBe(1);
     expect(queue.ballotWrites).toBe(0);
   });
 
-  it("sends Bruno's case — a new adult with no own entry and open waves — to /judge/welcome, without drawing", async () => {
+  it("sends Bruno's case — a new adult with no own entry and open waves — to /judge/ballot, without drawing", async () => {
     db.athleteByUser = { entries: [] };
     queue.open = 8;
     queue.onboarded = false;
     useRoute("/sign-up");
     await expect(redirectOf(() => register({ error: null }, adultForm("pesca@example.com")))).resolves.toBe(
-      "/judge/welcome",
+      "/judge/ballot",
     );
     expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
     expect(queue.ensureCalls).toBe(0);
@@ -424,7 +424,7 @@ describe("sign-up and sign-in landing", () => {
     useRoute("/sign-in");
     await expect(
       redirectOf(() => login({ error: null }, loginForm("ada@example.com", "//evil.example"))),
-    ).resolves.toBe("/judge/welcome");
+    ).resolves.toBe("/judge/ballot");
     expect(queue.ensureCalls).toBe(0);
     expect(queue.ballotWrites).toBe(0);
   });

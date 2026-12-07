@@ -28,8 +28,8 @@ export function isGenericAuthPath(requested: string): boolean {
 
 /**
  * After sign-in or sign-up, with no explicit callback: if a wave is eligible
- * for this judge, go to judging (welcome first when the explanation has not
- * been seen). /enter only when there is nothing to judge, with the no-waves
+ * for this judge, go straight to the ballot (the intro is a line on the ballot,
+ * not a screen before it). /enter only when there is nothing to judge, with the no-waves
  * notice. A guardian account still goes to /guardian. An explicit callback
  * is left alone, in English and Portuguese alike. This function does not draw.
  */
@@ -37,11 +37,10 @@ export function postAuthPath(input: {
   accountStatus: string;
   requested: string;
   hasEligibleWave: boolean;
-  onboarded: boolean;
 }): string {
   if (input.accountStatus === "PENDING_GUARDIAN") return "/guardian";
   if (!isGenericAuthPath(input.requested)) return input.requested;
-  if (input.hasEligibleWave) return input.onboarded ? JUDGE_BALLOT_PATH : JUDGE_WELCOME_PATH;
+  if (input.hasEligibleWave) return JUDGE_BALLOT_PATH;
   return ENTER_NO_WAVES_PATH;
 }
 

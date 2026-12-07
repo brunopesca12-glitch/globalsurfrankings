@@ -66,6 +66,23 @@ export async function signPrivateBlobRead(pathname: string, now = Date.now()): P
   return signed.presignedUrl;
 }
 
+/**
+ * One stable log line when a private Blob read fails. Only the pathname (no query string, so no
+ * signed URL), the step, and the error class or HTTP status are written. Never the token.
+ */
+export function recordBlobReadFailure(pathname: string, step: string, detail: unknown): void {
+  const safePath = (pathname.split("?")[0] ?? "blob").slice(0, 200);
+  const kind =
+    typeof detail === "number"
+      ? `status-${detail}`
+      : detail instanceof Error
+        ? blobObjectMissing(detail)
+          ? "missing"
+          : detail.name || "Error"
+        : String(detail).slice(0, 40);
+  console.error(`gsr-blob-read-failed step=${step} path=${safePath} kind=${kind}`);
+}
+
 function videoHeaders(mime: string, extra?: Record<string, string>): Headers {
   const headers = new Headers({
     "Content-Type": mime.startsWith("video/") ? mime : "video/mp4",
@@ -88,11 +105,17 @@ export async function streamPrivateBlob(
   rangeHeader: string | null,
 ): Promise<Response | null> {
   const token = blobReadWriteToken();
-  if (!token) return null;
+  if (!token) {
+    recordBlobReadFailure(pathname, "token", "no-token");
+    return null;
+  }
   try {
     if (!rangeHeader) {
       const result = await get(pathname, { access: ORIGINAL_BLOB_ACCESS, token });
-      if (!result || result.statusCode !== 200 || !result.stream) return null;
+      if (!result || result.statusCode !== 200 || !result.stream) {
+        recordBlobReadFailure(pathname, "get", result?.statusCode ?? "empty");
+        return null;
+      }
       const length = result.headers.get("content-length") ?? String(result.blob.size);
       return new Response(result.stream, {
         status: 200,
@@ -113,7 +136,10 @@ export async function streamPrivateBlob(
       token,
       headers: { Range: `bytes=${range.start}-${range.end}` },
     });
-    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    if (!result || result.statusCode !== 200 || !result.stream) {
+      recordBlobReadFailure(pathname, "range-get", result?.statusCode ?? "empty");
+      return null;
+    }
     const upstreamRange = result.headers.get("content-range");
     const lengthHeader = result.headers.get("content-length");
     const partial = Boolean(upstreamRange) || lengthHeader === String(sliceLength);
@@ -132,7 +158,7 @@ export async function streamPrivateBlob(
       }),
     });
   } catch (error) {
-    if (blobObjectMissing(error)) return null;
+    recordBlobReadFailure(pathname, rangeHeader ? "range" : "get", error);
     return null;
   }
 }

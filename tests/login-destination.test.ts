@@ -39,26 +39,24 @@ describe("login lands straight on the ballot", () => {
 describe("after login or sign-up, land on judging when a wave is waiting", () => {
   const base = { accountStatus: "ACTIVE", requested: "/judge" };
 
-  it("sends a judge with an eligible wave to welcome, or to the ballot once onboarded", () => {
-    expect(postAuthPath({ ...base, hasEligibleWave: true, onboarded: false })).toBe("/judge/welcome");
-    expect(postAuthPath({ ...base, hasEligibleWave: true, onboarded: true })).toBe("/judge/ballot");
-    expect(postAuthPath({ ...base, requested: "/judge?x=1", hasEligibleWave: true, onboarded: false })).toBe(
-      "/judge/welcome",
-    );
+  it("sends a judge with an eligible wave straight to the ballot, onboarded or not (Kai 05/12 21:14)", () => {
+    expect(postAuthPath({ ...base, hasEligibleWave: true })).toBe("/judge/ballot");
+    expect(postAuthPath({ ...base, requested: "/judge?x=1", hasEligibleWave: true })).toBe("/judge/ballot");
+    expect(postAuthPath({ ...base, requested: "/pt/judge", hasEligibleWave: true })).toBe("/judge/ballot");
   });
 
   it("sends /enter with the no-waves notice only when there is no explicit callback", () => {
-    expect(postAuthPath({ ...base, hasEligibleWave: false, onboarded: false })).toBe(ENTER_NO_WAVES_PATH);
+    expect(postAuthPath({ ...base, hasEligibleWave: false })).toBe(ENTER_NO_WAVES_PATH);
     expect(landingPath(ENTER_NO_WAVES_PATH, "en")).toBe(ENTER_NO_WAVES_PATH);
     expect(landingPath(ENTER_NO_WAVES_PATH, "pt")).toBe(`/pt/enter?notice=${ENTER_NO_WAVES_NOTICE}`);
   });
 
   it("respects an explicit /enter and /pt/enter callback the same way, even when a wave is waiting", () => {
-    expect(postAuthPath({ ...base, requested: "/enter", hasEligibleWave: true, onboarded: false })).toBe("/enter");
-    expect(postAuthPath({ ...base, requested: "/pt/enter", hasEligibleWave: true, onboarded: true })).toBe(
+    expect(postAuthPath({ ...base, requested: "/enter", hasEligibleWave: true })).toBe("/enter");
+    expect(postAuthPath({ ...base, requested: "/pt/enter", hasEligibleWave: true })).toBe(
       "/pt/enter",
     );
-    expect(postAuthPath({ ...base, requested: "/enter", hasEligibleWave: false, onboarded: true })).toBe("/enter");
+    expect(postAuthPath({ ...base, requested: "/enter", hasEligibleWave: false })).toBe("/enter");
     expect(landingPath("/enter", "en")).toBe("/enter");
     expect(landingPath("/enter", "pt")).toBe("/pt/enter");
     expect(landingPath("/pt/enter", "en")).toBe("/pt/enter");
@@ -83,19 +81,18 @@ describe("after login or sign-up, land on judging when a wave is waiting", () =>
         accountStatus: "PENDING_GUARDIAN",
         requested: "/judge",
         hasEligibleWave: true,
-        onboarded: true,
       }),
     ).toBe("/guardian");
-    expect(postAuthPath({ ...base, requested: "/ranking", hasEligibleWave: true, onboarded: true })).toBe(
+    expect(postAuthPath({ ...base, requested: "/ranking", hasEligibleWave: true })).toBe(
       "/ranking",
     );
-    expect(postAuthPath({ ...base, requested: "/profile", hasEligibleWave: false, onboarded: true })).toBe(
+    expect(postAuthPath({ ...base, requested: "/profile", hasEligibleWave: false })).toBe(
       "/profile",
     );
     expect(
-      postAuthPath({ ...base, requested: "/enter?recheck=1", hasEligibleWave: true, onboarded: false }),
+      postAuthPath({ ...base, requested: "/enter?recheck=1", hasEligibleWave: true }),
     ).toBe("/enter?recheck=1");
-    expect(postAuthPath({ ...base, requested: "/judge/welcome", hasEligibleWave: true, onboarded: true })).toBe(
+    expect(postAuthPath({ ...base, requested: "/judge/welcome", hasEligibleWave: true })).toBe(
       "/judge/welcome",
     );
   });
