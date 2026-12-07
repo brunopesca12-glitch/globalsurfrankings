@@ -19,7 +19,7 @@ test.describe.serial("Pesca12-clone judge", () => {
   let firstSrc = "";
   let firstCount = 0;
 
-  test("sign-in → /judge lands on /judge/ballot, 8 of 8, clip plays, 206", async ({ page }, info) => {
+  test("sign-in → /judge lands on /judge/ballot, N of 8, clip plays, 206", async ({ page }, info) => {
     test.setTimeout(6 * 60_000);
     const media = recordMedia(page, info, "clone-judge");
     const t = Date.now();
@@ -32,14 +32,16 @@ test.describe.serial("Pesca12-clone judge", () => {
     await expect(video).toBeVisible();
     firstSrc = (await video.getAttribute("src")) ?? "";
     firstCount = await waitingCount(page);
-    expect(firstCount).toBe(8);
+    // 8 of 8 on the first run; each seal (one per project per run) may lower it until the draw refills.
+    expect(firstCount).toBeGreaterThanOrEqual(2);
+    expect(firstCount).toBeLessThanOrEqual(8);
     await expect(page.getByTestId("judge-intro")).toHaveCount(0);
     await expectPlays(page, 'video[src*="/judge/media/"]');
     await shot(page, info, "clone-judge-01-ballot");
     expect206(media.statuses);
   });
 
-  test("reload: same clip, still 8 of 8", async ({ page }, info) => {
+  test("reload: same clip, same count", async ({ page }, info) => {
     await signIn(page, clone());
     await timedGoto(page, info, "/judge/ballot");
     await page.reload();
@@ -48,7 +50,7 @@ test.describe.serial("Pesca12-clone judge", () => {
     await shot(page, info, "clone-judge-02-reload");
   });
 
-  test("seal the first ballot: 7 of 8, next wave loads", async ({ page }, info) => {
+  test("seal the first ballot: count − 1, next wave loads", async ({ page }, info) => {
     test.setTimeout(8 * 60_000);
     const media = recordMedia(page, info, "clone-judge-seal");
     await signIn(page, clone());
