@@ -13,7 +13,7 @@ export type ScanResult = {
   passwordHits: number;
   gateUserFiles: number;
   gateUserHits: number;
-  basicAuthHeaders: number;
+  basicAuthHeaderKey: number;
 };
 
 const BINARY_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".webm", ".zip"]);
@@ -31,6 +31,23 @@ function walk(dir: string, out: string[] = []): string[] {
     else out.push(full);
   }
   return out;
+}
+
+/**
+ * The gate user is a 3-letter token that is also the site's name ("<U> · Global…",
+ * "<U>.surf", "<U>_E2E_…", "/tmp/<U>-p0"). A plain substring count therefore matches ordinary
+ * page text and paths. It only counts as a credential when it appears next to ":" + password
+ * material, a Basic header, or in an httpCredentials block.
+ */
+export function gateUserCredentialHits(text: string, gateUser: string, password: string): number {
+  if (!gateUser) return 0;
+  const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let n = 0;
+  if (password) n += count(text, `${gateUser}:${password}`);
+  const pair = Buffer.from(`${gateUser}:${password}`).toString("base64");
+  if (password) n += count(text, pair);
+  n += (text.match(new RegExp(`username["']?\\s*[:=]\\s*["']${esc(gateUser)}["']`, "gi")) ?? []).length;
+  return n;
 }
 
 function count(haystack: string, needle: string): number {
@@ -56,7 +73,7 @@ export function scanArtifacts(
     passwordHits: 0,
     gateUserFiles: 0,
     gateUserHits: 0,
-    basicAuthHeaders: 0,
+    basicAuthHeaderKey: 0,
   };
   for (const file of [...walk(dir), ...extraFiles]) {
     if (BINARY_EXT.has(path.extname(file).toLowerCase())) {
@@ -75,13 +92,13 @@ export function scanArtifacts(
       result.passwordFiles += 1;
       result.passwordHits += pw;
     }
-    const user = count(text, secrets.gateUser);
+    const user = gateUserCredentialHits(text, secrets.gateUser, secrets.password);
     if (user) {
       result.gateUserFiles += 1;
       result.gateUserHits += user;
     }
-    // A recorded Authorization header would carry both credentials base64-encoded.
-    result.basicAuthHeaders += (text.match(/"authorization"\s*:\s*"basic /gi) ?? []).length;
+    // A recorded Authorization header carries base64(user:password).
+    result.basicAuthHeaderKey += (text.match(/"authorization"\s*:\s*"basic /gi) ?? []).length;
   }
   return result;
 }
@@ -91,6 +108,6 @@ export function formatScan(result: ScanResult): string {
     `artifact scan: scanned=${result.scanned} images-not-scanned=${result.skippedBinary}`,
     `gate password: files=${result.passwordFiles} hits=${result.passwordHits}`,
     `gate user: files=${result.gateUserFiles} hits=${result.gateUserHits}`,
-    `authorization headers recorded: ${result.basicAuthHeaders}`,
+    `recorded authorization headers: ${result.basicAuthHeaderKey}`,
   ].join(" | ");
 }

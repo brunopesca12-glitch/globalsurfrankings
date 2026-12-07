@@ -20,7 +20,7 @@ export default async function globalTeardown(): Promise<void> {
     extra,
   );
   console.log(formatScan(result));
-  if (result.passwordHits > 0 || result.gateUserHits > 0 || result.basicAuthHeaders > 0) {
+  if (result.passwordHits > 0 || result.gateUserHits > 0 || result.basicAuthHeaderKey > 0) {
     throw new Error("Artifact scan failed: a gate credential or an Authorization header is in the artifacts (counts above).");
   }
 }

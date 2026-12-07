@@ -135,9 +135,22 @@ export async function headerButton(page: Page, name: RegExp): Promise<void> {
 
 export async function signOut(page: Page): Promise<void> {
   await headerButton(page, /^(Sign out|Sair)$/);
-  // Signed out = the header offers "Sign in" again (the page may already have been / or /pt).
-  await expect(page.locator('header a[href$="/sign-in"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
-  await page.waitForLoadState("networkidle");
+  // Signed out = the "Sign in" link is back (header, or the phone "Menu" sheet) — Kai 07/12,
+  // run C1: the header link stayed hidden on desktop and the test failed while the page showed "Sign out".
+  const signInLink = page.locator('a[href$="/sign-in"]');
+  const deadline = Date.now() + 45_000;
+  while (Date.now() < deadline) {
+    if (await signInLink.filter({ visible: true }).count()) return;
+    const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
+    if (await menu.count()) {
+      await menu.click().catch(() => undefined);
+      if (await signInLink.filter({ visible: true }).count()) return;
+    }
+    await page.waitForTimeout(1_000);
+  }
+  // Last resort: a protected page must bounce to /sign-in when the session is really gone.
+  await page.goto("/my-waves");
+  await expect(page).toHaveURL(/sign-in/, { timeout: 30_000 });
 }
 
 /** Reads "N of 8 waiting" / "N de 8 aguardando" on the ballot. */

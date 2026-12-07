@@ -87,14 +87,6 @@ test.describe.serial("brand-new surfer", () => {
     await shot(page, info, "surfer-07-athlete-video");
   });
 
-  test("logout", async ({ page }) => {
-    await signIn(page, surfer);
-    await page.goto("/");
-    await signOut(page);
-    await page.goto("/my-waves");
-    await expect(page).toHaveURL(/sign-in/);
-  });
-
   test("submit a wave ≤64 MB → My waves shows it as mine with a status", async ({ page }, info) => {
     test.setTimeout(10 * 60_000);
     test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
@@ -156,4 +148,11 @@ test.describe.serial("brand-new surfer", () => {
     expect206(media.statuses);
   });
 
+  test("logout", async ({ page }) => {
+    await signIn(page, surfer);
+    await page.goto("/");
+    await signOut(page);
+    await page.goto("/my-waves");
+    await expect(page).toHaveURL(/sign-in/);
+  });
 });

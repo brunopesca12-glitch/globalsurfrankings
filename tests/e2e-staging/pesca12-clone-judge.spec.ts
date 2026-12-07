@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { expect206, expectPlays, recordMedia, sealFirstBallot, shot, signIn, signOut, waitingCount, type Surfer } from "./helpers";
-import { recordTiming, timedGoto } from "./timings";
+import { recordTiming, timeToFirstFrame, timedGoto } from "./timings";
 
 /**
  * Kai 07/12 18:43: the judging journey AS Pesca12's state, on the synthetic clone
@@ -27,7 +27,10 @@ test.describe.serial("Pesca12-clone judge", () => {
     recordTiming(info, "clone-sign-in", Date.now() - t, { landed: new URL(page.url()).pathname });
     await timedGoto(page, info, "/judge");
     await expect(page).toHaveURL(/\/judge\/ballot/);
-    await timedGoto(page, info, "/judge/ballot");
+    const tNav = Date.now();
+    await page.goto("/judge/ballot");
+    await timeToFirstFrame(page, info, 'video[src*="/judge/media/"]', "judge-ballot");
+    recordTiming(info, "goto /judge/ballot", Date.now() - tNav, {});
     const video = page.locator('video[src*="/judge/media/"]').first();
     await expect(video).toBeVisible();
     firstSrc = (await video.getAttribute("src")) ?? "";
@@ -68,7 +71,10 @@ test.describe.serial("Pesca12-clone judge", () => {
 
   test("rankings as the clone; logout", async ({ page }, info) => {
     await signIn(page, clone());
-    await timedGoto(page, info, "/ranking");
+    const tRank = Date.now();
+    await page.goto("/ranking");
+    await timeToFirstFrame(page, info, "video", "ranking");
+    recordTiming(info, "goto /ranking", Date.now() - tRank, {});
     await shot(page, info, "clone-judge-04-ranking");
     await signOut(page);
   });

@@ -72,27 +72,29 @@ describe("artifact scan catches the gate credentials without printing them", () 
       "results.xml": "<testsuite/>",
       "http-media.jsonl": '{"path":"/media/entries/x","status":206}\n',
       "screens/a.png": "not scanned",
-      "test-output/err/error-context.md": `user=${secrets.gateUser} and again ${secrets.gateUser}`,
+      "test-output/err/error-context.md": `page title "${secrets.gateUser} · Global" path /tmp/${secrets.gateUser}-p0`,
+      "test-output/err/cred.md": `basic ${secrets.gateUser}:${secrets.password}`,
       "leak.txt": `httpCredentials password ${secrets.password}`,
     });
     const r = scanArtifacts(dir, secrets);
-    expect(r.scanned).toBe(4);
+    expect(r.scanned).toBe(5);
     expect(r.skippedBinary).toBe(1);
     expect(r.gateUserFiles).toBe(1);
-    expect(r.gateUserHits).toBe(2);
-    expect(r.passwordFiles).toBe(1);
-    expect(r.passwordHits).toBe(1);
+    expect(r.gateUserHits).toBe(1);
+    expect(r.passwordFiles).toBe(2);
+    expect(r.passwordHits).toBe(2);
     const line = formatScan(r);
     expect(line).not.toContain(secrets.password);
     expect(line).not.toContain(secrets.gateUser);
   });
 
   it("flags a recorded Authorization header and is clean on clean artifacts", () => {
-    const dirty = fixture({ "trace.txt": '{"Authorization": "Basic Z3NyOnB3"}' });
-    expect(scanArtifacts(dirty, secrets).basicAuthHeaders).toBe(1);
+    const dirty = fixture({ "trace.txt": `{"headers":{"authorization":"Basic ${Buffer.from(`${secrets.gateUser}:${secrets.password}`).toString("base64")}"}}` });
+    expect(scanArtifacts(dirty, secrets).basicAuthHeaderKey).toBe(1);
+    expect(scanArtifacts(dirty, secrets).gateUserHits).toBeGreaterThanOrEqual(1);
     const clean = fixture({ "results.xml": "<testsuite tests=\"20\"/>", "http-media.jsonl": '{"status":206}' });
     const r = scanArtifacts(clean, secrets);
-    expect(r.passwordHits + r.gateUserHits + r.basicAuthHeaders).toBe(0);
+    expect(r.passwordHits + r.gateUserHits + r.basicAuthHeaderKey).toBe(0);
   });
 
   it("also scans extra files such as the shell log of the run", () => {
@@ -103,5 +105,15 @@ describe("artifact scan catches the gate credentials without printing them", () 
 
   it("the staging config runs the scan after the run", () => {
     expect(String(config.globalTeardown)).toContain("global-teardown");
+  });
+});
+
+describe("the gate user string is only a leak when it is part of a credential", () => {
+  const secrets = { password: "pw-fixture-7Q", gateUser: "gateuser-fixture-Z9" };
+  it("ignores the site name in page text and paths", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "gsr-scan-"));
+    const u = secrets.gateUser;
+    writeFileSync(path.join(dir, "site.md"), `title "${u} is the site" /tmp/${u}-p0 ${u}.surf ${u}_E2E_UPLOAD`);
+    expect(scanArtifacts(dir, secrets).gateUserHits).toBe(0);
   });
 });
