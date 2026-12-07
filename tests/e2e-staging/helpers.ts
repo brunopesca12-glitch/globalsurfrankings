@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomInt } from "node:crypto";
 import { tmpdir } from "node:os";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { expect, type Page, type TestInfo } from "@playwright/test";
@@ -24,15 +24,26 @@ export const LOCAL_NO_BLOB = !!process.env.GSR_E2E_LOCAL_NO_BLOB;
  */
 export async function expect206(page: Page, statuses: number[], selector = "video"): Promise<void> {
   if (LOCAL_NO_BLOB) return;
-  // Read src attributes one by one; evaluateAll died when the page navigated (run E1).
-  const srcs: string[] = [];
+  // Media URLs the page itself requested (http-media.jsonl), newest first: robust when the page
+  // navigated or the <video> has no src attribute (run E1/F1 probes found "no media element").
+  const fromLog: string[] = [];
+  try {
+    const lines = readFileSync(path.join(ARTIFACTS, "http-media.jsonl"), "utf8").trim().split("\n");
+    for (const line of lines.reverse()) {
+      const row = JSON.parse(line) as { path?: string };
+      if (row.path && /^\/(judge\/)?media\//.test(row.path)) fromLog.push(row.path);
+    }
+  } catch {
+    // no log yet
+  }
+  const srcs: string[] = [...fromLog];
   const videos = page.locator(selector);
   const n = await videos.count().catch(() => 0);
   for (let i = 0; i < n; i += 1) {
     const src = await videos.nth(i).getAttribute("src", { timeout: 5_000 }).catch(() => null);
-    if (src) srcs.push(src);
+    if (src && /^\/(judge\/)?media\//.test(new URL(src, page.url()).pathname)) srcs.push(new URL(src, page.url()).pathname);
   }
-  const media = srcs.find((src) => /^\/(judge\/)?media\//.test(new URL(src, page.url()).pathname));
+  const media = srcs[0];
   let probe: number | null = null;
   if (media) {
     const res = await page.request.get(new URL(media, page.url()).pathname, { headers: { range: "bytes=0-1023" } });
@@ -176,7 +187,15 @@ export async function signOut(page: Page): Promise<void> {
     return false;
   };
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    await headerButton(page, /^(Sign out|Sair)$/);
+    // Already signed out (run F1: the /pt home showed "Entrar" and the loop still waited 6 min
+    // for a "Sign out" button that no longer existed).
+    if (await signedOut()) return;
+    const out = page.getByRole("button", { name: /^(Sign out|Sair)$/ }).filter({ visible: true });
+    if (!(await out.count())) {
+      const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
+      if (await menu.count()) await menu.click({ timeout: 5_000 }).catch(() => undefined);
+    }
+    await out.first().click({ timeout: 15_000 });
     const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
       if (await signedOut()) return;
