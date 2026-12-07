@@ -69,7 +69,9 @@ describe("constitution public copy", () => {
   });
 
   it("keeps preseason out of user-facing strings", () => {
-    const allowed = new Set(["preseason", "Preseason 2026"]);
+    // "Pré-temporada · staging": staging-only /rankings label behind GSR_STAGING_RANKING_SEASON_ZERO,
+    // never shown on production (lib/staging-ranking-view.ts). Kai 07/12 09:58.
+    const allowed = new Set(["preseason", "Preseason 2026", "Pré-temporada · staging"]);
     const hits: string[] = [];
     for (const file of SOURCES) {
       readFileSync(file, "utf8")

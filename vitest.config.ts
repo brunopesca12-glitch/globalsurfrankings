@@ -18,6 +18,7 @@ const databaseTests = [
   "tests/judge-queue-minor-consent.test.ts",
   "tests/judge-welcome-no-block-db.test.ts",
   "tests/ranking-clips-db.test.ts",
+  "tests/ranking-preseason-flag-db.test.ts",
 ];
 
 export default defineConfig({

@@ -9,7 +9,8 @@ import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
-import { SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
+import { PRESEASON, SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
+import { showPreseasonRanking } from "@/lib/staging-ranking-view";
 
 export async function getEditionBoard(slug: string, category: CategoryCode, sex: Sex) {
   const theme = await prisma.theme.findFirst({
@@ -91,10 +92,13 @@ export function pointsForAthlete(
 }
 
 export async function getSeasonRankings() {
+  // Staging-only preseason view; with the flag absent this is the official Season One table.
+  const preseason = showPreseasonRanking();
   const entries = await prisma.entry.findMany({
     where: {
-      season: { vintage: SEASON_ONE.vintage, countsForRanking: true },
-      createdAt: { gte: SEASON_ONE_OPENS_AT },
+      ...(preseason
+        ? { season: { vintage: PRESEASON.vintage } }
+        : { season: { vintage: SEASON_ONE.vintage, countsForRanking: true }, createdAt: { gte: SEASON_ONE_OPENS_AT } }),
       status: { in: ["SUBMITTED", "PLACED"] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
       athlete: { user: { accountStatus: "ACTIVE" } },

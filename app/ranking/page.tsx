@@ -13,6 +13,7 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { editionLine } from "@/lib/panel";
 import { formatPoints } from "@/lib/format";
+import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
 
 export const metadata: Metadata = { title: "Rankings" };
 
@@ -74,6 +75,11 @@ export default async function RankingPage({
           );
         })}
       </div>
+      {showPreseasonRanking() ? (
+        <p data-testid="staging-season-label" className="inline-block rounded bg-[#fff4d6] px-2.5 py-1 text-[13px] font-medium text-[#6b4e00]">
+          {PRESEASON_STAGING_LABEL}
+        </p>
+      ) : null}
       {example ? <ExampleNote locale={locale} /> : null}
       <ol className="space-y-3">
         {example
