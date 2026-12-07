@@ -15,6 +15,9 @@ export type ScanResult = {
   gateUserFiles: number;
   gateUserHits: number;
   basicAuthHeaderKey: number;
+  /** Any "authorization: Basic <token>" line (Playwright prints request headers in error contexts). */
+  basicAuthTokens: number;
+  basicAuthTokenFiles: number;
 };
 
 const BINARY_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".webm", ".zip"]);
@@ -99,6 +102,8 @@ export function scanArtifacts(
     gateUserFiles: 0,
     gateUserHits: 0,
     basicAuthHeaderKey: 0,
+    basicAuthTokens: 0,
+    basicAuthTokenFiles: 0,
   };
   for (const file of [...walk(dir), ...extraFiles]) {
     if (BINARY_EXT.has(path.extname(file).toLowerCase())) {
@@ -125,6 +130,11 @@ export function scanArtifacts(
     }
     // A recorded Authorization header carries base64(user:password).
     result.basicAuthHeaderKey += (text.match(/"authorization"\s*:\s*"basic /gi) ?? []).length;
+    const tokens = (text.match(/authorization:\s*basic\s+(?!<REDACTED)[A-Za-z0-9+/=]{4,}/gi) ?? []).length;
+    if (tokens) {
+      result.basicAuthTokenFiles += 1;
+      result.basicAuthTokens += tokens;
+    }
   }
   return result;
 }
@@ -134,6 +144,6 @@ export function formatScan(result: ScanResult): string {
     `artifact scan: scanned=${result.scanned} images-not-scanned=${result.skippedBinary}`,
     `gate password: files=${result.passwordFiles} hits=${result.passwordHits} (inside other words, not a leak: ${result.passwordEmbeddedInWords})`,
     `gate user: files=${result.gateUserFiles} hits=${result.gateUserHits}`,
-    `recorded authorization headers: ${result.basicAuthHeaderKey}`,
+    `recorded authorization headers: ${result.basicAuthHeaderKey + result.basicAuthTokens} (files ${result.basicAuthTokenFiles})`,
   ].join(" | ");
 }

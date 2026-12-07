@@ -16,49 +16,63 @@ export const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
 export const LOCAL_NO_BLOB = !!process.env.GSR_E2E_LOCAL_NO_BLOB;
 
 /**
- * Staging must stream media with HTTP 206 (Range). WebKit only sends a Range header when it
- * needs one: on /media/entries (ranking rows, own wave) the iPhone fetches the whole file and
- * gets 200 (probe 07/12 19:3x: requests "no-range" → 200, Accept-Ranges: bytes), while
- * /judge/media does get 206. So besides what the page received, ask the same media URL for
- * bytes=0-1023 through the page's own session (carries the gate and the login) and require 206.
+ * Staging must stream media with HTTP 206 (Range). WebKit only sends a Range header when it needs
+ * one: on /media/entries (ranking rows, own wave) the iPhone fetches the whole file and gets 200,
+ * while /judge/media does get 206. So the page's own media responses count first; otherwise the
+ * media URL (from the page's media log) is asked for bytes=0-1023 by this Node process, whose
+ * request is never written to Playwright's artifacts (page.request logs its headers on failure,
+ * which exposed the gate credential in run G1 — since redacted).
  */
-export async function expect206(page: Page, statuses: number[], selector = "video"): Promise<void> {
+export async function expect206(page: Page, statuses: number[]): Promise<void> {
   if (LOCAL_NO_BLOB) return;
-  // Media URLs the page itself requested (http-media.jsonl), newest first: robust when the page
-  // navigated or the <video> has no src attribute (run E1/F1 probes found "no media element").
-  const fromLog: string[] = [];
+  if (statuses.includes(206)) return;
+  let media: string | undefined;
   try {
     const lines = readFileSync(path.join(ARTIFACTS, "http-media.jsonl"), "utf8").trim().split("\n");
     for (const line of lines.reverse()) {
       const row = JSON.parse(line) as { path?: string };
-      if (row.path && /^\/(judge\/)?media\//.test(row.path)) fromLog.push(row.path);
+      if (row.path && /^\/(judge\/)?media\//.test(row.path)) {
+        media = row.path;
+        break;
+      }
     }
   } catch {
-    // no log yet
+    // no media log yet
   }
-  const srcs: string[] = [...fromLog];
-  const videos = page.locator(selector);
-  const n = await videos.count().catch(() => 0);
-  for (let i = 0; i < n; i += 1) {
-    const src = await videos.nth(i).getAttribute("src", { timeout: 5_000 }).catch(() => null);
-    if (src && /^\/(judge\/)?media\//.test(new URL(src, page.url()).pathname)) srcs.push(new URL(src, page.url()).pathname);
-  }
-  const media = srcs[0];
   let probe: number | null = null;
+  let contentRange: string | null = null;
   if (media) {
-    const res = await page.request.get(new URL(media, page.url()).pathname, { headers: { range: "bytes=0-1023" } });
-    probe = res.status();
-    appendTiming({ kind: "range-probe", status: probe, contentRange: res.headers()["content-range"] ?? null, media: new URL(media, page.url()).pathname, page: new URL(page.url()).pathname });
+    try {
+      const res = await fetch(new URL(media, page.url()).toString(), {
+        headers: {
+          range: "bytes=0-1023",
+          authorization: `Basic ${Buffer.from(`${process.env.GSR_STAGING_GATE_USER ?? ""}:${process.env.GSR_STAGING_GATE_PASSWORD ?? ""}`).toString("base64")}`,
+          cookie: await sessionCookie(page),
+        },
+        signal: AbortSignal.timeout(30_000),
+      });
+      probe = res.status;
+      contentRange = res.headers.get("content-range");
+      await res.body?.cancel().catch(() => undefined);
+    } catch {
+      probe = null;
+    }
+    appendTiming({ kind: "range-probe", status: probe, contentRange, media, page: new URL(page.url()).pathname });
   }
-  if (statuses.includes(206)) return;
-  expect(probe, `page media statuses ${JSON.stringify(statuses)}; Range probe of ${media ?? "no media element"}`).toBe(206);
+  expect(probe, `page media statuses ${JSON.stringify(statuses)}; Range probe of ${media ?? "no media URL"}`).toBe(206);
 }
+
+/** The browser context's cookies for the staging origin, as a Cookie header (never logged). */
+async function sessionCookie(page: Page): Promise<string> {
+  const cookies = await page.context().cookies(page.url()).catch(() => []);
+  return cookies.map((c) => `${c.name}=${c.value}`).join("; ");
+}
+
 
 const NAMES = ["Caio Menezes", "Bruna Teixeira", "Otávio Rezende", "Marina Costa", "Igor Valadares", "Renata Sampaio"];
 
 export type Surfer = { name: string; email: string; password: string };
 
-/** A synthetic third party. The password lives only in this process's memory. */
 export function newSurfer(role: "surfer" | "judge", project: string): Surfer {
   const stamp = `${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
   const name = NAMES[Math.floor(Math.random() * NAMES.length)]!;
