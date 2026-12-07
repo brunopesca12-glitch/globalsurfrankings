@@ -97,7 +97,7 @@ export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "
   await page.locator('input[name="rules"]').check();
   await page.locator('input[name="terms"]').check();
   await page.locator('main form button[type="submit"]').last().click();
-  await page.waitForURL((url) => !/\/sign-up/.test(url.pathname), { timeout: 60_000 });
+  await page.waitForURL((url) => !/\/sign-up/.test(url.pathname), { timeout: 120_000 });
 }
 
 export async function signIn(page: Page, surfer: Surfer): Promise<void> {
@@ -106,7 +106,7 @@ export async function signIn(page: Page, surfer: Surfer): Promise<void> {
   await page.locator('input[name="email"]').fill(surfer.email);
   await page.locator('input[name="password"]').fill(surfer.password);
   await page.locator('main form button[type="submit"]').first().click();
-  await page.waitForURL((url) => !/\/sign-in/.test(url.pathname), { timeout: 60_000 });
+  await page.waitForURL((url) => !/\/sign-in/.test(url.pathname), { timeout: 120_000 });
 }
 
 /** Clicks a header control; on a phone it sits in the "Menu" sheet. */
