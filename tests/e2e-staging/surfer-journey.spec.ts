@@ -2,7 +2,7 @@ import { statSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
   MAX_UPLOAD_BYTES,
-  UPLOAD_FILE,
+  uploadFileFor,
   LOCAL_NO_BLOB,
   expect206,
   expectPlays,
@@ -39,7 +39,8 @@ test.describe.serial("brand-new surfer", () => {
   test("submit a wave ≤64 MB → My waves shows it as mine with a status", async ({ page }, info) => {
     test.setTimeout(10 * 60_000);
     test.skip(LOCAL_NO_BLOB, "Local server has no Blob store; this step runs on staging only.");
-    expect(statSync(UPLOAD_FILE).size).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
+    const uploadFile = uploadFileFor(info.project.name);
+    expect(statSync(uploadFile).size).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
     await signIn(page, surfer);
     await page.goto("/enter");
     const theme = page.locator('select[name="theme"]');
@@ -49,7 +50,7 @@ test.describe.serial("brand-new surfer", () => {
     expect(values.length).toBeGreaterThan(0);
     await theme.selectOption(values[0]!);
     await page.locator('input[name="environment"]').first().check();
-    await page.locator('input[name="video"]').setInputFiles(UPLOAD_FILE);
+    await page.locator('input[name="video"]').setInputFiles(uploadFile);
     await page.locator('input[name="spot"]').fill("Itacoatiara");
     for (const box of await page.locator('main form input[type="checkbox"][required]').all()) {
       if (await box.isVisible()) await box.check();
@@ -57,7 +58,13 @@ test.describe.serial("brand-new surfer", () => {
     await expect(page.getByRole("alert").filter({ hasText: /too large|grande demais/i })).toHaveCount(0);
     await shot(page, info, "surfer-02-enter-filled");
     await page.locator('main form button[type="submit"]').filter({ visible: true }).last().click();
-    await page.waitForURL(/\/my-waves/, { timeout: 8 * 60_000 });
+    // Fail fast on a refusal (duplicate, quota, unreadable) instead of waiting out the upload timeout.
+    const refusal = page.locator('main form [role="alert"]').filter({ hasText: /\S/ }).first();
+    const outcome = await Promise.race([
+      page.waitForURL(/\/my-waves/, { timeout: 8 * 60_000 }).then(() => "my-waves"),
+      refusal.waitFor({ state: "visible", timeout: 8 * 60_000 }).then(async () => `refused: ${(await refusal.innerText()).trim()}`),
+    ]);
+    expect(outcome).toBe("my-waves");
     await expect(page.locator("main")).toContainText(/Submitted|Inscrita|Awaiting|Aguardando|review|análise/i);
     await shot(page, info, "surfer-03-my-waves");
   });
