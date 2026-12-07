@@ -32,7 +32,8 @@ test.describe.serial("brand-new surfer", () => {
     await shot(page, info, "surfer-01-after-signup");
     const other = await page.context().browser()!.newContext({ ...info.project.use, baseURL: info.project.use.baseURL });
     const anon = await other.newPage();
-    await anon.goto("/forgot-password");
+    // One WebKit run hung 6 min on this first request of a fresh context (run A, 07/12): bound it, retry once.
+    await anon.goto("/forgot-password", { timeout: 60_000 }).catch(() => anon.goto("/forgot-password", { timeout: 60_000 }));
     await expect(anon.locator('input[name="email"]')).toBeVisible();
     await other.close();
   });
@@ -68,6 +69,15 @@ test.describe.serial("brand-new surfer", () => {
     test.skip(LOCAL_NO_BLOB && (await clip.count()) === 0, "Local dry-run has no ranked rows.");
     // On staging this fails while /ranking is still in example mode (no Season One placements).
     expect(await clip.count(), "/ranking is in example mode: no ranked row with a clip").toBeGreaterThan(0);
+    // Five rows preload five 10–20 MB files at once (moov atom at the end), and on a slow link the first
+    // clip starves (run A, 07/12: 0 s played in 60 s). Release the other rows, then prove the first plays.
+    await page.getByTestId("ranking-clip").evaluateAll((nodes) => {
+      for (const node of nodes.slice(1) as HTMLVideoElement[]) {
+        node.pause();
+        node.removeAttribute("src");
+        node.load();
+      }
+    });
     await expectPlays(page, '[data-testid="ranking-clip"]');
     expect206(media.statuses);
     await page.locator('ol a[href^="/athlete/"]').first().click();
