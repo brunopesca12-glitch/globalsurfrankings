@@ -49,7 +49,7 @@ const credentials = z.object({
 /**
  * After a successful sign-in or sign-up, land on judging when a wave is
  * eligible for this judge. The check is read-only: it never draws and never
- * writes a ballot. The draw stays on /judge/welcome and /judge/ballot.
+ * writes a ballot. The draw stays on /judge/ballot.
  * /enter only when nothing is eligible. A guardian account still goes to
  * /guardian. An explicit callback is respected as-is, in English and Portuguese.
  */
@@ -65,7 +65,6 @@ async function signedInDestination(
     accountStatus: user.accountStatus,
     requested,
     hasEligibleWave: state.hasEligibleWave,
-    onboarded: state.onboarded,
   });
 }
 

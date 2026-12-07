@@ -199,9 +199,9 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     expect(await ballotCount()).toBe(0);
   });
 
-  it("no callback and an eligible wave lands on /judge/welcome, and the login itself creates 0 ballots", async () => {
+  it("no callback and an eligible wave lands on /judge/ballot, and the login itself creates 0 ballots", async () => {
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/judge/welcome");
+    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/judge/ballot");
     expect(await ballotCount()).toBe(0);
     // The draw stays on the judging screens: it still draws 8 there.
     const { ensureWeeklyQueue } = await import("@/lib/judge-queue");
@@ -217,7 +217,7 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     expect(await ballotCount()).toBe(0);
   });
 
-  it("Bruno's case: a new adult with no own entry and open waves signs up and lands on /judge/welcome with 0 ballots", async () => {
+  it("Bruno's case: a new adult with no own entry and open waves signs up and lands on /judge/ballot with 0 ballots", async () => {
     const { register } = await import("@/app/actions/auth");
     const data = new FormData();
     data.set("displayName", "Bruno Case");
@@ -230,7 +230,7 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     data.set("rules", "on");
     data.set("terms", "on");
     req.headers = new Headers({ "next-url": "/sign-up" });
-    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/judge/welcome");
+    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/judge/ballot");
     expect(await ballotCount()).toBe(0);
   });
 

@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { undoPlacement } from "@/app/actions/ballot";
 import { FlagWave } from "@/components/FlagWave";
+import { JudgeIntro } from "@/components/JudgeIntro";
 import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
-import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref, shownJudgeCount } from "@/lib/entry-hold";
+import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref } from "@/lib/entry-hold";
+import { waitingLine } from "@/lib/judge-waiting";
 import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, sealedAtPlace } from "@/lib/judge-queue";
-import { judgeHomeRedirect, judgeSectionRedirect, judgeWelcomeRedirect } from "@/lib/judge-home-redirect";
+import { judgeHomeRedirect, judgeSectionRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COMPLETION_COPY, dutyJustCompleted, placeErrorMessage } from "@/lib/place-confirm";
 import { appNow } from "@/lib/qa-clock";
@@ -44,7 +46,6 @@ export default async function BallotPage({
   const t = copy(locale);
   const queue = await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect(judgeSectionRedirect(locale));
-  if (!queue.onboarded) redirect(judgeWelcomeRedirect(locale));
   const saveError =
     query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "left" || query.error === "1" ? (
       <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-stamp" role="alert">
@@ -177,16 +178,34 @@ export default async function BallotPage({
     return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
   }
 
+  // The ballot is on screen, so the intro has been seen. The first time only, show it as one line
+  // above the ballot and mark onboarding done. A reload no longer shows it. A failed write must not
+  // hide the ballot.
+  const firstVisit = !queue.onboarded;
+  if (firstVisit) {
+    await prisma.user
+      .updateMany({ where: { id: session.user.id, judgeOnboardedAt: null }, data: { judgeOnboardedAt: new Date() } })
+      .catch(() => undefined);
+  }
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
+      {firstVisit ? (
+        <JudgeIntro
+          text={`${t.compareTitle} ${t.namesHiddenMonday}`}
+          gotIt={t.introGotIt}
+          skip={t.skip}
+          skipHref={keepPtPath("/judge/history", locale)}
+        />
+      ) : null}
       {saveError}
       {minorQueueNotice(judgeAccessSecret(), ranking?.minorCount ?? 0) ? (
         <p className="mb-4 border border-line bg-white px-3 py-3 text-sm" role="status">
           {minorVideoUnavailableMessage(locale)}
         </p>
       ) : null}
-      <p className="mb-4 text-sm text-ink/60">
-        {shownJudgeCount(queue) === 1 ? t.wavesLeftOne : `${shownJudgeCount(queue)} ${t.wavesLeftMany}`}
+      <p className="mb-4 text-sm text-ink/60" data-testid="judge-waiting">
+        {waitingLine(queue.open, locale)}
       </p>
       <PlaceBoard
         ballotId={queue.ballot.id}
