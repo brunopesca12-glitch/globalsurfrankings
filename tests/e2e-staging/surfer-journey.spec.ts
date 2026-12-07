@@ -75,9 +75,12 @@ test.describe.serial("brand-new surfer", () => {
     await signIn(page, surfer);
     await page.goto("/my-waves");
     await page.reload();
-    const link = page.locator('a[href^="/videos/"]').first();
-    await expect(link).toBeVisible();
-    await link.click();
+    // My waves links only the receipt (/videos/<id>/receipt); the wave itself plays on /videos/<id>
+    // (run 2, 07/12: the receipt page has no player).
+    const receipt = page.locator('a[href^="/videos/"][href$="/receipt"]').first();
+    await expect(receipt).toBeVisible();
+    const href = (await receipt.getAttribute("href"))!;
+    await page.goto(href.replace(/\/receipt$/, ""));
     await expectPlays(page, "video");
     await shot(page, info, "surfer-04-own-video");
     expect206(media.statuses);
