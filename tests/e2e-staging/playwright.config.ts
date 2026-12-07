@@ -30,6 +30,8 @@ export default defineConfig({
   testDir: __dirname,
   testMatch: /.*\.spec\.ts$/,
   outputDir: path.join(artifacts, "test-output"),
+  // After the run: fail if any artifact holds the gate password or gate user (counts only).
+  globalTeardown: path.join(__dirname, "global-teardown.ts"),
   fullyParallel: false,
   workers: 1,
   retries: 0,

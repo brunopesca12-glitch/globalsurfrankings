@@ -1,0 +1,26 @@
+import path from "node:path";
+import { ARTIFACTS } from "./helpers";
+import { formatScan, scanArtifacts } from "./artifact-secret-scan";
+
+/**
+ * Fails the run when any artifact contains the gate password or the gate user string
+ * (Kai 07/12 18:43). Reports counts only.
+ */
+export default async function globalTeardown(): Promise<void> {
+  const extra = (process.env.GSR_E2E_SCAN_EXTRA ?? "")
+    .split(path.delimiter)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const result = scanArtifacts(
+    ARTIFACTS,
+    {
+      password: process.env.GSR_STAGING_GATE_PASSWORD ?? "",
+      gateUser: process.env.GSR_STAGING_GATE_USER ?? "",
+    },
+    extra,
+  );
+  console.log(formatScan(result));
+  if (result.passwordHits > 0 || result.gateUserHits > 0 || result.basicAuthHeaders > 0) {
+    throw new Error("Artifact scan failed: a gate credential or an Authorization header is in the artifacts (counts above).");
+  }
+}
