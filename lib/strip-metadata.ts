@@ -60,6 +60,9 @@ export async function stripContainerMetadata(bytes: Uint8Array): Promise<Uint8Ar
       "-1",
       "-fflags",
       "+bitexact",
+      // Move the moov atom in front of mdat so players can start before the whole file arrives.
+      "-movflags",
+      "+faststart",
       output,
     ]);
     if (code !== 0) return null;
