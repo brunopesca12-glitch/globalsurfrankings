@@ -104,6 +104,10 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
                 {themeBySlug(entry.theme.slug)?.name ?? entry.theme.name}
               </Link>
               <span className="text-ink/60"> · {CATEGORY_LABEL[entry.category]}</span>
+              {" · "}
+              <Link href={`/videos/${entry.id}`} className="text-ocean underline" data-testid="athlete-watch">
+                Watch wave
+              </Link>
             </li>
           ))
         )}

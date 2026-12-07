@@ -74,6 +74,8 @@ export type RankingRow = {
   results: number;
   /** False while the athlete is under 18. The nickname still ranks. */
   publicProfile: boolean;
+  /** The athlete's best-placed wave in this ranking, for its clip. Null when the profile is private. */
+  clipEntryId: string | null;
 };
 
 export function pointsForAthlete(
@@ -116,7 +118,8 @@ export async function getSeasonRankings() {
   }
 
   const scored = new Map<string, SeasonScoreInput[]>();
-  const identity = new Map<string, Omit<RankingRow, "points" | "results">>();
+  const identity = new Map<string, Omit<RankingRow, "points" | "results" | "clipEntryId">>();
+  const bestWave = new Map<string, { entryId: string; place: number }>();
   for (const entry of visible) {
     if (!entry.placement) continue;
     const contestKey = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
@@ -130,6 +133,11 @@ export async function getSeasonRankings() {
       points: placementPoints(entry.placement.place, entrants),
     });
     scored.set(contestKey, list);
+    const waveKey = `${contestKey}:${entry.athleteId}`;
+    const best = bestWave.get(waveKey);
+    if (!best || entry.placement.place < best.place) {
+      bestWave.set(waveKey, { entryId: entry.id, place: entry.placement.place });
+    }
     if (!identity.has(entry.athleteId)) {
       identity.set(entry.athleteId, {
         athleteId: entry.athleteId,
@@ -155,7 +163,8 @@ export async function getSeasonRankings() {
     for (const [athleteId, total] of seasonRankingTotals(rows)) {
       const row = identity.get(athleteId);
       if (!row) continue;
-      bucket.set(athleteId, { ...row, points: total.points, results: total.results });
+      const clipEntryId = row.publicProfile ? (bestWave.get(`${editionKey}:${athleteId}`)?.entryId ?? null) : null;
+      bucket.set(athleteId, { ...row, points: total.points, results: total.results, clipEntryId });
     }
     editions.set(editionKey, bucket);
   }

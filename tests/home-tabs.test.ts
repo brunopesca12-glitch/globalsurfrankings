@@ -31,6 +31,7 @@ function row(name: string, points: number): RankingRow {
     points,
     results: 1,
     publicProfile: false,
+    clipEntryId: null,
   };
 }
 

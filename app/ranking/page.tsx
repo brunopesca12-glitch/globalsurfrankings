@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
+import { WaveClip } from "@/components/WaveClip";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip, ViewSwitch } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
@@ -96,13 +98,36 @@ export default async function RankingPage({
           : rows.map((row, index) => (
               <li key={row.athleteId} className="flex items-center gap-3 rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-3 md:gap-6 md:p-4">
                 <span className="w-8 text-center font-serif text-2xl text-[#59636a] md:text-[32px]">{index + 1}</span>
-                <span className="aspect-video w-[124px] shrink-0 rounded-md bg-[#d9dde0] md:w-[220px]" />
+                {row.clipEntryId ? (
+                  <span className="relative aspect-video w-[124px] shrink-0 overflow-hidden rounded-md bg-ocean md:w-[220px]">
+                    <WaveClip
+                      className="h-full w-full object-cover"
+                      data-testid="ranking-clip"
+                      controls
+                      muted
+                      playsInline
+                      preload="metadata"
+                      hold
+                      src={`/media/entries/${row.clipEntryId}`}
+                    />
+                  </span>
+                ) : (
+                  <span className="aspect-video w-[124px] shrink-0 rounded-md bg-[#d9dde0] md:w-[220px]" />
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="block font-serif text-xl leading-tight md:text-[26px]">
                     <BoardName name={row.displayName} slug={row.slug} publicProfile={row.publicProfile} />
                   </span>
                   <span className="text-[13px] text-[#59636a] md:text-sm">
                     {themeName} · {divisionName}
+                    {row.clipEntryId ? (
+                      <>
+                        {" · "}
+                        <Link href={`/videos/${row.clipEntryId}`} className="text-ocean underline" data-testid="ranking-watch">
+                          {locale === "pt" ? "Ver onda" : "Watch wave"}
+                        </Link>
+                      </>
+                    ) : null}
                   </span>
                 </span>
                 <span className="text-right">
