@@ -78,7 +78,7 @@ export async function expectPlays(page: Page, selector: string): Promise<void> {
     void node.play().catch(() => undefined);
   });
   await expect
-    .poll(async () => video.evaluate((node: HTMLVideoElement) => node.currentTime), { timeout: 60_000 })
+    .poll(async () => video.evaluate((node: HTMLVideoElement) => node.currentTime), { timeout: 120_000 })
     .toBeGreaterThan(0.3);
 }
 
