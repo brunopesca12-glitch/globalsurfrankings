@@ -73,6 +73,7 @@ export async function expectPlays(page: Page, selector: string): Promise<void> {
   const video = page.locator(selector).first();
   await expect(video).toBeVisible();
   if (LOCAL_NO_BLOB) return;
+  const playAt = Date.now();
   await video.evaluate((node: HTMLVideoElement) => {
     node.muted = true;
     void node.play().catch(() => undefined);
@@ -80,6 +81,9 @@ export async function expectPlays(page: Page, selector: string): Promise<void> {
   await expect
     .poll(async () => video.evaluate((node: HTMLVideoElement) => node.currentTime), { timeout: 120_000 })
     .toBeGreaterThan(0.3);
+  // Time from play() to the first moving frame, and the clip's media path (query stripped).
+  const src = (await video.getAttribute("src")) ?? "";
+  appendTiming({ kind: "time-to-first-frame", ms: Date.now() - playAt, page: new URL(page.url()).pathname, media: src.split("?")[0] });
 }
 
 export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "en"): Promise<void> {
@@ -101,12 +105,22 @@ export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "
 }
 
 export async function signIn(page: Page, surfer: Surfer): Promise<void> {
+  const started = Date.now();
   await page.goto("/sign-in");
+  const pageMs = Date.now() - started;
+  const submitAt = Date.now();
   await page.waitForLoadState("networkidle");
   await page.locator('input[name="email"]').fill(surfer.email);
   await page.locator('input[name="password"]').fill(surfer.password);
   await page.locator('main form button[type="submit"]').first().click();
   await page.waitForURL((url) => !/\/sign-in/.test(url.pathname), { timeout: 120_000 });
+  // Response times for the report: /sign-in load, and submit → landed (no credentials recorded).
+  appendTiming({ kind: "sign-in", pageMs, submitMs: Date.now() - submitAt, landed: new URL(page.url()).pathname });
+}
+
+export function appendTiming(row: Record<string, unknown>): void {
+  mkdirSync(ARTIFACTS, { recursive: true });
+  appendFileSync(path.join(ARTIFACTS, "timings.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`);
 }
 
 /** Clicks a header control; on a phone it sits in the "Menu" sheet. */
