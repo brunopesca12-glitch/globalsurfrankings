@@ -35,7 +35,9 @@ export default defineConfig({
   retries: 0,
   timeout: 6 * 60_000,
   expect: { timeout: 20_000 },
-  reporter: [["list"], ["json", { outputFile: path.join(artifacts, "results.json") }]],
+  // No JSON reporter: it serialises config.use, httpCredentials included, so the gate password would
+  // land in the artifacts (found 07/12 in ad-hoc --reporter=json output; count 16). JUnit has no config.
+  reporter: [["list"], ["junit", { outputFile: path.join(artifacts, "results.xml") }]],
   use: {
     baseURL,
     httpCredentials: gatePassword ? { username: gateUser, password: gatePassword, send: "always" } : undefined,
