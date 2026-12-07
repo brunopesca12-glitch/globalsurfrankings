@@ -221,7 +221,9 @@ async function sessionActive(page: Page): Promise<boolean> {
 }
 
 async function assertSignedOut(page: Page): Promise<void> {
-  await page.goto("/my-waves", { timeout: 60_000 });
+  // domcontentloaded: the redirect to /sign-in is what matters, not the media on the page
+  // (run I1: waiting for "load" on /my-waves timed out after 60 s).
+  await page.goto("/my-waves", { timeout: 60_000, waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/sign-in/, { timeout: 30_000 });
 }
 
