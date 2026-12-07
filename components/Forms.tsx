@@ -10,6 +10,7 @@ import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
+import { PART_STALL_MS, sendsPartsAsBlobs, uploadInBlobParts } from "@/lib/blob-part-upload";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   classifyUploadFailure,
@@ -505,31 +506,49 @@ export function EntryForm({
     abortRef.current = controller;
     const generation = ++uploadGen.current;
     stallRef.current?.stop();
+    // WebKit cannot send the SDK's streamed parts (lib/blob-part-upload.ts); it sends Blob parts.
+    const blobParts = sendsPartsAsBlobs(navigator.userAgent);
     const stall = watchUploadStall({
       onStall: () => {
         if (uploadGen.current !== generation) return;
         controller.abort();
         failUpload("stall");
       },
+      stallMs: blobParts ? PART_STALL_MS : undefined,
     });
     stallRef.current = stall;
 
     try {
-      const { upload } = await import("@vercel/blob/client");
+      const client = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
-      const blob = await upload(`waves/${safeName}`, file, {
-        access: ORIGINAL_BLOB_ACCESS,
-        handleUploadUrl: "/api/video-upload",
-        contentType: file.type || "video/mp4",
-        multipart: true,
-        clientPayload: JSON.stringify({ theme }),
-        abortSignal: controller.signal,
-        onUploadProgress: ({ percentage }) => {
-          if (uploadGen.current !== generation) return;
-          setProgress(Math.round(percentage));
-          stall.recordProgress();
-        },
-      });
+      const onProgress = (percentage: number) => {
+        if (uploadGen.current !== generation) return;
+        setProgress(Math.round(percentage));
+        stall.recordProgress();
+      };
+      const blob = blobParts
+        ? await uploadInBlobParts(
+            { fetch: window.fetch.bind(window), createMultipartUploader: client.createMultipartUploader },
+            {
+              file,
+              pathname: `waves/${safeName}`,
+              handleUploadUrl: "/api/video-upload",
+              clientPayload: JSON.stringify({ theme }),
+              access: ORIGINAL_BLOB_ACCESS,
+              contentType: file.type || "video/mp4",
+              signal: controller.signal,
+              onProgress,
+            },
+          )
+        : await client.upload(`waves/${safeName}`, file, {
+            access: ORIGINAL_BLOB_ACCESS,
+            handleUploadUrl: "/api/video-upload",
+            contentType: file.type || "video/mp4",
+            multipart: true,
+            clientPayload: JSON.stringify({ theme }),
+            abortSignal: controller.signal,
+            onUploadProgress: ({ percentage }) => onProgress(percentage),
+          });
       if (uploadGen.current !== generation || controller.signal.aborted) return;
       stall.stop();
       stallRef.current = null;
