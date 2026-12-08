@@ -2,6 +2,7 @@
 
 import { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
+import { watchFloorForEntries } from "@/lib/clip-duration";
 import { clearLegacyWatch, setWatchAllows, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { auth } from "@/lib/auth";
 import { GUEST_DUELS } from "@/lib/calibration";
@@ -108,6 +109,7 @@ export async function voteCalibration(duelId: string, side: "LEFT" | "RIGHT"): P
   }
   const jar = await cookies();
   clearLegacyWatch(jar);
+  const floorMs = await watchFloorForEntries([duel.leftEntryId, duel.rightEntryId]);
   if (
     !setWatchAllows(
       [
@@ -117,6 +119,8 @@ export async function voteCalibration(duelId: string, side: "LEFT" | "RIGHT"): P
       jar.getAll(),
       session.user.id,
       watchSecret(),
+      Date.now(),
+      floorMs,
     )
   ) {
     return { ok: false, sealed: false, correct: null, card: await loadJudgeCard(session.user.id), eye: await signedEye(session.user.id), commitId: null };

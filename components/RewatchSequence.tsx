@@ -17,17 +17,20 @@ export function RewatchSequence({
   clips,
   onPlayed,
   onReady,
+  onLength,
 }: {
   clips: { id: string; src: string; label: string }[];
   onPlayed: (id: string) => void;
   /** First moment this clip really played on screen. */
   onReady?: (id: string) => void;
+  /** The clip's own length in seconds, once its player knows it. */
+  onLength?: (id: string, seconds: number) => void;
 }) {
   if (clips.length === 0) return null;
   return (
     <div className={clips.length > 1 ? "grid grid-cols-2 gap-3" : "grid gap-4"}>
       {clips.map((clip) => (
-        <RewatchClip key={clip.id} clip={clip} onPlayed={onPlayed} onReady={onReady} />
+        <RewatchClip key={clip.id} clip={clip} onPlayed={onPlayed} onReady={onReady} onLength={onLength} />
       ))}
     </div>
   );
@@ -37,10 +40,12 @@ function RewatchClip({
   clip,
   onPlayed,
   onReady,
+  onLength,
 }: {
   clip: { id: string; src: string; label: string };
   onPlayed: (id: string) => void;
   onReady?: (id: string) => void;
+  onLength?: (id: string, seconds: number) => void;
 }) {
   const clock = usePlayClock();
   const started = useRef(false);
@@ -66,6 +71,7 @@ function RewatchClip({
         src={clip.src}
         visibleThreshold={0.5}
         onVisibleChange={clock.onVisibleChange}
+        onLoadedMetadata={(event) => onLength?.(clip.id, event.currentTarget.duration)}
         onTimeUpdate={clock.onTimeUpdate}
         onPause={clock.onBreak}
         onWaiting={clock.onBreak}

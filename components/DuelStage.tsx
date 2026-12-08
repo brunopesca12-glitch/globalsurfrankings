@@ -13,7 +13,7 @@ import type { FeedCard, GuestDuel } from "@/lib/feed";
 import { feedWatchToken } from "@/lib/duel-token";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
-import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
+import { floorMsForDurations } from "@/lib/watch-floor";
 
 const feedShell = "relative flex min-h-[calc(100dvh-5rem)] flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-ink md:pb-0";
 
@@ -50,11 +50,14 @@ function Clip({
   active,
   onDone,
   onFail,
+  onLength,
 }: {
   src: string;
   active: boolean;
   onDone: () => void;
   onFail: () => void;
+  /** The clip's own length in seconds, once the player knows it. */
+  onLength?: (seconds: number) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const done = useRef(onDone);
@@ -96,6 +99,7 @@ function Clip({
       controls={active}
       preload="auto"
       onEnded={() => handOff()}
+      onLoadedMetadata={(event) => onLength?.(event.currentTarget.duration)}
       onTimeUpdate={(event) => handOff(event.currentTarget)}
       onError={() => {
         if (!active) return;
@@ -204,8 +208,13 @@ export function JudgeFeed({
   const [confidence, setConfidence] = useState<{ commitId: string; card: FeedCard } | null>(null);
   const [dwell, setDwell] = useState(false);
   const [failed, setFailed] = useState<"A" | "B" | null>(null);
+  // Each clip's own length, from its player. The floor is the longest clip on the card (10 s until known).
+  const [lengths, setLengths] = useState<{ A: number | null; B: number | null }>({ A: null, B: null });
+  const shownAt = useRef(0);
 
   const token = feedWatchToken(card);
+  const needsB = card.kind === "live" || card.kind === "calibration";
+  const floorMs = floorMsForDurations(needsB ? [lengths.A, lengths.B] : [lengths.A]);
 
   useEffect(() => {
     setShowing("A");
@@ -213,9 +222,15 @@ export function JudgeFeed({
     dispatchNote({ type: "card" });
     setDwell(false);
     setFailed(null);
-    const timer = window.setTimeout(() => setDwell(true), WATCH_FLOOR_MS);
-    return () => window.clearTimeout(timer);
+    setLengths({ A: null, B: null });
+    shownAt.current = Date.now();
   }, [token]);
+
+  useEffect(() => {
+    const wait = Math.max(0, shownAt.current + floorMs - Date.now());
+    const timer = window.setTimeout(() => setDwell(true), wait);
+    return () => window.clearTimeout(timer);
+  }, [token, floorMs]);
 
   useEffect(() => {
     if (!note) return;
@@ -328,7 +343,7 @@ export function JudgeFeed({
 
   const leftSrc = card.kind === "seat" ? card.src : card.leftSrc;
   const rightSrc = card.kind === "live" || card.kind === "calibration" ? card.rightSrc : "";
-  // The server opens a vote 10 seconds after the clips are served. It does not wait for the file to end.
+  // The server opens a vote once the longest clip's full length has passed since the clips were served.
   const unlocked = dwell;
 
   return (
@@ -339,6 +354,7 @@ export function JudgeFeed({
           src={leftSrc}
           active={showing === "A"}
           onFail={() => setFailed("A")}
+          onLength={(seconds) => setLengths((prev) => ({ ...prev, A: seconds }))}
           onDone={() => {
             setSeenA(true);
             if (card.kind !== "seat") setShowing("B");
@@ -349,6 +365,7 @@ export function JudgeFeed({
             src={rightSrc}
             active={showing === "B"}
             onFail={() => setFailed("B")}
+            onLength={(seconds) => setLengths((prev) => ({ ...prev, B: seconds }))}
             onDone={() => undefined}
           />
         ) : null}

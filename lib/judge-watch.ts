@@ -156,7 +156,7 @@ export function clipServedAt(
   return readStamp(name, value, secret, now);
 }
 
-/** Both clips served on this ballot, and at least 10 seconds since the later serve. */
+/** Both clips served on this ballot, and the floor (default 10 s; the longest clip when known) since the later serve. */
 export function comparisonWatchAllows(
   drawnEntryId: string,
   probeEntryId: string,
@@ -165,6 +165,7 @@ export function comparisonWatchAllows(
   cookies: readonly WatchCookie[],
   secret: string,
   now = Date.now(),
+  floorMs: number = WATCH_FLOOR_MS,
 ): boolean {
   return setWatchAllows(
     [
@@ -175,12 +176,14 @@ export function comparisonWatchAllows(
     userId,
     secret,
     now,
+    floorMs,
   );
 }
 
 /**
- * Milliseconds still to wait for the 10 s floor. 0 when every clip was served
+ * Milliseconds still to wait for the floor. 0 when every clip was served
  * and the floor has passed. If a clip was not served, the full floor remains.
+ * `floorMs` is the longest clip in the set (lib/clip-duration.ts); it defaults to 10 s.
  */
 export function watchFloorRemainingMs(
   pairs: readonly { ballotId: string; entryId: string }[],
@@ -188,27 +191,29 @@ export function watchFloorRemainingMs(
   userId: string,
   secret: string,
   now = Date.now(),
+  floorMs: number = WATCH_FLOOR_MS,
 ): number {
-  if (!secret || pairs.length === 0) return WATCH_FLOOR_MS;
+  if (!secret || pairs.length === 0) return floorMs;
   const times: number[] = [];
   for (const pair of pairs) {
     const at = clipServedAt(cookies, userId, pair.ballotId, pair.entryId, secret, now);
-    if (at == null) return WATCH_FLOOR_MS;
+    if (at == null) return floorMs;
     times.push(at);
   }
   const elapsed = now - Math.max(...times);
-  return elapsed >= WATCH_FLOOR_MS ? 0 : WATCH_FLOOR_MS - elapsed;
+  return elapsed >= floorMs ? 0 : floorMs - elapsed;
 }
 
-/** Every pair was served to this judge, and 10 seconds have passed since the latest serve. */
+/** Every pair was served to this judge, and the floor has passed since the latest serve. */
 export function setWatchAllows(
   pairs: readonly { ballotId: string; entryId: string }[],
   cookies: readonly WatchCookie[],
   userId: string,
   secret: string,
   now = Date.now(),
+  floorMs: number = WATCH_FLOOR_MS,
 ): boolean {
-  return watchFloorRemainingMs(pairs, cookies, userId, secret, now) === 0;
+  return watchFloorRemainingMs(pairs, cookies, userId, secret, now, floorMs) === 0;
 }
 
 export function entryIdFromWatchSrc(src: string): string | null {

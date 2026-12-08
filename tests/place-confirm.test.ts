@@ -59,9 +59,9 @@ describe("confirm countdown (10 s floor stays, and is visible)", () => {
 
   it("shows a live 'Watch X more s' and the reason while the floor runs", () => {
     const en = confirmGate({ ...base, secondsLeft: 7 }, "en");
-    expect(en).toEqual({ disabled: true, label: "Watch 7 more s", reason: "You must watch at least 10 s before confirming." });
+    expect(en).toEqual({ disabled: true, label: "Watch 7 more s", reason: "You must watch the whole clip (10 s, the longest wave on screen) before confirming." });
     const pt = confirmGate({ ...base, secondsLeft: 3, confirmLabel: "Confirmar este lugar" }, "pt");
-    expect(pt).toEqual({ disabled: true, label: "Assista mais 3 s", reason: "Você precisa assistir pelo menos 10 s antes de confirmar." });
+    expect(pt).toEqual({ disabled: true, label: "Assista mais 3 s", reason: "Você precisa assistir ao clipe inteiro (10 s, a onda mais longa na tela) antes de confirmar." });
   });
 
   it("opens the button only when every clip was played and the floor passed", () => {
@@ -99,7 +99,7 @@ describe("no-neighbor floor starts from the clip serve, not page mount", () => {
     expect(secondsLeft(floorFromRemaining(10_000, now), now)).toBe(10);
     expect(secondsLeft(floorFromRemaining(0, now), now)).toBe(0);
     const en = confirmGate({ ...base, secondsLeft: secondsLeft(floorFromRemaining(4_000, now), now) }, "en");
-    expect(en).toEqual({ disabled: true, label: "Watch 4 more s", reason: "You must watch at least 10 s before confirming." });
+    expect(en).toEqual({ disabled: true, label: "Watch 4 more s", reason: "You must watch the whole clip (10 s, the longest wave on screen) before confirming." });
     const pt = confirmGate({ ...base, secondsLeft: 2, confirmLabel: "Confirmar este lugar" }, "pt");
     expect(pt.label).toBe("Assista mais 2 s");
   });
@@ -128,7 +128,7 @@ describe("no-neighbor floor starts from the clip serve, not page mount", () => {
     expect(board).not.toContain("onLoadedData={noteIncomingReady}");
     expect(board).not.toContain("onPlaying={noteIncomingReady}");
     expect(board).toContain("alignedFloorFrom(neighborFloorFrom, serverFloorFrom)");
-    expect(board).toContain("floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at)");
+    expect(board).toContain("floorFromRemaining(state.remainingMs ?? floor, at, floor)");
     expect(board).toContain("newWaveCounting: incomingCounting");
     // The new wave stays visible: sticky under the header, no scroll that hides it.
     expect(board).toContain("sticky");
@@ -167,7 +167,7 @@ describe("countdown follows real playback", () => {
     expect(en.reason).toBe("The count only moves while the new wave is playing on screen. Keep it playing.");
     const pt = confirmGate({ ...base, secondsLeft: 6, newWaveCounting: false }, "pt");
     expect(pt.reason).toBe("A contagem só anda enquanto a onda nova está tocando na tela. Deixe-a tocando.");
-    expect(confirmGate({ ...base, secondsLeft: 6 }, "en").reason).toBe("You must watch at least 10 s before confirming.");
+    expect(confirmGate({ ...base, secondsLeft: 6 }, "en").reason).toBe("You must watch the whole clip (10 s, the longest wave on screen) before confirming.");
   });
 });
 
@@ -186,8 +186,8 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
       expect(placeErrorMessage(code, "en")).not.toBe(placeErrorMessage(code, "pt"));
       expect(placeErrorMessage(code, "en").length).toBeGreaterThan(10);
     }
-    expect(placeErrorMessage("watch", "en")).toBe("Watch the clip for 10 seconds, then confirm this place.");
-    expect(placeErrorMessage("watch", "pt")).toBe("Assista o clipe por 10 segundos e depois confirme este lugar.");
+    expect(placeErrorMessage("watch", "en")).toBe("Watch the whole clip, the longest wave on screen, then confirm this place.");
+    expect(placeErrorMessage("watch", "pt")).toBe("Assista ao clipe inteiro, a onda mais longa na tela, e depois confirme este lugar.");
   });
 
   it("the state action catches every failure and returns a message instead of throwing", () => {

@@ -12,6 +12,7 @@ import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
+import { watchFloorForEntries } from "@/lib/clip-duration";
 import { comparisonWatchAllows, entryIdFromWatchSrc, rankWatchBallotId, setWatchAllows, watchFloorRemainingMs, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
@@ -647,7 +648,8 @@ export async function applyBallotComparison(
       if (probe.kind !== "probe") return "rejected";
       const probeEntryId = ballot.boardEntryIds[probe.index];
       if (!probeEntryId) return "rejected";
-      if (!comparisonWatchAllows(ballot.entryId, probeEntryId, ballot.id, userId, cookies, watchSecret(), now)) return "rejected";
+      const floorMs = await watchFloorForEntries([ballot.entryId, probeEntryId]);
+      if (!comparisonWatchAllows(ballot.entryId, probeEntryId, ballot.id, userId, cookies, watchSecret(), now, floorMs)) return "rejected";
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
@@ -702,7 +704,8 @@ export async function sealFinishedBallot(
       if (!sealWeekOpen(ballot.entry, new Date(now))) return "closed";
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
-      if (!setWatchAllows([{ ballotId: ballot.id, entryId: ballot.entryId }], cookies, userId, watchSecret(), now)) return "rejected";
+      const seatFloorMs = await watchFloorForEntries([ballot.entryId]);
+      if (!setWatchAllows([{ ballotId: ballot.id, entryId: ballot.entryId }], cookies, userId, watchSecret(), now, seatFloorMs)) return "rejected";
       const updated = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: { status: "SEALED", place: probe.index + 1, sealedAt: new Date() },
@@ -848,7 +851,9 @@ async function placeOnStackOnce(
         place,
       );
       if (!pairs || !next) return { outcome: "rejected" };
-      const remainingMs = watchFloorRemainingMs(pairs, cookies, userId, watchSecret(), now);
+      // The floor is the longest clip the judge must compare: the new wave and its neighbours.
+      const floorMs = await watchFloorForEntries(pairs.map((pair) => pair.entryId));
+      const remainingMs = watchFloorRemainingMs(pairs, cookies, userId, watchSecret(), now, floorMs);
       if (remainingMs > 0) return { outcome: "early", remainingMs };
       const stamped = new Date();
       for (let index = 0; index < next.length; index += 1) {
@@ -1236,7 +1241,9 @@ export async function saveRankingOrder(
     return { ballotId: rankWatchBallotId(card.key, ballotId), entryId };
   });
   if (pairs.some((pair) => !pair)) return "rejected";
-  if (!setWatchAllows(pairs as { ballotId: string; entryId: string }[], cookies, userId, watchSecret(), now)) return "rejected";
+  const rankPairs = pairs as { ballotId: string; entryId: string }[];
+  const rankFloorMs = await watchFloorForEntries(rankPairs.map((pair) => pair.entryId));
+  if (!setWatchAllows(rankPairs, cookies, userId, watchSecret(), now, rankFloorMs)) return "rejected";
   const expected = new Set(session.cards.filter((card) => card.key.startsWith("b:")).map((card) => card.key.slice(2)));
   const peers = new Set(session.cards.filter((card) => card.key.startsWith("p:")).map((card) => card.key.slice(2)));
   const submitted = order.filter((token) => token.kind === "ballot");
