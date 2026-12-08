@@ -171,6 +171,9 @@ const en = {
   leftMany: "waves left to place.",
   judging: "You're placing:",
   alreadyPosted: "If the new wave was already posted somewhere, tell us. This does not name the surfer.",
+  /** Judge link warning at the judging entry (Bruno t625u via Kai 19:00). No new enforcement: the text says what the system does. */
+  tiesWarning:
+    "Ties: the system only keeps your own waves, and the modality and division you entered this season, off your screen. It does not know family, sponsorship or employment ties. Declare any tie to privacy@gsr.surf (subject 'Ties') before you judge. Violating this means a ban.",
   yourComparisons: "Your list",
   yourRecord: "Your record",
   backWeek: "Back to this week",
@@ -534,6 +537,8 @@ const pt: typeof en = {
   leftMany: "ondas faltando para colocar.",
   judging: "Você está colocando:",
   alreadyPosted: "Se a onda nova já foi publicada em algum lugar, avise. Isso não nomeia o surfista.",
+  tiesWarning:
+    "Vínculos: o sistema só tira da sua tela as suas ondas e a modalidade e divisão em que você se inscreveu nesta temporada. Ele não conhece vínculos de família, patrocínio ou emprego. Declare qualquer vínculo a privacy@gsr.surf (assunto 'Ties') antes de julgar. Violar isso significa banimento.",
   yourComparisons: "Sua lista",
   yourRecord: "Seu registro",
   backWeek: "Voltar a esta semana",

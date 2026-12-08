@@ -58,7 +58,7 @@ export default function JudgesPage() {
           <p>
             A judge is independent. A judge&apos;s score comes from how close their list is to Monday&apos;s result and from known-answer waves they insert — never from which way one placement went.
           </p>
-          <p>The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse.</p>
+          <p>The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. Judging the wave of someone you have such a tie with, without declaring it, means a ban. You judge what is presented and do not recuse.</p>
         </div>
       </section>
 
