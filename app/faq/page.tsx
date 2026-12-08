@@ -118,7 +118,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What conduct is expected?",
-        a: "Insert each wave you are shown into your own list. A judge must watch at least 10 seconds before confirming a place; until then, the confirm button counts down the seconds left. Do not use the list to find out who rode them. Do not share an account. A report that a wave was already published is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
+        a: "Insert each wave you are shown into your own list. A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left. Do not use the list to find out who rode them. Do not share an account. A report that a wave was already published is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
       },
     ],
   },

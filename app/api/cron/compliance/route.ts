@@ -1,9 +1,16 @@
-import { list } from "@vercel/blob";
 import { prisma } from "@/lib/db";
 import { cronAuthorized } from "@/lib/monday";
 import { eraseAccount } from "@/lib/erasure";
 import { OUTBOX_TTL_MS, abandonedUploadAgeMs } from "@/lib/cleanup";
-import { BlobDeleteError, deletePrivateBlob, listBlobPages, orphanedEntryBlobPaths, recordBlobDeleteFailure } from "@/lib/blob-object";
+import {
+  BlobDeleteError,
+  abandonedWaveBlobPaths,
+  blobReferencePath,
+  deletePrivateBlob,
+  listBlobPages,
+  orphanedEntryBlobPaths,
+  recordBlobDeleteFailure,
+} from "@/lib/blob-object";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
@@ -38,21 +45,22 @@ export async function GET(request: Request) {
   }
 
   let blobs = 0;
-  const blobToken = blobReadWriteToken();
-  if (blobToken) {
-    // Private originals only. The URL was never public. This deletes abandoned files after 24 hours.
-    const stored = await list({ prefix: "waves/", token: blobToken });
-    for (const blob of stored.blobs) {
-      if (!abandonedUploadAgeMs(blob.uploadedAt, now)) continue;
-      const outcome = await deletePrivateBlob(blob.pathname || blob.url);
-      if (outcome === "deleted" || outcome === "missing") blobs += 1;
-      else recordBlobDeleteFailure(blob.pathname || blob.url);
-    }
+  if (blobReadWriteToken()) {
+    // Build the reference set first: a blob used by an EntryMedia or PrivateFootage row
+    // (or an Entry video URL) is never deleted, whatever folder it is in.
     const media = await prisma.entryMedia.findMany({ select: { blobPath: true } });
     const footage = await prisma.privateFootage.findMany({ select: { blobPath: true } });
+    const entries = await prisma.entry.findMany({ select: { videoUrl: true } });
     const referenced = new Set<string>();
-    for (const row of [...media, ...footage]) {
-      if (row.blobPath) referenced.add(row.blobPath);
+    for (const ref of [...media.map((r) => r.blobPath), ...footage.map((r) => r.blobPath), ...entries.map((r) => r.videoUrl)]) {
+      const pathname = blobReferencePath(ref);
+      if (pathname) referenced.add(pathname);
+    }
+    // Private originals only. The URL was never public. Unreferenced intake is deleted after 24 hours.
+    for (const pathname of abandonedWaveBlobPaths(await listBlobPages("waves/"), referenced, now)) {
+      const outcome = await deletePrivateBlob(pathname);
+      if (outcome === "deleted" || outcome === "missing") blobs += 1;
+      else recordBlobDeleteFailure(pathname);
     }
     for (const pathname of orphanedEntryBlobPaths(await listBlobPages("entries/"), referenced, now)) {
       const outcome = await deletePrivateBlob(pathname);

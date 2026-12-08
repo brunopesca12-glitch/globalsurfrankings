@@ -291,6 +291,7 @@ describe("vision provider", () => {
       stillRiding: "unknown",
       direction: "unknown",
       offWater: "unknown",
+      sceneChange: "unknown",
       confidence: 0.91,
     });
     expect(parseObservation("{")).toBeNull();

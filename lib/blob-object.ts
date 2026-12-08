@@ -86,6 +86,49 @@ export function orphanedEntryBlobPaths(
   return paths;
 }
 
+/** Pathname of a stored reference (a bare pathname or a Blob URL), without a leading slash or query. */
+export function blobReferencePath(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  let value = ref.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      value = new URL(value).pathname;
+    } catch {
+      return null;
+    }
+  }
+  value = (value.split("?")[0] ?? "").replace(/^\/+/, "");
+  try {
+    value = decodeURIComponent(value);
+  } catch {
+    // keep the raw pathname
+  }
+  return value || null;
+}
+
+/**
+ * `waves/` intake older than the abandoned-upload window that nothing references.
+ * Pure: it does not delete. A blob referenced by an EntryMedia or PrivateFootage row
+ * (or an Entry URL) is never returned, so a wave in a ranking, ballot or season stays.
+ */
+export function abandonedWaveBlobPaths(
+  blobs: readonly ListedBlob[],
+  referenced: ReadonlySet<string>,
+  now: Date,
+  maxAgeMs?: number,
+): string[] {
+  const paths: string[] = [];
+  for (const blob of blobs) {
+    const pathname = blob.pathname.replace(/^\/+/, "");
+    if (!pathname.startsWith("waves/")) continue;
+    if (referenced.has(pathname)) continue;
+    if (!abandonedUploadAgeMs(blob.uploadedAt, now, maxAgeMs)) continue;
+    paths.push(pathname);
+  }
+  return paths;
+}
+
 export async function listBlobPages(prefix: string): Promise<ListedBlob[]> {
   const token = blobReadWriteToken();
   if (!token) return [];
