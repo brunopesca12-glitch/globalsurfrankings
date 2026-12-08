@@ -31,6 +31,7 @@ import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
+import type { DenseHashes } from "@/lib/wave-match";
 import { clipTooLong, clipTooLongMessage } from "@/lib/clip-length";
 import { OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
 import { externalVisionBlocked, waveVisionFromEnv } from "@/lib/vision";
@@ -317,6 +318,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if ("error" in intake) return stop(intake.error);
 
   let frameHashes: string[] | null = intake.readable ? [] : null;
+  let dense: DenseHashes | null = null;
   let jpegs: Buffer[] = [];
   let probeText = "";
   let clipDuration: number | null = null;
@@ -326,6 +328,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       const sampled = await sampleFrames(intake.bytes);
       phase.frames = Date.now() - t;
       frameHashes = sampled.hashes;
+      dense = sampled.dense;
       jpegs = sampled.jpegs;
       probeText = sampled.probeText;
       clipDuration = sampled.duration;
@@ -394,6 +397,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       contentSha256,
       publicSha256,
       frameHashes,
+      dense,
       readable: true,
       known,
       observation,
@@ -447,6 +451,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
           contentSha256,
           publicSha256,
           frameHashes,
+          dense,
           readable: intake.readable,
           known,
           observation,
@@ -561,7 +566,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
         return { error: quotaMessage(locale === "pt" ? catalogue.namePt : theme.name, locale) };
       }
       return {
-        error: say(locale, DUPLICATE_MESSAGE.exact, "Esta onda já está inscrita em outra modalidade."),
+        error: say(locale, DUPLICATE_MESSAGE.exact, "Esta onda já foi inscrita."),
       };
     }
     throw error;

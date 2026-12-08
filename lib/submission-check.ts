@@ -1,4 +1,13 @@
-import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
+import {
+  ALREADY_ENTERED_MESSAGE,
+  DUPLICATE_MESSAGE,
+  UNSURE_REPEAT_NOTE,
+  UNSURE_REPEAT_NOTE_PT,
+  WITHHELD_FOOTAGE_MESSAGE,
+  findDuplicate,
+  type KnownWave,
+} from "@/lib/duplicates";
+import type { DenseHashes } from "@/lib/wave-match";
 import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
 import { judgeModality, MAYBE_CUT_OFF_NOTE, MAYBE_OFF_WATER_NOTE, type WaveObservation } from "@/lib/modality";
 
@@ -50,6 +59,8 @@ export function decideSubmission(input: {
   contentSha256: string | null;
   publicSha256?: string | null;
   frameHashes: readonly string[] | null;
+  /** Every frame, both orientations. Matched against the stored waves in any modality. */
+  dense?: DenseHashes | null;
   readable: boolean;
   known: readonly KnownWave[];
   observation: WaveObservation | null;
@@ -69,10 +80,11 @@ export function decideSubmission(input: {
     contentSha256: input.contentSha256,
     publicSha256: input.publicSha256,
     frameHashes: input.frameHashes,
+    dense: input.dense,
     videoUrl: input.videoUrl,
     known: input.known,
   });
-  if (duplicate) {
+  if (duplicate && duplicate.kind !== "unsure") {
     if (duplicate.kind === "withheld") {
       return { ok: false, error: WITHHELD_FOOTAGE_MESSAGE[input.locale === "pt" ? "pt" : "en"] };
     }
@@ -81,8 +93,8 @@ export function decideSubmission(input: {
       error:
         input.locale === "pt"
           ? {
-              exact: "Esta onda já está inscrita em outra modalidade.",
-              near: "Isto parece uma onda já inscrita em outra modalidade — o mesmo clipe salvo de novo, cortado ou recortado.",
+              exact: ALREADY_ENTERED_MESSAGE.pt,
+              near: ALREADY_ENTERED_MESSAGE.pt,
               link: "Este link já está inscrito em outra modalidade.",
             }[duplicate.kind]
           : DUPLICATE_MESSAGE[duplicate.kind],
@@ -96,6 +108,18 @@ export function decideSubmission(input: {
     attestationText: input.locale === "pt" ? UNPUBLISHED_ATTESTATION_PT : UNPUBLISHED_ATTESTATION,
     reviewPriority: "NORMAL" as ReviewPriorityName,
   };
+
+  // Probably a wave that is already entered, not sure enough to refuse: the desk looks first.
+  if (duplicate?.kind === "unsure") {
+    return {
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNAVAILABLE",
+      modalityNote: UNSURE_REPEAT_NOTE,
+      ...base,
+      reviewPriority: "NORMAL",
+    };
+  }
 
   if (input.minorHold) {
     return {
@@ -184,6 +208,7 @@ export function decideSubmission(input: {
 }
 
 const NOTE_PT: Record<string, string> = {
+  [UNSURE_REPEAT_NOTE]: UNSURE_REPEAT_NOTE_PT,
   [LINK_NOTE]:
     "Este link não pôde ser aberto como arquivo de vídeo, então não foi conferido automaticamente. Entrou, e a mesa vai revisar.",
   [SAMPLE_NOTE]:
