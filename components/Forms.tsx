@@ -449,6 +449,10 @@ export function EntryForm({
   const selected = themes.find((item) => item.slug === theme);
   const modalityUsed = usedSlugs.includes(theme);
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
+  // A refused pool wave offers Pool Ride. The button switches the form and hides that refusal.
+  const [movedFrom, setMovedFrom] = useState<EntryState | null>(null);
+  const goTo = state.goTo && state !== movedFrom ? themes.find((item) => item.slug === state.goTo) : undefined;
+  const shownError = state === movedFrom ? null : state.error;
   const [spot, setSpot] = useState("");
   const [, startTransition] = useTransition();
   const busy = pending || uploading;
@@ -587,9 +591,23 @@ export function EntryForm({
 
   return (
     <form action={action} className="space-y-4" onSubmit={handleSubmit}>
-      <ErrorNote message={localError ?? state.error} />
+      <ErrorNote message={localError ?? shownError} />
+      {!localError && goTo ? (
+        <button
+          type="button"
+          className="border border-ink px-3 py-2 text-sm"
+          data-testid="resubmit-pool-ride"
+          onClick={() => {
+            setTheme(goTo.slug);
+            setEnvironment("POOL");
+            setMovedFrom(state);
+          }}
+        >
+          {locale === "pt" ? `Reenviar em ${goTo.name}` : `Resubmit in ${goTo.name}`}
+        </button>
+      ) : null}
       <input type="hidden" name="locale" value={locale} />
-      {localError || state.error ? null : modalityUsed && selected ? (
+      {localError || shownError ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
           {locale === "pt"
             ? `Você já inscreveu uma onda em ${selected.name} nesta semana.`

@@ -31,7 +31,7 @@ import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
-import type { WaveObservation } from "@/lib/modality";
+import { OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
 import { externalVisionBlocked, waveVisionFromEnv } from "@/lib/vision";
 import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
@@ -42,7 +42,7 @@ import {
 } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
-export type EntryState = { error: string | null };
+export type EntryState = { error: string | null; goTo?: string };
 
 function formLocale(formData: FormData): Locale {
   return formData.get("locale") === "pt" ? "pt" : "en";
@@ -155,7 +155,13 @@ async function discardBlob(url: string | null) {
   }
 }
 
-export async function submitEntry(_prev: EntryState, formData: FormData): Promise<EntryState> {
+export async function submitEntry(prev: EntryState, formData: FormData): Promise<EntryState> {
+  const state = await submitEntryOnce(prev, formData);
+  const goTo = refusalGoTo(state.error);
+  return goTo ? { ...state, goTo } : state;
+}
+
+async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<EntryState> {
   const postedBlob = String(formData.get("blobUrl") ?? "").trim() || null;
   const stop = async (error: string): Promise<EntryState> => {
     await discardBlob(postedBlob);
@@ -284,7 +290,9 @@ export async function submitEntry(_prev: EntryState, formData: FormData): Promis
     return stop(
       decision.code === "QUOTA"
         ? quotaMessage(locale === "pt" ? catalogue.namePt : decision.modalityName, locale)
-        : say(locale, ENTRY_REJECTION[decision.code], {
+        : decision.code === "ENVIRONMENT"
+          ? (environment === "POOL" ? POOL_GOES_IN_POOL_RIDE : OCEAN_NOT_IN_POOL_RIDE)[locale === "pt" ? "pt" : "en"]
+          : say(locale, ENTRY_REJECTION[decision.code], {
             QUOTA: "Uma onda por semana em cada modalidade.",
             THEME_CLOSED: "Este evento fechou. A final já passou.",
             CATEGORY: "Este evento não compõe o ranking da sua categoria.",

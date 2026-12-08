@@ -78,10 +78,10 @@ describe("entry gate", () => {
       modalityName: "Best Tube",
     });
     expect(decideEntry({ ...base, theme: air, existingWeeks: tubeWeek })).toEqual({ ok: true, tollCents: 0 });
+    // Bruno 08/12: a pool wave never enters Best Tube, so the environment refusal comes first.
     expect(decideEntry({ ...base, environment: "POOL", existingWeeks: tubeWeek })).toEqual({
       ok: false,
-      code: "QUOTA",
-      modalityName: "Best Tube",
+      code: "ENVIRONMENT",
     });
     expect(decideEntry({ ...base, theme: pool, environment: "POOL", existingWeeks: tubeWeek })).toEqual({
       ok: true,
@@ -96,7 +96,7 @@ describe("entry gate", () => {
       }),
     ).toEqual({ ok: false, code: "QUOTA", modalityName: pool.name });
     expect(quotaMessage("Best Tube")).toBe("You already entered a wave in Best Tube this week.");
-    expect(decideEntry({ ...base, environment: "POOL", poolTollCents: 2_000 })).toEqual({ ok: true, tollCents: 2_000 });
+    expect(decideEntry({ ...base, theme: pool, environment: "POOL", poolTollCents: 2_000 })).toEqual({ ok: true, tollCents: 2_000 });
   });
 
   it("refuses the wrong category, environment, closed theme, or video", () => {

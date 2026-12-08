@@ -260,13 +260,13 @@ describe("title fit", () => {
     expect(THEMES.map((theme) => theme.slug).sort()).toEqual(Object.keys(cases).sort());
     for (const [slug, row] of Object.entries(cases)) {
       expect(judgeModality(slug, observed(row.fit)).outcome, slug).toBe("fit");
-      expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe("unfit");
+      expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe(slug === "wave-pool" ? "refused" : "unfit");
       expect(judgeModality(slug, observed({ ...row.fit, confidence: 0.4 })).outcome, slug).toBe("uncertain");
     }
     const miss = judgeModality("best-tube", observed({ tube: "no" }));
     expect(miss.note).not.toContain("was not entered");
     expect(miss.note).toContain("desk will review");
-    expect(judgeModality("best-tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("unfit");
+    expect(judgeModality("best-tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("refused");
     expect(judgeModality("biggest-paddle-in", observed({ size: "medium", paddleIn: "yes" })).outcome).toBe("uncertain");
     expect(judgeModality("biggest-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("unfit");
     expect(judgeModality("best-small-wave", observed({ size: "medium" })).outcome).toBe("uncertain");
