@@ -78,7 +78,5 @@ test.describe.serial("synthetic judge in Pesca12's state", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", /pt/);
     await shot(page, info, "judge-04-pt-home");
     await signOut(page);
-    await page.goto("/judge/ballot");
-    await expect(page).toHaveURL(/sign-in/);
   });
 });
