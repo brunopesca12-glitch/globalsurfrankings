@@ -388,9 +388,11 @@ export function PlaceBoard({
         style={desktop ? { top: stickyTop, maxHeight: `calc(100svh - ${stickyTop}px)` } : undefined}
         data-testid="place-left"
       >
-        <p className="text-sm text-ink/70" role="status">
-          {counter}
-        </p>
+        {counter ? (
+          <p className="text-sm text-ink/70" role="status">
+            {counter}
+          </p>
+        ) : null}
         <p className="mt-2 text-sm text-ink/70">{eventLine}</p>
         <h1 className="mt-1 font-serif text-4xl md:text-3xl">{t.listTitle}</h1>
         <p className={`mt-3 text-ink/75 md:mt-1 md:text-sm${desktop && slot != null ? " md:hidden" : ""}`}>{t.listHelp}</p>

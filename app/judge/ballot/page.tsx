@@ -8,7 +8,7 @@ import { FlagWave } from "@/components/FlagWave";
 import { JudgeIntro } from "@/components/JudgeIntro";
 import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
-import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref } from "@/lib/entry-hold";
+import { ballotScreenDutyCounter, hasEntryThisWeek, judgingDutyLine, judgingHoldHref } from "@/lib/entry-hold";
 import { waitingLine } from "@/lib/judge-waiting";
 import { emptyQueueCopy } from "@/lib/insert-list";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, readWeeklyQueue, sealedAtPlace } from "@/lib/judge-queue";
@@ -70,7 +70,11 @@ export default async function BallotPage({
     select: { isoYear: true, isoWeek: true },
   });
   const hasWave = hasEntryThisWeek(waves);
-  const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
+  const counter = ballotScreenDutyCounter(
+    judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale),
+    queue.dutyRemaining,
+    queue.dutyWaived,
+  );
 
   // "Try again" after a save that never answered. The seal may have been recorded: if this
   // ballot is sealed at that place, show the saved screen. If not, it is still open and the
@@ -103,9 +107,11 @@ export default async function BallotPage({
       const c = COMPLETION_COPY[locale];
       return (
         <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16" data-testid="duty-complete">
-          <p className="text-xs uppercase tracking-[0.22em] text-gold" role="status">
-            {counter}
-          </p>
+          {counter ? (
+            <p className="text-xs uppercase tracking-[0.22em] text-gold" role="status">
+              {counter}
+            </p>
+          ) : null}
           <h1 className="mt-2 font-serif text-5xl">{hasWave ? c.waveTitle : c.judgeTitle}</h1>
           <p className="mt-4 text-lg text-ink/75">{hasWave ? c.waveBody : c.judgeBody}</p>
           <div className="mt-8 flex flex-col gap-3">
@@ -138,9 +144,11 @@ export default async function BallotPage({
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-5 py-16">
         <h1 className="font-serif text-5xl">{t.placed}</h1>
-        <p className="mt-4 text-lg text-ink/75" role="status">
-          {counter}
-        </p>
+        {counter ? (
+          <p className="mt-4 text-lg text-ink/75" role="status">
+            {counter}
+          </p>
+        ) : null}
         <p className="mt-4 text-lg text-ink/75">
           {Number.isInteger(place) ? `${t.lastMoved.replace("{place}", String(place))} ` : ""}
           {t.rankingInList}
@@ -242,7 +250,7 @@ function EmptyList({
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
       {saveError}
-      <p role="status">{counter}</p>
+      {counter ? <p role="status">{counter}</p> : null}
       <h1 className="mt-3 font-serif text-5xl">{empty.title}</h1>
       <p className="mt-4 text-lg text-ink/80">{empty.why}</p>
       <p className="mt-4 text-lg text-ink/80">{empty.when}</p>
