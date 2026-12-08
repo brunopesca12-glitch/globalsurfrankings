@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { request as httpsRequest } from "node:https";
 import { randomInt } from "node:crypto";
 import { tmpdir } from "node:os";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
@@ -210,14 +211,33 @@ export async function signOut(page: Page): Promise<void> {
   await assertSignedOut(page);
 }
 
+function nodeGet(url: string, opts: { headers: Record<string, string> }): Promise<{ ok: boolean; status: number; json(): Promise<unknown> }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = httpsRequest({ hostname: u.hostname, path: u.pathname + u.search, method: "GET", headers: opts.headers, timeout: 20_000 }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (c: Buffer) => chunks.push(c));
+      res.on("end", () => {
+        const status = res.statusCode ?? 0;
+        resolve({ ok: status >= 200 && status < 300, status, json: async () => { try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { return null; } } });
+      });
+    });
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
 async function sessionActive(page: Page): Promise<boolean> {
   try {
-    const res = await fetch(new URL("/api/auth/session", page.url()).toString(), {
+    // node:https, not global fetch: inside a Playwright test `fetch` is Playwright's wrapper and
+    // returns something that is not a Response (probe 07/12 21:50: "r.status is not a function"),
+    // which made every check say "still signed in" and let only the /my-waves proof decide.
+    const res = await nodeGet(new URL("/api/auth/session", page.url()).toString(), {
       headers: {
         authorization: `Basic ${Buffer.from(`${process.env.GSR_STAGING_GATE_USER ?? ""}:${process.env.GSR_STAGING_GATE_PASSWORD ?? ""}`).toString("base64")}`,
         cookie: await sessionCookie(page),
       },
-      signal: AbortSignal.timeout(20_000),
     });
     if (!res.ok) return true;
     const body = (await res.json().catch(() => null)) as { user?: unknown } | null;
@@ -298,6 +318,13 @@ export function uploadFileFor(project: string): string {
       "-hide_banner", "-loglevel", "error", "-y",
       "-f", "lavfi",
       "-i", `life=s=1920x1080:r=60:ratio=0.3:mold=6:random_seed=${seed}:life_color=#${colour()}:death_color=#${colour()}:mold_color=#${colour()}`,
+      // Several test clips share the "life" look, and the near-duplicate check refused one (run M2:
+      // "the same clip saved again, trimmed, or cropped"). Add a moving test pattern in a random
+      // corner plus random colours so each clip's picture differs.
+      "-f", "lavfi",
+      "-i", `testsrc2=s=${[320, 480, 640][randomInt(0, 3)]}x${[240, 270, 360][randomInt(0, 3)]}:r=60`,
+      "-filter_complex", `[0:v][1:v]overlay=x=${randomInt(0, 1200)}:y=${randomInt(0, 600)}:shortest=1,hue=h=${randomInt(0, 360)},eq=brightness=${(randomInt(-10, 11) / 100).toFixed(2)}[v]`,
+      "-map", "[v]",
       "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-b:v", "12M", "-maxrate", "16M", "-bufsize", "32M",
       "-pix_fmt", "yuv420p", "-movflags", "+faststart", out,
     ],
