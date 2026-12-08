@@ -3,6 +3,9 @@ import { mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import ffmpegStatic from "ffmpeg-static";
+
+const FFMPEG = process.env.FFMPEG_PATH || (typeof ffmpegStatic === "string" && ffmpegStatic ? ffmpegStatic : "ffmpeg");
 import { isNearDuplicate } from "@/lib/perceptual-hash";
 import { sampleFrames } from "@/lib/video-frames";
 import { REAL_CLIP_FIXTURE, realClipVariantArgs, uploadFileFor } from "./e2e-staging/helpers";
@@ -63,7 +66,7 @@ describe("e2e upload fixture: flipped real clip, varied per run", () => {
     const files: string[] = [];
     for (let seed = 1; seed <= 6; seed += 1) {
       const out = path.join(dir, `v${seed}.mp4`);
-      execFileSync("ffmpeg", realClipVariantArgs(out, seeded(seed * 7919)), { stdio: "ignore" });
+      execFileSync(FFMPEG, realClipVariantArgs(out, seeded(seed * 7919)), { stdio: "ignore" });
       files.push(out);
     }
     const master = await hashesOf(REAL_CLIP_FIXTURE);

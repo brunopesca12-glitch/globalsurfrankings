@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import ffmpegStatic from "ffmpeg-static";
 import { request as httpsRequest } from "node:https";
 import { randomInt } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -358,6 +359,8 @@ export function uploadFileFor(project: string): string {
   if (process.env.GSR_E2E_UPLOAD_FILE) return process.env.GSR_E2E_UPLOAD_FILE;
   const seed = randomInt(1, 2 ** 31 - 1);
   const out = path.join(tmpdir(), `gsr-e2e-upload-${project.replace(/[^a-z0-9]/gi, "")}-${seed}.mp4`);
-  execFileSync("ffmpeg", realClipVariantArgs(out), { stdio: "ignore" });
+  // CI runners have no system ffmpeg; ffmpeg-static ships the binary the app itself uses.
+  const ffmpeg = process.env.FFMPEG_PATH || (typeof ffmpegStatic === "string" && ffmpegStatic ? ffmpegStatic : "ffmpeg");
+  execFileSync(ffmpeg, realClipVariantArgs(out), { stdio: "ignore" });
   return out;
 }
