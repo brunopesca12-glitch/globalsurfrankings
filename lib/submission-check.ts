@@ -1,6 +1,6 @@
 import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
 import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
-import { judgeModality, OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, type WaveObservation } from "@/lib/modality";
+import { CUT_OFF_WAVE, judgeModality, MAYBE_CUT_OFF_NOTE, OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, type WaveObservation } from "@/lib/modality";
 
 /** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
 export const UNPUBLISHED_ATTESTATION = DECLARATION_EN;
@@ -151,7 +151,12 @@ export function decideSubmission(input: {
   const modality = judgeModality(input.themeSlug, input.observation);
   if (modality.outcome === "refused") {
     const pt = input.locale === "pt";
-    const text = modality.note === POOL_GOES_IN_POOL_RIDE.en ? POOL_GOES_IN_POOL_RIDE : OCEAN_NOT_IN_POOL_RIDE;
+    const text =
+      modality.note === POOL_GOES_IN_POOL_RIDE.en
+        ? POOL_GOES_IN_POOL_RIDE
+        : modality.note === CUT_OFF_WAVE.en
+          ? CUT_OFF_WAVE
+          : OCEAN_NOT_IN_POOL_RIDE;
     return { ok: false, error: pt ? text.pt : text.en, ...(modality.goTo ? { goTo: modality.goTo } : {}) };
   }
   if (modality.outcome === "unfit") {
@@ -195,6 +200,8 @@ const NOTE_PT: Record<string, string> = {
     "Isto parece uma onda de oceano. Pool Ride recebe ondas surfadas numa piscina. Entrou, e a mesa vai revisar.",
   "We could not see a pool wave. It is in Pool Ride, and the desk will review it.":
     "Não deu para ver uma onda de piscina. Entrou em Pool Ride, e a mesa vai revisar.",
+  [MAYBE_CUT_OFF_NOTE]:
+    "O último instante deste clipe ainda parece mostrar a onda em andamento. Entrou, e a mesa vai conferir se a onda está completa.",
   "No tube shows in this clip, so it may not fit Best Tube.":
     "Não aparece um tubo neste clipe, então pode não caber em Melhor Tubo.",
   "No aerial shows in this clip, so it may not fit Best Aerial.":
