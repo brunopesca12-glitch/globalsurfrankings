@@ -1,0 +1,80 @@
+import { editionLine } from "@/lib/panel";
+
+/**
+ * The GSR envelope (Constitution Art. 32): opening card, the wave with the GSR mark and a lower third,
+ * closing card. It is rendered off the platform and stored next to the original, never over it.
+ * Judges always see the raw original; the envelope is for the public pages and downloads.
+ */
+export const ENVELOPED_PREFIX = "enveloped/";
+
+/** Art. 32 timings used by the renderer, in seconds. */
+export const ENVELOPE_TIMING = { introS: 1.0, outroS: 1.5, crossfadeS: 0.3, lowerThirdInS: 0.6, lowerThirdOutS: 4.4 } as const;
+
+/** Only a path under enveloped/ is served as an envelope. waves/ and entries/ stay the originals. */
+export function isEnvelopedPath(path: string | null | undefined): path is string {
+  if (typeof path !== "string") return false;
+  if (!path.startsWith(ENVELOPED_PREFIX)) return false;
+  if (path.includes("..") || path.includes("//") || path.includes("\\")) return false;
+  return /^enveloped\/[A-Za-z0-9._-]+\.mp4$/.test(path);
+}
+
+export type EnvelopeCaptionInput = {
+  themeName: string;
+  category: string;
+  sex: string;
+  displayName: string;
+  spot: string | null;
+};
+
+export type EnvelopeCaption = {
+  /** Opening card: modality · division. */
+  title: string;
+  /** Line 1: modality · division, upper case. */
+  tag: string;
+  /** Line 2: the athlete's display name, as stored. */
+  name: string;
+  /** Line 3: where the wave was surfed, as entered at submission. Empty when none was stored. */
+  spot: string;
+};
+
+/** Lower-third lines for one entry, built only from its database row. */
+export function envelopeCaption(input: EnvelopeCaptionInput): EnvelopeCaption {
+  const title = `${input.themeName} · ${editionLine(input.category, input.sex)}`;
+  return { title, tag: title.toUpperCase(), name: input.displayName.trim(), spot: (input.spot ?? "").trim() };
+}
+
+/** File name offered by the download button. */
+export function envelopeDownloadName(slug: string, entryId: string): string {
+  const clean = (value: string) => value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+  return `gsr-${clean(slug) || "wave"}-${clean(entryId)}.mp4`;
+}
+
+export function envelopedMediaHref(entryId: string, download = false): string {
+  return `/media/entries/${encodeURIComponent(entryId)}/enveloped${download ? "?download=1" : ""}`;
+}
+
+/** "Where the wave was surfed" — the wave's spot, not where the athlete is from. */
+export const SPOT_MAX_LENGTH = 80;
+
+export function readSpot(raw: unknown): { ok: true; spot: string } | { ok: false } {
+  const spot = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, SPOT_MAX_LENGTH) : "";
+  return spot.length >= 2 ? { ok: true, spot } : { ok: false };
+}
+
+export function spotCopy(locale: string) {
+  return locale === "pt"
+    ? {
+        label: "Onde a onda foi surfada",
+        hint: "O pico ou a piscina onde a onda foi surfada, não de onde você é.",
+        missing: "Diga onde a onda foi surfada.",
+      }
+    : {
+        label: "Where the wave was surfed",
+        hint: "The break or pool where you rode this wave, not where you are from.",
+        missing: "Say where the wave was surfed.",
+      };
+}
+
+export function envelopeCopy(locale: string) {
+  return locale === "pt" ? { download: "Baixar vídeo" } : { download: "Download video" };
+}

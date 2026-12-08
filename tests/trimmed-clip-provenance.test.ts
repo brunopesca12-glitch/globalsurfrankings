@@ -102,6 +102,7 @@ function form(): FormData {
   data.set("theme", "wave-pool");
   data.set("environment", "POOL");
   data.set("declaration", "on");
+  data.set("spot", "Itacoatiara");
   data.set("blobUrl", BLOB_URL);
   return data;
 }

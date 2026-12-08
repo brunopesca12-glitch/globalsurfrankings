@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug, THEMES } from "@/lib/catalogue";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { prisma } from "@/lib/db";
+import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath } from "@/lib/envelope";
 import { Icon, PlayGlyph } from "@/components/icons";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
@@ -54,6 +55,7 @@ export default async function LineupPage({
         athlete: { include: { user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } } } },
         theme: true,
         placement: true,
+        media: { select: { envelopedPath: true } },
         _count: { select: { shakas: true } },
         shakas: { where: { userId: userId ?? "__none__" }, select: { id: true } },
       },
@@ -202,7 +204,8 @@ export default async function LineupPage({
               signedUpMinor: entry.athlete.user.signedUpMinor,
               publicOptIn: entry.athlete.user.publicOptIn,
             });
-            const src = access.publicVideo ? playableSrc(entry.videoUrl) : null;
+            const enveloped = access.publicVideo && isEnvelopedPath(entry.media?.envelopedPath);
+            const src = access.publicVideo ? (enveloped ? envelopedMediaHref(entry.id) : playableSrc(entry.videoUrl)) : null;
             return (
               <article key={entry.id}>
                 {access.publicVideo ? (
@@ -225,6 +228,19 @@ export default async function LineupPage({
                     </span>
                     <span className="text-[13px] text-[#59636a]">
                       {modality} · {division}
+                      {enveloped ? (
+                        <>
+                          {" · "}
+                          <a
+                            href={envelopedMediaHref(entry.id, true)}
+                            download={envelopeDownloadName(entry.athlete.slug, entry.id)}
+                            className="text-ocean underline"
+                            data-testid="lineup-download"
+                          >
+                            {envelopeCopy(locale).download}
+                          </a>
+                        </>
+                      ) : null}
                     </span>
                   </span>
                 </div>

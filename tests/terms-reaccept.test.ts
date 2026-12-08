@@ -132,6 +132,7 @@ function form(): FormData {
   data.set("environment", "OCEAN");
   data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);
+  data.set("spot", "Itacoatiara");
   return data;
 }
 

@@ -102,6 +102,7 @@ function form(): FormData {
   data.set("environment", "POOL");
   data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);
+  data.set("spot", "Itacoatiara");
   return data;
 }
 

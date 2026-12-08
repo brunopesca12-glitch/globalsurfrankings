@@ -287,6 +287,8 @@ model EntryMedia {
   bytes    Bytes?
   /// Private Blob pathname. Null when this row still stores `bytes`.
   blobPath String?
+  /// Private Blob pathname of the enveloped copy (enveloped/…). Null until one is rendered. Judges never see it.
+  envelopedPath String?
 }
 
 /// A signed-in surfer or judge reports that this wave was already published.

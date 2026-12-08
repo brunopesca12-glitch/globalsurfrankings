@@ -1,5 +1,6 @@
 "use server";
 
+import { readSpot, spotCopy } from "@/lib/envelope";
 import { Prisma } from "@prisma/client";
 import { del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
@@ -263,8 +264,10 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const legal = entryLegalStamp(minorEntrant, now);
   const facts = entryFactStamp(minorEntrant, now);
 
+  const spotRead = readSpot(formData.get("spot"));
+  if (!spotRead.ok) return stop(spotCopy(locale).missing);
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
-  const spot = access.publicProfile ? String(formData.get("spot") ?? "").trim().slice(0, 80) : "";
+  const spot = access.publicProfile ? spotRead.spot : "";
   const category = categoryFor(athlete.birthDate, season.ageAsOf);
   const week = submissionWeek(now);
   const existing = await prisma.entry.findMany({
