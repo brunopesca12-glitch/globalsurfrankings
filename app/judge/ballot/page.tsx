@@ -11,7 +11,7 @@ import { auth } from "@/lib/auth";
 import { hasEntryThisWeek, judgingDutyLine, judgingHoldHref } from "@/lib/entry-hold";
 import { waitingLine } from "@/lib/judge-waiting";
 import { emptyQueueCopy } from "@/lib/insert-list";
-import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, sealedAtPlace } from "@/lib/judge-queue";
+import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, readWeeklyQueue, sealedAtPlace } from "@/lib/judge-queue";
 import { judgeHomeRedirect, judgeSectionRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COMPLETION_COPY, dutyJustCompleted, placeErrorMessage } from "@/lib/place-confirm";
@@ -44,7 +44,9 @@ export default async function BallotPage({
   if (account.bannedAt || account.suspendedAt) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
-  const queue = await ensureWeeklyQueue(session.user.id);
+  // The saved screen (?sealed=1) follows a seal, so this week is already drawn: read the queue,
+  // do not run the draw (it re-reads every ballot and entry and checks for new draws).
+  const queue = query.sealed === "1" ? await readWeeklyQueue(session.user.id) : await ensureWeeklyQueue(session.user.id);
   if (!queue.college) redirect(judgeSectionRedirect(locale));
   const saveError =
     query.error === "closed" || query.error === "undo" || query.error === "week" || query.error === "watch" || query.error === "left" || query.error === "1" ? (

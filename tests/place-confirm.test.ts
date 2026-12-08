@@ -196,7 +196,7 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     const body = source.slice(start, source.indexOf("export async function", start + 10));
     expect(body).toContain("judgeMediaRefusesBallot");
     expect(body).toContain("placeOnStackResult");
-    expect(body).toContain("revalidatePath");
+    expect(body).not.toContain("revalidatePath");
     expect(body).toContain("catch (error)");
     expect(body).not.toContain("redirect(");
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
