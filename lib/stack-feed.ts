@@ -56,7 +56,7 @@ export const FEED_COPY = {
     feedHelp: "Role a sua lista e dê play em qualquer onda. Clique em “Colocar aqui” onde a onda nova deve ficar. Você pode escolher outro lugar a qualquer momento.",
     placeHere: "Colocar aqui",
     placeHereAt: (place: number, stackLength: number) => `Colocar a onda nova aqui: ${gapText("pt", place, stackLength)}`,
-    goesHere: "A onda nova fica aqui",
+    goesHere: "A onda nova vai aqui",
     pickTop: "No topo, acima da #1",
     pickBottom: (last: number) => `No fim, abaixo da #${last}`,
     pickBetween: (above: number, below: number) => `Entre a #${above} e a #${below}`,
