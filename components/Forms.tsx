@@ -21,6 +21,7 @@ import {
   type UploadFailureKind,
   type UploadStallWatch,
 } from "@/lib/upload-stall";
+import { SAME_TITLE } from "@/lib/modality";
 import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { declarationPieces } from "@/lib/agreement-label";
 import { copy } from "@/lib/i18n";
@@ -451,7 +452,14 @@ export function EntryForm({
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
   // A refused pool wave offers Pool Ride. The button switches the form and hides that refusal.
   const [movedFrom, setMovedFrom] = useState<EntryState | null>(null);
-  const goTo = state.goTo && state !== movedFrom ? themes.find((item) => item.slug === state.goTo) : undefined;
+  const stayInTitle = state.goTo === SAME_TITLE;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const goTo =
+    state.goTo && state !== movedFrom
+      ? stayInTitle
+        ? themes.find((item) => item.slug === theme)
+        : themes.find((item) => item.slug === state.goTo)
+      : undefined;
   const shownError = state === movedFrom ? null : state.error;
   const [spot, setSpot] = useState("");
   const [, startTransition] = useTransition();
@@ -596,14 +604,25 @@ export function EntryForm({
         <button
           type="button"
           className="border border-ink px-3 py-2 text-sm"
-          data-testid="resubmit-pool-ride"
+          data-testid={stayInTitle ? "resubmit-another-video" : goTo.poolOnly ? "resubmit-pool-ride" : "resubmit-other-title"}
           onClick={() => {
-            setTheme(goTo.slug);
-            setEnvironment("POOL");
+            if (stayInTitle) {
+              // Same title, another video: the refused file is cleared.
+              if (fileRef.current) fileRef.current.value = "";
+            } else {
+              setTheme(goTo.slug);
+              setEnvironment(goTo.poolOnly ? "POOL" : "OCEAN");
+            }
             setMovedFrom(state);
           }}
         >
-          {locale === "pt" ? `Reenviar em ${goTo.name}` : `Resubmit in ${goTo.name}`}
+          {stayInTitle
+            ? locale === "pt"
+              ? "Reenviar com outro vídeo"
+              : "Resubmit with another video"
+            : locale === "pt"
+              ? `Reenviar em ${goTo.name}`
+              : `Resubmit in ${goTo.name}`}
         </button>
       ) : null}
       <input type="hidden" name="locale" value={locale} />
@@ -675,6 +694,7 @@ export function EntryForm({
         <input
           className={field}
           name="video"
+          ref={fileRef}
           type="file"
           accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
           onChange={(event) => {

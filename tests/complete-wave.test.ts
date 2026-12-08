@@ -6,7 +6,7 @@ vi.mock("ai", async (importOriginal) => {
   return { ...actual, generateText: generateTextMock };
 });
 import { parseObservation, VISION_FRAME_COUNT, VISION_MAX_OUTPUT_TOKENS, waveVisionFromEnv } from "@/lib/vision";
-import { CUT_OFF_WAVE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
+import { CUT_OFF_WAVE, SAME_TITLE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
 import { decideSubmission } from "@/lib/submission-check";
 
 // Bruno, 08/12: the clip must hold the whole ride. Kai, 15:09: refuse only when the surfer is clearly still riding
@@ -43,7 +43,7 @@ const submit = (themeSlug: string, observation: WaveObservation | null, locale: 
 const FRAME = { mimeType: "image/jpeg" as const, bytes: new Uint8Array(200) };
 
 describe("complete-wave check", () => {
-  it("refuses a clip that is clearly still riding in the last frame at confidence >= 0.8, EN and PT, no resubmit target", () => {
+  it("refuses a clip that is clearly still riding in the last frame at confidence >= 0.8, EN and PT, with the another-video resubmit", () => {
     for (const confidence of [0.8, 0.9, 1]) {
       expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toEqual({
         ok: false,
@@ -53,7 +53,8 @@ describe("complete-wave check", () => {
     expect(submit("wave-pool", seen({ stillRiding: "yes" }), "pt")).toEqual({ ok: false, error: CUT_OFF_WAVE.pt });
     expect(CUT_OFF_WAVE.en).toBe("This wave looks cut off before the ride ends. Resubmit the full ride.");
     expect(CUT_OFF_WAVE.pt).toBe("Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.");
-    expect(refusalGoTo(CUT_OFF_WAVE.en)).toBeUndefined();
+    expect(refusalGoTo(CUT_OFF_WAVE.en)).toBe(SAME_TITLE);
+    expect(refusalGoTo(CUT_OFF_WAVE.pt)).toBe(SAME_TITLE);
   });
 
   it("refuses a cut-off ocean wave in an ocean title too", () => {

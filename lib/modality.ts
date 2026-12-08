@@ -32,6 +32,9 @@ export const OCEAN_NOT_IN_POOL_RIDE = {
   pt: "Ondas de oceano não vão em Pool Ride.",
 } as const;
 
+/** goTo value meaning "stay in this title, choose another video" (the form clears the file and hides the refusal). */
+export const SAME_TITLE = "same";
+
 /** Bruno, 08/12: the clip must hold the whole ride. Refusal text (EN and PT), asking for the full ride. */
 export const CUT_OFF_WAVE = {
   en: "This wave looks cut off before the ride ends. Resubmit the full ride.",
@@ -41,6 +44,7 @@ export const CUT_OFF_WAVE = {
 /** The theme to offer for a resubmit after a refusal, when there is one. */
 export function refusalGoTo(error: string | null | undefined): string | undefined {
   if (error === POOL_GOES_IN_POOL_RIDE.en || error === POOL_GOES_IN_POOL_RIDE.pt) return POOL_RIDE_SLUG;
+  if (error === CUT_OFF_WAVE.en || error === CUT_OFF_WAVE.pt) return SAME_TITLE;
   return undefined;
 }
 
