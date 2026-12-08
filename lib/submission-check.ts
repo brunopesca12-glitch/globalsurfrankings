@@ -1,6 +1,6 @@
 import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
 import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
-import { judgeModality, MAYBE_CUT_OFF_NOTE, type WaveObservation } from "@/lib/modality";
+import { judgeModality, MAYBE_CUT_OFF_NOTE, MAYBE_OFF_WATER_NOTE, type WaveObservation } from "@/lib/modality";
 
 /** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
 export const UNPUBLISHED_ATTESTATION = DECLARATION_EN;
@@ -197,6 +197,8 @@ const NOTE_PT: Record<string, string> = {
     "Isto parece uma onda de oceano. Pool Ride recebe ondas surfadas numa piscina. Entrou, e a mesa vai revisar.",
   "We could not see a pool wave. It is in Pool Ride, and the desk will review it.":
     "Não deu para ver uma onda de piscina. Entrou em Pool Ride, e a mesa vai revisar.",
+  [MAYBE_OFF_WATER_NOTE]:
+    "Este clipe pode ter cenas fora da água. Entrou, e a mesa vai conferir.",
   [MAYBE_CUT_OFF_NOTE]:
     "O último instante deste clipe ainda parece mostrar a onda em andamento. Entrou, e a mesa vai conferir se a onda está completa.",
   "No tube shows in this clip, so it may not fit Best Tube.":

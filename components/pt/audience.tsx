@@ -1,3 +1,4 @@
+import { UPLOAD_RULES } from "@/lib/constitution";
 import Link from "next/link";
 import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
@@ -432,6 +433,8 @@ export function PtRules() {
           ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser filmagem original, não publicada e da temporada corrente.
           Republicar uma onda antiga ou já publicada leva a um banimento de um ano.
         </p>
+        <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.pt}</p>
+        <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.bystanders.pt}</p>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>

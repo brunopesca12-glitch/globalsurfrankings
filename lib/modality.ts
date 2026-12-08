@@ -21,6 +21,8 @@ export type WaveObservation = {
   stillRiding?: WaveAnswer;
   /** Which way the surfer travels along the wave, from the surfer's own point of view. */
   direction?: WaveDirection;
+  /** yes: at least one sampled still shows footage out of the water (sand, walking in, chatting on the shore). */
+  offWater?: WaveAnswer;
 };
 
 export type ModalityDecision =
@@ -33,6 +35,12 @@ export const POOL_GOES_IN_POOL_RIDE = { en: "Pool waves go in Pool Ride.", pt: "
 export const OCEAN_NOT_IN_POOL_RIDE = {
   en: "Ocean waves do not go in Pool Ride.",
   pt: "Ondas de oceano não vão em Pool Ride.",
+} as const;
+
+/** Bruno, 08/12 t692u (Kai 15:46): footage out of the water is refused, asking the surfer to edit to the ride only. */
+export const OFF_WATER = {
+  en: "Your video has footage out of the water. Edit it to the ride only and resubmit.",
+  pt: "Seu vídeo tem cenas fora da água. Edite só a onda e reenvie.",
 } as const;
 
 /** goTo value meaning "stay in this title, choose another video" (the form clears the file and hides the refusal). */
@@ -105,6 +113,7 @@ function allRefusals(): Refusal[] {
     { ...POOL_GOES_IN_POOL_RIDE, goTo: POOL_RIDE_SLUG },
     { ...OCEAN_NOT_IN_POOL_RIDE },
     { ...CUT_OFF_WAVE, goTo: SAME_TITLE },
+    { ...OFF_WATER, goTo: SAME_TITLE },
   ];
   for (const theme of THEMES) {
     list.push(tooSmallRefusal(theme), tooBigRefusal(theme), directionRefusal(theme, "left"), directionRefusal(theme, "right"));
@@ -130,6 +139,15 @@ export const CUT_OFF_CONFIDENCE = 0.8;
  * Measured on Bruno's clips: 10 of 28 masters (<= 25 s) were read stillRiding=yes at confidence >= 0.8.
  */
 export const COMPLETE_WAVE_DESK_ONLY = true;
+
+/**
+ * Measured 08/12 on Bruno's 28 masters + 3 full takes: B08, an accepted master (lineup in the water, a bystander on the
+ * pool edge), read offWater yes at 0.9. So offWater is desk-only: an off-water reading only flags for the desk and never refuses.
+ */
+export const OFF_WATER_DESK_ONLY = true;
+
+export const MAYBE_OFF_WATER_NOTE =
+  "This clip may show footage out of the water. It is in, and the desk will review it.";
 
 export const MAYBE_CUT_OFF_NOTE =
   "The last moment of this clip may still show the ride. It is in, and the desk will review whether the wave is complete.";
@@ -181,6 +199,13 @@ export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation)
       notePt: POOL_GOES_IN_POOL_RIDE.pt,
       goTo: POOL_RIDE_SLUG,
     };
+  }
+  // Kai 08/12 15:46: footage out of the water is refused only at confidence >= 0.8.
+  if (observation.offWater === "yes") {
+    if (!OFF_WATER_DESK_ONLY && sure) {
+      return { outcome: "refused", note: OFF_WATER.en, notePt: OFF_WATER.pt, goTo: SAME_TITLE };
+    }
+    return { outcome: "uncertain", note: MAYBE_OFF_WATER_NOTE };
   }
   if (criteria.completeRide) {
     // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.
