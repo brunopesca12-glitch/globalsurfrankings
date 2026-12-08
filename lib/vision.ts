@@ -57,6 +57,10 @@ export function visionGatewayOptions(): {
 }
 
 export const VISION_GATEWAY_MAX_RETRIES = 1;
+/** Stills sent per clip. pickEvenly always keeps the first and the last, so the start and the end of the clip are always seen. */
+export const VISION_FRAME_COUNT = 5;
+/** Room for the JSON reply. 300 once came back cut off (Kai 08/12 15:09). */
+export const VISION_MAX_OUTPUT_TOKENS = 800;
 
 /** A minor account, or any sign the person is under 18, never leaves this server for vision. */
 export function externalVisionBlocked(input: {
@@ -78,9 +82,9 @@ export function gatewayConfigured(env: { [key: string]: string | undefined }): b
   return env.VERCEL === "1";
 }
 
-const PROMPT = `You are checking a surf video for Global Surf Rankings. These stills are samples from one clip, in time order.
+const PROMPT = `You are checking a surf video for Global Surf Rankings. These stills are samples from one clip, in time order. The first still is the start of the clip and the last still is its final moment.
 Reply with JSON only, no markdown, using exactly these fields:
-{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","confidence":0}
+{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","confidence":0}
 Rules:
 - pool means an artificial wave pool (channel, concrete, a machine wave, no open coastline). ocean means a beach, reef, point, or open water.
 - frontside means the surfer's chest faces the wave face. backside means their back faces the wave face. Use unknown when the stance is not clear.
@@ -89,6 +93,7 @@ Rules:
 - size small is about waist-high or below. medium is chest-high to a little overhead. large is well overhead, a big wave. Use unknown when the scale is unclear.
 - paddleIn yes means the surfer paddles into the wave with their arms. no means a jet ski or other craft is towing them. unknown when the takeoff is not in the frames.
 - overlay yes means the frames show coordinates, a map pin, an address, a school, or a person's name written on the picture. no means none of that is visible. unknown when you cannot tell.
+- stillRiding looks only at the LAST still, which is the final moment of the clip. yes means the surfer is clearly still up and riding the wave in that last still, so the clip looks cut off before the ride ends. no means the ride has clearly ended there (the surfer kicked out, fell, paddles, sits, or the wave is gone). unknown when the surfer is not visible or you cannot tell.
 - confidence is how sure you are of this whole reading, from 0 to 1. Use a value under 0.6 when the frames are dark, blurry, or do not show the maneuver.`;
 
 const SETTINGS = new Set<WaveSetting>(["ocean", "pool", "unknown"]);
@@ -122,6 +127,7 @@ export function parseObservation(raw: unknown): WaveObservation | null {
     size: asChoice(record.size, SIZES, "unknown"),
     paddleIn: asChoice(record.paddleIn, ANSWERS, "unknown"),
     overlay: asChoice(record.overlay, ANSWERS, "unknown"),
+    stillRiding: asChoice(record.stillRiding, ANSWERS, "unknown"),
     confidence: Math.min(1, Math.max(0, confidence)),
   };
 }
@@ -135,7 +141,7 @@ function provider(
     name,
     model,
     async classify(frames) {
-      const picked = pickEvenly(frames, 4).filter((frame) => frame.bytes.byteLength > 80);
+      const picked = pickEvenly(frames, VISION_FRAME_COUNT).filter((frame) => frame.bytes.byteLength > 80);
       if (picked.length === 0) return null;
       try {
         return await classify(picked);
@@ -153,23 +159,25 @@ export async function classifyGateway(frames: readonly VisionFrame[]): Promise<W
     providerOptions: visionGatewayOptions(),
     maxRetries: VISION_GATEWAY_MAX_RETRIES,
     temperature: 0,
-    maxOutputTokens: 300,
+    maxOutputTokens: VISION_MAX_OUTPUT_TOKENS,
     messages: [
       {
         role: "user",
         content: [
           { type: "text", text: PROMPT },
-          ...frames.map((frame) => ({
-            type: "file" as const,
-            data: frame.bytes,
-            mediaType: frame.mimeType,
-          })),
+          ...frames.flatMap((frame, index) => [
+            {
+              type: "text" as const,
+              text: `Still ${index + 1} of ${frames.length}${index === 0 ? " (start of the clip)" : index === frames.length - 1 ? " (last moment of the clip)" : ""}:`,
+            },
+            { type: "file" as const, data: frame.bytes, mediaType: frame.mimeType },
+          ]),
         ],
       },
     ],
   });
   const parsed = parseObservation(result.text);
-  if (!parsed) console.error(`vision gateway unparsable model=${VISION_GATEWAY.model} reply=${result.text.replace(/\s+/g, " ").slice(0, 200)}`);
+  if (!parsed) console.error(`vision gateway unparsable model=${VISION_GATEWAY.model} finish=${result.finishReason ?? "?"} reply=${result.text.replace(/\s+/g, " ").slice(0, 200)}`);
   return parsed;
 }
 

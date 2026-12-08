@@ -16,6 +16,8 @@ export type WaveObservation = {
   confidence: number;
   /** Visible coordinates, an address, a school, or a name drawn on the picture. */
   overlay?: WaveAnswer;
+  /** yes: in the last still of the clip the surfer is clearly still riding, so the clip looks cut off before the ride ends. */
+  stillRiding?: WaveAnswer;
 };
 
 export type ModalityDecision =
@@ -30,6 +32,12 @@ export const OCEAN_NOT_IN_POOL_RIDE = {
   pt: "Ondas de oceano não vão em Pool Ride.",
 } as const;
 
+/** Bruno, 08/12: the clip must hold the whole ride. Refusal text (EN and PT), asking for the full ride. */
+export const CUT_OFF_WAVE = {
+  en: "This wave looks cut off before the ride ends. Resubmit the full ride.",
+  pt: "Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.",
+} as const;
+
 /** The theme to offer for a resubmit after a refusal, when there is one. */
 export function refusalGoTo(error: string | null | undefined): string | undefined {
   if (error === POOL_GOES_IN_POOL_RIDE.en || error === POOL_GOES_IN_POOL_RIDE.pt) return POOL_RIDE_SLUG;
@@ -40,6 +48,11 @@ export function refusalGoTo(error: string | null | undefined): string | undefine
 export const SURE_CONFIDENCE = 0.72;
 /** A pool reading in an ocean theme is refused only at or above this confidence (Kai 08/12 14:02). */
 export const POOL_REFUSAL_CONFIDENCE = 0.8;
+/** A clip is refused as cut off only when the surfer is clearly still riding in the last still and confidence is at or above this (Kai 08/12 15:09). */
+export const CUT_OFF_CONFIDENCE = 0.8;
+
+export const MAYBE_CUT_OFF_NOTE =
+  "The last moment of this clip may still show the ride. It is in, and the desk will review whether the wave is complete.";
 
 const UNCERTAIN_NOTE =
   "The automatic check was not confident this wave fits the title. It is in, and the desk will review it.";
@@ -74,6 +87,14 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
   // Kai 08/12 14:02: a pool reading in an ocean theme is refused only at confidence >= 0.8.
   if (observation.setting === "pool" && themeSlug !== POOL_RIDE_SLUG && observation.confidence >= POOL_REFUSAL_CONFIDENCE) {
     return { outcome: "refused", note: POOL_GOES_IN_POOL_RIDE.en, goTo: POOL_RIDE_SLUG };
+  }
+  // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.
+  if (observation.stillRiding === "yes" && observation.confidence >= CUT_OFF_CONFIDENCE) {
+    return { outcome: "refused", note: CUT_OFF_WAVE.en };
+  }
+  // Below 0.8 a still-riding reading is not trusted to refuse, and is never cleared either: the desk looks.
+  if (observation.stillRiding === "yes") {
+    return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
   }
 
   if (!(observation.confidence >= SURE_CONFIDENCE)) {

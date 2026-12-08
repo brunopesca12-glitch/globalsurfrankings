@@ -288,6 +288,7 @@ describe("vision provider", () => {
       size: "small",
       paddleIn: "yes",
       overlay: "unknown",
+      stillRiding: "unknown",
       confidence: 0.91,
     });
     expect(parseObservation("{")).toBeNull();
