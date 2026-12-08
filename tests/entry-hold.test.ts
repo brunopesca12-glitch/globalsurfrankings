@@ -5,6 +5,7 @@ import {
   heldSubmissionIds,
   holdStateForWeek,
   hasEntryThisWeek,
+  ballotScreenDutyCounter,
   judgingDutyLine,
   judgingHoldCopy,
   NO_WAVES_RELEASED,
@@ -339,22 +340,15 @@ describe("a competition week is held until three placements", () => {
   });
 });
 
-describe("ballot counter: no '3 of 3' while ballots are still open (staging 08/12)", () => {
-  // Staging, synthetic judge with no wave: 30 sealed in the open week and 2 open ballots → the
-  // ballot screen read "3 of 3" next to "Judge (2)".
-  it("a judge with no wave and open ballots reads at most 2 of 3", () => {
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30, open: 2 }, "en")).toBe("2 of 3");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30, open: 2 }, "pt")).toBe("2 de 3");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 6, open: 1 }, "en")).toBe("2 of 3");
-  });
-
-  it("keeps the count below 3 as it is, and 3 of 3 once nothing is open", () => {
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 1, open: 2 }, "en")).toBe("1 of 3");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 0, open: 2 }, "en")).toBe("0 of 3");
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30, open: 0 }, "en")).toBe("3 of 3");
-  });
-
-  it("callers that do not pass open are unchanged", () => {
-    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30 }, "en")).toBe("3 of 3");
+describe("ballot screen counter only for a judge with a held wave (Kai 08/12 13:10)", () => {
+  it("no held wave (duty remaining 0): no 'X of 3' on the ballot screen; held wave: unchanged", () => {
+    // Staging synthetic judge with no wave: 30 sealed, 2 open → read "3 of 3" next to "Judge (2)".
+    const noWave = judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30 }, "en");
+    expect(noWave).toBe("3 of 3");
+    expect(ballotScreenDutyCounter(noWave, 0)).toBe("");
+    const held = judgingDutyLine({ remaining: 2, waived: false, hasWave: true }, "en");
+    expect(ballotScreenDutyCounter(held, 2)).toBe("1 of 3");
+    // The "N of 8 waiting" line is separate and untouched.
+    expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("{waitingLine(queue.open, locale)}");
   });
 });
