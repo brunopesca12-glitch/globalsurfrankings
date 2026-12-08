@@ -12,6 +12,7 @@ import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { PART_STALL_MS, sendsPartsAsBlobs, uploadInBlobParts } from "@/lib/blob-part-upload";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
+import { clipLengthHint, clipTooLong, clipTooLongMessage, readClipDuration } from "@/lib/clip-length";
 import {
   classifyUploadFailure,
   isAbortError,
@@ -439,6 +440,10 @@ export function EntryForm({
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
   const [fileBlocked, setFileBlocked] = useState(false);
+  // Clip length cap (lib/clip-length.ts): the picked file, and its duration once the browser read it.
+  const pickedFile = useRef<File | null>(null);
+  const pickedDuration = useRef<number | null>(null);
+  const durationRead = useRef<Promise<number | null>>(Promise.resolve(null));
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [retryable, setRetryable] = useState(false);
@@ -499,9 +504,26 @@ export function EntryForm({
     setLocalError(null);
     const form = event.currentTarget;
     const file = (form.elements.namedItem("video") as HTMLInputElement | null)?.files?.[0];
-    if (fileBlocked || (file && file.size > uploadLimit)) {
+    if (file && file.size > uploadLimit) {
       event.preventDefault();
       setFileBlocked(true);
+      setLocalError(uploadTooLargeMessage(uploadLimit, locale));
+      setRetryable(false);
+      return;
+    }
+    if (file && pickedFile.current === file) {
+      // Unknown duration (null) does not block here; the server checks again.
+      const duration = pickedDuration.current ?? (await durationRead.current);
+      if (clipTooLong(duration)) {
+        event.preventDefault();
+        setFileBlocked(true);
+        setLocalError(clipTooLongMessage(locale));
+        setRetryable(false);
+        return;
+      }
+    }
+    if (fileBlocked) {
+      event.preventDefault();
       setLocalError(uploadTooLargeMessage(uploadLimit, locale));
       setRetryable(false);
       return;
@@ -699,10 +721,23 @@ export function EntryForm({
           accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
           onChange={(event) => {
             const file = event.target.files?.[0];
+            pickedFile.current = file ?? null;
+            pickedDuration.current = null;
+            durationRead.current = file ? readClipDuration(file) : Promise.resolve(null);
+            const read = durationRead.current;
+            void read.then((duration) => {
+              if (pickedFile.current !== file) return;
+              pickedDuration.current = duration;
+              if (clipTooLong(duration)) {
+                setFileBlocked(true);
+                setLocalError(clipTooLongMessage(locale));
+              }
+            });
             if (file && file.size > uploadLimit) {
               setFileBlocked(true);
               setLocalError(uploadTooLargeMessage(uploadLimit, locale));
               event.target.value = "";
+              pickedFile.current = null;
               return;
             }
             setFileBlocked(false);
@@ -711,7 +746,7 @@ export function EntryForm({
         />
       </label>
       <p className="text-xs text-ink/60">
-        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV." : "MP4, WebM, or MOV."} {t.recordHint} {uploadLimitLabel(uploadLimit)}.
+        {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV." : "MP4, WebM, or MOV."} {t.recordHint} {uploadLimitLabel(uploadLimit)}. {clipLengthHint(locale)}
       </p>
       <label className="block text-sm">
         {locale === "pt" ? t.breakName : "Break"}

@@ -31,6 +31,7 @@ import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
+import { clipTooLong, clipTooLongMessage } from "@/lib/clip-length";
 import { OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
 import { externalVisionBlocked, waveVisionFromEnv } from "@/lib/vision";
 import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
@@ -318,6 +319,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   let frameHashes: string[] | null = intake.readable ? [] : null;
   let jpegs: Buffer[] = [];
   let probeText = "";
+  let clipDuration: number | null = null;
   if (intake.readable) {
     try {
       t = mark();
@@ -326,6 +328,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       frameHashes = sampled.hashes;
       jpegs = sampled.jpegs;
       probeText = sampled.probeText;
+      clipDuration = sampled.duration;
     } catch (error) {
       if (error instanceof FrameSampleError && error.reason === "missing-ffmpeg") {
         frameHashes = null;
@@ -334,6 +337,11 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
         return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
       }
     }
+  }
+
+  // Clip length cap (lib/clip-length.ts). Only a duration that was read can refuse; unknown follows the existing path.
+  if (clipTooLong(clipDuration)) {
+    return stop(clipTooLongMessage(locale));
   }
 
   const footage = parseFootageProbe(probeText);
