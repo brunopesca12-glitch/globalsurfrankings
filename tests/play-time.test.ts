@@ -155,7 +155,9 @@ describe("stall watchdog (GD-45 A2)", () => {
   it("caps the sticky new wave on desktop and makes the clip boxes real blocks (A3)", () => {
     const board = readFileSync("components/PlaceBoard.tsx", "utf8");
     expect(board).toContain("block aspect-video");
-    expect(board).toContain("md:max-h-[min(24svh,14rem)]");
+    // Desktop has its own left column since the two-column screen, so the cap is larger there.
+    expect(board).toContain("md:max-h-[min(30svh,20rem)]");
+    expect(board).toContain("max-h-[max(24svh,9rem)]");
     expect(readFileSync("components/RewatchSequence.tsx", "utf8")).toContain("block aspect-video");
   });
 });
