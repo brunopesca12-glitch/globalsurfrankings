@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { THEMES } from "@/lib/catalogue";
+import { UPLOAD_RULES } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
 import { shareText } from "@/lib/page-meta";
 import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
@@ -58,6 +59,8 @@ export default function RulesPage() {
           not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
           current-season footage. Reposting an old or already published wave leads to a one-year ban.
         </p>
+        <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.en}</p>
+        <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.bystanders.en}</p>
       </section>
 
       <section className="mt-12">

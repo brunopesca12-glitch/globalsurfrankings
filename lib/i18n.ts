@@ -1,3 +1,4 @@
+import { UPLOAD_RULES } from "@/lib/constitution";
 import { DECLARATION_EN, DECLARATION_MINOR_EN, DECLARATION_MINOR_PT, DECLARATION_PT } from "@/lib/entry-confirmations";
 import {
   MINOR_ENTRY_ACK_EN,
@@ -102,7 +103,7 @@ const en = {
   enterTitle: "Enter a wave",
   enterLead: "One wave per week in each modality. Pool Ride counts as its own modality. Biggest Paddle-In Wave is paddle-in only, with no tow-in, judged on the biggest paddled wave, and open from age 18. Entry is free. Upload the video file. The same file cannot be entered in two modalities, and the clip has to fit the title. If the check is unsure, the wave still goes in and we review it.",
   recordHint: "Film in 1080p, up to",
-  fileHelp: "The camera's original file is required, cut only at the start and end of the ride, with no edits inside the wave. The wave has to be unpublished. A copy of a wave already in GSR is refused.",
+  fileHelp: "The camera's original file is required, cut only at the start and end of the ride, with no edits inside the wave. The wave has to be unpublished. A copy of a wave already in GSR is refused. " + UPLOAD_RULES.waterOnly.en + " " + UPLOAD_RULES.bystanders.en,
   videoFile: "Video file",
   ocean: "Ocean",
   environment: "Where was it filmed?",
@@ -465,7 +466,7 @@ const pt: typeof en = {
   enterTitle: "Inscrever uma onda",
   enterLead: "Uma onda por semana em cada modalidade. Pool Ride conta como a própria modalidade. Maior Onda Remada é só por remada, sem reboque, julgada pela maior onda remada, e aberta a partir dos 18 anos. A inscrição é gratuita. Envie o arquivo de vídeo. O mesmo arquivo não pode entrar em duas modalidades, e o clipe tem de caber no título. Se a verificação ficar incerta, a onda entra e nós analisamos.",
   recordHint: "Grave em 1080p, até",
-  fileHelp: "Exigimos o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda. A onda tem de ser inédita. Uma cópia de uma onda que já está na GSR é recusada.",
+  fileHelp: "Exigimos o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda. A onda tem de ser inédita. Uma cópia de uma onda que já está na GSR é recusada. " + UPLOAD_RULES.waterOnly.pt + " " + UPLOAD_RULES.bystanders.pt,
   videoFile: "Arquivo de vídeo",
   ocean: "Oceano",
   environment: "Onde foi gravada?",
