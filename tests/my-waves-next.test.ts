@@ -128,11 +128,12 @@ describe("enter form next step", () => {
     expect(enter).toContain("shownJudgeCount(queue)");
   });
 
-  it("leaves the Break label as it is", () => {
+  it("asks where the wave was surfed, required, in EN and PT", () => {
     const en = formHtml("en");
     const pt = formHtml("pt");
-    expect(en).toContain("Break");
-    expect(pt).toContain("Pico");
+    expect(en).toContain("Where the wave was surfed");
+    expect(pt).toContain("Onde a onda foi surfada");
+    expect(en).toMatch(/name="spot"[^>]*required|required[^>]*name="spot"/);
     expect(en).not.toContain("optional");
     expect(pt).not.toContain("opcional");
   });

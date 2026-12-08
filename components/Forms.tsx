@@ -26,6 +26,7 @@ import { SAME_TITLE } from "@/lib/modality";
 import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { declarationPieces } from "@/lib/agreement-label";
 import { copy } from "@/lib/i18n";
+import { SPOT_MAX_LENGTH, spotCopy } from "@/lib/envelope";
 import type { Locale } from "@/lib/locale-path";
 
 const field = "mt-1 w-full border border-line bg-white px-3 py-2 outline-none focus:border-ocean";
@@ -749,8 +750,20 @@ export function EntryForm({
         {t.fileHelp} {locale === "pt" ? "MP4, WebM ou MOV." : "MP4, WebM, or MOV."} {t.recordHint} {uploadLimitLabel(uploadLimit)}. {clipLengthHint(locale)}
       </p>
       <label className="block text-sm">
-        {locale === "pt" ? t.breakName : "Break"}
-        <input className={field} name="spot" maxLength={80} value={spot} onChange={(event) => setSpot(event.target.value)} />
+        {spotCopy(locale).label}
+        <input
+          className={field}
+          name="spot"
+          required
+          minLength={2}
+          maxLength={SPOT_MAX_LENGTH}
+          value={spot}
+          onChange={(event) => setSpot(event.target.value)}
+          onInvalid={(event) => event.currentTarget.setCustomValidity(spotCopy(locale).missing)}
+          onInput={(event) => event.currentTarget.setCustomValidity("")}
+          data-testid="entry-spot"
+        />
+        <span className="mt-1 block text-xs text-ink/60">{spotCopy(locale).hint}</span>
       </label>
       <p className="font-serif text-lg leading-none">3</p>
       <DeclarationBox locale={locale} minor={minor} />

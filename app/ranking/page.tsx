@@ -7,6 +7,8 @@ import { ExampleNote, EXAMPLE_STILLS, FilterChip, ViewSwitch } from "@/component
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
+import { prisma } from "@/lib/db";
+import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath } from "@/lib/envelope";
 import { shownEdition } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -22,6 +24,20 @@ async function rankings(): Promise<Map<string, Map<string, RankingRow>>> {
     return await getSeasonRankings();
   } catch {
     return new Map();
+  }
+}
+
+/** Entries among the ranking clips that have an enveloped copy. A read failure just shows the originals. */
+async function envelopedIds(ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  try {
+    const rows = await prisma.entryMedia.findMany({
+      where: { entryId: { in: ids }, envelopedPath: { startsWith: "enveloped/" } },
+      select: { entryId: true, envelopedPath: true },
+    });
+    return new Set(rows.filter((row) => isEnvelopedPath(row.envelopedPath)).map((row) => row.entryId));
+  } catch {
+    return new Set();
   }
 }
 
@@ -45,6 +61,7 @@ export default async function RankingPage({
   const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
   const rows = sorted(editions.get(`${theme}:${edition.category}:${edition.sex}`)?.values());
   const example = rows.length === 0;
+  const withEnvelope = await envelopedIds(rows.flatMap((row) => (row.clipEntryId ? [row.clipEntryId] : [])));
   const base = keepPtPath("/ranking", locale);
 
   function href(nextTheme: string, nextDivision: string) {
@@ -114,7 +131,7 @@ export default async function RankingPage({
                       playsInline
                       preload="metadata"
                       hold
-                      src={`/media/entries/${row.clipEntryId}`}
+                      src={withEnvelope.has(row.clipEntryId) ? envelopedMediaHref(row.clipEntryId) : `/media/entries/${row.clipEntryId}`}
                     />
                   </span>
                 ) : (
@@ -132,6 +149,19 @@ export default async function RankingPage({
                         <Link href={`/videos/${row.clipEntryId}`} className="text-ocean underline" data-testid="ranking-watch">
                           {locale === "pt" ? "Ver onda" : "Watch wave"}
                         </Link>
+                        {withEnvelope.has(row.clipEntryId) ? (
+                          <>
+                            {" · "}
+                            <a
+                              href={envelopedMediaHref(row.clipEntryId, true)}
+                              download={envelopeDownloadName(row.slug, row.clipEntryId)}
+                              className="text-ocean underline"
+                              data-testid="ranking-download"
+                            >
+                              {envelopeCopy(locale).download}
+                            </a>
+                          </>
+                        ) : null}
                       </>
                     ) : null}
                   </span>

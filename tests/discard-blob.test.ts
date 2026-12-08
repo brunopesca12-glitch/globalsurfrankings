@@ -133,6 +133,7 @@ function form(): FormData {
   data.set("environment", "OCEAN");
   data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);
+  data.set("spot", "Itacoatiara");
   return data;
 }
 
@@ -252,6 +253,21 @@ describe("discardBlob after submitEntry", () => {
     expect(tx.entryMedia.create).not.toHaveBeenCalled();
     expect(del).toHaveBeenCalledWith(PATHNAME, { token: TOKEN });
     expect(errorLog).not.toHaveBeenCalled();
+  });
+
+  it("refuses the submission when where the wave was surfed is blank", async () => {
+    const data = form();
+    data.set("spot", "   ");
+    data.set("surfer", "on");
+    data.set("unpublished", "on");
+    data.set("owner", "on");
+    data.set("window", "on");
+    data.set("terms", "on");
+    data.set("filmer", "on");
+    await expect(submitEntry({ error: null }, data)).resolves.toEqual({
+      error: "Say where the wave was surfed.",
+    });
+    expect(tx.entry.create).not.toHaveBeenCalled();
   });
 
   it("refuses the submission when the declaration box is unticked", async () => {
