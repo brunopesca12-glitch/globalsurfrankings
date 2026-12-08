@@ -194,20 +194,29 @@ export async function signOut(page: Page): Promise<void> {
   await page.waitForLoadState("load", { timeout: 30_000 }).catch(() => undefined);
   if (!(await sessionActive(page))) return assertSignedOut(page);
   const out = page.getByRole("button", { name: /^(Sign out|Sair)$/ }).filter({ visible: true });
-  if (!(await out.count())) {
-    const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
-    if (await menu.count()) await menu.click({ timeout: 10_000 }).catch(() => undefined);
-  }
-  await out.first().click({ timeout: 15_000 }).catch((error: unknown) => {
-    appendTiming({ kind: "sign-out-click-failed", error: String(error).split("\n")[0].slice(0, 200) });
-  });
-  const deadline = Date.now() + 30_000;
-  let active = await sessionActive(page);
-  while (Date.now() < deadline && active) {
-    await page.waitForTimeout(1_000);
+  // Runs M2/N1 and the 07/12 21:5x probes: on /ranking the click fires POST /api/auth/signout (200)
+  // yet the session cookie is sometimes still valid afterwards; a second or third click clears it.
+  // Click up to 3 times, each followed by a bounded wait on the session, and record how many it took.
+  let active = true;
+  let attempts = 0;
+  while (active && attempts < 3) {
+    attempts += 1;
+    if (!(await out.count())) {
+      const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
+      if (await menu.count()) await menu.click({ timeout: 10_000 }).catch(() => undefined);
+    }
+    await out.first().click({ timeout: 15_000 }).catch((error: unknown) => {
+      appendTiming({ kind: "sign-out-click-failed", attempt: attempts, error: String(error).split("\n")[0].slice(0, 200) });
+    });
+    const deadline = Date.now() + 12_000;
     active = await sessionActive(page);
+    while (Date.now() < deadline && active) {
+      await page.waitForTimeout(1_000);
+      active = await sessionActive(page);
+    }
+    if (active) await page.waitForLoadState("load", { timeout: 15_000 }).catch(() => undefined);
   }
-  appendTiming({ kind: "sign-out", sessionStillActive: active, page: new URL(page.url()).pathname });
+  appendTiming({ kind: "sign-out", attempts, sessionStillActive: active, page: new URL(page.url()).pathname });
   await assertSignedOut(page);
 }
 
