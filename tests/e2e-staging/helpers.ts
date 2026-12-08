@@ -318,34 +318,37 @@ export async function sealFirstBallot(page: Page): Promise<void> {
  */
 export const REAL_CLIP_FIXTURE = path.resolve(__dirname, "fixtures/bruno-b17-wave.mp4");
 
-const FLIPS = ["hflip", "vflip", "hflip,vflip"] as const;
+/** Length of the committed fixture, seconds (ffprobe: 9.276). Trim start + output length stay inside it. */
+const FIXTURE_SECONDS = 9.27;
 
 /**
- * ffmpeg arguments for one upload clip: the committed real clip, always flipped (h, v or both),
- * with a random crop (74-90 % of each side, random position) and a random trim start (0-2.2 s),
- * 6 s long. The app refuses exact and near duplicates (lib/duplicates.ts, perceptual dHash of
- * sampled frames), so a fixed file only works once per staging database. Each run gets a
- * different flip/crop/trim, so the picture differs from the master and from earlier runs.
- * Before, this generated a synthetic "life" noise clip, which polluted staging with noise.
+ * ffmpeg arguments for one upload clip: the committed real clip, always mirrored horizontally
+ * (hflip only: a vertical flip turns the wave upside down, and test uploads land in real
+ * testers' ballots), with a random crop (55-92 % of each side, random position), a random trim
+ * start and a random output length (4.0-9.2 s). The app refuses exact and near duplicates
+ * (lib/duplicates.ts, perceptual dHash of sampled frames), so a fixed file only works once per
+ * staging database. Crop, trim start and length vary per run, so the picture differs from the
+ * master and usually from earlier runs. Before, this generated a synthetic "life" noise clip,
+ * which polluted staging with noise.
  * Exported for the unit test.
  */
 export function realClipVariantArgs(out: string, rand: () => number = Math.random): string[] {
   const between = (lo: number, hi: number) => lo + (hi - lo) * rand();
-  const flip = FLIPS[Math.min(FLIPS.length - 1, Math.floor(rand() * FLIPS.length))]!;
-  const cropW = between(0.74, 0.9);
-  const cropH = between(0.74, 0.9);
+  const cropW = between(0.55, 0.92);
+  const cropH = between(0.55, 0.92);
   const posX = rand();
   const posY = rand();
-  const offset = between(0, 2.2);
+  const length = between(4.0, 9.2);
+  const offset = between(0, Math.max(0, FIXTURE_SECONDS - length - 0.05));
   const vf = [
-    flip,
+    "hflip",
     `crop=iw*${cropW.toFixed(3)}:ih*${cropH.toFixed(3)}:(iw-ow)*${posX.toFixed(3)}:(ih-oh)*${posY.toFixed(3)}`,
     "scale=1280:720",
   ].join(",");
   return [
     "-hide_banner", "-loglevel", "error", "-y",
     "-ss", offset.toFixed(2), "-i", REAL_CLIP_FIXTURE,
-    "-t", "6", "-vf", vf,
+    "-t", length.toFixed(2), "-vf", vf,
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p",
     "-an", "-movflags", "+faststart", out,
   ];
