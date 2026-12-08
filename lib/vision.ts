@@ -165,7 +165,9 @@ export async function classifyGateway(frames: readonly VisionFrame[]): Promise<W
       },
     ],
   });
-  return parseObservation(result.text);
+  const parsed = parseObservation(result.text);
+  if (!parsed) console.error(`vision gateway unparsable model=${VISION_GATEWAY.model} reply=${result.text.replace(/\s+/g, " ").slice(0, 200)}`);
+  return parsed;
 }
 
 /** The AI Gateway is the only vision provider. Direct provider keys do not send frames. */
@@ -176,7 +178,12 @@ export function waveVisionFromEnv(env: { [key: string]: string | undefined }): W
     async (frames) => {
       try {
         return await classifyGateway(frames);
-      } catch {
+      } catch (error) {
+        // Why there was no reading: error class, HTTP status and a short message. Never frames, keys or tokens.
+        const e = error as { name?: string; statusCode?: number; status?: number; message?: string };
+        console.error(
+          `vision gateway failed model=${VISION_GATEWAY.model} name=${e?.name ?? "?"} status=${e?.statusCode ?? e?.status ?? "?"} message=${String(e?.message ?? error).replace(/\s+/g, " ").slice(0, 300)}`,
+        );
         return null;
       }
     },
