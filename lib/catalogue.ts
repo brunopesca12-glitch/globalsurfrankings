@@ -91,7 +91,8 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: "Waist-high maximum.",
-    criteria: { setting: "ocean", completeRide: true },
+    // Kai 08/12 15:37: the maximum is shoulder height (~1.2 m face). The vision size "large" is well overhead, so only "large" is refused.
+    criteria: { setting: "ocean", completeRide: true, maxSize: "medium" },
   },
   {
     slug: "frontside",

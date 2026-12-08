@@ -62,11 +62,11 @@ describe("each title declares its criteria in the catalogue", () => {
     }
   });
 
-  it("declares size only for Biggest Paddle-In, stance only for Frontside/Backside, and no title declares a direction", () => {
+  it("declares size for Biggest Paddle-In and Best Small-Wave, stance only for Frontside/Backside, and no title declares a direction", () => {
     const withSize = THEMES.filter((t) => t.criteria.minSize || t.criteria.maxSize).map((t) => t.slug);
     const withStance = THEMES.filter((t) => t.criteria.stance).map((t) => `${t.slug}:${t.criteria.stance}`);
     const withDirection = THEMES.filter((t) => t.criteria.direction).map((t) => t.slug);
-    expect(withSize).toEqual(["biggest-paddle-in"]);
+    expect(withSize).toEqual(["biggest-paddle-in", "best-small-wave"]);
     expect(withStance).toEqual(["frontside:frontside", "backside:backside"]);
     expect(withDirection).toEqual([]);
   });
@@ -122,7 +122,7 @@ describe("direction criterion: left/right, only where a title declares it", () =
   it("is not checked in any real title, since none declares a direction", () => {
     for (const theme of THEMES) {
       const setting = theme.criteria.setting;
-      const decision = judgeModality(theme.slug, seen({ setting, direction: "right", stance: "unknown", size: "large" }));
+      const decision = judgeModality(theme.slug, seen({ setting, direction: "right", stance: "unknown", size: "medium" }));
       expect(decision.outcome, theme.slug).not.toBe("refused");
     }
   });
@@ -186,5 +186,24 @@ describe("one reply carries every criterion, and a bad reply never blocks", () =
     generateTextMock.mockRejectedValueOnce(new Error("gateway down"));
     expect(submit("frontside", await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]))).toMatchObject(desk);
     spy.mockRestore();
+  });
+});
+
+describe("Best Small-Wave maximum (Kai 08/12 15:37: shoulder height, refuse only clearly overhead)", () => {
+  it("refuses a well-overhead (large) wave at >= 0.8, EN and PT", () => {
+    for (const confidence of [0.8, 0.95]) {
+      expect(submit("best-small-wave", seen({ size: "large", confidence })), String(confidence)).toMatchObject({ ok: false });
+    }
+    const en = submit("best-small-wave", seen({ size: "large" })) as { error: string };
+    const pt = submit("best-small-wave", seen({ size: "large" }), "pt") as { error: string };
+    expect(en.error).toContain("big wave");
+    expect(pt.error).toContain("onda grande");
+  });
+
+  it("sends anything in between (medium) to the desk, and takes a small wave", () => {
+    expect(submit("best-small-wave", seen({ size: "medium" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    expect(submit("best-small-wave", seen({ size: "large", confidence: 0.79 }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    expect(submit("best-small-wave", seen({ size: "unknown" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    expect(submit("best-small-wave", seen({ size: "small" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
   });
 });
