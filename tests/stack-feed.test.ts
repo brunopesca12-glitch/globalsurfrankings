@@ -78,3 +78,17 @@ describe("desktop list (two-column placement screen)", () => {
     expect(feed).toContain('preload={near ? "metadata" : "none"}');
   });
 });
+
+describe("picked-gap marker wording (approved 08/12)", () => {
+  it("EN says 'The new wave goes here' and PT says 'A onda nova vai aqui'", () => {
+    const en = renderToStaticMarkup(
+      createElement(StackFeed, { tiles, place: 16, onPick: () => undefined, disabled: false, locale: "en" }),
+    );
+    const pt = renderToStaticMarkup(
+      createElement(StackFeed, { tiles, place: 16, onPick: () => undefined, disabled: false, locale: "pt" }),
+    );
+    expect(en).toContain("The new wave goes here");
+    expect(pt).toContain("A onda nova vai aqui");
+    expect(pt).not.toContain("A onda nova fica aqui");
+  });
+});
