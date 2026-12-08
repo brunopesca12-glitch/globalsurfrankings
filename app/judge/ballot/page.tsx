@@ -73,6 +73,7 @@ export default async function BallotPage({
   const counter = ballotScreenDutyCounter(
     judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale),
     queue.dutyRemaining,
+    queue.dutyWaived,
   );
 
   // "Try again" after a save that never answered. The seal may have been recorded: if this

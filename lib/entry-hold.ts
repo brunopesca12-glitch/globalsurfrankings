@@ -141,7 +141,9 @@ export function judgingDutyLine(
  * is held this week. A held wave means the capped duty still owed is above zero (holdStateForWeek:
  * held = remaining > 0). With no held wave the counter is not shown; "N of 8 waiting" stays.
  */
-export function ballotScreenDutyCounter(line: string, dutyRemaining: number): string {
+export function ballotScreenDutyCounter(line: string, dutyRemaining: number, waived = false): string {
+  // The empty-pool release sentence is not a counter: it stays exactly as before.
+  if (waived) return line;
   return dutyRemaining > 0 ? line : "";
 }
 

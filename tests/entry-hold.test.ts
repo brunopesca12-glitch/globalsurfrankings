@@ -348,6 +348,12 @@ describe("ballot screen counter only for a judge with a held wave (Kai 08/12 13:
     expect(ballotScreenDutyCounter(noWave, 0)).toBe("");
     const held = judgingDutyLine({ remaining: 2, waived: false, hasWave: true }, "en");
     expect(ballotScreenDutyCounter(held, 2)).toBe("1 of 3");
+    // The empty-pool release sentence is not a counter: it keeps showing exactly as before.
+    for (const locale of ["en", "pt"] as const) {
+      const released = judgingDutyLine({ remaining: 0, waived: true, hasWave: true }, locale);
+      expect(released).toBe(NO_WAVES_RELEASED[locale]);
+      expect(ballotScreenDutyCounter(released, 0, true)).toBe(NO_WAVES_RELEASED[locale]);
+    }
     // The "N of 8 waiting" line is separate and untouched.
     expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("{waitingLine(queue.open, locale)}");
   });
