@@ -30,15 +30,22 @@ export default defineConfig({
   testDir: __dirname,
   testMatch: /.*\.spec\.ts$/,
   outputDir: path.join(artifacts, "test-output"),
+  // After the run: fail if any artifact holds the gate password or gate user (counts only).
+  globalTeardown: path.join(__dirname, "global-teardown.ts"),
   fullyParallel: false,
   workers: 1,
   retries: 0,
   timeout: 6 * 60_000,
   expect: { timeout: 20_000 },
-  reporter: [["list"], ["json", { outputFile: path.join(artifacts, "results.json") }]],
+  // No JSON reporter: it serialises config.use, httpCredentials included, so the gate password would
+  // land in the artifacts (found 07/12 in ad-hoc --reporter=json output; count 16). JUnit has no config.
+  reporter: [["list"], ["junit", { outputFile: path.join(artifacts, "results.xml") }]],
   use: {
     baseURL,
     httpCredentials: gatePassword ? { username: gateUser, password: gatePassword, send: "always" } : undefined,
+    // Run B (07/12 16:12): sign-in/up submits and one reload stalled with no server error logged; the
+    // box→staging link is slow (/ranking 5 s, 0.4 MB/s). Fail fast with a clear navigation error.
+    navigationTimeout: 90_000,
     trace: "off",
     video: "off",
     screenshot: "off",

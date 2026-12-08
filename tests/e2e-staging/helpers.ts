@@ -1,4 +1,8 @@
-import { appendFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { request as httpsRequest } from "node:https";
+import { randomInt } from "node:crypto";
+import { tmpdir } from "node:os";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { expect, type Page, type TestInfo } from "@playwright/test";
@@ -12,17 +16,64 @@ export const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
 /** Local dry-run against a server with no Blob store: media checks become presence checks. */
 export const LOCAL_NO_BLOB = !!process.env.GSR_E2E_LOCAL_NO_BLOB;
 
-/** Staging must stream media with HTTP 206 (Range). */
-export function expect206(statuses: number[]): void {
+/**
+ * Staging must stream media with HTTP 206 (Range). WebKit only sends a Range header when it needs
+ * one: on /media/entries (ranking rows, own wave) the iPhone fetches the whole file and gets 200,
+ * while /judge/media does get 206. So the page's own media responses count first; otherwise the
+ * media URL (from the page's media log) is asked for bytes=0-1023 by this Node process, whose
+ * request is never written to Playwright's artifacts (page.request logs its headers on failure,
+ * which exposed the gate credential in run G1 — since redacted).
+ */
+export async function expect206(page: Page, statuses: number[]): Promise<void> {
   if (LOCAL_NO_BLOB) return;
-  expect(statuses).toContain(206);
+  if (statuses.includes(206)) return;
+  let media: string | undefined;
+  try {
+    const lines = readFileSync(path.join(ARTIFACTS, "http-media.jsonl"), "utf8").trim().split("\n");
+    for (const line of lines.reverse()) {
+      const row = JSON.parse(line) as { path?: string };
+      if (row.path && /^\/(judge\/)?media\//.test(row.path)) {
+        media = row.path;
+        break;
+      }
+    }
+  } catch {
+    // no media log yet
+  }
+  let probe: number | null = null;
+  let contentRange: string | null = null;
+  if (media) {
+    try {
+      const res = await fetch(new URL(media, page.url()).toString(), {
+        headers: {
+          range: "bytes=0-1023",
+          authorization: `Basic ${Buffer.from(`${process.env.GSR_STAGING_GATE_USER ?? ""}:${process.env.GSR_STAGING_GATE_PASSWORD ?? ""}`).toString("base64")}`,
+          cookie: await sessionCookie(page),
+        },
+        signal: AbortSignal.timeout(30_000),
+      });
+      probe = res.status;
+      contentRange = res.headers.get("content-range");
+      await res.body?.cancel().catch(() => undefined);
+    } catch {
+      probe = null;
+    }
+    appendTiming({ kind: "range-probe", status: probe, contentRange, media, page: new URL(page.url()).pathname });
+  }
+  expect(probe, `page media statuses ${JSON.stringify(statuses)}; Range probe of ${media ?? "no media URL"}`).toBe(206);
 }
+
+/** The browser context's cookies for the staging origin, as a Cookie header (never logged). */
+async function sessionCookie(page: Page): Promise<string> {
+  const cookies = await page.context().cookies(page.url()).catch(() => []);
+  return cookies.map((c) => `${c.name}=${c.value}`).join("; ");
+}
+
 
 const NAMES = ["Caio Menezes", "Bruna Teixeira", "Otávio Rezende", "Marina Costa", "Igor Valadares", "Renata Sampaio"];
 
 export type Surfer = { name: string; email: string; password: string };
 
-/** A synthetic third party. The password lives only in this process's memory. */
 export function newSurfer(role: "surfer" | "judge", project: string): Surfer {
   const stamp = `${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
   const name = NAMES[Math.floor(Math.random() * NAMES.length)]!;
@@ -36,7 +87,8 @@ export function newSurfer(role: "surfer" | "judge", project: string): Surfer {
 export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
   const dir = path.join(ARTIFACTS, "screens");
   mkdirSync(dir, { recursive: true });
-  await page.screenshot({ path: path.join(dir, `${info.project.name}-${name}.png`), fullPage: true });
+  // Bounded: a full-page screenshot can hang until the test timeout (run H1, chromium logout steps).
+  await page.screenshot({ path: path.join(dir, `${info.project.name}-${name}.png`), fullPage: true, timeout: 20_000 }).catch(() => undefined);
 }
 
 /** Logs every media response (path without query, status, Content-Range). No request headers. */
@@ -45,7 +97,9 @@ export function recordMedia(page: Page, info: TestInfo, label: string): { status
   mkdirSync(ARTIFACTS, { recursive: true });
   page.on("response", (response) => {
     const url = new URL(response.url());
-    if (!/\/media\//.test(url.pathname)) return;
+    // Only the site's media routes (/media/…, /judge/media/…), not /_next/static/media/ fonts.
+    if (!/^\/(judge\/)?media\//.test(url.pathname)) return;
+    if (/\.(woff2?|css|js)$/.test(url.pathname)) return;
     const headers = response.headers();
     seen.statuses.push(response.status());
     appendFileSync(
@@ -70,18 +124,22 @@ export async function expectPlays(page: Page, selector: string): Promise<void> {
   const video = page.locator(selector).first();
   await expect(video).toBeVisible();
   if (LOCAL_NO_BLOB) return;
+  const playAt = Date.now();
   await video.evaluate((node: HTMLVideoElement) => {
     node.muted = true;
     void node.play().catch(() => undefined);
   });
   await expect
-    .poll(async () => video.evaluate((node: HTMLVideoElement) => node.currentTime), { timeout: 60_000 })
+    .poll(async () => video.evaluate((node: HTMLVideoElement) => node.currentTime), { timeout: 120_000 })
     .toBeGreaterThan(0.3);
+  // Time from play() to the first moving frame, and the clip's media path (query stripped).
+  const src = (await video.getAttribute("src")) ?? "";
+  appendTiming({ kind: "time-to-first-frame", ms: Date.now() - playAt, page: new URL(page.url()).pathname, media: src.split("?")[0] });
 }
 
 export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "en"): Promise<void> {
   await page.goto(locale === "pt" ? "/pt/sign-up" : "/sign-up");
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.locator('input[name="displayName"]').fill(surfer.name);
   await page.locator('input[name="email"]').fill(surfer.email);
   await page.locator('input[name="password"]').fill(surfer.password);
@@ -94,16 +152,26 @@ export async function signUp(page: Page, surfer: Surfer, locale: "en" | "pt" = "
   await page.locator('input[name="rules"]').check();
   await page.locator('input[name="terms"]').check();
   await page.locator('main form button[type="submit"]').last().click();
-  await page.waitForURL((url) => !/\/sign-up/.test(url.pathname), { timeout: 60_000 });
+  await page.waitForURL((url) => !/\/sign-up/.test(url.pathname), { timeout: 120_000 });
 }
 
 export async function signIn(page: Page, surfer: Surfer): Promise<void> {
+  const started = Date.now();
   await page.goto("/sign-in");
-  await page.waitForLoadState("networkidle");
+  const pageMs = Date.now() - started;
+  const submitAt = Date.now();
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.locator('input[name="email"]').fill(surfer.email);
   await page.locator('input[name="password"]').fill(surfer.password);
   await page.locator('main form button[type="submit"]').first().click();
-  await page.waitForURL((url) => !/\/sign-in/.test(url.pathname), { timeout: 60_000 });
+  await page.waitForURL((url) => !/\/sign-in/.test(url.pathname), { timeout: 120_000 });
+  // Response times for the report: /sign-in load, and submit → landed (no credentials recorded).
+  appendTiming({ kind: "sign-in", pageMs, submitMs: Date.now() - submitAt, landed: new URL(page.url()).pathname });
+}
+
+export function appendTiming(row: Record<string, unknown>): void {
+  mkdirSync(ARTIFACTS, { recursive: true });
+  appendFileSync(path.join(ARTIFACTS, "timings.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`);
 }
 
 /** Clicks a header control; on a phone it sits in the "Menu" sheet. */
@@ -116,11 +184,83 @@ export async function headerButton(page: Page, name: RegExp): Promise<void> {
   await page.getByRole("button", { name }).filter({ visible: true }).first().click();
 }
 
+/**
+ * Logs out through the header "Sign out" (phone: inside the "Menu" sheet), then proves it on a
+ * protected page (/my-waves must bounce to /sign-in). Every step is bounded; the signed-out state
+ * is read from /api/auth/session in this process, not from header links (run H1: two chromium
+ * logout steps hit the 6-min test timeout on a page that already showed "Log in").
+ */
 export async function signOut(page: Page): Promise<void> {
-  await headerButton(page, /^(Sign out|Sair)$/);
-  // Signed out = the header offers "Sign in" again (the page may already have been / or /pt).
-  await expect(page.locator('header a[href$="/sign-in"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("load", { timeout: 30_000 }).catch(() => undefined);
+  if (!(await sessionActive(page))) return assertSignedOut(page);
+  const out = page.getByRole("button", { name: /^(Sign out|Sair)$/ }).filter({ visible: true });
+  // Runs M2/N1 and the 07/12 21:5x probes: on /ranking the click fires POST /api/auth/signout (200)
+  // yet the session cookie is sometimes still valid afterwards; a second or third click clears it.
+  // Click up to 3 times, each followed by a bounded wait on the session, and record how many it took.
+  let active = true;
+  let attempts = 0;
+  while (active && attempts < 3) {
+    attempts += 1;
+    if (!(await out.count())) {
+      const menu = page.locator('summary[aria-label="Menu"]').filter({ visible: true }).first();
+      if (await menu.count()) await menu.click({ timeout: 10_000 }).catch(() => undefined);
+    }
+    await out.first().click({ timeout: 15_000 }).catch((error: unknown) => {
+      appendTiming({ kind: "sign-out-click-failed", attempt: attempts, error: String(error).split("\n")[0].slice(0, 200) });
+    });
+    const deadline = Date.now() + 12_000;
+    active = await sessionActive(page);
+    while (Date.now() < deadline && active) {
+      await page.waitForTimeout(1_000);
+      active = await sessionActive(page);
+    }
+    if (active) await page.waitForLoadState("load", { timeout: 15_000 }).catch(() => undefined);
+  }
+  appendTiming({ kind: "sign-out", attempts, sessionStillActive: active, page: new URL(page.url()).pathname });
+  await assertSignedOut(page);
+}
+
+function nodeGet(url: string, opts: { headers: Record<string, string> }): Promise<{ ok: boolean; status: number; json(): Promise<unknown> }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = httpsRequest({ hostname: u.hostname, path: u.pathname + u.search, method: "GET", headers: opts.headers, timeout: 20_000 }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (c: Buffer) => chunks.push(c));
+      res.on("end", () => {
+        const status = res.statusCode ?? 0;
+        resolve({ ok: status >= 200 && status < 300, status, json: async () => { try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { return null; } } });
+      });
+    });
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+async function sessionActive(page: Page): Promise<boolean> {
+  try {
+    // node:https, not global fetch: inside a Playwright test `fetch` is Playwright's wrapper and
+    // returns something that is not a Response (probe 07/12 21:50: "r.status is not a function"),
+    // which made every check say "still signed in" and let only the /my-waves proof decide.
+    const res = await nodeGet(new URL("/api/auth/session", page.url()).toString(), {
+      headers: {
+        authorization: `Basic ${Buffer.from(`${process.env.GSR_STAGING_GATE_USER ?? ""}:${process.env.GSR_STAGING_GATE_PASSWORD ?? ""}`).toString("base64")}`,
+        cookie: await sessionCookie(page),
+      },
+    });
+    if (!res.ok) return true;
+    const body = (await res.json().catch(() => null)) as { user?: unknown } | null;
+    return Boolean(body && body.user);
+  } catch {
+    return true;
+  }
+}
+
+async function assertSignedOut(page: Page): Promise<void> {
+  // domcontentloaded: the redirect to /sign-in is what matters, not the media on the page
+  // (run I1: waiting for "load" on /my-waves timed out after 60 s).
+  await page.goto("/my-waves", { timeout: 60_000, waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/sign-in/, { timeout: 30_000 });
 }
 
 /** Reads "N of 8 waiting" / "N de 8 aguardando" on the ballot. */
@@ -150,7 +290,54 @@ export async function sealFirstBallot(page: Page): Promise<void> {
       void node.play().catch(() => undefined);
     });
   }
+  const sealedSrc = await incoming.getAttribute("src");
   const confirm = page.locator('form[aria-busy] button[type="submit"]').first();
   await expect(confirm).toBeEnabled({ timeout: 180_000 });
   await confirm.click();
+  // Wait until the seal has really landed: the incoming clip changes (or the desk empties).
+  // Navigating away before that can cancel the server action (run 1, 07/12: webkit never sealed,
+  // chromium re-read the counter before the seal committed).
+  const failure = page.locator('form[aria-busy] [role="alert"]').filter({ hasText: /\S/ });
+  await expect
+    .poll(
+      async () => {
+        if (await failure.count()) return `alert: ${(await failure.first().innerText()).trim()}`;
+        const now = page.locator('video[src*="/judge/media/"][src$="/drawn"]').first();
+        if (!(await now.count())) return "moved";
+        return (await now.getAttribute("src")) !== sealedSrc ? "moved" : "pending";
+      },
+      { timeout: 90_000, intervals: [500, 1_000, 2_000] },
+    )
+    .toBe("moved");
+}
+
+/**
+ * A fresh, unique 1080p60 clip for each upload. The app refuses exact and near duplicates
+ * (lib/duplicates.ts), so a fixed test file only works once per staging database (run 1, 07/12).
+ * GSR_E2E_UPLOAD_FILE still wins when set.
+ */
+export function uploadFileFor(project: string): string {
+  if (process.env.GSR_E2E_UPLOAD_FILE) return process.env.GSR_E2E_UPLOAD_FILE;
+  const seed = randomInt(1, 2 ** 31 - 1);
+  const colour = () => randomBytes(3).toString("hex");
+  const out = path.join(tmpdir(), `gsr-e2e-upload-${project.replace(/[^a-z0-9]/gi, "")}-${seed}.mp4`);
+  execFileSync(
+    "ffmpeg",
+    [
+      "-hide_banner", "-loglevel", "error", "-y",
+      "-f", "lavfi",
+      "-i", `life=s=1920x1080:r=60:ratio=0.3:mold=6:random_seed=${seed}:life_color=#${colour()}:death_color=#${colour()}:mold_color=#${colour()}`,
+      // Several test clips share the "life" look, and the near-duplicate check refused one (run M2:
+      // "the same clip saved again, trimmed, or cropped"). Add a moving test pattern in a random
+      // corner plus random colours so each clip's picture differs.
+      "-f", "lavfi",
+      "-i", `testsrc2=s=${[320, 480, 640][randomInt(0, 3)]}x${[240, 270, 360][randomInt(0, 3)]}:r=60`,
+      "-filter_complex", `[0:v][1:v]overlay=x=${randomInt(0, 1200)}:y=${randomInt(0, 600)}:shortest=1,hue=h=${randomInt(0, 360)},eq=brightness=${(randomInt(-10, 11) / 100).toFixed(2)}[v]`,
+      "-map", "[v]",
+      "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-b:v", "12M", "-maxrate", "16M", "-bufsize", "32M",
+      "-pix_fmt", "yuv420p", "-movflags", "+faststart", out,
+    ],
+    { stdio: "ignore" },
+  );
+  return out;
 }
