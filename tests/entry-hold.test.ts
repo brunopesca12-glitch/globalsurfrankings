@@ -338,3 +338,23 @@ describe("a competition week is held until three placements", () => {
     expect(datedAfter.get("a1")).toEqual({ held: true, remaining: 2, waived: false });
   });
 });
+
+describe("ballot counter: no '3 of 3' while ballots are still open (staging 08/12)", () => {
+  // Staging, synthetic judge with no wave: 30 sealed in the open week and 2 open ballots → the
+  // ballot screen read "3 of 3" next to "Judge (2)".
+  it("a judge with no wave and open ballots reads at most 2 of 3", () => {
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30, open: 2 }, "en")).toBe("2 of 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30, open: 2 }, "pt")).toBe("2 de 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 6, open: 1 }, "en")).toBe("2 of 3");
+  });
+
+  it("keeps the count below 3 as it is, and 3 of 3 once nothing is open", () => {
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 1, open: 2 }, "en")).toBe("1 of 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 0, open: 2 }, "en")).toBe("0 of 3");
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30, open: 0 }, "en")).toBe("3 of 3");
+  });
+
+  it("callers that do not pass open are unchanged", () => {
+    expect(judgingDutyLine({ remaining: 0, waived: false, hasWave: false, sealed: 30 }, "en")).toBe("3 of 3");
+  });
+});

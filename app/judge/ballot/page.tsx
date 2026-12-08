@@ -70,7 +70,7 @@ export default async function BallotPage({
     select: { isoYear: true, isoWeek: true },
   });
   const hasWave = hasEntryThisWeek(waves);
-  const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed }, locale);
+  const counter = judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed, open: queue.open }, locale);
 
   // "Try again" after a save that never answered. The seal may have been recorded: if this
   // ballot is sealed at that place, show the saved screen. If not, it is still open and the

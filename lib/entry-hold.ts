@@ -120,6 +120,11 @@ export function judgingDutyLine(
     waived: boolean;
     hasWave?: boolean;
     sealed?: number;
+    /**
+     * Open ballots still on the judge's desk (JudgeSession.open). When given, a judge with no wave
+     * this week never reads "3 of 3" while a ballot is still open.
+     */
+    open?: number;
     /** Used only to tell a not-yet-opened judging week from an open week with no wave. */
     entries?: readonly { isoYear: number; isoWeek: number }[];
     now?: Date;
@@ -127,7 +132,11 @@ export function judgingDutyLine(
   locale: "en" | "pt",
 ): string {
   if (input.waived) return NO_WAVES_RELEASED[locale];
-  if (input.hasWave === false && input.remaining <= 0) return weekPlacementProgress(input.sealed ?? 0, locale);
+  if (input.hasWave === false && input.remaining <= 0) {
+    const sealed = input.sealed ?? 0;
+    const stillOpen = (input.open ?? 0) > 0;
+    return weekPlacementProgress(stillOpen ? Math.min(sealed, WEEKLY_DUTY - 1) : sealed, locale);
+  }
   const now = input.now ?? new Date();
   const waitingToOpen = (input.entries ?? []).some(
     (entry) => !judgingWeekHasOpened(entry.isoYear, entry.isoWeek, now),
