@@ -1,4 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const generateTextMock = vi.hoisted(() => vi.fn());
+vi.mock("ai", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("ai")>();
+  return { ...actual, generateText: generateTextMock };
+});
+import { VISION_MODEL, waveVisionFromEnv } from "@/lib/vision";
 import { THEMES, themeBySlug } from "@/lib/catalogue";
 import { decideEntry } from "@/lib/entry-rules";
 import {
@@ -97,5 +104,60 @@ describe("Pool Ride only (vision check)", () => {
     expect(submit("best-tube", seen({ setting: "pool", confidence: 0.4 }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     expect(submit("wave-pool", seen({ setting: "unknown" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     expect(judgeModality("best-tube", seen({ tube: "no" })).outcome).toBe("unfit");
+  });
+});
+
+describe("Pool refusal confidence (Kai 08/12 14:02)", () => {
+  it("uses the free-tier model google/gemini-2.5-flash", () => {
+    expect(VISION_MODEL).toBe("google/gemini-2.5-flash");
+  });
+
+  it("refuses a pool reading in Best Tube at confidence >= 0.8, with the Pool Ride resubmit", () => {
+    for (const confidence of [0.8, 0.95, 1]) {
+      expect(submit("best-tube", seen({ setting: "pool", confidence })), String(confidence)).toEqual({
+        ok: false,
+        error: POOL_GOES_IN_POOL_RIDE.en,
+        goTo: "wave-pool",
+      });
+    }
+  });
+
+  it("sends a pool reading below 0.8 in Best Tube to the desk, never cleared", () => {
+    for (const confidence of [0.79, 0.72, 0.5]) {
+      expect(submit("best-tube", seen({ setting: "pool", confidence })), String(confidence)).toMatchObject({
+        ok: true,
+        reviewStatus: "PENDING_REVIEW",
+      });
+    }
+  });
+
+});
+
+
+describe("gateway failure through the real vision provider", () => {
+  beforeEach(() => generateTextMock.mockReset());
+  it("returns no reading and logs the error, so the wave goes to the desk", async () => {
+    const vision = waveVisionFromEnv({ VERCEL: "1" })!;
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const failure of [
+      Object.assign(new Error("Free tier users do not have access to this model"), { name: "GatewayInternalServerError", statusCode: 403 }),
+      Object.assign(new Error("model not found"), { name: "GatewayModelNotFoundError", statusCode: 404 }),
+      Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }),
+    ]) {
+      generateTextMock.mockRejectedValueOnce(failure);
+      const observation = await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]);
+      expect(observation).toBeNull();
+      expect(submit("best-tube", observation)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    }
+    expect(spy.mock.calls.filter((call) => String(call[0]).includes("vision gateway failed")).length).toBe(3);
+    spy.mockRestore();
+  });
+
+  it("passes a pool reading from the gateway through to a refusal in Best Tube", async () => {
+    generateTextMock.mockResolvedValueOnce({ text: '{"setting":"pool","stance":"frontside","tube":"yes","aerial":"no","size":"small","paddleIn":"yes","confidence":0.93}' });
+    const vision = waveVisionFromEnv({ VERCEL: "1" })!;
+    const observation = await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]);
+    expect(generateTextMock.mock.calls[0]![0].model).toBeDefined();
+    expect(submit("best-tube", observation)).toEqual({ ok: false, error: POOL_GOES_IN_POOL_RIDE.en, goTo: "wave-pool" });
   });
 });

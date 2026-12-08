@@ -38,6 +38,8 @@ export function refusalGoTo(error: string | null | undefined): string | undefine
 
 /** Below this, a hard miss is not trusted and the wave waits for a person. */
 export const SURE_CONFIDENCE = 0.72;
+/** A pool reading in an ocean theme is refused only at or above this confidence (Kai 08/12 14:02). */
+export const POOL_REFUSAL_CONFIDENCE = 0.8;
 
 const UNCERTAIN_NOTE =
   "The automatic check was not confident this wave fits the title. It is in, and the desk will review it.";
@@ -69,14 +71,20 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
   if (!themeBySlug(themeSlug)) {
     return { outcome: "uncertain", note: UNCERTAIN_NOTE };
   }
+  // Kai 08/12 14:02: a pool reading in an ocean theme is refused only at confidence >= 0.8.
+  if (observation.setting === "pool" && themeSlug !== POOL_RIDE_SLUG && observation.confidence >= POOL_REFUSAL_CONFIDENCE) {
+    return { outcome: "refused", note: POOL_GOES_IN_POOL_RIDE.en, goTo: POOL_RIDE_SLUG };
+  }
+
   if (!(observation.confidence >= SURE_CONFIDENCE)) {
     return { outcome: "uncertain", note: UNCERTAIN_NOTE };
   }
 
-  // A sure setting mismatch is refused outright: no entry, nothing held for the desk.
+  // A pool reading in an ocean theme below the refusal confidence waits for the desk; it is never cleared.
   if (observation.setting === "pool" && themeSlug !== POOL_RIDE_SLUG) {
-    return { outcome: "refused", note: POOL_GOES_IN_POOL_RIDE.en, goTo: POOL_RIDE_SLUG };
+    return held("This looks like a pool wave. Pool waves belong in Pool Ride.");
   }
+
   if (observation.setting === "ocean" && themeSlug === POOL_RIDE_SLUG) {
     return { outcome: "refused", note: OCEAN_NOT_IN_POOL_RIDE.en };
   }

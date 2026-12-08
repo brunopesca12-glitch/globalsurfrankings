@@ -362,6 +362,9 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (vision && jpegs.length > 0) {
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
+  console.info(
+    `submitEntry vision reading theme=${theme.slug} setting=${observation?.setting ?? "none"} confidence=${observation?.confidence ?? "none"}`,
+  );
 
   t = mark();
   const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;

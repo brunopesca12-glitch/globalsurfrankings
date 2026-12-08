@@ -17,8 +17,11 @@ export interface WaveVision {
  * `only` is those two slugs, so the Gateway cannot fall back to another provider.
  * google/gemini-2.5-flash leaves the Gateway catalogue on 1 December 2026.
  */
+/** The one vision model. Kai 08/12 14:02: free-tier model (google/gemini-3.8-flash is not on the free tier → 403). */
+export const VISION_MODEL = "google/gemini-2.5-flash";
+
 export const VISION_GATEWAY = {
-  model: "google/gemini-3.8-flash",
+  model: VISION_MODEL,
   only: ["vertex", "google"],
 } as const;
 
