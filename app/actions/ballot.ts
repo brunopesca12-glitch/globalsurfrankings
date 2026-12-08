@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
@@ -101,14 +100,11 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
     if (result.outcome === "rejected" && (await waveLeftJudging(session.user.id, ballotId))) {
       // Not "Try again": the wave is no longer in this judge's queue. The screen moves on.
-      revalidatePath("/judge", "layout");
-      revalidatePath("/pt/judge", "layout");
       return { status: "error", code: "left" };
     }
-    if (result.outcome === "sealed") {
-      revalidatePath("/judge", "layout");
-      revalidatePath("/pt/judge", "layout");
-    }
+    // No cache revalidation here. A seal is followed by a full page load (PlaceBoard: window.location.assign),
+    // which drops the client router cache and renders /judge fresh. Revalidating made this action
+    // re-render the whole ballot page (~25 queries) into its response, and the browser threw that away.
     return placeOutcomeState(
       result.outcome,
       locale,
