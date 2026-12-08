@@ -358,6 +358,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   });
   const vision = minorHold ? null : waveVisionFromEnv(process.env);
   let observation: WaveObservation | null = null;
+  console.info(`submitEntry vision configured=${vision != null} minorHold=${minorHold} frames=${jpegs.length}`);
   if (vision && jpegs.length > 0) {
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
