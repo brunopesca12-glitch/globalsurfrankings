@@ -125,6 +125,11 @@ export const SURE_CONFIDENCE = 0.72;
 export const POOL_REFUSAL_CONFIDENCE = 0.8;
 /** A clip is refused as cut off only when the surfer is clearly still riding in the last still and confidence is at or above this (Kai 08/12 15:09). */
 export const CUT_OFF_CONFIDENCE = 0.8;
+/**
+ * Kai 08/12 15:37: the complete-wave check only flags for the desk and never auto-refuses, until it is tuned.
+ * Measured on Bruno's clips: 10 of 28 masters (<= 25 s) were read stillRiding=yes at confidence >= 0.8.
+ */
+export const COMPLETE_WAVE_DESK_ONLY = true;
 
 export const MAYBE_CUT_OFF_NOTE =
   "The last moment of this clip may still show the ride. It is in, and the desk will review whether the wave is complete.";
@@ -179,6 +184,10 @@ export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation)
   }
   if (criteria.completeRide) {
     // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.
+    // Kai 08/12 15:37: desk-only until tuned, because complete clips of Bruno's were read as still riding (see COMPLETE_WAVE_DESK_ONLY).
+    if (COMPLETE_WAVE_DESK_ONLY && observation.stillRiding === "yes") {
+      return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
+    }
     if (observation.stillRiding === "yes" && sure) {
       return { outcome: "refused", note: CUT_OFF_WAVE.en, notePt: CUT_OFF_WAVE.pt, goTo: SAME_TITLE };
     }

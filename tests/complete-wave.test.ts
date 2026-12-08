@@ -6,7 +6,7 @@ vi.mock("ai", async (importOriginal) => {
   return { ...actual, generateText: generateTextMock };
 });
 import { parseObservation, VISION_FRAME_COUNT, VISION_MAX_OUTPUT_TOKENS, waveVisionFromEnv } from "@/lib/vision";
-import { CUT_OFF_WAVE, SAME_TITLE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
+import { COMPLETE_WAVE_DESK_ONLY, CUT_OFF_WAVE, SAME_TITLE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
 import { decideSubmission } from "@/lib/submission-check";
 
 // Bruno, 08/12: the clip must hold the whole ride. Kai, 15:09: refuse only when the surfer is clearly still riding
@@ -43,23 +43,20 @@ const submit = (themeSlug: string, observation: WaveObservation | null, locale: 
 const FRAME = { mimeType: "image/jpeg" as const, bytes: new Uint8Array(200) };
 
 describe("complete-wave check", () => {
-  it("refuses a clip that is clearly still riding in the last frame at confidence >= 0.8, EN and PT, with the another-video resubmit", () => {
-    for (const confidence of [0.8, 0.9, 1]) {
-      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toEqual({
-        ok: false,
-        error: CUT_OFF_WAVE.en,
-        goTo: SAME_TITLE,
-      });
+  it("desk-only (Kai 08/12 15:37): a clip read as still riding in the last frame is flagged for the desk at any confidence, never refused", () => {
+    expect(COMPLETE_WAVE_DESK_ONLY).toBe(true);
+    for (const confidence of [0.8, 0.9, 1, 0.79, 0.5]) {
+      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence }), "pt"), String(confidence)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     }
-    expect(submit("wave-pool", seen({ stillRiding: "yes" }), "pt")).toEqual({ ok: false, error: CUT_OFF_WAVE.pt, goTo: SAME_TITLE });
     expect(CUT_OFF_WAVE.en).toBe("This wave looks cut off before the ride ends. Resubmit the full ride.");
     expect(CUT_OFF_WAVE.pt).toBe("Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.");
     expect(refusalGoTo(CUT_OFF_WAVE.en)).toBe(SAME_TITLE);
     expect(refusalGoTo(CUT_OFF_WAVE.pt)).toBe(SAME_TITLE);
   });
 
-  it("refuses a cut-off ocean wave in an ocean title too", () => {
-    expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toEqual({ ok: false, error: CUT_OFF_WAVE.en, goTo: SAME_TITLE });
+  it("desk-only: a cut-off ocean wave in an ocean title is flagged for the desk too", () => {
+    expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
   });
 
   it("sends a still-riding reading below 0.8 to the desk, never refused", () => {
@@ -91,14 +88,14 @@ describe("complete-wave check", () => {
 describe("complete-wave check through the real vision provider", () => {
   beforeEach(() => generateTextMock.mockReset());
 
-  it("reads stillRiding from the reply and refuses at 0.9", async () => {
+  it("reads stillRiding from the reply and sends it to the desk (desk-only)", async () => {
     generateTextMock.mockResolvedValueOnce({
       text: '{"setting":"pool","stance":"frontside","tube":"yes","aerial":"no","size":"small","paddleIn":"yes","overlay":"no","stillRiding":"yes","confidence":0.9}',
     });
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     const observation = await vision.classify(Array.from({ length: 6 }, () => FRAME));
     expect(observation).toMatchObject({ stillRiding: "yes", confidence: 0.9 });
-    expect(submit("wave-pool", observation)).toEqual({ ok: false, error: CUT_OFF_WAVE.en, goTo: SAME_TITLE });
+    expect(submit("wave-pool", observation)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
   });
 
   it("sends the start and the last frame, with 1000 output tokens", async () => {
