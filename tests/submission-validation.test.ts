@@ -260,7 +260,7 @@ describe("title fit", () => {
     expect(THEMES.map((theme) => theme.slug).sort()).toEqual(Object.keys(cases).sort());
     for (const [slug, row] of Object.entries(cases)) {
       expect(judgeModality(slug, observed(row.fit)).outcome, slug).toBe("fit");
-      expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe(slug === "wave-pool" ? "refused" : "unfit");
+      expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe(["wave-pool", "biggest-paddle-in", "frontside", "backside"].includes(slug) ? "refused" : "unfit"); // Kai 08/12 15:12: declared size/stance misses refuse at >= 0.8
       expect(judgeModality(slug, observed({ ...row.fit, confidence: 0.4 })).outcome, slug).toBe("uncertain");
     }
     const miss = judgeModality("best-tube", observed({ tube: "no" }));
@@ -289,6 +289,7 @@ describe("vision provider", () => {
       paddleIn: "yes",
       overlay: "unknown",
       stillRiding: "unknown",
+      direction: "unknown",
       confidence: 0.91,
     });
     expect(parseObservation("{")).toBeNull();

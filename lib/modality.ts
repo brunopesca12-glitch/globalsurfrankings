@@ -1,9 +1,10 @@
-import { themeBySlug } from "@/lib/catalogue";
+import { THEMES, themeBySlug, type SizeLevel, type ThemeDefinition } from "@/lib/catalogue";
 
 export type WaveSetting = "ocean" | "pool" | "unknown";
 export type WaveStance = "frontside" | "backside" | "unknown";
 export type WaveAnswer = "yes" | "no" | "unknown";
 export type WaveSize = "small" | "medium" | "large" | "unknown";
+export type WaveDirection = "left" | "right" | "unknown";
 
 /** What the frames show. `confidence` covers the whole read, from 0 to 1. */
 export type WaveObservation = {
@@ -18,11 +19,13 @@ export type WaveObservation = {
   overlay?: WaveAnswer;
   /** yes: in the last still of the clip the surfer is clearly still riding, so the clip looks cut off before the ride ends. */
   stillRiding?: WaveAnswer;
+  /** Which way the surfer travels along the wave, from the surfer's own point of view. */
+  direction?: WaveDirection;
 };
 
 export type ModalityDecision =
   | { outcome: "fit" | "uncertain" | "unfit"; note: string }
-  | { outcome: "refused"; note: string; goTo?: string };
+  | { outcome: "refused"; note: string; notePt: string; goTo?: string };
 
 /** Bruno, 08/12 13:00: a pool wave is never accepted outside Pool Ride. */
 export const POOL_RIDE_SLUG = "wave-pool";
@@ -41,11 +44,79 @@ export const CUT_OFF_WAVE = {
   pt: "Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.",
 } as const;
 
-/** The theme to offer for a resubmit after a refusal, when there is one. */
+/** Every title refuses at this confidence or above, never below (Kai 08/12 15:12). */
+export const REFUSAL_CONFIDENCE = 0.8;
+
+const SIZE_ORDER: Record<SizeLevel, number> = { small: 0, medium: 1, large: 2 };
+const SIZE_WORD = {
+  small: { en: "small", pt: "pequena" },
+  medium: { en: "medium", pt: "média" },
+  large: { en: "big", pt: "grande" },
+} as const;
+const STANCE_PT = { frontside: "frontside", backside: "backside" } as const;
+const SMALL_WAVE_SLUG = "best-small-wave";
+
+type Refusal = { en: string; pt: string; goTo?: string };
+
+/** Reason a wave smaller than the title's minimum is refused. A small wave is offered Best Small-Wave Performance. */
+export function tooSmallRefusal(theme: ThemeDefinition): Refusal {
+  const small = themeBySlug(SMALL_WAVE_SLUG);
+  return {
+    en: `This looks like a small wave, and ${theme.name} takes bigger waves only.${small ? ` A small wave can go in ${small.name}.` : ""}`,
+    pt: `Parece uma onda pequena, e ${theme.namePt} só aceita ondas maiores.${small ? ` Uma onda pequena pode entrar em ${small.namePt}.` : ""}`,
+    ...(small && small.slug !== theme.slug ? { goTo: small.slug } : { goTo: SAME_TITLE }),
+  };
+}
+
+/** Reason a wave bigger than the title's maximum is refused. */
+export function tooBigRefusal(theme: ThemeDefinition): Refusal {
+  return {
+    en: `This looks like a big wave, and ${theme.name} takes smaller waves only.`,
+    pt: `Parece uma onda grande, e ${theme.namePt} só aceita ondas menores.`,
+    goTo: SAME_TITLE,
+  };
+}
+
+/** Reason a wave that breaks the other way is refused. `reading` is the direction the video shows. */
+export function directionRefusal(theme: ThemeDefinition, reading: "left" | "right"): Refusal {
+  const en = { left: "left", right: "right" } as const;
+  const pt = { left: "esquerda", right: "direita" } as const;
+  const wanted = reading === "left" ? "right" : "left";
+  return {
+    en: `This wave goes to the ${en[reading]}, and ${theme.name} takes waves going to the ${en[wanted]} only.`,
+    pt: `Esta onda vai para a ${pt[reading]}, e ${theme.namePt} só aceita ondas para a ${pt[wanted]}.`,
+    goTo: SAME_TITLE,
+  };
+}
+
+/** Reason a ride of the other stance is refused. The ride is offered the title of its own stance when there is one. */
+export function stanceRefusal(theme: ThemeDefinition, reading: "frontside" | "backside"): Refusal {
+  const own = themeBySlug(reading);
+  return {
+    en: `This looks like a ${reading} ride, and ${theme.name} takes ${theme.criteria.stance} rides only.${own ? ` ${reading === "frontside" ? "Frontside" : "Backside"} rides go in ${own.name}.` : ""}`,
+    pt: `Parece uma linha de ${STANCE_PT[reading]}, e ${theme.namePt} só aceita linhas de ${theme.criteria.stance}.${own ? ` Linhas de ${STANCE_PT[reading]} vão em ${own.namePt}.` : ""}`,
+    goTo: own && own.slug !== theme.slug ? own.slug : SAME_TITLE,
+  };
+}
+
+/** Every refusal text a title can give, so a refusal shown in the form can be turned back into its resubmit target. */
+function allRefusals(): Refusal[] {
+  const list: Refusal[] = [
+    { ...POOL_GOES_IN_POOL_RIDE, goTo: POOL_RIDE_SLUG },
+    { ...OCEAN_NOT_IN_POOL_RIDE },
+    { ...CUT_OFF_WAVE, goTo: SAME_TITLE },
+  ];
+  for (const theme of THEMES) {
+    list.push(tooSmallRefusal(theme), tooBigRefusal(theme), directionRefusal(theme, "left"), directionRefusal(theme, "right"));
+    list.push(stanceRefusal(theme, "frontside"), stanceRefusal(theme, "backside"));
+  }
+  return list;
+}
+
+/** The theme to offer for a resubmit after a refusal, when there is one. SAME_TITLE means: stay, choose another video. */
 export function refusalGoTo(error: string | null | undefined): string | undefined {
-  if (error === POOL_GOES_IN_POOL_RIDE.en || error === POOL_GOES_IN_POOL_RIDE.pt) return POOL_RIDE_SLUG;
-  if (error === CUT_OFF_WAVE.en || error === CUT_OFF_WAVE.pt) return SAME_TITLE;
-  return undefined;
+  if (!error) return undefined;
+  return allRefusals().find((item) => item.en === error || item.pt === error)?.goTo;
 }
 
 /** Below this, a hard miss is not trusted and the wave waits for a person. */
@@ -85,20 +156,41 @@ function held(detail: string): ModalityDecision {
  * A sure ocean/pool mismatch is a refusal.
  */
 export function judgeModality(themeSlug: string, observation: WaveObservation): ModalityDecision {
-  if (!themeBySlug(themeSlug)) {
+  const theme = themeBySlug(themeSlug);
+  if (!theme) {
     return { outcome: "uncertain", note: UNCERTAIN_NOTE };
   }
+  return judgeTheme(theme, observation);
+}
+
+/** The same decision for a title given as a definition, so each declared criterion can be tested on its own. */
+export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation): ModalityDecision {
+  const themeSlug = theme.slug;
+  const criteria = theme.criteria;
+  const sure = observation.confidence >= REFUSAL_CONFIDENCE;
   // Kai 08/12 14:02: a pool reading in an ocean theme is refused only at confidence >= 0.8.
-  if (observation.setting === "pool" && themeSlug !== POOL_RIDE_SLUG && observation.confidence >= POOL_REFUSAL_CONFIDENCE) {
-    return { outcome: "refused", note: POOL_GOES_IN_POOL_RIDE.en, goTo: POOL_RIDE_SLUG };
+  if (observation.setting === "pool" && criteria.setting === "ocean" && sure) {
+    return {
+      outcome: "refused",
+      note: POOL_GOES_IN_POOL_RIDE.en,
+      notePt: POOL_GOES_IN_POOL_RIDE.pt,
+      goTo: POOL_RIDE_SLUG,
+    };
   }
-  // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.
-  if (observation.stillRiding === "yes" && observation.confidence >= CUT_OFF_CONFIDENCE) {
-    return { outcome: "refused", note: CUT_OFF_WAVE.en };
+  if (criteria.completeRide) {
+    // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.
+    if (observation.stillRiding === "yes" && sure) {
+      return { outcome: "refused", note: CUT_OFF_WAVE.en, notePt: CUT_OFF_WAVE.pt, goTo: SAME_TITLE };
+    }
+    // Below 0.8 a still-riding reading is not trusted to refuse, and is never cleared either: the desk looks.
+    if (observation.stillRiding === "yes") {
+      return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
+    }
   }
-  // Below 0.8 a still-riding reading is not trusted to refuse, and is never cleared either: the desk looks.
-  if (observation.stillRiding === "yes") {
-    return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
+  // Kai 08/12 15:12: size, direction and stance are checked only when the title declares them, and refuse only when sure.
+  if (sure) {
+    const refusal = criterionRefusal(theme, observation);
+    if (refusal) return { outcome: "refused", note: refusal.en, notePt: refusal.pt, goTo: refusal.goTo };
   }
 
   if (!(observation.confidence >= SURE_CONFIDENCE)) {
@@ -106,12 +198,12 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
   }
 
   // A pool reading in an ocean theme below the refusal confidence waits for the desk; it is never cleared.
-  if (observation.setting === "pool" && themeSlug !== POOL_RIDE_SLUG) {
+  if (observation.setting === "pool" && criteria.setting === "ocean") {
     return held("This looks like a pool wave. Pool waves belong in Pool Ride.");
   }
 
-  if (observation.setting === "ocean" && themeSlug === POOL_RIDE_SLUG) {
-    return { outcome: "refused", note: OCEAN_NOT_IN_POOL_RIDE.en };
+  if (observation.setting === "ocean" && criteria.setting === "pool") {
+    return { outcome: "refused", note: OCEAN_NOT_IN_POOL_RIDE.en, notePt: OCEAN_NOT_IN_POOL_RIDE.pt };
   }
 
   const specific = specificRule(themeSlug, observation);
@@ -121,6 +213,23 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
     return unsure(themeSlug, "We could not tell an ocean wave from a pool wave.");
   }
   return { outcome: "fit", note: `This wave fits ${titleName(themeSlug)}.` };
+}
+
+/** The first declared size, direction or stance criterion the reading clearly breaks. */
+function criterionRefusal(theme: ThemeDefinition, observation: WaveObservation): Refusal | null {
+  const { minSize, maxSize, direction, stance } = theme.criteria;
+  if (observation.size !== "unknown") {
+    const size = observation.size as SizeLevel;
+    if (minSize && SIZE_ORDER[size] < SIZE_ORDER[minSize]) return tooSmallRefusal(theme);
+    if (maxSize && SIZE_ORDER[size] > SIZE_ORDER[maxSize]) return tooBigRefusal(theme);
+  }
+  if (direction && observation.direction && observation.direction !== "unknown" && observation.direction !== direction) {
+    return directionRefusal(theme, observation.direction);
+  }
+  if (stance && observation.stance !== "unknown" && observation.stance !== stance) {
+    return stanceRefusal(theme, observation.stance);
+  }
+  return null;
 }
 
 function specificRule(themeSlug: string, observation: WaveObservation): ModalityDecision | null {

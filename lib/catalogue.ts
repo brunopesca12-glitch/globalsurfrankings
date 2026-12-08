@@ -2,6 +2,28 @@ import { BIG_WAVE_NOTE } from "@/lib/big-wave";
 import type { CategoryCode } from "@/lib/category";
 import { SEASON_ONE } from "@/lib/seasons";
 
+export type SizeLevel = "small" | "medium" | "large";
+
+/**
+ * What the automatic vision check looks at for one title (Kai 08/12 15:12).
+ * Only the criteria a title declares are checked. Every refusal needs confidence >= 0.8; anything else waits for the desk.
+ * A criterion that is left out is not checked.
+ */
+export type ThemeCriteria = {
+  /** Where the wave is ridden. */
+  setting: "ocean" | "pool";
+  /** The clip must hold the whole ride (a surfer still riding in the last frame is cut off). */
+  completeRide: boolean;
+  /** Refuse a wave read smaller than this. */
+  minSize?: SizeLevel;
+  /** Refuse a wave read bigger than this. */
+  maxSize?: SizeLevel;
+  /** Refuse a wave that breaks the other way (surfer's own left or right). */
+  direction?: "left" | "right";
+  /** Refuse a ride read as the other stance. */
+  stance?: "frontside" | "backside";
+};
+
 export type ThemeDefinition = {
   slug: string;
   name: string;
@@ -12,6 +34,7 @@ export type ThemeDefinition = {
   poolOnly: boolean;
   proposedDate: boolean;
   note: string;
+  criteria: ThemeCriteria;
 };
 
 const ALL = ["OPEN", "MASTERS_40"] as const satisfies readonly CategoryCode[];
@@ -32,6 +55,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: "Ocean. Point, reef or beach break.",
+    criteria: { setting: "ocean", completeRide: true },
   },
   {
     slug: "best-aerial",
@@ -43,6 +67,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: "Ocean only.",
+    criteria: { setting: "ocean", completeRide: true },
   },
   {
     slug: "biggest-paddle-in",
@@ -54,6 +79,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: BIG_WAVE_NOTE,
+    criteria: { setting: "ocean", completeRide: true, minSize: "medium" },
   },
   {
     slug: "best-small-wave",
@@ -65,6 +91,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: "Waist-high maximum.",
+    criteria: { setting: "ocean", completeRide: true },
   },
   {
     slug: "frontside",
@@ -76,6 +103,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: "Point break or reef break.",
+    criteria: { setting: "ocean", completeRide: true, stance: "frontside" },
   },
   {
     slug: "backside",
@@ -87,6 +115,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: false,
     proposedDate: false,
     note: "Point break or reef break.",
+    criteria: { setting: "ocean", completeRide: true, stance: "backside" },
   },
   {
     slug: "wave-pool",
@@ -98,6 +127,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     poolOnly: true,
     proposedDate: false,
     note: "Pool rides only.",
+    criteria: { setting: "pool", completeRide: true },
   },
 ];
 
