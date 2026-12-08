@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { REVIEW_QUEUE_ORDER } from "@/lib/review-queue";
 import { submissionStatus } from "@/lib/submission-check";
+import { dateMissingFlag, isDateMissingNote } from "@/lib/footage";
 import { waveVisionFromEnv } from "@/lib/vision";
 
 export const metadata: Metadata = { title: "Review waves" };
@@ -19,8 +20,9 @@ export default async function ReviewPage({
 }: {
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) return redirectToSignIn(await getLocale());
+  if (!session?.user) return redirectToSignIn(locale);
   if (session.user.role !== "ADMIN") {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
@@ -94,7 +96,13 @@ export default async function ReviewPage({
                   <span className="text-ink/50"> · {entry.athlete.displayName}</span>
                 </p>
                 <p className="mt-1 text-sm text-ink/70">{status.note}</p>
-                {entry.metadataNote ? <p className="mt-1 text-sm text-ink/70">{entry.metadataNote}</p> : null}
+                {isDateMissingNote(entry.metadataNote) ? (
+                  <p className="mt-1 inline-block border border-gold px-2 py-1 text-sm text-ink" data-testid="date-missing-flag">
+                    {dateMissingFlag(locale)}
+                  </p>
+                ) : entry.metadataNote ? (
+                  <p className="mt-1 text-sm text-ink/70">{entry.metadataNote}</p>
+                ) : null}
                 {entry.capturedAt ? (
                   <p className="mt-1 text-xs text-ink/55">Capture date {entry.capturedAt.toISOString().slice(0, 10)}. Location is not kept on the public file.</p>
                 ) : null}

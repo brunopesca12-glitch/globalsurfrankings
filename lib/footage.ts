@@ -78,3 +78,21 @@ export const OUTSIDE_SEASON_MESSAGE =
 
 export const MISSING_METADATA_NOTE =
   "The file had no capture date. The desk will check that it belongs to this season.";
+
+/** Desk flag for a wave whose file had no capture date (Kai 08/12 15:44). Shown in the desk view. */
+export const DATE_MISSING_FLAG = {
+  en: "Date missing — check the season",
+  pt: "Data ausente — confira a temporada",
+} as const;
+
+/**
+ * True when the stored metadata note says the file had no capture date. Stored notes are English
+ * (MISSING_METADATA_NOTE), including rows written before the flag text changed.
+ */
+export function isDateMissingNote(note: string | null | undefined): boolean {
+  return (note ?? "").trim() === MISSING_METADATA_NOTE;
+}
+
+export function dateMissingFlag(locale: "en" | "pt" = "en"): string {
+  return DATE_MISSING_FLAG[locale];
+}
