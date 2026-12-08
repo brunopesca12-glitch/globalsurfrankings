@@ -138,8 +138,8 @@ describe("clip length cap", () => {
   });
 
   it("states the limit in the EN and PT reason and in the upload hint", () => {
-    expect(clipTooLongMessage("en")).toBe("This clip is longer than 25 s. Trim it to the ride and resubmit.");
-    expect(clipTooLongMessage("pt")).toBe("Este clipe passa de 25 s. Corte só a onda e reenvie.");
+    expect(clipTooLongMessage("en")).toBe("This clip is longer than 25 s. Cut it only at the start and end of the ride and resubmit.");
+    expect(clipTooLongMessage("pt")).toBe("Este clipe passa de 25 s. Corte só o início e o fim da onda e reenvie.");
     expect(clipLengthHint("en")).toContain("25 s");
     expect(clipLengthHint("pt")).toContain("25 s");
     const form = readFileSync("components/Forms.tsx", "utf8");
@@ -183,10 +183,10 @@ describe("submitEntry and the 25 s clip cap", () => {
   it("refuses a 25.5 s clip with the reason in EN and PT, and creates no entry", async () => {
     current = clips.over;
     await expect(submitEntry({ error: null }, form("en"))).resolves.toEqual({
-      error: "This clip is longer than 25 s. Trim it to the ride and resubmit.",
+      error: "This clip is longer than 25 s. Cut it only at the start and end of the ride and resubmit.",
     });
     await expect(submitEntry({ error: null }, form("pt"))).resolves.toEqual({
-      error: "Este clipe passa de 25 s. Corte só a onda e reenvie.",
+      error: "Este clipe passa de 25 s. Corte só o início e o fim da onda e reenvie.",
     });
     expect(tx.entry.create).not.toHaveBeenCalled();
     expect(tx.entryMedia.create).not.toHaveBeenCalled();

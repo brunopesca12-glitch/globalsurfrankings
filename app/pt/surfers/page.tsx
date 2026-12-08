@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Surfistas",
-  description: "Como inscrever uma onda na GSR. A inscrição é gratuita. O arquivo original da câmera, inteiro, sem cortes.",
+  description: "Como inscrever uma onda na GSR. A inscrição é gratuita. O arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda.",
   alternates: languageAlternates("/surfers"),
 };
 

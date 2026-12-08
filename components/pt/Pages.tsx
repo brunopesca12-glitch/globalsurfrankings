@@ -6,7 +6,7 @@ import { controllerLabel } from "@/lib/public-site";
 export { PtAbout, PtFaq, PtHome, PtJudges, PtRules, PtSponsors, PtSurfers } from "@/components/pt/audience";
 
 const draft = "Minuta — em revisão jurídica; versão final antes do lançamento";
-const camera = "Exigimos o arquivo original da câmera, inteiro, sem cortes.";
+const camera = "Exigimos o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda.";
 
 export function PtTerms() {
   const adultsOnly = readMinimumAge() === 18;

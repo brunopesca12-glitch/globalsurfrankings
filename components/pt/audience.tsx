@@ -21,7 +21,7 @@ const clock = "12:00 (UTC−03)";
 const free = "A inscrição é gratuita.";
 const modality =
   "Uma modalidade é cada campeonato julgado à parte, com o próprio quadro e os próprios pontos. As sete modalidades são Melhor Tubo, Melhor Aéreo, Maior Onda Remada, Melhor Performance em Onda Pequena, Linhas de Frontside, Linhas de Backside e Pool Ride.";
-const camera = "Exigimos o arquivo original da câmera, inteiro, sem cortes.";
+const camera = "Exigimos o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda.";
 
 function Nav() {
   return (
@@ -77,7 +77,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
             <span className="font-medium text-ink">Você envia uma onda.</span> Envie sua melhor onda a cada semana, uma
-            por modalidade. A semana corre {week}. O arquivo é o que a câmera viu — sem cortes, sem música, sem letra
+            por modalidade. A semana corre {week}. O arquivo é o que a câmera viu — cortado só no início e no fim da onda, sem edição dentro da onda, sem música, sem letra
             na tela. A mesma onda não pode entrar em duas modalidades. {camera}
           </li>
           <li>

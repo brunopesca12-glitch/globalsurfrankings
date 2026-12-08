@@ -152,7 +152,7 @@ describe("Portuguese public pages", () => {
     expect(pages[5]).not.toContain("À parte");
     expect(pages[3]).toContain(IDENTITY_WHEN_PAID_PT);
     expect(pages[5]).toContain(IDENTITY_WHEN_PAID_PT);
-    expect(pages[3]).toContain("arquivo original da câmera, inteiro, sem cortes");
+    expect(pages[3]).toContain("arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda");
     const minorJulga =
       "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";
     const flat = (markup: string) => markup.replace(/\s+/g, " ");
@@ -207,7 +207,7 @@ describe("Portuguese public pages", () => {
     expect(pages[5]).toContain("Maior Onda Remada é aberta a partir dos 18 anos.");
     expect(pages[8]).toContain("Maior Onda Remada é aberta a partir dos 18 anos.");
     for (const page of pages) expect(page).not.toContain("A Maior Onda Remada");
-    expect(pages[4]).toContain("arquivo original da câmera, inteiro, sem cortes");
+    expect(pages[4]).toContain("arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda");
     const enTerms = html(createElement(TermsPage));
     const enPrivacy = html(createElement(PrivacyPage));
     const headings = (markup: string) => markup.match(/<h2\b/g)?.length ?? 0;
