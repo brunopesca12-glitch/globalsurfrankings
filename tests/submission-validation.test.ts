@@ -301,9 +301,9 @@ describe("vision provider", () => {
     });
     expect(waveVisionFromEnv({ AI_GATEWAY_API_KEY: "gw", AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toMatchObject({
       name: "Vercel AI Gateway",
-      model: "google/gemini-3.8-flash",
+      model: "google/gemini-2.5-flash",
     });
-    expect(VISION_GATEWAY).toEqual({ model: "google/gemini-3.8-flash", only: ["vertex", "google"] });
+    expect(VISION_GATEWAY).toEqual({ model: "google/gemini-2.5-flash", only: ["vertex", "google"] });
     expect(visionGatewayOptions()).toEqual({
       gateway: { only: ["vertex", "google"], zeroDataRetention: true, disallowPromptTraining: true },
     });
@@ -313,7 +313,7 @@ describe("vision provider", () => {
     expect(externalVisionBlocked({ birthIso: "2026-11-30", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
     expect(waveVisionFromEnv({ AI_GATEWAY_API_KEY: "  ", VERCEL_OIDC_TOKEN: "" })).toBeNull();
     expect(waveVisionFromEnv({ VERCEL: "1" })?.name).toBe("Vercel AI Gateway");
-    expect(gatewayModelFromEnv({ AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toBe("google/gemini-3.8-flash");
+    expect(gatewayModelFromEnv({ AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toBe("google/gemini-2.5-flash");
     expect(externalVisionBlocked({ birthIso: "2010-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
     expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: true })).toBe(true);
     expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
