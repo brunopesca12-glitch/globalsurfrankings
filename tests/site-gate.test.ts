@@ -16,6 +16,15 @@ describe("site gate", () => {
     expect(decideSiteGate({ password: "", user: "gsr", authorization: null })).toBe("off");
   });
 
+  it("fails closed on a Vercel deployment with no password unless SITE_GATE_OPEN=1 (Plano v2 item 13)", () => {
+    for (const deployment of ["preview", "production"]) {
+      expect(decideSiteGate({ password: undefined, user: undefined, authorization: null, deployment })).toBe("deny");
+      expect(decideSiteGate({ password: "", user: "gsr", authorization: basic("gsr", ""), deployment })).toBe("deny");
+      expect(decideSiteGate({ password: "", user: undefined, authorization: null, deployment, open: "1" })).toBe("off");
+    }
+    expect(decideSiteGate({ password: undefined, user: undefined, authorization: null, deployment: "development" })).toBe("off");
+  });
+
   it("defaults the user to gsr and accepts that pair", () => {
     expect(decideSiteGate({ password: "preview-secret", user: undefined, authorization: null })).toBe("deny");
     expect(

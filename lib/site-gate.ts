@@ -23,14 +23,24 @@ function decodeBasicToken(token: string): string | null {
   }
 }
 
-/** Gate is off when the password env var is missing or empty. User defaults to `gsr`. */
+/**
+ * Gate is off when the password env var is missing or empty, except on a Vercel deployment
+ * (VERCEL_ENV preview or production): there a missing password fails CLOSED (every request is denied)
+ * unless SITE_GATE_OPEN=1 says the site is meant to be public (Plano v2 item 13, Bruno t623u via Kai 18:48).
+ * User defaults to `gsr`.
+ */
 export function decideSiteGate(input: {
   password: string | undefined;
   user: string | undefined;
   authorization: string | null;
+  deployment?: string | undefined;
+  open?: string | undefined;
 }): GateDecision {
   const password = input.password ?? "";
-  if (password.length === 0) return "off";
+  if (password.length === 0) {
+    const onVercel = input.deployment === "preview" || input.deployment === "production";
+    return onVercel && input.open !== "1" ? "deny" : "off";
+  }
 
   const expectedUser = input.user && input.user.length > 0 ? input.user : "gsr";
   const header = input.authorization ?? "";
@@ -138,6 +148,8 @@ export function siteGateResponse(authorization: string | null): Response | null 
     password: process.env["SITE_GATE_PASSWORD"],
     user: process.env["SITE_GATE_USER"],
     authorization,
+    deployment: process.env["VERCEL_ENV"],
+    open: process.env["SITE_GATE_OPEN"],
   });
   if (decision !== "deny") return null;
   return new Response("Authentication required.", {

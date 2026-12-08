@@ -33,7 +33,7 @@ const prisma = vi.hoisted(() => ({
   guardianConsent: { deleteMany: vi.fn() },
   emailOutbox: { deleteMany: vi.fn() },
   voteCommit: { findMany: vi.fn(), updateMany: vi.fn() },
-  entry: { deleteMany: vi.fn() },
+  entry: { deleteMany: vi.fn(), findMany: vi.fn(async () => [] as { videoUrl: string }[]) },
   entryMedia: { findUnique: vi.fn(), findMany: vi.fn() },
   privateFootage: { findMany: vi.fn(), deleteMany: vi.fn() },
 }));
@@ -42,7 +42,7 @@ vi.mock("@/lib/db", () => ({ prisma }));
 
 import { GET as compliance } from "@/app/api/cron/compliance/route";
 import { GET as purgeFootage } from "@/app/api/cron/purge-footage/route";
-import { orphanedEntryBlobPaths } from "@/lib/blob-object";
+import { abandonedWaveBlobPaths, blobReferencePath, orphanedEntryBlobPaths } from "@/lib/blob-object";
 import { eraseAccount, footageBlobTargets } from "@/lib/erasure";
 import { signPrivateBlobRead } from "@/lib/private-blob";
 import { serveStoredVideo } from "@/lib/serve-video";
@@ -278,9 +278,59 @@ describe("private blob video", () => {
     const response = await compliance(cronRequest("/api/cron/compliance"));
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ ok: true, blobs: 1 });
-    expect(list).toHaveBeenCalledWith({ prefix: "waves/", token: TOKEN });
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ prefix: "waves/", token: TOKEN }));
     expect(del).toHaveBeenCalledTimes(1);
     expect(del).toHaveBeenCalledWith("waves/old.mp4", { token: TOKEN });
+  });
+
+  it("never deletes a waves/ blob that an EntryMedia, PrivateFootage or Entry references (Plano v2 item 11)", async () => {
+    prisma.guardianConsent.deleteMany.mockResolvedValue({ count: 0 });
+    prisma.emailOutbox.deleteMany.mockResolvedValue({ count: 0 });
+    prisma.user.findMany.mockResolvedValue([]);
+    prisma.entryMedia.findMany.mockResolvedValue([{ blobPath: "waves/ranked.mp4" }]);
+    prisma.privateFootage.findMany.mockResolvedValue([{ blobPath: "/waves/footage.mp4" }]);
+    prisma.entry.findMany.mockResolvedValue([
+      { videoUrl: "https://storeid.private.blob.vercel-storage.com/waves/linked.mp4?download=1" },
+    ]);
+    const old = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
+    list.mockImplementation(async ({ prefix }: { prefix: string }) => ({
+      hasMore: false,
+      blobs:
+        prefix === "waves/"
+          ? ["ranked", "footage", "linked", "orphan"].map((name) => ({
+              url: `https://storeid.private.blob.vercel-storage.com/waves/${name}.mp4`,
+              pathname: `waves/${name}.mp4`,
+              uploadedAt: old,
+              size: 8,
+            }))
+          : [],
+    }));
+    const response = await compliance(cronRequest("/api/cron/compliance"));
+    await expect(response.json()).resolves.toMatchObject({ ok: true, blobs: 1 });
+    expect(del).toHaveBeenCalledTimes(1);
+    expect(del).toHaveBeenCalledWith("waves/orphan.mp4", { token: TOKEN });
+    list.mockReset();
+    prisma.entry.findMany.mockResolvedValue([]);
+  });
+
+  it("selects only unreferenced, stale waves/ objects", () => {
+    const now = new Date("2026-12-08T08:30:00.000Z");
+    const day = 24 * 60 * 60 * 1000;
+    expect(
+      abandonedWaveBlobPaths(
+        [
+          { pathname: "waves/kept.mp4", uploadedAt: new Date(now.getTime() - 3 * day) },
+          { pathname: "waves/orphan.mp4", uploadedAt: new Date(now.getTime() - 3 * day) },
+          { pathname: "waves/fresh.mp4", uploadedAt: new Date(now.getTime() - 60 * 1000) },
+          { pathname: "entries/x.mp4", uploadedAt: new Date(now.getTime() - 3 * day) },
+        ],
+        new Set(["waves/kept.mp4"]),
+        now,
+      ),
+    ).toEqual(["waves/orphan.mp4"]);
+    expect(blobReferencePath("https://s.private.blob.vercel-storage.com/waves/a%20b.mp4?x=1")).toBe("waves/a b.mp4");
+    expect(blobReferencePath("/waves/c.mp4")).toBe("waves/c.mp4");
+    expect(blobReferencePath(null)).toBeNull();
   });
 
   it("selects stale entries/ objects that no row references, and leaves fresh and referenced ones", () => {

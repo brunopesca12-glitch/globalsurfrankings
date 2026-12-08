@@ -290,16 +290,16 @@ describe("3 of 3 completion", () => {
 });
 
 describe("rules copy", () => {
-  it("states the 10 s floor on /rules and /pt/rules", () => {
-    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain("A judge must watch at least 10 seconds before confirming a place");
+  it("states the full-wave watch floor on /rules and /pt/rules", () => {
+    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain("A judge must watch the whole of the longest wave being compared before confirming a place");
     expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain(
-      "O juiz precisa assistir pelo menos 10 segundos antes de confirmar um lugar",
+      "O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar",
     );
   });
 
-  it("states the same 10 s sentence on /judges, /faq, /pt/judges and /pt/faq", () => {
-    const en = "A judge must watch at least 10 seconds before confirming a place; until then, the confirm button counts down the seconds left.";
-    const pt = "O juiz precisa assistir pelo menos 10 segundos antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.";
+  it("states the same watch-floor sentence on /judges, /faq, /pt/judges and /pt/faq", () => {
+    const en = "A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left.";
+    const pt = "O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.";
     expect(readFileSync("app/rules/page.tsx", "utf8")).toContain(en);
     expect(readFileSync("app/judges/page.tsx", "utf8")).toContain(en);
     expect(readFileSync("app/faq/page.tsx", "utf8")).toContain(en);

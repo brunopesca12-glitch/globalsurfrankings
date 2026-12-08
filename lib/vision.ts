@@ -84,7 +84,7 @@ export function gatewayConfigured(env: { [key: string]: string | undefined }): b
 
 const PROMPT = `You are checking a surf video for Global Surf Rankings. These stills are samples from one clip, in time order. The first still is the start of the clip and the last still is its final moment.
 Reply with JSON only, no markdown, using exactly these fields:
-{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","direction":"left"|"right"|"unknown","offWater":"yes"|"no"|"unknown","confidence":0}
+{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","direction":"left"|"right"|"unknown","offWater":"yes"|"no"|"unknown","sceneChange":"yes"|"no"|"unknown","confidence":0}
 Rules:
 - pool means an artificial wave pool (channel, concrete, a machine wave, no open coastline). ocean means a beach, reef, point, or open water.
 - frontside means the surfer's chest faces the wave face. backside means their back faces the wave face. Use unknown when the stance is not clear.
@@ -96,7 +96,8 @@ Rules:
 - stillRiding looks only at the LAST still, which is the final moment of the clip. yes means the surfer is clearly still up and riding the wave in that last still, so the clip looks cut off before the ride ends. no means the ride has clearly ended there (the surfer kicked out, fell, paddles, sits, or the wave is gone). unknown when the surfer is not visible or you cannot tell.
 - direction is which way the surfer travels along the wave, from the surfer's own point of view, facing the wave. left means the wave breaks to the surfer's left (a left-hander) and right means it breaks to the surfer's right. unknown when you cannot tell, for example when the surfer barely travels.
 - offWater yes means ANY of the stills shows footage out of the water: a person on the sand or the beach, walking into the water, standing on land, or people chatting or waiting on the shore. no means every still shows action in the water. unknown when you cannot tell.
-- Other surfers in the frame are NEVER a reason to mark anything or to lower confidence: surfers paddling, sitting in the lineup, or a second surfer riding the same wave (a rabeada) are allowed. Only footage out of the water counts for offWater.
+- sceneChange yes means the stills do not all come from one continuous shot of one ride: a cut to a different wave or a second ride, or a jump to another place or time. no means every still is the same continuous ride. Camera panning or zooming on the same ride is not a scene change. unknown when you cannot tell.
+- Other surfers in the frame are NEVER a reason to mark anything or to lower confidence: surfers paddling, sitting in the lineup, or a second surfer riding the same wave (a rabeada) are allowed. Only footage out of the water counts for offWater, and another surfer on the same wave is not a scene change.
 - confidence is how sure you are of this whole reading, from 0 to 1. Use a value under 0.6 when the frames are dark, blurry, or do not show the maneuver.`;
 
 const SETTINGS = new Set<WaveSetting>(["ocean", "pool", "unknown"]);
@@ -134,6 +135,7 @@ export function parseObservation(raw: unknown): WaveObservation | null {
     stillRiding: asChoice(record.stillRiding, ANSWERS, "unknown"),
     direction: asChoice(record.direction, DIRECTIONS, "unknown"),
     offWater: asChoice(record.offWater, ANSWERS, "unknown"),
+    sceneChange: asChoice(record.sceneChange, ANSWERS, "unknown"),
     confidence: Math.min(1, Math.max(0, confidence)),
   };
 }

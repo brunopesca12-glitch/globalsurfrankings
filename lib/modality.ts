@@ -23,6 +23,8 @@ export type WaveObservation = {
   direction?: WaveDirection;
   /** yes: at least one sampled still shows footage out of the water (sand, walking in, chatting on the shore). */
   offWater?: WaveAnswer;
+  /** yes: the stills show more than one scene (a second wave or ride, a jump to another place or time). */
+  sceneChange?: WaveAnswer;
 };
 
 export type ModalityDecision =
@@ -146,6 +148,16 @@ export const COMPLETE_WAVE_DESK_ONLY = true;
  */
 export const OFF_WATER_DESK_ONLY = true;
 
+/**
+ * Plano v2 item 5 (Bruno t623u via Kai 18:48): a scene change (a second wave, a cut to another place or time) is
+ * refused only once it almost never errs on Bruno's clips. Not measured yet (Kai 16:45: no measurements in this batch),
+ * so a scene-change reading only flags for the desk and never refuses.
+ */
+export const SCENE_CHANGE_DESK_ONLY = true;
+
+export const MAYBE_SCENE_CHANGE_NOTE =
+  "This clip may change scene (a second wave or a cut). It is in, and the desk will review it.";
+
 export const MAYBE_OFF_WATER_NOTE =
   "This clip may show footage out of the water. It is in, and the desk will review it.";
 
@@ -206,6 +218,10 @@ export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation)
       return { outcome: "refused", note: OFF_WATER.en, notePt: OFF_WATER.pt, goTo: SAME_TITLE };
     }
     return { outcome: "uncertain", note: MAYBE_OFF_WATER_NOTE };
+  }
+  // Plano v2 item 5: a scene change goes to the desk; no automatic refusal until measured (SCENE_CHANGE_DESK_ONLY).
+  if (SCENE_CHANGE_DESK_ONLY && observation.sceneChange === "yes") {
+    return { outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE };
   }
   if (criteria.completeRide) {
     // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.

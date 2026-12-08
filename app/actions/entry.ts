@@ -374,7 +374,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
   }
   console.info(
-    `submitEntry vision reading theme=${theme.slug} setting=${observation?.setting ?? "none"} confidence=${observation?.confidence ?? "none"} stillRiding=${observation?.stillRiding ?? "none"} offWater=${observation?.offWater ?? "none"}`,
+    `submitEntry vision reading theme=${theme.slug} setting=${observation?.setting ?? "none"} confidence=${observation?.confidence ?? "none"} stillRiding=${observation?.stillRiding ?? "none"} offWater=${observation?.offWater ?? "none"} sceneChange=${observation?.sceneChange ?? "none"}`,
   );
 
   t = mark();
