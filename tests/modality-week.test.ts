@@ -98,7 +98,7 @@ describe("the same file cannot enter two modalities", () => {
       visionConfigured: false,
     });
     expect(decision.ok).toBe(false);
-    if (!decision.ok) expect(decision.error).toBe("This wave is already entered in another modality.");
+    if (!decision.ok) expect(decision.error).toBe("This wave has already been entered.");
     expect(decision.ok === false && decision.error).toBe(DUPLICATE_MESSAGE.exact);
   });
 

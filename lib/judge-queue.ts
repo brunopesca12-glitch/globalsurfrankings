@@ -18,6 +18,7 @@ import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
 import { insertionWatchPairs } from "@/lib/insert-list";
+import { distinctVideos, sameVideoIds, sharesVideo, type VideoIdentity } from "@/lib/video-identity";
 import { stackAfterInsert } from "@/lib/stack";
 import { agreedDutyPending, judgingDutyForUser } from "@/lib/entry-hold";
 import {
@@ -84,6 +85,51 @@ const EMPTY: JudgeSession = {
   panel: null,
   destination: null,
 };
+
+/** What the database holds about each entry's video, for the same-video guard (lib/video-identity.ts). */
+async function videoIdentities(client: Pick<Tx, "entry">, ids: readonly string[]): Promise<Map<string, VideoIdentity>> {
+  const map = new Map<string, VideoIdentity>();
+  if (ids.length === 0) return map;
+  const rows = await client.entry.findMany({
+    where: { id: { in: [...new Set(ids)] } },
+    select: { id: true, contentSha256: true, publicSha256: true, media: { select: { blobPath: true } } },
+  });
+  for (const row of rows) {
+    map.set(row.id, {
+      id: row.id,
+      blobPath: row.media?.blobPath ?? null,
+      contentSha256: row.contentSha256,
+      publicSha256: row.publicSha256,
+    });
+  }
+  return map;
+}
+
+function identityOf(map: Map<string, VideoIdentity>, id: string): VideoIdentity {
+  return map.get(id) ?? { id };
+}
+
+/**
+ * Open ballots whose wave plays the same video as a sealed wave on this judge's list, or as an
+ * earlier open ballot. A ballot can never be asked to compare a video against itself.
+ */
+export function sameVideoOpenBallotIds(
+  ballots: readonly { id: string; status: string; entryId: string }[],
+  identities: Map<string, VideoIdentity>,
+): string[] {
+  const drop: string[] = [];
+  const keptEntries: VideoIdentity[] = [];
+  for (const ballot of ballots.filter((row) => row.status === "SEALED")) keptEntries.push(identityOf(identities, ballot.entryId));
+  for (const ballot of ballots.filter((row) => row.status === "OPEN")) {
+    const mine = identityOf(identities, ballot.entryId);
+    if (keptEntries.some((other) => other.id !== mine.id && sharesVideo(mine, other))) {
+      drop.push(ballot.id);
+      continue;
+    }
+    keptEntries.push(mine);
+  }
+  return drop;
+}
 
 function randomUnit(): number {
   return randomInt(0, 1_000_000) / 1_000_000;
@@ -232,6 +278,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
 
   const existing = await prisma.ballot.findMany({
     where: { userId },
+    orderBy: { createdAt: "asc" },
     include: {
       entry: {
         select: {
@@ -249,9 +296,17 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
   });
 
   const today = saoPauloToday();
+  // Same-video guard: a wave that plays the video of another wave on this judge's list is never compared.
+  const heldIdentities = await videoIdentities(
+    prisma,
+    existing.map((ballot) => ballot.entryId),
+  );
+  const sameVideoDrop = new Set(sameVideoOpenBallotIds(existing, heldIdentities));
   const dropIds = existing
-    .filter((ballot) =>
-      shouldDropOpenBallot(ballot, { college, today, judgeAthleteId: athleteId, forbidden }),
+    .filter(
+      (ballot) =>
+        sameVideoDrop.has(ballot.id) ||
+        shouldDropOpenBallot(ballot, { college, today, judgeAthleteId: athleteId, forbidden }),
     )
     .map((ballot) => ballot.id);
 
@@ -298,8 +353,20 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
       const listedEditions = kept
         .filter((ballot) => ballot.status === "SEALED")
         .map((ballot) => `${ballot.entry.themeId}:${ballot.entry.category}:${ballot.entry.sex}`);
+      const eligibleIdentities = await videoIdentities(
+        prisma,
+        eligible.map((entry) => entry.id),
+      );
+      const heldVideos = kept.map((ballot) => identityOf(heldIdentities, ballot.entryId));
+      const distinct = new Set(
+        distinctVideos(
+          eligible.map((entry) => identityOf(eligibleIdentities, entry.id)),
+          heldVideos,
+        ).map((identity) => identity.id),
+      );
+      const drawable = eligible.filter((entry) => distinct.has(entry.id));
       picked = drawNeighborBatch(
-        eligible.map((entry) => ({
+        drawable.map((entry) => ({
           ...entry,
           collegeBallots: countByEntry.get(entry.id) ?? 0,
           edition: `${entry.themeId}:${entry.category}:${entry.sex}`,
@@ -648,6 +715,11 @@ export async function applyBallotComparison(
       if (probe.kind !== "probe") return "rejected";
       const probeEntryId = ballot.boardEntryIds[probe.index];
       if (!probeEntryId) return "rejected";
+      // Never pair a wave against itself or against a wave that plays the same video.
+      const pairIdentities = await videoIdentities(tx, [ballot.entryId, probeEntryId]);
+      if (sameVideoIds(identityOf(pairIdentities, ballot.entryId), [identityOf(pairIdentities, probeEntryId)]).length > 0) {
+        return "rejected";
+      }
       const floorMs = await watchFloorForEntries([ballot.entryId, probeEntryId]);
       if (!comparisonWatchAllows(ballot.entryId, probeEntryId, ballot.id, userId, cookies, watchSecret(), now, floorMs)) return "rejected";
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
@@ -851,6 +923,11 @@ async function placeOnStackOnce(
         place,
       );
       if (!pairs || !next) return { outcome: "rejected" };
+      // Never place a wave among waves that play the same video, itself included.
+      const stackIdentities = await videoIdentities(tx, [ballot.entryId, ...visible.map((row) => row.entryId)]);
+      const mine = identityOf(stackIdentities, ballot.entryId);
+      const clash = visible.some((row) => row.entryId === ballot.entryId || sharesVideo(mine, identityOf(stackIdentities, row.entryId)));
+      if (clash) return { outcome: "rejected" };
       // The floor is the longest clip the judge must compare: the new wave and its neighbours.
       const floorMs = await watchFloorForEntries(pairs.map((pair) => pair.entryId));
       const remainingMs = watchFloorRemainingMs(pairs, cookies, userId, watchSecret(), now, floorMs);

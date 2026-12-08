@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import ffmpegStatic from "ffmpeg-static";
 import { dHashFromGray } from "@/lib/perceptual-hash";
+import type { DenseHashes } from "@/lib/wave-match";
 
 const FRAME_COUNT = 6;
 const GRAY_WIDTH = 9;
@@ -99,16 +100,54 @@ function run(binary: string, args: string[], timeoutMs: number): Promise<{ code:
   });
 }
 
-function hashesFromRaw(buffer: Buffer): string[] {
-  const hashes: string[] = [];
-  for (let offset = 0; offset + GRAY_BYTES <= buffer.length; offset += GRAY_BYTES) {
-    hashes.push(dHashFromGray(buffer.subarray(offset, offset + GRAY_BYTES), GRAY_WIDTH, GRAY_HEIGHT));
+/** Frames hashed for the picture match. 60 fps for the 25 s cap is 1500. */
+export const DENSE_MAX_FRAMES = 1800;
+
+/**
+ * Windows of the frame the upload is also hashed in, for a crop that is not the stored 70% center.
+ * Each is a fraction of the upload's own frame. A stored 70% center crop is looked for inside them:
+ * a 78-88% center crop of the original shows it as the middle of its frame, and a corner crop
+ * of 85% shows it in the opposite corner.
+ */
+export const DENSE_ZOOMS: readonly { name: string; filter: string }[] = [
+  { name: "c78", filter: "crop=iw*0.78:ih*0.78" },
+  { name: "c82", filter: "crop=iw*0.82:ih*0.82" },
+  { name: "c88", filter: "crop=iw*0.88:ih*0.88" },
+  { name: "tl", filter: "crop=iw*0.82:ih*0.82:0:0" },
+  { name: "tr", filter: "crop=iw*0.82:ih*0.82:iw*0.18:0" },
+  { name: "bl", filter: "crop=iw*0.82:ih*0.82:0:ih*0.18" },
+  { name: "br", filter: "crop=iw*0.82:ih*0.82:iw*0.18:ih*0.18" },
+];
+
+const LAYERS = 2 + DENSE_ZOOMS.length;
+const STACK_BYTES = GRAY_BYTES * LAYERS * 2;
+
+export function denseFromRaw(buffer: Buffer): DenseHashes {
+  const out = {
+    full: [] as string[],
+    center: [] as string[],
+    fullFlipped: [] as string[],
+    centerFlipped: [] as string[],
+    zooms: DENSE_ZOOMS.map(() => [] as string[]),
+    zoomsFlipped: DENSE_ZOOMS.map(() => [] as string[]),
+  };
+  for (let offset = 0; offset + STACK_BYTES <= buffer.length; offset += STACK_BYTES) {
+    const at = (layer: number) =>
+      dHashFromGray(buffer.subarray(offset + layer * GRAY_BYTES, offset + (layer + 1) * GRAY_BYTES), GRAY_WIDTH, GRAY_HEIGHT);
+    out.full.push(at(0));
+    out.center.push(at(1));
+    out.zooms.forEach((list, z) => list.push(at(2 + z)));
+    out.fullFlipped.push(at(LAYERS));
+    out.centerFlipped.push(at(LAYERS + 1));
+    out.zoomsFlipped.forEach((list, z) => list.push(at(LAYERS + 2 + z)));
   }
-  return hashes;
+  return out;
 }
 
 export type SampledFrames = {
   hashes: string[];
+  /** Every frame, both orientations. Used to match the picture; never stored. */
+  dense: DenseHashes;
   jpegs: Buffer[];
   duration: number | null;
   /** ffmpeg's probe log, used to read capture date, device, and GPS. */
@@ -130,36 +169,39 @@ export async function sampleFrames(bytes: Uint8Array): Promise<SampledFrames> {
       .map((frame) => `eq(n\\,${frame})`)
       .join("+");
     const select = `select='${selects}'`;
-    const full = await run(
+    // One pass over every frame, in both orientations: whole, center-cropped, and the zoom windows
+    // (DENSE_ZOOMS), each scaled to 9x8 and stacked in one picture. The stored hashes are the frames
+    // at the sample times, as before. The rest is what an upload is matched with (lib/wave-match.ts).
+    const small = `scale=${GRAY_WIDTH}:${GRAY_HEIGHT},format=gray`;
+    const windows = ["", "crop=iw*0.7:ih*0.7", ...DENSE_ZOOMS.map((zoom) => zoom.filter)];
+    const count = windows.length * 2;
+    const branches: string[] = [];
+    const labels: string[] = [];
+    for (let flip = 0; flip < 2; flip += 1) {
+      windows.forEach((window, w) => {
+        const n = flip * windows.length + w;
+        const chain = [flip ? "hflip" : "", window, small].filter(Boolean).join(",");
+        branches.push(`[s${n}]${chain}[o${n}]`);
+        labels.push(`[o${n}]`);
+      });
+    }
+    const graph = `[0:v]split=${count}${labels.map((_, n) => `[s${n}]`).join("")};${branches.join(";")};${labels.join("")}vstack=inputs=${count}[out]`;
+    const dense = await run(
       binary,
-      ["-hide_banner", "-i", input, "-an", "-vf", `${select},scale=${GRAY_WIDTH}:${GRAY_HEIGHT},format=gray`, "-vsync", "vfr", "-f", "rawvideo", "pipe:1"],
-      25_000,
+      ["-hide_banner", "-i", input, "-an", "-filter_complex", graph, "-map", "[out]", "-frames:v", String(DENSE_MAX_FRAMES), "-vsync", "passthrough", "-f", "rawvideo", "pipe:1"],
+      60_000,
     );
-    const center = await run(
-      binary,
-      [
-        "-hide_banner",
-        "-i",
-        input,
-        "-an",
-        "-vf",
-        `${select},crop=iw*0.7:ih*0.7,scale=${GRAY_WIDTH}:${GRAY_HEIGHT},format=gray`,
-        "-vsync",
-        "vfr",
-        "-f",
-        "rawvideo",
-        "pipe:1",
-      ],
-      25_000,
-    );
+    const layers = denseFromRaw(dense.stdout);
     const jpeg = await run(
       binary,
       ["-hide_banner", "-i", input, "-an", "-vf", `${select},scale=480:-2`, "-vsync", "vfr", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"],
       25_000,
     );
-    const hashes = [...hashesFromRaw(full.stdout), ...hashesFromRaw(center.stdout)];
-    if (hashes.length === 0) throw new FrameSampleError("unreadable");
-    return { hashes, jpegs: splitJpegs(jpeg.stdout), duration, probeText: probe.stderr };
+    if (layers.full.length === 0) throw new FrameSampleError("unreadable");
+    const at = sampleTimes(duration).map((time) => Math.min(layers.full.length - 1, Math.max(0, Math.round(time * rate))));
+    const pick = (list: readonly string[]) => [...new Set(at)].map((index) => list[index]!);
+    const hashes = [...pick(layers.full), ...pick(layers.center)];
+    return { hashes, dense: layers, jpegs: splitJpegs(jpeg.stdout), duration, probeText: probe.stderr };
   } catch (error) {
     if (error instanceof FrameSampleError) throw error;
     throw new FrameSampleError("unreadable");

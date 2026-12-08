@@ -1,5 +1,6 @@
 import { parseVideoUrl } from "@/lib/entry-rules";
 import { isNearDuplicate } from "@/lib/perceptual-hash";
+import { matchWave, packDense, type DenseHashes, type PackedDense } from "@/lib/wave-match";
 
 export type KnownWave = {
   contentSha256: string | null;
@@ -11,13 +12,26 @@ export type KnownWave = {
   withheld?: boolean;
 };
 
-export type DuplicateHit = { kind: "exact" | "near" | "link" | "withheld" };
+/**
+ * exact: same bytes. near: the same picture (a re-save, trim, crop, mirror). link: same link.
+ * unsure: probably the same picture, not sure enough to refuse. The entry goes to the desk.
+ */
+export type DuplicateHit = { kind: "exact" | "near" | "link" | "withheld" | "unsure" };
 
-export const DUPLICATE_MESSAGE: Record<Exclude<DuplicateHit["kind"], "withheld">, string> = {
-  exact: "This wave is already entered in another modality.",
-  near: "This looks like a wave already entered in another modality — the same clip saved again, trimmed, or cropped.",
+/** The refusal for an exact copy or the same picture. It does not say which wave it matched. */
+export const ALREADY_ENTERED_MESSAGE = { en: "This wave has already been entered.", pt: "Esta onda já foi inscrita." } as const;
+
+export const DUPLICATE_MESSAGE: Record<"exact" | "near" | "link", string> = {
+  exact: ALREADY_ENTERED_MESSAGE.en,
+  near: ALREADY_ENTERED_MESSAGE.en,
   link: "This link is already entered in another modality.",
 };
+
+/** Desk note for an upload that probably repeats an entered wave. */
+export const UNSURE_REPEAT_NOTE =
+  "This looks like a wave that is already entered. The desk will compare the two pictures before it goes to judging.";
+export const UNSURE_REPEAT_NOTE_PT =
+  "Isto parece uma onda já inscrita. A mesa vai comparar as duas imagens antes de seguir para o julgamento.";
 
 /** A removed wave's picture. It does not say why, and it does not say the wave was entered. */
 export const WITHHELD_FOOTAGE_MESSAGE = {
@@ -45,9 +59,10 @@ function hitAgainst(
     contentSha256: string | null;
     publicSha256?: string | null;
     frameHashes: readonly string[] | null;
+    dense?: PackedDense | null;
     videoUrl: string | null;
   },
-): Exclude<DuplicateHit["kind"], "withheld"> | null {
+): "exact" | "near" | "link" | "unsure" | null {
   const incoming = listedHashes(input.contentSha256, input.publicSha256);
   if (incoming.length > 0) {
     for (const wave of waves) {
@@ -55,7 +70,16 @@ function hitAgainst(
       if (incoming.some((hash) => stored.includes(hash))) return "exact";
     }
   }
-  if (input.frameHashes && input.frameHashes.length > 0) {
+  let unsure = false;
+  if (input.dense) {
+    for (const wave of waves) {
+      const match = matchWave(wave.frameHashes, input.dense);
+      if (match?.kind === "same") return "near";
+      if (match?.kind === "unsure") unsure = true;
+    }
+  }
+  // The older twelve-hash check only runs when the upload could not be read frame by frame.
+  if (!input.dense && input.frameHashes && input.frameHashes.length > 0) {
     for (const wave of waves) {
       if (isNearDuplicate(input.frameHashes, wave.frameHashes)) return "near";
     }
@@ -65,24 +89,28 @@ function hitAgainst(
       if (sameLink(input.videoUrl, wave.videoUrl)) return "link";
     }
   }
-  return null;
+  return unsure ? "unsure" : null;
 }
 
 export function findDuplicate(input: {
   contentSha256: string | null;
   publicSha256?: string | null;
   frameHashes: readonly string[] | null;
+  /** Every frame of the upload in both orientations (lib/video-frames.ts). Matched against each stored wave. */
+  dense?: DenseHashes | null;
   videoUrl: string | null;
   known: readonly KnownWave[];
 }): DuplicateHit | null {
+  const packed = input.dense ? packDense(input.dense) : null;
   const live = hitAgainst(
     input.known.filter((wave) => !wave.withheld),
-    input,
+    { ...input, dense: packed },
   );
   if (live) return { kind: live };
   const withheld = hitAgainst(
     input.known.filter((wave) => wave.withheld),
-    input,
+    { ...input, dense: packed },
   );
-  return withheld ? { kind: "withheld" } : null;
+  // A withheld wave's picture that only might match is not refused, and does not reveal anything.
+  return withheld && withheld !== "unsure" ? { kind: "withheld" } : null;
 }
