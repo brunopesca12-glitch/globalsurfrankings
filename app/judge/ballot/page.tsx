@@ -191,7 +191,7 @@ export default async function BallotPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 md:px-5 md:py-10 lg:max-w-6xl">
       {firstVisit ? (
         <JudgeIntro
           text={`${t.compareTitle} ${t.namesHiddenMonday}`}

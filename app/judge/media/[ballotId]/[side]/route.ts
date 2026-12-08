@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { rememberWatch, watchSecret } from "@/lib/judge-watch";
+import { openBallotWatchKeep } from "@/lib/watch-keep";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
@@ -102,6 +103,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ ball
     ballotId,
     entryId: watchedId,
     secret: watchSecret(),
+    keep: await openBallotWatchKeep(session.user.id, jar),
   });
   const served = await respondWithVideo(videoUrl, request, `${ballotId}:${side}`);
   const headers = new Headers(served.headers);

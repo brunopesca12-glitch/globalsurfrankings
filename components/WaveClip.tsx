@@ -73,6 +73,7 @@ export function WaveClip({
   onVisibleChange,
   visibleThreshold = 0,
   stallWatchdog = false,
+  manual = false,
   ...props
 }: VideoHTMLAttributes<HTMLVideoElement> & {
   videoRef?: Ref<HTMLVideoElement>;
@@ -87,6 +88,12 @@ export function WaveClip({
    * to start it, show a large play button over it.
    */
   stallWatchdog?: boolean;
+  /**
+   * The judge starts it. No autoplay, no play on scroll-in, no retry: it plays only from its own
+   * controls, and still pauses when it leaves the screen. For the desktop list (StackFeed), where
+   * a 37-wave list must not start 37 clips.
+   */
+  manual?: boolean;
 }) {
   const nodeRef = useRef<HTMLVideoElement | null>(null);
   const [reduced, setReduced] = useState(false);
@@ -139,6 +146,10 @@ export function WaveClip({
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return;
+    if (manual) {
+      if (!visible) node.pause();
+      return;
+    }
     if (!playing) {
       node.pause();
       return;
@@ -149,7 +160,7 @@ export function WaveClip({
         if (stallWatchdog && error instanceof DOMException && error.name === "NotAllowedError") setStalled(true);
       });
     }
-  }, [playing, src, stallWatchdog]);
+  }, [playing, src, stallWatchdog, manual, visible]);
 
   // Stall watchdog (see `stallWatchdog`). Counts only while the clip should be playing and is not paused.
   useEffect(() => {
@@ -194,14 +205,14 @@ export function WaveClip({
   // When data arrives and the clip should be playing, start it again.
   const retry = useCallback(() => {
     const node = nodeRef.current;
-    if (!node || !playing || !node.paused) return;
+    if (manual || !node || !playing || !node.paused) return;
     const pending = node.play();
     if (pending) pending.catch(() => undefined);
-  }, [playing]);
+  }, [playing, manual]);
   const { onCanPlay, onLoadedData, onLoadedMetadata } = props;
 
   const { frame, video } = frameClass(className);
-  const showPlay = reduced && !userPlayed;
+  const showPlay = !manual && reduced && !userPlayed;
 
   return (
     <span className={frame}>
@@ -209,7 +220,7 @@ export function WaveClip({
         {...props}
         className={video}
         ref={ref}
-        autoPlay={!showPlay}
+        autoPlay={!showPlay && !manual}
         muted
         loop={loop !== false}
         playsInline

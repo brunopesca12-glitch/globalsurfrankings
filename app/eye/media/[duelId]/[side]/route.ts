@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { respondWithVideo } from "@/lib/judge-media";
 import { rememberWatch, watchSecret } from "@/lib/judge-watch";
+import { openBallotWatchKeep } from "@/lib/watch-keep";
 import { athleteAccess, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,7 @@ export async function GET(
       ballotId: `eye:${duel.id}`,
       entryId: entry.id,
       secret: watchSecret(),
+      keep: await openBallotWatchKeep(session.user.id, jar),
     });
   }
   return respondWithVideo(entry.videoUrl, request, `${duel.id}:${side}`);
