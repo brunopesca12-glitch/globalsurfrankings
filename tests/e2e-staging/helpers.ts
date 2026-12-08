@@ -312,32 +312,52 @@ export async function sealFirstBallot(page: Page): Promise<void> {
 }
 
 /**
- * A fresh, unique 1080p60 clip for each upload. The app refuses exact and near duplicates
- * (lib/duplicates.ts), so a fixed test file only works once per staging database (run 1, 07/12).
- * GSR_E2E_UPLOAD_FILE still wins when set.
+ * Bruno's own footage (master B17, folder Surfe2026; staging-only use, see clips-bruno/PROVENIENCIA.md),
+ * re-encoded small: 1280x720, 9.3 s, ~1.8 MB, no audio, no capture metadata.
+ */
+export const REAL_CLIP_FIXTURE = path.resolve(__dirname, "fixtures/bruno-b17-wave.mp4");
+
+const FLIPS = ["hflip", "vflip", "hflip,vflip"] as const;
+
+/**
+ * ffmpeg arguments for one upload clip: the committed real clip, always flipped (h, v or both),
+ * with a random crop (74-90 % of each side, random position) and a random trim start (0-2.2 s),
+ * 6 s long. The app refuses exact and near duplicates (lib/duplicates.ts, perceptual dHash of
+ * sampled frames), so a fixed file only works once per staging database. Each run gets a
+ * different flip/crop/trim, so the picture differs from the master and from earlier runs.
+ * Before, this generated a synthetic "life" noise clip, which polluted staging with noise.
+ * Exported for the unit test.
+ */
+export function realClipVariantArgs(out: string, rand: () => number = Math.random): string[] {
+  const between = (lo: number, hi: number) => lo + (hi - lo) * rand();
+  const flip = FLIPS[Math.min(FLIPS.length - 1, Math.floor(rand() * FLIPS.length))]!;
+  const cropW = between(0.74, 0.9);
+  const cropH = between(0.74, 0.9);
+  const posX = rand();
+  const posY = rand();
+  const offset = between(0, 2.2);
+  const vf = [
+    flip,
+    `crop=iw*${cropW.toFixed(3)}:ih*${cropH.toFixed(3)}:(iw-ow)*${posX.toFixed(3)}:(ih-oh)*${posY.toFixed(3)}`,
+    "scale=1280:720",
+  ].join(",");
+  return [
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-ss", offset.toFixed(2), "-i", REAL_CLIP_FIXTURE,
+    "-t", "6", "-vf", vf,
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p",
+    "-an", "-movflags", "+faststart", out,
+  ];
+}
+
+/**
+ * A fresh, unique clip of real surf footage for each upload (a flipped, cropped and trimmed copy
+ * of the committed real clip). GSR_E2E_UPLOAD_FILE still wins when set.
  */
 export function uploadFileFor(project: string): string {
   if (process.env.GSR_E2E_UPLOAD_FILE) return process.env.GSR_E2E_UPLOAD_FILE;
   const seed = randomInt(1, 2 ** 31 - 1);
-  const colour = () => randomBytes(3).toString("hex");
   const out = path.join(tmpdir(), `gsr-e2e-upload-${project.replace(/[^a-z0-9]/gi, "")}-${seed}.mp4`);
-  execFileSync(
-    "ffmpeg",
-    [
-      "-hide_banner", "-loglevel", "error", "-y",
-      "-f", "lavfi",
-      "-i", `life=s=1920x1080:r=60:ratio=0.3:mold=6:random_seed=${seed}:life_color=#${colour()}:death_color=#${colour()}:mold_color=#${colour()}`,
-      // Several test clips share the "life" look, and the near-duplicate check refused one (run M2:
-      // "the same clip saved again, trimmed, or cropped"). Add a moving test pattern in a random
-      // corner plus random colours so each clip's picture differs.
-      "-f", "lavfi",
-      "-i", `testsrc2=s=${[320, 480, 640][randomInt(0, 3)]}x${[240, 270, 360][randomInt(0, 3)]}:r=60`,
-      "-filter_complex", `[0:v][1:v]overlay=x=${randomInt(0, 1200)}:y=${randomInt(0, 600)}:shortest=1,hue=h=${randomInt(0, 360)},eq=brightness=${(randomInt(-10, 11) / 100).toFixed(2)}[v]`,
-      "-map", "[v]",
-      "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-b:v", "12M", "-maxrate", "16M", "-bufsize", "32M",
-      "-pix_fmt", "yuv420p", "-movflags", "+faststart", out,
-    ],
-    { stdio: "ignore" },
-  );
+  execFileSync("ffmpeg", realClipVariantArgs(out), { stdio: "ignore" });
   return out;
 }
