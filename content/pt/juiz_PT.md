@@ -34,13 +34,13 @@ Surfistas que competem também ajudam a julgar outras ondas — é parte de entr
 
 Um juiz é independente. A nota do juiz vem de quão perto a ordem dele fica do resultado de segunda e das comparações de verificação com resposta conhecida — nunca da direção do voto.
 
-Há conflito, e a comparação deve ser recusada, quando a onda for:
+Há conflito quando a onda for:
 
-- sua, ou de uma bateria em que você compete nesta temporada;
+- sua, ou da modalidade e divisão em que você compete nesta temporada (o sistema já tira essas ondas da sua tela);
 - de alguém de quem você é responsável, cônjuge, companheiro ou parente próximo;
 - de alguém com quem você tem relação de patrocínio, emprego ou representação comercial.
 
-Julgar sabendo do conflito é irregular.
+O sistema não conhece vínculos de família, patrocínio ou emprego. Declare-os a privacy@gsr.surf, com o assunto 'Ties', antes de julgar. Você julga o que lhe é apresentado e não se recusa. Julgar sabendo do vínculo, sem declarar, significa banimento.
 
 ## Como se candidatar
 

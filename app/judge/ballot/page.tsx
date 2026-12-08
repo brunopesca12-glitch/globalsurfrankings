@@ -214,6 +214,9 @@ export default async function BallotPage({
           {minorVideoUnavailableMessage(locale)}
         </p>
       ) : null}
+      <p className="mb-4 border-l-4 border-ink/70 bg-white px-3 py-2 text-sm text-ink/80" role="note" data-testid="judge-ties-warning">
+        {t.tiesWarning}
+      </p>
       <p className="mb-4 text-sm text-ink/60" data-testid="judge-waiting">
         {waitingLine(queue.open, locale)}
       </p>

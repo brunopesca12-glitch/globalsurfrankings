@@ -116,6 +116,7 @@ function allRefusals(): Refusal[] {
     { ...OCEAN_NOT_IN_POOL_RIDE },
     { ...CUT_OFF_WAVE, goTo: SAME_TITLE },
     { ...OFF_WATER, goTo: SAME_TITLE },
+    { ...SCENE_CHANGE, goTo: SAME_TITLE },
   ];
   for (const theme of THEMES) {
     list.push(tooSmallRefusal(theme), tooBigRefusal(theme), directionRefusal(theme, "left"), directionRefusal(theme, "right"));
@@ -149,11 +150,18 @@ export const COMPLETE_WAVE_DESK_ONLY = true;
 export const OFF_WATER_DESK_ONLY = true;
 
 /**
- * Plano v2 item 5 (Bruno t623u via Kai 18:48): a scene change (a second wave, a cut to another place or time) is
- * refused only once it almost never errs on Bruno's clips. Not measured yet (Kai 16:45: no measurements in this batch),
- * so a scene-change reading only flags for the desk and never refuses.
+ * Plano v2 item 5 / Plano v3 §2 step 1 (Bruno t625u via Kai 19:00): a CLEAR scene change (a second wave, a cut to
+ * another place or time) is refused at confidence >= 0.8. Measured 08/12 on Bruno's 28 masters with 16 stills and the
+ * tuned prompt: 0/28 false refusals (before, 5 stills: 0/28) and 2/2 synthetic two-wave clips caught (before: 0/2).
+ * auditoria/2026-12-08-batch/desk-step1/results.tsv. Everything else stays desk-only.
  */
-export const SCENE_CHANGE_DESK_ONLY = true;
+export const SCENE_CHANGE_DESK_ONLY = false;
+
+/** Refusal text for a clear scene change (EN and PT), asking for one continuous wave. */
+export const SCENE_CHANGE = {
+  en: "Your video changes scene (a second wave or a cut). Send one continuous wave only and resubmit.",
+  pt: "Seu vídeo muda de cena (uma segunda onda ou um corte). Envie só uma onda contínua e reenvie.",
+} as const;
 
 export const MAYBE_SCENE_CHANGE_NOTE =
   "This clip may change scene (a second wave or a cut). It is in, and the desk will review it.";
@@ -219,8 +227,11 @@ export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation)
     }
     return { outcome: "uncertain", note: MAYBE_OFF_WATER_NOTE };
   }
-  // Plano v2 item 5: a scene change goes to the desk; no automatic refusal until measured (SCENE_CHANGE_DESK_ONLY).
-  if (SCENE_CHANGE_DESK_ONLY && observation.sceneChange === "yes") {
+  // Plano v3 §2 step 1: a clear scene change (>= 0.8) is refused; below that it goes to the desk.
+  if (observation.sceneChange === "yes") {
+    if (!SCENE_CHANGE_DESK_ONLY && sure) {
+      return { outcome: "refused", note: SCENE_CHANGE.en, notePt: SCENE_CHANGE.pt, goTo: SAME_TITLE };
+    }
     return { outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE };
   }
   if (criteria.completeRide) {

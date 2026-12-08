@@ -59,18 +59,35 @@ describe("modality, title by title", () => {
   }
 });
 
-describe("scene change (Plano v2 item 5)", () => {
-  it("sends a scene-change reading to the desk and never refuses it", async () => {
-    const { SCENE_CHANGE_DESK_ONLY, MAYBE_SCENE_CHANGE_NOTE } = await import("@/lib/modality");
-    expect(SCENE_CHANGE_DESK_ONLY).toBe(true);
+describe("scene change (Plano v2 item 5, Plano v3 §2 step 1)", () => {
+  it("refuses a clear scene change (>= 0.8) in every title, with a resubmit in the same title", async () => {
+    const { SCENE_CHANGE, SAME_TITLE, refusalGoTo } = await import("@/lib/modality");
     for (const theme of THEMES) {
-      const decision = judgeTheme(theme, seen({ setting: theme.criteria.setting, sceneChange: "yes", confidence: 1 }));
+      const decision = judgeTheme(theme, seen({ setting: theme.criteria.setting, sceneChange: "yes", confidence: 0.9 }));
+      expect(decision).toEqual({ outcome: "refused", note: SCENE_CHANGE.en, notePt: SCENE_CHANGE.pt, goTo: SAME_TITLE });
+    }
+    expect(refusalGoTo(SCENE_CHANGE.pt)).toBe(SAME_TITLE);
+  });
+
+  it("sends an unsure scene change to the desk and never refuses it", async () => {
+    const { MAYBE_SCENE_CHANGE_NOTE } = await import("@/lib/modality");
+    for (const theme of THEMES) {
+      const decision = judgeTheme(theme, seen({ setting: theme.criteria.setting, sceneChange: "yes", confidence: 0.7 }));
       expect(decision).toEqual({ outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE });
     }
   });
 
-  it("reads sceneChange from the vision reply", async () => {
-    const { parseObservation } = await import("@/lib/vision");
+  it("keeps offWater and the complete-wave check desk-only", async () => {
+    const { OFF_WATER_DESK_ONLY, COMPLETE_WAVE_DESK_ONLY } = await import("@/lib/modality");
+    expect(OFF_WATER_DESK_ONLY).toBe(true);
+    expect(COMPLETE_WAVE_DESK_ONLY).toBe(true);
+  });
+
+  it("reads sceneChange from the vision reply and samples 16 stills", async () => {
+    const { parseObservation, VISION_FRAME_COUNT } = await import("@/lib/vision");
+    const { VISION_SAMPLE_COUNT } = await import("@/lib/video-frames");
+    expect(VISION_FRAME_COUNT).toBe(16);
+    expect(VISION_SAMPLE_COUNT).toBe(16);
     expect(parseObservation('{"setting":"ocean","sceneChange":"yes","confidence":0.9}')?.sceneChange).toBe("yes");
     expect(parseObservation('{"setting":"ocean","confidence":0.9}')?.sceneChange).toBe("unknown");
   });

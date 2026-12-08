@@ -7,6 +7,8 @@ import { dHashFromGray } from "@/lib/perceptual-hash";
 import type { DenseHashes } from "@/lib/wave-match";
 
 const FRAME_COUNT = 6;
+/** Stills sampled for the vision check (Plano v3 §2 step 1, Bruno t625u): 16, so the reading sees the takeoff, the ride and the end. Hashes stay at FRAME_COUNT. */
+export const VISION_SAMPLE_COUNT = 16;
 const GRAY_WIDTH = 9;
 const GRAY_HEIGHT = 8;
 const GRAY_BYTES = GRAY_WIDTH * GRAY_HEIGHT;
@@ -164,7 +166,7 @@ export async function sampleFrames(bytes: Uint8Array): Promise<SampledFrames> {
     const duration = parseDuration(probe.stderr);
     if (!duration) throw new FrameSampleError("unreadable");
     const rate = parseFrameRate(probe.stderr);
-    const selects = sampleTimes(duration)
+    const selects = sampleTimes(duration, VISION_SAMPLE_COUNT)
       .map((time) => Math.max(0, Math.round(time * rate)))
       .map((frame) => `eq(n\\,${frame})`)
       .join("+");

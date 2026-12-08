@@ -101,7 +101,7 @@ describe("complete-wave check through the real vision provider", () => {
   it("sends the start and the last frame, with 1000 output tokens", async () => {
     generateTextMock.mockResolvedValueOnce({ text: "{}" });
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
-    const frames = Array.from({ length: 6 }, (_, i) => ({ mimeType: "image/jpeg" as const, bytes: new Uint8Array(200).fill(i + 1) }));
+    const frames = Array.from({ length: 20 }, (_, i) => ({ mimeType: "image/jpeg" as const, bytes: new Uint8Array(200).fill(i + 1) }));
     await vision.classify(frames);
     const call = generateTextMock.mock.calls[0]![0];
     expect(call.maxOutputTokens).toBe(1000);
@@ -109,7 +109,7 @@ describe("complete-wave check through the real vision provider", () => {
     const files = call.messages[0].content.filter((part: { type: string }) => part.type === "file");
     expect(files).toHaveLength(VISION_FRAME_COUNT);
     expect(files[0].data[0]).toBe(1);
-    expect(files[files.length - 1].data[0]).toBe(6);
+    expect(files[files.length - 1].data[0]).toBe(20);
     const labels = call.messages[0].content.filter((part: { type: string }) => part.type === "text").map((part: { text: string }) => part.text);
     expect(labels.some((text: string) => text.includes("start of the clip"))).toBe(true);
     expect(labels.some((text: string) => text.includes("last moment of the clip"))).toBe(true);
