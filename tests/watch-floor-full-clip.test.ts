@@ -157,3 +157,12 @@ describe("clip length from a real encoded file", () => {
     }
   });
 });
+
+describe("the players report their length without touching a spent event", () => {
+  it("never reads currentTarget inside a state updater", () => {
+    for (const file of ["components/PlaceBoard.tsx", "components/DuelStage.tsx", "components/RewatchSequence.tsx"]) {
+      const source = readFileSync(file, "utf8");
+      expect(source, file).not.toMatch(/set[A-Za-z]+\(\(prev\)[^;]*currentTarget/);
+    }
+  });
+});

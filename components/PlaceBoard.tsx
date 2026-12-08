@@ -432,7 +432,11 @@ export function PlaceBoard({
             visibleThreshold={0.5}
             onVisibleChange={incoming.onVisibleChange}
             onPlay={() => setWatchedNew(true)}
-            onLoadedMetadata={(event) => setLengths((prev) => ({ ...prev, incoming: event.currentTarget.duration }))}
+            onLoadedMetadata={(event) => {
+              // Read it now: a React event's currentTarget is null inside a state updater that runs later.
+              const seconds = event.currentTarget.duration;
+              setLengths((prev) => ({ ...prev, incoming: seconds }));
+            }}
             onTimeUpdate={incoming.onTimeUpdate}
             onPause={incoming.onBreak}
             onWaiting={incoming.onBreak}
