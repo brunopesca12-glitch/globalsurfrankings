@@ -18,10 +18,23 @@ export type WaveObservation = {
   overlay?: WaveAnswer;
 };
 
-export type ModalityDecision = {
-  outcome: "fit" | "uncertain" | "unfit";
-  note: string;
-};
+export type ModalityDecision =
+  | { outcome: "fit" | "uncertain" | "unfit"; note: string }
+  | { outcome: "refused"; note: string; goTo?: string };
+
+/** Bruno, 08/12 13:00: a pool wave is never accepted outside Pool Ride. */
+export const POOL_RIDE_SLUG = "wave-pool";
+export const POOL_GOES_IN_POOL_RIDE = { en: "Pool waves go in Pool Ride.", pt: "Ondas de piscina vão em Pool Ride." } as const;
+export const OCEAN_NOT_IN_POOL_RIDE = {
+  en: "Ocean waves do not go in Pool Ride.",
+  pt: "Ondas de oceano não vão em Pool Ride.",
+} as const;
+
+/** The theme to offer for a resubmit after a refusal, when there is one. */
+export function refusalGoTo(error: string | null | undefined): string | undefined {
+  if (error === POOL_GOES_IN_POOL_RIDE.en || error === POOL_GOES_IN_POOL_RIDE.pt) return POOL_RIDE_SLUG;
+  return undefined;
+}
 
 /** Below this, a hard miss is not trusted and the wave waits for a person. */
 export const SURE_CONFIDENCE = 0.72;
@@ -49,7 +62,8 @@ function held(detail: string): ModalityDecision {
 
 /**
  * Turns a frame reading into a title decision.
- * A clear miss stays in the title and waits for the desk. It is not a refusal.
+ * A clear miss on tube, size or stance stays in the title and waits for the desk.
+ * A sure ocean/pool mismatch is a refusal.
  */
 export function judgeModality(themeSlug: string, observation: WaveObservation): ModalityDecision {
   if (!themeBySlug(themeSlug)) {
@@ -59,11 +73,12 @@ export function judgeModality(themeSlug: string, observation: WaveObservation): 
     return { outcome: "uncertain", note: UNCERTAIN_NOTE };
   }
 
-  if (observation.setting === "pool" && themeSlug !== "wave-pool") {
-    return held("This looks like a pool wave. Pool waves belong in Pool Ride.");
+  // A sure setting mismatch is refused outright: no entry, nothing held for the desk.
+  if (observation.setting === "pool" && themeSlug !== POOL_RIDE_SLUG) {
+    return { outcome: "refused", note: POOL_GOES_IN_POOL_RIDE.en, goTo: POOL_RIDE_SLUG };
   }
-  if (observation.setting === "ocean" && themeSlug === "wave-pool") {
-    return held("This looks like an ocean wave. Pool Ride takes waves ridden in a pool.");
+  if (observation.setting === "ocean" && themeSlug === POOL_RIDE_SLUG) {
+    return { outcome: "refused", note: OCEAN_NOT_IN_POOL_RIDE.en };
   }
 
   const specific = specificRule(themeSlug, observation);

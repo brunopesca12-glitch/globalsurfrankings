@@ -1,6 +1,6 @@
 import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
 import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
-import { judgeModality, type WaveObservation } from "@/lib/modality";
+import { judgeModality, OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, type WaveObservation } from "@/lib/modality";
 
 /** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
 export const UNPUBLISHED_ATTESTATION = DECLARATION_EN;
@@ -14,7 +14,7 @@ export type ModalityCheckName = "FIT" | "UNCERTAIN" | "UNAVAILABLE";
 export type ReviewPriorityName = "LOW" | "NORMAL";
 
 export type SubmissionDecision =
-  | { ok: false; error: string }
+  | { ok: false; error: string; goTo?: string }
   | {
       ok: true;
       reviewStatus: ReviewStatusName;
@@ -149,6 +149,11 @@ export function decideSubmission(input: {
   }
 
   const modality = judgeModality(input.themeSlug, input.observation);
+  if (modality.outcome === "refused") {
+    const pt = input.locale === "pt";
+    const text = modality.note === POOL_GOES_IN_POOL_RIDE.en ? POOL_GOES_IN_POOL_RIDE : OCEAN_NOT_IN_POOL_RIDE;
+    return { ok: false, error: pt ? text.pt : text.en, ...(modality.goTo ? { goTo: modality.goTo } : {}) };
+  }
   if (modality.outcome === "unfit") {
     return {
       ok: true,
