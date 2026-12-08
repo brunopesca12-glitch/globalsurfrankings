@@ -1,0 +1,190 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const generateTextMock = vi.hoisted(() => vi.fn());
+vi.mock("ai", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("ai")>();
+  return { ...actual, generateText: generateTextMock };
+});
+import { THEMES, themeBySlug, type ThemeDefinition } from "@/lib/catalogue";
+import { parseObservation, waveVisionFromEnv } from "@/lib/vision";
+import {
+  directionRefusal,
+  judgeModality,
+  judgeTheme,
+  refusalGoTo,
+  SAME_TITLE,
+  stanceRefusal,
+  tooSmallRefusal,
+  type WaveObservation,
+} from "@/lib/modality";
+import { decideSubmission } from "@/lib/submission-check";
+
+// Kai, 08/12 15:12: each title declares its criteria in lib/catalogue.ts. Only declared criteria are checked.
+// Every refusal needs confidence >= 0.8. Anything else, or an error, goes to the desk and never blocks.
+
+function seen(partial: Partial<WaveObservation>): WaveObservation {
+  return {
+    setting: "ocean",
+    stance: "unknown",
+    tube: "yes",
+    aerial: "yes",
+    size: "large",
+    paddleIn: "yes",
+    confidence: 0.9,
+    stillRiding: "no",
+    direction: "unknown",
+    ...partial,
+  };
+}
+
+const submit = (themeSlug: string, observation: WaveObservation | null, locale: "en" | "pt" = "en") =>
+  decideSubmission({
+    attested: true,
+    themeSlug,
+    videoUrl: null,
+    contentSha256: "criteria-test",
+    frameHashes: ["0123456789abcdef"],
+    readable: true,
+    known: [],
+    observation,
+    visionConfigured: true,
+    locale,
+  });
+
+const desk = { ok: true, reviewStatus: "PENDING_REVIEW" };
+
+describe("each title declares its criteria in the catalogue", () => {
+  it("declares setting and complete ride for all seven titles", () => {
+    expect(THEMES).toHaveLength(7);
+    for (const theme of THEMES) {
+      expect(theme.criteria.completeRide, theme.slug).toBe(true);
+      expect(theme.criteria.setting, theme.slug).toBe(theme.poolOnly ? "pool" : "ocean");
+    }
+  });
+
+  it("declares size only for Biggest Paddle-In, stance only for Frontside/Backside, and no title declares a direction", () => {
+    const withSize = THEMES.filter((t) => t.criteria.minSize || t.criteria.maxSize).map((t) => t.slug);
+    const withStance = THEMES.filter((t) => t.criteria.stance).map((t) => `${t.slug}:${t.criteria.stance}`);
+    const withDirection = THEMES.filter((t) => t.criteria.direction).map((t) => t.slug);
+    expect(withSize).toEqual(["biggest-paddle-in"]);
+    expect(withStance).toEqual(["frontside:frontside", "backside:backside"]);
+    expect(withDirection).toEqual([]);
+  });
+});
+
+describe("size criterion: a small wave can't enter Biggest Paddle-In", () => {
+  it("refuses a small reading at >= 0.8 with the reason in EN and PT and a Best Small-Wave resubmit", () => {
+    for (const confidence of [0.8, 0.95]) {
+      const decision = submit("biggest-paddle-in", seen({ size: "small", confidence }));
+      expect(decision, String(confidence)).toMatchObject({ ok: false, goTo: "best-small-wave" });
+    }
+    const en = submit("biggest-paddle-in", seen({ size: "small" }));
+    const pt = submit("biggest-paddle-in", seen({ size: "small" }), "pt");
+    expect(en).toMatchObject({ error: expect.stringContaining("small wave") });
+    expect(pt).toMatchObject({ error: expect.stringContaining("onda pequena") });
+    expect(refusalGoTo((en as { error: string }).error)).toBe("best-small-wave");
+    expect(refusalGoTo((pt as { error: string }).error)).toBe("best-small-wave");
+  });
+
+  it("sends a small reading below 0.8, an unknown size, and a medium or large wave to the desk or in", () => {
+    expect(submit("biggest-paddle-in", seen({ size: "small", confidence: 0.79 }))).toMatchObject(desk);
+    expect(submit("biggest-paddle-in", seen({ size: "unknown", confidence: 0.95 }))).toMatchObject(desk);
+    expect(submit("biggest-paddle-in", seen({ size: "medium" }))).toMatchObject(desk);
+    expect(submit("biggest-paddle-in", seen({ size: "large" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
+  });
+
+  it("does not check size in a title that does not declare it", () => {
+    expect(submit("best-tube", seen({ size: "small" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
+    expect(submit("wave-pool", seen({ setting: "pool", size: "small" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
+  });
+});
+
+describe("direction criterion: left/right, only where a title declares it", () => {
+  const leftOnly: ThemeDefinition = { ...themeBySlug("wave-pool")!, slug: "wave-pool", criteria: { setting: "pool", completeRide: true, direction: "left" } };
+  const seenPool = (partial: Partial<WaveObservation>) => seen({ setting: "pool", ...partial });
+
+  it("refuses the other direction at >= 0.8, naming both directions in EN and PT", () => {
+    const decision = judgeTheme(leftOnly, seenPool({ direction: "right", confidence: 0.85 }));
+    expect(decision).toMatchObject({ outcome: "refused", goTo: SAME_TITLE });
+    expect((decision as { note: string }).note).toBe("This wave goes to the right, and Pool Ride takes waves going to the left only.");
+    expect((decision as { notePt: string }).notePt).toBe("Esta onda vai para a direita, e Pool Ride só aceita ondas para a esquerda.");
+    expect(refusalGoTo(directionRefusal(leftOnly, "right").en)).toBe(SAME_TITLE);
+    expect(refusalGoTo(directionRefusal(leftOnly, "right").pt)).toBe(SAME_TITLE);
+  });
+
+  it("accepts the declared direction, and sends unknown or a reading below 0.8 to the desk", () => {
+    expect(judgeTheme(leftOnly, seenPool({ direction: "left" })).outcome).toBe("fit");
+    expect(judgeTheme(leftOnly, seenPool({ direction: "unknown" })).outcome).toBe("fit");
+    expect(judgeTheme(leftOnly, seenPool({ direction: "right", confidence: 0.79 })).outcome).not.toBe("refused");
+    expect(judgeTheme(leftOnly, seenPool({ direction: "right", confidence: 0.5 })).outcome).toBe("uncertain");
+  });
+
+  it("is not checked in any real title, since none declares a direction", () => {
+    for (const theme of THEMES) {
+      const setting = theme.criteria.setting;
+      const decision = judgeModality(theme.slug, seen({ setting, direction: "right", stance: "unknown", size: "large" }));
+      expect(decision.outcome, theme.slug).not.toBe("refused");
+    }
+  });
+});
+
+describe("stance criterion: frontside / backside", () => {
+  it("refuses a backside ride in Frontside Lines at >= 0.8 with a Backside Lines resubmit, EN and PT", () => {
+    const en = submit("frontside", seen({ stance: "backside" }));
+    const pt = submit("frontside", seen({ stance: "backside" }), "pt");
+    expect(en).toMatchObject({ ok: false, goTo: "backside", error: stanceRefusal(themeBySlug("frontside")!, "backside").en });
+    expect(pt).toMatchObject({ ok: false, goTo: "backside", error: expect.stringContaining("Linhas de Backside") });
+    expect(refusalGoTo((en as { error: string }).error)).toBe("backside");
+    expect(refusalGoTo((pt as { error: string }).error)).toBe("backside");
+  });
+
+  it("refuses a frontside ride in Backside Lines at >= 0.8 with a Frontside Lines resubmit", () => {
+    expect(submit("backside", seen({ stance: "frontside", confidence: 0.8 }))).toMatchObject({ ok: false, goTo: "frontside" });
+  });
+
+  it("sends the other stance below 0.8, and unknown, to the desk; takes the right stance", () => {
+    expect(submit("frontside", seen({ stance: "backside", confidence: 0.79 }))).toMatchObject(desk);
+    expect(submit("frontside", seen({ stance: "unknown" }))).toMatchObject(desk);
+    expect(submit("backside", seen({ stance: "frontside", confidence: 0.6 }))).toMatchObject(desk);
+    expect(submit("frontside", seen({ stance: "frontside" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
+    expect(submit("backside", seen({ stance: "backside" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
+  });
+
+  it("does not check stance in a title that does not declare it", () => {
+    for (const slug of ["best-tube", "best-aerial", "best-small-wave"]) {
+      expect(submit(slug, seen({ stance: "backside", size: "small" })), slug).toMatchObject({ ok: true });
+      expect(submit(slug, seen({ stance: "backside", size: "small" })), slug).not.toMatchObject({ ok: false });
+    }
+  });
+});
+
+describe("one reply carries every criterion, and a bad reply never blocks", () => {
+  beforeEach(() => generateTextMock.mockReset());
+
+  it("parses size, direction and stance from the reply", () => {
+    expect(
+      parseObservation('{"setting":"ocean","stance":"backside","tube":"no","aerial":"no","size":"small","paddleIn":"yes","stillRiding":"no","direction":"left","confidence":0.9}'),
+    ).toMatchObject({ stance: "backside", size: "small", direction: "left" });
+    expect(parseObservation('{"setting":"ocean","direction":"sideways","confidence":0.9}')).toMatchObject({ direction: "unknown" });
+  });
+
+  it("refuses a small wave from a real provider reply in Biggest Paddle-In", async () => {
+    generateTextMock.mockResolvedValueOnce({
+      text: '{"setting":"ocean","stance":"frontside","tube":"no","aerial":"no","size":"small","paddleIn":"yes","overlay":"no","stillRiding":"no","direction":"right","confidence":0.92}',
+    });
+    const vision = waveVisionFromEnv({ VERCEL: "1" })!;
+    const observation = await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]);
+    expect(submit("biggest-paddle-in", observation)).toMatchObject({ ok: false, goTo: "best-small-wave" });
+    expect(tooSmallRefusal(themeBySlug("biggest-paddle-in")!).goTo).toBe("best-small-wave");
+  });
+
+  it("sends a cut-off reply and a gateway error to the desk in a size-checked title", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const vision = waveVisionFromEnv({ VERCEL: "1" })!;
+    generateTextMock.mockResolvedValueOnce({ text: '{"setting":"ocean","size":"small","direction":"le', finishReason: "length" });
+    expect(submit("biggest-paddle-in", await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]))).toMatchObject(desk);
+    generateTextMock.mockRejectedValueOnce(new Error("gateway down"));
+    expect(submit("frontside", await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]))).toMatchObject(desk);
+    spy.mockRestore();
+  });
+});

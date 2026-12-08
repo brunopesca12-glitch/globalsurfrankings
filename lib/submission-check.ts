@@ -1,6 +1,6 @@
 import { DUPLICATE_MESSAGE, WITHHELD_FOOTAGE_MESSAGE, findDuplicate, type KnownWave } from "@/lib/duplicates";
 import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
-import { CUT_OFF_WAVE, judgeModality, MAYBE_CUT_OFF_NOTE, OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, type WaveObservation } from "@/lib/modality";
+import { judgeModality, MAYBE_CUT_OFF_NOTE, type WaveObservation } from "@/lib/modality";
 
 /** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
 export const UNPUBLISHED_ATTESTATION = DECLARATION_EN;
@@ -150,14 +150,11 @@ export function decideSubmission(input: {
 
   const modality = judgeModality(input.themeSlug, input.observation);
   if (modality.outcome === "refused") {
-    const pt = input.locale === "pt";
-    const text =
-      modality.note === POOL_GOES_IN_POOL_RIDE.en
-        ? POOL_GOES_IN_POOL_RIDE
-        : modality.note === CUT_OFF_WAVE.en
-          ? CUT_OFF_WAVE
-          : OCEAN_NOT_IN_POOL_RIDE;
-    return { ok: false, error: pt ? text.pt : text.en, ...(modality.goTo ? { goTo: modality.goTo } : {}) };
+    return {
+      ok: false,
+      error: input.locale === "pt" ? modality.notePt : modality.note,
+      ...(modality.goTo ? { goTo: modality.goTo } : {}),
+    };
   }
   if (modality.outcome === "unfit") {
     return {

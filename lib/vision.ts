@@ -1,7 +1,7 @@
 import { gateway, generateText } from "ai";
 import { ageBand, completedYears } from "@/lib/age";
 import { pickEvenly } from "@/lib/video-frames";
-import type { WaveAnswer, WaveObservation, WaveSetting, WaveSize, WaveStance } from "@/lib/modality";
+import type { WaveAnswer, WaveDirection, WaveObservation, WaveSetting, WaveSize, WaveStance } from "@/lib/modality";
 
 export type VisionFrame = { mimeType: "image/jpeg"; bytes: Uint8Array };
 
@@ -59,8 +59,8 @@ export function visionGatewayOptions(): {
 export const VISION_GATEWAY_MAX_RETRIES = 1;
 /** Stills sent per clip. pickEvenly always keeps the first and the last, so the start and the end of the clip are always seen. */
 export const VISION_FRAME_COUNT = 5;
-/** Room for the JSON reply. 300 once came back cut off (Kai 08/12 15:09). */
-export const VISION_MAX_OUTPUT_TOKENS = 800;
+/** Room for the JSON reply. 300 once came back cut off (Kai 08/12 15:09); raised again when direction was added. */
+export const VISION_MAX_OUTPUT_TOKENS = 1000;
 
 /** A minor account, or any sign the person is under 18, never leaves this server for vision. */
 export function externalVisionBlocked(input: {
@@ -84,7 +84,7 @@ export function gatewayConfigured(env: { [key: string]: string | undefined }): b
 
 const PROMPT = `You are checking a surf video for Global Surf Rankings. These stills are samples from one clip, in time order. The first still is the start of the clip and the last still is its final moment.
 Reply with JSON only, no markdown, using exactly these fields:
-{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","confidence":0}
+{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","direction":"left"|"right"|"unknown","confidence":0}
 Rules:
 - pool means an artificial wave pool (channel, concrete, a machine wave, no open coastline). ocean means a beach, reef, point, or open water.
 - frontside means the surfer's chest faces the wave face. backside means their back faces the wave face. Use unknown when the stance is not clear.
@@ -94,11 +94,13 @@ Rules:
 - paddleIn yes means the surfer paddles into the wave with their arms. no means a jet ski or other craft is towing them. unknown when the takeoff is not in the frames.
 - overlay yes means the frames show coordinates, a map pin, an address, a school, or a person's name written on the picture. no means none of that is visible. unknown when you cannot tell.
 - stillRiding looks only at the LAST still, which is the final moment of the clip. yes means the surfer is clearly still up and riding the wave in that last still, so the clip looks cut off before the ride ends. no means the ride has clearly ended there (the surfer kicked out, fell, paddles, sits, or the wave is gone). unknown when the surfer is not visible or you cannot tell.
+- direction is which way the surfer travels along the wave, from the surfer's own point of view, facing the wave. left means the wave breaks to the surfer's left (a left-hander) and right means it breaks to the surfer's right. unknown when you cannot tell, for example when the surfer barely travels.
 - confidence is how sure you are of this whole reading, from 0 to 1. Use a value under 0.6 when the frames are dark, blurry, or do not show the maneuver.`;
 
 const SETTINGS = new Set<WaveSetting>(["ocean", "pool", "unknown"]);
 const STANCES = new Set<WaveStance>(["frontside", "backside", "unknown"]);
 const ANSWERS = new Set<WaveAnswer>(["yes", "no", "unknown"]);
+const DIRECTIONS = new Set<WaveDirection>(["left", "right", "unknown"]);
 const SIZES = new Set<WaveSize>(["small", "medium", "large", "unknown"]);
 
 function asChoice<T extends string>(value: unknown, allowed: Set<T>, fallback: T): T {
@@ -128,6 +130,7 @@ export function parseObservation(raw: unknown): WaveObservation | null {
     paddleIn: asChoice(record.paddleIn, ANSWERS, "unknown"),
     overlay: asChoice(record.overlay, ANSWERS, "unknown"),
     stillRiding: asChoice(record.stillRiding, ANSWERS, "unknown"),
+    direction: asChoice(record.direction, DIRECTIONS, "unknown"),
     confidence: Math.min(1, Math.max(0, confidence)),
   };
 }

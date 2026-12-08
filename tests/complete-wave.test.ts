@@ -48,9 +48,10 @@ describe("complete-wave check", () => {
       expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toEqual({
         ok: false,
         error: CUT_OFF_WAVE.en,
+        goTo: SAME_TITLE,
       });
     }
-    expect(submit("wave-pool", seen({ stillRiding: "yes" }), "pt")).toEqual({ ok: false, error: CUT_OFF_WAVE.pt });
+    expect(submit("wave-pool", seen({ stillRiding: "yes" }), "pt")).toEqual({ ok: false, error: CUT_OFF_WAVE.pt, goTo: SAME_TITLE });
     expect(CUT_OFF_WAVE.en).toBe("This wave looks cut off before the ride ends. Resubmit the full ride.");
     expect(CUT_OFF_WAVE.pt).toBe("Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.");
     expect(refusalGoTo(CUT_OFF_WAVE.en)).toBe(SAME_TITLE);
@@ -58,7 +59,7 @@ describe("complete-wave check", () => {
   });
 
   it("refuses a cut-off ocean wave in an ocean title too", () => {
-    expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toEqual({ ok: false, error: CUT_OFF_WAVE.en });
+    expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toEqual({ ok: false, error: CUT_OFF_WAVE.en, goTo: SAME_TITLE });
   });
 
   it("sends a still-riding reading below 0.8 to the desk, never refused", () => {
@@ -97,17 +98,17 @@ describe("complete-wave check through the real vision provider", () => {
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     const observation = await vision.classify(Array.from({ length: 6 }, () => FRAME));
     expect(observation).toMatchObject({ stillRiding: "yes", confidence: 0.9 });
-    expect(submit("wave-pool", observation)).toEqual({ ok: false, error: CUT_OFF_WAVE.en });
+    expect(submit("wave-pool", observation)).toEqual({ ok: false, error: CUT_OFF_WAVE.en, goTo: SAME_TITLE });
   });
 
-  it("sends the start and the last frame, with 800 output tokens", async () => {
+  it("sends the start and the last frame, with 1000 output tokens", async () => {
     generateTextMock.mockResolvedValueOnce({ text: "{}" });
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     const frames = Array.from({ length: 6 }, (_, i) => ({ mimeType: "image/jpeg" as const, bytes: new Uint8Array(200).fill(i + 1) }));
     await vision.classify(frames);
     const call = generateTextMock.mock.calls[0]![0];
-    expect(call.maxOutputTokens).toBe(800);
-    expect(VISION_MAX_OUTPUT_TOKENS).toBe(800);
+    expect(call.maxOutputTokens).toBe(1000);
+    expect(VISION_MAX_OUTPUT_TOKENS).toBe(1000);
     const files = call.messages[0].content.filter((part: { type: string }) => part.type === "file");
     expect(files).toHaveLength(VISION_FRAME_COUNT);
     expect(files[0].data[0]).toBe(1);
