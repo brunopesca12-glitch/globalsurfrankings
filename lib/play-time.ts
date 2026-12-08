@@ -1,5 +1,5 @@
 /**
- * Real playback time of one clip, for the 10 s watch floor on the list screen.
+ * Real playback time of one clip, for the watch floor on the list screen (the longest clip's full length).
  *
  * The browser's own "loaded", "canplay" and "playing" events are not proof that
  * frames are moving: WebKit can fire them while the clip sits at t≈0.3 s for a
@@ -7,7 +7,7 @@
  * So the clock only moves between two `timeupdate` samples when the clip is
  * playing, is on screen, and its currentTime really advanced by about as much as
  * the wall clock did. A seek forward, a loop wrap, a pause, a stall or a hidden
- * tab earns nothing. The server floor (lib/watch-floor.ts) is unchanged.
+ * tab earns nothing. The server floor (lib/watch-floor.ts) is the same length, counted from the serve.
  */
 export type PlaySample = {
   /** Date.now() at the sample. */

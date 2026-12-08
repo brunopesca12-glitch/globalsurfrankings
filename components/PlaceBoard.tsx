@@ -26,7 +26,7 @@ import {
   type SaveStage,
 } from "@/lib/place-confirm";
 import { DESKTOP_QUERY, FEED_COPY, gapText, placeStorageKey, validPlace } from "@/lib/stack-feed";
-import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
+import { floorMsForDurations } from "@/lib/watch-floor";
 
 export type StackTile = { rank: number; entryId: string; src: string };
 
@@ -75,10 +75,25 @@ export function PlaceBoard({
   const [neighborFloorFrom, setNeighborFloorFrom] = useState<number | null>(null);
   const [serverFloorFrom, setServerFloorFrom] = useState<number | null>(null);
   const [now, setNow] = useState<number>(0);
+  // Each clip's own length in seconds, from its player. The floor is the longest clip in the comparison.
+  const [lengths, setLengths] = useState<{ incoming: number | null; above: number | null; below: number | null }>({
+    incoming: null,
+    above: null,
+    below: null,
+  });
   const [stickyTop, setStickyTop] = useState<number>(72);
   const panelRef = useRef<HTMLFormElement | null>(null);
   const incomingRef = useRef<HTMLElement | null>(null);
   const incoming = usePlayClock();
+  // The longest clip in this comparison: the new wave and the neighbours of the chosen place.
+  // A length the player has not reported yet counts as the old 10 s (lib/watch-floor.ts).
+  const floorMs = floorMsForDurations([
+    lengths.incoming,
+    ...(slot != null && slot > 1 ? [lengths.above] : []),
+    ...(slot != null && slot <= tiles.length ? [lengths.below] : []),
+  ]);
+  const floorRef = useRef(floorMs);
+  floorRef.current = floorMs;
   // null until mounted: the server does not know the screen width.
   const [desktop, setDesktop] = useState<boolean | null>(null);
   const restored = useRef(false);
@@ -210,7 +225,8 @@ export function PlaceBoard({
       window.location.assign(state.href);
     } else if (state.status === "error" && state.code === "watch") {
       const at = Date.now();
-      setServerFloorFrom(floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at));
+      const floor = floorRef.current;
+      setServerFloorFrom(floorFromRemaining(state.remainingMs ?? floor, at, floor));
       setNow(at);
     } else if (state.status === "error" && state.code === "left") {
       // A plain timer, outside the action (GD-45 N1): show the message, then load the refreshed desk.
@@ -255,11 +271,14 @@ export function PlaceBoard({
     setWatchedBelow(false);
     neighborReadyAt.current = {};
     setNeighborFloorFrom(null);
+    setLengths((prev) => ({ ...prev, above: null, below: null }));
     setNow(Date.now());
   }
 
+  const aboveTile = slot != null && slot > 1 ? tiles[slot - 2] : null;
+  const belowTile = slot != null && slot <= tiles.length ? tiles[slot - 1] : null;
   const wallFloorFrom = alignedFloorFrom(neighborFloorFrom, serverFloorFrom);
-  const left = watchSecondsLeft({ playedMs: incoming.playedMs, wallFloorFrom, now });
+  const left = watchSecondsLeft({ playedMs: incoming.playedMs, wallFloorFrom, now }, floorMs);
   const incomingCounting = now - incoming.lastCreditAt < 1_200;
   useEffect(() => {
     if (slot == null || left <= 0) return;
@@ -267,8 +286,6 @@ export function PlaceBoard({
     return () => window.clearInterval(timer);
   }, [slot, left]);
 
-  const aboveTile = slot != null && slot > 1 ? tiles[slot - 2] : null;
-  const belowTile = slot != null && slot <= tiles.length ? tiles[slot - 1] : null;
   const gate = confirmGate(
     {
       pending: pending && !timedOut,
@@ -279,6 +296,7 @@ export function PlaceBoard({
       watchedAbove,
       watchedBelow,
       secondsLeft: left,
+      floorSeconds: Math.round(floorMs / 1000),
       confirmLabel: t.confirmPlace,
       newWaveCounting: incomingCounting,
       stillSaving,
@@ -332,6 +350,7 @@ export function PlaceBoard({
               if (id === "below") setWatchedBelow(true);
             }}
             onReady={noteNeighborReady}
+            onLength={(id, seconds) => setLengths((prev) => ({ ...prev, [id]: seconds }))}
           />
         </div>
         <input type="hidden" name="ballotId" value={ballotId} />
@@ -413,6 +432,7 @@ export function PlaceBoard({
             visibleThreshold={0.5}
             onVisibleChange={incoming.onVisibleChange}
             onPlay={() => setWatchedNew(true)}
+            onLoadedMetadata={(event) => setLengths((prev) => ({ ...prev, incoming: event.currentTarget.duration }))}
             onTimeUpdate={incoming.onTimeUpdate}
             onPause={incoming.onBreak}
             onWaiting={incoming.onBreak}

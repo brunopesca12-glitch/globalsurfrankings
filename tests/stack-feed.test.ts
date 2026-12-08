@@ -66,7 +66,7 @@ describe("desktop list (two-column placement screen)", () => {
     expect(board).toContain("insertionConfirmReady");
     expect(board).toContain("confirmGate(");
     expect(board).toContain("onReady={noteNeighborReady}");
-    expect(board).toContain("floorFromRemaining(state.remainingMs ?? WATCH_FLOOR_MS, at)");
+    expect(board).toContain("floorFromRemaining(state.remainingMs ?? floor, at, floor)");
     // Mobile list unchanged, only rendered once the width is known.
     expect(board).toContain('<WaveClip className="h-12 w-20 bg-ocean object-cover" preload="metadata" src={tile.src} />');
     expect(board).toContain("desktop === false ?");

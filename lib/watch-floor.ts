@@ -10,11 +10,34 @@
  *
  * A comparison (including the first), a calibration duel, a finished seat, a
  * stack placement of a finished ballot, and a saved ranking are refused until
- * every clip in that set was served and 10 seconds have passed since the
- * latest serve. The server does not read the file length. The wait is always
- * 10 seconds.
+ * every clip in that set was served and the floor has passed since the
+ * latest serve. The floor is the full length of the longest clip in the set
+ * (`floorMsForDurations`). When a length is not known it counts as
+ * WATCH_FLOOR_MS, so the old 10 seconds is the fallback and never less.
+ * The browser's own clock counts playback actually watched (lib/play-time.ts).
  */
 export const WATCH_FLOOR_MS = 10_000;
+
+/** No floor is longer than this, whatever a file says about its own length. */
+export const WATCH_FLOOR_MAX_MS = 30_000;
+/** No floor is shorter than this. */
+export const WATCH_FLOOR_MIN_MS = 1_000;
+
+/**
+ * The floor for a set of clips: the longest known length in whole seconds, rounded up.
+ * `seconds` holds one entry per clip the judge must compare; null, undefined, zero,
+ * NaN and Infinity are "not known" and count as WATCH_FLOOR_MS. Nothing known: WATCH_FLOOR_MS.
+ */
+export function floorMsForDurations(seconds: readonly (number | null | undefined)[]): number {
+  if (seconds.length === 0) return WATCH_FLOOR_MS;
+  let longest = 0;
+  for (const value of seconds) {
+    const known = typeof value === "number" && Number.isFinite(value) && value > 0;
+    const ms = known ? Math.ceil(value) * 1000 : WATCH_FLOOR_MS;
+    if (ms > longest) longest = ms;
+  }
+  return Math.min(WATCH_FLOOR_MAX_MS, Math.max(WATCH_FLOOR_MIN_MS, longest));
+}
 
 /**
  * At most this many clip cookies. Past this, the oldest is dropped.
@@ -23,6 +46,6 @@ export const WATCH_FLOOR_MS = 10_000;
  */
 export const WATCH_CLIP_CAP = 40;
 
-export function watchDwellMs(): number {
-  return WATCH_FLOOR_MS;
+export function watchDwellMs(floorMs: number = WATCH_FLOOR_MS): number {
+  return floorMs;
 }

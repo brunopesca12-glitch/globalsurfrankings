@@ -4,7 +4,8 @@ import { WATCH_FLOOR_MS } from "@/lib/watch-floor";
 
 /**
  * What the "Confirm this place" form shows and does.
- * The server floor is `WATCH_FLOOR_MS` (lib/watch-floor.ts) since the latest clip serve.
+ * The server floor is the longest clip in the comparison (`floorMsForDurations`, lib/watch-floor.ts;
+ * `WATCH_FLOOR_MS` when a length is unknown) since the latest clip serve.
  * The browser counts the new wave's real playback (lib/play-time.ts), never the time
  * since page mount or a "canplay" event. If the server still refuses, it returns the
  * remaining ms and the button goes back to "Watch X more s" / "Assista mais X s".
@@ -41,7 +42,7 @@ export function placeOutcomeState(
 
 const COPY = {
   en: {
-    watch: "Watch the clip for 10 seconds, then confirm this place.",
+    watch: "Watch the whole clip, the longest wave on screen, then confirm this place.",
     week: "Judging for that week closed on Sunday at 23:59 UTC−03.",
     notSaved: "That place was not saved. Try again.",
     left: "This wave is no longer in judging, so nothing was saved.",
@@ -52,7 +53,7 @@ const COPY = {
     stillSaving: "Still saving…",
     retryHint: "Use Try again to check whether it was saved.",
     countdown: (seconds: number) => `Watch ${seconds} more s`,
-    floorReason: "You must watch at least 10 s before confirming.",
+    floorReason: (seconds: number) => `You must watch the whole clip (${seconds} s, the longest wave on screen) before confirming.`,
     keepNewOnScreen: "The count only moves while the new wave is playing on screen. Keep it playing.",
     playNew: "Play the new wave first.",
     playNeighbors: "Play the wave above and the wave below first.",
@@ -62,7 +63,7 @@ const COPY = {
     saved: "Saved. Opening the next screen…",
   },
   pt: {
-    watch: "Assista o clipe por 10 segundos e depois confirme este lugar.",
+    watch: "Assista ao clipe inteiro, a onda mais longa na tela, e depois confirme este lugar.",
     week: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
     notSaved: "Esse lugar não foi salvo. Tente de novo.",
     left: "Esta onda saiu do julgamento, então nada foi salvo.",
@@ -73,7 +74,7 @@ const COPY = {
     stillSaving: "Ainda salvando…",
     retryHint: "Use Tentar de novo para ver se foi salvo.",
     countdown: (seconds: number) => `Assista mais ${seconds} s`,
-    floorReason: "Você precisa assistir pelo menos 10 s antes de confirmar.",
+    floorReason: (seconds: number) => `Você precisa assistir ao clipe inteiro (${seconds} s, a onda mais longa na tela) antes de confirmar.`,
     keepNewOnScreen: "A contagem só anda enquanto a onda nova está tocando na tela. Deixe-a tocando.",
     playNew: "Dê play na onda nova primeiro.",
     playNeighbors: "Dê play na onda de cima e na onda de baixo primeiro.",
@@ -190,7 +191,7 @@ export type ConfirmGate = { disabled: boolean; label: string; reason: string | n
 
 /**
  * Label and reason for the confirm button. A disabled button always carries its reason in text.
- * Order: saving, clips not played yet, then the 10 s countdown.
+ * Order: saving, clips not played yet, then the countdown to the floor (the longest clip on screen).
  */
 export function confirmGate(
   input: {
@@ -202,6 +203,8 @@ export function confirmGate(
     watchedAbove: boolean;
     watchedBelow: boolean;
     secondsLeft: number;
+    /** The floor in whole seconds: the longest clip on screen. Default 10. */
+    floorSeconds?: number;
     confirmLabel: string;
     /** False while the count is waiting because the new wave is not playing on screen. Default true. */
     newWaveCounting?: boolean;
@@ -227,7 +230,7 @@ export function confirmGate(
   if (missAbove) return { disabled: true, label: input.confirmLabel, reason: t.playAbove };
   if (missBelow) return { disabled: true, label: input.confirmLabel, reason: t.playBelow };
   if (input.secondsLeft > 0) {
-    const reason = input.newWaveCounting === false ? t.keepNewOnScreen : t.floorReason;
+    const reason = input.newWaveCounting === false ? t.keepNewOnScreen : t.floorReason(input.floorSeconds ?? Math.round(WATCH_FLOOR_MS / 1000));
     return { disabled: true, label: t.countdown(input.secondsLeft), reason };
   }
   return { disabled: false, label: input.confirmLabel, reason: null };
