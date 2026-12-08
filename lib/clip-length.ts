@@ -12,8 +12,8 @@ export function clipTooLong(durationSeconds: number | null | undefined): boolean
 }
 
 export function clipTooLongMessage(locale: "en" | "pt" = "en"): string {
-  if (locale === "pt") return `Este clipe passa de ${MAX_CLIP_SECONDS} s. Corte só a onda e reenvie.`;
-  return `This clip is longer than ${MAX_CLIP_SECONDS} s. Trim it to the ride and resubmit.`;
+  if (locale === "pt") return `Este clipe passa de ${MAX_CLIP_SECONDS} s. Corte só o início e o fim da onda e reenvie.`;
+  return `This clip is longer than ${MAX_CLIP_SECONDS} s. Cut it only at the start and end of the ride and resubmit.`;
 }
 
 export function clipLengthHint(locale: "en" | "pt" = "en"): string {

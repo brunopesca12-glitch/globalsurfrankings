@@ -53,7 +53,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
             <span className="font-medium text-ink">You submit a wave.</span> Submit your best wave each week, one per
-            modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The file is what the camera saw — no cuts, no music,
+            modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The file is what the camera saw — cut only at the start and end of the ride, with no edits inside the wave, no music,
             no on-screen lettering. The same wave cannot be entered in two modalities.
           </li>
           <li>

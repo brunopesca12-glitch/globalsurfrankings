@@ -47,7 +47,7 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          The original camera file is required, whole and uncut. Enter a wave that has never been posted on any social network or platform. One wave per week in each
+          The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. Enter a wave that has never been posted on any social network or platform. One wave per week in each
           modality, including Pool Ride. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
           shape: a Pool Ride entry belongs in Pool Ride, an ocean wave does not, a frontside line

@@ -47,7 +47,7 @@ export default function SurfersPage() {
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
-          The original camera file is required, whole and uncut. MP4, WebM, or MOV, up to {maxMb} MB. The same file cannot be
+          The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. MP4, WebM, or MOV, up to {maxMb} MB. The same file cannot be
           entered twice, and it cannot be entered in a second modality, including a copy that was saved again, trimmed,
           or cropped.
         </p>

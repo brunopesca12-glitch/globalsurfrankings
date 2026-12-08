@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Inscrever uma onda",
-  description: "Envie o arquivo original da câmera, inteiro, sem cortes. A inscrição é gratuita.",
+  description: "Envie o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda. A inscrição é gratuita.",
   alternates: languageAlternates("/enter"),
 };
 
