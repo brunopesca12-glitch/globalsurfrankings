@@ -6,7 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
  * Desktop placement screen with a large list (fixture: 37 or more sealed waves in one division and
  * open ballots after them). Covers: what loads on open, the new wave staying on screen while the
  * list scrolls, a placement in the middle, picking again, the neighbour check, the 10 s floor,
- * a reload keeping the pick, one list clip playing at a time, and the saved place.
+ * a reload keeping the pick, one list clip playing at a time, more than 40 plays without losing
+ * the watch cookies, and the saved place.
  * The test plays clips through the page (video.play()) where a judge would click play; it does
  * not change the page otherwise.
  */
@@ -47,7 +48,7 @@ async function tileEntry(page: Page, rank: number): Promise<string> {
   const tile = page.locator(`[data-testid="feed-tile"][data-rank="${rank}"]`);
   await tile.evaluate((node) => window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 200 }));
   await expect.poll(() => tileSrc(page, rank)).toContain("/judge/media/stack/");
-  return (await tileSrc(page, rank)).replace(/#.*$/, "").split("/").pop() ?? "";
+  return (await tileSrc(page, rank)).replace(/[?#].*$/, "").split("/").pop() ?? "";
 }
 const confirmButton = (page: Page) => page.locator('[data-testid="place-panel"] button[type="submit"]');
 async function playPanelAndNewWave(page: Page) {
@@ -83,6 +84,10 @@ test("large list on desktop: middle pick, re-pick, neighbours, 10 s floor, reloa
   expect(opened.size).toBeLessThanOrEqual(4);
   const withSrc = await tiles.locator("video[src]").count();
   expect(withSrc).toBeLessThanOrEqual(4);
+  // List clips are browse-only: no watch cookie, no credit.
+  for (const src of await tiles.locator("video[src]").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src") ?? ""))) {
+    expect(src).toContain("?browse=1");
+  }
   await shot(page, "01-open-top");
 
   // The new wave stays on screen while the list scrolls.
@@ -152,9 +157,38 @@ test("large list on desktop: middle pick, re-pick, neighbours, 10 s floor, reloa
   const reloadAt = Date.now();
   await shot(page, "06-after-reload-pick-kept");
   await expect.poll(() => panelSrcs(page)).toEqual([`/judge/media/stack/${e15}`, `/judge/media/stack/${e16}`]);
+  expect(Date.now() - reloadAt).toBeGreaterThanOrEqual(0);
+
+  // More than 40 plays (Kai 08/12): 24 re-picks across the list (48 neighbour serves, each with
+  // a cookie) and 45 list plays, then back to #15/#16. The 40-cookie cap must not drop the new
+  // wave's or the neighbours' cookies: the save below must be accepted.
+  const spread = Array.from({ length: 24 }, (_, index) => 2 + ((index * 7) % (n - 1)));
+  for (const gap of spread) {
+    await pickGap(page, gap);
+    await expect(page.getByTestId("feed-pick")).toHaveAttribute("data-place", String(gap));
+    await page.waitForTimeout(500);
+  }
+  let plays = 0;
+  for (let index = 0; plays < 45; index += 1) {
+    const rank = (index % n) + 1;
+    await tileEntry(page, rank);
+    await page.locator(`[data-testid="feed-tile"][data-rank="${rank}"] video`).evaluate((v: HTMLVideoElement) => {
+      v.muted = true;
+      return v.play().catch(() => undefined);
+    });
+    await page.waitForTimeout(150);
+    plays += 1;
+  }
+  const watchCookies = (await page.context().cookies()).filter((cookie) => cookie.name.startsWith("gsr-w-")).length;
+  test.info().annotations.push({ type: "plays", description: `${spread.length} re-picks + ${plays} list plays; watch cookies now ${watchCookies}` });
+  expect(watchCookies).toBeLessThanOrEqual(40);
+  await pickGap(page, 16);
+  const backAt = Date.now();
+  await expect(page.getByTestId("feed-pick")).toHaveAttribute("data-place", "16");
+  await expect.poll(() => panelSrcs(page)).toEqual([`/judge/media/stack/${e15}`, `/judge/media/stack/${e16}`]);
   await playPanelAndNewWave(page);
   await expect(confirmButton(page)).toBeEnabled({ timeout: 60_000 });
-  expect(Date.now() - reloadAt).toBeGreaterThanOrEqual(10_000);
+  expect(Date.now() - backAt).toBeGreaterThanOrEqual(10_000);
 
   // Save: the server answers with place 16.
   await confirmButton(page).click();

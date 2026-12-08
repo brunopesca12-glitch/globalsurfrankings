@@ -18,6 +18,8 @@ export type FeedTile = { rank: number; entryId: string; src: string };
  * fetched; the rest loads when the judge presses play. A list of 37 waves fetches only the few
  * clips on screen when it opens. Only one list clip plays at a time: playing one pauses the
  * one that was playing. The new wave on the left is not part of this list and is not paused.
+ * List clips use `?browse=1`: browsing sets no watch cookie (app/judge/media/stack/[entryId]),
+ * so playing any number of them never evicts the new wave's or the neighbours' cookies.
  */
 export function StackFeed({
   tiles,
@@ -156,7 +158,7 @@ function FeedClip({ tile, onPlay, hint }: { tile: FeedTile; onPlay: (node: HTMLV
           controls
           manual
           preload={near ? "metadata" : "none"}
-          src={near ? `${tile.src}#t=0.1` : undefined}
+          src={near ? `${tile.src}?browse=1#t=0.1` : undefined}
           title={hint}
           data-feed-clip={tile.rank}
           onPlay={(event) => onPlay(event.currentTarget)}

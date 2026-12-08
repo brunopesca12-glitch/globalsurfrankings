@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { rememberWatch, watchSecret } from "@/lib/judge-watch";
+import { openBallotWatchKeep } from "@/lib/watch-keep";
 import { probeInsertion } from "@/lib/binary-insertion";
 import { prisma } from "@/lib/db";
 import { judgeAccessSecret, minorVideoMayBeServed } from "@/lib/judge-access-policy";
@@ -83,11 +84,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ entr
   if (logMinor) await recordJudgeMinorAccess(session.user.id, entryId);
   const jar = await cookies();
   const secret = watchSecret();
+  const keep = await openBallotWatchKeep(session.user.id, jar);
   if (openId) {
-    rememberWatch(jar, { userId: session.user.id, ballotId: openId, entryId, secret });
+    rememberWatch(jar, { userId: session.user.id, ballotId: openId, entryId, secret, keep });
   }
   if (rankBallotId && rankBallotId !== openId) {
-    rememberWatch(jar, { userId: session.user.id, ballotId: rankBallotId, entryId, secret });
+    rememberWatch(jar, { userId: session.user.id, ballotId: rankBallotId, entryId, secret, keep });
   }
   return withPrivate(await respondWithVideo(entry.videoUrl, request, entry.id));
 }

@@ -46,25 +46,42 @@ function signBody(body: string, secret: string): string {
   return createHmac("sha256", secret).update(body).digest("base64url");
 }
 
-function signStamp(name: string, at: number, secret: string): string {
-  const body = String(at);
+/**
+ * Signed body `at~seen`. `at` is the first serve and is the only time the 10 s floor reads.
+ * `seen` is the latest serve and only orders eviction past the cap (least recently served goes
+ * first). Both are inside the signature. A legacy body with `at` alone reads as seen = at.
+ */
+function signStamp(name: string, at: number, secret: string, seen: number = at): string {
+  const body = `${at}~${seen}`;
   return `${body}.${signBody(`${name}:${body}`, secret)}`;
 }
 
-function readStamp(name: string, value: string | undefined, secret: string, now: number): number | null {
+function readStampParts(
+  name: string,
+  value: string | undefined,
+  secret: string,
+  now: number,
+): { at: number; seen: number } | null {
   if (!value || !secret) return null;
   const dot = value.lastIndexOf(".");
   if (dot <= 0) return null;
   const body = value.slice(0, dot);
   const sig = value.slice(dot + 1);
-  const at = Number(body);
-  if (!Number.isFinite(at)) return null;
+  const parts = body.split("~");
+  if (parts.length > 2) return null;
+  const at = Number(parts[0]);
+  const seen = parts.length === 2 ? Number(parts[1]) : at;
+  if (!Number.isFinite(at) || !Number.isFinite(seen) || parts[0] === "" || parts[1] === "") return null;
   const expected = signBody(`${name}:${body}`, secret);
   const left = Buffer.from(sig);
   const right = Buffer.from(expected);
   if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
   if (at + 2 * 60 * 60 * 1000 < now) return null;
-  return at;
+  return { at, seen: Math.max(at, seen) };
+}
+
+function readStamp(name: string, value: string | undefined, secret: string, now: number): number | null {
+  return readStampParts(name, value, secret, now)?.at ?? null;
 }
 
 export type WatchJar = {
@@ -77,10 +94,27 @@ export function clearLegacyWatch(jar: Pick<WatchJar, "set">): void {
   jar.set(LEGACY_WATCH_COOKIE, "", { ...watchCookieOptions(), maxAge: 0 });
 }
 
-/** One cookie for this clip. Does not read or rewrite any other clip's cookie. */
+/** The jar already holds the cap of clip cookies, so the next new one evicts. */
+export function watchJarFull(jar: Pick<WatchJar, "getAll">): boolean {
+  return jar.getAll().filter((cookie) => cookie.name.startsWith(WATCH_COOKIE_PREFIX)).length >= WATCH_CLIP_CAP;
+}
+
+/**
+ * One cookie for this clip. Past the cap, the least recently served clip cookies are dropped.
+ * Never dropped: this clip, and every clip in `keep` (the new waves of the judge's open ballots,
+ * see openBallotWatchKeep). The clip's first-serve time is kept on a re-serve, so the 10 s floor
+ * is unchanged; only the eviction order uses the latest serve.
+ */
 export function rememberWatch(
   jar: WatchJar,
-  input: { userId: string; ballotId: string; entryId: string; secret: string; now?: number },
+  input: {
+    userId: string;
+    ballotId: string;
+    entryId: string;
+    secret: string;
+    now?: number;
+    keep?: readonly { ballotId: string; entryId: string }[];
+  },
 ): void {
   clearLegacyWatch(jar);
   if (!input.secret) return;
@@ -88,19 +122,23 @@ export function rememberWatch(
   const name = watchCookieName(input.secret, input.userId, input.ballotId, input.entryId);
   const prior = readStamp(name, jar.get(name)?.value, input.secret, now);
   const at = prior ?? now;
-  jar.set(name, signStamp(name, at, input.secret), watchCookieOptions());
+  jar.set(name, signStamp(name, at, input.secret, now), watchCookieOptions());
+  const kept = new Set([name, ...(input.keep ?? []).map((pair) => watchCookieName(input.secret, input.userId, pair.ballotId, pair.entryId))]);
   const ours = jar
     .getAll()
     .filter((cookie) => cookie.name.startsWith(WATCH_COOKIE_PREFIX))
-    .map((cookie) => ({ name: cookie.name, at: readStamp(cookie.name, cookie.value, input.secret, now) }))
-    .filter((cookie): cookie is { name: string; at: number } => cookie.at != null)
-    .sort((left, right) => left.at - right.at);
-  const extra = ours.length - WATCH_CLIP_CAP;
-  if (extra <= 0) return;
+    .map((cookie) => ({ name: cookie.name, stamp: readStampParts(cookie.name, cookie.value, input.secret, now) }));
+  // Unreadable or expired cookies count toward the cap but prove nothing: drop them first.
   const options = { ...watchCookieOptions(), maxAge: 0 };
-  for (const stale of ours.slice(0, extra)) {
-    if (stale.name === name) continue;
+  let extra = ours.length - WATCH_CLIP_CAP;
+  if (extra <= 0) return;
+  const order = ours
+    .filter((cookie) => !kept.has(cookie.name))
+    .sort((left, right) => (left.stamp?.seen ?? -1) - (right.stamp?.seen ?? -1));
+  for (const stale of order) {
+    if (extra <= 0) break;
     jar.set(stale.name, "", options);
+    extra -= 1;
   }
 }
 
