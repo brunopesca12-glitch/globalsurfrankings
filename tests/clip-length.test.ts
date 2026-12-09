@@ -123,9 +123,9 @@ function form(locale: "en" | "pt" = "en"): FormData {
 }
 
 describe("clip length cap", () => {
-  it("is one constant, 25 s, and the upload size cap stays 64 MB", () => {
+  it("is one constant, 25 s, and the upload size cap is 512 MB", () => {
     expect(MAX_CLIP_SECONDS).toBe(25);
-    expect(MAX_UPLOAD_MB).toBe(64);
+    expect(MAX_UPLOAD_MB).toBe(512);
   });
 
   it("refuses only a duration that was read and is above 25 s", () => {

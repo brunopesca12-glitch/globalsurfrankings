@@ -61,7 +61,7 @@ describe("guardian video license gate", () => {
 
 describe("upload limit", () => {
   it("uses one size for the page and the server", () => {
-    expect(MAX_UPLOAD_BYTES).toBe(64 * 1024 * 1024);
+    expect(MAX_UPLOAD_BYTES).toBe(512 * 1024 * 1024);
     expect(MAX_VIDEO_BYTES).toBe(MAX_UPLOAD_BYTES);
     expect(uploadCeiling(true)).toBe(MAX_UPLOAD_BYTES);
     expect(uploadCeiling(false)).toBe(LOCAL_INTAKE_BYTES);
