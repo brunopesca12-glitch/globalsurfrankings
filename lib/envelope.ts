@@ -78,3 +78,29 @@ export function spotCopy(locale: string) {
 export function envelopeCopy(locale: string) {
   return locale === "pt" ? { download: "Baixar vídeo" } : { download: "Download video" };
 }
+
+/**
+ * Public pages (Bruno 08/12 20:45): the video that plays is the enveloped copy; the thumbnail is a surf frame
+ * of the original, never the envelope opening card. `original` is what the page played before the envelope.
+ */
+export function publicPlayback(entryId: string, enveloped: boolean, original: string | null): {
+  src: string | null;
+  posterFrame: string | null;
+  enveloped: boolean;
+} {
+  if (enveloped) {
+    return {
+      src: envelopedMediaHref(entryId),
+      posterFrame: original ? surfFrameSrc(original) : null,
+      enveloped: true,
+    };
+  }
+  return { src: original, posterFrame: null, enveloped: false };
+}
+
+/** The original, paused a little in, so a browser without a stored poster still paints a surf frame, not the intro card. */
+export function surfFrameSrc(original: string): string {
+  return `${original.split("#")[0]}#t=${SURF_FRAME_S}`;
+}
+
+export const SURF_FRAME_S = 0.5;

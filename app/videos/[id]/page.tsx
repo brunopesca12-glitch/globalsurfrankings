@@ -5,6 +5,7 @@ import { FlagWave } from "@/components/FlagWave";
 import { Icon } from "@/components/icons";
 import { LineupActions } from "@/components/LineupActions";
 import { WavePlayer } from "@/components/WavePlayer";
+import { isEnvelopedPath, publicPlayback } from "@/lib/envelope";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
@@ -95,6 +96,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
   const title = `${video.athlete.displayName} · ${titleName}`;
   const division = shownEdition(editionLine(video.category, video.sex), locale);
   const shareHref = waiting ? "" : `/videos/${video.id}/share`;
+  const playback = publicPlayback(video.id, isEnvelopedPath(video.media?.envelopedPath), video.videoUrl);
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16">
@@ -102,8 +104,8 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
         <Icon name="chevron" className="h-4 w-4" />
         {locale === "en" ? "Waves" : t.submissions}
       </Link>
-      <div className="overflow-hidden rounded-[14px]">
-        <WavePlayer url={video.videoUrl} title={title} />
+      <div className={`relative overflow-hidden rounded-[14px]${playback.enveloped ? " surf-thumb" : ""}`}>
+        <WavePlayer url={playback.src ?? video.videoUrl} title={title} surfPoster={playback.posterFrame} />
       </div>
       <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">

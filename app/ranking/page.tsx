@@ -8,7 +8,7 @@ import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { prisma } from "@/lib/db";
-import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath } from "@/lib/envelope";
+import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath, publicPlayback } from "@/lib/envelope";
 import { shownEdition } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -118,11 +118,17 @@ export default async function RankingPage({
                 </span>
               </li>
             ))
-          : rows.map((row, index) => (
+          : rows.map((row, index) => {
+            const playback = publicPlayback(
+              row.clipEntryId ?? "",
+              Boolean(row.clipEntryId && withEnvelope.has(row.clipEntryId)),
+              row.clipEntryId ? `/media/entries/${row.clipEntryId}` : null,
+            );
+            return (
               <li key={row.athleteId} className="flex items-center gap-3 rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-3 md:gap-6 md:p-4">
                 <span className="w-8 text-center font-serif text-2xl text-[#59636a] md:text-[32px]">{index + 1}</span>
                 {row.clipEntryId ? (
-                  <span className="relative aspect-video w-[124px] shrink-0 overflow-hidden rounded-md bg-ocean md:w-[220px]">
+                  <span className={`relative aspect-video w-[124px] shrink-0 overflow-hidden rounded-md bg-ocean md:w-[220px]${playback.enveloped ? " surf-thumb" : ""}`}>
                     <WaveClip
                       className="h-full w-full object-cover"
                       data-testid="ranking-clip"
@@ -131,7 +137,8 @@ export default async function RankingPage({
                       playsInline
                       preload="metadata"
                       hold
-                      src={withEnvelope.has(row.clipEntryId) ? envelopedMediaHref(row.clipEntryId) : `/media/entries/${row.clipEntryId}`}
+                      src={playback.src ?? `/media/entries/${row.clipEntryId}`}
+                      surfPoster={playback.posterFrame}
                     />
                   </span>
                 ) : (
@@ -171,7 +178,8 @@ export default async function RankingPage({
                   <span className="text-[11px] uppercase tracking-wider text-[#59636a]">pts</span>
                 </span>
               </li>
-            ))}
+            );
+          })}
       </ol>
       {example ? null : (
         <p className="text-sm text-[#59636a]">

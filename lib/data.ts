@@ -261,7 +261,7 @@ export async function collegeVerdictMap(entryIds: string[]) {
 export async function getVideo(id: string) {
   return prisma.entry.findFirst({
     where: { id, status: "PLACED", ...CURRENT_ENTRY },
-    include: { athlete: true, theme: true, placement: true },
+    include: { athlete: true, theme: true, placement: true, media: { select: { envelopedPath: true } } },
   });
 }
 

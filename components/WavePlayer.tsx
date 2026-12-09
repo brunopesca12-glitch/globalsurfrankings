@@ -2,13 +2,22 @@ import { WaveClip } from "@/components/WaveClip";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { playbackFor } from "@/lib/playback";
 
-export function WavePlayer({ url, title }: { url: string; title: string }) {
+export function WavePlayer({
+  url,
+  title,
+  surfPoster,
+}: {
+  url: string;
+  title: string;
+  /** Set when `url` is the enveloped copy: thumbnail = surf frame of the original. */
+  surfPoster?: string | null;
+}) {
   const playback = playbackFor(url);
   const fileSrc = isUnplayableHost(url) ? `/demo-waves/${demoClipFor(url)}` : url;
   return (
     <div className="aspect-video overflow-hidden bg-black">
       {playback.kind === "file" ? (
-        <WaveClip className="h-full w-full" controls preload="metadata" src={fileSrc}>
+        <WaveClip className="h-full w-full" controls preload="metadata" src={fileSrc} surfPoster={surfPoster}>
           <a href={fileSrc}>Play {title}</a>
         </WaveClip>
       ) : null}

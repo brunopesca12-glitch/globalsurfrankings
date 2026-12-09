@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type Ref, type VideoHTMLAttributes } from "react";
 import { stallStep, type StallWatch } from "@/lib/play-time";
+import { SurfPoster } from "@/components/SurfPoster";
 
 function claimRef(ref: Ref<HTMLVideoElement> | undefined, node: HTMLVideoElement | null) {
   if (!ref) return;
@@ -74,6 +75,7 @@ export function WaveClip({
   visibleThreshold = 0,
   stallWatchdog = false,
   manual = false,
+  surfPoster,
   ...props
 }: VideoHTMLAttributes<HTMLVideoElement> & {
   videoRef?: Ref<HTMLVideoElement>;
@@ -94,6 +96,11 @@ export function WaveClip({
    * a 37-wave list must not start 37 clips.
    */
   manual?: boolean;
+  /**
+   * Public pages whose src is the enveloped copy: thumbnail = a surf frame of the original (stored poster image,
+   * else the original paused at 0.5 s), shown before play and again when the envelope loops back to its opening card.
+   */
+  surfPoster?: string | null;
 }) {
   const nodeRef = useRef<HTMLVideoElement | null>(null);
   const [reduced, setReduced] = useState(false);
@@ -241,6 +248,7 @@ export function WaveClip({
       >
         {children}
       </video>
+      {surfPoster ? <SurfPoster frameSrc={surfPoster} /> : null}
       {stalled && !showPlay ? (
         <button
           type="button"
