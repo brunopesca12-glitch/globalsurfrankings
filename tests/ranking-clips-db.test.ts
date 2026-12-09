@@ -7,7 +7,7 @@ import { PrismaClient } from "@prisma/client";
 
 /**
  * Kai 07/12 08:47: a ranked row on /ranking plays its wave. Real Postgres, real getSeasonRankings,
- * real page: the row carries the athlete's best-placed wave as a <video> and a link to /videos/<id>.
+ * real page: the row carries the athlete's best-placed wave as a <video> and a link to /waves/<id>.
  */
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => createElement("a", { href }, children),
@@ -123,7 +123,7 @@ describe.skipIf(!local)("/ranking rows play the athlete's best-placed wave", () 
     const html = renderToStaticMarkup(tree);
     expect(html).toContain("Lucas Ferreira");
     expect(html).toContain(`src="/media/entries/${bestId}"`);
-    expect(html).toContain(`href="/videos/${bestId}"`);
+    expect(html).toContain(`href="/waves/${bestId}"`);
     expect(html).not.toContain(`/media/entries/${otherId}"`);
     expect(html).toContain('data-testid="ranking-clip"');
   });

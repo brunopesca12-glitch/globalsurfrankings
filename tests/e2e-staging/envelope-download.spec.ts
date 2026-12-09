@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Desktop 1440x900 and mobile 390x844, in Chromium and WebKit (iPhone). Trace and video are off in the config.
  * On phones the overlay sits under the player, outside the <video> box, so iOS native controls cannot cover it.
  */
-const POOL_RIDE_WATCH = "/videos/cmx9a0buk001ymk7htmrs4tz5";
+const POOL_RIDE_WATCH = "/waves/cmx9a0buk001ymk7htmrs4tz5";
 
 async function expectDownload(page: Page, testId: string) {
   const link = page.locator(`[data-testid="${testId}"]`).first();
@@ -68,12 +68,6 @@ for (const [tag, viewport] of [
       await expectDownload(page, "watch-download");
     });
 
-    test("Waves (Pool Ride): overlay and text link", async ({ page }) => {
-      await page.goto("/lineup?theme=wave-pool", { waitUntil: "domcontentloaded" });
-      await expectDownload(page, "envelope-download");
-      await expectDownload(page, "lineup-download");
-    });
-
     test("Rankings (Pool Ride): overlay and text link", async ({ page }) => {
       await page.goto("/ranking?theme=wave-pool&division=OPEN_M", { waitUntil: "domcontentloaded" });
       await expectDownload(page, "envelope-download");
@@ -86,7 +80,6 @@ test.describe("overlay outside the video box on phones, over the player on deskt
   test.use({ acceptDownloads: true });
   for (const [pn, path] of [
     ["watch", POOL_RIDE_WATCH],
-    ["waves", "/lineup?theme=wave-pool"],
     ["rankings", "/ranking?theme=wave-pool&division=OPEN_M"],
   ] as const) {
     test(`${pn}: phone 390 puts the icon below the video; desktop keeps it bottom-left on the player`, async ({ page }) => {

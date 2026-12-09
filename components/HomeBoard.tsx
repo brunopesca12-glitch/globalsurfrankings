@@ -94,9 +94,19 @@ export function HomeBoard({
               }}
             />
             <IllustrativeTag locale={locale} className="right-4 top-4" />
-            <div className="relative z-10 mt-auto max-w-[580px] p-6 text-white md:p-12">
+            <div className="relative z-10 mt-auto max-w-[680px] p-6 text-white md:p-12">
               <h1 className="font-serif text-[42px] leading-[1.05] md:text-[64px] md:leading-[1.04]">
-                {locale === "pt" ? WHAT_IS_GSR_PT : "GSR is the weekly world surfing ranking by video submission."}
+                {locale === "pt" ? (
+                  WHAT_IS_GSR_PT
+                ) : (
+                  // Bruno 09/12 19:47 (lote item 8), approved v3. No Portuguese version yet: PT keeps WHAT_IS_GSR_PT.
+                  <span data-testid="home-headline">
+                    <span className="block">Wave by wave, </span>
+                    <span className="block">week by week. </span>
+                    <span className="block">The world of surfing, </span>
+                    <span className="block">ranking itself.</span>
+                  </span>
+                )}
               </h1>
               <p className="mt-3 text-[16px] leading-snug text-white/90 md:mt-4 md:text-[18px]">{t.homeSupport}</p>
               <div className="mt-5 flex flex-col gap-3 md:mt-7 md:flex-row md:items-center">

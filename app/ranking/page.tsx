@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { WaveClip } from "@/components/WaveClip";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
-import { ExampleNote, EXAMPLE_STILLS, FilterChip, ViewSwitch } from "@/components/light-ui";
+import { ExampleNote, EXAMPLE_STILLS, FilterChip } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
@@ -21,6 +21,7 @@ import { RankingColumn } from "@/components/RankingColumn";
 import { getAthleteByUser } from "@/lib/data";
 import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { weekSchedule } from "@/lib/week-close-copy";
 
 export const metadata: Metadata = { title: "Rankings" };
 
@@ -93,8 +94,12 @@ export default async function RankingPage({
   return (
     <div className="mx-auto max-w-[1100px] space-y-5 px-4 py-6 md:px-10 md:pb-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{t.rankings}</h1>
-        <ViewSwitch locale={locale} active="ranking" />
+        <div>
+          <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{t.rankings}</h1>
+          <p className="mt-2 text-[13px] text-[#59636a]" data-testid="week-schedule">
+            {weekSchedule(locale)}
+          </p>
+        </div>
       </div>
       <div className="flex gap-2 overflow-x-auto">
         <FilterChip href={href(WORLD_BOARD, division)} on={isWorld}>
@@ -181,7 +186,7 @@ export default async function RankingPage({
                     {row.clipEntryId ? (
                       <>
                         {" · "}
-                        <Link href={`/videos/${row.clipEntryId}`} className="text-ocean underline" data-testid="ranking-watch">
+                        <Link href={`/waves/${row.clipEntryId}`} className="text-ocean underline" data-testid="ranking-watch">
                           {locale === "pt" ? "Ver onda" : "Watch wave"}
                         </Link>
                         {withEnvelope.has(row.clipEntryId) ? (
@@ -273,8 +278,10 @@ async function RankingOverview({
           <p className="mt-1 text-[13px] text-[#59636a]">
             {locale === "pt" ? "Rankings lado a lado · top 10 de cada" : "Rankings side by side · top 10 of each"}
           </p>
+          <p className="mt-1 text-[13px] text-[#59636a]" data-testid="week-schedule">
+            {weekSchedule(locale)}
+          </p>
         </div>
-        <ViewSwitch locale={locale} active="ranking" />
       </div>
       <div className="flex gap-1 overflow-x-auto text-sm">
         {EDITIONS.map((item) => (

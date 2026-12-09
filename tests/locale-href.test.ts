@@ -24,7 +24,7 @@ describe("localeHref", () => {
     expect(localeHref("/judge", "/pt")).toBe("/judge");
     expect(localeHref("/lineup", "/pt")).toBe("/lineup");
     expect(localeHref("/judge", "/profile", "pt")).toBe("/judge");
-    expect(localeHref("/videos", "/pt")).toBe("/videos");
+    expect(localeHref("/waves", "/pt")).toBe("/waves");
     expect(localeHref("/judge", "/pt")).not.toBe("/pt/judge");
   });
 
@@ -45,7 +45,6 @@ describe("localeHref", () => {
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain('href="/profile"');
     expect(header).toContain('"/judge"');
-    expect(header).toContain('"/lineup"');
     expect(header).not.toContain("/pt/profile");
     expect(header).not.toContain("/pt/judge");
     expect(header).not.toContain("/pt/lineup");

@@ -32,13 +32,14 @@ export const AUDIENCE_LINKS = [
 
 export const HEADER_LINKS = [
   { href: "/ranking", label: "Rankings" },
-  { href: "/lineup", label: "Submissions" },
+  // Bruno 09/12 13:14 / 19:47: Sub-rankings sits next to Rankings in the top menu.
+  { href: "/hashboards", label: "Sub-rankings" },
   { href: "/judge", label: "Judge" },
   { href: "/how-it-works", label: "How It Works" },
 ] as const;
 
 export const FOOTER_LINKS = [
-  { href: "/videos", label: "Videos" },
+  { href: "/waves", label: "Waves" },
   { href: "/calendar", label: "Calendar" },
   { href: "/hashboards", label: "Sub-rankings" },
   ...AUDIENCE_LINKS,
@@ -62,7 +63,7 @@ export const SITEMAP_PATHS = [
   "/privacy",
   "/calendar",
   "/ranking",
-  "/videos",
+  "/waves",
   "/hashboards",
   "/sign-in",
   "/sign-up",

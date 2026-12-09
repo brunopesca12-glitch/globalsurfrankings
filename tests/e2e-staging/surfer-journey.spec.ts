@@ -102,9 +102,9 @@ test.describe.serial("brand-new surfer", () => {
     await signIn(page, surfer);
     await page.goto("/my-waves");
     await page.reload();
-    // A wave awaiting review has no public /videos/<id> page (only PLACED waves do). The owner's own
+    // A wave awaiting review has no public /waves/<id> page (only PLACED waves do). The owner's own
     // media route is /media/entries/<id>; the receipt link carries the id.
-    const receipt = page.locator('a[href^="/videos/"][href$="/receipt"]').first();
+    const receipt = page.locator('a[href^="/waves/"][href$="/receipt"]').first();
     await expect(receipt).toBeVisible();
     const id = (await receipt.getAttribute("href"))!.split("/")[2]!;
     await page.evaluate((entryId) => {

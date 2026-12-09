@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { LocaleHref } from "@/components/LocaleSwitch";
 import { copy } from "@/lib/i18n";
-import { keepPtPath, type Locale } from "@/lib/locale-path";
+import type { Locale } from "@/lib/locale-path";
 
 export const HERO_STILL = "/illustrative/b10.jpg";
 
@@ -68,24 +68,3 @@ export function FilterChip({ href, on, children }: { href: string; on: boolean; 
   );
 }
 
-export function ViewSwitch({ locale, active }: { locale: Locale; active: "ranking" | "waves" | "following" }) {
-  const t = copy(locale);
-  const items = [
-    { id: "ranking" as const, href: keepPtPath("/ranking", locale), label: locale === "en" ? "Ranking" : t.rankings },
-    { id: "waves" as const, href: "/lineup", label: locale === "en" ? "Waves" : t.submissions },
-    { id: "following" as const, href: "/lineup?tab=following", label: t.following },
-  ];
-  return (
-    <div className="inline-flex max-w-full flex-wrap rounded-lg border border-[#d9dde0] bg-white p-1">
-      {items.map((item) => (
-        <LocaleHref
-          key={item.id}
-          href={item.href}
-          className={`inline-flex min-h-11 items-center rounded-md px-4 text-[15px] ${item.id === active ? "bg-[#c8ff3d] font-semibold text-[#0b0d0e]" : "text-[#59636a]"}`}
-        >
-          {item.label}
-        </LocaleHref>
-      ))}
-    </div>
-  );
-}

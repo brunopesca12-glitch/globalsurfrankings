@@ -35,7 +35,7 @@ npm test
 | pedro.lima@gsr.surf | Same board. A new entry is refused until this week's judging queue is sealed |
 | desk@gsr.surf | Admin desk. The house has no athlete profile and does not compete |
 
-Open http://localhost:3000. Landing, the video gallery (`/videos`), the calendar, the Best Barrel world board (`/board/best-barrel`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
+Open http://localhost:3000. Landing, the video gallery (`/waves`), the calendar, the Best Barrel world board (`/board/best-barrel`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
 
 The home hero draws a gradient and a wave until a real clip is added. Put the file at `public/hero/hero.mp4` and a still at `public/hero/hero.jpg`, then rebuild. The video plays muted, inline, and on a loop. `prefers-reduced-motion` shows only the still.
 
@@ -91,7 +91,7 @@ Preseason 2026 is 1 Dec 2026 through 31 Dec 2026. Its points do not count toward
 
 The calibration key is at `/admin/calibration`. The desk and accounts marked as pros vote. Two agreeing votes lock a pair. About one card in four of the judge deck is one of those pairs.
 
-A wave is ranked on Monday only after `GSR_VERDICT_QUORUM` calibrated judges qualified for its title have sealed a place. The default is 7. Short of that, the wave is not ranked and rolls to the next Monday. Once that panel has judged, the place is final. It is not appealed, re-queued, or replaced. The receipt says so. The public receipt is `/videos/[id]/receipt`. Vote hashes and the weekly Merkle root are checked at `/verify` and with `npx tsx scripts/verify-receipt.ts`. `GSR_RECEIPT_HMAC_SECRET` is a server-only secret for the per-wave judge codes. It is required in production. If it is missing there, code generation fails closed. It is not sent to the browser, logged, or printed on the receipt. The weekly root has an empty `chainTx` column for a later on-chain anchor. Nothing is written on a chain now.
+A wave is ranked on Monday only after `GSR_VERDICT_QUORUM` calibrated judges qualified for its title have sealed a place. The default is 7. Short of that, the wave is not ranked and rolls to the next Monday. Once that panel has judged, the place is final. It is not appealed, re-queued, or replaced. The receipt says so. The public receipt is `/waves/[id]/receipt`. Vote hashes and the weekly Merkle root are checked at `/verify` and with `npx tsx scripts/verify-receipt.ts`. `GSR_RECEIPT_HMAC_SECRET` is a server-only secret for the per-wave judge codes. It is required in production. If it is missing there, code generation fails closed. It is not sent to the browser, logged, or printed on the receipt. The weekly root has an empty `chainTx` column for a later on-chain anchor. Nothing is written on a chain now.
 
 Demo cleanup is `npm run db:remove-demo`. It refuses to run without `--dry-run` or `--apply`. Tube/barrel and Big Surf demo rows are kept. Take a backup before `--apply`. Do not point it at a database you have not backed up.
 
@@ -133,7 +133,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 - `/` world rankings. A visitor with no account first inserts a wave into a list of three and sees the counter
 - `/about` the circuit thesis
 - `/rules` the public competition rules. The PDF is not served.
-- `/videos` verdicted waves only; `/videos/[id]` plays one. Unjudged waves stay off this page
+- `/waves` verdicted waves only; `/waves/[id]` plays one. Unjudged waves stay off this page
 - `/calendar` the seven Season One titles
 - `/board/best-tube` demo world board; other event slugs work the same way
 - `/escrow` no published payment orders in Season One. `/api/payment-orders` returns an empty unpublished body while `GSR_PAYOUTS_ENABLED` is off.
@@ -146,7 +146,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 - `/lineup` The Lineup, verdicted waves only, with a Shaka and follow. A friend’s wave from this week stays locked until Monday
 - `/eye` eye score, level, streaks, badges. Season points still come only from Monday
 - `/verdict` the Monday drop
-- `/videos/[id]/share` a 9:16 story card for a verdicted wave. `/videos/[id]/card` is the image
+- `/waves/[id]/share` a 9:16 story card for a verdicted wave. `/waves/[id]/card` is the image
 - `/invite/[token]` personal invite into a college
 - `/admin/judge` seat the Chamber and the Ranked, override a college, mint an invite, and rerun Monday’s verdict
 - `/admin/calibration` the pros’ answer key

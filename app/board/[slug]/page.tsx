@@ -126,7 +126,7 @@ export default async function BoardPage({
                         <span className="block">{environmentLabel(row.environment)}</span>
                         {access.publicProfile ? <span className="text-ink/60">{row.spot}</span> : null}
                         {access.publicVideo ? (
-                          <Link href={`/videos/${row.entryId}`} className="mt-1 block text-ocean">
+                          <Link href={`/waves/${row.entryId}`} className="mt-1 block text-ocean">
                             Watch
                           </Link>
                         ) : (
@@ -158,7 +158,7 @@ export default async function BoardPage({
                     {access.publicVideo ? (
                       <>
                         {" · "}
-                        <Link href={`/videos/${entry.id}`} className="text-ocean">
+                        <Link href={`/waves/${entry.id}`} className="text-ocean">
                           Watch
                         </Link>
                       </>
@@ -175,7 +175,7 @@ export default async function BoardPage({
       )}
       <p className="mt-8 text-sm text-ink/60">
         <Link href="/hashboards" className="text-ocean">Sub-rankings</Link> renumber this board by hashtag without a new
-        judgment. <Link href="/videos" className="text-ocean">Videos</Link> plays the waves. Catalogue editions:{" "}
+        judgment. <Link href="/waves" className="text-ocean">Waves</Link> plays the waves. Catalogue editions:{" "}
         {CATEGORY_CODES.length} categories, each for men and for women.
       </p>
     </div>

@@ -202,8 +202,8 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
-    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/lineup", "/judge", "/how-it-works"]);
-    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Submissions", "Judge", "How It Works"]);
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/hashboards", "/judge", "/how-it-works"]);
+    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Sub-rankings", "Judge", "How It Works"]);
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain("t.submitWave");
     expect(header).toContain('href={keepPtPath("/enter", locale)}');
@@ -221,7 +221,7 @@ describe("public audience pages", () => {
       expect(FOOTER_LINKS.map((item) => item.href)).toContain(link.href);
       expect(staticSitemapPaths([])).toContain(link.href);
     }
-    for (const href of ["/videos", "/calendar", "/hashboards"]) {
+    for (const href of ["/waves", "/calendar", "/hashboards"]) {
       expect(footer).toContain(`href="${href}"`);
       expect(staticSitemapPaths([])).toContain(href);
     }
@@ -309,7 +309,8 @@ describe("public audience pages", () => {
     expect(en).toContain("Surfer");
     expect(pt).toContain("Surfista");
     expect(pt).not.toContain(">Surfer<");
-    expect(en).toContain("GSR is the weekly world surfing ranking by video submission.");
+    expect(en).toContain("Wave by wave, </span><span class=\"block\">week by week. </span><span class=\"block\">The world of surfing, </span><span class=\"block\">ranking itself.");
+    expect(en).not.toContain("GSR is the weekly world surfing ranking by video submission.");
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");
     expect(en).toContain("Submit 1 wave");
@@ -425,7 +426,7 @@ describe("public audience pages", () => {
     expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
     const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
-    for (const file of ["app/athlete/[slug]/page.tsx", "app/videos/[id]/page.tsx", "app/videos/[id]/receipt/page.tsx", "app/videos/page.tsx"]) {
+    for (const file of ["app/athlete/[slug]/page.tsx", "app/waves/[id]/page.tsx", "app/waves/[id]/receipt/page.tsx", "app/waves/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");
     }
     expect(home).toContain(WHAT_IS_GSR.title);
@@ -439,7 +440,7 @@ describe("public audience pages", () => {
     expect(readFileSync("app/escrow/page.tsx", "utf8")).toContain(
       "if (!payoutsEnabled()) return { robots: { index: false, follow: false } };",
     );
-    const receipt = readFileSync("app/videos/[id]/receipt/page.tsx", "utf8");
+    const receipt = readFileSync("app/waves/[id]/receipt/page.tsx", "utf8");
     expect(receipt).not.toContain(">Quorum<");
     expect(receipt).not.toContain("toward the quorum");
     expect(receipt).not.toContain("the panel");

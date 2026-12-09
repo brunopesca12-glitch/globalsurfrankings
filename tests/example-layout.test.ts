@@ -8,10 +8,5 @@ describe("example ranking and lineup cards", () => {
     expect(exampleNotice("pt")).toBe("Exemplo de layout. Ainda sem dados reais. Ilustrativo.");
     const ranking = readFileSync("app/ranking/page.tsx", "utf8");
     expect(ranking).not.toContain("PlayGlyph");
-    const lineup = readFileSync("app/lineup/page.tsx", "utf8");
-    const example = lineup.slice(lineup.indexOf("{showExample ? ("), lineup.indexOf("{!showExample &&"));
-    expect(example).toContain("EXAMPLE_STILLS");
-    expect(example).not.toContain("PlayGlyph");
-    expect(lineup).toContain("PlayGlyph");
   });
 });

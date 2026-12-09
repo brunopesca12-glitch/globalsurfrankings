@@ -120,7 +120,7 @@ export async function WavesPanel({ locale, session, athlete }: { locale: Locale;
             </p>
             <p className="mt-1 text-sm">
               {publishedWavePoints(entry) > 0 ? t.placementPublished : t.resultsMonday}{" "}
-              <Link className="text-ocean" href={`/videos/${entry.id}/receipt`}>
+              <Link className="text-ocean" href={`/waves/${entry.id}/receipt`}>
                 {t.receipt}
               </Link>
             </p>

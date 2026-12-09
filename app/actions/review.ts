@@ -52,7 +52,7 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
     await prisma.publicationFlag.create({ data: { entryId, userId: user.id, note } });
   }
   revalidatePath("/admin/review");
-  revalidatePath(`/videos/${entryId}`);
+  revalidatePath(`/waves/${entryId}`);
   return { error: null, sent: true };
 }
 
@@ -71,7 +71,7 @@ export async function clearReview(formData: FormData) {
   });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");
-  revalidatePath(`/videos/${entryId}`);
+  revalidatePath(`/waves/${entryId}`);
   redirect("/admin/review?saved=cleared");
 }
 
@@ -108,7 +108,7 @@ export async function removeEntry(formData: FormData) {
   await prisma.entry.delete({ where: { id: entryId } });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");
-  revalidatePath("/videos");
+  revalidatePath("/waves");
   revalidatePath("/ranking");
   redirect("/admin/review?saved=removed");
 }

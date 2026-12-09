@@ -53,12 +53,12 @@ export function localeSetCookie(locale: Locale): string {
  * /pt prefixes that have no Portuguese page. The visit is still Portuguese:
  * the cookie is set to pt and the browser is sent to the English URL.
  */
-export const BARE_AFTER_PT = ["/lineup", "/videos", "/calendar", "/hashboards"] as const;
+export const BARE_AFTER_PT = ["/lineup", "/waves", "/calendar", "/hashboards"] as const;
 
 /**
  * Bodies with no Portuguese copy. A pt cookie still stands for the rest of the
  * visit, but this screen is English from the header through the footer.
- * `/videos` and `/videos/:id` are not in this list: those pages already have
+ * `/waves` and `/waves/:id` are not in this list: those pages already have
  * Portuguese copy. The receipt and the story card do not.
  * Invite stays here: "I agree to the Terms of Use" has no Portuguese version,
  * so the whole invite screen stays English.
@@ -76,8 +76,8 @@ export const EN_ONLY_BODIES = [
   "/t",
   "/verdict",
   "/verify",
-  "/videos/:id/receipt",
-  "/videos/:id/share",
+  "/waves/:id/receipt",
+  "/waves/:id/share",
 ] as const;
 
 /** True when this URL's body has no Portuguese copy, including nested admin and board pages. */
@@ -226,7 +226,7 @@ export function guardianLinkLocale(pathname: string): Locale {
  * Path selects the locale. A /pt URL is Portuguese. An English URL that has a /pt page,
  * an English guardian token link, and a body with no Portuguese copy stay English.
  * Middleware sends a pt cookie off the public English URLs before the page renders.
- * Other screens (/judge, /lineup, /videos) keep the cookie, then Accept-Language.
+ * Other screens (/judge, /lineup, /waves) keep the cookie, then Accept-Language.
  */
 export function pathLocale(pathname: string, cookie: string | undefined, acceptLanguage?: string | null): Locale {
   if (isPtPath(pathname)) return "pt";

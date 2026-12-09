@@ -80,7 +80,7 @@ describe("submit-your-wave header link", () => {
     expect(count(html, "/enter")).toBe(0);
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("Rankings");
-    expect(html).toContain("Waves");
+    expect(html).not.toContain(">Waves<");
     expect(html).toContain("grid-cols-4");
     expect(html).not.toContain("grid-cols-5");
   });
@@ -92,7 +92,7 @@ describe("submit-your-wave header link", () => {
     expect(html).not.toContain("Enviar sua onda");
     expect(html).not.toContain("Submit your wave");
     expect(html).toContain("Julgar");
-    expect(html).toContain("Envios");
+    expect(html).not.toContain(">Envios<");
     expect(html).toContain("Criar conta");
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("grid-cols-4");

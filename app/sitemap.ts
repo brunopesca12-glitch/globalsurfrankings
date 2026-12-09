@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }).publicProfile,
     })),
     ...videos.map((video) => ({
-      path: `/videos/${video.id}`,
+      path: `/waves/${video.id}`,
       indexable: athleteAccess({
         birthDate: video.athlete.birthDate,
         accountStatus: video.athlete.user.accountStatus,
@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return paths.map((path) => ({
     url: `https://gsr.surf${path}`,
     lastModified: now,
-    changeFrequency: path === "/" || path === "/ranking" || path === "/videos" ? "daily" : "weekly",
+    changeFrequency: path === "/" || path === "/ranking" || path === "/waves" ? "daily" : "weekly",
     priority: path === "/" ? 1 : 0.6,
   }));
 }

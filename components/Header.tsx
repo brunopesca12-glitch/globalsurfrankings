@@ -11,6 +11,7 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { HEADER_LINKS } from "@/lib/public-site";
 import { athletePagePath } from "@/lib/athlete-card";
+import { weekScheduleShort } from "@/lib/week-close-copy";
 
 type HeaderViewer =
   | { signedIn: false }
@@ -50,24 +51,20 @@ async function loadViewer(): Promise<HeaderViewer> {
 
 const NAV_KEY = {
   "/ranking": "rankings",
-  "/lineup": "submissions",
+  "/hashboards": "hashboards",
   "/judge": "judge",
   "/how-it-works": "howItWorks",
 } as const;
 
 const MATCH = {
   "/ranking": "ranking",
-  "/lineup": "lineup",
+  "/hashboards": "hashboards",
   "/judge": "judge",
   "/how-it-works": "about",
 } as const;
 
 function navLabel(href: (typeof HEADER_LINKS)[number]["href"], locale: "en" | "pt", pending: number) {
   const t = copy(locale);
-  if (href === "/lineup") {
-    const label = locale === "en" ? "Waves" : t.submissions;
-    return label;
-  }
   if (href === "/how-it-works") return locale === "en" ? "How it works" : t.howItWorks;
   const label = t[NAV_KEY[href]];
   return href === "/judge" && pending > 0 ? `${label} (${pending})` : label;
@@ -93,9 +90,10 @@ export async function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#d9dde0] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-10 md:py-5">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-4 md:px-10 md:py-5">
           <LocaleHref href="/" className="inline-flex min-h-11 items-center">
-            <span className="gsr-logo font-serif text-[30px] leading-none md:text-[32px]">GSR</span>
+            {/* Bruno 09/12 16:05–16:06 (lote item 6): the header spells the name out, EN and PT. */}
+            <span className="gsr-logo whitespace-nowrap font-serif text-[20px] leading-none md:text-[22px]" data-testid="header-brand">Global Surf Rankings</span>
           </LocaleHref>
           <nav className="hidden items-center gap-1 md:flex" aria-label={primaryLabel}>
             {HEADER_LINKS.map((link) => (
@@ -103,12 +101,12 @@ export async function Header() {
                 key={link.href}
                 href={link.href}
                 match={MATCH[link.href]}
-                className="inline-flex min-h-11 items-center gap-2 px-3 text-[15px]"
+                className="inline-flex min-h-11 items-center gap-2 px-2 text-[15px]"
                 activeClassName={deskOn}
                 idleClassName={deskIdle}
               >
                 <Icon
-                  name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : link.href === "/judge" ? "scale" : "help"}
+                  name={link.href === "/ranking" ? "trophy" : link.href === "/hashboards" ? "waves" : link.href === "/judge" ? "scale" : "help"}
                   className="h-[17px] w-[17px]"
                 />
                 {navLabel(link.href, locale, pending)}
@@ -208,6 +206,12 @@ export async function Header() {
             ) : null}
           </div>
         </div>
+        <p
+          className="mx-auto max-w-[1320px] px-4 pb-2 text-[11px] md:truncate leading-tight text-[#59636a] md:px-10 md:text-[12px]"
+          data-testid="header-week-schedule"
+        >
+          {weekScheduleShort(locale)}
+        </p>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9dde0] bg-white/95 backdrop-blur md:hidden" aria-label={primaryLabel} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="grid grid-cols-4">
@@ -221,7 +225,7 @@ export async function Header() {
               idleClassName={barIdle}
             >
               <Icon
-                name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : "scale"}
+                name={link.href === "/ranking" ? "trophy" : link.href === "/hashboards" ? "waves" : "scale"}
                 className="h-[22px] w-[22px]"
               />
               {navLabel(link.href, locale, pending)}

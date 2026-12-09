@@ -62,8 +62,8 @@ export default async function JudgeHomePage() {
         <p className="mt-4 text-lg leading-relaxed text-ink/80">
           {user.role === "ADMIN" ? t.adminJudge : t.notJudgingBody}
         </p>
-        <Link href="/lineup" className="mt-6 inline-block text-ocean">
-          {t.lineupName}
+        <Link href="/ranking" className="mt-6 inline-block text-ocean">
+          {t.rankings}
         </Link>
       </div>
     );
