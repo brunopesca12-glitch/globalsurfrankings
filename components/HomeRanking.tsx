@@ -53,7 +53,10 @@ export function HomeRanking({
           );
         })}
       </div>
-      <p className="mt-2.5 text-[13px] text-[#59636a]">{division}</p>
+      <p className="mt-2.5 text-[13px] text-[#59636a]" data-testid="home-ranking-board">
+        {board.slug === "world" ? (locale === "pt" ? "Ranking Mundial da Temporada · " : "Season World Ranking · ") : ""}
+        {division}
+      </p>
       <ol className="mt-3 space-y-2">
         {example
           ? EXAMPLE_STILLS.slice(0, 5).map((src, index) => (
@@ -88,7 +91,7 @@ export function HomeRanking({
           <ExampleNote locale={locale} />
         </div>
       ) : null}
-      <LocaleHref href={seeHref} className="mt-4 flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-semibold text-[#3f6b00]">
+      <LocaleHref href={`${seeHref}?theme=${board.slug}`} className="mt-4 flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-semibold text-[#3f6b00]">
         {seeLabel}
         <Icon name="arrow" className="h-[17px] w-[17px]" />
       </LocaleHref>
