@@ -159,9 +159,7 @@ export function HomeBoard({
           </div>
         </div>
       </section>
-      {status.open ? null : (
-        <p className="px-6 py-8 text-center text-base text-ink">{t.closedTest}</p>
-      )}
+      {/* Bruno 09/12 10:04: the "December is a closed test" line is gone. */}
     </>
   );
 }
