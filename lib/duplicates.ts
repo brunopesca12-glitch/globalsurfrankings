@@ -1,4 +1,5 @@
 import { parseVideoUrl } from "@/lib/entry-rules";
+import { DESK_RULES, type DeskRules } from "@/lib/desk-rules";
 import { isNearDuplicate } from "@/lib/perceptual-hash";
 import { matchWave, packDense, type DenseHashes, type PackedDense } from "@/lib/wave-match";
 
@@ -62,6 +63,7 @@ function hitAgainst(
     dense?: PackedDense | null;
     videoUrl: string | null;
   },
+  rules: DeskRules["duplicates"],
 ): "exact" | "near" | "link" | "unsure" | null {
   const incoming = listedHashes(input.contentSha256, input.publicSha256);
   if (incoming.length > 0) {
@@ -73,7 +75,7 @@ function hitAgainst(
   let unsure = false;
   if (input.dense) {
     for (const wave of waves) {
-      const match = matchWave(wave.frameHashes, input.dense);
+      const match = matchWave(wave.frameHashes, input.dense, rules);
       if (match?.kind === "same") return "near";
       if (match?.kind === "unsure") unsure = true;
     }
@@ -81,7 +83,7 @@ function hitAgainst(
   // The older twelve-hash check only runs when the upload could not be read frame by frame.
   if (!input.dense && input.frameHashes && input.frameHashes.length > 0) {
     for (const wave of waves) {
-      if (isNearDuplicate(input.frameHashes, wave.frameHashes)) return "near";
+      if (isNearDuplicate(input.frameHashes, wave.frameHashes, rules)) return "near";
     }
   }
   if (input.videoUrl) {
@@ -100,16 +102,21 @@ export function findDuplicate(input: {
   dense?: DenseHashes | null;
   videoUrl: string | null;
   known: readonly KnownWave[];
+  /** Picture-match parameters (lib/desk-rules.ts). Defaults to the rules this server runs with. */
+  rules?: DeskRules["duplicates"];
 }): DuplicateHit | null {
+  const rules = input.rules ?? DESK_RULES.duplicates;
   const packed = input.dense ? packDense(input.dense) : null;
   const live = hitAgainst(
     input.known.filter((wave) => !wave.withheld),
     { ...input, dense: packed },
+    rules,
   );
   if (live) return { kind: live };
   const withheld = hitAgainst(
     input.known.filter((wave) => wave.withheld),
     { ...input, dense: packed },
+    rules,
   );
   // A withheld wave's picture that only might match is not refused, and does not reveal anything.
   return withheld && withheld !== "unsure" ? { kind: "withheld" } : null;

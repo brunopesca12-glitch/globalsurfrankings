@@ -1,3 +1,4 @@
+import { DESK_RULES, type DeskRules } from "@/lib/desk-rules";
 import { HASH_BITS, informativeHash } from "@/lib/perceptual-hash";
 
 /**
@@ -21,13 +22,22 @@ export type DenseHashes = {
   zoomsFlipped?: readonly (readonly string[])[];
 };
 
+/*
+ * The match distances are desk anti-fraud rules: their values come from the private rules
+ * (lib/desk-rules.ts, GSR_DESK_RULES). The matching below is open.
+ */
+type MatchRules = Pick<
+  DeskRules["duplicates"],
+  "matchStrongDistance" | "matchStrongFrames" | "matchWeakDistance" | "matchWeakFrames"
+>;
+
 /** A stored frame is "found" in the upload at or under this many differing bits (of 64). */
-export const MATCH_STRONG_DISTANCE = 4;
+export const MATCH_STRONG_DISTANCE = DESK_RULES.duplicates.matchStrongDistance;
 /** This many stored frames found at the strong distance: the same wave. Refused at upload. */
-export const MATCH_STRONG_FRAMES = 4;
+export const MATCH_STRONG_FRAMES = DESK_RULES.duplicates.matchStrongFrames;
 /** Looser pair for "probably the same wave": goes to the desk, not refused. */
-export const MATCH_WEAK_DISTANCE = 7;
-export const MATCH_WEAK_FRAMES = 5;
+export const MATCH_WEAK_DISTANCE = DESK_RULES.duplicates.matchWeakDistance;
+export const MATCH_WEAK_FRAMES = DESK_RULES.duplicates.matchWeakFrames;
 
 export type WaveMatch = { kind: "same" | "unsure"; flipped: boolean; strong: number; weak: number };
 
@@ -106,8 +116,12 @@ function countFound(stored: readonly string[], pools: Pools, distance: number[])
 }
 
 /** Does this upload show a wave whose stored frame hashes are `stored`? */
-export function matchWave(stored: readonly string[], dense: PackedDense): WaveMatch | null {
-  if (stored.filter(informativeHash).length < MATCH_STRONG_FRAMES) return null;
+export function matchWave(
+  stored: readonly string[],
+  dense: PackedDense,
+  rules: MatchRules = DESK_RULES.duplicates,
+): WaveMatch | null {
+  if (stored.filter(informativeHash).length < rules.matchStrongFrames) return null;
   let result: WaveMatch | null = null;
   for (const flipped of [false, true]) {
     const distances: number[] = [];
@@ -118,9 +132,9 @@ export function matchWave(stored: readonly string[], dense: PackedDense): WaveMa
         : { full: dense.full, center: dense.center, zooms: dense.zooms },
       distances,
     );
-    const strong = distances.filter((d) => d <= MATCH_STRONG_DISTANCE).length;
-    const weak = distances.filter((d) => d <= MATCH_WEAK_DISTANCE).length;
-    const kind = strong >= MATCH_STRONG_FRAMES ? "same" : weak >= MATCH_WEAK_FRAMES ? "unsure" : null;
+    const strong = distances.filter((d) => d <= rules.matchStrongDistance).length;
+    const weak = distances.filter((d) => d <= rules.matchWeakDistance).length;
+    const kind = strong >= rules.matchStrongFrames ? "same" : weak >= rules.matchWeakFrames ? "unsure" : null;
     if (!kind) continue;
     if (!result || (kind === "same" && result.kind !== "same") || (kind === result.kind && strong > result.strong)) {
       result = { kind, flipped, strong, weak };

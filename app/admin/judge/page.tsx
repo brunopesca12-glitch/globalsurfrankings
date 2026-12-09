@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { openFreshBallot } from "@/app/actions/fresh-ballot";
-import { createInvite, setCollegeOverride } from "@/app/actions/invite";
+import { setCollegeOverride } from "@/app/actions/invite";
 import { runVerdict, seatJudge } from "@/app/actions/judging";
 import { auth } from "@/lib/auth";
 import { getDeskOverview } from "@/lib/desk";
@@ -20,7 +20,6 @@ export default async function DeskPage({
     error?: string;
     placed?: string;
     held?: string;
-    invite?: string;
     fresh?: string;
     event?: string;
     edition?: string;
@@ -56,12 +55,12 @@ export default async function DeskPage({
         <Link href="/admin/review" className="text-ocean">
           Review waves
         </Link>
+        {" · "}
+        <Link href="/admin/colleges" className="text-ocean">
+          Colleges and invites
+        </Link>
       </p>
       {query.saved === "1" ? <p className="mt-4 text-sm text-ocean">Seat updated.</p> : null}
-      {query.invite ? (
-        <p className="mt-4 break-all text-sm text-ocean">Invite link: /invite/{query.invite}</p>
-      ) : null}
-      {query.error === "invite" ? <p className="mt-4 text-sm text-stamp">That invite could not be created.</p> : null}
       {query.error === "seat" ? <p className="mt-4 text-sm text-stamp">That seat could not be saved.</p> : null}
       {query.error === "verdict" ? <p className="mt-4 text-sm text-stamp">Monday&apos;s verdict did not run.</p> : null}
       {query.error === "ballot" ? (
@@ -160,22 +159,12 @@ export default async function DeskPage({
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Invite a judge</h2>
         <p className="mt-2 text-sm text-ink/70">
-          A personal link creates or links an account and seats that panel. Leave the email blank for anyone with the
-          link.
+          Invites to the Legends and Professionals colleges are made on the{" "}
+          <Link href="/admin/colleges" className="text-ocean" data-testid="desk-colleges-link">
+            Colleges and invites
+          </Link>{" "}
+          page, which also shows who accepted and who is judging.
         </p>
-        <form action={createInvite} className="mt-4 grid gap-3 sm:grid-cols-[1fr_12rem_auto]">
-          <input className="border border-line bg-white px-3 py-2" name="email" type="email" placeholder="Email, optional" />
-          <select className="border border-line bg-white px-3 py-2" name="college" defaultValue="LEGENDS">
-            <option value="LEGENDS">Legends</option>
-            <option value="PROFESSIONALS">Professionals</option>
-            <option value="CHAMBER">Chamber</option>
-            <option value="RANKED">Ranked</option>
-            <option value="PUBLIC">Public</option>
-          </select>
-          <button className="bg-ocean px-4 py-2 text-paper" type="submit">
-            Create invite
-          </button>
-        </form>
       </section>
 
       <section className="mt-12">
