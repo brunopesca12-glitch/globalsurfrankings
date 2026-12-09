@@ -2,6 +2,7 @@ import { UPLOAD_RULES } from "@/lib/constitution";
 import Link from "next/link";
 import { SponsorsPitch } from "@/components/SponsorsPitch";
 import { AboutManifesto } from "@/components/AboutManifesto";
+import { HowItWorksDemo, HowItWorksLayers } from "@/components/HowItWorksLayers";
 import type { SponsorSample } from "@/lib/sponsor-samples";
 import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
@@ -564,8 +565,7 @@ export function PtHowItWorks() {
           <div className="px-5 py-10">
             <p className="font-serif text-5xl text-ocean">Pontos</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/75">
-              Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}. Os dez melhores pontos semanais
-              decidem a temporada.
+              Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}.
             </p>
           </div>
         </div>
@@ -580,9 +580,6 @@ export function PtHowItWorks() {
         </p>
         <blockquote className="mt-8 border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;Uma onda não recebe uma nota. Ela recebe um lugar.&rdquo;</p>
-          <p className="mt-4 text-sm text-ink/70">
-            Cada juiz coloca uma onda nova na própria lista.
-          </p>
         </blockquote>
       </section>
       <section className="bg-foam">
@@ -605,16 +602,8 @@ export function PtHowItWorks() {
           </ul>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="font-serif text-4xl">Pontos primeiro.</h2>
-        <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-          Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}. Os dez melhores pontos semanais de uma modalidade decidem essa
-          temporada.
-        </p>
-        <Link href="/pt/ranking" className="mt-6 inline-block border border-ocean px-4 py-2 text-ocean">
-          Ver os rankings
-        </Link>
-      </section>
+      <HowItWorksLayers locale="pt" />
+      <HowItWorksDemo locale="pt" />
     </article>
   );
 }

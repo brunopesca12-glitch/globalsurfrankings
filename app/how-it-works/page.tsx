@@ -6,6 +6,7 @@ import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
 import { EDITIONS } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
+import { HowItWorksDemo, HowItWorksLayers } from "@/components/HowItWorksLayers";
 
 export const metadata: Metadata = { title: "How it works", alternates: languageAlternates("/how-it-works") };
 
@@ -44,7 +45,7 @@ export default async function HowItWorksPage() {
         <div className="mx-auto grid max-w-6xl md:grid-cols-2">
           {[
             ["Free", "Entry is free. No membership and no banked waves."],
-            ["Points", `Season points open on ${longDate(SEASON_ONE.startsOn)}. Your ten best weekly points decide the season.`],
+            ["Points", `Season points open on ${longDate(SEASON_ONE.startsOn)}.`],
           ].map(([title, body]) => (
             <div key={title} className="border-line px-5 py-10 md:border-r md:last:border-r-0">
               <p className="font-serif text-5xl text-ocean">{title}</p>
@@ -69,9 +70,6 @@ export default async function HowItWorksPage() {
         </div>
         <blockquote className="border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;A wave does not receive a score. It receives a place.&rdquo;</p>
-          <p className="mt-4 text-sm text-ink/70">
-            Each judge inserts one new wave into their own list.
-          </p>
         </blockquote>
       </section>
 
@@ -103,15 +101,7 @@ export default async function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="font-serif text-4xl">Points first.</h2>
-        <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-          Season points open on {longDate(SEASON_ONE.startsOn)}. Your ten best weekly points in a modality decide that season.
-        </p>
-        <Link href="/ranking" className="mt-6 inline-block border border-ocean px-4 py-2 text-ocean">
-          See the rankings
-        </Link>
-      </section>
+      <HowItWorksLayers locale="en" />
 
       <section className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 py-16">
@@ -152,6 +142,7 @@ export default async function HowItWorksPage() {
         </div>
       </section>
 
+      <HowItWorksDemo locale="en" />
     </>
   );
 }
