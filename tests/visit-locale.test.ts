@@ -64,6 +64,7 @@ import middleware from "../middleware";
 const WITHOUT_PT = [
   "/account/defense",
   "/admin/calibration",
+  "/admin/colleges",
   "/admin/conduct",
   "/admin/judge",
   "/admin/privacy",

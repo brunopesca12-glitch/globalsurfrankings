@@ -16,6 +16,7 @@ import {
   type WaveObservation,
 } from "@/lib/modality";
 import { decideSubmission } from "@/lib/submission-check";
+import { SURE_AT, JUST_UNDER, UNDER_CLEAR } from "./fixtures/desk-rules.test-values";
 
 // Bruno, 08/12 13:00: a pool wave is never accepted outside Pool Ride.
 
@@ -112,8 +113,8 @@ describe("Pool refusal confidence (Kai 08/12 14:02)", () => {
     expect(VISION_MODEL).toBe("google/gemini-2.5-flash");
   });
 
-  it("refuses a pool reading in Best Tube at confidence >= 0.8, with the Pool Ride resubmit", () => {
-    for (const confidence of [0.8, 0.95, 1]) {
+  it("refuses a pool reading in Best Tube when sure, with the Pool Ride resubmit", () => {
+    for (const confidence of [SURE_AT, 0.95, 1]) {
       expect(submit("best-tube", seen({ setting: "pool", confidence })), String(confidence)).toEqual({
         ok: false,
         error: POOL_GOES_IN_POOL_RIDE.en,
@@ -122,8 +123,8 @@ describe("Pool refusal confidence (Kai 08/12 14:02)", () => {
     }
   });
 
-  it("sends a pool reading below 0.8 in Best Tube to the desk, never cleared", () => {
-    for (const confidence of [0.79, 0.72, 0.5]) {
+  it("sends a pool reading below the refusal confidence in Best Tube to the desk, never cleared", () => {
+    for (const confidence of [JUST_UNDER, UNDER_CLEAR, 0.5]) {
       expect(submit("best-tube", seen({ setting: "pool", confidence })), String(confidence)).toMatchObject({
         ok: true,
         reviewStatus: "PENDING_REVIEW",

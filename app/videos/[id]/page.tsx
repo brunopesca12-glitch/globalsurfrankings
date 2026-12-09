@@ -105,8 +105,10 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
         <Icon name="chevron" className="h-4 w-4" />
         {locale === "en" ? "Waves" : t.submissions}
       </Link>
-      <div className={`relative overflow-hidden rounded-[14px]`}>
+      <div className="md:relative">
+        <div className={`relative overflow-hidden rounded-[14px]`}>
         <WavePlayer url={playback.src ?? video.videoUrl} title={title} surfPoster={playback.posterFrame} />
+        </div>
         {playback.enveloped ? <EnvelopeDownload entryId={video.id} slug={video.athlete.slug} locale={locale} /> : null}
       </div>
       <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-center md:justify-between">
