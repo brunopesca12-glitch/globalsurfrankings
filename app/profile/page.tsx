@@ -61,5 +61,5 @@ export default async function ProfilePage() {
     );
   }
 
-  redirect(athletePagePath(athlete.slug));
+  redirect(keepPtPath(athletePagePath(athlete.slug), locale));
 }

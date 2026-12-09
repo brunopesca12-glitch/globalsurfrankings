@@ -112,8 +112,9 @@ async function ownerProfile(): Promise<ReactNode> {
   try {
     return await ProfilePage();
   } catch (error) {
-    if (!(error instanceof Error) || !error.message.startsWith("REDIRECT:/athlete/")) throw error;
-    const locale = await getLocale();
+    if (!(error instanceof Error) || !/^REDIRECT:(\/pt)?\/athlete\//.test(error.message)) throw error;
+    // The redirect keeps the visit's language: /pt/profile lands on /pt/athlete/<slug>.
+    const locale = error.message.startsWith("REDIRECT:/pt/") ? "pt" : await getLocale();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return ProfilePanel({ locale, session: bag.session!, account: bag.account!, athlete: bag.athlete as any });
   }

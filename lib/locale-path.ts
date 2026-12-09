@@ -3,6 +3,7 @@ export type Locale = "en" | "pt";
 /** English paths that have a Portuguese twin. Visiting one of these selects English. */
 export const LOCALE_PATHS = [
   "/",
+  "/athlete/[slug]",
   "/about",
   "/how-it-works",
   "/rules",
@@ -65,7 +66,6 @@ export const BARE_AFTER_PT = ["/lineup", "/videos", "/calendar", "/hashboards"] 
 export const EN_ONLY_BODIES = [
   "/account/defense",
   "/admin",
-  "/athlete",
   "/board",
   "/calendar",
   "/escrow",
@@ -362,7 +362,10 @@ export function keepPtPath(path: string, locale: Locale): string {
   const search = query === -1 ? "" : path.slice(query);
   const bare = barePath(pathname);
   const moves =
-    bare === "/guardian" || bare.startsWith("/guardian/") || (LOCALE_PATHS as readonly string[]).includes(bare);
+    bare === "/guardian" ||
+    bare.startsWith("/guardian/") ||
+    bare.startsWith("/athlete/") ||
+    (LOCALE_PATHS as readonly string[]).includes(bare);
   if (!moves) return path;
   const next = bare === "/" ? "/pt" : `/pt${bare}`;
   return `${next}${search}`;
