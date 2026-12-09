@@ -8,9 +8,10 @@ vi.mock("ai", async (importOriginal) => {
 import { parseObservation, VISION_FRAME_COUNT, VISION_MAX_OUTPUT_TOKENS, waveVisionFromEnv } from "@/lib/vision";
 import { COMPLETE_WAVE_DESK_ONLY, CUT_OFF_WAVE, SAME_TITLE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
 import { decideSubmission } from "@/lib/submission-check";
+import { SURE_AT, JUST_UNDER, UNDER_CLEAR } from "./fixtures/desk-rules.test-values";
 
 // Bruno, 08/12: the clip must hold the whole ride. Kai, 15:09: refuse only when the surfer is clearly still riding
-// in the last frame at confidence >= 0.8. Anything else goes to the desk, and the upload is never blocked.
+// in the last frame when sure. Anything else goes to the desk, and the upload is never blocked.
 
 function seen(partial: Partial<WaveObservation>): WaveObservation {
   return {
@@ -45,7 +46,7 @@ const FRAME = { mimeType: "image/jpeg" as const, bytes: new Uint8Array(200) };
 describe("complete-wave check", () => {
   it("desk-only (Kai 08/12 15:37): a clip read as still riding in the last frame is flagged for the desk at any confidence, never refused", () => {
     expect(COMPLETE_WAVE_DESK_ONLY).toBe(true);
-    for (const confidence of [0.8, 0.9, 1, 0.79, 0.5]) {
+    for (const confidence of [SURE_AT, 0.9, 1, JUST_UNDER, 0.5]) {
       expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
       expect(submit("wave-pool", seen({ stillRiding: "yes", confidence }), "pt"), String(confidence)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     }
@@ -59,8 +60,8 @@ describe("complete-wave check", () => {
     expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
   });
 
-  it("sends a still-riding reading below 0.8 to the desk, never refused", () => {
-    for (const confidence of [0.79, 0.72, 0.5, 0.1]) {
+  it("sends a still-riding reading below the refusal confidence to the desk, never refused", () => {
+    for (const confidence of [JUST_UNDER, UNDER_CLEAR, 0.5, 0.1]) {
       expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toMatchObject({
         ok: true,
         reviewStatus: "PENDING_REVIEW",

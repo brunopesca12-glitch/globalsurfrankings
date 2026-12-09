@@ -9,8 +9,10 @@ import { parseObservation, waveVisionFromEnv } from "@/lib/vision";
 import { OFF_WATER, OFF_WATER_DESK_ONLY, refusalGoTo, SAME_TITLE, type WaveObservation } from "@/lib/modality";
 import { decideSubmission } from "@/lib/submission-check";
 import { UPLOAD_RULES } from "@/lib/constitution";
+import { SURE_AT, JUST_UNDER } from "./fixtures/desk-rules.test-values";
+import { DESK_RULES } from "@/lib/desk-rules";
 
-// Bruno, 08/12 t692u; Kai 15:46. Footage out of the water is refused at confidence >= 0.8.
+// Bruno, 08/12 t692u; Kai 15:46. Footage out of the water is refused when sure.
 // Other surfers in the frame (paddling, lineup, a rabeada) are never a reason to refuse or flag.
 
 function seen(partial: Partial<WaveObservation>): WaveObservation {
@@ -46,12 +48,12 @@ const submit = (observation: WaveObservation | null, locale: "en" | "pt" = "en",
 const desk = { ok: true, reviewStatus: "PENDING_REVIEW" };
 
 describe("offWater criterion", () => {
-  it("is desk-only after the measurement found a false refusal (B08)", () => {
+  it("is desk-only in these rules", () => {
     expect(OFF_WATER_DESK_ONLY).toBe(true);
   });
 
-  it("desk-only: footage out of the water at >= 0.8 goes to the desk, not refused; the refusal text is ready for when it is switched on", () => {
-    for (const confidence of [0.8, 0.95]) {
+  it("desk-only: footage out of the water when sure goes to the desk, not refused; the refusal text is ready for when it is switched on", () => {
+    for (const confidence of [SURE_AT, 0.95]) {
       expect(submit(seen({ offWater: "yes", confidence })), String(confidence)).toMatchObject(desk);
     }
     expect(OFF_WATER.en).toBe("Your video has footage out of the water. Edit it to the ride only and resubmit.");
@@ -60,8 +62,8 @@ describe("offWater criterion", () => {
     expect(refusalGoTo(OFF_WATER.pt)).toBe(SAME_TITLE);
   });
 
-  it("sends an off-water reading below 0.8 to the desk, never refused", () => {
-    for (const confidence of [0.79, 0.5]) {
+  it("sends an off-water reading below the refusal confidence to the desk, never refused", () => {
+    for (const confidence of [JUST_UNDER, 0.5]) {
       expect(submit(seen({ offWater: "yes", confidence })), String(confidence)).toMatchObject(desk);
     }
   });
@@ -78,14 +80,12 @@ describe("offWater criterion", () => {
 describe("crowded lineup / second surfer (rabeada) must pass", () => {
   beforeEach(() => generateTextMock.mockReset());
 
-  it("says in the prompt that other surfers in the frame are never a reason to refuse or flag", async () => {
+  it("sends the prompt from the desk rules, which asks for offWater (the wording itself is private: lib/desk-rules.ts)", async () => {
     generateTextMock.mockResolvedValueOnce({ text: "{}" });
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]);
     const prompt = generateTextMock.mock.calls[0]![0].messages[0].content[0].text as string;
-    expect(prompt).toContain("NEVER a reason");
-    expect(prompt).toContain("lineup");
-    expect(prompt).toContain("rabeada");
+    expect(prompt).toBe(DESK_RULES.vision.prompt);
     expect(prompt).toContain("offWater");
   });
 
@@ -95,7 +95,7 @@ describe("crowded lineup / second surfer (rabeada) must pass", () => {
     }
   });
 
-  it("measured master B08 (lineup in the water, a bystander on the pool edge) read offWater=yes at 0.9: desk-only, so it goes to the desk, not refused", () => {
+  it("a bystander on the pool edge read offWater=yes: desk-only, so it goes to the desk, not refused", () => {
     expect(submit(seen({ offWater: "yes", confidence: 0.9 }))).toMatchObject(desk);
   });
 

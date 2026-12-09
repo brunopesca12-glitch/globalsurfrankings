@@ -18,9 +18,10 @@ import {
   type WaveObservation,
 } from "@/lib/modality";
 import { decideSubmission } from "@/lib/submission-check";
+import { SURE_AT, JUST_UNDER } from "./fixtures/desk-rules.test-values";
 
 // Kai, 08/12 15:12: each title declares its criteria in lib/catalogue.ts. Only declared criteria are checked.
-// Every refusal needs confidence >= 0.8. Anything else, or an error, goes to the desk and never blocks.
+// Every refusal needs a sure reading. Anything else, or an error, goes to the desk and never blocks.
 
 function seen(partial: Partial<WaveObservation>): WaveObservation {
   return {
@@ -73,8 +74,8 @@ describe("each title declares its criteria in the catalogue", () => {
 });
 
 describe("size criterion: a small wave can't enter Biggest Paddle-In", () => {
-  it("refuses a small reading at >= 0.8 with the reason in EN and PT and a Best Small-Wave resubmit", () => {
-    for (const confidence of [0.8, 0.95]) {
+  it("refuses a small reading when sure with the reason in EN and PT and a Best Small-Wave resubmit", () => {
+    for (const confidence of [SURE_AT, 0.95]) {
       const decision = submit("biggest-paddle-in", seen({ size: "small", confidence }));
       expect(decision, String(confidence)).toMatchObject({ ok: false, goTo: "best-small-wave" });
     }
@@ -86,8 +87,8 @@ describe("size criterion: a small wave can't enter Biggest Paddle-In", () => {
     expect(refusalGoTo((pt as { error: string }).error)).toBe("best-small-wave");
   });
 
-  it("sends a small reading below 0.8, an unknown size, and a medium or large wave to the desk or in", () => {
-    expect(submit("biggest-paddle-in", seen({ size: "small", confidence: 0.79 }))).toMatchObject(desk);
+  it("sends a small reading below the refusal confidence, an unknown size, and a medium or large wave to the desk or in", () => {
+    expect(submit("biggest-paddle-in", seen({ size: "small", confidence: JUST_UNDER }))).toMatchObject(desk);
     expect(submit("biggest-paddle-in", seen({ size: "unknown", confidence: 0.95 }))).toMatchObject(desk);
     expect(submit("biggest-paddle-in", seen({ size: "medium" }))).toMatchObject(desk);
     expect(submit("biggest-paddle-in", seen({ size: "large" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
@@ -103,7 +104,7 @@ describe("direction criterion: left/right, only where a title declares it", () =
   const leftOnly: ThemeDefinition = { ...themeBySlug("wave-pool")!, slug: "wave-pool", criteria: { setting: "pool", completeRide: true, direction: "left" } };
   const seenPool = (partial: Partial<WaveObservation>) => seen({ setting: "pool", ...partial });
 
-  it("refuses the other direction at >= 0.8, naming both directions in EN and PT", () => {
+  it("refuses the other direction when sure, naming both directions in EN and PT", () => {
     const decision = judgeTheme(leftOnly, seenPool({ direction: "right", confidence: 0.85 }));
     expect(decision).toMatchObject({ outcome: "refused", goTo: SAME_TITLE });
     expect((decision as { note: string }).note).toBe("This wave goes to the right, and Pool Ride takes waves going to the left only.");
@@ -112,10 +113,10 @@ describe("direction criterion: left/right, only where a title declares it", () =
     expect(refusalGoTo(directionRefusal(leftOnly, "right").pt)).toBe(SAME_TITLE);
   });
 
-  it("accepts the declared direction, and sends unknown or a reading below 0.8 to the desk", () => {
+  it("accepts the declared direction, and sends unknown or a reading below the refusal confidence to the desk", () => {
     expect(judgeTheme(leftOnly, seenPool({ direction: "left" })).outcome).toBe("fit");
     expect(judgeTheme(leftOnly, seenPool({ direction: "unknown" })).outcome).toBe("fit");
-    expect(judgeTheme(leftOnly, seenPool({ direction: "right", confidence: 0.79 })).outcome).not.toBe("refused");
+    expect(judgeTheme(leftOnly, seenPool({ direction: "right", confidence: JUST_UNDER })).outcome).not.toBe("refused");
     expect(judgeTheme(leftOnly, seenPool({ direction: "right", confidence: 0.5 })).outcome).toBe("uncertain");
   });
 
@@ -129,7 +130,7 @@ describe("direction criterion: left/right, only where a title declares it", () =
 });
 
 describe("stance criterion: frontside / backside", () => {
-  it("refuses a backside ride in Frontside Lines at >= 0.8 with a Backside Lines resubmit, EN and PT", () => {
+  it("refuses a backside ride in Frontside Lines when sure with a Backside Lines resubmit, EN and PT", () => {
     const en = submit("frontside", seen({ stance: "backside" }));
     const pt = submit("frontside", seen({ stance: "backside" }), "pt");
     expect(en).toMatchObject({ ok: false, goTo: "backside", error: stanceRefusal(themeBySlug("frontside")!, "backside").en });
@@ -138,12 +139,12 @@ describe("stance criterion: frontside / backside", () => {
     expect(refusalGoTo((pt as { error: string }).error)).toBe("backside");
   });
 
-  it("refuses a frontside ride in Backside Lines at >= 0.8 with a Frontside Lines resubmit", () => {
-    expect(submit("backside", seen({ stance: "frontside", confidence: 0.8 }))).toMatchObject({ ok: false, goTo: "frontside" });
+  it("refuses a frontside ride in Backside Lines when sure with a Frontside Lines resubmit", () => {
+    expect(submit("backside", seen({ stance: "frontside", confidence: SURE_AT }))).toMatchObject({ ok: false, goTo: "frontside" });
   });
 
-  it("sends the other stance below 0.8, and unknown, to the desk; takes the right stance", () => {
-    expect(submit("frontside", seen({ stance: "backside", confidence: 0.79 }))).toMatchObject(desk);
+  it("sends the other stance below the refusal confidence, and unknown, to the desk; takes the right stance", () => {
+    expect(submit("frontside", seen({ stance: "backside", confidence: JUST_UNDER }))).toMatchObject(desk);
     expect(submit("frontside", seen({ stance: "unknown" }))).toMatchObject(desk);
     expect(submit("backside", seen({ stance: "frontside", confidence: 0.6 }))).toMatchObject(desk);
     expect(submit("frontside", seen({ stance: "frontside" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
@@ -190,8 +191,8 @@ describe("one reply carries every criterion, and a bad reply never blocks", () =
 });
 
 describe("Best Small-Wave maximum (Kai 08/12 15:37: shoulder height, refuse only clearly overhead)", () => {
-  it("refuses a well-overhead (large) wave at >= 0.8, EN and PT", () => {
-    for (const confidence of [0.8, 0.95]) {
+  it("refuses a well-overhead (large) wave when sure, EN and PT", () => {
+    for (const confidence of [SURE_AT, 0.95]) {
       expect(submit("best-small-wave", seen({ size: "large", confidence })), String(confidence)).toMatchObject({ ok: false });
     }
     const en = submit("best-small-wave", seen({ size: "large" })) as { error: string };
@@ -202,7 +203,7 @@ describe("Best Small-Wave maximum (Kai 08/12 15:37: shoulder height, refuse only
 
   it("sends anything in between (medium) to the desk, and takes a small wave", () => {
     expect(submit("best-small-wave", seen({ size: "medium" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
-    expect(submit("best-small-wave", seen({ size: "large", confidence: 0.79 }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    expect(submit("best-small-wave", seen({ size: "large", confidence: JUST_UNDER }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     expect(submit("best-small-wave", seen({ size: "unknown" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     expect(submit("best-small-wave", seen({ size: "small" }))).toMatchObject({ ok: true, reviewStatus: "CLEAR" });
   });
