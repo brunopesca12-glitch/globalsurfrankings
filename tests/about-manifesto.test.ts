@@ -43,7 +43,7 @@ describe("/about manifesto (Bruno 09/12 10:16–10:18)", () => {
     expect(en).toContain("#ffe94d");
     expect(en).not.toMatch(/never (been )?public/i);
     expect(showPrivateRulesLine({ VERCEL_ENV: "production" })).toBe(false);
-    expect(showPrivateRulesLine({ VERCEL_ENV: "production", GSR_DESK_RULES_PRIVATE: "1" })).toBe(true);
+    expect(showPrivateRulesLine({ VERCEL_ENV: "production", GSR_DESK_RULES: "{}" })).toBe(true);
     expect(showPrivateRulesLine({ VERCEL_ENV: "preview" })).toBe(true);
   });
 
