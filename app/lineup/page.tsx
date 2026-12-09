@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { themeBySlug, THEMES } from "@/lib/catalogue";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { prisma } from "@/lib/db";
-import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath } from "@/lib/envelope";
+import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath, publicPlayback } from "@/lib/envelope";
 import { Icon, PlayGlyph } from "@/components/icons";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
@@ -205,12 +205,21 @@ export default async function LineupPage({
               publicOptIn: entry.athlete.user.publicOptIn,
             });
             const enveloped = access.publicVideo && isEnvelopedPath(entry.media?.envelopedPath);
-            const src = access.publicVideo ? (enveloped ? envelopedMediaHref(entry.id) : playableSrc(entry.videoUrl)) : null;
+            const originalSrc = access.publicVideo ? playableSrc(entry.videoUrl) : null;
+            const playback = publicPlayback(entry.id, Boolean(enveloped), originalSrc);
+            const src = playback.src;
             return (
               <article key={entry.id}>
                 {access.publicVideo ? (
-                  <Link href={`/videos/${entry.id}`} className="relative block aspect-video overflow-hidden rounded-xl bg-[#0b0d0e]">
-                    {src ? <WaveClip className="h-full w-full object-cover" src={src} preload="metadata" /> : null}
+                  <Link href={`/videos/${entry.id}`} className={`relative block aspect-video overflow-hidden rounded-xl bg-[#0b0d0e]`}>
+                    {src ? (
+                      <WaveClip
+                        className="h-full w-full object-cover"
+                        src={src}
+                        preload="metadata"
+                        surfPoster={playback.posterFrame}
+                      />
+                    ) : null}
                     <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#c8ff3d] text-[#0b0d0e]">
                       <PlayGlyph className="h-5 w-5" />
                     </span>

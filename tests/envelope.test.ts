@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ENVELOPE_TIMING,
@@ -7,6 +8,8 @@ import {
   isEnvelopedPath,
   readSpot,
   spotCopy,
+  publicPlayback,
+  skipEnvelopeCards,
 } from "@/lib/envelope";
 
 describe("envelope caption comes only from the entry row", () => {
@@ -65,5 +68,52 @@ describe("where the wave was surfed is required", () => {
   it("has EN and PT copy", () => {
     expect(spotCopy("en").label).toBe("Where the wave was surfed");
     expect(spotCopy("pt").label).toBe("Onde a onda foi surfada");
+  });
+});
+
+describe("public pages play the envelope, thumbnails stay a surf frame (Bruno 08/12 20:45)", () => {
+  it("plays the enveloped copy and offers the original at 0.5 s for the thumbnail", () => {
+    expect(publicPlayback("abc", true, "/media/entries/abc")).toEqual({
+      src: "/media/entries/abc/enveloped",
+      posterFrame: "/media/entries/abc#t=0.5",
+      enveloped: true,
+    });
+  });
+  it("falls back to the original when there is no envelope", () => {
+    expect(publicPlayback("abc", false, "/media/entries/abc")).toEqual({
+      src: "/media/entries/abc",
+      posterFrame: null,
+      enveloped: false,
+    });
+  });
+});
+
+describe("every public entry player is wired to the envelope with a surf-frame thumbnail", () => {
+  const read = (path: string) => readFileSync(path, "utf8");
+  it("the watch page /videos/[id] plays the enveloped copy", () => {
+    const page = read("app/videos/[id]/page.tsx");
+    expect(page).toContain("publicPlayback(video.id, isEnvelopedPath(video.media?.envelopedPath), video.videoUrl)");
+    expect(page).toContain("<WavePlayer url={playback.src ?? video.videoUrl}");
+    expect(page).toContain("surfPoster={playback.posterFrame}");
+  });
+  it("Waves and Rankings pass the surf-frame thumbnail", () => {
+    expect(read("app/lineup/page.tsx")).toContain("surfPoster={playback.posterFrame}");
+    expect(read("app/ranking/page.tsx")).toContain("surfPoster={playback.posterFrame}");
+  });
+  it("judging screens are not wired to the envelope", () => {
+    for (const file of ["components/PlaceBoard.tsx", "components/StackFeed.tsx", "app/judge/ballot/page.tsx"]) {
+      expect(read(file)).not.toContain("enveloped");
+      expect(read(file)).not.toContain("surfPoster");
+    }
+  });
+});
+
+describe("platform playback of the envelope skips the opening and closing cards", () => {
+  it("jumps to the wave from the opening card and from the closing card", () => {
+    expect(skipEnvelopeCards(0, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(0.5, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(3, 18)).toBeNull();
+    expect(skipEnvelopeCards(16.9, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(16.5, 18)).toBeNull();
   });
 });

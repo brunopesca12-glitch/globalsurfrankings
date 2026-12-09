@@ -78,3 +78,44 @@ export function spotCopy(locale: string) {
 export function envelopeCopy(locale: string) {
   return locale === "pt" ? { download: "Baixar vídeo" } : { download: "Download video" };
 }
+
+/**
+ * Public pages (Bruno 08/12 20:45): the video that plays is the enveloped copy; the thumbnail is a surf frame
+ * of the original, never the envelope opening card. `original` is what the page played before the envelope.
+ */
+export function publicPlayback(entryId: string, enveloped: boolean, original: string | null): {
+  src: string | null;
+  posterFrame: string | null;
+  enveloped: boolean;
+} {
+  if (enveloped) {
+    return {
+      src: envelopedMediaHref(entryId),
+      posterFrame: original ? surfFrameSrc(original) : null,
+      enveloped: true,
+    };
+  }
+  return { src: original, posterFrame: null, enveloped: false };
+}
+
+/** The original, paused a little in, so a browser without a stored poster still paints a surf frame, not the intro card. */
+export function surfFrameSrc(original: string): string {
+  return `${original.split("#")[0]}#t=${SURF_FRAME_S}`;
+}
+
+export const SURF_FRAME_S = 0.5;
+
+/** Output time where the wave starts: INTRO_S 1.0 s (crossfade 0.3 s ends there). */
+export const WAVE_START_S = 1.0;
+/** Output time where the closing card starts: duration - OUTRO_S 1.5 s + crossfade 0.3 s. */
+export const OUTRO_S = 1.5;
+export const CROSSFADE_S = 0.3;
+
+/** Next currentTime for a platform player of the enveloped copy, or null when no change is needed. */
+export function skipEnvelopeCards(currentTime: number, duration: number): number | null {
+  if (currentTime < WAVE_START_S - 0.05) return WAVE_START_S;
+  const outroStart = duration - OUTRO_S + CROSSFADE_S;
+  if (Number.isFinite(duration) && duration > WAVE_START_S + OUTRO_S && currentTime >= outroStart) return WAVE_START_S;
+  return null;
+}
+
