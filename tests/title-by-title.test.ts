@@ -52,7 +52,7 @@ describe("modality, title by title", () => {
         expect(judgeTheme(theme, seen({ size: "large" })).outcome).toBe("refused");
       });
     }
-    it(`${theme.slug}: below 0.8 nothing is refused on setting (the desk looks)`, () => {
+    it(`${theme.slug}: below the refusal confidence nothing is refused on setting (the desk looks)`, () => {
       const wrong = theme.criteria.setting === "pool" ? "ocean" : "pool";
       expect(judgeTheme(theme, seen({ setting: wrong, confidence: 0.6 })).outcome).not.toBe("refused");
     });
@@ -60,7 +60,7 @@ describe("modality, title by title", () => {
 });
 
 describe("scene change (Plano v2 item 5, Plano v3 §2 step 1)", () => {
-  it("refuses a clear scene change (>= 0.8) in every title, with a resubmit in the same title", async () => {
+  it("refuses a clear scene change (sure) in every title, with a resubmit in the same title", async () => {
     const { SCENE_CHANGE, SAME_TITLE, refusalGoTo } = await import("@/lib/modality");
     for (const theme of THEMES) {
       const decision = judgeTheme(theme, seen({ setting: theme.criteria.setting, sceneChange: "yes", confidence: 0.9 }));
