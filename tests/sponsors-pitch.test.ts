@@ -1,0 +1,62 @@
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { SponsorsView } from "@/components/SponsorsView";
+import { PtSponsors } from "@/components/pt/Pages";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/sponsors" }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { ...props, href }, children),
+}));
+
+const sample = { entryId: "cmxsample0001", slug: "joao-vasques", original: "/media/entries/cmxsample0001" };
+
+describe("sponsors page (Bruno 09/12 10:09–10:13)", () => {
+  const en = renderToStaticMarkup(createElement(SponsorsView, { samples: [sample] }));
+  const pt = renderToStaticMarkup(createElement(PtSponsors, { samples: [sample] }));
+
+  it("opens with What GSR is and the highlighted Instagram delivery line, before the three seats", () => {
+    const intro = en.indexOf("What GSR is");
+    const mark = en.indexOf('data-testid="sponsors-instagram"');
+    expect(intro).toBeGreaterThan(-1);
+    expect(mark).toBeGreaterThan(intro);
+    expect(mark).toBeLessThan(en.indexOf("sponsor-seat-founding"));
+    expect(en).toContain("#ffe94d");
+    expect(pt).toContain("A entrega de mídia da sua marca acontece no Instagram, não aqui.");
+  });
+
+  it("keeps 13–17 and guardians out of the opening and in the footer details", () => {
+    const pitch = en.slice(0, en.indexOf('data-testid="sponsors-details"'));
+    expect(pitch).not.toMatch(/13 to 17|guardian/i);
+    expect(en.slice(en.indexOf('data-testid="sponsors-details"'))).toMatch(/From 13 to 17[\s\S]*guardian/);
+  });
+
+  it("shows the three seats in order, each with the enveloped wave, the download button and the literal placeholders", () => {
+    const order = ["founding", "modality", "subranking"].map((id) => en.indexOf(`sponsor-seat-${id}`));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(en.match(/data-testid="envelope-download"/g)).toHaveLength(3);
+    expect(en).toContain("/media/entries/cmxsample0001/enveloped");
+    const founding = en.slice(order[0], order[1]);
+    expect(founding).toContain("{founding presenter company}");
+    expect(founding).not.toContain("{your brand}");
+    expect(en.slice(order[1], order[2])).toContain("{your brand}");
+    expect(en.slice(order[2])).toMatch(/Best Aerial sub-ranking[\s\S]*\{your brand\}/);
+    expect(en.match(/Rascunho/g)!.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("falls back to a reserved space when no enveloped wave exists", () => {
+    const empty = renderToStaticMarkup(createElement(SponsorsView, { samples: [] }));
+    expect(empty.match(/data-video-slot="placeholder"/g)).toHaveLength(3);
+    expect(empty).not.toContain("envelope-download");
+  });
+});
+
+describe("footer Sponsors highlighter (Bruno 09/12 10:07)", () => {
+  it("marks only Sponsors with the yellow highlighter", async () => {
+    const { readFileSync } = await import("node:fs");
+    const footer = readFileSync("components/Footer.tsx", "utf8");
+    expect(footer).toContain('link.href === "/sponsors"');
+    expect(footer).toContain("footer-sponsors-highlight");
+    expect(readFileSync("lib/highlighter.ts", "utf8")).toContain("#ffe94d");
+  });
+});
