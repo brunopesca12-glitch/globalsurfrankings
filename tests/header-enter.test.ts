@@ -81,7 +81,7 @@ describe("submit-your-wave header link", () => {
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("Rankings");
     expect(html).not.toContain(">Waves<");
-    expect(html).toContain("grid-cols-3");
+    expect(html).toContain("grid-cols-4");
     expect(html).not.toContain("grid-cols-5");
   });
 
@@ -95,7 +95,7 @@ describe("submit-your-wave header link", () => {
     expect(html).not.toContain(">Envios<");
     expect(html).toContain("Criar conta");
     expect(count(html, "/pt/enter")).toBe(0);
-    expect(html).toContain("grid-cols-3");
+    expect(html).toContain("grid-cols-4");
   });
 
   it("shows Submit your wave in the header and keeps My waves off the bottom bar when signed in", async () => {
@@ -109,7 +109,7 @@ describe("submit-your-wave header link", () => {
     expect(links.some((className) => className.includes("bg-[#c8ff3d]") && className.includes("min-h-11"))).toBe(true);
     expect(html).toContain("My waves");
     expect(html).toContain("Account");
-    expect(html).toContain("grid-cols-3");
+    expect(html).toContain("grid-cols-4");
     expect(html).not.toContain("grid-cols-5");
     expect(html).toContain("md:flex");
     expect(html).toContain("md:hidden");
@@ -126,7 +126,7 @@ describe("submit-your-wave header link", () => {
     expect(onPt).toContain("Enviar sua onda");
     expect(onPt).toContain("Minhas ondas");
     expect(onPt).not.toContain("Submit your wave");
-    expect(onPt).toContain("grid-cols-3");
+    expect(onPt).toContain("grid-cols-4");
 
     state.path = "/judge";
     const onJudge = await markup();
