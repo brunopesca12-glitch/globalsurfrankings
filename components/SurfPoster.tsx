@@ -1,37 +1,42 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { skipEnvelopeCards } from "@/lib/envelope";
 
 /**
  * Thumbnail for a public player whose src is the enveloped copy (Bruno 08/12 20:45): a surf frame of the ORIGINAL.
- * A hidden <video> of the original, paused at 0.5 s, is painted over the player while the player sits on the
- * envelope opening card (before play, and again each time the envelope loops back). The frame is also copied to a
- * canvas and set as the player's poster attribute. pointer-events: none, so the player's own controls still work.
+ * The frame is decoded off-DOM from the original (paused at 0.5 s) into a canvas, and set as the player's `poster`
+ * attribute, so the browser paints it before play. On the platform the enveloped copy starts at the wave
+ * (past the 1.0 s opening card) and loops back to the wave, before the 1.5 s closing card; the downloaded file keeps
+ * both cards. No second video element in the page: WaveClip stays the only video component.
  */
-/** Envelope opening card: INTRO_S 1.0 s with a 0.3 s crossfade (lib/envelope.ts ENVELOPE_TIMING). */
-const OPENING_END_S = 1.0;
 const SURF_FRAME_S = 0.5;
-
 export function SurfPoster({ frameSrc }: { frameSrc: string }) {
-  const boxRef = useRef<HTMLSpanElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const box = boxRef.current;
-    const frame = videoRef.current;
-    const player = box?.parentElement?.querySelector<HTMLVideoElement>("video:not([data-surf-poster])") ?? null;
-    if (!box || !frame || !player) return;
-
-    const sync = () => {
-      const onOpeningCard = player.currentTime < OPENING_END_S;
-      box.style.opacity = onOpeningCard ? "1" : "0";
-      player.classList.toggle("surf-playing", !onOpeningCard);
+    const player = anchorRef.current?.parentElement?.querySelector<HTMLVideoElement>("video") ?? null;
+    if (!player) return;
+    const skip = () => {
+      const next = skipEnvelopeCards(player.currentTime, player.duration);
+      if (next != null) {
+        try {
+          player.currentTime = next;
+        } catch {
+          // Not seekable yet.
+        }
+      }
     };
-    const events = ["play", "playing", "pause", "timeupdate", "seeked", "loadeddata"];
-    for (const ev of events) player.addEventListener(ev, sync);
-    sync();
+    const playerEvents = ["loadedmetadata", "play", "playing", "timeupdate", "seeked"];
+    for (const ev of playerEvents) player.addEventListener(ev, skip);
+    let cancelled = false;
+    const frame = document.createElement("video");
+    frame.muted = true;
+    frame.playsInline = true;
+    frame.preload = "auto";
 
     const grab = () => {
+      if (cancelled) return;
       frame.pause();
       try {
         const canvas = document.createElement("canvas");
@@ -40,9 +45,9 @@ export function SurfPoster({ frameSrc }: { frameSrc: string }) {
         const ctx = canvas.getContext("2d");
         if (!ctx || !canvas.width) return;
         ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
-        player.poster = canvas.toDataURL("image/jpeg", 0.8);
+        player.poster = canvas.toDataURL("image/jpeg", 0.82);
       } catch {
-        // The paused original <video> still shows the surf frame.
+        // No poster: the player shows its own frames, as before.
       }
     };
     const seek = () => {
@@ -52,30 +57,17 @@ export function SurfPoster({ frameSrc }: { frameSrc: string }) {
     };
     frame.addEventListener("loadeddata", seek);
     frame.addEventListener("seeked", grab);
+    frame.src = frameSrc;
 
     return () => {
-      for (const ev of events) player.removeEventListener(ev, sync);
+      cancelled = true;
+      for (const ev of playerEvents) player.removeEventListener(ev, skip);
       frame.removeEventListener("loadeddata", seek);
       frame.removeEventListener("seeked", grab);
+      frame.removeAttribute("src");
+      frame.load();
     };
   }, [frameSrc]);
 
-  return (
-    <span
-      ref={boxRef}
-      aria-hidden
-      className="pointer-events-none absolute inset-0 z-[1]"
-      data-testid="surf-poster"
-    >
-      <video
-        ref={videoRef}
-        data-surf-poster
-        src={frameSrc}
-        muted
-        playsInline
-        preload="auto"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-    </span>
-  );
+  return <span ref={anchorRef} hidden aria-hidden data-testid="surf-poster" />;
 }

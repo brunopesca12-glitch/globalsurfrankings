@@ -62,12 +62,3 @@ body {
   letter-spacing: 0.04em;
   background-image: linear-gradient(transparent 62%, #c8ff3d 62%);
 }
-
-/* Thumbnails of enveloped public clips (Bruno 08/12 20:45): the browser's own first-frame paint is the envelope
-   opening card, so keep the <video> transparent until it plays; SurfPoster shows a surf frame of the original. */
-.surf-thumb video:not([data-surf-poster]) {
-  opacity: 0;
-}
-.surf-thumb video:not([data-surf-poster]).surf-playing {
-  opacity: 1;
-}

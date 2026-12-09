@@ -9,6 +9,7 @@ import {
   readSpot,
   spotCopy,
   publicPlayback,
+  skipEnvelopeCards,
 } from "@/lib/envelope";
 
 describe("envelope caption comes only from the entry row", () => {
@@ -104,5 +105,15 @@ describe("every public entry player is wired to the envelope with a surf-frame t
       expect(read(file)).not.toContain("enveloped");
       expect(read(file)).not.toContain("surfPoster");
     }
+  });
+});
+
+describe("platform playback of the envelope skips the opening and closing cards", () => {
+  it("jumps to the wave from the opening card and from the closing card", () => {
+    expect(skipEnvelopeCards(0, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(0.5, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(3, 18)).toBeNull();
+    expect(skipEnvelopeCards(16.9, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(16.5, 18)).toBeNull();
   });
 });

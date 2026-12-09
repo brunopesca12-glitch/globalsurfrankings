@@ -104,3 +104,18 @@ export function surfFrameSrc(original: string): string {
 }
 
 export const SURF_FRAME_S = 0.5;
+
+/** Output time where the wave starts: INTRO_S 1.0 s (crossfade 0.3 s ends there). */
+export const WAVE_START_S = 1.0;
+/** Output time where the closing card starts: duration - OUTRO_S 1.5 s + crossfade 0.3 s. */
+export const OUTRO_S = 1.5;
+export const CROSSFADE_S = 0.3;
+
+/** Next currentTime for a platform player of the enveloped copy, or null when no change is needed. */
+export function skipEnvelopeCards(currentTime: number, duration: number): number | null {
+  if (currentTime < WAVE_START_S - 0.05) return WAVE_START_S;
+  const outroStart = duration - OUTRO_S + CROSSFADE_S;
+  if (Number.isFinite(duration) && duration > WAVE_START_S + OUTRO_S && currentTime >= outroStart) return WAVE_START_S;
+  return null;
+}
+
