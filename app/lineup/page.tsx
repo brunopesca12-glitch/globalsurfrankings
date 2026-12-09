@@ -212,7 +212,7 @@ export default async function LineupPage({
             return (
               <article key={entry.id}>
                 {access.publicVideo ? (
-                  <div className="relative">
+                  <div className="md:relative">
                   <Link href={`/videos/${entry.id}`} className={`relative block aspect-video overflow-hidden rounded-xl bg-[#0b0d0e]`}>
                     {src ? (
                       <WaveClip
