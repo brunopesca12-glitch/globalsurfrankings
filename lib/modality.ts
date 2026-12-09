@@ -1,4 +1,5 @@
 import { THEMES, themeBySlug, type SizeLevel, type ThemeDefinition } from "@/lib/catalogue";
+import { DESK_RULES, type DeskRules } from "@/lib/desk-rules";
 
 export type WaveSetting = "ocean" | "pool" | "unknown";
 export type WaveStance = "frontside" | "backside" | "unknown";
@@ -54,8 +55,14 @@ export const CUT_OFF_WAVE = {
   pt: "Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.",
 } as const;
 
-/** Every title refuses at this confidence or above, never below (Kai 08/12 15:12). */
-export const REFUSAL_CONFIDENCE = 0.8;
+/**
+ * Thresholds and which checks refuse on their own are desk anti-fraud rules. Their values come from the
+ * private rules (lib/desk-rules.ts, GSR_DESK_RULES); the logic that applies them is below, in the open.
+ */
+type ModalityRules = DeskRules["modality"];
+
+/** Every title refuses at this confidence or above, never below. */
+export const REFUSAL_CONFIDENCE = DESK_RULES.modality.refusalConfidence;
 
 const SIZE_ORDER: Record<SizeLevel, number> = { small: 0, medium: 1, large: 2 };
 const SIZE_WORD = {
@@ -132,30 +139,17 @@ export function refusalGoTo(error: string | null | undefined): string | undefine
 }
 
 /** Below this, a hard miss is not trusted and the wave waits for a person. */
-export const SURE_CONFIDENCE = 0.72;
-/** A pool reading in an ocean theme is refused only at or above this confidence (Kai 08/12 14:02). */
-export const POOL_REFUSAL_CONFIDENCE = 0.8;
-/** A clip is refused as cut off only when the surfer is clearly still riding in the last still and confidence is at or above this (Kai 08/12 15:09). */
-export const CUT_OFF_CONFIDENCE = 0.8;
-/**
- * Kai 08/12 15:37: the complete-wave check only flags for the desk and never auto-refuses, until it is tuned.
- * Measured on Bruno's clips: 10 of 28 masters (<= 25 s) were read stillRiding=yes at confidence >= 0.8.
- */
-export const COMPLETE_WAVE_DESK_ONLY = true;
-
-/**
- * Measured 08/12 on Bruno's 28 masters + 3 full takes: B08, an accepted master (lineup in the water, a bystander on the
- * pool edge), read offWater yes at 0.9. So offWater is desk-only: an off-water reading only flags for the desk and never refuses.
- */
-export const OFF_WATER_DESK_ONLY = true;
-
-/**
- * Plano v2 item 5 / Plano v3 §2 step 1 (Bruno t625u via Kai 19:00): a CLEAR scene change (a second wave, a cut to
- * another place or time) is refused at confidence >= 0.8. Measured 08/12 on Bruno's 28 masters with 16 stills and the
- * tuned prompt: 0/28 false refusals (before, 5 stills: 0/28) and 2/2 synthetic two-wave clips caught (before: 0/2).
- * auditoria/2026-12-08-batch/desk-step1/results.tsv. Everything else stays desk-only.
- */
-export const SCENE_CHANGE_DESK_ONLY = false;
+export const SURE_CONFIDENCE = DESK_RULES.modality.sureConfidence;
+/** A pool reading in an ocean theme is refused only at or above this confidence. */
+export const POOL_REFUSAL_CONFIDENCE = DESK_RULES.modality.poolRefusalConfidence;
+/** A clip is refused as cut off only when the surfer is clearly still riding in the last still and confidence is at or above this. */
+export const CUT_OFF_CONFIDENCE = DESK_RULES.modality.cutOffConfidence;
+/** true: the complete-wave check only flags for the desk and never refuses. */
+export const COMPLETE_WAVE_DESK_ONLY = DESK_RULES.modality.completeWaveDeskOnly;
+/** true: an off-water reading only flags for the desk and never refuses. */
+export const OFF_WATER_DESK_ONLY = DESK_RULES.modality.offWaterDeskOnly;
+/** true: a scene-change reading only flags for the desk and never refuses; false: a sure scene change is refused. */
+export const SCENE_CHANGE_DESK_ONLY = DESK_RULES.modality.sceneChangeDeskOnly;
 
 /** Refusal text for a clear scene change (EN and PT), asking for one continuous wave. */
 export const SCENE_CHANGE = {
@@ -198,20 +192,28 @@ function held(detail: string): ModalityDecision {
  * A clear miss on tube, size or stance stays in the title and waits for the desk.
  * A sure ocean/pool mismatch is a refusal.
  */
-export function judgeModality(themeSlug: string, observation: WaveObservation): ModalityDecision {
+export function judgeModality(
+  themeSlug: string,
+  observation: WaveObservation,
+  rules: ModalityRules = DESK_RULES.modality,
+): ModalityDecision {
   const theme = themeBySlug(themeSlug);
   if (!theme) {
     return { outcome: "uncertain", note: UNCERTAIN_NOTE };
   }
-  return judgeTheme(theme, observation);
+  return judgeTheme(theme, observation, rules);
 }
 
 /** The same decision for a title given as a definition, so each declared criterion can be tested on its own. */
-export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation): ModalityDecision {
+export function judgeTheme(
+  theme: ThemeDefinition,
+  observation: WaveObservation,
+  rules: ModalityRules = DESK_RULES.modality,
+): ModalityDecision {
   const themeSlug = theme.slug;
   const criteria = theme.criteria;
-  const sure = observation.confidence >= REFUSAL_CONFIDENCE;
-  // Kai 08/12 14:02: a pool reading in an ocean theme is refused only at confidence >= 0.8.
+  const sure = observation.confidence >= rules.refusalConfidence;
+  // A pool reading in an ocean theme is refused only when sure.
   if (observation.setting === "pool" && criteria.setting === "ocean" && sure) {
     return {
       outcome: "refused",
@@ -220,41 +222,40 @@ export function judgeTheme(theme: ThemeDefinition, observation: WaveObservation)
       goTo: POOL_RIDE_SLUG,
     };
   }
-  // Kai 08/12 15:46: footage out of the water is refused only at confidence >= 0.8.
+  // Footage out of the water is refused only when the check is not desk-only and the reading is sure.
   if (observation.offWater === "yes") {
-    if (!OFF_WATER_DESK_ONLY && sure) {
+    if (!rules.offWaterDeskOnly && sure) {
       return { outcome: "refused", note: OFF_WATER.en, notePt: OFF_WATER.pt, goTo: SAME_TITLE };
     }
     return { outcome: "uncertain", note: MAYBE_OFF_WATER_NOTE };
   }
-  // Plano v3 §2 step 1: a clear scene change (>= 0.8) is refused; below that it goes to the desk.
+  // A sure scene change is refused unless the check is desk-only; below that it goes to the desk.
   if (observation.sceneChange === "yes") {
-    if (!SCENE_CHANGE_DESK_ONLY && sure) {
+    if (!rules.sceneChangeDeskOnly && sure) {
       return { outcome: "refused", note: SCENE_CHANGE.en, notePt: SCENE_CHANGE.pt, goTo: SAME_TITLE };
     }
     return { outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE };
   }
   if (criteria.completeRide) {
-    // Kai 08/12 15:09: still clearly riding in the last frame at confidence >= 0.8 means the ride is cut off.
-    // Kai 08/12 15:37: desk-only until tuned, because complete clips of Bruno's were read as still riding (see COMPLETE_WAVE_DESK_ONLY).
-    if (COMPLETE_WAVE_DESK_ONLY && observation.stillRiding === "yes") {
+    // Still clearly riding in the last frame, when sure, means the ride is cut off, unless the check is desk-only.
+    if (rules.completeWaveDeskOnly && observation.stillRiding === "yes") {
       return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
     }
     if (observation.stillRiding === "yes" && sure) {
       return { outcome: "refused", note: CUT_OFF_WAVE.en, notePt: CUT_OFF_WAVE.pt, goTo: SAME_TITLE };
     }
-    // Below 0.8 a still-riding reading is not trusted to refuse, and is never cleared either: the desk looks.
+    // Below the refusal confidence a still-riding reading is not trusted to refuse, and is never cleared either: the desk looks.
     if (observation.stillRiding === "yes") {
       return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
     }
   }
-  // Kai 08/12 15:12: size, direction and stance are checked only when the title declares them, and refuse only when sure.
+  // Size, direction and stance are checked only when the title declares them, and refuse only when sure.
   if (sure) {
     const refusal = criterionRefusal(theme, observation);
     if (refusal) return { outcome: "refused", note: refusal.en, notePt: refusal.pt, goTo: refusal.goTo };
   }
 
-  if (!(observation.confidence >= SURE_CONFIDENCE)) {
+  if (!(observation.confidence >= rules.sureConfidence)) {
     return { outcome: "uncertain", note: UNCERTAIN_NOTE };
   }
 

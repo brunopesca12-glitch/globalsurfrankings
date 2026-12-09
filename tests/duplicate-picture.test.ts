@@ -9,6 +9,7 @@ import { ffmpegPath, sampleFrames } from "@/lib/video-frames";
 import { sha256Hex } from "@/lib/video-bytes";
 import { distinctVideos, sameVideoIds, sharesVideo, withoutSameVideo } from "@/lib/video-identity";
 import { sameVideoOpenBallotIds } from "@/lib/judge-queue";
+import { TEST_DESK_RULES } from "./fixtures/desk-rules.test-values";
 
 /**
  * The picture match at upload (lib/wave-match.ts) on a real surf clip and the ways someone
@@ -118,8 +119,11 @@ describe("a wave that is already entered is refused at upload", () => {
 
   it("sends a picture that only might match to the desk instead of refusing it", () => {
     const stored = master.hashes;
-    // Frames of the stored wave nudged by 5 bits each: close, but past the sure line.
-    const nudge = (hash: string) => (BigInt("0x" + hash) ^ BigInt("0x1f")).toString(16).padStart(16, "0");
+    // Frames of the stored wave nudged one bit past the sure distance of the (test) desk rules: close, but not sure.
+    const bits = TEST_DESK_RULES.duplicates.matchStrongDistance + 1;
+    expect(bits).toBeLessThanOrEqual(TEST_DESK_RULES.duplicates.matchWeakDistance);
+    const mask = (BigInt(1) << BigInt(bits)) - BigInt(1);
+    const nudge = (hash: string) => (BigInt("0x" + hash) ^ mask).toString(16).padStart(16, "0");
     const near = stored.map(nudge);
     const dense = { full: near, center: near, fullFlipped: [], centerFlipped: [] };
     const hit = findDuplicate({ contentSha256: null, frameHashes: null, dense, videoUrl: null, known });
