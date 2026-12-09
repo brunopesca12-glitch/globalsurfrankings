@@ -33,7 +33,7 @@ export const ABOUT_COPY = {
     ],
     openTitle: "Open Execution",
     open: "The judging and ranking engine runs in the open. The code is public, and the documentation explains how judging works, how the ranking is calculated and how custody works.",
-    code: "Code on GitHub",
+    code: "GitHub",
     docs: "Documentation",
     rules: "Competition rules",
     privateLine:
@@ -52,7 +52,7 @@ export const ABOUT_COPY = {
     ],
     openTitle: "Open Execution",
     open: "O motor de julgamento e de ranking roda às claras. O código é público, e a documentação explica como funciona o julgamento, como o ranking é calculado e como funciona a custódia.",
-    code: "Código no GitHub",
+    code: "GitHub",
     docs: "Documentação",
     rules: "Regras da competição",
     privateLine:

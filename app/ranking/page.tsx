@@ -307,8 +307,9 @@ async function RankingOverview({
           {PRESEASON_STAGING_LABEL}
         </p>
       ) : null}
+      {/* Kai 09/12 12:32: three columns, the Global ranking first and highlighted; every modality stays reachable below. */}
       <div className="grid gap-4 md:grid-cols-3" data-testid="ranking-columns">
-        {boards.map((board) => {
+        {boards.slice(0, 3).map((board) => {
           const { top, mine } = topTen(cleanTag ? filterByHashtag(board.rows, cleanTag) : board.rows, viewer);
           return (
             <RankingColumn
@@ -326,6 +327,23 @@ async function RankingOverview({
           );
         })}
       </div>
+      <nav aria-label={locale === "pt" ? "Rankings por modalidade" : "Rankings by modality"} data-testid="ranking-modalities" className="border-t border-[#d9dde0] pt-5">
+        <h2 className="font-serif text-[24px] uppercase leading-tight">
+          {locale === "pt" ? "Rankings por modalidade" : "Rankings by modality"}
+        </h2>
+        <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+          {boards.slice(1).map((board) => (
+            <li key={board.slug}>
+              <a
+                href={`${base}?theme=${board.slug}&division=${edition.id}${cleanTag ? `&tag=${cleanTag}` : ""}`}
+                className="inline-flex min-h-11 items-center rounded-md border border-[#d9dde0] bg-white px-3 hover:border-[#3f6b00]"
+              >
+                {board.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

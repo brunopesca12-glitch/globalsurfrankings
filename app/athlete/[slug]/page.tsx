@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProfilePanel } from "@/components/owner/ProfilePanel";
 import { WavesPanel } from "@/components/owner/WavesPanel";
 import { ShareProfile } from "@/components/ShareProfile";
+import { DraftTag } from "@/components/DraftTag";
 import { athletePagePath, strongestModality, visitorWaves } from "@/lib/athlete-card";
 import { worldBoardHref } from "@/lib/board-link";
 import { THEMES, themeBySlug } from "@/lib/catalogue";
@@ -110,7 +111,10 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
           [pt ? "Ponto forte" : "Strongest", strongestName],
         ].map(([label, value]) => (
           <div key={label} className="rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] px-3 py-3">
-            <dt className="text-xs uppercase tracking-wider text-ink/55">{label}</dt>
+            <dt className="flex items-center gap-2 text-xs uppercase tracking-wider text-ink/55">
+              {label}
+              {label === "Strongest" || label === "Ponto forte" ? <DraftTag /> : null}
+            </dt>
             <dd className="mt-1 font-serif text-2xl" data-testid={label === "Strongest" || label === "Ponto forte" ? "athlete-strongest" : "athlete-points"}>
               {value}
             </dd>
