@@ -142,3 +142,20 @@ describe("download icon overlay on the envelope player (Kai 08/12 21:23)", () =>
     }
   });
 });
+
+describe("download text link next to the name on the watch page (Kai 09/12 10:28, item C)", () => {
+  const read = (path: string) => readFileSync(path, "utf8");
+  it("adds the #206-style link beside the modality line under the name, only when the envelope exists", () => {
+    const page = read("app/videos/[id]/page.tsx");
+    expect(page).toContain('data-testid="watch-download"');
+    expect(page).toContain("{playback.enveloped ? (");
+    expect(page).toContain("href={envelopedMediaHref(video.id, true)}");
+  });
+  it("keeps the #206 text links on Waves and Rankings and the overlay on all three", () => {
+    expect(read("app/lineup/page.tsx")).toContain('data-testid="lineup-download"');
+    expect(read("app/ranking/page.tsx")).toContain('data-testid="ranking-download"');
+    for (const f of ["app/videos/[id]/page.tsx", "app/lineup/page.tsx", "app/ranking/page.tsx"]) {
+      expect(read(f)).toContain("<EnvelopeDownload ");
+    }
+  });
+});

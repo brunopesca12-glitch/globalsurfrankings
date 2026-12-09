@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { LineupActions } from "@/components/LineupActions";
 import { WavePlayer } from "@/components/WavePlayer";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
-import { isEnvelopedPath, publicPlayback } from "@/lib/envelope";
+import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath, publicPlayback } from "@/lib/envelope";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
@@ -118,6 +118,19 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
             <h1 className="font-serif text-[26px] leading-tight">{video.athlete.displayName}</h1>
             <p className="text-sm text-[#59636a]">
               {titleName} · {division}
+              {playback.enveloped ? (
+                <>
+                  {" · "}
+                  <a
+                    href={envelopedMediaHref(video.id, true)}
+                    download={envelopeDownloadName(video.athlete.slug, video.id)}
+                    className="text-ocean underline"
+                    data-testid="watch-download"
+                  >
+                    {envelopeCopy(locale).download}
+                  </a>
+                </>
+              ) : null}
             </p>
           </div>
         </div>
