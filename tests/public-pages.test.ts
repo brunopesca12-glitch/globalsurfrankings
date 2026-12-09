@@ -309,7 +309,8 @@ describe("public audience pages", () => {
     expect(en).toContain("Surfer");
     expect(pt).toContain("Surfista");
     expect(pt).not.toContain(">Surfer<");
-    expect(en).toContain("GSR is the weekly world surfing ranking by video submission.");
+    expect(en).toContain("Wave by wave, </span><span class=\"block\">week by week. </span><span class=\"block\">The world of surfing, </span><span class=\"block\">ranking itself.");
+    expect(en).not.toContain("GSR is the weekly world surfing ranking by video submission.");
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");
     expect(en).toContain("Submit 1 wave");
