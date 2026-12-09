@@ -5,6 +5,7 @@ import { ageBand, saoPauloToday } from "@/lib/age";
 import { copy } from "@/lib/i18n";
 import { entryInOpenJudgingWeek, judgingHasClosed, judgingWeek, judgingWeekHasOpened, weekKey } from "@/lib/iso-week";
 import { entryVintage } from "@/lib/seasons";
+import { CREDIT_BALLOTS, creditBalance, type CreditBalance } from "@/lib/judging-credits";
 import type { College } from "@/lib/median";
 import { canJudgeEntry, contestKey, dutyStatusLine, resolveSeatedCollege } from "@/lib/tribunal";
 import type { Prisma, PrismaClient } from "@prisma/client";
@@ -13,6 +14,8 @@ type HoldDb = Prisma.TransactionClient | PrismaClient;
 
 /** Placements of other athletes' waves that release every wave sent in that competition week. */
 export const WEEKLY_DUTY = WEEKLY_PLACEMENTS;
+
+export { CREDIT_BALLOTS };
 
 /**
  * Shown when this surfer has no wave they are allowed to judge.
@@ -88,13 +91,22 @@ export function holdStateForWeek(placedInWeek: number, available: number): HoldS
   return { held: remaining > 0, remaining, waived: raw > 0 && remaining === 0 };
 }
 
-/** Sticky replay still passes a wave index. The duty is the same three placements for every wave in the week. */
-export function holdStateForWave(_index: number, placedInWeek: number, available: number): HoldState {
-  return holdStateForWeek(placedInWeek, available);
+/**
+ * Annual judging bank. Every CREDIT_BALLOTS sealed ballots in the year earn one submission credit,
+ * and each wave sent in that year spends one. The wave at `index` (0-based, oldest first within the
+ * year) is released once `placedInYear` reaches CREDIT_BALLOTS * (index + 1). The weekly
+ * "3 ballots in the same week" requirement no longer applies.
+ */
+export function judgmentsStillRequired(index: number, placedInYear: number): number {
+  return Math.max(0, CREDIT_BALLOTS * (Math.max(0, Math.floor(index)) + 1) - Math.max(0, Math.floor(placedInYear)));
 }
 
-export function judgmentsStillRequired(_index: number, placedInWeek: number): number {
-  return placementsStillRequired(placedInWeek);
+/** Sticky replay passes the wave's position in the year. The cap on judgeable waves still applies. */
+export function holdStateForWave(index: number, placedInYear: number, available: number): HoldState {
+  const raw = judgmentsStillRequired(index, placedInYear);
+  const pool = Number.isFinite(available) ? Math.max(0, Math.floor(available)) : raw;
+  const remaining = Math.min(raw, pool);
+  return { held: remaining > 0, remaining, waived: raw > 0 && remaining === 0 };
 }
 
 /** Page-level duty. A wave that is still held wins over the empty-pool sentence. */
@@ -363,6 +375,24 @@ export async function judgingDutyForUser(
   return summarizeDuty(states.values());
 }
 
+/**
+ * The annual judging bank for one surfer in the judging year of `now`.
+ * Balance = floor(counted sealed ballots in the year / 3) minus waves already sent in the year.
+ * Computed from existing rows: no stored counter, no schema field.
+ */
+export async function judgingCreditsForUser(
+  db: HoldDb,
+  userId: string,
+  now: Date = new Date(),
+): Promise<CreditBalance> {
+  const data = await loadStickyHoldData(db, [userId]);
+  const year = judgingWeek(now).isoYear;
+  return creditBalance({
+    sealed: data.sealedByYear.get(userId)?.get(year) ?? 0,
+    sent: data.sentByYear.get(userId)?.get(year) ?? 0,
+  });
+}
+
 export async function loadHeldSubmissionIds(db: HoldDb = prisma, userIds: readonly string[]): Promise<Set<string>> {
   const held = new Set<string>();
   if (userIds.length === 0) return held;
@@ -499,8 +529,22 @@ async function loadStickyHoldStates(
   db: HoldDb,
   userIds: readonly string[],
 ): Promise<Map<string, Map<string, HoldState>>> {
+  return (await loadStickyHoldData(db, userIds)).states;
+}
+
+type StickyHoldData = {
+  states: Map<string, Map<string, HoldState>>;
+  /** Distinct counted sealed ballots per user and judging year. */
+  sealedByYear: Map<string, Map<number, number>>;
+  /** Waves sent (SUBMITTED or PLACED) per user and competition year. */
+  sentByYear: Map<string, Map<number, number>>;
+};
+
+async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promise<StickyHoldData> {
   const states = new Map<string, Map<string, HoldState>>();
-  if (userIds.length === 0) return states;
+  const sealedByYear = new Map<string, Map<number, number>>();
+  const sentByYear = new Map<string, Map<number, number>>();
+  if (userIds.length === 0) return { states, sealedByYear, sentByYear };
 
   const season = await db.season.findUnique({
     where: { vintage: entryVintage(saoPauloToday()) },
@@ -585,7 +629,7 @@ async function loadStickyHoldStates(
       id: wave.id,
       createdAt: wave.createdAt.getTime(),
       contest: contestKey(wave),
-      week: weekKey(wave.isoYear, wave.isoWeek),
+      week: String(wave.isoYear),
     });
     wavesByUser.set(wave.athlete.userId, list);
   }
@@ -605,7 +649,7 @@ async function loadStickyHoldStates(
     list.push({
       entryId: ballot.entryId,
       sealedAt: ballot.sealedAt?.getTime() ?? 0,
-      week: weekKey(stamped.isoYear, stamped.isoWeek),
+      week: String(stamped.isoYear),
       contest: contestKey(ballot.entry),
       athleteId: ballot.entry.athleteId,
       drawn: ballot.isoYear === ballot.entry.isoYear && ballot.isoWeek === ballot.entry.isoWeek,
@@ -635,14 +679,27 @@ async function loadStickyHoldStates(
           forbidden,
         }),
     }));
-    const byWeek = new Map<string, StickyWave[]>();
+    // Annual bank: one group per competition year, not per week.
+    const byYear = new Map<string, StickyWave[]>();
     for (const wave of ownWaves) {
-      const list = byWeek.get(wave.week) ?? [];
+      const list = byYear.get(wave.week) ?? [];
       list.push(wave);
-      byWeek.set(wave.week, list);
+      byYear.set(wave.week, list);
     }
     const merged = new Map<string, HoldState>();
-    for (const [key, weekWaves] of byWeek) {
+    const sent = new Map<number, number>();
+    for (const [key, yearWaves] of byYear) sent.set(Number(key), yearWaves.length);
+    sentByYear.set(user.id, sent);
+    const sealedYears = new Map<number, Set<string>>();
+    for (const seal of seals) {
+      if (seal.counts === false) continue;
+      const year = Number(seal.week);
+      const ids = sealedYears.get(year) ?? new Set<string>();
+      ids.add(seal.entryId);
+      sealedYears.set(year, ids);
+    }
+    sealedByYear.set(user.id, new Map([...sealedYears].map(([year, ids]) => [year, ids.size])));
+    for (const [key, weekWaves] of byYear) {
       const part = resolveStickyHolds({
         ownWaves: weekWaves,
         ownContests: contestsByUser.get(user.id) ?? [],
@@ -654,7 +711,7 @@ async function loadStickyHoldStates(
     }
     states.set(user.id, merged);
   }
-  return states;
+  return { states, sealedByYear, sentByYear };
 }
 
 function canBeGivenABallot(

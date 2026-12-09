@@ -83,6 +83,13 @@ vi.mock("@/lib/judge-queue", () => ({
   ensureWeeklyQueue: async () => ({ dutyRemaining: 0, dutyWaived: false, open: 0 }),
 }));
 
+vi.mock("@/lib/entry-hold", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/entry-hold")>()),
+  judgingCreditsForUser: async () => ({
+    sealed: 0, earned: 0, spent: 0, available: 0, owed: 0, toNext: 3, needForNewWave: 3,
+  }),
+}));
+
 import ProfilePage from "@/app/profile/page";
 
 const signedIn = { user: { id: "user-1", role: "ATHLETE" as const } };

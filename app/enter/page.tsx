@@ -12,7 +12,9 @@ import { themesFor } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
-import { shownJudgeCount } from "@/lib/entry-hold";
+import { judgingCreditsForUser, shownJudgeCount } from "@/lib/entry-hold";
+import { creditSubmitNotice } from "@/lib/judging-credits";
+import { appNow } from "@/lib/qa-clock";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { submissionClose, submissionWeek, weekKey } from "@/lib/iso-week";
 import { themeIsOpen } from "@/lib/entry-rules";
@@ -66,6 +68,7 @@ export default async function EnterPage(props: {
       oceanOnly: theme.oceanOnly,
     }));
   const queue = await ensureWeeklyQueue(session.user.id);
+  const credits = await judgingCreditsForUser(prisma, session.user.id, appNow());
   const week = submissionWeek(now);
   const used = await prisma.entry.findMany({
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
@@ -109,6 +112,9 @@ export default async function EnterPage(props: {
           </li>
         ))}
       </ul>
+      <p className="mt-3 border border-line bg-white px-3 py-2 text-sm" data-testid="credit-notice" role="status">
+        {creditSubmitNotice(credits, locale)}
+      </p>
       <details className="mt-3 text-sm text-ink/75">
         <summary className="cursor-pointer text-ink">{t.details}</summary>
         <p className="mt-2">

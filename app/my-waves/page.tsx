@@ -10,7 +10,8 @@ import { getAthleteByUser, getSeasonRankings, pointsForAthlete } from "@/lib/dat
 import { environmentLabel, formatPoints, publishedWavePoints, shownPlace } from "@/lib/format";
 import { entryWeekLabel } from "@/lib/season-clock";
 import { judgingHasClosed } from "@/lib/iso-week";
-import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingDutyLine, judgingHoldByEntry, judgingHoldHref, waveDutyCounter } from "@/lib/entry-hold";
+import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingCreditsForUser, judgingDutyLine, judgingHoldByEntry, judgingHoldHref, waveDutyCounter } from "@/lib/entry-hold";
+import { creditLine } from "@/lib/judging-credits";
 import { appNow } from "@/lib/qa-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
@@ -39,9 +40,10 @@ export default async function MyEntriesPage() {
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
   const t = copy(locale);
-  const [judgingHolds, queue] = await Promise.all([
+  const [judgingHolds, queue, credits] = await Promise.all([
     judgingHoldByEntry(prisma, session.user.id),
     ensureWeeklyQueue(session.user.id),
+    judgingCreditsForUser(prisma, session.user.id, appNow()),
   ]);
   const hasWave = hasEntryThisWeek(athlete.entries);
   const count =
@@ -66,6 +68,9 @@ export default async function MyEntriesPage() {
       <p className="mt-3 text-sm text-ink/60">{locale === "pt" ? SEASON_POINTS_NOTE_PT : SEASON_POINTS_NOTE}</p>
       <p className="mt-3 text-sm">
         {judgingDutyLine({ remaining: queue.dutyRemaining, waived: queue.dutyWaived, hasWave, sealed: queue.sealed, entries: athlete.entries, now: appNow() }, locale)}
+      </p>
+      <p className="mt-2 text-sm" data-testid="credit-balance">
+        {creditLine(credits, locale)}
       </p>
       <p className="mt-3">
         <Link href={keepPtPath("/enter", locale)} className="text-ocean">
