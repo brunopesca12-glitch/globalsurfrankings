@@ -92,7 +92,8 @@ export async function Header() {
       <header className="sticky top-0 z-40 border-b border-[#d9dde0] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-10 md:py-5">
           <LocaleHref href="/" className="inline-flex min-h-11 items-center">
-            <span className="gsr-logo font-serif text-[30px] leading-none md:text-[32px]">GSR</span>
+            {/* Bruno 09/12 16:05–16:06 (lote item 6): the header spells the name out, EN and PT. */}
+            <span className="gsr-logo whitespace-nowrap font-serif text-[20px] leading-none md:text-[28px]" data-testid="header-brand">Global Surf Rankings</span>
           </LocaleHref>
           <nav className="hidden items-center gap-1 md:flex" aria-label={primaryLabel}>
             {HEADER_LINKS.map((link) => (
