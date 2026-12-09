@@ -18,7 +18,6 @@ import { editionLine } from "@/lib/panel";
 import { formatPoints } from "@/lib/format";
 import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { RankingColumn } from "@/components/RankingColumn";
-import { auth } from "@/lib/auth";
 import { getAthleteByUser } from "@/lib/data";
 import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
 import { normalizeHashtag } from "@/lib/leaderboard";
@@ -219,6 +218,8 @@ export default async function RankingPage({
 
 async function viewerAthleteId(): Promise<string | null> {
   try {
+    // Loaded on demand: the full-ranking view never needs the session (and its tests run without next/server).
+    const { auth } = await import("@/lib/auth");
     const session = await auth();
     if (!session?.user?.id) return null;
     return (await getAthleteByUser(session.user.id))?.id ?? null;
