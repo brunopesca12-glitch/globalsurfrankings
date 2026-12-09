@@ -34,7 +34,7 @@ export function NavLink({
         : match === "judge"
           ? path === "/judge" || path.startsWith("/judge/")
           : match === "about"
-            ? path === "/about"
+            ? path === "/how-it-works"
             : path === "/profile" ||
               path === "/my-waves" ||
               path.startsWith("/account") ||

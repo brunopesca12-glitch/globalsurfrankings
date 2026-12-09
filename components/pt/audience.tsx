@@ -1,6 +1,7 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
 import Link from "next/link";
 import { SponsorsPitch } from "@/components/SponsorsPitch";
+import { AboutManifesto } from "@/components/AboutManifesto";
 import type { SponsorSample } from "@/lib/sponsor-samples";
 import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
@@ -528,7 +529,7 @@ export function PtFaq() {
   );
 }
 
-export function PtAbout() {
+export function PtHowItWorks() {
   const weeks = mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn);
   return (
     <article>
@@ -616,4 +617,9 @@ export function PtAbout() {
       </section>
     </article>
   );
+}
+
+/** /pt/about is the short manifesto (Bruno 09/12 10:16–10:18). */
+export function PtAbout() {
+  return <AboutManifesto locale="pt" />;
 }

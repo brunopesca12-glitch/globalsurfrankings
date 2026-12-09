@@ -3,7 +3,7 @@ import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { readMinimumAge } from "@/lib/min-age";
 import { controllerLabel } from "@/lib/public-site";
 
-export { PtAbout, PtFaq, PtHome, PtJudges, PtRules, PtSponsors, PtSurfers } from "@/components/pt/audience";
+export { PtAbout, PtFaq, PtHome, PtHowItWorks, PtJudges, PtRules, PtSponsors, PtSurfers } from "@/components/pt/audience";
 
 const draft = "Minuta — em revisão jurídica; versão final antes do lançamento";
 const camera = "Exigimos o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda.";

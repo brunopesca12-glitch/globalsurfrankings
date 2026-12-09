@@ -202,7 +202,7 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
-    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/lineup", "/judge", "/about"]);
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/lineup", "/judge", "/how-it-works"]);
     expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Submissions", "Judge", "How It Works"]);
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain("t.submitWave");
@@ -359,8 +359,9 @@ describe("public audience pages", () => {
     expect(rules).toContain("Friday at 23:59 UTC−03");
     expect(rules.replace(/\s+/g, " ")).toContain("Champions are crowned after 31 October 2027.");
     expect(rules).not.toContain("the season ends 31 October 2027");
-    expect(readFileSync("app/about/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
-    expect(readFileSync("app/about/page.tsx", "utf8")).not.toContain("crowned");
+    // Bruno/Kai 09/12 10:20: the explanatory page moved from /about to /how-it-works.
+    expect(readFileSync("app/how-it-works/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
+    expect(readFileSync("app/how-it-works/page.tsx", "utf8")).not.toContain("crowned");
     expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
     expect(judges).toContain("Sunday 23:59 UTC−03");
     expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
@@ -481,7 +482,7 @@ describe("public audience pages", () => {
     for (const page of [sponsors, surfers, judges, faq]) {
       expect(withoutPaidIdentity(page)).not.toMatch(PRIZE_WORD);
     }
-    const about = readFileSync("app/about/page.tsx", "utf8");
+    const about = readFileSync("app/how-it-works/page.tsx", "utf8");
     const rules = readFileSync("app/rules/page.tsx", "utf8");
     expect(about).toContain("Season points open on ${longDate(SEASON_ONE.startsOn)}");
     expect(about).not.toContain("what a surfer can see today");

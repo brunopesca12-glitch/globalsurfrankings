@@ -4,6 +4,7 @@ export type Locale = "en" | "pt";
 export const LOCALE_PATHS = [
   "/",
   "/about",
+  "/how-it-works",
   "/rules",
   "/constitution",
   "/terms",
