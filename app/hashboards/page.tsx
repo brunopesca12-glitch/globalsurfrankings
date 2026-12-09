@@ -3,22 +3,37 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
-import { getAthleteByUser, getHashtagBoard, getSeasonRankings, listHashtags } from "@/lib/data";
+import { getAthleteByUser, getHashtagBoard, getSeasonRankings, listHashtagCounts } from "@/lib/data";
+import { prisma } from "@/lib/db";
 import { RankingColumn } from "@/components/RankingColumn";
+import { SubrankingsBuilder } from "@/components/SubrankingsBuilder";
 import { tagRows } from "@/lib/tag-rows";
 import { topTen, worldRanking } from "@/lib/ranking-columns";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { subRankingCopy } from "@/lib/sub-ranking-copy";
+import type { SubRankingColumn } from "@/lib/subranking-columns";
+import { cleanPicks, popularSubRankings } from "@/lib/subranking-picks";
 
 export const metadata: Metadata = { title: "Sub-rankings" };
 
+/**
+ * Sub-rankings (lote 09/12 19:55 item 1; Bruno 13:15, 13:16, 16:00–16:03).
+ * The page keeps everything it already had (your sub-rankings with the Season World Ranking first,
+ * all sub-rankings, the explanation) and adds on top the builder: type a name, pick from the suggestions
+ * (case and accent insensitive), each pick becomes a Rankings column on the right, the strip scrolls
+ * sideways. Signed-in picks live in the account (SubRankingPick); visitor picks in localStorage, merged
+ * into the account on sign-in. With no own tag and no pick, the most popular sub-rankings show with
+ * their participant counts. The explanation ("Your tags" and the lead) sits at the end of the page.
+ */
 export default async function HashboardsPage() {
   const locale = await getLocale();
   const copy = subRankingCopy(locale);
-  const session = await auth();
-  const athlete = session?.user ? await getAthleteByUser(session.user.id) : null;
-  const tags = await listHashtags();
+  const session = await auth().catch(() => null);
+  const userId = session?.user?.id ?? null;
+  const athlete = userId ? await getAthleteByUser(userId).catch(() => null) : null;
+  const counts = await listHashtagCounts();
+  const tags = counts.map((item) => item.tag).sort();
   const category = athlete ? categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!) : null;
   const world = athlete && category ? worldRanking(await getSeasonRankings().catch(() => new Map()), category, athlete.sex) : [];
   const yours = athlete && category
@@ -30,14 +45,55 @@ export default async function HashboardsPage() {
       )
     : [];
 
+  // Builder columns: the viewer's own division, else Men's Open for visitors (same default as /ranking).
+  const columnCategory = category ?? "OPEN";
+  const columnSex = athlete?.sex ?? "M";
+  const columns: Record<string, SubRankingColumn> = Object.fromEntries(
+    await Promise.all(
+      tags.map(async (tag) => {
+        const rows = tagRows(await getHashtagBoard(tag, columnCategory, columnSex).catch(() => null), athlete?.id ?? null);
+        const top = rows.slice(0, 10);
+        const mine = top.some((row) => row.me) ? null : (rows.find((row) => row.me) ?? null);
+        const column: SubRankingColumn = {
+          tag,
+          subtitle: CATEGORY_LABEL[columnCategory],
+          rows: top,
+          mine,
+          seeHref: `/hashboards/${tag}?category=${columnCategory}&sex=${columnSex}`,
+        };
+        return [tag, column] as const;
+      }),
+    ),
+  );
+  let accountPicks: string[] = [];
+  if (userId) {
+    const row = await prisma.subRankingPick.findUnique({ where: { userId } }).catch(() => null);
+    accountPicks = cleanPicks(tags, row?.tags ?? []);
+  }
+
   return (
-    <div className="mx-auto max-w-[1100px] px-4 py-12 md:px-10">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">{copy.kicker}</p>
-      <h1 className="mt-2 font-serif text-5xl">{copy.listTitle}</h1>
-      <p className="mt-4 max-w-2xl text-ink/80">{copy.lead}</p>
+    <div className="mx-auto max-w-[1100px] space-y-5 px-4 py-6 md:px-10 md:pb-16">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{copy.listTitle}</h1>
+          <p className="mt-1 text-[13px] text-[#59636a]">
+            {locale === "pt" ? "Seus sub-rankings lado a lado · top 10 de cada" : "Your sub-rankings side by side · top 10 of each"}
+          </p>
+        </div>
+      </div>
+
+      <SubrankingsBuilder
+        locale={locale}
+        allTags={tags}
+        columns={columns}
+        signedIn={Boolean(userId)}
+        accountPicks={accountPicks}
+        ownTags={athlete?.hashtags ?? []}
+        popular={popularSubRankings(counts)}
+      />
 
       {athlete && category ? (
-        <section className="mt-10">
+        <section className="pt-5" data-testid="subranking-yours">
           <h2 className="font-serif text-3xl">{copy.yoursHeading}</h2>
           <p className="mt-2 text-sm text-ink/60">
             {CATEGORY_LABEL[category]}
@@ -76,7 +132,7 @@ export default async function HashboardsPage() {
               return (
                 <RankingColumn
                   key={tag}
-                  testId={`subranking-column-${tag}`}
+                  testId={`subranking-column-own-${tag}`}
                   title={`#${tag}`}
                   subtitle={rows.some((row) => row.me) ? `${CATEGORY_LABEL[category]} · ${rows.length}` : copy.notOnYet}
                   rows={top}
@@ -90,7 +146,7 @@ export default async function HashboardsPage() {
           </div>
         </section>
       ) : (
-        <p className="mt-6 text-sm text-ink/70">
+        <p className="pt-2 text-sm text-ink/70">
           <Link href="/sign-in" className="text-ocean">
             {copy.signIn}
           </Link>{" "}
@@ -106,7 +162,7 @@ export default async function HashboardsPage() {
         </p>
       )}
 
-      <section className="mt-12">
+      <section className="pt-7" data-testid="subranking-all">
         <h2 className="font-serif text-3xl">{copy.allHeading}</h2>
         {tags.length === 0 ? (
           <p className="mt-3 text-sm text-ink/60">No hashtags on the circuit yet.</p>
@@ -119,6 +175,12 @@ export default async function HashboardsPage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Bruno 09/12 16:01 + 16:03: the explanation moves to the end; the sub-rankings themselves are on top. */}
+      <section className="border-t border-line pt-8" data-testid="subranking-explainer">
+        <p className="text-xs uppercase tracking-[0.22em] text-gold">{copy.kicker}</p>
+        <p className="mt-3 max-w-2xl text-ink/80">{copy.lead}</p>
       </section>
     </div>
   );

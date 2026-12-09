@@ -120,6 +120,7 @@ model User {
   guardian         Guardian?
   guardianConsents GuardianConsent[]
   guardianTokens   GuardianToken[]
+  subRankingPick   SubRankingPick?
   minorVideoAccess JudgeMinorVideoAccess[]
 }
 
@@ -803,4 +804,13 @@ model WeekRoot {
   chainTx     String?
 
   @@unique([isoYear, isoWeek])
+}
+
+/// Subrankings page (Kai 09/12 13:15): the sub-rankings a signed-in user picked, in the order added
+/// (each new one on the right). Visitors keep theirs in localStorage until they sign in.
+model SubRankingPick {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags      String[] @default([])
+  updatedAt DateTime @updatedAt
 }

@@ -106,3 +106,13 @@ body {
   .gsr-sc-finger { opacity: 0; }
   .gsr-sc-step-4 { background: #c8ff3d; color: #0b0d0e; }
 }
+
+/* Sub-rankings builder (lote 09/12 item 1): a column or a popular chip rises in when it appears. */
+.gsr-col-in { animation: gsr-col-in 320ms ease-out both; }
+@keyframes gsr-col-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsr-col-in { animation: none; }
+}
