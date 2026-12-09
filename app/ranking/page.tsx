@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { WaveClip } from "@/components/WaveClip";
+import { EnvelopeDownload } from "@/components/EnvelopeDownload";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip, ViewSwitch } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
@@ -140,6 +141,7 @@ export default async function RankingPage({
                       src={playback.src ?? `/media/entries/${row.clipEntryId}`}
                       surfPoster={playback.posterFrame}
                     />
+                    {playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId} slug={row.slug} locale={locale} /> : null}
                   </span>
                 ) : (
                   <span className="aspect-video w-[124px] shrink-0 rounded-md bg-[#d9dde0] md:w-[220px]" />

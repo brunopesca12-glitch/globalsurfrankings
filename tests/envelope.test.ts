@@ -117,3 +117,28 @@ describe("platform playback of the envelope skips the opening and closing cards"
     expect(skipEnvelopeCards(16.5, 18)).toBeNull();
   });
 });
+
+describe("download icon overlay on the envelope player (Kai 08/12 21:23)", () => {
+  const read = (path: string) => readFileSync(path, "utf8");
+  it("downloads the enveloped copy through the existing enveloped route", () => {
+    const overlay = read("components/EnvelopeDownload.tsx");
+    expect(overlay).toContain("href={envelopedMediaHref(entryId, true)}");
+    expect(overlay).toContain('data-testid="envelope-download"');
+    expect(envelopedMediaHref("abc", true)).toBe("/media/entries/abc/enveloped?download=1");
+  });
+  it("sits bottom-left next to the lower third, above the native control bar", () => {
+    const overlay = read("components/EnvelopeDownload.tsx");
+    expect(overlay).toContain("bottom-[9%]");
+    expect(overlay).toContain("left-[29%]");
+  });
+  it("is on the watch page, Waves and Rankings, only when the envelope exists", () => {
+    expect(read("app/videos/[id]/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={video.id}");
+    expect(read("app/lineup/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={entry.id}");
+    expect(read("app/ranking/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId}");
+  });
+  it("is not on the judging screen", () => {
+    for (const file of ["components/PlaceBoard.tsx", "components/StackFeed.tsx", "app/judge/ballot/page.tsx"]) {
+      expect(read(file)).not.toContain("EnvelopeDownload");
+    }
+  });
+});

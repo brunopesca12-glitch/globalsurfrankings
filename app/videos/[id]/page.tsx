@@ -5,6 +5,7 @@ import { FlagWave } from "@/components/FlagWave";
 import { Icon } from "@/components/icons";
 import { LineupActions } from "@/components/LineupActions";
 import { WavePlayer } from "@/components/WavePlayer";
+import { EnvelopeDownload } from "@/components/EnvelopeDownload";
 import { isEnvelopedPath, publicPlayback } from "@/lib/envelope";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
@@ -106,6 +107,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
       </Link>
       <div className={`relative overflow-hidden rounded-[14px]`}>
         <WavePlayer url={playback.src ?? video.videoUrl} title={title} surfPoster={playback.posterFrame} />
+        {playback.enveloped ? <EnvelopeDownload entryId={video.id} slug={video.athlete.slug} locale={locale} /> : null}
       </div>
       <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">

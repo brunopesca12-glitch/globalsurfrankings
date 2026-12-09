@@ -10,6 +10,7 @@ import { Icon, PlayGlyph } from "@/components/icons";
 import { BoardName } from "@/components/BoardName";
 import { LineupActions } from "@/components/LineupActions";
 import { WaveClip } from "@/components/WaveClip";
+import { EnvelopeDownload } from "@/components/EnvelopeDownload";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip, illustrativeLabel, ViewSwitch } from "@/components/light-ui";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -211,6 +212,7 @@ export default async function LineupPage({
             return (
               <article key={entry.id}>
                 {access.publicVideo ? (
+                  <div className="relative">
                   <Link href={`/videos/${entry.id}`} className={`relative block aspect-video overflow-hidden rounded-xl bg-[#0b0d0e]`}>
                     {src ? (
                       <WaveClip
@@ -224,6 +226,8 @@ export default async function LineupPage({
                       <PlayGlyph className="h-5 w-5" />
                     </span>
                   </Link>
+                  {playback.enveloped ? <EnvelopeDownload entryId={entry.id} slug={entry.athlete.slug} locale={locale} /> : null}
+                  </div>
                 ) : (
                   <div className="relative flex aspect-video items-end rounded-xl bg-[#d9dde0] p-3 text-sm text-[#59636a]">{t.noPublicVideo}</div>
                 )}
