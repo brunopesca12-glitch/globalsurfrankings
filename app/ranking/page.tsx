@@ -17,6 +17,11 @@ import { keepPtPath } from "@/lib/locale-path";
 import { editionLine } from "@/lib/panel";
 import { formatPoints } from "@/lib/format";
 import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
+import { RankingColumn } from "@/components/RankingColumn";
+import { auth } from "@/lib/auth";
+import { getAthleteByUser } from "@/lib/data";
+import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
+import { normalizeHashtag } from "@/lib/leaderboard";
 
 export const metadata: Metadata = { title: "Rankings" };
 
@@ -51,16 +56,33 @@ function sorted(rows: Iterable<RankingRow> | undefined): RankingRow[] {
 export default async function RankingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; division?: string }>;
+  searchParams: Promise<{ theme?: string; division?: string; tag?: string }>;
 }) {
   const [editions, locale, query] = await Promise.all([rankings(), getLocale(), searchParams]);
   const t = copy(locale);
-  const theme = THEMES.some((item) => item.slug === query.theme) ? query.theme! : THEMES[0]!.slug;
   const division = EDITIONS.some((item) => item.id === query.division) ? query.division! : EDITIONS[0]!.id;
   const edition = EDITIONS.find((item) => item.id === division) ?? EDITIONS[0]!;
-  const themeName = (locale === "pt" ? THEMES.find((item) => item.slug === theme)?.namePt : THEMES.find((item) => item.slug === theme)?.name) ?? theme;
   const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
-  const rows = sorted(editions.get(`${theme}:${edition.category}:${edition.sex}`)?.values());
+  const world = worldRanking(editions, edition.category, edition.sex);
+  const worldName = locale === "pt" ? "Ranking Mundial da Temporada" : "Season World Ranking";
+  if (!query.theme) {
+    return (
+      <RankingOverview
+        locale={locale}
+        editions={editions}
+        division={division}
+        tag={query.tag ?? ""}
+        worldName={worldName}
+        title={t.rankings}
+      />
+    );
+  }
+  const isWorld = query.theme === WORLD_BOARD;
+  const theme = isWorld ? WORLD_BOARD : THEMES.some((item) => item.slug === query.theme) ? query.theme! : THEMES[0]!.slug;
+  const themeName = isWorld
+    ? worldName
+    : ((locale === "pt" ? THEMES.find((item) => item.slug === theme)?.namePt : THEMES.find((item) => item.slug === theme)?.name) ?? theme);
+  const rows = isWorld ? world : sorted(editions.get(`${theme}:${edition.category}:${edition.sex}`)?.values());
   const example = rows.length === 0;
   const withEnvelope = await envelopedIds(rows.flatMap((row) => (row.clipEntryId ? [row.clipEntryId] : [])));
   const base = keepPtPath("/ranking", locale);
@@ -76,6 +98,9 @@ export default async function RankingPage({
         <ViewSwitch locale={locale} active="ranking" />
       </div>
       <div className="flex gap-2 overflow-x-auto">
+        <FilterChip href={href(WORLD_BOARD, division)} on={isWorld}>
+          {worldName}
+        </FilterChip>
         {THEMES.map((item) => (
           <FilterChip key={item.slug} href={href(item.slug, division)} on={item.slug === theme}>
             {locale === "pt" ? item.namePt : item.name}
@@ -188,6 +213,116 @@ export default async function RankingPage({
           {rows.length === 1 ? t.oneEntry : `${rows.length} ${t.entries}`}
         </p>
       )}
+    </div>
+  );
+}
+
+async function viewerAthleteId(): Promise<string | null> {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) return null;
+    return (await getAthleteByUser(session.user.id))?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Rankings overview (Bruno 08/12 22:49 + 09/12 10:02): rankings of different boards side by side,
+ * three per row, top ten each, name and points only, the Season World Ranking always first and
+ * highlighted. Each column links to its full ranking, where the clips and the envelope play.
+ */
+async function RankingOverview({
+  locale,
+  editions,
+  division,
+  tag,
+  worldName,
+  title,
+}: {
+  locale: "en" | "pt";
+  editions: Map<string, Map<string, RankingRow>>;
+  division: string;
+  tag: string;
+  worldName: string;
+  title: string;
+}) {
+  const edition = EDITIONS.find((item) => item.id === division) ?? EDITIONS[0]!;
+  const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
+  const base = keepPtPath("/ranking", locale);
+  const viewer = await viewerAthleteId();
+  const cleanTag = normalizeHashtag(tag);
+  const boards = [
+    { slug: WORLD_BOARD, name: worldName, rows: worldRanking(editions, edition.category, edition.sex) },
+    ...THEMES.map((theme) => ({
+      slug: theme.slug,
+      name: locale === "pt" ? theme.namePt : theme.name,
+      rows: sorted(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values()),
+    })),
+  ];
+  const see = locale === "pt" ? "Ver ranking completo" : "See full ranking";
+  const empty = locale === "pt" ? "Ninguém pontuou ainda." : "No points yet.";
+  return (
+    <div className="mx-auto max-w-[1100px] space-y-5 px-4 py-6 md:px-10 md:pb-16">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{title}</h1>
+          <p className="mt-1 text-[13px] text-[#59636a]">
+            {locale === "pt" ? "Rankings lado a lado · top 10 de cada" : "Rankings side by side · top 10 of each"}
+          </p>
+        </div>
+        <ViewSwitch locale={locale} active="ranking" />
+      </div>
+      <div className="flex gap-1 overflow-x-auto text-sm">
+        {EDITIONS.map((item) => (
+          <FilterChip key={item.id} href={`${base}?division=${item.id}${cleanTag ? `&tag=${cleanTag}` : ""}`} on={item.id === edition.id}>
+            {shownEdition(editionLine(item.category, item.sex), locale)}
+          </FilterChip>
+        ))}
+      </div>
+      <form method="get" action={base} className="flex flex-wrap items-center gap-2" data-testid="ranking-hashtag-form">
+        <input type="hidden" name="division" value={edition.id} />
+        <label className="sr-only" htmlFor="ranking-tag">Hashtag</label>
+        <input
+          id="ranking-tag"
+          name="tag"
+          defaultValue={cleanTag ? `#${cleanTag}` : ""}
+          placeholder={locale === "pt" ? "#sua hashtag" : "#your hashtag"}
+          className="min-h-11 w-56 rounded-md border border-[#d9dde0] bg-white px-3 text-sm"
+        />
+        <button type="submit" className="min-h-11 rounded-md border border-[#0b0d0e] bg-[#c8ff3d] px-4 text-sm font-semibold">
+          {locale === "pt" ? "Filtrar" : "Filter"}
+        </button>
+        {cleanTag ? (
+          <a href={`${base}?division=${edition.id}`} className="text-sm text-[#3f6b00] underline">
+            {locale === "pt" ? "Limpar" : "Clear"}
+          </a>
+        ) : null}
+      </form>
+      {showPreseasonRanking() ? (
+        <p data-testid="staging-season-label" className="inline-block rounded bg-[#fff4d6] px-2.5 py-1 text-[13px] font-medium text-[#6b4e00]">
+          {PRESEASON_STAGING_LABEL}
+        </p>
+      ) : null}
+      <div className="grid gap-4 md:grid-cols-3" data-testid="ranking-columns">
+        {boards.map((board) => {
+          const { top, mine } = topTen(cleanTag ? filterByHashtag(board.rows, cleanTag) : board.rows, viewer);
+          return (
+            <RankingColumn
+              key={board.slug}
+              testId={`ranking-column-${board.slug}`}
+              title={board.name}
+              subtitle={cleanTag ? `${divisionName} · #${cleanTag}` : divisionName}
+              rows={top}
+              mine={mine}
+              highlight={board.slug === WORLD_BOARD}
+              seeHref={`${base}?theme=${board.slug}&division=${edition.id}`}
+              seeLabel={see}
+              emptyLabel={empty}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

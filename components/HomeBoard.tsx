@@ -15,6 +15,7 @@ import { editionLine } from "@/lib/panel";
 import { SEASON_ONE } from "@/lib/seasons";
 import { seasonStatus } from "@/lib/season-status";
 import { fiveRows } from "@/lib/top-five";
+import { WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
 
 const MONTHS = [
   "January",
@@ -52,11 +53,19 @@ export function HomeBoard({
   const featured = EDITIONS[0]!;
   const submitHref = waveSubmitHref(locale, signedIn);
   const division = shownEdition(editionLine(featured.category, featured.sex), locale);
-  const boards = THEMES.map((theme) => ({
-    slug: theme.slug,
-    name: locale === "pt" ? theme.namePt : theme.name,
-    rows: fiveRows(editions.get(`${theme.slug}:${featured.category}:${featured.sex}`)?.values()),
-  }));
+  // Bruno 09/12 10:02: the default is the consolidated Season World Ranking; modalities are tabs.
+  const boards = [
+    {
+      slug: WORLD_BOARD,
+      name: locale === "pt" ? "Mundial" : "World",
+      rows: fiveRows(worldRanking(editions, featured.category, featured.sex)),
+    },
+    ...THEMES.map((theme) => ({
+      slug: theme.slug,
+      name: locale === "pt" ? theme.namePt : theme.name,
+      rows: fiveRows(editions.get(`${theme.slug}:${featured.category}:${featured.sex}`)?.values()),
+    })),
+  ];
   const steps = [
     { icon: "video" as const, step: "1", label: t.stepSubmit },
     { icon: "scale" as const, step: "2", label: t.stepJudgeThree },

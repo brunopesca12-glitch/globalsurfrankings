@@ -53,8 +53,8 @@ describe("home ranking tabs", () => {
     const en = html(createElement(HomeBoard, { locale: "en", signedIn: false, editions: new Map() }));
     const pt = html(createElement(HomeBoard, { locale: "pt", signedIn: false, editions: new Map() }));
     const ptDate = seasonStatus(new Date(), "pt").date;
-    expect(tabs(en)).toBe(THEMES.length);
-    expect(tabs(pt)).toBe(THEMES.length);
+    expect(tabs(en)).toBe(THEMES.length + 1);
+    expect(tabs(pt)).toBe(THEMES.length + 1);
     expect(en).toContain("Example layout. No real data yet.");
     expect(en).toContain("Surfer");
     expect(en).toContain("Season One opens on January 1, 2027.");
@@ -83,7 +83,7 @@ describe("home ranking tabs", () => {
         editions: editions({ "best-tube": "Kai Tubo" }),
       }),
     );
-    expect(tabs(en)).toBe(THEMES.length);
+    expect(tabs(en)).toBe(THEMES.length + 1);
     expect(en).toContain("Best Tube");
     expect(en).toContain("Kai Tube");
     expect(en).not.toContain("Example layout. No real data yet.");
@@ -95,7 +95,7 @@ describe("home ranking tabs", () => {
     expect(en).not.toContain("Kai Tubo");
   });
 
-  it("renders the selected modality's surfer and leaves the other result on its tab", () => {
+  it("opens on the Season World Ranking, which adds every modality (Bruno 09/12 10:02)", () => {
     const page = html(
       createElement(HomeBoard, {
         locale: "en",
@@ -103,11 +103,13 @@ describe("home ranking tabs", () => {
         editions: editions({ "best-tube": "Kai Tube", "wave-pool": "Kai Pool" }),
       }),
     );
-    expect(tabs(page)).toBe(THEMES.length);
+    expect(tabs(page)).toBe(THEMES.length + 1);
     expect(page).toContain("Best Tube");
     expect(page).toContain("Pool Ride");
     expect(page).toContain("Kai Tube");
-    expect(page).not.toContain("Kai Pool");
+    expect(page).toContain("Kai Pool");
+    expect(page).toContain("Season World Ranking");
+    expect(page).toMatch(/aria-selected="true"[^>]*>World</);
     expect(page).toContain("Season One opens on January 1, 2027.");
   });
 });
