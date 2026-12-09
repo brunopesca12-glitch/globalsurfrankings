@@ -16,15 +16,40 @@ async function expectDownload(page: Page, testId: string) {
   // Not covered: the element at the button's center is the button itself (iOS native controls sit over the video).
   const hit = await link.evaluate((a) => {
     const r = a.getBoundingClientRect();
-    const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return t === a || a.contains(t) ? "self" : t ? t.tagName : "none";
+    // A text link that wraps on two lines has a bounding box whose center falls between the lines;
+    // test the center of each line box instead.
+    const boxes = [...a.getClientRects()];
+    const hits = (boxes.length ? boxes : [r]).map((q) => {
+      const t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      return t === a || a.contains(t) ? "self" : t ? t.tagName : "none";
+    });
+    return hits.every((h) => h === "self") ? "self" : hits.join(",");
   });
   expect(hit).toBe("self");
   const href = await link.getAttribute("href");
   expect(href).toMatch(/^\/media\/entries\/[a-z0-9]+\/enveloped\?download=1$/);
-  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), link.click()]);
-  expect(download.suggestedFilename()).toMatch(/\.mp4$/);
-  await download.cancel().catch(() => undefined);
+  const engine = test.info().project.name;
+  if (engine === "chromium") {
+    const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), link.click()]);
+    expect(download.suggestedFilename()).toMatch(/\.mp4$/);
+    await download.cancel().catch(() => undefined);
+  } else {
+    // Playwright WebKit does not start a download from a clicked <a download> (checked 09/12: no request at all),
+    // while a direct navigation to the same URL downloads. So in WebKit: the button is tappable (receives the click),
+    // stays on the page, and its own URL is fetched and comes back as an attachment below.
+    const before = page.url();
+    await link.click();
+    await page.waitForTimeout(1500);
+    expect(page.url()).toBe(before);
+    const dlPage = await page.context().newPage();
+    const [download] = await Promise.all([
+      dlPage.waitForEvent("download", { timeout: 30_000 }),
+      dlPage.goto(href!).catch(() => null),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/\.mp4$/);
+    await download.cancel().catch(() => undefined);
+    await dlPage.close();
+  }
   const res = await page.request.get(href!, { headers: { range: "bytes=0-0" } });
   expect([200, 206]).toContain(res.status());
   expect(res.headers()["content-disposition"] ?? "").toMatch(/attachment/);
@@ -73,7 +98,8 @@ test.describe("overlay outside the video box on phones, over the player on deskt
         const d = a.getBoundingClientRect();
         const v = [...document.querySelectorAll("video:not([data-surf-poster])")]
           .map((x) => x.getBoundingClientRect())
-          .sort((p, q) => Math.abs(p.top - d.top) - Math.abs(q.top - d.top))[0];
+          // the player of this card: the video whose bottom edge is closest to the icon
+          .sort((p, q) => Math.abs(p.bottom - d.top) - Math.abs(q.bottom - d.top))[0];
         return { belowVideo: d.top >= v.bottom - 1, insideVideo: d.bottom <= v.bottom + 1 && d.top >= v.top - 1 };
       });
       if (phone) expect(geo.belowVideo).toBe(true);
