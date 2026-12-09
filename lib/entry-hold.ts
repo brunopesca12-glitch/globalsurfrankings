@@ -604,6 +604,7 @@ async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promi
         userId: true,
         entryId: true,
         sealedAt: true,
+        createdAt: true,
         isoYear: true,
         isoWeek: true,
         entry: {
@@ -648,7 +649,8 @@ async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promi
     list.push({
       entryId: ballot.entryId,
       sealedAt: ballot.sealedAt?.getTime() ?? 0,
-      week: sealSeasonKey(ballot.sealedAt),
+      // A seal without sealedAt is placed by when its ballot was drawn.
+      week: sealSeasonKey(ballot.sealedAt ?? ballot.createdAt),
       contest: contestKey(ballot.entry),
       athleteId: ballot.entry.athleteId,
       drawn: ballot.isoYear === ballot.entry.isoYear && ballot.isoWeek === ballot.entry.isoWeek,

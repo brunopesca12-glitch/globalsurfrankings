@@ -90,7 +90,7 @@ export function bankSeasonKey(season: SeasonSpan | null): string | null {
   return season ? `${season.startsOn}..${season.endsOn}` : null;
 }
 
-/** The season a seal belongs to. A ballot without sealedAt has no date and is in no season. */
+/** The season a seal belongs to: by sealedAt, or by when the ballot was drawn when sealedAt is null. */
 export function sealSeasonKey(sealedAt: Date | null): string | null {
   return sealedAt ? bankSeasonKey(bankSeason(sealedAt)) : null;
 }
