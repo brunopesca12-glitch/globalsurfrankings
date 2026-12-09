@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Sobre",
-  description: "A melhor onda vence. Um circuito independente de surfe. A inscrição é gratuita.",
+  description: "84% de toda receita volta para a comunidade do surfe. Open Execution.",
   alternates: languageAlternates("/about"),
 };
 

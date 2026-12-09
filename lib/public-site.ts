@@ -34,7 +34,7 @@ export const HEADER_LINKS = [
   { href: "/ranking", label: "Rankings" },
   { href: "/lineup", label: "Submissions" },
   { href: "/judge", label: "Judge" },
-  { href: "/about", label: "How It Works" },
+  { href: "/how-it-works", label: "How It Works" },
 ] as const;
 
 export const FOOTER_LINKS = [
@@ -56,6 +56,7 @@ export const WEEK_PUBLIC =
 export const SITEMAP_PATHS = [
   "/",
   "/about",
+  "/how-it-works",
   "/rules",
   "/terms",
   "/privacy",
@@ -71,6 +72,7 @@ export const SITEMAP_PATHS = [
   "/faq",
   "/pt",
   "/pt/about",
+  "/pt/how-it-works",
   "/pt/rules",
   "/pt/terms",
   "/pt/privacy",
