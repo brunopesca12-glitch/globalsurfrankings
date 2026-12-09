@@ -275,12 +275,12 @@ describe("public audience pages", () => {
     const page = readFileSync("app/page.tsx", "utf8");
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
-    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<InsertDemo"));
+    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<HomeShowcase"));
     expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
-    expect(readFileSync("components/HomeBoard.tsx", "utf8")).toContain("text-base text-ink");
+    expect(readFileSync("components/HomeBoard.tsx", "utf8")).not.toContain("t.closedTest");
     expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
     const ptPage = readFileSync("app/pt/page.tsx", "utf8");
-    expect(ptPage).toContain("<InsertDemo");
+    expect(ptPage).toContain("<HomeShowcase");
     expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");

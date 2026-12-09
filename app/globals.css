@@ -62,3 +62,47 @@ body {
   letter-spacing: 0.04em;
   background-image: linear-gradient(transparent 62%, #c8ff3d 62%);
 }
+
+/* Judging showcase (components/JudgingShowcase.tsx, Bruno 09/12 10:04): a 9 s loop. */
+.gsr-sc-card { animation: gsr-sc-card 9s ease-in-out infinite; }
+.gsr-sc-finger { animation: gsr-sc-finger 9s ease-in-out infinite; }
+.gsr-sc-shift { animation: gsr-sc-shift 9s ease-in-out infinite; }
+.gsr-sc-fourth, .gsr-sc-rank { animation: gsr-sc-late 9s ease-in-out infinite; }
+.gsr-sc-step { transition: background-color 0.2s; }
+.gsr-sc-step-1 { animation: gsr-sc-step1 9s steps(1) infinite; }
+.gsr-sc-step-2 { animation: gsr-sc-step2 9s steps(1) infinite; }
+.gsr-sc-step-3 { animation: gsr-sc-step3 9s steps(1) infinite; }
+.gsr-sc-step-4 { animation: gsr-sc-step4 9s steps(1) infinite; }
+@keyframes gsr-sc-card {
+  0%, 22% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(0, -6%) rotate(-3deg); }
+  55%, 92% { transform: translate(109%, 125%) rotate(0deg); }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+@keyframes gsr-sc-finger {
+  0% { transform: translate(60px, 80px); opacity: 0; }
+  12% { transform: translate(0, 0); opacity: 1; }
+  22%, 55% { transform: scale(0.8); opacity: 1; }
+  62%, 100% { transform: scale(1.1); opacity: 0; }
+}
+@keyframes gsr-sc-shift {
+  0%, 42% { transform: translateY(0); }
+  55%, 92% { transform: translateY(125%); }
+  100% { transform: translateY(0); }
+}
+@keyframes gsr-sc-late {
+  0%, 58% { opacity: 0; }
+  66%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes gsr-sc-step1 { 0% { background: #c8ff3d; color: #0b0d0e; } 22% { background: transparent; color: inherit; } }
+@keyframes gsr-sc-step2 { 0% { background: transparent; } 22% { background: #c8ff3d; color: #0b0d0e; } 55% { background: transparent; color: inherit; } }
+@keyframes gsr-sc-step3 { 0% { background: transparent; } 55% { background: #c8ff3d; color: #0b0d0e; } 66% { background: transparent; color: inherit; } }
+@keyframes gsr-sc-step4 { 0% { background: transparent; } 66% { background: #c8ff3d; color: #0b0d0e; } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .gsr-sc-card, .gsr-sc-finger, .gsr-sc-shift, .gsr-sc-fourth, .gsr-sc-rank, .gsr-sc-step { animation: none; }
+  .gsr-sc-card { transform: translate(109%, 125%); }
+  .gsr-sc-shift { transform: translateY(125%); }
+  .gsr-sc-finger { opacity: 0; }
+  .gsr-sc-step-4 { background: #c8ff3d; color: #0b0d0e; }
+}

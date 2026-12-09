@@ -1,0 +1,47 @@
+import { DraftTag } from "@/components/DraftTag";
+import { JudgingShowcase } from "@/components/JudgingShowcase";
+import { VideoSlot } from "@/components/VideoSlot";
+import type { Locale } from "@/lib/locale-path";
+
+/** Copy drafts for the home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05). Marked RASCUNHO on screen. */
+export const HOME_SHOWCASE_COPY = {
+  en: {
+    title: "From your wave to the ranking",
+    lead: "Film it, submit it, a judge places it in their stockpile, and the ranking moves.",
+    howItWorks: "How GSR works",
+    howJudging: "How judging works",
+    soon: "Video coming soon",
+  },
+  pt: {
+    title: "Da sua onda ao ranking",
+    lead: "Filme, envie, um juiz coloca a onda no stockpile dele, e o ranking anda.",
+    howItWorks: "Como a GSR funciona",
+    howJudging: "Como funciona o julgamento",
+    soon: "Vídeo em breve",
+  },
+} as const;
+
+/**
+ * Home demo area. Replaces "Place a wave in the list" (22:53). Order: the judging showcase (the
+ * didactic piece, 10:04), the long "how it works" video (10:05), then Caio's judging video (22:53).
+ * Both videos are reserved embed spaces until Bruno picks the version (Kai 10:27).
+ */
+export function HomeShowcase({ locale }: { locale: Locale }) {
+  const t = HOME_SHOWCASE_COPY[locale];
+  return (
+    <div data-testid="home-showcase" className="mx-auto max-w-[1320px] space-y-8 px-4 py-10 md:px-10 md:py-14">
+      <div className="grid items-center gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12">
+        <div>
+          <DraftTag />
+          <h2 className="mt-3 font-serif text-[34px] leading-tight md:text-[48px]">{t.title}</h2>
+          <p className="mt-3 max-w-md text-[16px] leading-snug opacity-90">{t.lead}</p>
+        </div>
+        <JudgingShowcase locale={locale} />
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <VideoSlot testId="home-video-how-it-works" title={t.howItWorks} note={t.soon} />
+        <VideoSlot testId="home-video-how-judging" title={t.howJudging} note={t.soon} />
+      </div>
+    </div>
+  );
+}
