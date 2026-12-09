@@ -68,14 +68,14 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
       <p className="mt-2 text-sm text-ink/70">{entry.athlete.displayName}. Save the card, then add it to an Instagram story.</p>
       <img
         alt={`${entry.athlete.displayName}, ${title}`}
-        src={`/videos/${entry.id}/card`}
+        src={`/waves/${entry.id}/card`}
         className="mt-6 aspect-[9/16] w-full border border-line bg-ocean object-cover"
       />
-      <a href={`/videos/${entry.id}/card`} download className="mt-4 inline-flex min-h-12 items-center bg-ocean px-4 text-paper">
+      <a href={`/waves/${entry.id}/card`} download className="mt-4 inline-flex min-h-12 items-center bg-ocean px-4 text-paper">
         Save image
       </a>
       <p className="mt-4 text-sm">
-        <Link href={`/videos/${entry.id}`} className="text-ocean">
+        <Link href={`/waves/${entry.id}`} className="text-ocean">
           Watch the wave
         </Link>
       </p>

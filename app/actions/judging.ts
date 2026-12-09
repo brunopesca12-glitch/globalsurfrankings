@@ -40,7 +40,7 @@ export async function runVerdict() {
   revalidatePath("/admin/judge");
   revalidatePath("/board", "layout");
   revalidatePath("/ranking");
-  revalidatePath("/videos", "layout");
+  revalidatePath("/waves", "layout");
   revalidatePath("/judge");
   redirect(`/admin/judge?placed=${result.placed}&held=${result.held}`);
 }

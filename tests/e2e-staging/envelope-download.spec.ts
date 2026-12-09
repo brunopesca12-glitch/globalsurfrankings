@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Desktop 1440x900 and mobile 390x844, in Chromium and WebKit (iPhone). Trace and video are off in the config.
  * On phones the overlay sits under the player, outside the <video> box, so iOS native controls cannot cover it.
  */
-const POOL_RIDE_WATCH = "/videos/cmx9a0buk001ymk7htmrs4tz5";
+const POOL_RIDE_WATCH = "/waves/cmx9a0buk001ymk7htmrs4tz5";
 
 async function expectDownload(page: Page, testId: string) {
   const link = page.locator(`[data-testid="${testId}"]`).first();

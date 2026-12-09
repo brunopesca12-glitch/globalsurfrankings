@@ -37,7 +37,7 @@ export const HEADER_LINKS = [
 ] as const;
 
 export const FOOTER_LINKS = [
-  { href: "/videos", label: "Videos" },
+  { href: "/waves", label: "Waves" },
   { href: "/calendar", label: "Calendar" },
   { href: "/hashboards", label: "Sub-rankings" },
   ...AUDIENCE_LINKS,
@@ -61,7 +61,7 @@ export const SITEMAP_PATHS = [
   "/privacy",
   "/calendar",
   "/ranking",
-  "/videos",
+  "/waves",
   "/hashboards",
   "/sign-in",
   "/sign-up",

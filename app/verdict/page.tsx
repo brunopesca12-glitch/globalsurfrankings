@@ -79,10 +79,10 @@ export default async function VerdictPage() {
                             {wave.verdict.entry.athlete.displayName}
                           </Link>
                         </p>
-                        <Link href={`/videos/${wave.id}/share`} className="mt-3 inline-block text-sm text-ocean">
+                        <Link href={`/waves/${wave.id}/share`} className="mt-3 inline-block text-sm text-ocean">
                           Story card
                         </Link>
-                        <Link href={`/videos/${wave.id}/receipt`} className="mt-3 ml-4 inline-block text-sm text-ocean">
+                        <Link href={`/waves/${wave.id}/receipt`} className="mt-3 ml-4 inline-block text-sm text-ocean">
                           Receipt
                         </Link>
                       </li>

@@ -96,12 +96,12 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
   const titleName = (locale === "pt" ? theme?.namePt : theme?.name) ?? video.theme.name;
   const title = `${video.athlete.displayName} · ${titleName}`;
   const division = shownEdition(editionLine(video.category, video.sex), locale);
-  const shareHref = waiting ? "" : `/videos/${video.id}/share`;
+  const shareHref = waiting ? "" : `/waves/${video.id}/share`;
   const playback = publicPlayback(video.id, isEnvelopedPath(video.media?.envelopedPath), video.videoUrl);
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16">
-      <Link href="/videos" className="mb-4 inline-flex min-h-11 items-center gap-1 text-[15px] text-[#59636a]">
+      <Link href="/waves" className="mb-4 inline-flex min-h-11 items-center gap-1 text-[15px] text-[#59636a]">
         <Icon name="chevron" className="h-4 w-4" />
         {t.videos}
       </Link>
@@ -187,11 +187,11 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
       </p>
       {waiting ? null : (
         <p className="mt-4">
-          <Link href={`/videos/${video.id}/share`} className="text-ocean">
+          <Link href={`/waves/${video.id}/share`} className="text-ocean">
             {locale === "pt" ? "Cartão de story" : "Instagram story card"}
           </Link>
           <span className="mx-2 text-ink/40">·</span>
-          <Link href={`/videos/${video.id}/receipt`} className="text-ocean">
+          <Link href={`/waves/${video.id}/receipt`} className="text-ocean">
             {t.receipt}
           </Link>
         </p>

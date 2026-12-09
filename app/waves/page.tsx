@@ -7,7 +7,7 @@ import { environmentLabel, publishedWavePoints, shownPlace } from "@/lib/format"
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { title: "Videos" };
+export const metadata: Metadata = { title: "Waves" };
 
 const PAGE_SIZE = 24;
 
@@ -34,13 +34,13 @@ export default async function VideosPage({
       <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{t.videosTitle}</h1>
       <p className="mt-4 max-w-2xl text-[#59636a]">{t.videosLede}</p>
       <div className="mt-6 flex gap-2 overflow-x-auto text-sm">
-        <Link href="/videos" className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 ${selected ? "border-[#d9dde0] bg-white text-[#59636a]" : "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]"}`}>
+        <Link href="/waves" className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 ${selected ? "border-[#d9dde0] bg-white text-[#59636a]" : "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]"}`}>
           {t.all}
         </Link>
         {themes.map(([slug, name]) => (
           <Link
             key={slug}
-            href={`/videos?theme=${slug}`}
+            href={`/waves?theme=${slug}`}
             className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 ${selected === slug ? "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]" : "border-[#d9dde0] bg-white text-[#59636a]"}`}
           >
             {locale === "pt" ? (THEMES.find((theme) => theme.slug === slug)?.namePt ?? name) : name}
@@ -55,7 +55,7 @@ export default async function VideosPage({
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {slice.map((video) => (
             <li key={video.id}>
-              <Link href={`/videos/${video.id}`} className="block overflow-hidden rounded-xl border border-[#d9dde0] bg-white">
+              <Link href={`/waves/${video.id}`} className="block overflow-hidden rounded-xl border border-[#d9dde0] bg-white">
                 <div className="relative flex aspect-video items-center justify-center bg-[#0b0d0e] text-white">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#c8ff3d] text-[#0b0d0e]">
                     ▶
@@ -82,7 +82,7 @@ export default async function VideosPage({
       {pages > 1 ? (
         <nav className="mt-8 flex items-center justify-between text-sm">
           {current > 1 ? (
-            <Link href={`/videos?page=${current - 1}${themeQuery}`} className="text-ocean">
+            <Link href={`/waves?page=${current - 1}${themeQuery}`} className="text-ocean">
               {t.previous}
             </Link>
           ) : (
@@ -92,7 +92,7 @@ export default async function VideosPage({
             {t.pageOf} {current} / {pages}
           </p>
           {current < pages ? (
-            <Link href={`/videos?page=${current + 1}${themeQuery}`} className="text-ocean">
+            <Link href={`/waves?page=${current + 1}${themeQuery}`} className="text-ocean">
               {t.next}
             </Link>
           ) : (

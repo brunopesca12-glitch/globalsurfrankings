@@ -90,8 +90,8 @@ describe("public pages play the envelope, thumbnails stay a surf frame (Bruno 08
 
 describe("every public entry player is wired to the envelope with a surf-frame thumbnail", () => {
   const read = (path: string) => readFileSync(path, "utf8");
-  it("the watch page /videos/[id] plays the enveloped copy", () => {
-    const page = read("app/videos/[id]/page.tsx");
+  it("the watch page /waves/[id] plays the enveloped copy", () => {
+    const page = read("app/waves/[id]/page.tsx");
     expect(page).toContain("publicPlayback(video.id, isEnvelopedPath(video.media?.envelopedPath), video.videoUrl)");
     expect(page).toContain("<WavePlayer url={playback.src ?? video.videoUrl}");
     expect(page).toContain("surfPoster={playback.posterFrame}");
@@ -131,7 +131,7 @@ describe("download icon overlay on the envelope player (Kai 08/12 21:23)", () =>
     expect(overlay).toContain("left-[29%]");
   });
   it("is on the watch page, Waves and Rankings, only when the envelope exists", () => {
-    expect(read("app/videos/[id]/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={video.id}");
+    expect(read("app/waves/[id]/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={video.id}");
     expect(read("app/ranking/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId}");
   });
   it("is not on the judging screen", () => {
@@ -144,14 +144,14 @@ describe("download icon overlay on the envelope player (Kai 08/12 21:23)", () =>
 describe("download text link next to the name on the watch page (Kai 09/12 10:28, item C)", () => {
   const read = (path: string) => readFileSync(path, "utf8");
   it("adds the #206-style link beside the modality line under the name, only when the envelope exists", () => {
-    const page = read("app/videos/[id]/page.tsx");
+    const page = read("app/waves/[id]/page.tsx");
     expect(page).toContain('data-testid="watch-download"');
     expect(page).toContain("{playback.enveloped ? (");
     expect(page).toContain("href={envelopedMediaHref(video.id, true)}");
   });
   it("keeps the #206 text links on Waves and Rankings and the overlay on all three", () => {
     expect(read("app/ranking/page.tsx")).toContain('data-testid="ranking-download"');
-    for (const f of ["app/videos/[id]/page.tsx", "app/ranking/page.tsx"]) {
+    for (const f of ["app/waves/[id]/page.tsx", "app/ranking/page.tsx"]) {
       expect(read(f)).toContain("<EnvelopeDownload ");
     }
   });

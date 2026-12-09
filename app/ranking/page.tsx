@@ -180,7 +180,7 @@ export default async function RankingPage({
                     {row.clipEntryId ? (
                       <>
                         {" · "}
-                        <Link href={`/videos/${row.clipEntryId}`} className="text-ocean underline" data-testid="ranking-watch">
+                        <Link href={`/waves/${row.clipEntryId}`} className="text-ocean underline" data-testid="ranking-watch">
                           {locale === "pt" ? "Ver onda" : "Watch wave"}
                         </Link>
                         {withEnvelope.has(row.clipEntryId) ? (

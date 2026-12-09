@@ -589,7 +589,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   revalidatePath("/pt/my-waves");
   revalidatePath(`/board/${theme.slug}`);
   revalidatePath("/ranking");
-  revalidatePath("/videos");
+  revalidatePath("/waves");
   revalidatePath("/admin/review");
   report("ok", intake.readable ? intake.bytes.byteLength : 0);
   redirect(keepPtPath("/my-waves", locale));

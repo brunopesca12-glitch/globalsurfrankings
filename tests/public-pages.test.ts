@@ -221,7 +221,7 @@ describe("public audience pages", () => {
       expect(FOOTER_LINKS.map((item) => item.href)).toContain(link.href);
       expect(staticSitemapPaths([])).toContain(link.href);
     }
-    for (const href of ["/videos", "/calendar", "/hashboards"]) {
+    for (const href of ["/waves", "/calendar", "/hashboards"]) {
       expect(footer).toContain(`href="${href}"`);
       expect(staticSitemapPaths([])).toContain(href);
     }
@@ -425,7 +425,7 @@ describe("public audience pages", () => {
     expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
     const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
-    for (const file of ["app/athlete/[slug]/page.tsx", "app/videos/[id]/page.tsx", "app/videos/[id]/receipt/page.tsx", "app/videos/page.tsx"]) {
+    for (const file of ["app/athlete/[slug]/page.tsx", "app/waves/[id]/page.tsx", "app/waves/[id]/receipt/page.tsx", "app/waves/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");
     }
     expect(home).toContain(WHAT_IS_GSR.title);
@@ -439,7 +439,7 @@ describe("public audience pages", () => {
     expect(readFileSync("app/escrow/page.tsx", "utf8")).toContain(
       "if (!payoutsEnabled()) return { robots: { index: false, follow: false } };",
     );
-    const receipt = readFileSync("app/videos/[id]/receipt/page.tsx", "utf8");
+    const receipt = readFileSync("app/waves/[id]/receipt/page.tsx", "utf8");
     expect(receipt).not.toContain(">Quorum<");
     expect(receipt).not.toContain("toward the quorum");
     expect(receipt).not.toContain("the panel");

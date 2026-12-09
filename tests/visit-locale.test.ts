@@ -89,10 +89,10 @@ const WITHOUT_PT = [
   "/t/[tag]",
   "/verdict",
   "/verify",
-  "/videos",
-  "/videos/[id]",
-  "/videos/[id]/receipt",
-  "/videos/[id]/share",
+  "/waves",
+  "/waves/[id]",
+  "/waves/[id]/receipt",
+  "/waves/[id]/share",
 ];
 
 function walk(dir: string): string[] {
@@ -161,8 +161,8 @@ describe("one language per visit", () => {
     expect(chooseVisitLocale({ pathname: "/lineup", cookie: "pt" }).redirectTo).toBeNull();
     expect(pathLocale("/pt/judge", undefined)).toBe("pt");
     expect(pathLocale("/judge", "pt")).toBe("pt");
-    expect(pathLocale("/videos", "pt")).toBe("pt");
-    expect(pathLocale("/videos/wave-1", "pt")).toBe("pt");
+    expect(pathLocale("/waves", "pt")).toBe("pt");
+    expect(pathLocale("/waves/wave-1", "pt")).toBe("pt");
     expect(pathLocale("/lineup", "pt")).toBe("pt");
     expect(pathLocale("/forgot-password", "pt")).toBe("pt");
 
@@ -182,12 +182,12 @@ describe("one language per visit", () => {
       "/judge/welcome",
           "/regulamento",
       "/reset-password",
-      "/videos",
+      "/waves",
     ]);
     for (const route of without) {
       expect(ptEquivalent(route), route).toBeNull();
       expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).redirectTo, route).toBeNull();
-      const watchPage = /^\/videos\/\[[^/]+\]$/.test(route);
+      const watchPage = /^\/waves\/\[[^/]+\]$/.test(route);
       const localized = localizedWithoutTwin.has(route) || watchPage;
       const englishBody = englishOnlyBody(route);
       expect(localized || englishBody, `${route} needs a Portuguese body or a place in EN_ONLY_BODIES`).toBe(true);
@@ -203,8 +203,8 @@ describe("one language per visit", () => {
     expect(EN_ONLY_BODIES).toContain("/account/defense");
     expect(pathLocale("/calendar", "pt", "pt-BR")).toBe("en");
     expect(pathLocale("/invite/token", "pt")).toBe("en");
-    expect(pathLocale("/videos/wave-1/receipt", "pt")).toBe("en");
-    expect(pathLocale("/videos/wave-1/share", "pt")).toBe("en");
+    expect(pathLocale("/waves/wave-1/receipt", "pt")).toBe("en");
+    expect(pathLocale("/waves/wave-1/share", "pt")).toBe("en");
     expect(chooseVisitLocale({ pathname: "/calendar", acceptLanguage: "pt-BR" })).toEqual({
       locale: "en",
       setCookie: "pt",

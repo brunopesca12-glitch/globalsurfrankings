@@ -24,7 +24,7 @@ describe("localeHref", () => {
     expect(localeHref("/judge", "/pt")).toBe("/judge");
     expect(localeHref("/lineup", "/pt")).toBe("/lineup");
     expect(localeHref("/judge", "/profile", "pt")).toBe("/judge");
-    expect(localeHref("/videos", "/pt")).toBe("/videos");
+    expect(localeHref("/waves", "/pt")).toBe("/waves");
     expect(localeHref("/judge", "/pt")).not.toBe("/pt/judge");
   });
 

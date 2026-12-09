@@ -320,7 +320,7 @@ describe("minor pages stay out of search", () => {
         people: [
           { path: "/athlete/adult", indexable: true },
           { path: "/athlete/minor", indexable: false },
-          { path: "/videos/minor-wave", indexable: false },
+          { path: "/waves/minor-wave", indexable: false },
         ],
       }),
     ).toEqual(["/", "/athlete/adult"]);

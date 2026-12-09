@@ -110,7 +110,7 @@ describe("F4 closed week display", () => {
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     const enterNow = enter.slice(enter.indexOf("queue.open > 0"));
     expect(enterNow).toContain("{t.judgeNow}");
-    const video = readFileSync("app/videos/[id]/page.tsx", "utf8");
+    const video = readFileSync("app/waves/[id]/page.tsx", "utf8");
     expect(video).toContain("judgingHasClosed(video.isoYear, video.isoWeek, appNow())");
     expect(video).toContain("t.judgeNow");
   });

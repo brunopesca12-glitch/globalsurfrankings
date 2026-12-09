@@ -90,7 +90,7 @@ export default async function ReviewPage({
             return (
               <li key={entry.id} className="border border-line bg-white px-4 py-4">
                 <p>
-                  <Link href={`/videos/${entry.id}`} className="text-ocean">
+                  <Link href={`/waves/${entry.id}`} className="text-ocean">
                     {entry.theme.name}
                   </Link>
                   <span className="text-ink/50"> · {entry.athlete.displayName}</span>
@@ -148,7 +148,7 @@ export default async function ReviewPage({
           {flags.map((flag) => (
             <li key={flag.id} className="border border-line bg-white px-4 py-4">
               <p>
-                <Link href={`/videos/${flag.entryId}`} className="text-ocean">
+                <Link href={`/waves/${flag.entryId}`} className="text-ocean">
                   {flag.entry.theme.name}
                 </Link>
                 <span className="text-ink/50"> · {flag.entry.athlete.displayName}</span>

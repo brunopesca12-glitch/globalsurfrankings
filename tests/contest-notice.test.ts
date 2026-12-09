@@ -85,10 +85,10 @@ describe("contest notice", () => {
       "We may anchor it publicly later; until then the hash is published here.",
     );
     expect(html(createElement(VerifyPage))).not.toContain("anchored later");
-    expect(readFileSync("app/videos/[id]/receipt/page.tsx", "utf8")).toContain(
+    expect(readFileSync("app/waves/[id]/receipt/page.tsx", "utf8")).toContain(
       "We may anchor it publicly later; until then the hash is published here.",
     );
-    expect(readFileSync("app/videos/[id]/receipt/page.tsx", "utf8")).not.toContain("anchor on a chain later");
+    expect(readFileSync("app/waves/[id]/receipt/page.tsx", "utf8")).not.toContain("anchor on a chain later");
     expect(en).toContain('href="/rules"');
     expect(en).not.toContain('href="/documentos"');
     expect(pt).not.toContain('href="/documentos"');

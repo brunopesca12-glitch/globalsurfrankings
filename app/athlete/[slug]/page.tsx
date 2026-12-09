@@ -157,7 +157,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
                 {" "}· {CATEGORY_LABEL[entry.category]} · {formatPoints(publishedWavePoints(entry))} pts
               </span>
               {" · "}
-              <Link href={`/videos/${entry.id}`} className="text-ocean underline" data-testid="athlete-watch">
+              <Link href={`/waves/${entry.id}`} className="text-ocean underline" data-testid="athlete-watch">
                 {pt ? "Ver onda" : "Watch wave"}
               </Link>
             </li>
