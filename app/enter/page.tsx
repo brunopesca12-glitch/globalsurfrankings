@@ -22,7 +22,7 @@ import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { weekCloseSentence, weekSchedule } from "@/lib/week-close-copy";
+import { weekCloseSentence, weekJudgeRank } from "@/lib/week-close-copy";
 import { ENTER_NO_WAVES_NOTICE } from "@/lib/login-destination";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
@@ -113,7 +113,7 @@ export default async function EnterPage(props: {
         ))}
       </ul>
       <p className="mt-2 text-sm text-ink/75" data-testid="week-schedule">
-        {weekSchedule(locale)}
+        {weekJudgeRank(locale)}
       </p>
       <p className="mt-3 border border-line bg-white px-3 py-2 text-sm" data-testid="credit-notice" role="status">
         {creditSubmitNotice(credits, locale)}

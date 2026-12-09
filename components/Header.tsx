@@ -90,10 +90,10 @@ export async function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#d9dde0] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-8 md:px-10 md:py-5">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:gap-x-4 md:px-10 md:py-5">
           <LocaleHref href="/" className="inline-flex min-h-11 items-center">
             {/* Bruno 09/12 16:05–16:06 (lote item 6): the header spells the name out, EN and PT. */}
-            <span className="gsr-logo whitespace-nowrap font-serif text-[20px] leading-none md:text-[28px]" data-testid="header-brand">Global Surf Rankings</span>
+            <span className="gsr-logo whitespace-nowrap font-serif text-[20px] leading-none md:text-[22px]" data-testid="header-brand">Global Surf Rankings</span>
           </LocaleHref>
           <nav className="hidden items-center gap-1 md:flex" aria-label={primaryLabel}>
             {HEADER_LINKS.map((link) => (
@@ -101,7 +101,7 @@ export async function Header() {
                 key={link.href}
                 href={link.href}
                 match={MATCH[link.href]}
-                className="inline-flex min-h-11 items-center gap-2 px-3 text-[15px]"
+                className="inline-flex min-h-11 items-center gap-2 px-2 text-[15px]"
                 activeClassName={deskOn}
                 idleClassName={deskIdle}
               >
@@ -207,7 +207,7 @@ export async function Header() {
           </div>
         </div>
         <p
-          className="mx-auto max-w-[1320px] truncate px-4 pb-2 text-[11px] leading-tight text-[#59636a] md:px-10 md:text-[12px]"
+          className="mx-auto max-w-[1320px] px-4 pb-2 text-[11px] md:truncate leading-tight text-[#59636a] md:px-10 md:text-[12px]"
           data-testid="header-week-schedule"
         >
           {weekScheduleShort(locale)}

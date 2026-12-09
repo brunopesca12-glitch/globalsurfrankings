@@ -25,9 +25,17 @@ export const WEEK_SCHEDULE_EN =
   "Submissions close Friday at 23:59 UTC−03. Judging closes Sunday at 23:59 UTC−03. The ranking comes out Monday at 12:00 UTC−03.";
 export const WEEK_SCHEDULE_PT =
   "As inscrições fecham na sexta às 23:59 (UTC−03). O julgamento fecha no domingo às 23:59 (UTC−03). O ranking sai na segunda às 12:00 (UTC−03).";
-/** One line for the top menu. It has to fit a 390 px phone. */
-export const WEEK_SCHEDULE_SHORT_EN = "Submit until Fri 23:59 · Judge until Sun 23:59 · Ranking Mon 12:00 (UTC−03)";
+/** One line for the top menu on desktop; on a 390 px phone it may wrap to two lines, never cut. */
+export const WEEK_SCHEDULE_SHORT_EN = "Submit by Fri 23:59 · Judge by Sun 23:59 · Ranking Mon 12:00 (UTC−03)";
 export const WEEK_SCHEDULE_SHORT_PT = "Envio até sex 23:59 · Julgamento até dom 23:59 · Ranking seg 12:00 (UTC−03)";
+
+/** /enter already says the Friday close (WEEK_CLOSE_*); it adds the other two clocks. */
+export const WEEK_JUDGE_RANK_EN = "Judging closes Sunday at 23:59 UTC−03. The ranking comes out Monday at 12:00 UTC−03.";
+export const WEEK_JUDGE_RANK_PT = "O julgamento fecha no domingo às 23:59 (UTC−03). O ranking sai na segunda às 12:00 (UTC−03).";
+
+export function weekJudgeRank(locale: Locale): string {
+  return locale === "pt" ? WEEK_JUDGE_RANK_PT : WEEK_JUDGE_RANK_EN;
+}
 
 export function weekSchedule(locale: Locale): string {
   return locale === "pt" ? WEEK_SCHEDULE_PT : WEEK_SCHEDULE_EN;

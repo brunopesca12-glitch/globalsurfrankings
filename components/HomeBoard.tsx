@@ -94,7 +94,7 @@ export function HomeBoard({
               }}
             />
             <IllustrativeTag locale={locale} className="right-4 top-4" />
-            <div className="relative z-10 mt-auto max-w-[580px] p-6 text-white md:p-12">
+            <div className="relative z-10 mt-auto max-w-[680px] p-6 text-white md:p-12">
               <h1 className="font-serif text-[42px] leading-[1.05] md:text-[64px] md:leading-[1.04]">
                 {locale === "pt" ? (
                   WHAT_IS_GSR_PT
