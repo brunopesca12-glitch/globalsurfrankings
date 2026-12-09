@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { judgingWeek } from "@/lib/iso-week";
 import { creditBalance, creditLine, creditSubmitNotice, creditsEarned } from "@/lib/judging-credits";
 import { holdStateForWave, judgingCreditsForUser, judgmentsStillRequired, resolveStickyHolds } from "@/lib/entry-hold";
-import { judgingWeek } from "@/lib/iso-week";
+import { PRESEASON, SEASON_ONE } from "@/lib/seasons";
+import { bankSeason } from "@/lib/judging-credits";
 
 const tube = "tube:OPEN:M";
 const air = "air:OPEN:M";
@@ -13,6 +15,60 @@ function poolOf(n: number) {
 function sealsOf(n: number) {
   return Array.from({ length: n }, (_, i) => ({ entryId: `p${i}`, sealedAt: 10_000 + i }));
 }
+
+function fakeDb(sealed: number, sent: number, sealedAt?: (i: number) => Date) {
+  const own = Array.from({ length: sent }, (_, i) => ({
+    id: `own${i}`,
+    createdAt: new Date(Date.UTC(2026, 11, 2 + i)),
+    isoYear: 2026,
+    isoWeek: 40 + i,
+    themeId: `t${i}`,
+    category: "OPEN",
+    sex: "M",
+    athlete: { userId: "u1" },
+  }));
+  const ballots = Array.from({ length: sealed }, (_, i) => ({
+    userId: "u1",
+    entryId: `p${i}`,
+    sealedAt: sealedAt ? sealedAt(i) : new Date(Date.UTC(2026, 11, 3 + i)),
+    isoYear: 2026,
+    isoWeek: 5 + i,
+    entry: {
+      athleteId: `other${i}`,
+      themeId: "air",
+      category: "OPEN",
+      sex: "M",
+      isoYear: 2026,
+      isoWeek: 5 + i,
+      athlete: { userId: `other-user${i}` },
+    },
+  }));
+  return {
+    season: { findUnique: vi.fn(async () => ({ id: "s1" })) },
+    user: {
+      findMany: vi.fn(async () => [
+        {
+          id: "u1",
+          role: "ATHLETE",
+          accountStatus: "ACTIVE",
+          collegeOverride: null,
+          signedUpMinor: false,
+          birthDate: new Date("1990-01-01"),
+          seats: [],
+          athlete: { id: "a1", birthDate: new Date("1990-01-01") },
+        },
+      ]),
+    },
+    entry: {
+      findMany: vi.fn(async (args: { where: { status?: unknown; athlete?: unknown } }) =>
+        args.where.athlete && args.where.status ? own : [],
+      ),
+    },
+    ballot: { findMany: vi.fn(async () => ballots) },
+  };
+}
+
+const now = new Date(Date.UTC(2026, 11, 9, 15));
 
 describe("annual judging bank: credits from sealed ballots", () => {
   it("earns 0, 0, 1 and 2 credits from 0, 2, 3 and 7 sealed ballots", () => {
@@ -98,60 +154,8 @@ describe("annual judging bank: the hold follows the credits", () => {
 });
 
 describe("annual judging bank: balance read from existing rows", () => {
-  const now = new Date(Date.UTC(2026, 11, 9, 15));
-  const year = judgingWeek(now).isoYear;
 
-  function fakeDb(sealed: number, sent: number) {
-    const own = Array.from({ length: sent }, (_, i) => ({
-      id: `own${i}`,
-      createdAt: new Date(Date.UTC(2026, 10, 1 + i)),
-      isoYear: year,
-      isoWeek: 40 + i,
-      themeId: `t${i}`,
-      category: "OPEN",
-      sex: "M",
-      athlete: { userId: "u1" },
-    }));
-    const ballots = Array.from({ length: sealed }, (_, i) => ({
-      userId: "u1",
-      entryId: `p${i}`,
-      sealedAt: new Date(Date.UTC(2026, 0, 12 + i * 20, 15)),
-      isoYear: year,
-      isoWeek: 5 + i,
-      entry: {
-        athleteId: `other${i}`,
-        themeId: "air",
-        category: "OPEN",
-        sex: "M",
-        isoYear: year,
-        isoWeek: 5 + i,
-        athlete: { userId: `other-user${i}` },
-      },
-    }));
-    return {
-      season: { findUnique: vi.fn(async () => ({ id: "s1" })) },
-      user: {
-        findMany: vi.fn(async () => [
-          {
-            id: "u1",
-            role: "ATHLETE",
-            accountStatus: "ACTIVE",
-            collegeOverride: null,
-            signedUpMinor: false,
-            birthDate: new Date("1990-01-01"),
-            seats: [],
-            athlete: { id: "a1", birthDate: new Date("1990-01-01") },
-          },
-        ]),
-      },
-      entry: {
-        findMany: vi.fn(async (args: { where: { status?: unknown; athlete?: unknown } }) =>
-          args.where.athlete && args.where.status ? own : [],
-        ),
-      },
-      ballot: { findMany: vi.fn(async () => ballots) },
-    };
-  }
+
 
   it("0, 2, 3 and 7 sealed ballots give 0, 0, 1 and 2 free credits; sending waves spends them", async () => {
     for (const [sealed, available] of [[0, 0], [2, 0], [3, 1], [7, 2]] as const) {
@@ -162,5 +166,34 @@ describe("annual judging bank: balance read from existing rows", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const spent = await judgingCreditsForUser(fakeDb(7, 1) as any, "u1", now);
     expect(spent).toMatchObject({ sealed: 7, earned: 2, spent: 1, available: 1 });
+  });
+});
+
+describe("season bank: the window is the season, not the calendar or ISO year", () => {
+  // Preseason 2026-12-01..2026-12-31, Season One 2027-01-01..2027-10-31 (lib/seasons.ts).
+  it("uses the season spans from lib/seasons.ts", () => {
+    expect(bankSeason(new Date("2026-12-09T12:00:00Z"))).toMatchObject({ startsOn: PRESEASON.startsOn, endsOn: PRESEASON.endsOn });
+    expect(bankSeason(new Date("2027-01-01T00:00:00Z"))).toMatchObject({ startsOn: SEASON_ONE.startsOn, endsOn: SEASON_ONE.endsOn });
+    expect(bankSeason(new Date("2026-11-20T12:00:00Z"))).toBeNull();
+    expect(PRESEASON.startsOn).toBe("2026-12-01");
+    expect(SEASON_ONE.startsOn).toBe("2027-01-01");
+  });
+
+  it("a ballot before the season's startsOn does not count; one inside the season does", async () => {
+    const before = new Date("2026-11-30T23:59:59Z");
+    const inside = new Date("2026-12-05T12:00:00Z");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mixed = await judgingCreditsForUser(fakeDb(6, 0, (i) => (i < 3 ? before : inside)) as any, "u1", now);
+    expect(mixed).toMatchObject({ sealed: 3, earned: 1, available: 1 });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const none = await judgingCreditsForUser(fakeDb(7, 0, () => before) as any, "u1", now);
+    expect(none).toMatchObject({ sealed: 0, available: 0 });
+  });
+
+  it("resets when a new season starts: preseason ballots do not carry into Season One", async () => {
+    const seasonOneDay = new Date("2027-02-10T12:00:00Z");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const balance = await judgingCreditsForUser(fakeDb(7, 0, (i) => new Date(Date.UTC(2026, 11, 3 + i))) as any, "u1", seasonOneDay);
+    expect(balance).toMatchObject({ sealed: 0, earned: 0, available: 0 });
   });
 });

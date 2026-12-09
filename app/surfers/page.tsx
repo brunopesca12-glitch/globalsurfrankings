@@ -95,7 +95,7 @@ export default function SurfersPage() {
           yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
         </p>
         <p>
-          Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
+          Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
           waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest
           Paddle-In Wave. The guardian accepts this when accepting the Terms.
         </p>
@@ -121,7 +121,7 @@ export default function SurfersPage() {
 
       <GuideSection title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 UTC−03. Each judge inserts one new wave into their own list. Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
+          The verdict is published every Monday at 12:00 UTC−03. Each judge inserts one new wave into their own list. Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.
