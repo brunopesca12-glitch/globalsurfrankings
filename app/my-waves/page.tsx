@@ -24,5 +24,5 @@ export default async function MyEntriesPage() {
   const athlete = await getAthleteByUser(session.user.id);
   if (!athlete) redirect(keepPtPath("/profile", locale));
 
-  redirect(athletePagePath(athlete.slug));
+  redirect(keepPtPath(athletePagePath(athlete.slug), locale));
 }

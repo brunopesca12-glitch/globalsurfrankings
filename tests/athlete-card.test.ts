@@ -44,8 +44,8 @@ describe("unified athlete page (Bruno 09/12 10:25)", () => {
   });
 
   it("sends /my-waves and /profile to the athlete page and keeps My waves in the top bar", () => {
-    expect(readFileSync("app/my-waves/page.tsx", "utf8")).toContain("redirect(athletePagePath(athlete.slug))");
-    expect(readFileSync("app/profile/page.tsx", "utf8")).toContain("redirect(athletePagePath(athlete.slug))");
+    expect(readFileSync("app/my-waves/page.tsx", "utf8")).toContain("redirect(keepPtPath(athletePagePath(athlete.slug), locale))");
+    expect(readFileSync("app/profile/page.tsx", "utf8")).toContain("redirect(keepPtPath(athletePagePath(athlete.slug), locale))");
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain('data-testid="header-my-waves"');
     expect(header).toContain("athletePagePath(viewer.slug)");
