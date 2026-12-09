@@ -33,6 +33,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Made-up desk rules for every test file (lib/desk-rules.ts; GSR's values are private).
+    setupFiles: ["tests/setup-desk-rules.ts"],
     projects: [
       {
         extends: true,
