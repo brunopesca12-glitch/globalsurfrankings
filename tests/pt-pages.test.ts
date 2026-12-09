@@ -9,7 +9,7 @@ import { HomeExplainer } from "@/components/HomeExplainer";
 import JudgesPage from "@/app/judges/page";
 import PrivacyPage from "@/app/privacy/page";
 import RulesPage from "@/app/rules/page";
-import SponsorsPage from "@/app/sponsors/page";
+import { SponsorsView as SponsorsPage } from "@/components/SponsorsView";
 import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";

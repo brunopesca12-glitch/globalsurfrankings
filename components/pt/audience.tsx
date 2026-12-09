@@ -1,5 +1,7 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
 import Link from "next/link";
+import { SponsorsPitch } from "@/components/SponsorsPitch";
+import type { SponsorSample } from "@/lib/sponsor-samples";
 import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
@@ -147,13 +149,14 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
   );
 }
 
-export function PtSponsors() {
+export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
   return (
     <article className="mx-auto max-w-3xl px-5 py-10 md:py-14">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Patrocinadores</p>
-      <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">Founding Presenter</h1>
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">O que é a GSR</h2>
+      <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
+      <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">Patrocinadores</h1>
+      <SponsorsPitch locale="pt" samples={samples} />
+      <section className="mt-16 border-t border-line pt-10" data-testid="sponsors-details">
+        <h2 className="font-serif text-3xl">Os detalhes</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 13 anos, um surfista entra de

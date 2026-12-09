@@ -8,7 +8,7 @@ import FaqPage from "@/app/faq/page";
 import JudgesPage from "@/app/judges/page";
 import PrivacyPage from "@/app/privacy/page";
 import RulesPage from "@/app/rules/page";
-import SponsorsPage from "@/app/sponsors/page";
+import { SponsorsView as SponsorsPage } from "@/components/SponsorsView";
 import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { Footer } from "@/components/Footer";
@@ -73,7 +73,10 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Surfers");
     expect(judges).toContain("Judges");
     expect(faq).toContain("FAQ");
-    for (const page of [sponsors, surfers, judges, faq]) expectPublic(page);
+    // Bruno 09/12 10:13: the sponsors page names Instagram once, inside the highlighted delivery line only.
+    const delivery = sponsors.match(/<mark data-testid="sponsors-instagram"[\s\S]*?<\/mark>/)?.[0] ?? "";
+    expect(delivery).toContain("Your media delivery happens on Instagram, not here.");
+    for (const page of [sponsors.replace(delivery, ""), surfers, judges, faq]) expectPublic(page);
   });
 
   it("states the season and Monday at 12:00 UTC−03", () => {

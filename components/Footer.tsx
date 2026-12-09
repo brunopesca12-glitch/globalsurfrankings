@@ -1,4 +1,5 @@
 import { LocaleHref } from "@/components/LocaleSwitch";
+import { HIGHLIGHTER } from "@/lib/highlighter";
 import { copy, seasonRangeLabel } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
@@ -29,7 +30,14 @@ export async function Footer() {
         <nav aria-label={locale === "pt" ? "Rodapé" : "Footer"} className="flex flex-wrap gap-x-4 gap-y-2">
           {FOOTER_LINKS.map((link) => (
             <LocaleHref key={link.href} href={link.href} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[#3f6b00]">
-              {t[FOOTER_KEY[link.href]]}
+              {link.href === "/sponsors" ? (
+                // Bruno 09/12 10:07: Sponsors carries a yellow highlighter; the other items stay as they are.
+                <span data-testid="footer-sponsors-highlight" className={`${HIGHLIGHTER} px-0.5 text-[#0b0d0e]`}>
+                  {t[FOOTER_KEY[link.href]]}
+                </span>
+              ) : (
+                t[FOOTER_KEY[link.href]]
+              )}
             </LocaleHref>
           ))}
         </nav>

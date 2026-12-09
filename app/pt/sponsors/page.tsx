@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PtSponsors } from "@/components/pt/Pages";
 import { languageAlternates } from "@/lib/alternates";
+import { loadSponsorSamples } from "@/lib/sponsor-samples";
 
 export const metadata: Metadata = {
   title: { absolute: "Founding Presenter — apresentando o Global Surf Rankings" },
@@ -8,6 +9,6 @@ export const metadata: Metadata = {
   alternates: languageAlternates("/sponsors"),
 };
 
-export default function Page() {
-  return <PtSponsors />;
+export default async function Page() {
+  return <PtSponsors samples={await loadSponsorSamples()} />;
 }
