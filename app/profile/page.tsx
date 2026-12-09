@@ -20,7 +20,8 @@ import { getLocale, localeFromCookieAndLanguage } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingDutyLine } from "@/lib/entry-hold";
+import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingCreditsForUser, judgingDutyLine } from "@/lib/entry-hold";
+import { creditLine } from "@/lib/judging-credits";
 import { appNow } from "@/lib/qa-clock";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -80,6 +81,7 @@ export default async function ProfilePage() {
     publicOptIn: account?.publicOptIn ?? false,
   });
   const queue = await ensureWeeklyQueue(session.user.id);
+  const credits = await judgingCreditsForUser(prisma, session.user.id, appNow());
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const badge = verificationBadge({ tier: athlete.verification, verifiedAt: athlete.verifiedAt, locale });
   const asks = profileAsks({ sex: athlete.sex, country: athlete.country });
@@ -113,6 +115,9 @@ export default async function ProfilePage() {
             </Link>
           </>
         )}
+      </p>
+      <p className="mt-2 text-sm" data-testid="credit-balance">
+        {creditLine(credits, locale)}
       </p>
       <p className="mt-2 text-sm text-ink/60">
         {t.fixedBirth}
