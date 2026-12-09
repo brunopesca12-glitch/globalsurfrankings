@@ -1,9 +1,16 @@
+import { DESK_RULES, type DeskRules } from "@/lib/desk-rules";
+
 /** 64-bit difference hash. Flat frames (all zeros or all ones) carry no picture. */
 export const HASH_BITS = 64;
+/*
+ * The two match parameters are desk anti-fraud rules: their values come from the private rules
+ * (lib/desk-rules.ts, GSR_DESK_RULES). The hash and the comparison below are open.
+ */
+type NearRules = Pick<DeskRules["duplicates"], "nearDistance" | "nearMinMatches">;
 /** Hamming distance at or under this counts as the same picture after a re-save, resize, or mild crop. */
-export const NEAR_DISTANCE = 12;
+export const NEAR_DISTANCE = DESK_RULES.duplicates.nearDistance;
 /** How many sampled frames must agree before two clips are the same wave. */
-export const NEAR_MIN_MATCHES = 4;
+export const NEAR_MIN_MATCHES = DESK_RULES.duplicates.nearMinMatches;
 
 const NIBBLE_BITS = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4] as const;
 
@@ -42,10 +49,14 @@ export function informativeHash(hash: string): boolean {
  * True when enough sampled frames of `incoming` sit close to frames of `stored`.
  * Comparison is unordered, so a trim still meets the frames it shares.
  */
-export function isNearDuplicate(incoming: readonly string[], stored: readonly string[]): boolean {
+export function isNearDuplicate(
+  incoming: readonly string[],
+  stored: readonly string[],
+  rules: NearRules = DESK_RULES.duplicates,
+): boolean {
   const left = incoming.filter(informativeHash);
   const right = stored.filter(informativeHash);
-  if (left.length < NEAR_MIN_MATCHES || right.length < NEAR_MIN_MATCHES) return false;
+  if (left.length < rules.nearMinMatches || right.length < rules.nearMinMatches) return false;
   let matched = 0;
   for (const hash of left) {
     let best = HASH_BITS;
@@ -53,7 +64,7 @@ export function isNearDuplicate(incoming: readonly string[], stored: readonly st
       const distance = hammingHex(hash, other);
       if (distance < best) best = distance;
     }
-    if (best <= NEAR_DISTANCE) matched += 1;
+    if (best <= rules.nearDistance) matched += 1;
   }
-  return matched >= NEAR_MIN_MATCHES;
+  return matched >= rules.nearMinMatches;
 }

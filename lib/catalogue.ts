@@ -6,7 +6,7 @@ export type SizeLevel = "small" | "medium" | "large";
 
 /**
  * What the automatic vision check looks at for one title (Kai 08/12 15:12).
- * Only the criteria a title declares are checked. Every refusal needs confidence >= 0.8; anything else waits for the desk.
+ * Only the criteria a title declares are checked. Every refusal needs a sure reading (lib/desk-rules.ts); anything else waits for the desk.
  * A criterion that is left out is not checked.
  */
 export type ThemeCriteria = {
