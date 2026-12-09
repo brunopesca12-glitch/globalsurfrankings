@@ -11,6 +11,7 @@ export const HOME_SHOWCASE_COPY = {
     howItWorks: "How GSR works",
     howJudging: "How judging works",
     soon: "Video coming soon",
+    kicker: "How it works",
   },
   pt: {
     title: "Da sua onda ao ranking",
@@ -18,6 +19,7 @@ export const HOME_SHOWCASE_COPY = {
     howItWorks: "Como a GSR funciona",
     howJudging: "Como funciona o julgamento",
     soon: "Vídeo em breve",
+    kicker: "Como funciona",
   },
 } as const;
 
@@ -25,6 +27,8 @@ export const HOME_SHOWCASE_COPY = {
  * Home demo area. Replaces "Place a wave in the list" (22:53). Order: the judging showcase (the
  * didactic piece, 10:04), the long "how it works" video (10:05), then Caio's judging video (22:53).
  * Both videos are reserved embed spaces until Bruno picks the version (Kai 10:27).
+ * Bruno 09/12 10:19: the whole region sits on the green bg-ocean block with white text and a small
+ * text-sand kicker, like the opening of How It Works. Visual only.
  */
 export function HomeShowcase({ locale }: { locale: Locale }) {
   const t = HOME_SHOWCASE_COPY[locale];
@@ -32,11 +36,14 @@ export function HomeShowcase({ locale }: { locale: Locale }) {
     <div data-testid="home-showcase" className="mx-auto max-w-[1320px] space-y-8 px-4 py-10 md:px-10 md:py-14">
       <div className="grid items-center gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12">
         <div>
-          <DraftTag />
+          <p data-testid="home-showcase-kicker" className="text-xs uppercase tracking-[0.28em] text-sand">
+            {t.kicker}
+          </p>
+          <DraftTag className="mt-3" />
           <h2 className="mt-3 font-serif text-[34px] leading-tight md:text-[48px]">{t.title}</h2>
-          <p className="mt-3 max-w-md text-[16px] leading-snug opacity-90">{t.lead}</p>
+          <p className="mt-3 max-w-md text-[16px] leading-snug text-paper/85">{t.lead}</p>
         </div>
-        <JudgingShowcase locale={locale} />
+        <JudgingShowcase locale={locale} tone="dark" />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <VideoSlot testId="home-video-how-it-works" title={t.howItWorks} note={t.soon} />

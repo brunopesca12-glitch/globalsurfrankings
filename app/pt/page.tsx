@@ -26,7 +26,7 @@ export default async function Page() {
   return (
     <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <HomeBoard locale="pt" signedIn={Boolean(session?.user)} editions={editions} />
-      <section id="list" className="scroll-mt-24 border-t border-line">
+      <section id="list" data-testid="home-green" className="scroll-mt-24 bg-ocean text-paper">
         <HomeShowcase locale="pt" />
       </section>
     </div>
