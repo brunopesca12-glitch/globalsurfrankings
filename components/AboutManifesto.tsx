@@ -10,11 +10,12 @@ const pct = (bps: number) => `${bps / 100}%`;
 
 /**
  * The public × private line (Bruno 09/12 10:18) is only true once the desk's anti-fraud rules leave the
- * public repository. It never reaches production before that move: production shows it only when
- * GSR_DESK_RULES_PRIVATE is "1"; staging shows it as a draft for review.
+ * public repository. The code side moved in #217 (lib/desk-rules.ts): the real rules arrive only through
+ * GSR_DESK_RULES. Production shows the line only when that variable is set (the presence is checked,
+ * the value is never read here); staging shows it as a draft for review.
  */
 export function showPrivateRulesLine(env: { [key: string]: string | undefined } = process.env): boolean {
-  if (env.VERCEL_ENV === "production") return env.GSR_DESK_RULES_PRIVATE === "1";
+  if (env.VERCEL_ENV === "production") return Boolean(env.GSR_DESK_RULES?.trim());
   return true;
 }
 
