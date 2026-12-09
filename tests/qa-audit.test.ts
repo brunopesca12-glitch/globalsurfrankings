@@ -40,12 +40,12 @@ describe("qa audit guards", () => {
     expect(walletFieldEnabled({ ...process.env, GSR_WALLET_FIELD: "on" })).toBe(true);
   });
 
-  it("caps an original upload at 64 MB", () => {
-    expect(MAX_UPLOAD_MB).toBe(64);
-    expect(MAX_UPLOAD_BYTES).toBe(64 * 1024 * 1024);
-    expect(uploadLimitLabel(MAX_UPLOAD_BYTES)).toBe("64 MB");
-    expect(uploadTooLargeMessage(MAX_UPLOAD_BYTES)).toBe("That video is too large. Keep it under 64 MB.");
-    expect(uploadTooLargeMessage(MAX_UPLOAD_BYTES, "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 64 MB.");
+  it("caps an original upload at 512 MB", () => {
+    expect(MAX_UPLOAD_MB).toBe(512);
+    expect(MAX_UPLOAD_BYTES).toBe(512 * 1024 * 1024);
+    expect(uploadLimitLabel(MAX_UPLOAD_BYTES)).toBe("512 MB");
+    expect(uploadTooLargeMessage(MAX_UPLOAD_BYTES)).toBe("That video is too large. Keep it under 512 MB.");
+    expect(uploadTooLargeMessage(MAX_UPLOAD_BYTES, "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 512 MB.");
   });
 
   it("shows Verified only after a check is recorded, and Verdict-final rows need judges", () => {

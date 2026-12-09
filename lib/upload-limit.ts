@@ -1,9 +1,9 @@
 /**
- * Product cap. A 1080p clip of about 30–60 seconds fits. The browser uploads
+ * Product cap, 512 MB (Bruno 09/12 10:28). Bruno's own clips of about 117 MB fit. The browser uploads
  * straight to private Blob storage with a token that uses this size, so the
  * file does not pass through the function body.
  */
-export const MAX_UPLOAD_MB = 64;
+export const MAX_UPLOAD_MB = 512;
 export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 /**
