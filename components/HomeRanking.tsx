@@ -33,7 +33,7 @@ export function HomeRanking({
   return (
     <div className="rounded-[14px] border border-[#d9dde0] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-[32px] leading-none">{locale === "en" ? "Season ranking" : "Rankings"}</h2>
+        <h2 className="font-serif text-[32px] leading-none">{locale === "en" ? "Global Ranking" : "Rankings"}</h2>
         <Icon name="trophy" className="h-[22px] w-[22px]" />
       </div>
       <div className="mt-4 flex gap-2 overflow-x-auto" role="tablist">
