@@ -46,6 +46,26 @@ async function shot(page: Page, name: string) {
 }
 
 test.describe("Subrankings picks", () => {
+  test("existing content stays, popular shows with counts, explanation is last", async ({ page }, info) => {
+    await openSubrankings(page);
+    await expect(page.locator('[data-testid="subranking-popular"]')).toBeVisible();
+    await expect(page.locator('[data-testid="subranking-popular-count"]').first()).toContainText(/\d+ participants?/);
+    await expect(page.locator('[data-testid="subranking-all"]')).toBeVisible();
+    const order = await page.evaluate(() =>
+      ["subranking-search", "subranking-all", "subranking-explainer"].map(
+        (id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? -1,
+      ),
+    );
+    expect(order[0]).toBeLessThan(order[1]!);
+    expect(order[1]).toBeLessThan(order[2]!);
+    await shot(page, `${info.project.name}-visitor-popular`);
+    const first = (await page.locator('[data-testid^="subranking-popular-add-"]').first().getAttribute("data-testid"))!.replace("subranking-popular-add-", "");
+    await page.locator(`[data-testid="subranking-popular-add-${first}"]`).click();
+    await expect(page.locator(`[data-testid="subranking-pick-${first}"]`)).toBeVisible();
+    await expect(page.locator('[data-testid="subranking-popular"]')).toHaveCount(0);
+    await page.evaluate(() => window.localStorage.removeItem("gsr.subranking-picks.v1"));
+  });
+
   test("visitor: picks stay in localStorage after a reload", async ({ page }) => {
     await openSubrankings(page);
     await expect(page.locator('[data-testid="subranking-empty"]')).toBeVisible();

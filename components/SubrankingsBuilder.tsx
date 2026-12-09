@@ -261,7 +261,7 @@ export function SubrankingsBuilder({
               <li key={item.tag} className="gsr-col-in" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
                 <button
                   type="button"
-                  data-testid={`subranking-popular-${item.tag}`}
+                  data-testid={`subranking-popular-add-${item.tag}`}
                   aria-label={t.addPopular(item.tag)}
                   onClick={() => add(item.tag)}
                   className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#d9dde0] bg-white px-3.5 text-[14px] hover:border-[#0b0d0e]"
