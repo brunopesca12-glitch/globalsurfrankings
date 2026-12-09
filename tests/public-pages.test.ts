@@ -239,7 +239,7 @@ describe("public audience pages", () => {
   it("keeps the enter page fields and adds the judging card", () => {
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     const form = readFileSync("components/Forms.tsx", "utf8");
-    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    const waves = readFileSync("components/owner/WavesPanel.tsx", "utf8");
     expect(enter).toContain("<details");
     expect(enter).toContain("t.enterLead");
     expect(enter).not.toContain("t.recordHint");

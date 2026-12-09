@@ -10,10 +10,11 @@ import { headerJudgeCount } from "@/lib/header-judge-count";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { HEADER_LINKS } from "@/lib/public-site";
+import { athletePagePath } from "@/lib/athlete-card";
 
 type HeaderViewer =
   | { signedIn: false }
-  | { signedIn: true; role: "ADMIN" | "ATHLETE"; pending: number };
+  | { signedIn: true; role: "ADMIN" | "ATHLETE"; pending: number; slug: string | null };
 
 async function readSession() {
   try {
@@ -30,17 +31,19 @@ async function loadViewer(): Promise<HeaderViewer> {
 
   try {
     // Two independent reads, one round trip each, in parallel. No queue draw here.
-    const [user, pending] = await Promise.all([
+    const [user, pending, athlete] = await Promise.all([
       prisma.user.findUnique({ where: { id: userId }, select: { role: true } }),
       headerJudgeCount(userId).catch(() => 0),
+      (async () => prisma.athlete.findUnique({ where: { userId }, select: { slug: true } }))().catch(() => null),
     ]);
     if (!user) return { signedIn: false };
-    return { signedIn: true, role: user.role, pending };
+    return { signedIn: true, role: user.role, pending, slug: athlete?.slug ?? null };
   } catch {
     return {
       signedIn: true,
       role: session?.user?.role === "ADMIN" ? "ADMIN" : "ATHLETE",
       pending: 0,
+      slug: null,
     };
   }
 }
@@ -81,6 +84,8 @@ export async function Header() {
   const viewer = await loadViewer();
   const pending = viewer.signedIn ? viewer.pending : 0;
   const accountHref = viewer.signedIn ? "/profile" : "/sign-in";
+  // Bruno 09/12 10:27: "My waves" stays in the top bar and opens the unified /athlete/<slug> page.
+  const myWavesHref = viewer.signedIn && viewer.slug ? athletePagePath(viewer.slug) : "/my-waves";
   const accountLabel = locale === "en" ? "Account" : t.guardianAccountKicker;
   const logIn = locale === "en" ? "Log in" : t.signIn;
   const primaryLabel = locale === "pt" ? "Principal" : "Primary";
@@ -116,9 +121,9 @@ export async function Header() {
             </div>
             {viewer.signedIn ? (
               <>
-                <LocaleHref href="/my-waves" className="hidden min-h-11 items-center text-[15px] text-[#3f6b00] md:inline-flex">
+                <Link href={myWavesHref} data-testid="header-my-waves" className="hidden min-h-11 items-center text-[15px] text-[#3f6b00] md:inline-flex">
                   {t.myWaves}
-                </LocaleHref>
+                </Link>
                 <Link
                   href={keepPtPath("/enter", locale)}
                   className="hidden min-h-11 items-center rounded-lg bg-[#c8ff3d] px-4 text-[15px] font-bold text-[#0b0d0e] md:inline-flex"
@@ -155,9 +160,9 @@ export async function Header() {
                 </LocaleHref>
                 {viewer.signedIn ? (
                   <>
-                    <LocaleHref href="/my-waves" className="flex min-h-11 items-center px-2 text-[15px]">
+                    <Link href={myWavesHref} className="flex min-h-11 items-center px-2 text-[15px]">
                       {t.myWaves}
-                    </LocaleHref>
+                    </Link>
                     <Link href={keepPtPath("/enter", locale)} className="flex min-h-11 items-center px-2 text-[15px]">
                       {t.submitWave}
                     </Link>

@@ -167,8 +167,8 @@ describe("a competition week is held until three placements", () => {
     expect(hasEntryThisWeek([{ isoYear: week.isoYear, isoWeek: week.isoWeek }], now)).toBe(true);
     expect(hasEntryThisWeek([], now)).toBe(false);
     expect(hasEntryThisWeek([{ isoYear: 1999, isoWeek: 1 }], now)).toBe(false);
-    const profile = readFileSync("app/profile/page.tsx", "utf8");
-    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    const profile = readFileSync("components/owner/ProfilePanel.tsx", "utf8");
+    const waves = readFileSync("components/owner/WavesPanel.tsx", "utf8");
     expect(profile).toContain("hasEntryThisWeek(athlete.entries)");
     expect(waves).toContain("hasEntryThisWeek(athlete.entries)");
     expect(waves).toContain("waveDutyCounter(");
@@ -187,8 +187,8 @@ describe("a competition week is held until three placements", () => {
   });
 
   it("uses one release sentence in English and Portuguese", () => {
-    const profile = readFileSync("app/profile/page.tsx", "utf8");
-    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    const profile = readFileSync("components/owner/ProfilePanel.tsx", "utf8");
+    const waves = readFileSync("components/owner/WavesPanel.tsx", "utf8");
     const judge = readFileSync("components/DuelStage.tsx", "utf8");
     const ballot = readFileSync("app/judge/ballot/page.tsx", "utf8");
     for (const source of [profile, waves, judge, ballot]) expect(source).toContain("judgingDutyLine");

@@ -67,7 +67,7 @@ describe("my waves hold link", () => {
     expect(judgingHoldHref("en")).toBe("/judge");
     expect(judgingHoldHref("pt")).toBe("/pt/judge");
 
-    const page = readFileSync("app/my-waves/page.tsx", "utf8");
+    const page = readFileSync("components/owner/WavesPanel.tsx", "utf8");
     const hold = page.slice(page.indexOf("judging?.label"));
     expect(hold).toContain("judgingHoldHref(locale)");
     expect(hold).toContain("{judging.label}");
@@ -95,7 +95,7 @@ describe("title check note", () => {
     expect(shownSubmissionNote(otherPt, false)).toBe(otherPt);
     expect(shownSubmissionNote("", false)).toBe("");
 
-    const page = readFileSync("app/my-waves/page.tsx", "utf8");
+    const page = readFileSync("components/owner/WavesPanel.tsx", "utf8");
     expect(page).toContain("shownSubmissionNote(status.note, session.user.role === \"ADMIN\")");
   });
 });
