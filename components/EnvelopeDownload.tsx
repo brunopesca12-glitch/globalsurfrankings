@@ -5,7 +5,7 @@ import { envelopeCopy, envelopeDownloadName, envelopedMediaHref } from "@/lib/en
  * HTML/CSS overlay only; downloads envelopedPath through /media/entries/[id]/enveloped?download=1.
  * Sits in the bottom-left, to the right of the burned-in lower third (which ends at ~20–27 % of the width),
  * on the same band as the name/spot, above the native control bar (bottom ~9 % of the player).
- * Below md (phones, iPhone Safari): iOS draws its native control bar on top of anything over the <video>,
+ * Below md (phones, iPhone Safari): iOS draws its native control bar on top of anything drawn on top of the player,
  * so the icon leaves the player box and sits in a small row just under it, at the left, next to the name
  * (Kai 09/12 11:16). The caller wraps player + icon in a plain block (not a flex row, no overflow-hidden).
  */
