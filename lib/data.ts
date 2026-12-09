@@ -265,7 +265,8 @@ export async function getVideo(id: string) {
   });
 }
 
-export async function listHashtags() {
+/** Every public sub-ranking with how many public athletes carry its tag (Bruno 09/12 16:00: "mais populares com o número de participantes"). */
+export async function listHashtagCounts(): Promise<{ tag: string; participants: number }[]> {
   const athletes = await prisma.athlete.findMany({
     select: {
       hashtags: true,
@@ -273,7 +274,7 @@ export async function listHashtags() {
       user: { select: { accountStatus: true, signedUpMinor: true, publicOptIn: true } },
     },
   });
-  const tags = new Set<string>();
+  const counts = new Map<string, number>();
   for (const athlete of athletes) {
     const access = athleteAccess({
       birthDate: athlete.birthDate,
@@ -282,9 +283,13 @@ export async function listHashtags() {
       publicOptIn: athlete.user.publicOptIn,
     });
     if (!access.publicProfile) continue;
-    for (const tag of athlete.hashtags) tags.add(tag);
+    for (const tag of new Set(athlete.hashtags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
-  return [...tags].sort();
+  return [...counts.entries()].map(([tag, participants]) => ({ tag, participants })).sort((a, b) => a.tag.localeCompare(b.tag));
+}
+
+export async function listHashtags() {
+  return (await listHashtagCounts()).map((item) => item.tag).sort();
 }
 
 export async function getAthleteByUser(userId: string) {
