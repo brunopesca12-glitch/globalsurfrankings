@@ -21,6 +21,7 @@ import { RankingColumn } from "@/components/RankingColumn";
 import { getAthleteByUser } from "@/lib/data";
 import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { weekSchedule } from "@/lib/week-close-copy";
 
 export const metadata: Metadata = { title: "Rankings" };
 
@@ -93,7 +94,12 @@ export default async function RankingPage({
   return (
     <div className="mx-auto max-w-[1100px] space-y-5 px-4 py-6 md:px-10 md:pb-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{t.rankings}</h1>
+        <div>
+          <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{t.rankings}</h1>
+          <p className="mt-2 text-[13px] text-[#59636a]" data-testid="week-schedule">
+            {weekSchedule(locale)}
+          </p>
+        </div>
       </div>
       <div className="flex gap-2 overflow-x-auto">
         <FilterChip href={href(WORLD_BOARD, division)} on={isWorld}>
@@ -271,6 +277,9 @@ async function RankingOverview({
           <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{title}</h1>
           <p className="mt-1 text-[13px] text-[#59636a]">
             {locale === "pt" ? "Rankings lado a lado · top 10 de cada" : "Rankings side by side · top 10 of each"}
+          </p>
+          <p className="mt-1 text-[13px] text-[#59636a]" data-testid="week-schedule">
+            {weekSchedule(locale)}
           </p>
         </div>
       </div>

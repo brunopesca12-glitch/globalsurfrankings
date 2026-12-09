@@ -11,6 +11,7 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { HEADER_LINKS } from "@/lib/public-site";
 import { athletePagePath } from "@/lib/athlete-card";
+import { weekScheduleShort } from "@/lib/week-close-copy";
 
 type HeaderViewer =
   | { signedIn: false }
@@ -204,6 +205,12 @@ export async function Header() {
             ) : null}
           </div>
         </div>
+        <p
+          className="mx-auto max-w-[1320px] truncate px-4 pb-2 text-[11px] leading-tight text-[#59636a] md:px-10 md:text-[12px]"
+          data-testid="header-week-schedule"
+        >
+          {weekScheduleShort(locale)}
+        </p>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9dde0] bg-white/95 backdrop-blur md:hidden" aria-label={primaryLabel} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="grid grid-cols-4">
