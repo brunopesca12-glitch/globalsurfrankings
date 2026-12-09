@@ -30,7 +30,7 @@ describe("staging queue size and Ana Luz", () => {
     });
     expect(access.band).toBe("13-15");
     expect(access.publicProfile).toBe(false);
-    expect(readFileSync("app/athlete/[slug]/page.tsx", "utf8")).toContain("if (!access.publicProfile) notFound()");
+    expect(readFileSync("app/athlete/[slug]/page.tsx", "utf8")).toContain("if (!access.publicProfile && !owner) notFound()");
   });
 
   it("points the staging seed at the judging week that is open now", () => {

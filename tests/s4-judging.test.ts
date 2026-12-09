@@ -104,7 +104,7 @@ describe("F4 closed week display", () => {
     expect(english.counter).toBe("2 of 3");
     expect(english.label).toBeNull();
 
-    const waves = readFileSync("app/my-waves/page.tsx", "utf8");
+    const waves = readFileSync("components/owner/WavesPanel.tsx", "utf8");
     const judgeNow = waves.slice(waves.indexOf("queue.open > 0"));
     expect(judgeNow).toContain("{t.judgeNow}");
     const enter = readFileSync("app/enter/page.tsx", "utf8");

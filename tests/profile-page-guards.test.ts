@@ -19,6 +19,7 @@ const bag = vi.hoisted(() => ({
   } | null,
   athlete: null as {
     id: string;
+    slug?: string;
     displayName: string;
     sex: "M" | "W";
     birthDate: Date;
@@ -91,6 +92,8 @@ vi.mock("@/lib/entry-hold", async (importOriginal) => ({
 }));
 
 import ProfilePage from "@/app/profile/page";
+import { ProfilePanel } from "@/components/owner/ProfilePanel";
+import { getLocale } from "@/lib/locale";
 
 const signedIn = { user: { id: "user-1", role: "ATHLETE" as const } };
 
@@ -100,6 +103,21 @@ function onDate(iso: string): Date {
 
 const minorBirth = onDate(birthIsoForAge(15, saoPauloToday()));
 const adultBirth = onDate(birthIsoForAge(30, saoPauloToday()));
+
+/**
+ * Bruno 09/12 10:25: with an athlete, /profile redirects to /athlete/<slug>, whose owner view renders
+ * ProfilePanel. The guard tests check that redirect, then render the same panel the owner sees there.
+ */
+async function ownerProfile(): Promise<ReactNode> {
+  try {
+    return await ProfilePage();
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.startsWith("REDIRECT:/athlete/")) throw error;
+    const locale = await getLocale();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return ProfilePanel({ locale, session: bag.session!, account: bag.account!, athlete: bag.athlete as any });
+  }
+}
 
 async function outcome(run: () => Promise<ReactNode>) {
   try {
@@ -171,6 +189,7 @@ describe("a minor profile hides country, city, club, note, and hashtags", () => 
     };
     bag.athlete = {
       id: "ath-1",
+      slug: "ath-1",
       displayName: "Lia",
       sex: "W",
       birthDate: minorBirth,
@@ -188,7 +207,7 @@ describe("a minor profile hides country, city, club, note, and hashtags", () => 
   });
 
   it("does not show those fields in English or Portuguese, including Country Brazil", async () => {
-    const english = await outcome(() => ProfilePage());
+    const english = await outcome(() => ownerProfile());
     expect(english.url).toBe("");
     expect(english.html).toContain("Lia");
     expect(english.html).not.toContain("Country Brazil.");
@@ -203,7 +222,7 @@ describe("a minor profile hides country, city, club, note, and hashtags", () => 
     expect(english.html).not.toContain('name="hashtags"');
 
     bag.headerLocale = "pt";
-    const portuguese = await outcome(() => ProfilePage());
+    const portuguese = await outcome(() => ownerProfile());
     expect(portuguese.url).toBe("");
     expect(portuguese.html).toContain("Lia");
     expect(portuguese.html).not.toContain("País Brasil.");
@@ -251,6 +270,7 @@ describe("profile duty copy", () => {
     };
     bag.athlete = {
       id: "ath-1",
+      slug: "ath-1",
       displayName: "Ada",
       sex: "M",
       birthDate: adultBirth,
@@ -268,7 +288,7 @@ describe("profile duty copy", () => {
   });
 
   it("shows 3 of 3 without the pile phrase when this week has no wave", async () => {
-    const english = await outcome(() => ProfilePage());
+    const english = await outcome(() => ownerProfile());
     expect(english.html).toContain("Country Brazil.");
     expect(english.html).toContain("0 of 3");
     expect(english.html).toContain("Submit my wave");
@@ -276,7 +296,7 @@ describe("profile duty copy", () => {
     expect(english.html).not.toContain("your wave is in");
 
     bag.headerLocale = "pt";
-    const portuguese = await outcome(() => ProfilePage());
+    const portuguese = await outcome(() => ownerProfile());
     expect(portuguese.html).toContain("0 de 3");
     expect(portuguese.html).toContain("Enviar minha onda");
     expect(portuguese.html).not.toContain("3 de 3");
@@ -287,11 +307,11 @@ describe("profile duty copy", () => {
     // Open judging week, not submissionWeek: on Sat/Sun the submission clock has already rolled.
     const week = judgingWeek(new Date());
     bag.athlete = { ...bag.athlete!, entries: [{ isoYear: week.isoYear, isoWeek: week.isoWeek }] };
-    const english = await outcome(() => ProfilePage());
+    const english = await outcome(() => ownerProfile());
     expect(english.html).toContain("3 of 3 — your wave is in");
 
     bag.headerLocale = "pt";
-    const portuguese = await outcome(() => ProfilePage());
+    const portuguese = await outcome(() => ownerProfile());
     expect(portuguese.html).toContain("3 de 3 — sua onda entrou");
   });
 });

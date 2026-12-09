@@ -99,6 +99,6 @@ describe("Saturday wave counter", () => {
     });
     expect(released.counter.startsWith("3 of 3")).toBe(true);
     expect(released.countsFromMonday).toBe(false);
-    expect(readFileSync("app/my-waves/page.tsx", "utf8")).toContain("t.countsFromMonday");
+    expect(readFileSync("components/owner/WavesPanel.tsx", "utf8")).toContain("t.countsFromMonday");
   });
 });
