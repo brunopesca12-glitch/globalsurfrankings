@@ -45,7 +45,6 @@ describe("localeHref", () => {
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain('href="/profile"');
     expect(header).toContain('"/judge"');
-    expect(header).toContain('"/lineup"');
     expect(header).not.toContain("/pt/profile");
     expect(header).not.toContain("/pt/judge");
     expect(header).not.toContain("/pt/lineup");

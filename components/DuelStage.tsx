@@ -173,8 +173,8 @@ function Chrome({
   const t = copy(locale);
   return (
     <div className="flex items-center justify-between gap-3 px-4 pt-4 text-xs uppercase tracking-[0.18em] text-[#59636a]">
-      <Link href="/lineup" className="min-h-11 text-[#3f6b00]">
-        {t.lineupName}
+      <Link href="/ranking" className="min-h-11 text-[#3f6b00]">
+        {t.rankings}
       </Link>
       <p>{label}</p>
       <div className="flex items-center gap-3">
@@ -332,9 +332,6 @@ export function JudgeFeed({
             className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#d9dde0] px-5"
           >
             {t.rankings}
-          </Link>
-          <Link href={keepPtPath("/lineup", locale)} className="self-start text-sm text-[#3f6b00]">
-            {t.openLineup}
           </Link>
         </div>
       </section>

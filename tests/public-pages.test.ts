@@ -202,8 +202,8 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
-    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/lineup", "/judge", "/how-it-works"]);
-    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Submissions", "Judge", "How It Works"]);
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/judge", "/how-it-works"]);
+    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Judge", "How It Works"]);
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain("t.submitWave");
     expect(header).toContain('href={keepPtPath("/enter", locale)}');

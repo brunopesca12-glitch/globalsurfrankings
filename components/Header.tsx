@@ -50,24 +50,18 @@ async function loadViewer(): Promise<HeaderViewer> {
 
 const NAV_KEY = {
   "/ranking": "rankings",
-  "/lineup": "submissions",
   "/judge": "judge",
   "/how-it-works": "howItWorks",
 } as const;
 
 const MATCH = {
   "/ranking": "ranking",
-  "/lineup": "lineup",
   "/judge": "judge",
   "/how-it-works": "about",
 } as const;
 
 function navLabel(href: (typeof HEADER_LINKS)[number]["href"], locale: "en" | "pt", pending: number) {
   const t = copy(locale);
-  if (href === "/lineup") {
-    const label = locale === "en" ? "Waves" : t.submissions;
-    return label;
-  }
   if (href === "/how-it-works") return locale === "en" ? "How it works" : t.howItWorks;
   const label = t[NAV_KEY[href]];
   return href === "/judge" && pending > 0 ? `${label} (${pending})` : label;
@@ -108,7 +102,7 @@ export async function Header() {
                 idleClassName={deskIdle}
               >
                 <Icon
-                  name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : link.href === "/judge" ? "scale" : "help"}
+                  name={link.href === "/ranking" ? "trophy" : link.href === "/judge" ? "scale" : "help"}
                   className="h-[17px] w-[17px]"
                 />
                 {navLabel(link.href, locale, pending)}
@@ -210,7 +204,7 @@ export async function Header() {
         </div>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9dde0] bg-white/95 backdrop-blur md:hidden" aria-label={primaryLabel} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-3">
           {HEADER_LINKS.filter((link) => link.href !== "/how-it-works").map((link) => (
             <NavLink
               key={link.href}
@@ -221,7 +215,7 @@ export async function Header() {
               idleClassName={barIdle}
             >
               <Icon
-                name={link.href === "/ranking" ? "trophy" : link.href === "/lineup" ? "waves" : "scale"}
+                name={link.href === "/ranking" ? "trophy" : "scale"}
                 className="h-[22px] w-[22px]"
               />
               {navLabel(link.href, locale, pending)}

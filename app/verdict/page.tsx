@@ -94,8 +94,8 @@ export default async function VerdictPage() {
         </div>
       )}
       <p className="mt-8 text-sm">
-        <Link href="/lineup" className="text-ocean">
-          The Lineup
+        <Link href="/ranking" className="text-ocean">
+          Rankings
         </Link>
       </p>
     </div>

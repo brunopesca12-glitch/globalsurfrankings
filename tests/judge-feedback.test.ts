@@ -101,20 +101,16 @@ describe("idle judge screen", () => {
       expect(markup).toContain(t.noWavesNow);
       expect(markup).not.toContain(t === enCopy ? ptCopy.noWavesNow : enCopy.noWavesNow);
       expect(markup.indexOf(t.myWaves)).toBeLessThan(markup.indexOf(t.rankings));
-      expect(markup.indexOf(t.rankings)).toBeLessThan(markup.indexOf(t.openLineup));
 
       const wavesLink = anchorWithText(markup, t.myWaves);
       const rankingLink = anchorWithText(markup, t.rankings);
-      const lineupLink = anchorWithText(markup, t.openLineup);
       expect(wavesLink).toContain(`href="${waves}"`);
       expect(wavesLink).toContain("min-h-12");
       expect(wavesLink).toContain("bg-[#c8ff3d]");
       expect(rankingLink).toContain(`href="${ranking}"`);
       expect(rankingLink).toContain("min-h-12");
       expect(rankingLink).not.toContain("bg-[#c8ff3d]");
-      expect(lineupLink).toContain('href="/lineup"');
-      expect(lineupLink).not.toContain("min-h-12");
-      expect(lineupLink).not.toContain("bg-[#c8ff3d]");
+      expect(markup).not.toContain(t.openLineup);
       expect(markup).not.toContain(t === enCopy ? "your wave is in" : "sua onda entrou");
       expect(markup).toContain(t === enCopy ? "0 of 3" : "0 de 3");
     }

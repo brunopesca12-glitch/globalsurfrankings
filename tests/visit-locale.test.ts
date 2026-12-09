@@ -83,7 +83,6 @@ const WITHOUT_PT = [
   "/judge/ballot",
   "/judge/history",
   "/judge/welcome",
-  "/lineup",
   "/purse",
   "/regulamento",
   "/reset-password",
@@ -181,8 +180,7 @@ describe("one language per visit", () => {
       "/judge/ballot",
       "/judge/history",
       "/judge/welcome",
-      "/lineup",
-      "/regulamento",
+          "/regulamento",
       "/reset-password",
       "/videos",
     ]);

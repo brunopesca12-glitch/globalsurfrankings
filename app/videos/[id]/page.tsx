@@ -101,9 +101,9 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16">
-      <Link href="/lineup" className="mb-4 inline-flex min-h-11 items-center gap-1 text-[15px] text-[#59636a]">
+      <Link href="/videos" className="mb-4 inline-flex min-h-11 items-center gap-1 text-[15px] text-[#59636a]">
         <Icon name="chevron" className="h-4 w-4" />
-        {locale === "en" ? "Waves" : t.submissions}
+        {t.videos}
       </Link>
       <div className="md:relative">
         <div className={`relative overflow-hidden rounded-[14px]`}>

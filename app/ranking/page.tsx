@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { WaveClip } from "@/components/WaveClip";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
-import { ExampleNote, EXAMPLE_STILLS, FilterChip, ViewSwitch } from "@/components/light-ui";
+import { ExampleNote, EXAMPLE_STILLS, FilterChip } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
@@ -94,7 +94,6 @@ export default async function RankingPage({
     <div className="mx-auto max-w-[1100px] space-y-5 px-4 py-6 md:px-10 md:pb-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-serif text-[40px] leading-none md:text-[64px]">{t.rankings}</h1>
-        <ViewSwitch locale={locale} active="ranking" />
       </div>
       <div className="flex gap-2 overflow-x-auto">
         <FilterChip href={href(WORLD_BOARD, division)} on={isWorld}>
@@ -274,7 +273,6 @@ async function RankingOverview({
             {locale === "pt" ? "Rankings lado a lado · top 10 de cada" : "Rankings side by side · top 10 of each"}
           </p>
         </div>
-        <ViewSwitch locale={locale} active="ranking" />
       </div>
       <div className="flex gap-1 overflow-x-auto text-sm">
         {EDITIONS.map((item) => (

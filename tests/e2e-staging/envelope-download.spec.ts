@@ -68,12 +68,6 @@ for (const [tag, viewport] of [
       await expectDownload(page, "watch-download");
     });
 
-    test("Waves (Pool Ride): overlay and text link", async ({ page }) => {
-      await page.goto("/lineup?theme=wave-pool", { waitUntil: "domcontentloaded" });
-      await expectDownload(page, "envelope-download");
-      await expectDownload(page, "lineup-download");
-    });
-
     test("Rankings (Pool Ride): overlay and text link", async ({ page }) => {
       await page.goto("/ranking?theme=wave-pool&division=OPEN_M", { waitUntil: "domcontentloaded" });
       await expectDownload(page, "envelope-download");
@@ -86,7 +80,6 @@ test.describe("overlay outside the video box on phones, over the player on deskt
   test.use({ acceptDownloads: true });
   for (const [pn, path] of [
     ["watch", POOL_RIDE_WATCH],
-    ["waves", "/lineup?theme=wave-pool"],
     ["rankings", "/ranking?theme=wave-pool&division=OPEN_M"],
   ] as const) {
     test(`${pn}: phone 390 puts the icon below the video; desktop keeps it bottom-left on the player`, async ({ page }) => {

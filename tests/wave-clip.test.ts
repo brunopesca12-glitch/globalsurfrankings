@@ -22,7 +22,6 @@ import { WaveClip, waveShouldPlay } from "@/components/WaveClip";
 import { WavePlayer } from "@/components/WavePlayer";
 
 const WAVE_FILES = [
-  "app/lineup/page.tsx",
   "components/BallotDesk.tsx",
   "components/BlindWave.tsx",
   "components/DuelStage.tsx",
@@ -86,7 +85,6 @@ describe("wave clips", () => {
     for (const file of KEEPS_CONTROLS) {
       expect(readFileSync(file, "utf8")).toContain("controls");
     }
-    expect(readFileSync("app/lineup/page.tsx", "utf8")).not.toContain("controls");
     expect(readFileSync("components/HeroBackdrop.tsx", "utf8")).not.toContain("controls");
     expect(readFileSync("components/DuelStage.tsx", "utf8")).toContain("controls={active}");
 

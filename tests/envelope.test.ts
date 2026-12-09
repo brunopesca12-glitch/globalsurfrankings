@@ -97,7 +97,6 @@ describe("every public entry player is wired to the envelope with a surf-frame t
     expect(page).toContain("surfPoster={playback.posterFrame}");
   });
   it("Waves and Rankings pass the surf-frame thumbnail", () => {
-    expect(read("app/lineup/page.tsx")).toContain("surfPoster={playback.posterFrame}");
     expect(read("app/ranking/page.tsx")).toContain("surfPoster={playback.posterFrame}");
   });
   it("judging screens are not wired to the envelope", () => {
@@ -133,7 +132,6 @@ describe("download icon overlay on the envelope player (Kai 08/12 21:23)", () =>
   });
   it("is on the watch page, Waves and Rankings, only when the envelope exists", () => {
     expect(read("app/videos/[id]/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={video.id}");
-    expect(read("app/lineup/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={entry.id}");
     expect(read("app/ranking/page.tsx")).toContain("{playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId}");
   });
   it("is not on the judging screen", () => {
@@ -152,9 +150,8 @@ describe("download text link next to the name on the watch page (Kai 09/12 10:28
     expect(page).toContain("href={envelopedMediaHref(video.id, true)}");
   });
   it("keeps the #206 text links on Waves and Rankings and the overlay on all three", () => {
-    expect(read("app/lineup/page.tsx")).toContain('data-testid="lineup-download"');
     expect(read("app/ranking/page.tsx")).toContain('data-testid="ranking-download"');
-    for (const f of ["app/videos/[id]/page.tsx", "app/lineup/page.tsx", "app/ranking/page.tsx"]) {
+    for (const f of ["app/videos/[id]/page.tsx", "app/ranking/page.tsx"]) {
       expect(read(f)).toContain("<EnvelopeDownload ");
     }
   });
