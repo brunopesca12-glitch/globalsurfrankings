@@ -23,7 +23,7 @@ export default function JudgesPage() {
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Only the aggregated result is published; the individual vote is not attributed in public.</p>
-          <p>You insert each new wave into your own list, without the surfer&apos;s name, and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.</p>
+          <p>You insert each new wave into your own list, without the surfer&apos;s name, and every 3 judgments you seal earn 1 entry, banked across the season. Judging closes on Sunday at 23:59 UTC−03.</p>
           <p>Boards drop every Monday at 12:00 UTC−03.</p>
         </div>
       </section>
@@ -33,7 +33,7 @@ export default function JudgesPage() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Each judge inserts one new wave into their own list, without the surfer&apos;s name.</p>
           <p>
-            Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves you can judge yet, your wave is released without waiting. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
+            Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves you can judge yet, your wave is released without waiting. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
           </p>
           <p>A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.</p>
         </div>

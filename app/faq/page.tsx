@@ -67,7 +67,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "I am 13 to 17, or under 13.",
-        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
       },
       {
         q: "Can I use a pseudonym? Do you check identity?",
@@ -98,7 +98,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Judging is part of entering. Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements.",
+        a: "Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. That is 3 judgments for 1 entry, banked across the season.",
       },
       {
         q: "What is a known-answer wave?",

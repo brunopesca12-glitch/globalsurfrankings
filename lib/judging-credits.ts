@@ -1,18 +1,20 @@
+import { seasonOn, utcCalendarDay, type SeasonSpan } from "@/lib/seasons";
+
 /**
  * Annual judging bank (pure, no database).
- * Every CREDIT_BALLOTS sealed ballots of other athletes' waves in a year earn one submission credit.
- * Each wave sent in that year spends one. The balance is computed from data that already exists:
- * sealed ballots in the year, minus waves already sent in the year. No stored counter.
+ * Every CREDIT_BALLOTS sealed ballots of other athletes' waves in a season earn one submission credit.
+ * Each wave sent in that season spends one. The balance is computed from data that already exists:
+ * sealed ballots in the season, minus waves already sent in the season. No stored counter.
  * The one-wave-per-modality-per-week limit is separate and unchanged.
  */
 export const CREDIT_BALLOTS = 3;
 
 export type CreditBalance = {
-  /** Distinct sealed ballots counted in the year. */
+  /** Distinct sealed ballots counted in the season. */
   sealed: number;
-  /** floor(sealed / 3), all credits earned this year. */
+  /** floor(sealed / 3), all credits earned this season. */
   earned: number;
-  /** Waves sent in the year (each spent one credit). */
+  /** Waves sent in the season (each spent one credit). */
   spent: number;
   /** Credits free to use now. Never negative. */
   available: number;
@@ -49,14 +51,14 @@ export function creditLine(balance: CreditBalance, locale: "en" | "pt"): string 
       owed > 0
         ? `faltam ${owed} ${owed === 1 ? "julgamento selado" : "julgamentos selados"} para cobrir as ondas já enviadas`
         : `faltam ${toNext} ${toNext === 1 ? "julgamento" : "julgamentos"} para o próximo`;
-    return `${credits}. A cada ${CREDIT_BALLOTS} julgamentos selados no ano você ganha 1; ${sealed} neste ano, ${tail}.`;
+    return `${credits}. A cada ${CREDIT_BALLOTS} julgamentos selados na temporada você ganha 1; ${sealed} nesta temporada, ${tail}.`;
   }
   const credits = available === 1 ? "1 submission credit" : `${available} submission credits`;
   const tail =
     owed > 0
       ? `${owed} more sealed ${owed === 1 ? "ballot" : "ballots"} to cover the waves you already sent`
       : `${toNext} more ${toNext === 1 ? "ballot" : "ballots"} to the next one`;
-  return `${credits}. Every ${CREDIT_BALLOTS} ballots you seal in the year earns 1; ${sealed} this year, ${tail}.`;
+  return `${credits}. Every ${CREDIT_BALLOTS} ballots you seal in the season earns 1; ${sealed} this season, ${tail}.`;
 }
 
 /** The submission screen notice. Sending a wave spends one credit. */
@@ -66,10 +68,29 @@ export function creditSubmitNotice(balance: CreditBalance, locale: "en" | "pt"):
     if (available > 0) {
       return `Você tem ${available} ${available === 1 ? "crédito de envio" : "créditos de envio"}. Enviar esta onda usa 1 e ela entra direto, sem esperar julgamentos desta semana.`;
     }
-    return `Você não tem crédito de envio agora. Esta onda fica retida até você selar mais ${needForNewWave} julgamentos no ano (a cada ${CREDIT_BALLOTS} você ganha 1 crédito).`;
+    return `Você não tem crédito de envio agora. Esta onda fica retida até você selar mais ${needForNewWave} julgamentos na temporada (a cada ${CREDIT_BALLOTS} você ganha 1 crédito).`;
   }
   if (available > 0) {
     return `You have ${available} submission ${available === 1 ? "credit" : "credits"}. Sending this wave uses 1 and it goes straight in, without waiting for this week's judging.`;
   }
-  return `You have no submission credit right now. This wave is held until you have sealed ${needForNewWave} more ballots this year (every ${CREDIT_BALLOTS} earns 1 credit).`;
+  return `You have no submission credit right now. This wave is held until you have sealed ${needForNewWave} more ballots this season (every ${CREDIT_BALLOTS} earns 1 credit).`;
+}
+
+/**
+ * The bank's window is the season that contains `at` (preseason or an official season),
+ * from SeasonSpan.startsOn to endsOn on the UTC calendar day, the clock seasonOn uses.
+ * It resets when a new season starts. `null` means `at` is before any season.
+ */
+export function bankSeason(at: Date): SeasonSpan | null {
+  return seasonOn(utcCalendarDay(at));
+}
+
+/** Key shared by the seals, the waves sent and the balance of one season. */
+export function bankSeasonKey(season: SeasonSpan | null): string | null {
+  return season ? `${season.startsOn}..${season.endsOn}` : null;
+}
+
+/** The season a seal belongs to. A ballot without sealedAt has no date and is in no season. */
+export function sealSeasonKey(sealedAt: Date | null): string | null {
+  return sealedAt ? bankSeasonKey(bankSeason(sealedAt)) : null;
 }

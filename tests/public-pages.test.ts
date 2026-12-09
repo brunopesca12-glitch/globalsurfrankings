@@ -124,7 +124,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Every wave is accepted and goes to human review.");
     expect(surfers.split("Every wave is accepted and goes to human review.").length - 1).toBe(1);
     const minorJudges =
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
     const flat = (markup: string) => markup.replace(/&#x27;/g, "'").replace(/\s+/g, " ");
     expect(flat(surfers)).toContain(minorJudges);
     expect(flat(faq)).toContain(minorJudges);
@@ -160,23 +160,23 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("wants to apply to judge");
     expect(judges).toContain("Judging is part of entering.");
     expect(judges).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves you can judge yet, your wave is released without waiting.",
+      "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves you can judge yet, your wave is released without waiting.",
     );
     expect(faq).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released.",
+      "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released.",
     );
     expect(surfers).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released.",
+      "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released.",
     );
     expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
     expect(judges).not.toContain("32 comparisons");
     expect(judges).not.toContain("44–49");
-    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That requirement is 3 placements.");
+    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That is 3 judgments for 1 entry, banked across the season.");
     expect(faq).not.toContain("32 comparisons");
     expect(faq).not.toContain("Separately");
     expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. Judging the wave of someone you have such a tie with, without declaring it, means a ban. You judge what is presented and do not recuse.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("You insert each new wave into your own list, without the surfer's name, and place at least 3 waves of other athletes in the same week. Judging closes on Sunday at 23:59 UTC−03.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("You insert each new wave into your own list, without the surfer's name, and every 3 judgments you seal earn 1 entry, banked across the season. Judging closes on Sunday at 23:59 UTC−03.");
     expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their list is to Monday's result and from known-answer waves they insert — never from which way one placement went.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
@@ -310,7 +310,7 @@ describe("public audience pages", () => {
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");
     expect(en).toContain("Submit 1 wave");
-    expect(en).toContain("Judge 3 waves from other surfers");
+    expect(en).toContain("Every 3 judgments earn 1 entry");
     expect(en).toContain("Enter the ranking");
     expect(en).toContain('href="/sign-up"');
     expect(en).toContain("Create account — free");
@@ -324,7 +324,7 @@ describe("public audience pages", () => {
     expect(pt).toContain(`A Season One abre em ${ptDate}.`);
     expect(pt).toContain("Seja o primeiro.");
     expect(pt).toContain("Envie 1 onda");
-    expect(pt).toContain("Julgue 3 ondas de outros surfistas");
+    expect(pt).toContain("Cada 3 julgamentos valem 1 envio");
     expect(pt).toContain("Entre no ranking");
     expect(pt).toContain('href="/pt/sign-up"');
     expect(pt).toContain("Criar conta — grátis");
@@ -343,10 +343,10 @@ describe("public audience pages", () => {
     const rules = html(createElement(RulesPage));
     const terms = html(createElement(TermsPage));
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: place at least 3 waves of other athletes in the same week, or the wave is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
     );
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Each wave you submit is held back from the weekly verdict until you have placed at least 3 waves of other athletes in that week. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03.",
+      "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03.",
     );
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));

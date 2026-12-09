@@ -89,7 +89,7 @@ describe("Portuguese public pages", () => {
       'description: "O que é o Founding Presenter e como falar com a GSR. A Season One não tem patrocinador."',
     );
     expect(pages[2]).toContain("Julgar faz parte de participar.");
-    const sealedHold = "Cada onda enviada fica retida e não entra no veredito semanal até você colocar pelo menos 3 ondas de outros atletas nessa semana.";
+    const sealedHold = "Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum.";
     expect(pages[2]).toContain(
       `${sealedHold} Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar.`,
     );
@@ -106,7 +106,7 @@ describe("Portuguese public pages", () => {
     expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto 'Ties'. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Julgar a onda de alguém com quem você tem esse vínculo, sem declarar, significa banimento. Você julga o que lhe é apresentado e não se recusa.");
-    expect(pages[2]).toContain("Você coloca cada onda nova na sua lista, sem ver o nome, e coloca pelo menos 3 ondas de outros atletas na mesma semana. O julgamento fecha no domingo às 23:59 (UTC−03).");
+    expect(pages[2]).toContain("Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC−03).");
     expect(pages[2]).toContain("O ranking sai toda segunda às 12:00 (UTC−03).");
     expect(pages[2]).not.toContain("de segunda 00:00 UTC");
     expect(pages[2]).toContain("Um juiz é independente. A nota do juiz vem de quão perto a lista dele fica do resultado de segunda e das ondas de resposta conhecida que ele coloca na lista — nunca do sentido de uma só colocação.");
@@ -147,14 +147,14 @@ describe("Portuguese public pages", () => {
     expect(pages[2]).toContain("domingo às 23:59 (UTC−03)");
     expect(pages[2]).not.toContain("32 comparações");
     expect(pages[2]).not.toContain("44–49");
-    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). Essa exigência é de 3 colocações.");
+    expect(pages[5]).toContain("domingo às 23:59 (UTC−03). São 3 julgamentos para 1 envio, acumulados ao longo da temporada.");
     expect(pages[5]).not.toContain("32 comparações");
     expect(pages[5]).not.toContain("À parte");
     expect(pages[3]).toContain(IDENTITY_WHEN_PAID_PT);
     expect(pages[5]).toContain(IDENTITY_WHEN_PAID_PT);
     expect(pages[3]).toContain("arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda");
     const minorJulga =
-      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: coloca pelo menos 3 ondas de outros atletas na mesma semana, senão a onda fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";
+      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.";
     const flat = (markup: string) => markup.replace(/\s+/g, " ");
     expect(flat(pages[3])).toContain(minorJulga);
     expect(flat(pages[5])).toContain(minorJulga);
