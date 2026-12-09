@@ -56,6 +56,10 @@ export default async function DeskPage({
         <Link href="/admin/review" className="text-ocean">
           Review waves
         </Link>
+        {" · "}
+        <Link href="/admin/colleges" className="text-ocean">
+          Colleges and invites
+        </Link>
       </p>
       {query.saved === "1" ? <p className="mt-4 text-sm text-ocean">Seat updated.</p> : null}
       {query.invite ? (

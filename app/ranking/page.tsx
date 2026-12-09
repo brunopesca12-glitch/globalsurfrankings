@@ -153,7 +153,8 @@ export default async function RankingPage({
               <li key={row.athleteId} className="flex items-center gap-3 rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-3 md:gap-6 md:p-4">
                 <span className="w-8 text-center font-serif text-2xl text-[#59636a] md:text-[32px]">{index + 1}</span>
                 {row.clipEntryId ? (
-                  <span className={`relative aspect-video w-[124px] shrink-0 overflow-hidden rounded-md bg-ocean md:w-[220px]`}>
+                  <span className="block shrink-0 md:relative">
+                  <span className={`relative block aspect-video w-[124px] overflow-hidden rounded-md bg-ocean md:w-[220px]`}>
                     <WaveClip
                       className="h-full w-full object-cover"
                       data-testid="ranking-clip"
@@ -165,6 +166,7 @@ export default async function RankingPage({
                       src={playback.src ?? `/media/entries/${row.clipEntryId}`}
                       surfPoster={playback.posterFrame}
                     />
+                  </span>
                     {playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId} slug={row.slug} locale={locale} /> : null}
                   </span>
                 ) : (
