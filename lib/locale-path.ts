@@ -375,7 +375,11 @@ export function keepPtPath(path: string, locale: Locale): string {
 export function localeSwitchTarget(current: string, locale: Locale): string {
   const url = new URL(current, "https://gsr.surf");
   const bare = barePath(url.pathname);
-  const moves = (LOCALE_PATHS as readonly string[]).includes(bare) || bare === "/guardian" || bare.startsWith("/guardian/");
+  const moves =
+    (LOCALE_PATHS as readonly string[]).includes(bare) ||
+    bare === "/guardian" ||
+    bare.startsWith("/guardian/") ||
+    bare.startsWith("/athlete/");
   const nextPath = moves
     ? locale === "en"
       ? bare

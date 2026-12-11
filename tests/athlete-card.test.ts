@@ -64,3 +64,11 @@ describe("unified athlete page (Bruno 09/12 10:25)", () => {
     expect(og).toContain("The best wave wins.");
   });
 });
+
+describe("athlete page language switch", () => {
+  it("moves /pt/athlete/<slug> to /athlete/<slug> on EN and back on PT", async () => {
+    const { localeSwitchTarget } = await import("@/lib/locale-path");
+    expect(localeSwitchTarget("/pt/athlete/joao-vasques", "en")).toBe("/athlete/joao-vasques");
+    expect(localeSwitchTarget("/athlete/joao-vasques", "pt")).toBe("/pt/athlete/joao-vasques");
+  });
+});
