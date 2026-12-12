@@ -13,6 +13,9 @@ import { waveVisionFromEnv } from "@/lib/vision";
 
 export const metadata: Metadata = { title: "Review waves" };
 
+/** Route segment config: clearing a held wave renders its envelope after the response (lib/envelope-job.ts). */
+export const maxDuration = 300;
+
 const button = "border border-line px-3 py-2 text-sm";
 
 export default async function ReviewPage({

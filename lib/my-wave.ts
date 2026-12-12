@@ -7,6 +7,7 @@ import { envelopeCaption, envelopeDownloadName, envelopedMediaHref, isEnvelopedP
  *   with its status. The judges keep reading the original (app/judge/media/*), which never touches envelopedPath.
  * - SUBMITTED  = "Awaiting for judges". PLACED = "Judged, ranked" (the only two states EntryStatus has).
  * - After ranked: DOWNLOAD / POST. v1 downloads the enveloped file; nothing is posted to Instagram.
+ * - The envelope is rendered by the platform right after the clearance (lib/envelope-job.ts, Bruno 12/12 16:15).
  */
 
 export type MyWaveStatusKind = "in-review" | "awaiting" | "ranked";
@@ -30,10 +31,9 @@ export function myWaveCopy(locale: "en" | "pt") {
       ? "A mesa confere sua onda. Ela aparece aqui, envelopada, assim que for liberada."
       : "The desk is checking your wave. It shows up here, enveloped, as soon as it is cleared.",
     watchLead: pt ? "Assista quantas vezes quiser." : "Watch it as many times as you like.",
-    previewTag: pt ? "Prévia do envelope" : "Envelope preview",
-    previewNote: pt
-      ? "O arquivo envelopado final é o que você baixa depois de ranqueada."
-      : "The final enveloped file is what you download once you are ranked.",
+    preparing: pt
+      ? "Sua onda envelopada está sendo preparada. Ela aparece aqui em um ou dois minutos."
+      : "Your enveloped wave is being prepared. It shows up here in a minute or two.",
     download: pt ? "BAIXAR / POSTAR" : "DOWNLOAD / POST",
     downloadHelp: pt
       ? "Baixe a onda envelopada e poste no seu Instagram. A GSR não posta por você."
@@ -51,8 +51,8 @@ export type MyWavePlayback =
   | { kind: "none" }
   /** The enveloped copy exists: it is what plays. */
   | { kind: "enveloped"; src: string; surfPoster: string }
-  /** No rendered copy yet: the owner's own original plays under a CSS envelope preview. */
-  | { kind: "preview"; src: string };
+  /** Cleared, and the platform is rendering the envelope (lib/envelope-job.ts). No CSS stand-in (Bruno 12/12 16:15). */
+  | { kind: "preparing" };
 
 /** What the owner's player plays. `original` is the entry's videoUrl (the owner may always open it). */
 export function myWavePlayback(input: {
@@ -70,7 +70,7 @@ export function myWavePlayback(input: {
       surfPoster: original ? `${original.split("#")[0]}#t=0.5` : "",
     };
   }
-  return input.original ? { kind: "preview", src: input.original } : { kind: "none" };
+  return { kind: "preparing" };
 }
 
 export type MyWaveDownload =

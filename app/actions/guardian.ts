@@ -310,7 +310,7 @@ export async function revokeGuardianConsent(formData: FormData) {
       where: { athleteId: user.athlete.id },
       select: {
         videoUrl: true,
-        media: { select: { blobPath: true } },
+        media: { select: { blobPath: true, envelopedPath: true } },
         privateFootage: { select: { blobPath: true } },
       },
     });

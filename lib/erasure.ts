@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { deleteBlobTargets } from "@/lib/blob-object";
 import { isVercelBlobUrl } from "@/lib/video-bytes";
+import { isEnvelopedPath } from "@/lib/envelope";
 
 export function blobUrlsToDelete(videoUrls: readonly string[]): string[] {
   return videoUrls.filter((url) => isVercelBlobUrl(url));
@@ -8,7 +9,7 @@ export function blobUrlsToDelete(videoUrls: readonly string[]): string[] {
 
 type FootageRef = {
   videoUrl: string;
-  media?: { blobPath: string | null } | null;
+  media?: { blobPath: string | null; envelopedPath?: string | null } | null;
   privateFootage?: { blobPath: string | null } | null;
 };
 
@@ -24,6 +25,8 @@ export function footageBlobTargets(entries: readonly FootageRef[]): string[] {
   for (const entry of entries) {
     for (const url of blobUrlsToDelete([entry.videoUrl])) add(url);
     add(entry.media?.blobPath);
+    // The platform-rendered envelope (lib/envelope-job.ts) carries the surfer's name: it goes with the wave.
+    if (isEnvelopedPath(entry.media?.envelopedPath)) add(entry.media?.envelopedPath);
     add(entry.privateFootage?.blobPath);
   }
   return targets;
@@ -48,7 +51,7 @@ export async function eraseAccount(userId: string): Promise<{ commitsKept: numbe
             select: {
               id: true,
               videoUrl: true,
-              media: { select: { blobPath: true } },
+              media: { select: { blobPath: true, envelopedPath: true } },
               privateFootage: { select: { blobPath: true } },
             },
           },
