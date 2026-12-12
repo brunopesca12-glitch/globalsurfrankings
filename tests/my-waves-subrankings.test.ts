@@ -196,3 +196,15 @@ describe("no forbidden words on the new screens", () => {
     }
   });
 });
+
+describe("My Waves card: legacy waiting label (Kai 12/12 16:02)", () => {
+  it("the card replaces 'Awaiting verdict' / 'À espera do veredito' with the status text, and shownPlace itself is unchanged", async () => {
+    const { shownPlace } = await import("@/lib/format");
+    expect(shownPlace({ place: null, points: 0 })).toBe("Awaiting verdict");
+    expect(shownPlace({ place: null, points: 0 }, "pt")).toBe("À espera do veredito");
+    const panel = src("components/owner/WavesPanel.tsx");
+    expect(panel).toContain("place === shownPlace({ place: null, points: 0 }, locale) ? myWaveCopy(locale).status.awaiting : place");
+    expect(myWaveCopy("en").status.awaiting).toBe("Awaiting for judges");
+    expect(myWaveCopy("pt").status.awaiting).toBe("Aguardando os juízes");
+  });
+});

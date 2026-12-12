@@ -156,6 +156,7 @@ describe.skipIf(!local)("My Waves and sub-rankings on Postgres", () => {
     expect(html).toContain('data-testid="my-waves-page"');
     expect(html.match(/data-testid="my-wave"/g)).toHaveLength(3);
     expect(html).toContain("Awaiting for judges");
+    expect(html).not.toContain("Awaiting verdict");
     expect(html).toContain("Judged, ranked");
     expect(html).toContain("In review");
     // awaiting: enveloped preview over the surfer's own video; ranked: the rendered envelope plays

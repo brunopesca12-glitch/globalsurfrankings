@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MyWaveMedia } from "@/components/owner/MyWaveMedia";
+import { myWaveCopy } from "@/lib/my-wave";
 import { prisma } from "@/lib/db";
 import { envelopeCaption } from "@/lib/envelope";
 import { worldBoardHref } from "@/lib/board-link";
@@ -112,13 +113,18 @@ export async function WavesPanel({
                 </Link>
               </h2>
               <p className={publishedWavePoints(entry) > 0 ? "font-serif text-3xl" : "text-sm text-ink/60"}>
-                {shownPlace(
-                  {
-                    place: entry.placement?.place ?? null,
-                    points: publishedWavePoints(entry),
-                  },
-                  locale,
-                )}
+                {/* Kai 12/12 16:02: on the My Waves card the legacy waiting label reads "Awaiting for judges" (PT: the status text already on this card).
+                    shownPlace itself is unchanged, so public pages keep their own wording. */}
+                {(() => {
+                  const place = shownPlace(
+                    {
+                      place: entry.placement?.place ?? null,
+                      points: publishedWavePoints(entry),
+                    },
+                    locale,
+                  );
+                  return place === shownPlace({ place: null, points: 0 }, locale) ? myWaveCopy(locale).status.awaiting : place;
+                })()}
               </p>
             </div>
             <p className="mt-1 text-sm text-ink/70">
