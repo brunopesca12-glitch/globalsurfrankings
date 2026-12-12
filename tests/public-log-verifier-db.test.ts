@@ -28,12 +28,15 @@ describe.skipIf(!local)("one command checks a test week and prints OK; one chang
   beforeAll(async () => {
     process.env.DATABASE_URL = await freshSchemaUrl(baseUrl, SCHEMA);
     db = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
+    // lib/db caches its client on globalThis across test files: start a fresh one on this schema.
+    (globalThis as { prisma?: unknown }).prisma = undefined;
     dir = mkdtempSync(path.join(tmpdir(), "gsr-verify-"));
   }, 120_000);
   afterAll(async () => {
     await db?.$disconnect();
     const { prisma } = await import("@/lib/db");
     await prisma.$disconnect();
+    (globalThis as { prisma?: unknown }).prisma = undefined;
     process.env.DATABASE_URL = baseUrl;
     await dropSchema(baseUrl, SCHEMA);
     rmSync(dir, { recursive: true, force: true });
