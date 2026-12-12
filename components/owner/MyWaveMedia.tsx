@@ -1,4 +1,5 @@
 import { WavePlayer } from "@/components/WavePlayer";
+import { EnvelopeRefresh } from "@/components/owner/EnvelopeRefresh";
 import type { EnvelopeCaption } from "@/lib/envelope";
 import { myWaveCopy, myWaveDownload, myWavePlayback, myWaveStatusKind } from "@/lib/my-wave";
 
@@ -39,34 +40,32 @@ export function MyWaveMedia({
         </span>
       </p>
       {kind === "in-review" ? <p className="text-sm text-[#59636a]">{t.inReviewNote}</p> : null}
-      {playback.kind !== "none" ? (
+      {playback.kind === "preparing" ? (
+        <div data-testid="my-wave-preparing" className="max-w-[720px] rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-4">
+          <p className="text-sm text-[#0b0d0e]">{t.preparing}</p>
+          <EnvelopeRefresh />
+        </div>
+      ) : null}
+      {playback.kind === "enveloped" ? (
         <div className="max-w-[720px]">
           <div className="relative overflow-hidden rounded-[10px]" data-testid="my-wave-player">
             <WavePlayer
               url={playback.src}
               title={title}
-              surfPoster={playback.kind === "enveloped" ? playback.surfPoster : null}
+              surfPoster={playback.surfPoster}
             />
-            {playback.kind === "preview" ? (
-              <div aria-hidden className="pointer-events-none absolute inset-0" data-testid="my-wave-envelope-preview">
-                <span className="absolute right-2 top-2 rounded bg-black/55 px-1.5 py-0.5 font-serif text-[11px] tracking-wide text-white md:text-[13px]">
-                  GSR
-                </span>
-                <div className="absolute bottom-[16%] left-2 max-w-[70%] rounded bg-black/60 px-2 py-1 text-white md:left-3">
-                  <p className="text-[9px] font-semibold uppercase tracking-wider md:text-[11px]">{caption.tag}</p>
-                  <p className="text-[12px] leading-tight md:text-[15px]">{caption.name}</p>
-                  {caption.spot ? <p className="text-[10px] text-white/80 md:text-[12px]">{caption.spot}</p> : null}
-                </div>
-              </div>
-            ) : null}
           </div>
           <p className="mt-2 text-[13px] text-[#59636a]">
-            {t.watchLead} {playback.kind === "preview" ? `${t.previewTag}. ${t.previewNote}` : ""}
+            {t.watchLead}
           </p>
         </div>
       ) : null}
       {download.kind === "ready" ? (
         <div data-testid="my-wave-download-block">
+          <p data-testid="my-wave-download-caption" className="mb-2 text-sm text-[#0b0d0e]">
+            <span className="font-semibold">{caption.name}</span>
+            {caption.spot ? ` · ${caption.spot}` : ""}
+          </p>
           <a
             href={download.href}
             download={download.fileName}

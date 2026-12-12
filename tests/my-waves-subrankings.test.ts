@@ -14,7 +14,7 @@ import {
 } from "@/lib/subranking-create";
 import { canonicalSubRanking } from "@/lib/subranking-picks";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/my-waves" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/my-waves", useRouter: () => ({ refresh: () => undefined }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { ...props, href }, children),
 }));
@@ -41,16 +41,24 @@ describe("My Waves: status", () => {
 });
 
 describe("My Waves: the enveloped wave, watchable as often as wanted", () => {
-  it("a cleared wave awaiting judges shows a player and the status, no download yet", () => {
+  it("a cleared wave whose envelope is still rendering says so, with no CSS stand-in and no download (Bruno 12/12 16:15)", () => {
     const html = render({ status: "SUBMITTED", reviewStatus: "CLEAR" }, null);
     expect(html).toContain('data-status="awaiting"');
     expect(html).toContain("Awaiting for judges");
+    expect(html).toContain('data-testid="my-wave-preparing"');
+    expect(html).toContain("Your enveloped wave is being prepared.");
+    expect(html).not.toContain("<video");
+    expect(html).not.toContain("my-wave-envelope-preview");
+    expect(html).not.toContain('data-testid="my-wave-download"');
+    expect(html).not.toContain('data-testid="my-wave-download-waiting"');
+    expect(render({ status: "SUBMITTED", reviewStatus: "CLEAR" }, "rendering:0000000000001")).toContain('data-testid="my-wave-preparing"');
+  });
+
+  it("a cleared wave with its envelope shows the player and the status", () => {
+    const html = render({ status: "SUBMITTED", reviewStatus: "CLEAR" }, "enveloped/ent1-x.mp4");
     expect(html).toContain("<video");
     expect(html).toContain("controls");
     expect(html).toContain("Watch it as many times as you like.");
-    expect(html).toContain('data-testid="my-wave-envelope-preview"');
-    expect(html).not.toContain('data-testid="my-wave-download"');
-    expect(html).not.toContain('data-testid="my-wave-download-waiting"');
   });
 
   it("plays the rendered envelope when there is one, never the preview overlay", () => {
@@ -69,7 +77,7 @@ describe("My Waves: the enveloped wave, watchable as often as wanted", () => {
 
   it("only an enveloped/ path counts as an envelope", () => {
     for (const bad of ["waves/x.mp4", "enveloped/../x.mp4", "enveloped//x.mp4", "", null, undefined]) {
-      expect(myWavePlayback({ entryId: "e", original: base.videoUrl, envelopedPath: bad, status: "awaiting" }).kind).toBe("preview");
+      expect(myWavePlayback({ entryId: "e", original: base.videoUrl, envelopedPath: bad, status: "awaiting" }).kind).toBe("preparing");
     }
   });
 });
@@ -82,6 +90,9 @@ describe("My Waves: DOWNLOAD / POST after ranked", () => {
     expect(html).toContain("DOWNLOAD / POST");
     expect(html).toContain('href="/media/entries/ent1/enveloped?download=1"');
     expect(html).toContain('download="gsr-test-surfer-ent1.mp4"');
+    expect(html).toContain('data-testid="my-wave-download-caption"');
+    expect(html).toContain("Test Surfer");
+    expect(html).toContain("Test Pool");
     expect(html).toContain("GSR does not post for you");
     expect(html).not.toMatch(/instagram\.com|graph\.facebook/i);
   });

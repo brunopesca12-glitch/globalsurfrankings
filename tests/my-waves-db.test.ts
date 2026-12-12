@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT:${url}`);
   },
   usePathname: () => "/my-waves",
+  useRouter: () => ({ refresh: () => undefined }),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { ...props, href }, children),
@@ -159,15 +160,15 @@ describe.skipIf(!local)("My Waves and sub-rankings on Postgres", () => {
     expect(html).not.toContain("Awaiting verdict");
     expect(html).toContain("Judged, ranked");
     expect(html).toContain("In review");
-    // awaiting: enveloped preview over the surfer's own video; ranked: the rendered envelope plays
-    expect(html).toContain('data-status="awaiting" data-playback="preview"');
+    // awaiting with no envelope yet: "being prepared" (the platform renders it, Bruno 12/12 16:15); ranked: the rendered envelope plays
+    expect(html).toContain('data-status="awaiting" data-playback="preparing"');
     expect(html).toContain('data-status="in-review" data-playback="none"');
     expect(html).toContain('data-status="ranked" data-playback="enveloped"');
     expect(html.match(/data-testid="my-wave-download"/g)).toHaveLength(1);
     expect(html).toContain(`href="/media/entries/${ids.ranked}/enveloped?download=1"`);
     expect(html).toContain(`src="/media/entries/${ids.ranked}/enveloped"`);
-    // the preview's lower third is built from the row: modality · division, name, spot (Pool Ride · Men's Open only)
-    expect(html).toContain("POOL RIDE · MEN&#x27;S OPEN");
+    // the download block names the surfer and the spot, from the row (Pool Ride · Men's Open only)
+    expect(html).toContain('data-testid="my-wave-download-caption"');
     expect(html).toContain("Synthetic Pool");
   });
 

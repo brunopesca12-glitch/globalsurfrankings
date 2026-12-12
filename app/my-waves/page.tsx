@@ -9,8 +9,15 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { athletePagePath } from "@/lib/athlete-card";
+import { envelopeNeeded, scheduleEnvelope } from "@/lib/envelope-job";
 
 export const metadata: Metadata = { title: "My waves" };
+
+/** Route segment config (not vercel.json): room for a retried envelope render after the response (lib/envelope-job.ts). */
+export const maxDuration = 300;
+
+/** At most this many retried renders start from one My Waves visit. */
+export const ENVELOPE_RETRIES_PER_VISIT = 2;
 
 /**
  * My Waves (Bruno 10/12 11:01–11:12, ordem 12/12 parte B): the surfer's own page again, no longer a redirect to
@@ -35,6 +42,13 @@ export default async function MyEntriesPage() {
     select: { entryId: true, envelopedPath: true },
   });
   const envelopes = new Map(media.map((row) => [row.entryId, row.envelopedPath] as const));
+  // Retry (Bruno 12/12 16:15): a cleared wave with no envelope and no live render gets one now, after the response.
+  const now = Date.now();
+  const cleared = new Set(athlete.entries.filter((entry) => entry.reviewStatus === "CLEAR").map((entry) => entry.id));
+  media
+    .filter((row) => cleared.has(row.entryId) && envelopeNeeded(row.envelopedPath, now))
+    .slice(0, ENVELOPE_RETRIES_PER_VISIT)
+    .forEach((row) => scheduleEnvelope(row.entryId));
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16" data-testid="my-waves-page">
