@@ -34,7 +34,7 @@ export async function isolatedLogSchema(databaseUrl: string, name: string): Prom
   const url = new URL(databaseUrl);
   url.searchParams.set("schema", name);
   const prisma = new PrismaClient({ datasourceUrl: url.toString() });
-  for (const statement of [...migrationStatements(), ...migrationStatements("20261212170000_public_log_anchor")]) {
+  for (const statement of [...migrationStatements(), ...migrationStatements("20261212170000_public_log_anchor"), ...migrationStatements("20261212190000_public_log_anchor_event_type")]) {
     if (/"BallotVersion"/.test(statement)) continue;
     await prisma.$executeRawUnsafe(statement);
   }

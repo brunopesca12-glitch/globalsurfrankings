@@ -1,6 +1,5 @@
 import { TERMS_VERSION } from "@/lib/legal";
-import { ART16_PT_DRAFT } from "@/lib/art16";
-import { DraftTag } from "@/components/DraftTag";
+import { ART16_PT } from "@/lib/art16";
 import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { readMinimumAge } from "@/lib/min-age";
 import { controllerLabel } from "@/lib/public-site";
@@ -113,9 +112,8 @@ export function PtTerms() {
           Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
           Você coloca cada onda nova na sua lista. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a colocam na própria lista. Sem isso, a onda
-          não é classificada e espera até a segunda seguinte. A GSR registra que os juízes julgaram e que os votos permanecem lacrados e
-          podem ser conferidos. {ART16_PT_DRAFT} <DraftTag /> Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. Cada onda julgada tem um recibo público: um pseudônimo
-          estável, a nota do juiz no momento do voto, o lugar da onda na lista de cada juiz e os hashes que qualquer pessoa
+          não é classificada e espera até a segunda seguinte. As cédulas ficam seladas durante a semana; quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. Cada onda julgada tem um recibo público: o nome dos juízes depois do fechamento,
+          a nota do juiz no momento do voto, o lugar da onda na lista de cada juiz e os hashes que qualquer pessoa
           pode recalcular. A nota do juiz (eye score) é a pontuação do juiz, não da onda.
         </p>
       </section>
@@ -247,7 +245,7 @@ export function PtPrivacy() {
             reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua
             conta.
           </li>
-          <li>Cédulas de julgamento: quais ondas você colocou na lista e a ordem que guardou. {ART16_PT_DRAFT} <DraftTag /></li>
+          <li>Cédulas de julgamento: quais ondas você colocou na lista e a ordem que guardou. {ART16_PT}</li>
           <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
           <li>Quando um juiz abre o vídeo de um menor, a conta do juiz, o envio e a hora.</li>
         </ul>

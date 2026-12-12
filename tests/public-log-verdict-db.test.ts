@@ -3,7 +3,8 @@ import { PrismaClient } from "@prisma/client";
 import { checkOpenings, replayRun, type LogRow } from "@/lib/public-log/from-log";
 import { commitmentOf } from "@/lib/public-log/ballot-events";
 import { contestKeyOf } from "@/lib/public-log/aggregation";
-import { poolRideTheme, surfer } from "./public-log-fixtures";
+import { judgePublicName } from "@/lib/public-log/judge-name";
+import { judgeWithoutProfile, poolRideTheme, surfer } from "./public-log-fixtures";
 
 // The weekly duty (Art. 17) is operator-attested in Season 1 (Pacote nº 4 lines 32-33). Here it is fixed,
 // so the test is about the aggregation alone.
@@ -79,6 +80,9 @@ describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 in
 
     const judges: Awaited<ReturnType<typeof surfer>>[] = [];
     for (let index = 0; index < 8; index += 1) judges.push(await surfer(db, prefix, `judge${index}`));
+    // A judge with no athlete profile: opened under the account display name, never null.
+    const plain = await judgeWithoutProfile(db, prefix, "plain judge");
+    judges.push(plain as never);
     async function ballots(entryId: string, rows: [number, "PUBLIC" | "RANKED" | "LEGENDS", number][]) {
       for (const [judge, college, place] of rows) {
         await db.ballot.create({
@@ -92,7 +96,7 @@ describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 in
     await ballots(e2.entry.id, split([2, 2, 2, 2], [3, 3, 3, 3]));
     await ballots(e3.entry.id, split([3, 3, 3, 3], [2, 2, 2, 2]));
     await ballots(e4.entry.id, split([1, 1, 1, 1], [1]));
-    await ballots(e5.entry.id, split([1, 1, 1, 1], [1, 1, 1, 1]));
+    await ballots(e5.entry.id, [...split([1, 1, 1, 1], [1, 1, 1, 1]), [8, "PUBLIC", 1]]);
     // The athlete's own ballot never counts (verdict.ts own-ballot rule).
     await db.ballot.create({
       data: { userId: e1.owner.id, entryId: e1.entry.id, college: "LEGENDS", isoYear: 2044, isoWeek: 5, status: "SEALED", hi: 9, place: 9, sealedAt: new Date("2044-02-03T12:00:00.000Z") },
@@ -131,7 +135,10 @@ describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 in
     // nº 2), with salt and college tags; it matches its commitment and is the last of its chain.
     const openings = rows.filter((row) => row.type === "ballot_opening").map((row) => JSON.parse(row.content));
     const mine = openings.filter((opening) => opening.run === run.id && opening.round.contest.theme === theme.id);
-    expect(mine.map((opening) => opening.judge).sort()).toEqual([...judges, e1.owner].map((user) => user.athlete!.slug).sort());
+    const publicName = (user: { name: string; athlete?: { slug: string } | null }) => judgePublicName({ slug: user.athlete?.slug ?? null, name: user.name });
+    expect(mine.map((opening) => opening.judge).sort()).toEqual([...judges, e1.owner].map(publicName).sort());
+    expect(mine.map((opening) => opening.judge)).toContain("plain judge");
+    for (const opening of mine) expect(typeof opening.judge === "string" && opening.judge.length > 0).toBe(true);
     for (const opening of mine) {
       expect(commitmentOf(opening.ballot, opening.salt)).toBe(opening.commitment);
       for (const item of JSON.parse(opening.ballot).items) expect(["PUBLIC", "RANKED", "LEGENDS"]).toContain(item.college);

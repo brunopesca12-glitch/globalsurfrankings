@@ -18,6 +18,7 @@ import {
   waveAgreement,
 } from "@/lib/receipt";
 import { canonicalFromCommit } from "@/lib/vote-commit";
+import { judgePublicName } from "@/lib/public-log/judge-name";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const entry = await loadReceipt((await params).id);
@@ -56,13 +57,27 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const median = ordinalMedian(places);
   const judges = new Map<
     string,
-    { pseudonym: string; eyeScore: number; eyeLevel: string; qualified: boolean; calibrated: boolean; place: number | null; outlier: boolean }
+    { name: string; eyeScore: number; eyeLevel: string; qualified: boolean; calibrated: boolean; place: number | null; outlier: boolean }
   >();
+  // Art. 16 (new): sealed during the week, opened at close under the judge's name. Names show only once the
+  // wave is ranked; before that the receipt shows that a ballot was cast and nothing about who cast it.
+  const commitUserIds = [...new Set(entry.voteCommits.flatMap((commit) => (commit.userId ? [commit.userId] : [])))];
+  const judgeNames = new Map<string, string>();
+  if (ranked && commitUserIds.length > 0) {
+    const users = await prisma.user.findMany({
+      where: { id: { in: commitUserIds } },
+      select: { id: true, name: true, athlete: { select: { slug: true } } },
+    });
+    for (const user of users) judgeNames.set(user.id, judgePublicName({ slug: user.athlete?.slug ?? null, name: user.name }));
+  }
+  const nameOf = (commit: { userId: string | null }) =>
+    !ranked ? "Sealed ballot" : ((commit.userId ? judgeNames.get(commit.userId) : null) ?? "Judge (account removed)");
   for (const commit of entry.voteCommits) {
-    if (judges.has(commit.pseudonym)) continue;
+    const key = ranked ? (commit.userId ?? commit.id) : commit.id;
+    if (judges.has(key)) continue;
     const place = commit.userId ? (placeByUser.get(commit.userId) ?? null) : null;
-    judges.set(commit.pseudonym, {
-      pseudonym: commit.pseudonym,
+    judges.set(key, {
+      name: nameOf(commit),
       eyeScore: commit.eyeScore,
       eyeLevel: commit.eyeLevel,
       qualified: commit.qualified,
@@ -111,7 +126,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <>
           <p className="mt-4 font-serif text-3xl">{verdictLine}</p>
           <p className="mt-2 text-sm leading-relaxed text-ink/75">
-            Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03. GSR records that these judges judged, and that the votes are sealed and can be checked.
+            Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03. Ballots stay sealed during the week; when judging closes, each judge&apos;s final ballot is opened in the public log.
           </p>
         </>
       ) : null}
@@ -131,14 +146,14 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <section className="mt-8">
         <h2 className="font-serif text-3xl">Who placed it</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Codes change with every wave. Eye scores are totals, not a score next to a vote. A single vote is not a public identity.
+          Ballots are sealed during the week. When judging closes, each judge&apos;s final ballot is opened in the public log under the judge&apos;s name. Eye scores are totals, not a score next to a vote.
         </p>
         <PanelSummary judges={[...judges.values()]} />
         {judges.size === 0 ? <p className="mt-3 text-sm text-ink/60">No committed votes on this wave yet.</p> : null}
         <ul className="mt-4 space-y-2">
           {[...judges.values()].map((judge) => (
-            <li key={judge.pseudonym} className="border border-line bg-white px-3 py-3 text-sm">
-              <p className="font-serif text-2xl">{judge.pseudonym}</p>
+            <li key={judge.name + judge.eyeScore + String(judge.place)} className="border border-line bg-white px-3 py-3 text-sm">
+              <p className="font-serif text-2xl">{judge.name}</p>
               <p className="mt-1 text-ink/70">
                 {judge.place != null ? "Counted." : "Not counted."}
                 {judge.outlier ? " Outlier on the place." : ""}
@@ -197,7 +212,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             return (
               <li key={commit.id} className="border border-line bg-white px-3 py-3 text-xs">
                 <p className="font-serif text-base text-ink">
-                  {commit.pseudonym} · {commit.choice === "BETTER" ? "Higher" : "Lower"}
+                  {nameOf(commit)} · {commit.choice === "BETTER" ? "Higher" : "Lower"}
                   {commit.confidence === "CONFIDENT" ? " · Confident" : commit.confidence === "UNSURE" ? " · Unsure" : ""}
                 </p>
                 <p className="mt-2 break-all font-mono text-ink/80">{commit.payloadHash}</p>

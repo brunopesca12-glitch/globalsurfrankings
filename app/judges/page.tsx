@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ART16_EN } from "@/lib/art16";
-import { DraftTag } from "@/components/DraftTag";
 import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 
@@ -24,7 +23,7 @@ export default function JudgesPage() {
       <section className="mt-8 md:mt-10">
         <h2 className="font-serif text-3xl">What a GSR judge does</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>{ART16_EN} <DraftTag /></p>
+          <p>{ART16_EN}</p>
           <p>You insert each new wave into your own list, without the surfer&apos;s name, and every 3 judgments you seal earn 1 entry, banked across the season. Judging closes on Sunday at 23:59 UTC−03.</p>
           <p>Boards drop every Monday at 12:00 UTC−03.</p>
         </div>

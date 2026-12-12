@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ART16_EN } from "@/lib/art16";
-import { DraftTag } from "@/components/DraftTag";
 import { languageAlternates } from "@/lib/alternates";
 import { GUARDIAN_VIDEO_LICENSE_VERSION } from "@/lib/guardian";
 import { readMinimumAge } from "@/lib/min-age";
@@ -80,7 +79,7 @@ export default function PrivacyPage() {
             surfer in the wave, and that you own the footage or have the right to submit it. We store the time of those acknowledgements on the
             entry. We do not store a license, a terms acceptance, or a terms version on your account.
           </li>
-          <li>Judging ballots: which waves you inserted into your list and the order you saved. {ART16_EN} <DraftTag /></li>
+          <li>Judging ballots: which waves you inserted into your list and the order you saved. {ART16_EN}</li>
           <li>Reports that a wave was already published, and notes on that review.</li>
           <li>When a judge opens a minor&apos;s video, the judge&apos;s account, the entry, and the time.</li>
         </ul>
