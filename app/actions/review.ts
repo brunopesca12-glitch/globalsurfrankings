@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { deleteBlobTargets } from "@/lib/blob-object";
 import { prisma } from "@/lib/db";
 import { footageBlobTargets } from "@/lib/erasure";
+import { scheduleEnvelope } from "@/lib/envelope-job";
 
 export type FlagState = { error: string | null; sent: boolean };
 
@@ -69,6 +70,8 @@ export async function clearReview(formData: FormData) {
     where: { id: entryId },
     data: { reviewStatus: "CLEAR", modalityNote: note },
   });
+  // The desk cleared a held wave: the platform envelopes it now (lib/envelope-job.ts), after the response.
+  scheduleEnvelope(entryId);
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");
   revalidatePath(`/waves/${entryId}`);
@@ -94,7 +97,7 @@ export async function removeEntry(formData: FormData) {
       status: true,
       videoUrl: true,
       placement: { select: { id: true } },
-      media: { select: { blobPath: true } },
+      media: { select: { blobPath: true, envelopedPath: true } },
       privateFootage: { select: { blobPath: true } },
     },
   });

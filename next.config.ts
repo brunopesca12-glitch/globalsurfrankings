@@ -3,8 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["ffmpeg-static"],
+  // The envelope (lib/envelope-job.ts) renders in the functions that schedule it: upload (/enter), desk clear
+  // (/admin/review) and the My Waves retry. Each needs ffmpeg and the envelope pictures and fonts (assets/envelope).
   outputFileTracingIncludes: {
-    "/enter": ["./node_modules/ffmpeg-static/ffmpeg"],
+    "/enter": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
+    "/pt/enter": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
+    "/my-waves": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
+    "/pt/my-waves": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
+    "/admin/review": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
   },
   async headers() {
     const guardian = [

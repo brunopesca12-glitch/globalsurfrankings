@@ -44,6 +44,7 @@ import {
   sha256Hex,
 } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
+import { scheduleEnvelope } from "@/lib/envelope-job";
 
 export type EntryState = { error: string | null; goTo?: string };
 
@@ -435,6 +436,8 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   };
 
   let rejection: string | null = null;
+  // The wave the robot cleared, for the automatic envelope (lib/envelope-job.ts), scheduled after the response.
+  let clearedEntryId: string | null = null;
   try {
     t = mark();
     rejection = await prisma.$transaction(
@@ -511,6 +514,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
             },
           });
           if (stripped) {
+            if (reviewStatus === "CLEAR") clearedEntryId = created.id;
             await tx.entryMedia.create({
               data: {
                 entryId: created.id,
@@ -585,6 +589,8 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     await discardBlob(intake.blobUrl);
   }
 
+  // Bruno 12/12 16:15: the platform envelopes the cleared wave itself, after the response (no wait on upload).
+  if (clearedEntryId) scheduleEnvelope(clearedEntryId);
   revalidatePath("/my-waves");
   revalidatePath("/pt/my-waves");
   revalidatePath(`/board/${theme.slug}`);

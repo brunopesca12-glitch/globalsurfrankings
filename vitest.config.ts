@@ -9,6 +9,7 @@ import { defineConfig } from "vitest/config";
  */
 const databaseTests = [
   "tests/ballot-reversal.test.ts",
+  "tests/envelope-auto-db.test.ts",
   "tests/guardian-accept-form.test.ts",
   "tests/judge-access-db.test.ts",
   "tests/judge-flow.test.ts",
