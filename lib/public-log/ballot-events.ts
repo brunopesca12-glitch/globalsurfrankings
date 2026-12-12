@@ -10,7 +10,7 @@ import { canonicalize } from "@/lib/public-log/jcs";
  * week: no judge, no wave, no place. An "Undo" is a retraction version; nothing is ever removed.
  *
  * The canonical ballot is RFC 8785 text built from the judge's SEALED Ballot rows of that round, in place
- * order: {"items":[{"entry":"…","place":n},…],"round":{"contest":{"category":…,"sex":…,"theme":…},"isoWeek":n,"isoYear":n}}.
+ * order: {"items":[{"college":"…","entry":"…","place":n},…],"round":{"contest":{"category":…,"sex":…,"theme":…},"isoWeek":n,"isoYear":n}}.
  * It is built in SQL so the whole write (ballot version + log event) is ONE statement in the caller's
  * transaction: one database round trip, no read before it (tests/public-log-ballot-db.test.ts).
  * Ids are cuids and enum values ([a-z0-9_]), so the SQL text equals the RFC 8785 text; the test checks it
@@ -31,7 +31,7 @@ const SAFE = /^[A-Za-z0-9_-]+$/;
 
 export async function logBallotVersion(
   tx: Pick<Prisma.TransactionClient, "$executeRaw">,
-  input: { userId: string; round: BallotRound; action: BallotAction },
+  input: { userId: string; round: BallotRound; action: BallotAction; onlyIfChanged?: boolean },
 ): Promise<void> {
   const { round } = input;
   for (const value of [input.userId, round.themeId, round.category, round.sex, input.action]) {
@@ -41,20 +41,20 @@ export async function logBallotVersion(
   const salt = randomBytes(32);
   await tx.$executeRaw`
     WITH items AS (
-      SELECT b."entryId" AS entry, b."place" AS place
+      SELECT b."entryId" AS entry, b."place" AS place, b."college"::text AS college
       FROM "Ballot" b JOIN "Entry" e ON e."id" = b."entryId"
       WHERE b."userId" = ${input.userId} AND b."status" = 'SEALED' AND b."place" IS NOT NULL
         AND b."isoYear" = ${round.isoYear} AND b."isoWeek" = ${round.isoWeek}
         AND e."themeId" = ${round.themeId} AND e."category"::text = ${round.category} AND e."sex"::text = ${round.sex}
     ),
     ballot AS (
-      SELECT '{"items":[' || coalesce(string_agg('{"entry":"' || entry || '","place":' || place::text || '}', ',' ORDER BY place, entry), '')
+      SELECT '{"items":[' || coalesce(string_agg('{"college":"' || college || '","entry":"' || entry || '","place":' || place::text || '}', ',' ORDER BY place, entry), '')
              || '],"round":' || ${roundJson}::text || '}' AS text,
              count(*)::int AS n
       FROM items
     ),
     prev AS (
-      SELECT v."commitment" FROM "BallotVersion" v
+      SELECT v."commitment", v."ballot" FROM "BallotVersion" v
       WHERE v."userId" = ${input.userId} AND v."themeId" = ${round.themeId} AND v."category"::text = ${round.category}
         AND v."sex"::text = ${round.sex} AND v."isoYear" = ${round.isoYear} AND v."isoWeek" = ${round.isoWeek}
       ORDER BY v."id" DESC LIMIT 1
@@ -63,6 +63,8 @@ export async function logBallotVersion(
       SELECT text, n, encode(sha256(convert_to(text, 'UTF8') || ${salt}::bytea), 'hex') AS commitment,
              (SELECT "commitment" FROM prev) AS replaces
       FROM ballot
+      -- A place shift in another round of the same stack writes a version only when that ballot changed.
+      WHERE NOT (${input.onlyIfChanged === true}::boolean AND EXISTS (SELECT 1 FROM prev WHERE prev."ballot" = ballot.text))
     ),
     stored AS (
       INSERT INTO "BallotVersion" ("userId", "themeId", "category", "sex", "isoYear", "isoWeek", "action", "ballot", "salt", "commitment", "replaces")

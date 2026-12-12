@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
-import { replayRun, type LogRow } from "@/lib/public-log/from-log";
+import { checkOpenings, replayRun, type LogRow } from "@/lib/public-log/from-log";
+import { commitmentOf } from "@/lib/public-log/ballot-events";
 import { contestKeyOf } from "@/lib/public-log/aggregation";
 import { poolRideTheme, surfer } from "./public-log-fixtures";
 
@@ -126,10 +127,24 @@ describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 in
       ].sort((a, b) => (a.entry < b.entry ? -1 : 1)),
     );
 
-    // Ballots opened after close: opaque judge key, college, place; never an account id; own ballot out.
-    const openingE1 = rows.map((row) => JSON.parse(row.content)).find((content) => content.run === run.id && content.entry === e1.entry.id && content.ballots);
-    expect(openingE1.ballots).toHaveLength(8);
-    for (const judge of [...judges, e1.owner]) expect(JSON.stringify(openingE1)).not.toContain(judge.id);
+    // At close each judge's final ballot is opened under the judge's public profile identifier (ORDEM 12/12
+    // nº 2), with salt and college tags; it matches its commitment and is the last of its chain.
+    const openings = rows.filter((row) => row.type === "ballot_opening").map((row) => JSON.parse(row.content));
+    const mine = openings.filter((opening) => opening.run === run.id && opening.round.contest.theme === theme.id);
+    expect(mine.map((opening) => opening.judge).sort()).toEqual([...judges, e1.owner].map((user) => user.athlete!.slug).sort());
+    for (const opening of mine) {
+      expect(commitmentOf(opening.ballot, opening.salt)).toBe(opening.commitment);
+      for (const item of JSON.parse(opening.ballot).items) expect(["PUBLIC", "RANKED", "LEGENDS"]).toContain(item.college);
+    }
+    for (const user of [...judges, e1.owner]) expect(JSON.stringify(mine)).not.toContain(user.id);
+    expect(checkOpenings(log)).toBeNull();
+    expect(JSON.parse(resultEvent.content).excluded).toEqual([{ judge: e1.owner.athlete!.slug, entry: e1.entry.id }]);
+
+    // A held wave decided again next Monday reuses the openings already in the log: none is opened twice.
+    const secondRun = await runMondayVerdict(new Date("2044-02-15T15:00:00.000Z"));
+    expect(secondRun.placed).toBe(0);
+    const reopened = await db.publicLogEvent.findMany({ where: { type: "ballot_opening", id: { gt: firstLog } } });
+    expect(reopened.length).toBe(openings.length);
 
     const replay = replayRun(log, run.id);
     expect(replay.match).toBe(true);

@@ -957,6 +957,7 @@ async function placeOnStackOnce(
         });
       }
       await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "vote" });
+      await logShiftedRounds(tx, userId, roundOf(ballot), new Date(now));
       return { outcome: "sealed" };
     });
   } catch {
@@ -1031,6 +1032,7 @@ export async function undoStackPlacement(
       }
       // "Undo" is a retraction version of the ballot, never a removal (Pacote nº 4 instr. 1).
       await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "retraction" });
+      await logShiftedRounds(tx, userId, roundOf(ballot), new Date(now));
       return "undone";
     });
   } catch {
@@ -1394,6 +1396,8 @@ export async function saveRankingOrder(
         }
       }
       for (const round of rounds.values()) await logBallotVersion(tx, { userId, round, action: "change" });
+      const first = rounds.values().next().value;
+      if (first) await logShiftedRounds(tx, userId, first, new Date(now), new Set(rounds.keys()));
       return "saved";
     });
   } catch {
@@ -1415,4 +1419,28 @@ function roundOf(ballot: { isoYear: number; isoWeek: number; entry: { themeId: s
 
 function roundKey(round: ReturnType<typeof roundOf>): string {
   return `${round.isoYear}:${round.isoWeek}:${round.themeId}:${round.category}:${round.sex}`;
+}
+
+/**
+ * The stack spans weeks: placing or removing one wave renumbers the judge's other sealed waves of the same
+ * contest. Every other round still open whose ballot changed gets a new version, so the version opened at
+ * close is the ballot as it stood (Pacote nº 4 instr. 4). Closed rounds are never versioned again.
+ */
+async function logShiftedRounds(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  round: ReturnType<typeof roundOf>,
+  now: Date,
+  done: ReadonlySet<string> = new Set([roundKey(round)]),
+) {
+  const weeks = await tx.ballot.findMany({
+    where: { userId, status: "SEALED", entry: { themeId: round.themeId, category: round.category as CategoryCode, sex: round.sex as Sex } },
+    distinct: ["isoYear", "isoWeek"],
+    select: { isoYear: true, isoWeek: true },
+  });
+  for (const week of weeks) {
+    const other = { ...round, isoYear: week.isoYear, isoWeek: week.isoWeek };
+    if (done.has(roundKey(other)) || !sealWeekOpen(week, now)) continue;
+    await logBallotVersion(tx, { userId, round: other, action: "change", onlyIfChanged: true });
+  }
 }

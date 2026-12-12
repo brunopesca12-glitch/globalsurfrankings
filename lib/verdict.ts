@@ -6,6 +6,7 @@ import { groupByModalityContest } from "@/lib/leaderboard";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { verdictInsertionOrder, type ProposedVerdict } from "@/lib/tribunal";
 import { appendEvents } from "@/lib/public-log/append";
+import { openClosedRounds, type OpeningContent } from "@/lib/public-log/openings";
 import {
   AGGREGATION_VERSION,
   aggregate,
@@ -14,7 +15,6 @@ import {
   outputSha256,
   type AggregationWave,
   type BoardRow,
-  type OpenedBallot,
 } from "@/lib/public-log/aggregation";
 
 type Tx = Prisma.TransactionClient;
@@ -41,34 +41,26 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
         data: { isoYear: week.isoYear, isoWeek: week.isoWeek, placed: 0, held: 0 },
       });
       if (submitted.length === 0) {
-        await logRun(tx, { runId: run.id, week, now, quorum, waves: [], ballotIds: new Map(), boardsBefore: {} });
+        await logRun(tx, { runId: run.id, week, now, quorum, waves: [], openings: [], excluded: [], boardsBefore: {} });
         return { placed: 0, held: 0 };
       }
 
       const userIds = [...new Set(submitted.map((entry) => entry.athlete.userId))];
       const heldIds = await loadHeldSubmissionIds(tx, userIds);
 
-      const entryIds = submitted.map((entry) => entry.id);
-      const sealed = await tx.ballot.findMany({
-        where: { entryId: { in: entryIds }, status: "SEALED", place: { gte: 1 } },
-        select: { id: true, entryId: true, college: true, place: true, userId: true },
+      // Pacote nº 4 instr. 4 and 5 (ORDEM 12/12 nº 2): the ballots counted are the final versions opened at
+      // close, read from BallotVersion in this transaction, never the editable Ballot rows.
+      const { openings, byEntry, excluded } = await openClosedRounds(tx, {
+        runId: run.id,
+        now,
+        submitted: submitted.map((entry) => ({
+          id: entry.id,
+          themeId: entry.themeId,
+          category: entry.category,
+          sex: entry.sex,
+          athleteUserId: entry.athlete.userId,
+        })),
       });
-      // The judge key is the account id here (distinct judges for the quorum); the log gets the ballot id,
-      // which is distinct for the same judges because (userId, entryId) is unique on Ballot.
-      const byEntry = new Map<string, OpenedBallot[]>();
-      const ballotIds = new Map<string, string[]>();
-      const ownerByEntry = new Map(submitted.map((entry) => [entry.id, entry.athlete.userId]));
-      for (const ballot of sealed) {
-        if (ballot.place == null) continue;
-        const own = ballot.userId === ownerByEntry.get(ballot.entryId);
-        if (own) continue;
-        const list = byEntry.get(ballot.entryId) ?? [];
-        list.push({ judge: ballot.userId, college: ballot.college, place: ballot.place });
-        byEntry.set(ballot.entryId, list);
-        const ids = ballotIds.get(ballot.entryId) ?? [];
-        ids.push(ballot.id);
-        ballotIds.set(ballot.entryId, ids);
-      }
 
       type Ready = {
         id: string;
@@ -187,7 +179,7 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
           },
         });
       }
-      await logRun(tx, { runId: run.id, week, now, quorum, waves, ballotIds, boardsBefore });
+      await logRun(tx, { runId: run.id, week, now, quorum, waves, openings, excluded, boardsBefore });
       return { placed, held };
     },
     { timeout: 60_000 },
@@ -225,10 +217,11 @@ async function insertAt(tx: Tx, boardId: string, entryId: string, athleteId: str
 }
 
 /**
- * Pacote nº 4, instr. 1 and 5: the run's events, one INSERT, same transaction. Ballots are opened only
- * after judging closed (Sunday 23:59:59.999 UTC−03), each with an opaque judge key (the ballot id), the
- * college and the place; no account id, no name. The result carries the boards it started from, the
- * aggregation version and the commit of the code that ran (Vercel's VERCEL_GIT_COMMIT_SHA).
+ * Pacote nº 4, instr. 1, 4 and 5: the run's events, one INSERT, same transaction, in this order: the ballot
+ * openings not yet in the log (each judge's final ballot of each closed round, under the judge's public
+ * identifier), one judging_duty_fulfilled per wave decided, and the result. The result carries the boards it
+ * started from, the waves held for the duty, the own-wave ballots left out, the aggregation version and the
+ * commit of the code that ran (Vercel's VERCEL_GIT_COMMIT_SHA).
  */
 async function logRun(
   tx: Tx,
@@ -238,12 +231,14 @@ async function logRun(
     now: Date;
     quorum: number;
     waves: readonly AggregationWave[];
-    ballotIds: ReadonlyMap<string, string[]>;
+    openings: readonly OpeningContent[];
+    excluded: readonly { judge: string; entry: string }[];
     boardsBefore: Record<string, BoardRow[]>;
   },
 ) {
   const decisions = decideWaves({ asOfMs: input.now.getTime(), quorum: input.quorum, waves: input.waves });
-  const events: { type: "ballot_opening" | "judging_duty_fulfilled" | "result"; content: Record<string, unknown> }[] = [];
+  const events: { type: "ballot_opening" | "judging_duty_fulfilled" | "result"; content: Record<string, unknown> }[] =
+    input.openings.map((opening) => ({ type: "ballot_opening" as const, content: { ...opening } }));
   const logWaves: AggregationWave[] = [];
   const dutyHeld: { entry: string; wave: Record<string, unknown> }[] = [];
   input.waves.forEach((wave, index) => {
@@ -255,13 +250,8 @@ async function logRun(
       logWaves.push({ ...wave, ballots: [] });
       return;
     }
-    const ids = input.ballotIds.get(wave.id) ?? [];
-    const ballots = wave.ballots
-      .map((ballot, at) => ({ judge: ids[at]!, college: ballot.college, place: ballot.place }))
-      .sort((a, b) => (a.judge < b.judge ? -1 : a.judge > b.judge ? 1 : 0));
-    logWaves.push({ ...wave, ballots });
-    events.push({ type: "judging_duty_fulfilled", content: { run: input.runId, entry: wave.id } });
-    events.push({ type: "ballot_opening", content: { run: input.runId, entry: wave.id, wave: meta, ballots } });
+    logWaves.push(wave);
+    events.push({ type: "judging_duty_fulfilled", content: { run: input.runId, entry: wave.id, wave: meta } });
   });
   dutyHeld.sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0));
   const output = aggregate({ asOfMs: input.now.getTime(), quorum: input.quorum, waves: logWaves, boardsBefore: input.boardsBefore });
@@ -274,6 +264,7 @@ async function logRun(
       quorum: input.quorum,
       aggregation: { version: AGGREGATION_VERSION, commit: process.env.VERCEL_GIT_COMMIT_SHA?.trim() || null },
       dutyHeld,
+      excluded: input.excluded,
       boardsBefore: input.boardsBefore,
       output,
       outputSha256: outputSha256(output),

@@ -12,6 +12,7 @@ import {
   recordBlobDeleteFailure,
 } from "@/lib/blob-object";
 import { blobReadWriteToken } from "@/lib/blob-token";
+import { monitorLogDaily } from "@/lib/public-log/run";
 
 export const dynamic = "force-dynamic";
 
@@ -69,5 +70,7 @@ export async function GET(request: Request) {
     }
   }
 
-  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs });
+  // Pacote nº 4 instr. 5 and 9: daily recompute of the public log and its four alerts (never throws).
+  const log = await monitorLogDaily();
+  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, log });
 }
