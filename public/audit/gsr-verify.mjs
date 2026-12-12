@@ -384,7 +384,7 @@ function commitmentOf(ballotText, saltHex) {
 
 // lib/public-log/openings.ts
 function judgeKeyOf(opening) {
-  return opening.judge ?? `c:${opening.commitment}`;
+  return opening.judge;
 }
 function roundKeyOf(round) {
   return `${round.isoYear}:${round.isoWeek}:${round.contest.theme}:${round.contest.category}:${round.contest.sex}`;

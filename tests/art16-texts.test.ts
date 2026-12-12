@@ -15,15 +15,25 @@ describe("site texts follow the new Art. 16 (Pacote nº 4 instr. 10, ORDEM 12/12
     );
   });
 
-  it("every page that said the vote is never published now shows Art. 16, marked as a draft", () => {
-    for (const file of ["app/judges/page.tsx", "app/privacy/page.tsx", "app/terms/page.tsx"]) {
+  it("the pages that said the vote is never published now show Art. 16 or the /rules sentence, marked as a draft", () => {
+    for (const file of ["app/judges/page.tsx", "app/privacy/page.tsx"]) {
       expect(read(file)).toContain("{ART16_EN} <DraftTag />");
     }
-    for (const file of ["components/pt/audience.tsx", "components/pt/Pages.tsx"]) {
-      expect(read(file)).toContain("{ART16_PT_DRAFT} <DraftTag />");
-    }
+    expect(read("components/pt/audience.tsx")).toContain("{ART16_PT_DRAFT} <DraftTag />");
     expect(read("app/faq/page.tsx")).toContain("${ART16_EN} (Rascunho.)");
     expect(read("content/pt/juiz_PT.md")).toContain(`${ART16_PT_DRAFT} (RASCUNHO: Art. 16 novo)`);
+  });
+
+  it("/rules says exactly Kai's sentence (12/12 16:38 item 3) and no receipt page says pseudonym", () => {
+    expect(read("app/terms/page.tsx")).toContain(
+      "Ballots stay sealed during the week; when judging closes, each judge&apos;s final ballot is opened in the public log. <DraftTag />",
+    );
+    expect(read("components/pt/Pages.tsx")).toContain(
+      "Durante a semana, as cédulas ficam lacradas; quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público. <DraftTag />",
+    );
+    expect(read("app/terms/page.tsx")).not.toMatch(/stable pseudonym|can be checked/);
+    expect(read("components/pt/Pages.tsx")).not.toMatch(/estável|podem ser conferidos/);
+    expect(read("app/waves/[id]/receipt/page.tsx")).not.toMatch(/pseudonym|can be checked|Codes change/i);
   });
 
   it("no screen still says the ballot is secret, never published or that judges are not named", () => {

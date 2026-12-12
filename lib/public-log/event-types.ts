@@ -40,6 +40,8 @@ export const EVENT_TYPES = [
   "settlement_file",
   // troca de chave
   "key_rotation",
+  // carimbo (âncora) de um bloco, Art. 50 / Apêndice A: block n, block hash, chain, transaction (ORDEM 12/12, Kai 16:38 item 6)
+  "anchor",
 ] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -71,6 +73,7 @@ export const REQUIRED_MEMBERS: Record<EventType, readonly string[]> = {
   governance_vote: ["proposal", "vote"],
   settlement_file: ["period", "fileSha256"],
   key_rotation: ["oldPublicKey", "newPublicKey", "signatureByOldKey"],
+  anchor: ["blockN", "blockHash", "chainId", "txHash"],
 };
 
 /**

@@ -35,6 +35,13 @@ export async function poolRideTheme(prisma: PrismaClient, vintage: number) {
   return { season, theme };
 }
 
+/** An account with no athlete profile (a judge who never submitted): only the account display name is public. */
+export async function judgeWithoutProfile(prisma: PrismaClient, prefix: string, name: string) {
+  return prisma.user.create({
+    data: { email: `${prefix}-${name}@example.com`, name, passwordHash: hashSync("public-log-test-only", 4) },
+  });
+}
+
 export async function surfer(prisma: PrismaClient, prefix: string, name: string) {
   return prisma.user.create({
     data: {

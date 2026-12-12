@@ -512,12 +512,11 @@ export function PtFaq() {
           Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03). São 3 julgamentos para 1 envio, acumulados ao longo da temporada. Uma onda de resposta conhecida já tem lugar. O juiz a coloca na própria lista antes de contar para o veredito. Ela não muda o lugar de um surfista. A página inicial deixa você experimentar essa lista sem conta. Esse
           ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Cada juiz
           coloca uma onda nova na própria lista. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
-          pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. O recibo usa
-          um código que muda a cada onda. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
+          pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
           são mostradas. O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda já foi publicada não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as ondas de resposta conhecida pesam 40%. A nota do juiz não muda o
-          ranking da temporada. O recibo usa um código que muda a cada onda. A lista não mostra quem surfou.
+          ranking da temporada. A lista não mostra quem surfou.
         </p>
       </section>
       <section className="mt-12">

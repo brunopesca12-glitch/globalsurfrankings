@@ -836,6 +836,7 @@ enum PublicLogEventType {
   governance_vote
   settlement_file
   key_rotation
+  anchor
 }
 
 /// Insert-only (trigger + no UPDATE/DELETE grant). Write only through lib/public-log/append.ts.

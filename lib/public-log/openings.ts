@@ -2,6 +2,7 @@ import type { CategoryCode, College, Prisma, Sex } from "@prisma/client";
 import { judgingHasClosed } from "@/lib/iso-week";
 import { logBallotVersion, roundCanonical, type BallotRound } from "@/lib/public-log/ballot-events";
 import type { OpenedBallot } from "@/lib/public-log/aggregation";
+import { judgePublicName } from "@/lib/public-log/judge-name";
 
 /**
  * Pacote nº 4 instr. 4 with ORDEM 12/12 nº 2: when judging closes (Sunday 23:59:59.999 UTC−03), the FINAL
@@ -16,8 +17,8 @@ type Tx = Prisma.TransactionClient;
 
 export type OpeningContent = {
   run: string;
-  /** Public profile identifier (athlete slug). Null only for an account with no public profile. */
-  judge: string | null;
+  /** The judge's public name: profile identifier (athlete slug), else the account display name. Never null. */
+  judge: string;
   round: { contest: { category: string; sex: string; theme: string }; isoWeek: number; isoYear: number };
   ballot: string;
   salt: string;
@@ -29,7 +30,7 @@ export type BallotItem = { college: College; entry: string; place: number };
 
 /** The key that tells judges apart in the aggregation: the public identifier, or the commitment if none. */
 export function judgeKeyOf(opening: Pick<OpeningContent, "judge" | "commitment">): string {
-  return opening.judge ?? `c:${opening.commitment}`;
+  return opening.judge;
 }
 
 export function roundKeyOf(round: OpeningContent["round"]): string {
@@ -74,6 +75,7 @@ type VersionRow = {
   commitment: string;
   createdAt: Date;
   slug: string | null;
+  displayName: string;
 };
 
 /**
@@ -113,8 +115,8 @@ export async function openClosedRounds(
   const versions = await tx.$queryRaw<VersionRow[]>`
     SELECT DISTINCT ON (v."userId", v."themeId", v."category", v."sex", v."isoYear", v."isoWeek")
       v."userId", v."themeId", v."category"::text AS category, v."sex"::text AS sex, v."isoYear", v."isoWeek",
-      v."ballot", v."salt", v."commitment", v."createdAt", a."slug"
-    FROM "BallotVersion" v LEFT JOIN "Athlete" a ON a."userId" = v."userId"
+      v."ballot", v."salt", v."commitment", v."createdAt", a."slug", u."name" AS "displayName"
+    FROM "BallotVersion" v JOIN "User" u ON u."id" = v."userId" LEFT JOIN "Athlete" a ON a."userId" = v."userId"
     WHERE v."themeId" = ANY(${themes}::text[])
     ORDER BY v."userId", v."themeId", v."category", v."sex", v."isoYear", v."isoWeek", v."id" DESC`;
   const contests = new Set(input.submitted.map((entry) => `${entry.themeId}:${entry.category}:${entry.sex}`));
@@ -132,9 +134,21 @@ export async function openClosedRounds(
     ).map((row) => row.commitment),
   );
 
+  // One public name per account in this opening: two accounts never share a name (a later one gets " (2)").
+  const nameOfUser = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const row of [...closed].sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0))) {
+    if (nameOfUser.has(row.userId)) continue;
+    const base = judgePublicName({ slug: row.slug, name: row.displayName });
+    let name = base;
+    for (let n = 2; taken.has(name); n += 1) name = `${base} (${n})`;
+    taken.add(name);
+    nameOfUser.set(row.userId, name);
+  }
+
   const all: OpeningContent[] = closed.map((row) => ({
     run: input.runId,
-    judge: row.slug,
+    judge: nameOfUser.get(row.userId)!,
     round: JSON.parse(roundCanonical({ isoYear: row.isoYear, isoWeek: row.isoWeek, themeId: row.themeId, category: row.category, sex: row.sex })),
     ballot: row.ballot,
     salt: row.salt,
@@ -148,7 +162,7 @@ export async function openClosedRounds(
   const excluded: { judge: string; entry: string }[] = [];
   closed.forEach((row) => {
     for (const item of (JSON.parse(row.ballot) as { items: BallotItem[] }).items) {
-      if (owner.get(item.entry) === row.userId) excluded.push({ judge: row.slug ?? `c:${row.commitment}`, entry: item.entry });
+      if (owner.get(item.entry) === row.userId) excluded.push({ judge: nameOfUser.get(row.userId)!, entry: item.entry });
     }
   });
   excluded.sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : a.judge < b.judge ? -1 : 1));
