@@ -76,8 +76,8 @@ describe.skipIf(!local)("public log table is insert-only (Pacote nº 4 instr. 1,
     await prisma!.$transaction(async (tx) => {
       const before = queries.length;
       await appendEvents(tx, [
-        { type: "judging_duty_fulfilled", content: { run: marker, entry: "a" } },
-        { type: "judging_duty_fulfilled", content: { run: marker, entry: "b" } },
+        { type: "judging_duty_fulfilled", content: { run: marker, entry: "a", wave: {} } },
+        { type: "judging_duty_fulfilled", content: { run: marker, entry: "b", wave: {} } },
       ]);
       many = queries.length - before;
     });

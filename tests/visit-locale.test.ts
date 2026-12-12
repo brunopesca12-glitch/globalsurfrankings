@@ -69,6 +69,7 @@ const WITHOUT_PT = [
   "/admin/judge",
   "/admin/privacy",
   "/admin/review",
+  "/audit",
   "/board",
   "/board/[slug]",
   "/calendar",

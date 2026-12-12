@@ -1,0 +1,161 @@
+import type { CategoryCode, College, Prisma, Sex } from "@prisma/client";
+import { judgingHasClosed } from "@/lib/iso-week";
+import { logBallotVersion, roundCanonical, type BallotRound } from "@/lib/public-log/ballot-events";
+import type { OpenedBallot } from "@/lib/public-log/aggregation";
+
+/**
+ * Pacote nº 4 instr. 4 with ORDEM 12/12 nº 2: when judging closes (Sunday 23:59:59.999 UTC−03), the FINAL
+ * version of each judge's ballot for each round is opened in the public log under the judge's public
+ * profile identifier (the athlete profile slug), with the canonical ballot (college tag on every item), its
+ * salt and its commitment. No pseudonym. The Monday result is computed from these openings.
+ *
+ * A ballot sealed before the log existed has no version: at close it gets one (a ballot_commitment written
+ * after close, so anyone sees it is late) and is opened like the rest.
+ */
+type Tx = Prisma.TransactionClient;
+
+export type OpeningContent = {
+  run: string;
+  /** Public profile identifier (athlete slug). Null only for an account with no public profile. */
+  judge: string | null;
+  round: { contest: { category: string; sex: string; theme: string }; isoWeek: number; isoYear: number };
+  ballot: string;
+  salt: string;
+  commitment: string;
+  committedAtMs: number;
+};
+
+export type BallotItem = { college: College; entry: string; place: number };
+
+/** The key that tells judges apart in the aggregation: the public identifier, or the commitment if none. */
+export function judgeKeyOf(opening: Pick<OpeningContent, "judge" | "commitment">): string {
+  return opening.judge ?? `c:${opening.commitment}`;
+}
+
+export function roundKeyOf(round: OpeningContent["round"]): string {
+  return `${round.isoYear}:${round.isoWeek}:${round.contest.theme}:${round.contest.category}:${round.contest.sex}`;
+}
+
+/**
+ * Ballots per wave from openings, latest opening per (judge, round) wins, own waves excluded.
+ * Shared by the Monday run and the replay so both read openings the same way.
+ */
+export function ballotsFromOpenings(
+  openings: readonly Pick<OpeningContent, "judge" | "commitment" | "round" | "ballot">[],
+  entries: ReadonlySet<string>,
+  excluded: readonly { judge: string; entry: string }[],
+): Map<string, OpenedBallot[]> {
+  const latest = new Map<string, (typeof openings)[number]>();
+  for (const opening of openings) latest.set(`${judgeKeyOf(opening)}|${roundKeyOf(opening.round)}`, opening);
+  const skip = new Set(excluded.map((row) => `${row.judge}|${row.entry}`));
+  const byEntry = new Map<string, OpenedBallot[]>();
+  for (const opening of latest.values()) {
+    const judge = judgeKeyOf(opening);
+    for (const item of (JSON.parse(opening.ballot) as { items: BallotItem[] }).items) {
+      if (!entries.has(item.entry) || skip.has(`${judge}|${item.entry}`)) continue;
+      const list = byEntry.get(item.entry) ?? [];
+      list.push({ judge, college: item.college, place: item.place });
+      byEntry.set(item.entry, list);
+    }
+  }
+  for (const list of byEntry.values()) list.sort((a, b) => (a.judge < b.judge ? -1 : a.judge > b.judge ? 1 : 0));
+  return byEntry;
+}
+
+type VersionRow = {
+  userId: string;
+  themeId: string;
+  category: string;
+  sex: string;
+  isoYear: number;
+  isoWeek: number;
+  ballot: string;
+  salt: string;
+  commitment: string;
+  createdAt: Date;
+  slug: string | null;
+};
+
+/**
+ * In the Monday transaction: version the pre-log ballots of closed rounds, read the final version of every
+ * closed round in the run's contests, and return the openings not yet in the log plus the ballots per wave.
+ */
+export async function openClosedRounds(
+  tx: Tx,
+  input: {
+    runId: string;
+    now: Date;
+    submitted: readonly { id: string; themeId: string; category: CategoryCode; sex: Sex; athleteUserId: string }[];
+  },
+): Promise<{ openings: OpeningContent[]; byEntry: Map<string, OpenedBallot[]>; excluded: { judge: string; entry: string }[] }> {
+  const empty = { openings: [], byEntry: new Map<string, OpenedBallot[]>(), excluded: [] };
+  if (input.submitted.length === 0) return empty;
+  const entryIds = input.submitted.map((entry) => entry.id);
+
+  // 1. Sealed ballots with no version (sealed before the log): one version each, at close.
+  const missing = await tx.$queryRaw<{ userId: string; themeId: string; category: string; sex: string; isoYear: number; isoWeek: number }[]>`
+    SELECT DISTINCT b."userId", e."themeId", e."category"::text AS category, e."sex"::text AS sex, b."isoYear", b."isoWeek"
+    FROM "Ballot" b JOIN "Entry" e ON e."id" = b."entryId"
+    WHERE b."entryId" = ANY(${entryIds}::text[]) AND b."status" = 'SEALED' AND b."place" >= 1
+      AND NOT EXISTS (
+        SELECT 1 FROM "BallotVersion" v
+        WHERE v."userId" = b."userId" AND v."themeId" = e."themeId" AND v."category" = e."category" AND v."sex" = e."sex"
+          AND v."isoYear" = b."isoYear" AND v."isoWeek" = b."isoWeek")
+    ORDER BY 1, 2, 3, 4, 5, 6`;
+  for (const row of missing) {
+    if (!judgingHasClosed(row.isoYear, row.isoWeek, input.now)) continue;
+    const round: BallotRound = { isoYear: row.isoYear, isoWeek: row.isoWeek, themeId: row.themeId, category: row.category, sex: row.sex };
+    await logBallotVersion(tx, { userId: row.userId, round, action: "vote" });
+  }
+
+  // 2. The final version of every closed round in the run's contests.
+  const themes = [...new Set(input.submitted.map((entry) => entry.themeId))];
+  const versions = await tx.$queryRaw<VersionRow[]>`
+    SELECT DISTINCT ON (v."userId", v."themeId", v."category", v."sex", v."isoYear", v."isoWeek")
+      v."userId", v."themeId", v."category"::text AS category, v."sex"::text AS sex, v."isoYear", v."isoWeek",
+      v."ballot", v."salt", v."commitment", v."createdAt", a."slug"
+    FROM "BallotVersion" v LEFT JOIN "Athlete" a ON a."userId" = v."userId"
+    WHERE v."themeId" = ANY(${themes}::text[])
+    ORDER BY v."userId", v."themeId", v."category", v."sex", v."isoYear", v."isoWeek", v."id" DESC`;
+  const contests = new Set(input.submitted.map((entry) => `${entry.themeId}:${entry.category}:${entry.sex}`));
+  const closed = versions.filter(
+    (row) => contests.has(`${row.themeId}:${row.category}:${row.sex}`) && judgingHasClosed(row.isoYear, row.isoWeek, input.now),
+  );
+
+  // 3. Which of them are already open in the log (a held wave is decided again next Monday).
+  const commitments = closed.map((row) => row.commitment);
+  const opened = new Set(
+    (
+      await tx.$queryRaw<{ commitment: string }[]>`
+        SELECT ("content"::jsonb ->> 'commitment') AS commitment FROM "PublicLogEvent"
+        WHERE "type" = 'ballot_opening' AND ("content"::jsonb ->> 'commitment') = ANY(${commitments}::text[])`
+    ).map((row) => row.commitment),
+  );
+
+  const all: OpeningContent[] = closed.map((row) => ({
+    run: input.runId,
+    judge: row.slug,
+    round: JSON.parse(roundCanonical({ isoYear: row.isoYear, isoWeek: row.isoWeek, themeId: row.themeId, category: row.category, sex: row.sex })),
+    ballot: row.ballot,
+    salt: row.salt,
+    commitment: row.commitment,
+    committedAtMs: row.createdAt.getTime(),
+  }));
+  all.sort((a, b) => (a.commitment < b.commitment ? -1 : 1));
+
+  // 4. A judge's ballot on their own wave never counts; the result lists it.
+  const owner = new Map(input.submitted.map((entry) => [entry.id, entry.athleteUserId]));
+  const excluded: { judge: string; entry: string }[] = [];
+  closed.forEach((row) => {
+    for (const item of (JSON.parse(row.ballot) as { items: BallotItem[] }).items) {
+      if (owner.get(item.entry) === row.userId) excluded.push({ judge: row.slug ?? `c:${row.commitment}`, entry: item.entry });
+    }
+  });
+  excluded.sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : a.judge < b.judge ? -1 : 1));
+
+  return {
+    openings: all.filter((opening) => !opened.has(opening.commitment)),
+    byEntry: ballotsFromOpenings(all, new Set(entryIds), excluded),
+    excluded,
+  };
+}

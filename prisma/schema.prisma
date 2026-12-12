@@ -874,6 +874,7 @@ model PublicLogBlock {
   signature          String
   hash               String         @unique @db.Char(64)
   seqs               PublicLogSeq[]
+  anchors            PublicLogAnchor[]
 }
 
 /// Every version of a judge's ballot for one round (week, theme, category, sex), with its salt.
@@ -898,4 +899,30 @@ model BallotVersion {
 
   @@index([userId, themeId, category, sex, isoYear, isoWeek, id], map: "BallotVersion_round_idx")
   @@index([isoYear, isoWeek], map: "BallotVersion_week_idx")
+}
+
+/// Pacote nº 4 instr. 6: the weekly public-chain stamp of the last sealed block. Insert-only (migration triggers).
+model PublicLogAnchor {
+  id          BigInt         @id @default(autoincrement())
+  blockN      Int
+  blockHash   String         @db.Char(64)
+  environment String
+  chainId     Int
+  address     String
+  txHash      String         @unique @db.Char(66)
+  data        String
+  sentAt      DateTime       @default(now()) @db.Timestamptz(3)
+  block       PublicLogBlock @relation(fields: [blockN], references: [n], onDelete: Restrict, onUpdate: Restrict, map: "PublicLogAnchor_block_fkey")
+
+  @@index([blockN])
+}
+
+/// Pacote nº 4 instr. 9: one row per alert, so each failure alerts exactly once.
+model PublicLogAlert {
+  id        BigInt   @id @default(autoincrement())
+  key       String   @unique
+  kind      String
+  detail    String
+  sent      Boolean
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }

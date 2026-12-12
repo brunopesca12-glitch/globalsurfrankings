@@ -12,7 +12,7 @@ Ser juiz na GSR
 
 Na GSR, uma onda não recebe nota: recebe um lugar. O juiz compara ondas da mesma modalidade e da mesma divisão e as coloca em ordem, da melhor para as demais.
 
-O julgamento é cego: a tela não mostra o nome do surfista. O juiz nunca julga a própria onda, nem a de alguém com quem tenha vínculo. Só o resultado agregado é publicado; o voto individual não é atribuído em público.
+O julgamento é cego: a tela não mostra o nome do surfista. O juiz nunca julga a própria onda, nem a de alguém com quem tenha vínculo. Durante a semana, as cédulas ficam lacradas: o log público mostra só que uma cédula foi lançada, nunca o conteúdo, e o juiz pode reordenar a lista até o fechamento do julgamento. Quando o julgamento fecha, a cédula final de cada juiz é aberta no log público com o nome desse juiz, para que qualquer pessoa possa conferir quem colocou cada onda em qual lugar e recalcular o ranking. A plataforma não destaca cédulas individuais nas suas páginas; elas ficam abertas a qualquer pessoa que confira o log. (RASCUNHO: Art. 16 novo)
 
 As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Os quadros saem toda segunda-feira às 12:00 (UTC−03), a partir dessas comparações.
 

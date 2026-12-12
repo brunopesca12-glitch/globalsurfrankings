@@ -66,6 +66,7 @@ export const BARE_AFTER_PT = ["/lineup", "/waves", "/calendar", "/hashboards"] a
 export const EN_ONLY_BODIES = [
   "/account/defense",
   "/admin",
+  "/audit",
   "/board",
   "/calendar",
   "/escrow",

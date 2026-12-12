@@ -1,10 +1,11 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
 /** Split the public-log migration into statements, keeping $$ bodies whole. */
-export function migrationStatements(): string[] {
-  const sql = readFileSync(path.resolve(__dirname, "../prisma/migrations/20261211150000_public_log/migration.sql"), "utf8");
+export function migrationStatements(migration = "20261211150000_public_log"): string[] {
+  const sql = readFileSync(path.resolve(__dirname, `../prisma/migrations/${migration}/migration.sql`), "utf8");
   const statements: string[] = [];
   let current = "";
   let inDollar = false;
@@ -33,7 +34,7 @@ export async function isolatedLogSchema(databaseUrl: string, name: string): Prom
   const url = new URL(databaseUrl);
   url.searchParams.set("schema", name);
   const prisma = new PrismaClient({ datasourceUrl: url.toString() });
-  for (const statement of migrationStatements()) {
+  for (const statement of [...migrationStatements(), ...migrationStatements("20261212170000_public_log_anchor")]) {
     if (/"BallotVersion"/.test(statement)) continue;
     await prisma.$executeRawUnsafe(statement);
   }
@@ -45,4 +46,22 @@ export async function isolatedLogSchema(databaseUrl: string, name: string): Prom
       await admin.$disconnect();
     },
   };
+}
+
+/** A fresh schema with every migration applied (prisma migrate deploy), for tests that run the whole app. */
+export async function freshSchemaUrl(databaseUrl: string, name: string): Promise<string> {
+  const admin = new PrismaClient({ datasourceUrl: databaseUrl });
+  await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${name}" CASCADE`);
+  await admin.$disconnect();
+  const url = new URL(databaseUrl);
+  url.searchParams.set("schema", name);
+  const result = spawnSync("npx", ["prisma", "migrate", "deploy"], { env: { ...process.env, DATABASE_URL: url.toString() }, encoding: "utf8" });
+  if (result.status !== 0) throw new Error("migrate deploy failed for the test schema");
+  return url.toString();
+}
+
+export async function dropSchema(databaseUrl: string, name: string): Promise<void> {
+  const admin = new PrismaClient({ datasourceUrl: databaseUrl });
+  await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${name}" CASCADE`);
+  await admin.$disconnect();
 }

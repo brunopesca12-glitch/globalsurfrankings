@@ -80,9 +80,17 @@ describe.skipIf(!local)("ballot versions in the public log (Pacote nº 4 instr. 
       expect(version.ballot).toBe(canonicalize(JSON.parse(version.ballot)));
       expect(commitmentOf(version.ballot, version.salt)).toBe(version.commitment);
     }
-    expect(JSON.parse(versions[0]!.ballot).items).toEqual([{ entry: entry.id, place: 1 }]);
+    expect(JSON.parse(versions[0]!.ballot).items).toEqual([{ college: "PUBLIC", entry: entry.id, place: 1 }]);
     expect(JSON.parse(versions[1]!.ballot).items).toEqual([]);
     expect(versions[0]!.commitment).toBe(vote!.content.commitment);
     expect(versions[1]!.salt).not.toBe(versions[0]!.salt);
+
+    // A renumbering in another round of the same stack writes a version only when that ballot changed.
+    const count = await prisma!.publicLogEvent.count();
+    await prisma!.$transaction((tx) => logBallotVersion(tx, { userId: judge.id, round, action: "change", onlyIfChanged: true }));
+    expect(await prisma!.publicLogEvent.count()).toBe(count);
+    await prisma!.ballot.update({ where: { id: ballot.id }, data: { status: "SEALED", place: 2, sealedAt: during } });
+    await prisma!.$transaction((tx) => logBallotVersion(tx, { userId: judge.id, round, action: "change", onlyIfChanged: true }));
+    expect(await prisma!.publicLogEvent.count()).toBe(count + 1);
   });
 });
