@@ -60,7 +60,9 @@ import { popularSubRankings, showPopularSubRankings } from "@/lib/subranking-pic
 vi.mock("@/app/actions/subranking-picks", () => ({
   saveSubRankingPicks: async () => ({ ok: true, picks: [] }),
   mergeVisitorSubRankingPicks: async () => ({ ok: true, picks: [] }),
+  createSubRanking: async () => ({ ok: false, error: "failed" }),
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
 vi.mock("@/components/LocaleSwitch", () => ({
   LocaleHref: ({ href, children }: { href: string; children: unknown }) => createElement("a", { href }, children as never),
 }));

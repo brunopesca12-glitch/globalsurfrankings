@@ -38,13 +38,13 @@ describe("unified athlete page (Bruno 09/12 10:25)", () => {
     const page = readFileSync("app/athlete/[slug]/page.tsx", "utf8");
     expect(page).toContain("if (!access.publicProfile && !owner) notFound()");
     expect(page).toContain("<ProfilePanel");
-    expect(page).toContain("<WavesPanel");
+    expect(page).not.toContain("<WavesPanel"); // moved back to /my-waves (ordem 12/12 B)
     expect(page).toContain("access.publicVideo ? waves.placed.filter((entry) => Boolean(entry.videoUrl)) : []");
     expect(page).toContain("result Monday");
   });
 
-  it("sends /my-waves and /profile to the athlete page and keeps My waves in the top bar", () => {
-    expect(readFileSync("app/my-waves/page.tsx", "utf8")).toContain("redirect(keepPtPath(athletePagePath(athlete.slug), locale))");
+  it("sends /profile to the public athlete page; /my-waves is its own page again (ordem 12/12 B) and stays in the top bar", () => {
+    expect(readFileSync("app/my-waves/page.tsx", "utf8")).toContain("<WavesPanel");
     expect(readFileSync("app/profile/page.tsx", "utf8")).toContain("redirect(keepPtPath(athletePagePath(athlete.slug), locale))");
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain('data-testid="header-my-waves"');

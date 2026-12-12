@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { HomeShowcase } from "@/components/HomeShowcase";
 import { HomeBoard } from "@/components/HomeBoard";
 import { JudgingShowcase } from "@/components/JudgingShowcase";
+import { HOME_VIDEOS, youtubeEmbedSrc } from "@/components/YouTubeEmbed";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("next/link", () => ({
@@ -13,11 +14,12 @@ vi.mock("next/link", () => ({
 vi.mock("next/image", () => ({ default: (props: { src: string; alt: string }) => createElement("img", { src: props.src, alt: props.alt }) }));
 
 describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
-  it("replaces the list demo with the judging showcase and two reserved video spaces, marked draft", () => {
+  it("replaces the list demo with the judging showcase and the two YouTube embeds, marked draft", () => {
     for (const locale of ["en", "pt"] as const) {
       const html = renderToStaticMarkup(createElement(HomeShowcase, { locale }));
       expect(html).toContain('data-testid="judging-showcase"');
-      expect(html.match(/data-video-slot="placeholder"/g)).toHaveLength(2);
+      expect(html).not.toContain('data-video-slot="placeholder"');
+      expect(html.match(/data-video-embed="youtube"/g)).toHaveLength(2);
       expect(html).toContain("Rascunho");
       expect(html).not.toContain("<video");
       expect(html).not.toContain("Place a wave in the list");
@@ -43,5 +45,27 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
       expect(readFileSync(page, "utf8")).toContain("<HomeShowcase");
       expect(readFileSync(page, "utf8")).not.toContain("<InsertDemo");
     }
+  });
+
+  it("embeds exactly the two ordered videos: nocookie host, lazy, no autoplay, fits 390px", () => {
+    const html = renderToStaticMarkup(createElement(HomeShowcase, { locale: "en" }));
+    const srcs = [...html.matchAll(/<iframe[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]!.replace(/&amp;/g, "&"));
+    expect(srcs).toHaveLength(2);
+    expect(srcs[0]).toContain("https://www.youtube-nocookie.com/embed/usqp0f6_xaw?");
+    expect(srcs[1]).toContain("https://www.youtube-nocookie.com/embed/zHsmimI_Dp0?");
+    for (const src of srcs) expect(src).not.toMatch(/autoplay/i);
+    expect(html.match(/loading="lazy"/g)).toHaveLength(2);
+    expect(html).not.toMatch(/autoplay[;"]/);
+    // 16:9 box, full width of its column: no fixed pixel width that would overflow a 390px phone.
+    expect(html.match(/aspect-video w-full/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<iframe[^>]*\swidth=/);
+    // in order: How GSR works first, How judging works second
+    expect(html.indexOf("usqp0f6_xaw")).toBeLessThan(html.indexOf("zHsmimI_Dp0"));
+    expect(renderToStaticMarkup(createElement(HomeShowcase, { locale: "pt" }))).toContain("Como funciona o julgamento");
+  });
+
+  it("refuses an id that is not a YouTube video id", () => {
+    expect(() => youtubeEmbedSrc("x\"onload=1")).toThrow();
+    expect(youtubeEmbedSrc(HOME_VIDEOS.howItWorks)).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/usqp0f6_xaw\?/);
   });
 });

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProfilePanel } from "@/components/owner/ProfilePanel";
-import { WavesPanel } from "@/components/owner/WavesPanel";
 import { ShareProfile } from "@/components/ShareProfile";
 import { DraftTag } from "@/components/DraftTag";
 import { athletePagePath, strongestModality, visitorWaves } from "@/lib/athlete-card";
@@ -53,8 +52,8 @@ async function viewer() {
 
 /**
  * One page per athlete, public, no login (Bruno 09/12 10:25, 10:27): the business card and the season's
- * inventory. Same page, two views: the signed-in owner also gets the edit form, judging duty, hold
- * reason, receipt, wallet and "Your data". A profile that cannot be public stays "not found" for visitors.
+ * inventory. Same page, two views: the signed-in owner also gets the edit form, wallet and "Your data".
+ * The owner's waves (judging duty, hold reason, receipt, envelope, download) are on /my-waves again (ordem 12/12 B). A profile that cannot be public stays "not found" for visitors.
  */
 export default async function AthletePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -167,7 +166,6 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
 
       {owner && session?.user && account ? (
         <>
-          <WavesPanel locale={locale} session={{ user: { id: session.user.id!, role: session.user.role } }} athlete={athlete} />
           <ProfilePanel locale={locale} session={{ user: { id: session.user.id!, role: session.user.role } }} account={account} athlete={athlete} />
         </>
       ) : null}
