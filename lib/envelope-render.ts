@@ -12,8 +12,10 @@ import { ffmpegPath, parseDuration, parseFrameRate } from "@/lib/video-frames";
  *   1.0 s opening card (GSR mark + modality · division) → the whole wave, uncut, with the small GSR mark top-right
  *   and the lower third (division · name · spot) → 1.5 s closing card; 0.3 s cross-fades.
  * Every frame of the wave is kept, at its own frame rate; it is scaled to fit 1280×720 and padded, never cropped.
- * The only difference from the reference command: the wave's own sound is delayed to start with the wave picture
- * (the reference mapped it from 0 s with -shortest, which put it 0.7 s early and could end the file before the outro).
+ * Audio, as in the reference (Kai 12/12 16:49): the wave's own sound is mapped from 0 s, so it starts 0.7 s before the
+ * wave picture (the 0.7 s where the opening card is still fading). The one difference: the reference ended the file
+ * with -shortest, which cut the closing card off at the end of the sound; here the sound is padded with silence
+ * to the full length so the 1.5 s closing stays.
  */
 export type EnvelopeProbe = { duration: number; fps: number; hasAudio: boolean };
 
@@ -60,7 +62,7 @@ export function envelopeArgs(files: EnvelopeInputs, probe: EnvelopeProbe, output
     `[intro][main]xfade=transition=fade:duration=${xf}:offset=${off1.toFixed(3)}[v1]`,
     `[v1][outro]xfade=transition=fade:duration=${xf}:offset=${off2.toFixed(3)},format=yuv420p[v]`,
     probe.hasAudio
-      ? `[2:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(off1 * 1000)}:all=1,apad,atrim=0:${total.toFixed(3)}[a]`
+      ? `[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${total.toFixed(3)}[a]`
       : `anullsrc=r=48000:cl=stereo,atrim=0:${total.toFixed(3)}[a]`,
   ];
   const loop = (seconds: number, file: string) => ["-loop", "1", "-t", seconds.toFixed(3), "-framerate", fps, "-i", file];

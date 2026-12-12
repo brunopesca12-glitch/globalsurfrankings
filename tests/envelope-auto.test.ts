@@ -88,8 +88,41 @@ describe("envelope pattern (render_art32_lt.py, unchanged)", () => {
     // a clip with no sound gets silence; one with sound keeps its own, starting with the wave picture
     expect(graph).toContain("anullsrc");
     const withSound = envelopeArgs(files, { duration: 9, fps: 60, hasAudio: true }, "out.mp4");
-    expect(withSound[withSound.indexOf("-filter_complex") + 1]).toContain("[2:a]aresample=48000,aformat=channel_layouts=stereo,adelay=700:all=1");
+    const soundGraph = withSound[withSound.indexOf("-filter_complex") + 1]!;
+    // as in render_art32_lt.py: mapped from 0 s, no delay (it starts 0.7 s before the wave picture); padded so the closing stays
+    expect(soundGraph).toContain("[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:");
+    expect(soundGraph).not.toContain("adelay");
   });
+
+  it("the wave's sound starts 0.7 s before the wave picture (reference), and the closing card is kept", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "gsr-envelope-audio-"));
+    try {
+      const out = path.join(dir, "o.mp4");
+      const src = path.join(dir, "s.mp4");
+      // the sound is silent for 1 s, then a tone, so its start offset is measurable
+      const made = spawnSync(ffmpegPath(), [
+        "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", "color=c=0x808080:s=640x360:r=30:d=3",
+        "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=3",
+        "-af", "adelay=1000:all=1", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-t", "3", src,
+      ]);
+      expect(made.status).toBe(0);
+      const rendered = await renderEnvelope(new Uint8Array(readFileSync(src)), caption, { preset: "ultrafast" });
+      writeFileSync(out, rendered.bytes);
+      const info = spawnSync(ffmpegPath(), ["-hide_banner", "-i", out]).stderr.toString();
+      const m = /Duration: (\d+):(\d+):(\d+\.\d+)/.exec(info)!;
+      const dur = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+      expect(Math.abs(dur - envelopeDuration(rendered.probe.duration))).toBeLessThan(0.15); // closing card kept
+      // the tone starts at 1.0 s in the source: with the sound mapped from 0 s it starts at 1.0 s in the output, not at 1.7 s
+      const raw = spawnSync(ffmpegPath(), ["-hide_banner", "-loglevel", "error", "-i", out, "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "pipe:1"]).stdout;
+      const samples = new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + Math.floor(raw.byteLength / 2) * 2));
+      const first = samples.findIndex((v) => Math.abs(v) > 800);
+      expect(first / 8000).toBeGreaterThan(0.95);
+      expect(first / 8000).toBeLessThan(1.3);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 120_000);
 
   it("frame rates: NTSC rates as exact fractions, others as read", () => {
     expect(fpsExpr(29.97)).toBe("30000/1001");
