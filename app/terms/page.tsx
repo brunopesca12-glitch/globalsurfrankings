@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { languageAlternates } from "@/lib/alternates"; import { ART16_EN } from "@/lib/art16"; import { DraftTag } from "@/components/DraftTag";
+import { languageAlternates } from "@/lib/alternates";
 import { readMinimumAge } from "@/lib/min-age";
 import { TERMS_VERSION } from "@/lib/legal";
 
@@ -106,7 +106,7 @@ export default function TermsPage() {
           Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03. You
           insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have inserted it into their own lists. Short of that, the wave is
-          not ranked and waits until the next Monday. Ballots stay sealed during the week; when judging closes, each judge&apos;s final ballot is opened in the public log. <DraftTag /> A placement can be changed until Sunday 23:59 UTC−03. After that, it is final. Each judged wave has a public receipt: the judges&apos; names once judging has closed, the eye score at the time of the
+          not ranked and waits until the next Monday. Ballots stay sealed during the week; when judging closes, each judge&apos;s final ballot is opened in the public log. A placement can be changed until Sunday 23:59 UTC−03. After that, it is final. Each judged wave has a public receipt: the judges&apos; names once judging has closed, the eye score at the time of the
           vote, where the wave sat in each judge&apos;s list, and the hashes anyone can recompute. The eye score is the judge&apos;s score, not a score given to a wave.
         </p>
       </section>

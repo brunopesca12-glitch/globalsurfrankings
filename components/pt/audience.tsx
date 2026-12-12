@@ -1,6 +1,5 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
-import { ART16_PT_DRAFT } from "@/lib/art16";
-import { DraftTag } from "@/components/DraftTag";
+import { ART16_PT } from "@/lib/art16";
 import Link from "next/link";
 import { SponsorsPitch } from "@/components/SponsorsPitch";
 import { AboutManifesto } from "@/components/AboutManifesto";
@@ -245,7 +244,7 @@ export function PtJudges() {
       <section className="mt-8 md:mt-10">
         <h2 className="font-serif text-3xl">O que um juiz da GSR faz</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
-          <p>{ART16_PT_DRAFT} <DraftTag /></p>
+          <p>{ART16_PT}</p>
           <p>Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC−03).</p>
           <p>O ranking sai toda segunda às 12:00 (UTC−03).</p>
         </div>
