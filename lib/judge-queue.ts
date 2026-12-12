@@ -1,3 +1,4 @@
+import { logBallotVersion } from "@/lib/public-log/ballot-events";
 import { cache } from "react";
 import { randomInt } from "node:crypto";
 import type { CategoryCode, Prisma, Sex } from "@prisma/client";
@@ -706,7 +707,7 @@ export async function applyBallotComparison(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true, isoYear: true, isoWeek: true } } },
+        include: { entry: { select: { status: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
@@ -748,6 +749,7 @@ export async function applyBallotComparison(
           anchored: true,
         },
       });
+      await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "vote" });
       return sealed ? "sealed" : "next";
     });
   } catch {
@@ -768,7 +770,7 @@ export async function sealFinishedBallot(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true, isoYear: true, isoWeek: true } } },
+        include: { entry: { select: { status: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
@@ -782,7 +784,9 @@ export async function sealFinishedBallot(
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: { status: "SEALED", place: probe.index + 1, sealedAt: new Date() },
       });
-      return updated.count === 1 ? "sealed" : "rejected";
+      if (updated.count !== 1) return "rejected";
+      await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "vote" });
+      return "sealed";
     });
   } catch {
     return "rejected";
@@ -952,6 +956,7 @@ async function placeOnStackOnce(
           data: { place: next.length + index + 1 },
         });
       }
+      await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "vote" });
       return { outcome: "sealed" };
     });
   } catch {
@@ -983,7 +988,7 @@ export async function undoStackPlacement(
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "SEALED" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, athlete: MINOR_CONSENT_SELECT } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, isoYear: true, isoWeek: true, athlete: MINOR_CONSENT_SELECT } } },
       });
       if (!ballot || !isJudgeableEntryStatus(ballot.entry.status)) return "rejected";
       // The wave of a minor without an active guardian consent cannot be reopened. Reopening it
@@ -1024,6 +1029,8 @@ export async function undoStackPlacement(
       for (let index = 0; index < rest.length; index += 1) {
         await tx.ballot.update({ where: { id: rest[index]!.id }, data: { place: index + 1 } });
       }
+      // "Undo" is a retraction version of the ballot, never a removal (Pacote nº 4 instr. 1).
+      await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "retraction" });
       return "undone";
     });
   } catch {
@@ -1037,7 +1044,10 @@ export async function undoBallotComparison(userId: string, ballotId: string): Pr
   try {
     return await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
-      const ballot = await tx.ballot.findFirst({ where: { id: ballotId, userId, status: "OPEN" } });
+      const ballot = await tx.ballot.findFirst({
+        where: { id: ballotId, userId, status: "OPEN" },
+        include: { entry: { select: { themeId: true, category: true, sex: true } } },
+      });
       if (!ballot) return "rejected";
       const last = await tx.ballotComparison.findFirst({
         where: { ballotId, anchored: true },
@@ -1050,6 +1060,7 @@ export async function undoBallotComparison(userId: string, ballotId: string): Pr
       });
       if (updated.count !== 1) return "rejected";
       await tx.ballotComparison.delete({ where: { id: last.id } });
+      await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "retraction" });
       return "undone";
     });
   } catch {
@@ -1353,17 +1364,25 @@ export async function saveRankingOrder(
   try {
     return await prisma.$transaction(async (tx) => {
       let freshIndex = 0;
+      const rounds = new Map<string, ReturnType<typeof roundOf>>();
       for (let index = 0; index < order.length; index += 1) {
         const token = order[index]!;
         if (token.kind !== "ballot") continue;
         const place = index + 1;
         const ballot = await tx.ballot.findFirst({
           where: { id: token.id, userId },
-          select: { status: true, entry: { select: { status: true, isoYear: true, isoWeek: true } } },
+          select: {
+            status: true,
+            isoYear: true,
+            isoWeek: true,
+            entry: { select: { status: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } },
+          },
         });
         if (!ballot) return "rejected";
         if (ballot.entry.status !== "SUBMITTED") continue;
         if (!sealWeekOpen(ballot.entry, new Date(now))) continue;
+        const round = roundOf(ballot);
+        rounds.set(roundKey(round), round);
         if (ballot.status === "OPEN") {
           freshIndex += 1;
           await tx.ballot.update({
@@ -1374,6 +1393,7 @@ export async function saveRankingOrder(
           await tx.ballot.update({ where: { id: token.id }, data: { place } });
         }
       }
+      for (const round of rounds.values()) await logBallotVersion(tx, { userId, round, action: "change" });
       return "saved";
     });
   } catch {
@@ -1381,3 +1401,18 @@ export async function saveRankingOrder(
   }
 }
 
+
+/** The round of a ballot for the public log: the ballot's judging week and its wave's contest. */
+function roundOf(ballot: { isoYear: number; isoWeek: number; entry: { themeId: string; category: string; sex: string } }) {
+  return {
+    isoYear: ballot.isoYear,
+    isoWeek: ballot.isoWeek,
+    themeId: ballot.entry.themeId,
+    category: ballot.entry.category,
+    sex: ballot.entry.sex,
+  };
+}
+
+function roundKey(round: ReturnType<typeof roundOf>): string {
+  return `${round.isoYear}:${round.isoWeek}:${round.themeId}:${round.category}:${round.sex}`;
+}

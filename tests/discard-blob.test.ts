@@ -70,7 +70,7 @@ const tx = {
     findMany: vi.fn(async () => []),
     create: vi.fn(async () => {
       order.push("entry");
-      return { id: "entry1" };
+      return { id: "entry1", createdAt: new Date("2026-06-01T12:00:00.000Z") };
     }),
     update: vi.fn(async () => ({})),
   },

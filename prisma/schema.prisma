@@ -122,6 +122,7 @@ model User {
   guardianTokens   GuardianToken[]
   subRankingPick   SubRankingPick?
   minorVideoAccess JudgeMinorVideoAccess[]
+  ballotVersions   BallotVersion[]
 }
 
 model Athlete {
@@ -813,4 +814,88 @@ model SubRankingPick {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tags      String[] @default([])
   updatedAt DateTime @updatedAt
+}
+
+/// Pacote nº 4: event types of the public log, exactly Apêndice A (Art. 50). See lib/public-log/event-types.ts.
+enum PublicLogEventType {
+  submission
+  claim
+  confirmation
+  wave_withdrawal
+  stack_admission
+  judge_assignment
+  ballot_commitment
+  ballot_opening
+  judging_duty_fulfilled
+  eye_verification
+  result
+  penalty
+  decision
+  round_rules_version
+  governance_proposal
+  governance_vote
+  settlement_file
+  key_rotation
+}
+
+/// Insert-only (trigger + no UPDATE/DELETE grant). Write only through lib/public-log/append.ts.
+model PublicLogEvent {
+  id          BigInt             @id @default(autoincrement())
+  type        PublicLogEventType
+  tsUtc       DateTime           @default(now()) @db.Timestamptz(3)
+  /// RFC 8785 text that was hashed.
+  content     String
+  contentHash String             @db.Char(64)
+  seq         PublicLogSeq?
+}
+
+/// Gap-free public number, given by the sealer. Insert-only.
+model PublicLogSeq {
+  seq     BigInt         @id
+  eventId BigInt         @unique
+  event   PublicLogEvent @relation(fields: [eventId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  blockN  Int
+  block   PublicLogBlock @relation(fields: [blockN], references: [n], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([blockN])
+}
+
+/// Signed block. n = 0 is the genesis. Insert-only.
+model PublicLogBlock {
+  n                  Int            @id
+  prev               String         @db.Char(64)
+  root               String         @db.Char(64)
+  fromSeq            BigInt
+  toSeq              BigInt
+  tsUtc              DateTime       @db.Timestamptz(3)
+  environment        String
+  publicKey          String
+  constitutionSha256 String?        @db.Char(64)
+  signature          String
+  hash               String         @unique @db.Char(64)
+  seqs               PublicLogSeq[]
+}
+
+/// Every version of a judge's ballot for one round (week, theme, category, sex), with its salt.
+/// Written only by lib/public-log/ballot-events.ts, in the same statement as its log event.
+model BallotVersion {
+  id         BigInt       @id @default(autoincrement())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  themeId    String
+  category   CategoryCode
+  sex        Sex
+  isoYear    Int
+  isoWeek    Int
+  action     String
+  /// RFC 8785 text of the ballot that was committed.
+  ballot     String
+  /// Hex of the 32 random bytes appended to the ballot before hashing.
+  salt       String
+  commitment String       @db.Char(64)
+  replaces   String?      @db.Char(64)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, themeId, category, sex, isoYear, isoWeek, id], map: "BallotVersion_round_idx")
+  @@index([isoYear, isoWeek], map: "BallotVersion_week_idx")
 }

@@ -52,7 +52,7 @@ const tx = {
   entry: {
     count: vi.fn(async () => 0),
     findMany: vi.fn(async () => []),
-    create: vi.fn(async () => ({ id: "entry1" })),
+    create: vi.fn(async () => ({ id: "entry1", createdAt: new Date("2026-06-01T12:00:00.000Z") })),
     update: vi.fn(async () => ({})),
   },
   privateFootage: { create: vi.fn(async () => ({})) },

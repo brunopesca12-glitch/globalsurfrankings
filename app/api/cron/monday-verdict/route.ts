@@ -1,6 +1,7 @@
 import { cronAuthorized, isBoardDropOpen, isSaoPauloMonday } from "@/lib/board-drop";
 import { notifyMondayVerdict } from "@/lib/monday";
 import { runMondayVerdict } from "@/lib/verdict";
+import { sealLogIfConfigured } from "@/lib/public-log/run";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,9 @@ export async function GET(request: Request) {
     const result = await runMondayVerdict();
     const origin = new URL(request.url).origin;
     const mail = await notifyMondayVerdict(origin);
-    return Response.json({ ok: true, placed: result.placed, held: result.held, mail });
+    // Pacote nº 4 instr. 2: seal the week's events after the results (outside every user request).
+    const log = await sealLogIfConfigured();
+    return Response.json({ ok: true, placed: result.placed, held: result.held, mail, log });
   } catch {
     return Response.json({ ok: false, reason: "verdict_failed" }, { status: 500 });
   }

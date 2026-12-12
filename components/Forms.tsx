@@ -11,6 +11,7 @@ import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { PART_STALL_MS, sendsPartsAsBlobs, uploadInBlobParts } from "@/lib/blob-part-upload";
+import { fileSha256Hex } from "@/lib/file-sha256";
 import { uploadCeiling, uploadLimitLabel, uploadTooLargeMessage } from "@/lib/upload-limit";
 import { clipLengthHint, clipTooLong, clipTooLongMessage, readClipDuration } from "@/lib/clip-length";
 import {
@@ -561,6 +562,8 @@ export function EntryForm({
         setProgress(Math.round(percentage));
         stall.recordProgress();
       };
+      // Pacote nº 4 instr. 3: hash the original in the browser while it uploads; the server re-reads the stored file.
+      const fileHash = fileSha256Hex(file).catch(() => null);
       const blob = blobParts
         ? await uploadInBlobParts(
             { fetch: window.fetch.bind(window), createMultipartUploader: client.createMultipartUploader },
@@ -591,6 +594,8 @@ export function EntryForm({
       const data = new FormData(form);
       data.delete("video");
       data.set("blobUrl", blob.url);
+      const clientSha256 = await fileHash;
+      if (clientSha256) data.set("clientSha256", clientSha256);
       startTransition(() => {
         action(data);
       });
