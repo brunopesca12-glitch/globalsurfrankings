@@ -40,6 +40,8 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
   beforeAll(async () => {
     process.env.DATABASE_URL = await freshSchemaUrl(baseUrl, SCHEMA);
     db = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
+    // lib/db caches its client on globalThis across test files: start a fresh one on this schema.
+    (globalThis as { prisma?: unknown }).prisma = undefined;
     dir = mkdtempSync(path.join(tmpdir(), "gsr-rehearsal-"));
     delete process.env.GSR_VERDICT_QUORUM;
   }, 120_000);
@@ -49,6 +51,7 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
     await db?.$disconnect();
     const { prisma } = await import("@/lib/db");
     await prisma.$disconnect();
+    (globalThis as { prisma?: unknown }).prisma = undefined;
     process.env.DATABASE_URL = baseUrl;
     await dropSchema(baseUrl, SCHEMA);
     rmSync(dir, { recursive: true, force: true });
