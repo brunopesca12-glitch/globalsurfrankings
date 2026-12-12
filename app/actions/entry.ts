@@ -45,6 +45,8 @@ import {
 } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { scheduleEnvelope } from "@/lib/envelope-job";
+import { clientHashDecision } from "@/lib/file-sha256";
+import { appendEvent } from "@/lib/public-log/append";
 
 export type EntryState = { error: string | null; goTo?: string };
 
@@ -388,6 +390,13 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const cleaned = intake.readable ? (stripped ?? intake.bytes) : null;
   const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
   const publicSha256 = stripped ? sha256Hex(stripped) : null;
+  // Pacote nº 4 instr. 3: the browser's SHA-256 of the original against the stored file read back above.
+  const clientSha256 = String(formData.get("clientSha256") ?? "").trim().toLowerCase();
+  const clientHash = intake.blobUrl ? clientHashDecision(clientSha256, contentSha256) : "missing";
+  if (clientHash === "mismatch") {
+    await discardBlob(intake.blobUrl);
+    return { error: say(locale, "That upload link is not valid. Try the file again.", "Esse link de envio não é válido. Tente o arquivo de novo.") };
+  }
   const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
 
   if (intake.readable) {
@@ -555,6 +564,19 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
           });
           phase.keyframes = Date.now() - keyframesAt;
         }
+        // Pacote nº 4 instr. 1 and 3: the submission event, same transaction, one INSERT. It keeps the hash of
+        // the original, the hash of the displayed copy and the link between them (the entry's media route).
+        await appendEvent(tx, "submission", {
+          entry: created.id,
+          round: { isoYear: week.isoYear, isoWeek: week.isoWeek },
+          contest: { theme: theme.id, category, sex: athlete.sex },
+          submittedAtMs: created.createdAt.getTime(),
+          originalSha256: contentSha256,
+          clientSha256: clientHash === "match" ? clientSha256 : null,
+          displayedSha256: publicSha256,
+          displayed: publicSha256 ? `/media/entries/${created.id}` : null,
+          declarationVersion: created.confirmationVersion ?? null,
+        });
         return null;
       },
       // Blob uploads finish before this transaction. 100s stays for a host with no token,

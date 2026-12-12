@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,7 +68,7 @@ const tx = {
   entry: {
     count: vi.fn(async () => 0),
     findMany: vi.fn(async () => []),
-    create: vi.fn(async () => ({ id: "entry1" })),
+    create: vi.fn(async () => ({ id: "entry1", createdAt: new Date("2026-06-01T12:00:00.000Z") })),
     update: vi.fn(async () => ({})),
   },
   privateFootage: { create: vi.fn(async () => ({})) },
@@ -179,6 +180,19 @@ describe("submitEntry and the 25 s clip cap", () => {
     current = clips.exact;
     await expect(submitEntry({ error: null }, form())).rejects.toThrow("REDIRECT /my-waves");
     expect(tx.entry.create).toHaveBeenCalledTimes(1);
+    // Pacote nº 4 instr. 3: the submission event carries the hash of the exact bytes stored as the displayed copy.
+    const insert = (tx.$executeRaw.mock.calls as unknown as unknown[][]).find((call) => call[1] === "submission");
+    expect(insert).toBeDefined();
+    const content = JSON.parse(String(insert![2]));
+    expect(createHash("sha256").update(String(insert![2])).digest("hex")).toBe(insert![3]);
+    const media = (tx.entryMedia.create.mock.calls as unknown as { data: { bytes: Buffer | null } }[][])[0]?.[0];
+    // Displayed copy: in Postgres (no Blob token) or the body written to Blob (entry.ts storePrivateVideo).
+    const putBody = (put.mock.calls as unknown as unknown[][]).at(-1)?.[1] as Uint8Array | Buffer | undefined;
+    const displayedBytes = media?.data.bytes ?? putBody;
+    expect(displayedBytes).toBeTruthy();
+    expect(content.displayedSha256).toBe(createHash("sha256").update(displayedBytes!).digest("hex"));
+    expect(content.displayed).toBe("/media/entries/entry1");
+    expect(content.originalSha256).toMatch(/^[0-9a-f]{64}$/);
   }, 120_000);
 
   it("refuses a 25.5 s clip with the reason in EN and PT, and creates no entry", async () => {
