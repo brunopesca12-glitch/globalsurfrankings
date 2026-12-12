@@ -79,7 +79,7 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
 
     // Submissions (Pool Ride · Men's Open only), each with its submission event in the same transaction.
     const { season, theme } = await poolRideTheme(db, 2047);
-    const waves = [];
+    const waves: Awaited<ReturnType<typeof db.entry.create>>[] = [];
     for (const [index, name] of ["ride-a", "ride-b", "ride-c"].entries()) {
       const owner = await surfer(db, "rehearsal", name);
       const entry = await prisma.$transaction(async (tx) => {
@@ -102,7 +102,7 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
 
     // Votes from 9 judges, concurrently; ride-c gets only 6 judges (held for quorum). One edit, one Undo.
     const round = { isoYear: 2047, isoWeek: 5, themeId: theme.id, category: "OPEN", sex: "M" };
-    const judges = [];
+    const judges: Awaited<ReturnType<typeof surfer>>[] = [];
     for (let index = 0; index < 9; index += 1) judges.push(await surfer(db, "rehearsal", `judge${index}`));
     await Promise.all(
       judges.map(async (judge, index) => {
