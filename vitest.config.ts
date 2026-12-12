@@ -20,6 +20,11 @@ const databaseTests = [
   "tests/place-cap-db.test.ts",
   "tests/ranking-clips-db.test.ts",
   "tests/ranking-preseason-flag-db.test.ts",
+  "tests/public-log-append-db.test.ts",
+  "tests/public-log-ballot-db.test.ts",
+  "tests/public-log-chain-db.test.ts",
+  "tests/public-log-verdict-db.test.ts",
+  "tests/public-log-file-hash-db.test.ts",
 ];
 
 export default defineConfig({
