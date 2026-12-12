@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CreateSubranking } from "@/components/CreateSubranking";
 import { RankingColumn } from "@/components/RankingColumn";
 import { DraftTag } from "@/components/DraftTag";
 import { mergeVisitorSubRankingPicks, saveSubRankingPicks } from "@/app/actions/subranking-picks";
@@ -82,6 +84,7 @@ export function SubrankingsBuilder({
   popular?: { tag: string; participants: number }[];
 }) {
   const t = text(locale);
+  const router = useRouter();
   const listId = useId();
   const [picks, setPicks] = useState<string[]>(() => (signedIn ? cleanPicks(allTags, accountPicks) : []));
   const [ready, setReady] = useState(signedIn);
@@ -245,6 +248,16 @@ export function SubrankingsBuilder({
       </div>
 
       {saveFailed ? <p className="text-sm text-[#9a3412]">{t.saveFailed}</p> : null}
+
+      <CreateSubranking
+        locale={locale}
+        allTags={allTags}
+        signedIn={signedIn}
+        onDone={(result) => {
+          setPicks(result.picks);
+          router.refresh(); // the new column and the tag lists come from the server
+        }}
+      />
 
       {ready && shown.length === 0 ? (
         <p className="flex flex-wrap items-center gap-2 text-sm text-[#59636a]" data-testid="subranking-empty">

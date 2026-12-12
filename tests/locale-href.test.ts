@@ -43,7 +43,9 @@ describe("localeHref", () => {
     expect(source).toContain("cookie ?? active");
     expect(readFileSync("app/layout.tsx", "utf8")).toContain("<ActiveLocale");
     const header = readFileSync("components/Header.tsx", "utf8");
-    expect(header).toContain('href="/profile"');
+    // Profile opens the public athlete page; without an athlete profile it falls back to /profile (ordem 12/12 B).
+    expect(header).toContain('"/profile"');
+    expect(header).toContain("href={profileHref}");
     expect(header).toContain('"/judge"');
     expect(header).not.toContain("/pt/profile");
     expect(header).not.toContain("/pt/judge");

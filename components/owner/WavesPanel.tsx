@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { MyWaveMedia } from "@/components/owner/MyWaveMedia";
 import { prisma } from "@/lib/db";
+import { envelopeCaption } from "@/lib/envelope";
 import { worldBoardHref } from "@/lib/board-link";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
@@ -21,10 +23,22 @@ export type OwnerAthlete = NonNullable<Awaited<ReturnType<typeof getAthleteByUse
 export type OwnerSession = { user: { id: string; role?: string } };
 
 /**
- * The owner's waves, moved from /my-waves into the unified /athlete/<slug> page (Bruno 09/12 10:25).
- * Only the signed-in owner gets this: duty counter, hold reason, receipt, desk note. Visitors never do.
+ * The owner's waves: duty counter, hold reason, receipt, desk note, and (Bruno 10/12 11:01–11:12, ordem 12/12 parte B)
+ * each wave enveloped with its status and DOWNLOAD / POST once ranked. Lives on /my-waves again, which undoes the
+ * 09/12 10:25 unification into /athlete/<slug>. Only the signed-in owner gets this. Visitors never do.
+ * `envelopes` maps entry id -> enveloped path (null when none is rendered yet).
  */
-export async function WavesPanel({ locale, session, athlete }: { locale: Locale; session: OwnerSession; athlete: OwnerAthlete }) {
+export async function WavesPanel({
+  locale,
+  session,
+  athlete,
+  envelopes,
+}: {
+  locale: Locale;
+  session: OwnerSession;
+  athlete: OwnerAthlete;
+  envelopes: ReadonlyMap<string, string | null>;
+}) {
   const points = pointsForAthlete(await getSeasonRankings(), athlete.id);
   const quorum = verdictQuorum();
   const t = copy(locale);
@@ -42,8 +56,8 @@ export async function WavesPanel({ locale, session, athlete }: { locale: Locale;
         : `${athlete.entries.length} ${t.entries}`;
 
   return (
-    <section data-testid="owner-waves" className="mt-12 border-t border-line pt-10">
-      <h2 className="font-serif text-4xl">{t.myWaves}</h2>
+    <section data-testid="owner-waves" className="pt-2">
+      <h1 className="font-serif text-4xl" data-testid="my-waves-title">{t.myWaves}</h1>
       <p className="mt-3 text-sm text-ink/70">{count}</p>
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         {[[t.seasonPoints, formatPoints(points)]].map(([label, value]) => (
@@ -124,6 +138,20 @@ export async function WavesPanel({ locale, session, athlete }: { locale: Locale;
                 {t.receipt}
               </Link>
             </p>
+            <MyWaveMedia
+              locale={locale}
+              entry={entry}
+              slug={athlete.slug}
+              title={`${athlete.displayName} · ${(locale === "pt" ? themeBySlug(entry.theme.slug)?.namePt : themeBySlug(entry.theme.slug)?.name) ?? entry.theme.name}`}
+              caption={envelopeCaption({
+                themeName: themeBySlug(entry.theme.slug)?.name ?? entry.theme.name,
+                category: entry.category,
+                sex: entry.sex,
+                displayName: athlete.displayName,
+                spot: entry.spot,
+              })}
+              envelopedPath={envelopes.get(entry.id) ?? null}
+            />
             {holdCopy(entry.holdReason, quorum, locale) ? (
               <p className="mt-2 text-sm text-ink/75">{holdCopy(entry.holdReason, quorum, locale)}</p>
             ) : null}

@@ -80,9 +80,12 @@ export async function Header() {
   const t = copy(locale);
   const viewer = await loadViewer();
   const pending = viewer.signedIn ? viewer.pending : 0;
-  const accountHref = viewer.signedIn ? "/profile" : "/sign-in";
-  // Bruno 09/12 10:27: "My waves" stays in the top bar and opens the unified /athlete/<slug> page.
-  const myWavesHref = viewer.signedIn && viewer.slug ? athletePagePath(viewer.slug) : "/my-waves";
+  // Profile = the public athlete page; without an athlete profile yet, /profile finishes it.
+  const profileHref = viewer.signedIn && viewer.slug ? athletePagePath(viewer.slug) : "/profile";
+  const accountHref = viewer.signedIn ? profileHref : "/sign-in";
+  // Bruno 10/12 11:01–11:12 (ordem 12/12 B): green top menu on the right is My Waves · Submit Wave · Profile.
+  // My Waves is the owner's own page again; Profile is the public athlete page (undoes the 09/12 unification).
+  const myWavesHref = keepPtPath("/my-waves", locale);
   const accountLabel = locale === "en" ? "Account" : t.guardianAccountKicker;
   const logIn = locale === "en" ? "Log in" : t.signIn;
   const primaryLabel = locale === "pt" ? "Principal" : "Primary";
@@ -164,7 +167,7 @@ export async function Header() {
                     <Link href={keepPtPath("/enter", locale)} className="flex min-h-11 items-center px-2 text-[15px]">
                       {t.submitWave}
                     </Link>
-                    <LocaleHref href="/profile" className="flex min-h-11 items-center px-2 text-[15px]">
+                    <LocaleHref href={profileHref} className="flex min-h-11 items-center px-2 text-[15px]">
                       {t.profile}
                     </LocaleHref>
                     {viewer.role === "ADMIN" ? (
@@ -188,7 +191,7 @@ export async function Header() {
             </details>
             {viewer.signedIn ? (
               <div className="hidden items-center gap-3 text-sm md:flex">
-                <LocaleHref href="/profile" className="inline-flex min-h-11 items-center hover:text-[#3f6b00]">
+                <LocaleHref href={profileHref} className="inline-flex min-h-11 items-center hover:text-[#3f6b00]">
                   {t.profile}
                 </LocaleHref>
                 {viewer.role === "ADMIN" ? (

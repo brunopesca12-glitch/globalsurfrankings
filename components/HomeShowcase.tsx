@@ -1,6 +1,6 @@
 import { DraftTag } from "@/components/DraftTag";
 import { JudgingShowcase } from "@/components/JudgingShowcase";
-import { VideoSlot } from "@/components/VideoSlot";
+import { HOME_VIDEOS, YouTubeEmbed } from "@/components/YouTubeEmbed";
 import type { Locale } from "@/lib/locale-path";
 
 /** Copy drafts for the home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05). Marked RASCUNHO on screen. */
@@ -26,7 +26,7 @@ export const HOME_SHOWCASE_COPY = {
 /**
  * Home demo area. Replaces "Place a wave in the list" (22:53). Order: the judging showcase (the
  * didactic piece, 10:04), the long "how it works" video (10:05), then Caio's judging video (22:53).
- * Both videos are reserved embed spaces until Bruno picks the version (Kai 10:27).
+ * Both videos are the unlisted YouTube embeds of the order of 12/12 (item 4); they replace the reserved spaces.
  * Bruno 09/12 10:19: the whole region sits on the green bg-ocean block with white text and a small
  * text-sand kicker, like the opening of How It Works. Visual only.
  */
@@ -46,8 +46,8 @@ export function HomeShowcase({ locale }: { locale: Locale }) {
         <JudgingShowcase locale={locale} tone="dark" />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
-        <VideoSlot testId="home-video-how-it-works" title={t.howItWorks} note={t.soon} />
-        <VideoSlot testId="home-video-how-judging" title={t.howJudging} note={t.soon} />
+        <YouTubeEmbed testId="home-video-how-it-works" id={HOME_VIDEOS.howItWorks} title={t.howItWorks} />
+        <YouTubeEmbed testId="home-video-how-judging" id={HOME_VIDEOS.howJudging} title={t.howJudging} />
       </div>
     </div>
   );
