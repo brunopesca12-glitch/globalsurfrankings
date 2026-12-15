@@ -6,7 +6,7 @@ import { copy } from "@/lib/i18n";
 import { circuitClock } from "@/lib/season-clock";
 import {
   SUB_RANKING_ART22_EN,
-  SUB_RANKING_HONORS_PT,
+  SUB_RANKING_ART22_PT,
   SUB_RANKING_SEAL_EN,
   SUB_RANKING_SEAL_PT,
   subRankingCopy,
@@ -116,11 +116,14 @@ describe("constitution public copy", () => {
     expect(en.lead).toContain(SUB_RANKING_SEAL_EN);
     expect(en.tagLead("Best Tube")).toContain(SUB_RANKING_ART22_EN);
     expect(`${en.lead} ${en.tagLead("Best Tube")}`).not.toMatch(/most active surfer|paddling|champion —/);
-    // No official Portuguese Art. 22 is attached, so the Portuguese lead keeps the previous honors sentence.
+    expect(SUB_RANKING_ART22_PT).toBe(
+      "Qualquer atleta pode entrar em um sub-ranking que já existe, ou fundar um novo. Um sub-ranking novo não é criado com um nome que já existe: o atleta entra no que já existe.",
+    );
     const pt = subRankingCopy("pt");
-    expect(pt.lead).toContain(SUB_RANKING_HONORS_PT);
+    expect(pt.lead).toContain(SUB_RANKING_ART22_PT);
     expect(pt.lead).toContain(SUB_RANKING_SEAL_PT);
-    expect(pt.tagLead("Best Tube")).toContain(SUB_RANKING_HONORS_PT);
+    expect(pt.tagLead("Best Tube")).toContain(SUB_RANKING_ART22_PT);
+    expect(`${pt.lead} ${pt.tagLead("Best Tube")}`).not.toMatch(/surfista mais ativo|honras recorrentes|a remada/);
     expect(`${en.lead} ${pt.lead}`).not.toMatch(/paid apart|pago à parte|pago a parte/i);
     expect(en.listTitle).toBe("Sub-rankings");
     expect(pt.listTitle).toBe("Sub-rankings");

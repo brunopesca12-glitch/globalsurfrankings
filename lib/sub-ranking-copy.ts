@@ -1,26 +1,23 @@
 import type { Locale } from "@/lib/locale-path";
 
-/** Art. 22, official English. There is no official Portuguese text for this article in the attached sources. */
+/** Art. 22, official English. */
 export const SUB_RANKING_ART22_EN =
   "Any athlete may join a sub-ranking that already exists, or found a new one. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one.";
+
+/** Art. 22, Portuguese. Faithful translation of the official English article. */
+export const SUB_RANKING_ART22_PT =
+  "Qualquer atleta pode entrar em um sub-ranking que já existe, ou fundar um novo. Um sub-ranking novo não é criado com um nome que já existe: o atleta entra no que já existe.";
 
 /** Art. 35. */
 export const SUB_RANKING_SEAL_EN =
   "Whoever founds a sub-ranking — of a spot, a group, a company — receives a perpetual seal on it and on their profile.";
-
-/**
- * Previous Art. 22 honors, Portuguese UI only. No official Portuguese wording of the new Art. 22
- * is in the attached sources, so this sentence is not replaced with an invented translation.
- */
-export const SUB_RANKING_HONORS_PT =
-  "Todo sub-ranking mostra duas honras recorrentes: o seu campeão — o melhor resultado do período — e o seu surfista mais ativo — o maior número de ondas válidas no mês. Uma recompensa a qualidade; a outra, a remada.";
 
 export const SUB_RANKING_SEAL_PT =
   "Quem funda um sub-ranking — de um pico, de um grupo, de uma empresa — recebe um selo perpétuo nele e no seu perfil.";
 
 export function subRankingCopy(locale: Locale) {
   const pt = locale === "pt";
-  const joining = pt ? SUB_RANKING_HONORS_PT : SUB_RANKING_ART22_EN;
+  const joining = pt ? SUB_RANKING_ART22_PT : SUB_RANKING_ART22_EN;
   const seal = pt ? SUB_RANKING_SEAL_PT : SUB_RANKING_SEAL_EN;
   return {
     listTitle: "Sub-rankings",
