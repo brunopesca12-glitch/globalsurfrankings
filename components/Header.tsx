@@ -50,14 +50,14 @@ async function loadViewer(): Promise<HeaderViewer> {
 }
 
 const NAV_KEY = {
-  "/ranking": "rankings",
+  "/#rankings": "rankings",
   "/hashboards": "hashboards",
   "/judge": "judge",
   "/how-it-works": "howItWorks",
 } as const;
 
 const MATCH = {
-  "/ranking": "ranking",
+  "/#rankings": "ranking",
   "/hashboards": "hashboards",
   "/judge": "judge",
   "/how-it-works": "about",
@@ -109,7 +109,7 @@ export async function Header() {
                 idleClassName={deskIdle}
               >
                 <Icon
-                  name={link.href === "/ranking" ? "trophy" : link.href === "/hashboards" ? "waves" : link.href === "/judge" ? "scale" : "help"}
+                  name={link.href === "/#rankings" ? "trophy" : link.href === "/hashboards" ? "waves" : link.href === "/judge" ? "scale" : "help"}
                   className="h-[17px] w-[17px]"
                 />
                 {navLabel(link.href, locale, pending)}
@@ -228,7 +228,7 @@ export async function Header() {
               idleClassName={barIdle}
             >
               <Icon
-                name={link.href === "/ranking" ? "trophy" : link.href === "/hashboards" ? "waves" : "scale"}
+                name={link.href === "/#rankings" ? "trophy" : link.href === "/hashboards" ? "waves" : "scale"}
                 className="h-[22px] w-[22px]"
               />
               {navLabel(link.href, locale, pending)}

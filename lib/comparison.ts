@@ -1,6 +1,7 @@
 import { SEASON_SLUGS, themeBySlug } from "@/lib/catalogue";
 
-export const CURRENT_CATEGORY_CODES = ["OPEN", "MASTERS_40"] as const;
+/** Season One divisions (items 9, 9b, 9c). JUNIOR stays retired. */
+export const CURRENT_CATEGORY_CODES = ["OPEN", "MASTERS_40", "MASTERS_50", "MASTERS_60", "U18", "U15"] as const;
 const CURRENT_CATEGORIES = new Set<string>(CURRENT_CATEGORY_CODES);
 
 /** Season One titles and the four current divisions. Retired rows stay in the database. */

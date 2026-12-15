@@ -8,9 +8,8 @@ import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { termsCoverEntry } from "@/lib/legal";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
-import { themesFor } from "@/lib/catalogue";
-import { SEASON_ONE } from "@/lib/seasons";
-import { categoryFor, parseDateOnly } from "@/lib/category";
+import { THEMES } from "@/lib/catalogue";
+import { ageOn, categoryLabel, eligibleDivisions, inducedDivision, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { judgingCreditsForUser, shownJudgeCount } from "@/lib/entry-hold";
 import { creditSubmitNotice } from "@/lib/judging-credits";
@@ -53,12 +52,12 @@ export default async function EnterPage(props: {
     publicOptIn: account?.publicOptIn ?? false,
   });
 
-  const asOf = parseDateOnly(SEASON_ONE.ageAsOf)!;
-  const category = categoryFor(athlete.birthDate, asOf);
   const now = new Date();
   const today = saoPauloToday(now);
+  // Items 9, 9b, 9c: age on the wave date (the submission day), and the divisions the athlete may choose.
+  const ageOnWave = ageOn(athlete.birthDate, parseDateOnly(today)!);
   const themes = visibleModalities(
-    themesFor(category).filter((theme) => themeIsOpen(theme.finaleOn, today)),
+    THEMES.filter((theme) => themeIsOpen(theme.finaleOn, today)),
     athlete.birthDate.toISOString().slice(0, 10),
     today,
   ).map((theme) => ({
@@ -81,7 +80,9 @@ export default async function EnterPage(props: {
   const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);
   const themeOptions = themes.map((theme) => ({
     ...theme,
-    name: locale === "pt" ? (themesFor(category).find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
+    name: locale === "pt" ? (THEMES.find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
+    divisions: eligibleDivisions(ageOnWave, theme.slug).map((code) => ({ code, label: categoryLabel(code, locale) })),
+    induced: inducedDivision(ageOnWave, theme.slug),
   }));
 
   const weekCode = weekKey(week.isoYear, week.isoWeek);
@@ -134,6 +135,7 @@ export default async function EnterPage(props: {
         ) : (
         <EntryForm
           themes={themeOptions}
+          divisionChoice
           usedSlugs={usedSlugs}
           poolChoiceLabel={locale === "pt" ? "Piscina de ondas" : "Wave pool"}
           blobUpload={blobUpload}

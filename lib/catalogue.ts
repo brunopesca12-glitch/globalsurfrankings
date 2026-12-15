@@ -37,7 +37,10 @@ export type ThemeDefinition = {
   criteria: ThemeCriteria;
 };
 
-const ALL = ["OPEN", "MASTERS_40"] as const satisfies readonly CategoryCode[];
+/** Season One divisions (items 9, 9b, 9c): Open, Masters 40+, 50+, 60+, sub-18, sub-15. */
+const ALL = ["OPEN", "MASTERS_40", "MASTERS_50", "MASTERS_60", "U18", "U15"] as const satisfies readonly CategoryCode[];
+/** Big wave stays 18+ only (Art. 7 §3), so sub-18 and sub-15 do not exist there (item 9c). */
+const ADULT_ONLY = ["OPEN", "MASTERS_40", "MASTERS_50", "MASTERS_60"] as const satisfies readonly CategoryCode[];
 const SEASON_END = SEASON_ONE.endsOn;
 
 /**
@@ -74,7 +77,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     name: "Biggest Paddle-In Wave",
     namePt: "Maior Onda Remada",
     finaleOn: SEASON_END,
-    categories: ALL,
+    categories: ADULT_ONLY,
     oceanOnly: true,
     poolOnly: false,
     proposedDate: false,

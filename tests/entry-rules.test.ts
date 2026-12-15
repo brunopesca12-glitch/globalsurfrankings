@@ -28,7 +28,8 @@ describe("catalogue", () => {
     expect(themesFor("OPEN")).toHaveLength(7);
     expect(themesFor("MASTERS_40")).toHaveLength(7);
     expect(themesFor("JUNIOR")).toHaveLength(0);
-    expect(themesFor("MASTERS_50")).toHaveLength(0);
+    // Item 9 (14/12 20:10): 50+ is a Season One division again.
+    expect(themesFor("MASTERS_50")).toHaveLength(7);
   });
 
   it("dates Season One from 1 Jan 2027 to 31 Oct 2027", () => {
@@ -55,7 +56,8 @@ describe("category", () => {
     expect(categoryForAge(39)).toBe("OPEN");
     expect(categoryForAge(40)).toBe("MASTERS_40");
     expect(categoryForAge(49)).toBe("MASTERS_40");
-    expect(categoryForAge(50)).toBe("MASTERS_40");
+    // Item 9: the induced division for 50 is 50+.
+    expect(categoryForAge(50)).toBe("MASTERS_50");
   });
 
   it("counts completed years on the season's age date", () => {

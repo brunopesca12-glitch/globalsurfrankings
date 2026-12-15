@@ -1,4 +1,5 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
+import { CURRENT_CATEGORY_CODES } from "@/lib/comparison";
 import { WEEKLY_PLACEMENTS } from "@/lib/constitution";
 import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
@@ -583,7 +584,7 @@ async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promi
       where: {
         seasonId: { in: seasonIds },
         status: "SUBMITTED",
-        category: { in: ["OPEN", "MASTERS_40"] },
+        category: { in: [...CURRENT_CATEGORY_CODES] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
       select: { id: true, createdAt: true, athleteId: true, themeId: true, category: true, sex: true },

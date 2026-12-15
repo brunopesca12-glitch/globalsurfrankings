@@ -394,7 +394,10 @@ export function localeSwitchTarget(current: string, locale: Locale): string {
  */
 export function localeHref(path: string, currentPath: string, locale: Locale = "en"): string {
   if (!isPtPath(currentPath) && locale !== "pt") return path;
-  const bare = barePath(path);
+  // Keep a #anchor ("/#rankings", item 8) on the Portuguese twin.
+  const hashAt = path.indexOf("#");
+  const hash = hashAt >= 0 ? path.slice(hashAt) : "";
+  const bare = barePath(hashAt >= 0 ? path.slice(0, hashAt) : path);
   if (!(LOCALE_PATHS as readonly string[]).includes(bare)) return path;
-  return toLocale(bare, "pt");
+  return toLocale(bare, "pt") + hash;
 }

@@ -10,7 +10,7 @@ import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
 import { captureWindow, entryVintage, preseasonEntryAllowed, utcCalendarDay } from "@/lib/seasons";
-import { categoryFor } from "@/lib/category";
+import { ageOn, chosenDivision, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { DUPLICATE_MESSAGE } from "@/lib/duplicates";
 import { decideEntry, ENTRY_REJECTION, quotaMessage } from "@/lib/entry-rules";
@@ -271,7 +271,19 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (!spotRead.ok) return stop(spotCopy(locale).missing);
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
   const spot = access.publicProfile ? spotRead.spot : "";
-  const category = categoryFor(athlete.birthDate, season.ageAsOf);
+  // Items 9, 9b, 9c (PACOTE_DEV_PENDENTE.md lines 453, 454, 463): the athlete chooses the division;
+  // age is the age on the wave date, read here as the submission day in São Paulo. No choice = induced division.
+  const ageOnWave = ageOn(athlete.birthDate, parseDateOnly(day)!);
+  const category = chosenDivision(formData.get("division"), ageOnWave, catalogue.slug);
+  if (!category) {
+    return stop(
+      say(
+        locale,
+        "That division is not open to your age on the day of the wave, or to this modality.",
+        "Essa divisão não está aberta para a sua idade no dia da onda, ou para esta modalidade.",
+      ),
+    );
+  }
   const week = submissionWeek(now);
   const existing = await prisma.entry.findMany({
     where: { athleteId: athlete.id, isoYear: week.isoYear, isoWeek: week.isoWeek },

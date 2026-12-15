@@ -18,8 +18,10 @@ import { editionLine } from "@/lib/panel";
 import { formatPoints } from "@/lib/format";
 import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { RankingColumn } from "@/components/RankingColumn";
+import { RankingsSection } from "@/components/RankingsSection";
 import { getAthleteByUser } from "@/lib/data";
 import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
+import { rankingDivisions, readRankingDivision } from "@/lib/ranking-divisions";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { weekSchedule } from "@/lib/week-close-copy";
 
@@ -60,12 +62,28 @@ export default async function RankingPage({
 }) {
   const [editions, locale, query] = await Promise.all([rankings(), getLocale(), searchParams]);
   const t = copy(locale);
-  const division = EDITIONS.some((item) => item.id === query.division) ? query.division! : EDITIONS[0]!.id;
-  const edition = EDITIONS.find((item) => item.id === division) ?? EDITIONS[0]!;
-  const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
+  const divisions = rankingDivisions(locale);
+  // Items 8, 9, 9b, 9c: every Season One division, men and women. Default Open men.
+  const chosenDivision = readRankingDivision(query.division, locale);
+  const division = chosenDivision.id;
+  const edition = chosenDivision;
+  const divisionName = chosenDivision.label;
   const world = worldRanking(editions, edition.category, edition.sex);
   const worldName = locale === "pt" ? "Ranking Mundial da Temporada" : "Season World Ranking";
   if (!query.theme) {
+    // Item 8 (PACOTE_DEV_PENDENTE.md line 452): the rankings page is the same view as the Home Rankings section.
+    return (
+      <RankingsSection
+        locale={locale}
+        editions={editions}
+        division={division}
+        viewer={await viewerAthleteId()}
+        basePath={keepPtPath("/ranking", locale)}
+        heading="h1"
+      />
+    );
+  }
+  if (LEGACY_OVERVIEW) {
     return (
       <RankingOverview
         locale={locale}
@@ -112,9 +130,9 @@ export default async function RankingPage({
         ))}
       </div>
       <div className="flex gap-1 overflow-x-auto text-sm">
-        {EDITIONS.map((item) => {
+        {divisions.map((item) => {
           const on = item.id === division;
-          const label = shownEdition(editionLine(item.category, item.sex), locale);
+          const label = item.label;
           return (
             <FilterChip key={item.id} href={href(theme, item.id)} on={on}>
               <span className={on ? "" : "border-transparent"}>{label}</span>
@@ -240,6 +258,9 @@ async function viewerAthleteId(): Promise<string | null> {
  * three per row, top ten each, name and points only, the Season World Ranking always first and
  * highlighted. Each column links to its full ranking, where the clips and the envelope play.
  */
+/** Replaced by RankingsSection on /ranking (item 8, 15/12). Kept unrendered; only LEGACY_OVERVIEW would show it. */
+const LEGACY_OVERVIEW = false;
+
 async function RankingOverview({
   locale,
   editions,

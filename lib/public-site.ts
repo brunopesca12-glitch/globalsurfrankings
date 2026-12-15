@@ -31,7 +31,8 @@ export const AUDIENCE_LINKS = [
 ] as const;
 
 export const HEADER_LINKS = [
-  { href: "/ranking", label: "Rankings" },
+  // Item 8 (PACOTE_DEV_PENDENTE.md line 452): "O item Rankings do menu de cima leva a essa seção da Home".
+  { href: "/#rankings", label: "Rankings" },
   // Bruno 09/12 13:14 / 19:47: Sub-rankings sits next to Rankings in the top menu.
   { href: "/hashboards", label: "Sub-rankings" },
   { href: "/judge", label: "Judge" },

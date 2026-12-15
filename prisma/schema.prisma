@@ -39,6 +39,10 @@ enum CategoryCode {
   JUNIOR
   MASTERS_40
   MASTERS_50
+  /// Season 1 divisions (items 9b and 9c, Bruno 15/12 14:58). Additive: older values stay so old rows keep reading.
+  MASTERS_60
+  U18
+  U15
 }
 
 enum Environment {
