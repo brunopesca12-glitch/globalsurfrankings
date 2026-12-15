@@ -18,7 +18,8 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     for (const locale of ["en", "pt"] as const) {
       const html = renderToStaticMarkup(createElement(HomeShowcase, { locale }));
       expect(html).toContain('data-testid="judging-showcase"');
-      expect(html).not.toContain('data-video-slot="placeholder"');
+      // Item 14 (Bruno 15/12 14:58): one reserved placeholder, the third slot for the sponsor video.
+      expect(html.match(/data-video-slot="placeholder"/g)).toHaveLength(1);
       expect(html.match(/data-video-embed="youtube"/g)).toHaveLength(2);
       expect(html).toContain("Rascunho");
       expect(html).not.toContain("<video");
@@ -57,7 +58,7 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     expect(html.match(/loading="lazy"/g)).toHaveLength(2);
     expect(html).not.toMatch(/autoplay[;"]/);
     // 16:9 box, full width of its column: no fixed pixel width that would overflow a 390px phone.
-    expect(html.match(/aspect-video w-full/g)).toHaveLength(2);
+    expect(html.match(/aspect-video w-full/g)).toHaveLength(3);
     expect(html).not.toMatch(/<iframe[^>]*\swidth=/);
     // in order: How GSR works first, How judging works second
     expect(html.indexOf("usqp0f6_xaw")).toBeLessThan(html.indexOf("zHsmimI_Dp0"));
