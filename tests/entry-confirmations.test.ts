@@ -82,16 +82,16 @@ describe("single entry declaration", () => {
 
   it("shows Kai's sentence once, and a minor reads the Terms instead of accepting them", () => {
     expect(DECLARATION_EN).toBe(
-      "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I accept the Terms and Rules.",
+      "I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I accept the Terms and Rules.",
     );
     expect(DECLARATION_PT).toBe(
-      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Aceito os Termos e as Regras.",
+      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Aceito os Termos e as Regras.",
     );
     expect(DECLARATION_MINOR_EN).toBe(
-      "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I have read the Terms and Rules.",
+      "I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I have read the Terms and Rules.",
     );
     expect(DECLARATION_MINOR_PT).toBe(
-      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Li os Termos e Regras.",
+      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Li os Termos e Regras.",
     );
     expect(DECLARATION_TERMS_EN).toBe("I accept the Terms and Rules.");
     expect(DECLARATION_TERMS_MINOR_EN).toBe("I have read the Terms and Rules.");
@@ -205,7 +205,7 @@ describe("single entry declaration", () => {
   it("stores each confirmation from the single sentence, with a new version", () => {
     const at = new Date("2027-01-04T15:00:00.000Z");
     const stored = confirmationRecord({ locale: "pt", minor: true, at });
-    expect(CONFIRMATION_VERSION).toBe("2026-12-04");
+    expect(CONFIRMATION_VERSION).toBe("2026-12-15");
     expect(stored.confirmationVersion).toBe(CONFIRMATION_VERSION);
     expect(stored.surferConfirmedAt).toBe(at);
     expect(stored.unpublishedConfirmedAt).toBe(at);

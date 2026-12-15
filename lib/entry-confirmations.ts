@@ -1,9 +1,9 @@
 import { termsBoxChecked } from "@/lib/legal";
 
 const DECLARATION_FACTS_EN =
-  "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished.";
+  "I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season.";
 const DECLARATION_FACTS_PT =
-  "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas.";
+  "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente.";
 
 /** An adult accepts the Terms. A minor has read them; the guardian accepts. */
 export const DECLARATION_TERMS_EN = "I accept the Terms and Rules.";
@@ -18,7 +18,7 @@ export const DECLARATION_MINOR_EN = `${DECLARATION_FACTS_EN} ${DECLARATION_TERMS
 export const DECLARATION_MINOR_PT = `${DECLARATION_FACTS_PT} ${DECLARATION_TERMS_MINOR_PT}`;
 
 /** The sentence shown on the entry form. Bump when that sentence changes. */
-export const CONFIRMATION_VERSION = "2026-12-04";
+export const CONFIRMATION_VERSION = "2026-12-15";
 
 export const DECLARATION_REQUIRED = "Tick the declaration before the wave can be entered.";
 export const DECLARATION_REQUIRED_PT = "Marque a declaração antes de inscrever a onda.";

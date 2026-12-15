@@ -66,7 +66,7 @@ export default async function ReviewPage({
       <h1 className="mt-2 font-serif text-5xl">Review waves</h1>
       <p className="mt-4 max-w-2xl text-ink/75">
         A duplicate file is refused at entry. A clear miss on the title goes to review. What lands here was unsure, or
-        someone reported that the wave was already posted. There is no automatic check of social networks.
+        someone reported that the wave is not from the current season. There is no automatic check of social networks.
       </p>
       <p className="mt-3 text-sm text-ink/70">
         {vision

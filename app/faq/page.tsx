@@ -84,7 +84,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Can I contest a result?",
-        a: "You cannot appeal a Monday place because you disagree with where a wave sits in a judge's list. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that was already published, from the wave's page or from the judge's list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
+        a: "You cannot appeal a Monday place because you disagree with where a wave sits in a judge's list. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that is not from the current season, from the wave's page or from the judge's list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
       },
       {
         q: "What is a receipt?",
@@ -119,7 +119,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What conduct is expected?",
-        a: "Insert each wave you are shown into your own list. A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left. Do not use the list to find out who rode them. Do not share an account. A report that a wave was already published is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
+        a: "Insert each wave you are shown into your own list. A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left. Do not use the list to find out who rode them. Do not share an account. A report that a wave is not from the current season is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
       },
     ],
   },

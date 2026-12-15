@@ -76,14 +76,13 @@ Entry is free and will remain free: no entry, submission or participation fee ex
 
 1. they are the surfer riding the wave;
 2. they hold the rights to the footage;
-3. the wave was ridden during the current season;
-4. the footage is unpublished.
+3. the wave was ridden during the current season.
 
 A false declaration, whenever verified — including by automated analysis, for instance footage found to be years old —: the wave and its points are voided and the athlete is **banned from the platform for one year**.
 
 ### Art. 9 One wave per week, per modality.
 
-Each athlete may submit one wave per week in each modality: the raw file — no cuts, no editing, no music, no overlays; the wave as the camera saw it. The wave must have been ridden during the current season and be unpublished (Art. 8).
+Each athlete may submit one wave per week in each modality: the raw file — no cuts, no editing, no music, no overlays; the wave as the camera saw it. The wave must have been ridden during the current season (Art. 8).
 
 ### Art. 10 Every submitted wave is ranked. ◆
 
@@ -116,7 +115,7 @@ Judging is done by five colleges. **The five colleges carry equal weight.**
 | Public | Everyone on the platform. | Never paid. |
 | Ranked | Every athlete who has submitted a wave in the current season. | Never paid. |
 | Chamber | The current top 20% of each modality's season table, always recalculated every week; the 20% are counted among the athletes who have at least one wave in that table, rounded up, with a minimum of 1. A champion of a past season who is not in the current top 20% is not in the Chamber. | Never paid. |
-| Professionals | Judges ranked by the World Surf League (WSL) or by CBSurf. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
+| Professionals | Judges ranked by the World Surf League (WSL), by CBSurf (Brasil), by S League (Japan), or by an equivalent from other countries. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
 | Legends | World champions — at the start, the nominal list of WSL champions, which the platform imports from the WSL website and invites, with no guarantee that they take part — plus the league's own title champions, of every era, as they are crowned. A lifetime seat, by name. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
 
 There is no weight between colleges: every college counts the same. A college with a higher eligibility criterion has fewer members, so the individual ballot of each of its members weighs more than a ballot in the Public college.
@@ -159,18 +158,24 @@ In Season 1 a judge's reputation has no public counterpart. GSR records internal
 
 ### Art. 19 The week's points.
 
-Weekly placement in each modality/division ranking converts to points by the table below [d] — the same curve that, when a purse exists, distributes prize money only in the annual tables (Art. 29):
+Weekly placement in each modality/division ranking converts to points by the table below [d]. Prize money in the annual tables follows Art. 29, which is a separate curve:
 
 | Weekly placement | Points | Placement | Points |
 |---|---|---|---|
-| 1st | **1,000** | 6th | 179 |
-| 2nd | 571 | 7th | 125 |
-| 3rd | 393 | 8th | 89 |
-| 4th | 321 | 9th | 64 |
-| 5th | 250 | 10th | 43 |
-| 11th to the 20% field cutoff | 25 | below the cutoff, any valid wave | 5 (participation) |
+| 1st | **1,000** | 12th | 32 |
+| 2nd | 571 | 13th | 27 |
+| 3rd | 393 | 14th | 23 |
+| 4th | 321 | 15th | 20 |
+| 5th | 250 | 16th | 17 |
+| 6th | 179 | 17th | 15 |
+| 7th | 125 | 18th | 13 |
+| 8th | 89 | 19th | 11 |
+| 9th | 64 | 20th | 9 |
+| 10th | 43 | 21st | 8 |
+| 11th | 37 | 22nd | 7 |
+| 23rd onward, any valid wave | 5 (participation) | | |
 
-*Example: in a weekly ranking with 400 waves, the 20% cutoff is 80th place — 11th through 80th score 25 points; 81st through 400th score 5. Every valid wave scores.*
+*Example: in a weekly ranking with 400 waves, 11th scores 37, 22nd scores 7, and 23rd through 400th score 5. Every valid wave scores.*
 
 ### Art. 20 The annual ranking: your best ten count.
 
@@ -180,9 +185,9 @@ Each athlete's annual standing in each modality/division is the **sum of their 1
 
 First on each modality/division annual table is the **title champion**. The **Crown** — the world's best surfer of the season — goes to the athlete with the highest consolidated annual point total across all modalities they competed in, per division [d]. Champions are crowned at the turn of the season.
 
-### Art. 22 Sub-ranking honors.
+### Art. 22 Joining and founding a sub-ranking.
 
-Every sub-ranking shows two recurring honors [d]: its **champion** — the best result of the period — and its **most active surfer** — the most valid waves in the month. One rewards quality; the other, paddling.
+Any athlete may join a sub-ranking that already exists, or found a new one. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one.
 
 ### Art. 23 The Founder seal. ◆
 
@@ -230,7 +235,7 @@ The judging fund sits in the same segregated escrow account as every other purse
 
 ### Art. 29 The annual table curve.
 
-When a table purse exists, each annual table pays [d]: **85% to the top 10** on the curve 28 · 16 · 11 · 9 · 7 · 5 · 3.5 · 2.5 · 1.8 · 1.2 (% of the table purse), and **15% in equal parts from 11th place to the 20% field cutoff**. It is the same curve as the points (Art. 19): one curve, for points and for prizes.
+When a table purse exists, each annual table pays [d]: **85% to the top 10** on the curve 28 · 16 · 11 · 9 · 7 · 5 · 3.5 · 2.5 · 1.8 · 1.2 (% of the table purse), and **15% in equal parts from 11th place to the 20% field cutoff**. This prize curve is separate from the weekly points of Art. 19.
 
 ### Art. 30 The sub-ranking purse.
 
@@ -282,7 +287,7 @@ Moderates claims and disputes of their sub-ranking under the public rules, with 
 
 ### Art. 38 Wave fraud.
 
-A false declaration under Art. 8 — a wave from a previous season, previously published footage, a wave edited, sped up, generated or altered by any means, or submitted without right: **the wave and its points are voided and the athlete is banned from the platform for one year**. Verification uses metadata, automated analysis and community reporting.
+A false declaration under Art. 8 — a wave from a previous season, a wave edited, sped up, generated or altered by any means, or submitted without right: **the wave and its points are voided and the athlete is banned from the platform for one year**. Verification uses metadata, automated analysis and community reporting.
 
 ### Art. 39 Judging collusion.
 

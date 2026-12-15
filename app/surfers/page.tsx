@@ -4,7 +4,7 @@ import { languageAlternates } from "@/lib/alternates";
 
 export const metadata: Metadata = {
   title: "Surfers",
-  description: "How to enter Global Surf Rankings: one raw unpublished wave per week per modality, divisions, guardians, verdicts, and receipts.",
+  description: "How to enter Global Surf Rankings: one raw wave per week per modality, divisions, guardians, verdicts, and receipts.",
   alternates: languageAlternates("/surfers"),
 };
 

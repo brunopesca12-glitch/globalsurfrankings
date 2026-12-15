@@ -86,8 +86,8 @@ describe("minor acknowledgement and guardian acceptance", () => {
     expect(entry).not.toContain("t.agreeTerms");
     expect(copy("en").declaration).toContain("I accept the Terms and Rules.");
     expect(copy("pt").declaration).toContain("Aceito os Termos e as Regras.");
-    expect(copy("en").declarationMinor).toBe("I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I have read the Terms and Rules.");
-    expect(copy("pt").declarationMinor).toBe("Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Li os Termos e Regras.");
+    expect(copy("en").declarationMinor).toBe("I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I have read the Terms and Rules.");
+    expect(copy("pt").declarationMinor).toBe("Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Li os Termos e Regras.");
     expect(source).toContain("declarationText(locale, minorEntrant)");
     expect(readFileSync("lib/legal.ts", "utf8")).toContain("minorAcknowledgedAt: now");
     expect(copy("en").minorEntryAck).toBe(MINOR_ENTRY_ACK_EN);

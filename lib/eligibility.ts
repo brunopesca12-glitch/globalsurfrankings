@@ -32,8 +32,8 @@ const CLAIM_COPY: Record<College, { yes: string; no: string }> = {
     no: "Legends is a named list. The desk invites a world champion or a league title champion.",
   },
   PROFESSIONALS: {
-    yes: "You hold a Professionals seat. A WSL or CBSurf ranking, confirmed by the desk, opens it.",
-    no: "Professionals is for judges ranked by WSL or CBSurf, confirmed by the desk.",
+    yes: "You hold a Professionals seat. A ranking by the World Surf League (WSL), by CBSurf (Brasil), by S League (Japan), or by an equivalent from other countries, confirmed by the desk, opens it.",
+    no: "Professionals is for judges ranked by the World Surf League (WSL), by CBSurf (Brasil), by S League (Japan), or by an equivalent from other countries, confirmed by the desk.",
   },
   CHAMBER: {
     yes: "You are in the top 20% of a modality's season table this week.",

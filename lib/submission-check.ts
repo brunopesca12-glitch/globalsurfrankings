@@ -49,7 +49,7 @@ const NO_VISION_NOTE =
 const VISION_FAILED_NOTE = "Pending review. The desk will check that this wave fits the title.";
 
 /**
- * Originality, the unpublished attestation, and the title reading.
+ * Originality, the submission declaration, and the title reading.
  * `frameHashes` null means sampling failed. An empty list means there were no frames.
  */
 export function decideSubmission(input: {

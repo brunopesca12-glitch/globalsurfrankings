@@ -13,7 +13,7 @@ const SOCIAL_HOSTS = [
 ];
 
 export const FILE_ONLY_MESSAGE =
-  "Upload the video file from the camera. YouTube, Instagram, and other links are not accepted. The footage has to be unpublished and from this season.";
+  "Upload the video file from the camera. YouTube, Instagram, and other links are not accepted. The footage has to be from this season.";
 
 export function isSocialLink(raw: string): boolean {
   try {

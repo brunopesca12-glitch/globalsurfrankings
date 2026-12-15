@@ -102,7 +102,7 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
       error: say(
         locale,
         FILE_ONLY_MESSAGE,
-        "Envie o arquivo de vídeo da câmera. YouTube, Instagram e outros links não são aceitos. A imagem tem de ser inédita e desta temporada.",
+        "Envie o arquivo de vídeo da câmera. YouTube, Instagram e outros links não são aceitos. A imagem tem de ser desta temporada.",
       ),
     };
   }

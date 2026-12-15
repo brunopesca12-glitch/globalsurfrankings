@@ -66,7 +66,7 @@ describe("contest notice", () => {
     expect(faq).toContain("O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda");
     expect(faq).toContain("A explicação mais longa está nas Regras.");
     expect(faq).toContain(
-      "Uma denúncia de que uma onda já foi publicada não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali.",
+      "Uma denúncia de que uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali.",
     );
     expect(faq).toContain("Quando as duas partes existem");
     expect(faq).not.toContain("O surfista pode escrever uma defesa.");

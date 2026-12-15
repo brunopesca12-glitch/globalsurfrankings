@@ -109,7 +109,7 @@ describe("duplicates and attestation", () => {
     expect(WITHHELD_FOOTAGE_MESSAGE.pt).toBe("Estas imagens não podem ser inscritas.");
   });
 
-  it("requires the unpublished attestation and stores its wording", () => {
+  it("requires the submission declaration and stores its wording", () => {
     expect(attestationGiven("on")).toBe(true);
     expect(attestationGiven(null)).toBe(false);
     const refused = decideSubmission({
@@ -144,11 +144,13 @@ describe("duplicates and attestation", () => {
     expect(UNPUBLISHED_ATTESTATION).toBe(DECLARATION_EN);
     expect(UNPUBLISHED_ATTESTATION_PT).toBe(DECLARATION_PT);
     expect(UNPUBLISHED_ATTESTATION).toBe(
-      "I declare that I am the surfer riding this wave, I hold the rights to this footage, the wave was ridden during the current season, and the footage is unpublished. I accept the Terms and Rules.",
+      "I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I accept the Terms and Rules.",
     );
     expect(UNPUBLISHED_ATTESTATION_PT).toBe(
-      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens, a onda foi surfada na temporada corrente e as imagens são inéditas. Aceito os Termos e as Regras.",
+      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Aceito os Termos e as Regras.",
     );
+    expect(UNPUBLISHED_ATTESTATION).not.toMatch(/unpublished/i);
+    expect(UNPUBLISHED_ATTESTATION_PT).not.toMatch(/inédit/i);
     const portuguese = decideSubmission({
       attested: true,
       themeSlug: "best-tube",

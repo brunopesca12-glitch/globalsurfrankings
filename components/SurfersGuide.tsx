@@ -39,7 +39,7 @@ export function SurfersGuide() {
 
       <GuideSection heading="h3" title="The wave">
         <p>
-          One raw, unpublished wave. Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The cap is{" "}
+          One raw wave. Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The cap is{" "}
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
@@ -48,8 +48,7 @@ export function SurfersGuide() {
           or cropped.
         </p>
         <p>
-          You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. The wave has never been posted on any social network or other platform. Reposting an old
-          wave, or a wave that was already published, leads to a one-year ban. The wave and its points are voided.
+          You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. The wave was ridden during the current season. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban.
         </p>
         <p>
           The clip has to fit the modality.
