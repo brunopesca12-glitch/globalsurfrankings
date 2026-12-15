@@ -6,11 +6,11 @@ import { describe, expect, it, vi } from "vitest";
 import AboutPage from "@/app/about/page";
 import FaqPage from "@/app/faq/page";
 import { HomeExplainer } from "@/components/HomeExplainer";
-import JudgesPage from "@/app/judges/page";
+import { JudgesGuide as JudgesPage } from "@/components/JudgesGuide";
 import PrivacyPage from "@/app/privacy/page";
 import RulesPage from "@/app/rules/page";
 import { SponsorsView as SponsorsPage } from "@/components/SponsorsView";
-import SurfersPage from "@/app/surfers/page";
+import { SurfersGuide as SurfersPage } from "@/components/SurfersGuide";
 import TermsPage from "@/app/terms/page";
 import { PtAbout, PtFaq, PtHome, PtJudges, PtPrivacy, PtRules, PtSponsors, PtSurfers, PtTerms } from "@/components/pt/Pages";
 import { GuestEye } from "@/components/DuelStage";
@@ -227,6 +227,7 @@ describe("Portuguese public pages", () => {
     const pairs: [string, ReactNode, ReactNode][] = [
       ["home", createElement(PtHome), createElement(HomeExplainer, { signedIn: false })],
       ["sponsors", createElement(PtSponsors), createElement(SponsorsPage)],
+      // GD-86 item 4: /surfers and /judges redirect to Rules; compare the moved texts themselves.
       ["judges", createElement(PtJudges), createElement(JudgesPage)],
       ["surfers", createElement(PtSurfers), createElement(SurfersPage)],
       ["rules", createElement(PtRules), createElement(RulesPage)],

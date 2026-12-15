@@ -42,8 +42,11 @@ export const HEADER_LINKS = [
 export const FOOTER_LINKS = [
   { href: "/waves", label: "Waves" },
   { href: "/calendar", label: "Calendar" },
-  { href: "/hashboards", label: "Sub-rankings" },
-  ...AUDIENCE_LINKS,
+  // GD-86 items 2-4 (Bruno 13/12 11:00): /audit joins the footer, labelled "Public log" (Kai, diary 13/12 11:00);
+  // Sub-rankings leaves it (it is in the top menu), and so do Surfers and Judges (their texts moved into Rules).
+  { href: "/audit", label: "Public log" },
+  { href: "/sponsors", label: "Sponsors" },
+  { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/rules", label: "Rules" },
   { href: "/terms", label: "Terms" },

@@ -22,7 +22,7 @@ describe("site texts follow the new Art. 16 (Pacote nº 4 instr. 10, ORDEM 12/12
   });
 
   it("every page that said the vote is never published now shows Art. 16, with no draft tag", () => {
-    for (const file of ["app/judges/page.tsx", "app/privacy/page.tsx"]) {
+    for (const file of ["components/JudgesGuide.tsx", "app/privacy/page.tsx"]) {
       expect(read(file)).toContain("{ART16_EN}");
       expect(read(file)).not.toContain("{ART16_EN} <DraftTag />");
     }
