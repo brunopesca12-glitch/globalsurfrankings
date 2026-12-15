@@ -87,7 +87,7 @@ Each athlete may submit one wave per week in each modality: the raw file — no 
 
 ### Art. 10 Every submitted wave is ranked. ◆
 
-There is no "post only" mode. This is not a place to post waves — it is surfing's scoreboard.
+There is no "post only" mode. This is not a place to "just post" waves — it is surfing's scoreboard.
 
 ### Art. 11 The submission.
 

@@ -30,8 +30,8 @@ export const NOMENCLATURE = [
   { col1: "Aerial", col2: "Aerial of the Week", col3: "Aerialist of the Year" },
   { col1: "Paddle-In", col2: "Big Wave of the Week", col3: "Paddle-In Champion of the Year" },
   { col1: "Small-Wave", col2: "Small-Wave Ride of the Week", col3: "Small-Wave Surfer of the Year" },
-  { col1: "Frontside", col2: "Frontside Line of the Week", col3: "Frontside / Backside Surfer of the Year" },
-  { col1: "Backside", col2: "Backside Line of the Week", col3: "Frontside / Backside Surfer of the Year" },
+  { col1: "Frontside", col2: "Frontside Line of the Week", col3: "Frontside Surfer of the Year" },
+  { col1: "Backside", col2: "Backside Line of the Week", col3: "Backside Surfer of the Year" },
   { col1: "Pool", col2: "Wave Pool Ride of the Week", col3: "Pool Rider of the Year" },
 ] as const;
 

@@ -24,10 +24,10 @@ export const NOMENCLATURE: readonly NomenclatureRow[] = [
   { slug: "best-aerial", modality: "Aerial", week: "Aerial of the Week", year: "Aerialist of the Year" },
   { slug: "biggest-paddle-in", modality: "Paddle-In", week: "Big Wave of the Week", year: "Paddle-In Champion of the Year" },
   { slug: "best-small-wave", modality: "Small-Wave", week: "Small-Wave Ride of the Week", year: "Small-Wave Surfer of the Year" },
-  // The package (line 472) writes one combined line, "Frontside / Backside Surfer of the Year", for two modalities.
-  // Kept literal until Kai/Bruno say whether each ranking gets its own title (question in the GD-86 report).
-  { slug: "frontside", modality: "Frontside", week: "Frontside Line of the Week", year: "Frontside / Backside Surfer of the Year" },
-  { slug: "backside", modality: "Backside", week: "Backside Line of the Week", year: "Frontside / Backside Surfer of the Year" },
+  // Kai 15/12 (GD-86 review): the combined line of the package (line 472) was only the joint table row;
+  // the titles are split.
+  { slug: "frontside", modality: "Frontside", week: "Frontside Line of the Week", year: "Frontside Surfer of the Year" },
+  { slug: "backside", modality: "Backside", week: "Backside Line of the Week", year: "Backside Surfer of the Year" },
   { slug: "wave-pool", modality: "Pool", week: "Wave Pool Ride of the Week", year: "Pool Rider of the Year" },
 ];
 

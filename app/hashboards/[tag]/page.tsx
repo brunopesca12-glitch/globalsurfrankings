@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { CategoryCode, Sex } from "@prisma/client";
 import { DEMO_THEME_SLUG, themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
-import { EDITIONS } from "@/lib/constitution";
 import { getHashtagBoard, listHashtags } from "@/lib/data";
 import { sexLabel } from "@/lib/format";
 import { getLocale } from "@/lib/locale";
@@ -15,6 +14,7 @@ import { sequenceColumns } from "@/lib/ranking-columns";
 import { tagRows } from "@/lib/tag-rows";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { subRankingCopy } from "@/lib/sub-ranking-copy";
+import { rankingDivisions } from "@/lib/ranking-divisions";
 
 export const metadata: Metadata = { title: "Sub-ranking" };
 
@@ -62,13 +62,13 @@ export default async function HashboardPage({
       </div>
       <p className="mt-4 text-xs uppercase tracking-wider text-ink/55">Division · gender division</p>
       <div className="mt-2 flex flex-wrap gap-2 text-sm">
-        {EDITIONS.filter((edition) => theme.categories.includes(edition.category)).map((edition) => (
+        {rankingDivisions("en").filter((division) => (theme.categories as readonly string[]).includes(division.category)).map((division) => (
           <Link
-            key={edition.id}
-            href={`/hashboards/${tag}?category=${edition.category}&sex=${edition.sex}`}
-            className={`border px-2 py-1 ${edition.category === allowed && edition.sex === sex ? "border-ocean bg-ocean text-paper" : "border-line"}`}
+            key={division.id}
+            href={`/hashboards/${tag}?category=${division.category}&sex=${division.sex}`}
+            className={`border px-2 py-1 ${division.category === allowed && division.sex === sex ? "border-ocean bg-ocean text-paper" : "border-line"}`}
           >
-            {CATEGORY_LABEL[edition.category]} {sexLabel(edition.sex)}
+            {division.label}
           </Link>
         ))}
       </div>

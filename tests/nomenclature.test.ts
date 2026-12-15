@@ -35,14 +35,14 @@ describe("nomenclature table: three columns per modality", () => {
     ]);
   });
 
-  it("column 3, the title of the year; Frontside / Backside kept as the literal combined line of the package", () => {
+  it("column 3, the title of the year; Frontside and Backside split (Kai 15/12)", () => {
     expect(NOMENCLATURE.map((row) => row.year)).toEqual([
       "Tube Rider of the Year",
       "Aerialist of the Year",
       "Paddle-In Champion of the Year",
       "Small-Wave Surfer of the Year",
-      "Frontside / Backside Surfer of the Year",
-      "Frontside / Backside Surfer of the Year",
+      "Frontside Surfer of the Year",
+      "Backside Surfer of the Year",
       "Pool Rider of the Year",
     ]);
   });

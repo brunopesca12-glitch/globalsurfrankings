@@ -98,7 +98,8 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
       "Aerialist of the Year",
       "Paddle-In Champion of the Year",
       "Small-Wave Surfer of the Year",
-      "Frontside / Backside Surfer of the Year",
+      "Frontside Surfer of the Year",
+      "Backside Surfer of the Year",
       "Pool Rider of the Year",
       "Global Surfer of the Year presented by [Leaderboard Sponsor]",
     ])

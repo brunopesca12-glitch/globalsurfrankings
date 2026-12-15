@@ -4,10 +4,10 @@ import Link from "next/link";
 import { THEMES } from "@/lib/catalogue";
 import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
-import { EDITIONS } from "@/lib/constitution";
 import { DraftTag } from "@/components/DraftTag";
 import { formatDate } from "@/lib/format";
 import { HowItWorksDemo, HowItWorksLayers } from "@/components/HowItWorksLayers";
+import { rankingDivisions } from "@/lib/ranking-divisions";
 
 export const metadata: Metadata = { title: "How it works", alternates: languageAlternates("/how-it-works") };
 
@@ -95,9 +95,9 @@ export default async function HowItWorksPage() {
             ))}
           </ol>
           <ul className="mt-8 flex flex-wrap gap-2 text-sm">
-            {EDITIONS.map((edition) => (
-              <li key={edition.id} className="border border-line bg-paper px-3 py-1">
-                {edition.label}
+            {rankingDivisions("en").map((division) => (
+              <li key={division.id} className="border border-line bg-paper px-3 py-1">
+                {division.label}
               </li>
             ))}
           </ul>

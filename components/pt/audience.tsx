@@ -9,11 +9,12 @@ import { HowItWorksDemo, HowItWorksLayers } from "@/components/HowItWorksLayers"
 import type { SponsorSample } from "@/lib/sponsor-samples";
 import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
-import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
+import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
+import { rankingDivisions } from "@/lib/ranking-divisions";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] as const;
 
@@ -625,9 +626,9 @@ export function PtHowItWorks() {
             ))}
           </ol>
           <ul className="mt-8 flex flex-wrap gap-2 text-sm">
-            {EDITIONS.map((edition) => (
-              <li key={edition.id} className="border border-line bg-paper px-3 py-1">
-                {edition.label}
+            {rankingDivisions("pt").map((division) => (
+              <li key={division.id} className="border border-line bg-paper px-3 py-1">
+                {division.label}
               </li>
             ))}
           </ul>
