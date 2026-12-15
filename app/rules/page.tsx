@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
+import { DraftTag } from "@/components/DraftTag";
+import { JudgesGuide } from "@/components/JudgesGuide";
+import { JudgeRights, SurferRights } from "@/components/RulesRights";
+import { SurfersGuide } from "@/components/SurfersGuide";
 import { THEMES } from "@/lib/catalogue";
 import { UPLOAD_RULES } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
@@ -95,6 +99,23 @@ export default function RulesPage() {
           the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
+      </section>
+
+      {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfers and Judges pages moved here. */}
+      <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
+        <h2 className="font-serif text-3xl">
+          Surfers <DraftTag className="align-middle" />
+        </h2>
+        <SurfersGuide />
+        <SurferRights locale="en" />
+      </section>
+
+      <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
+        <h2 className="font-serif text-3xl">
+          Judges <DraftTag className="align-middle" />
+        </h2>
+        <JudgesGuide />
+        <JudgeRights locale="en" />
       </section>
 
     </div>

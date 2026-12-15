@@ -1,4 +1,6 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
+import { DraftTag } from "@/components/DraftTag";
+import { JudgeRights, SurferRights } from "@/components/RulesRights";
 import { ART16_PT } from "@/lib/art16";
 import Link from "next/link";
 import { SponsorsPitch } from "@/components/SponsorsPitch";
@@ -236,13 +238,15 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
   );
 }
 
+/**
+ * The former /pt/judges page text, shown inside /pt/rules as the Juízes section (GD-86 item 4, Bruno 13/12 11:00).
+ */
 export function PtJudges() {
   return (
-    <article className="mx-auto max-w-3xl px-5 pt-6 pb-10 md:py-14">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Juízes</p>
-      <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">Julgamento na GSR</h1>
+    <>
+      <p className="mt-4 text-lg leading-relaxed text-ink/80">Julgamento na GSR</p>
       <section className="mt-8 md:mt-10">
-        <h2 className="font-serif text-3xl">O que um juiz da GSR faz</h2>
+        <h3 className="font-serif text-2xl">O que um juiz da GSR faz</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>{ART16_PT}</p>
           <p>Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC−03).</p>
@@ -250,7 +254,7 @@ export function PtJudges() {
         </div>
       </section>
       <section className="mt-8 md:mt-12">
-        <h2 className="font-serif text-3xl">Como funciona o julgamento</h2>
+        <h3 className="font-serif text-2xl">Como funciona o julgamento</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Cada juiz coloca uma onda nova na própria lista, sem ver o nome.</p>
           <p>
@@ -260,7 +264,7 @@ export function PtJudges() {
         </div>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">O que se espera</h2>
+        <h3 className="font-serif text-2xl">O que se espera</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Não dê um número a uma onda.</li>
           <li>O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.</li>
@@ -272,7 +276,7 @@ export function PtJudges() {
         </ul>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Independência e conflitos de interesse</h2>
+        <h3 className="font-serif text-2xl">Independência e conflitos de interesse</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             Um juiz é independente. A nota do juiz vem de quão perto a lista dele fica do resultado de segunda e das ondas de resposta conhecida que ele coloca na lista — nunca do sentido de uma só colocação.
@@ -281,23 +285,25 @@ export function PtJudges() {
         </div>
       </section>
       <Nav />
-    </article>
+    </>
   );
 }
 
+/**
+ * The former /pt/surfers page text, shown inside /pt/rules as the Surfistas section (GD-86 item 4, Bruno 13/12 11:00).
+ */
 export function PtSurfers() {
   const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
   const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
   return (
-    <article className="mx-auto max-w-3xl px-5 py-10">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Como inscrever</p>
-      <h1 className="mt-2 font-serif text-4xl">Surfistas</h1>
+    <>
+      <p className="mt-3 text-xs uppercase tracking-[0.22em] text-gold">Como inscrever</p>
       <p className="mt-4 leading-relaxed text-ink/80">
         Crie uma conta e envie sua melhor onda a cada semana, uma por modalidade. Os seus melhores{" "}
         {SEASON_COUNTING_WEEKS} semanas contam. {free} {modality}
       </p>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Como inscrever</h2>
+        <h3 className="font-serif text-2xl">Como inscrever</h3>
         <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>
             <Link href="/pt/sign-up">Crie a conta</Link>. Uma pessoa, uma conta. Você informa apelido, e-mail, senha e
@@ -314,7 +320,7 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">A onda</h2>
+        <h3 className="font-serif text-2xl">A onda</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda crua, não publicada. Envie sua melhor onda a cada semana, uma por modalidade. A semana corre {week}.
           O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV, até{" "}
@@ -327,7 +333,7 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">O que conta</h2>
+        <h3 className="font-serif text-2xl">O que conta</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           Os pontos semanais são os daquela modalidade naquela semana ({week}). O ranking da temporada é a
           soma dos seus melhores {SEASON_COUNTING_WEEKS} pontos semanais nessa modalidade e divisão. Uma semana de
@@ -335,7 +341,7 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Divisões</h2>
+        <h3 className="font-serif text-2xl">Divisões</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           A idade da divisão é a idade em {longDatePt(SEASON_ONE.ageAsOf)}. Abaixo de 40 nesse dia é Open. 40 ou mais é
           Masters 40+. Cada uma é masculina e feminina. Não há divisão Junior na Season One. Você não pode mudar a data
@@ -343,7 +349,7 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Idade e responsável</h2>
+        <h3 className="font-serif text-2xl">Idade e responsável</h3>
         <p className="mt-3 leading-relaxed text-ink/80">Menores de 13 não criam conta. Nenhuma conta é guardada.</p>
         <p className="mt-3 leading-relaxed text-ink/80">
           De 13 a 17, você informa o e-mail de um pai, mãe ou responsável, diferente do seu. Enviamos um link para o
@@ -367,27 +373,27 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Maior Onda Remada</h2>
+        <h3 className="font-serif text-2xl">Maior Onda Remada</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           {BIG_WAVE_NOTE_PT} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
           modalidade de Maior Onda Remada.
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Nome e identidade</h2>
+        <h3 className="font-serif text-2xl">Nome e identidade</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           O apelido é o nome nos quadros. Um pseudônimo é permitido. Não pedimos nome civil. Não pedimos documento de
           identidade para criar a conta ou para inscrever uma onda. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31.
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Vereditos</h2>
+        <h3 className="font-serif text-2xl">Vereditos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           O veredito sai toda segunda às {clock}. Cada juiz coloca uma onda nova na própria lista. Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Recibos</h2>
+        <h3 className="font-serif text-2xl">Recibos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, a nota do juiz no
           momento do voto, o lugar da onda na lista de cada juiz e hashes que qualquer pessoa pode recalcular. O código muda a cada
@@ -396,7 +402,7 @@ export function PtSurfers() {
         </p>
       </section>
       <Nav />
-    </article>
+    </>
   );
 }
 
@@ -466,6 +472,21 @@ export function PtRules() {
           modalidade na semana ({week}). Os dez melhores pontos semanais nessa modalidade decidem a temporada. A
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
+      </section>
+      {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfistas and Juízes pages moved here. */}
+      <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
+        <h2 className="font-serif text-3xl">
+          Surfistas <DraftTag className="align-middle" />
+        </h2>
+        <PtSurfers />
+        <SurferRights locale="pt" />
+      </section>
+      <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
+        <h2 className="font-serif text-3xl">
+          Juízes <DraftTag className="align-middle" />
+        </h2>
+        <PtJudges />
+        <JudgeRights locale="pt" />
       </section>
       <Nav />
     </article>

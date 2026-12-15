@@ -38,11 +38,35 @@ export function GuidePage({
   );
 }
 
-export function GuideSection({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+export function GuideSection({
+  id,
+  title,
+  heading: Heading = "h2",
+  children,
+}: {
+  id?: string;
+  title: string;
+  /** h3 when the section sits inside another section, as the Surfers guide inside Rules (GD-86 item 4). */
+  heading?: "h2" | "h3";
+  children: ReactNode;
+}) {
   return (
     <section id={id} className="mt-12">
-      <h2 className="font-serif text-3xl leading-tight">{title}</h2>
+      <Heading className={Heading === "h3" ? "font-serif text-2xl leading-tight" : "font-serif text-3xl leading-tight"}>{title}</Heading>
       <div className="mt-3 space-y-3 leading-relaxed text-ink/80">{children}</div>
     </section>
+  );
+}
+
+/** The "Also on GSR" links that closed the Surfers and Judges pages; kept with their texts inside Rules (GD-86 item 4). */
+export function GuideNav() {
+  return (
+    <nav aria-label="Also on GSR" className="mt-12 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-6 text-sm">
+      {ALSO.map((link) => (
+        <Link key={link.href} href={link.href} className="text-ocean hover:underline">
+          {link.label}
+        </Link>
+      ))}
+    </nav>
   );
 }

@@ -1,0 +1,165 @@
+import { DraftTag } from "@/components/DraftTag";
+import { ART16_EN, ART16_PT } from "@/lib/art16";
+
+/**
+ * GD-86 item 7 (Bruno 13/12 15:03): the Rules sections Surfers and Judges also carry what the Constitution says about
+ * the rights and duties of each. Faithful paraphrase of the official candidate
+ * (legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md, Arts. 8, 15, 16, 17, 38, 39, 40, 41), citing the articles.
+ * The good-faith sentence is written as an expectation only, with no new punishment (Kai, diary 13/12 15:03).
+ * New public copy: it carries the RASCUNHO tag. Art. 16 is quoted literally (EN approved text; PT official text,
+ * legal/ART16_PT_OFICIAL_2026-12-12.md), so it carries no tag (Kai 12/12 16:58).
+ */
+
+function Expectation({ children }: { children: string }) {
+  return (
+    <p
+      data-testid="good-faith-expectation"
+      className="mt-4 border-l-4 border-gold bg-[#fff4d6]/40 px-4 py-3 font-semibold leading-relaxed text-ink"
+    >
+      {children}
+    </p>
+  );
+}
+
+function Heading({ children }: { children: string }) {
+  return (
+    <h3 className="mt-10 font-serif text-2xl">
+      {children} <DraftTag className="align-middle" />
+    </h3>
+  );
+}
+
+export function SurferRights({ locale }: { locale: "en" | "pt" }) {
+  if (locale === "pt") {
+    return (
+      <div data-testid="surfer-rights">
+        <Heading>Direitos e deveres do surfista na Constituição</Heading>
+        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+          <p>
+            <strong>A declaração (Art. 8).</strong> A inscrição é gratuita e continuará gratuita. Nenhum documento é
+            exigido para enviar uma onda. A cada envio, o atleta declara, marcando uma caixa, que é o surfista que surfa
+            a onda, que tem os direitos sobre as imagens, que a onda foi surfada na temporada corrente e que as imagens
+            não foram publicadas. Uma declaração falsa, quando verificada, anula a onda e seus pontos, e o atleta é
+            banido da plataforma por um ano.
+          </p>
+          <p>
+            <strong>Fraude de onda (Art. 38).</strong> Uma declaração falsa nos termos do Art. 8 — enviar como sua a onda
+            de outra pessoa, uma onda de temporada anterior, imagens já publicadas, uma onda editada, acelerada, gerada
+            ou alterada por qualquer meio, ou enviada sem direito — anula a onda e seus pontos, e o atleta é banido da
+            plataforma por um ano.
+          </p>
+          <p>
+            <strong>Várias contas (Art. 40).</strong> Mais de uma conta por pessoa: todas são banidas.
+          </p>
+          <p>
+            <strong>Rito de defesa (Art. 41).</strong> Toda penalidade segue o rito: revisão do Keeper, revisão por um
+            colégio e decisão publicada no registro, com o direito do acusado a uma defesa por escrito. Uma penalidade
+            sem registro público é nula.
+          </p>
+        </div>
+        <Expectation>Esperamos boa-fé e nenhum favorecimento de amigos.</Expectation>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="surfer-rights">
+      <Heading>Surfers&apos; rights and duties in the Constitution</Heading>
+      <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+        <p>
+          <strong>The declaration (Art. 8).</strong> Entry is free and will remain free. No document is required to
+          submit a wave. With each submission the athlete declares, by ticking a box, that they are the surfer riding
+          the wave, that they hold the rights to the footage, that the wave was ridden during this season, and
+          that the footage is unpublished. A false declaration, whenever verified, voids the wave and its points, and
+          the athlete is banned from the platform for one year.
+        </p>
+        <p>
+          <strong>Wave fraud (Art. 38).</strong> A false declaration under Art. 8 — sending someone else&apos;s wave as
+          your own, a wave from a previous season, previously published footage, a wave edited, sped up, generated or
+          altered by any means, or submitted without right — voids the wave and its points, and the athlete is banned
+          from the platform for one year.
+        </p>
+        <p>
+          <strong>Multiple accounts (Art. 40).</strong> More than one account per person: all of them banned.
+        </p>
+        <p>
+          <strong>Defence procedure (Art. 41).</strong> Every penalty follows the rite: the Keeper&apos;s review, review
+          by a college, and a decision published on the record, with the accused&apos;s right to one written defense. A
+          penalty without a public record is void.
+        </p>
+      </div>
+      <Expectation>We expect good faith and no favouring of friends.</Expectation>
+    </div>
+  );
+}
+
+export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
+  if (locale === "pt") {
+    return (
+      <div data-testid="judge-rights">
+        <Heading>Direitos e deveres do juiz na Constituição</Heading>
+        <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+          <p>
+            <strong>Julgar para ser julgado (Art. 17).</strong> Para ser julgado, você precisa julgar. Uma onda enviada
+            só entra na pilha depois que seu atleta colocou pelo menos 3 ondas de outros atletas na mesma semana.
+          </p>
+          <p>
+            <strong>Ninguém julga o próprio ranking (Art. 15).</strong> Um atleta não julga o ranking em que compete — a
+            modalidade e a divisão em que enviou uma onda. Todo o resto ele pode e deve julgar: a mesma modalidade em
+            outras divisões e todas as outras modalidades. A restrição vale pelo resto da temporada. O juiz julga o que
+            aparece na sua tela e não recusa, não declina nem se abstém de uma comparação.
+          </p>
+          <p>
+            <strong>Vínculos (Art. 15).</strong> A plataforma bloqueia apenas o que pode saber: um juiz nunca vê a
+            própria onda nem a modalidade e a divisão em que se inscreveu. Ela não conhece vínculos de família, de
+            patrocínio ou de emprego. O juiz declara qualquer vínculo desse tipo — filho ou tutelado, cônjuge ou parente
+            próximo, ou vínculo de patrocínio, emprego ou representação com o atleta — à plataforma antes de julgar.
+            Julgar a onda de alguém com quem se tem esse vínculo, sem declará-lo, significa banimento da plataforma,
+            pelo rito do Art. 41.
+          </p>
+          <p>
+            <strong>Conluio no julgamento (Art. 39).</strong> Padrões coordenados de cédulas detectados
+            estatisticamente anulam as cédulas envolvidas e suspendem os juízes do julgamento; a reincidência os exclui
+            do julgamento em definitivo.
+          </p>
+          <p>
+            <strong>A cédula é aberta no encerramento (Art. 16).</strong> {ART16_PT}
+          </p>
+        </div>
+        <Expectation>Esperamos boa-fé e nenhum favorecimento de amigos.</Expectation>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="judge-rights">
+      <Heading>Judges&apos; rights and duties in the Constitution</Heading>
+      <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
+        <p>
+          <strong>Judge to be judged (Art. 17).</strong> To be judged, you must judge. A submitted wave enters the pile
+          only after its athlete has placed at least 3 waves of other athletes that same week.
+        </p>
+        <p>
+          <strong>No one judges their own ranking (Art. 15).</strong> An athlete does not judge the ranking they compete
+          in — the modality and division in which they have submitted a wave. Everything else they can and should judge:
+          the same modality in other divisions, and every other modality. The bar runs for the remainder of the season.
+          The judge judges what is presented on their screen and does not refuse, decline or recuse a comparison.
+        </p>
+        <p>
+          <strong>Ties (Art. 15).</strong> The platform blocks only what it can know: a judge never sees their own wave
+          or the modality and division they have entered. It does not know family, sponsorship or employment ties. The
+          judge declares any such tie — a child or ward, a spouse or close relative, or a sponsorship, employment or
+          representation tie with the athlete — to the platform before judging. Judging the wave of someone with such a
+          tie, without declaring it, means a ban from the platform, under the rite of Art. 41.
+        </p>
+        <p>
+          <strong>Judging collusion (Art. 39).</strong> Coordinated ballot patterns detected statistically void the
+          ballots involved and suspend the judges from judging; a repeat offense excludes them from judging
+          permanently.
+        </p>
+        <p>
+          <strong>The ballot is opened at close (Art. 16).</strong> {ART16_EN}
+        </p>
+      </div>
+      <Expectation>We expect good faith and no favouring of friends.</Expectation>
+    </div>
+  );
+}
