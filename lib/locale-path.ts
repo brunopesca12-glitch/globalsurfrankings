@@ -11,6 +11,7 @@ export const LOCALE_PATHS = [
   "/terms",
   "/privacy",
   "/sponsors",
+  "/tenders",
   "/surfers",
   "/judges",
   "/faq",
