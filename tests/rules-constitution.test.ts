@@ -40,8 +40,41 @@ function constitutionBlock(page: string): string {
   return page.slice(open, close + "</section>".length);
 }
 
-function blockText(block: string): string {
-  return decodeText(block.replace(/<[^>]+>/g, ""));
+function visibleText(block: string): string {
+  const spaced = block
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/(p|h1|h2|h3|li|div|tr|th|td|ol|ul|table|thead|tbody|section|hr)\b[^>]*>/gi, " ")
+    .replace(/<(p|h1|h2|h3|li|div|tr|th|td|ol|ul|table|thead|tbody|section|hr)\b[^>]*>/gi, " ");
+  return decodeText(spaced.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+}
+
+/** Official file with only markdown syntax removed: headings, emphasis, lists, tables, the divider. */
+function proseFromOfficial(source: string): string {
+  const kept: string[] = [];
+  for (const line of source.replace(/\r\n/g, "\n").split("\n")) {
+    const trimmed = line.replace(/[ \t]+$/, "");
+    if (trimmed.trim() === "---") continue;
+    if (trimmed.trim().startsWith("|") && tableCells(trimmed).every((cell) => /^:?-+:?$/.test(cell))) continue;
+    let text = trimmed.replace(/^#{1,3} /, "");
+    if (/^\d+\. /.test(text)) text = text.replace(/^\d+\. /, "");
+    else if (/^- /.test(text)) text = text.replace(/^- /, "");
+    if (text.trim().startsWith("|")) {
+      text = text.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").join(" ");
+    }
+    text = text.replace(/\*\*/g, "").replace(/\*/g, "");
+    kept.push(text);
+  }
+  return kept.join(" ").replace(/\s+/g, " ").trim();
+}
+
+function firstMismatch(got: string, expected: string): string {
+  let index = 0;
+  while (index < got.length && index < expected.length && got[index] === expected[index]) index += 1;
+  return `lengths ${got.length}/${expected.length} differ at ${index}: ${JSON.stringify(got.slice(index, index + 80))} vs ${JSON.stringify(expected.slice(index, index + 80))}`;
+}
+
+function tableCells(line: string): string[] {
+  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
 }
 
 const EN_SUMMARY = [
@@ -97,20 +130,40 @@ describe("rules pages keep the summary and show the official constitution below 
     expect(summary).not.toContain(official.slice(0, 40));
   });
 
-  it("renders the official English file unchanged on /rules and /pt/rules", () => {
-    expect(blockText(enBlock)).toBe(official);
-    expect(blockText(ptBlock)).toBe(`${NOTICE}${official}`);
-    expect(official.startsWith("GSR · GLOBAL SURF RANKINGS")).toBe(true);
-    expect(official).toContain("### Art. 1 The league.");
-    expect(official).toContain("### Art. 43 Season 1.");
+  it("renders the official file as formatted text, with only markdown syntax removed", () => {
+    const expected = proseFromOfficial(official);
+    const enVisible = visibleText(enBlock);
+    const ptVisible = visibleText(ptBlock);
+    expect(enVisible, firstMismatch(enVisible, expected)).toBe(expected);
+    expect(ptVisible, firstMismatch(ptVisible, `${NOTICE} ${expected}`)).toBe(`${NOTICE} ${expected}`);
+    for (const block of [enBlock, ptBlock]) {
+      expect(block).not.toContain("###");
+      expect(block).not.toContain("**");
+      expect(block).not.toContain("|---|");
+      expect(block).toContain("<h1");
+      expect(block).toContain("THE GSR CONSTITUTION");
+      expect(block).toContain("<h2");
+      expect(block).toContain("<h3");
+      expect(block).toContain("Art. 1 The league.");
+      expect(block).toContain("<ol");
+      expect(block).toContain("The League and Definitions");
+      expect(block).toContain("<table");
+      expect(block).toContain(">1,000</strong>");
+      expect(block).toContain("<hr");
+      expect(block).toContain("founded with a #tag");
+      expect(block).toContain("≤1.5s");
+      expect(block).toContain("UTC−03");
+      expect(block).toContain("◆");
+      expect(block).toContain("[d]");
+    }
+    expect(enBlock).not.toContain("<pre");
+    expect(ptBlock).not.toContain("<pre");
   });
 
   it("puts Official text in English. immediately before the document on /pt/rules only", () => {
-    const noticeAt = ptBlock.indexOf(NOTICE);
-    const preAt = ptBlock.indexOf("<pre");
-    expect(noticeAt).toBeGreaterThan(-1);
-    expect(preAt).toBeGreaterThan(noticeAt);
-    expect(ptBlock.slice(noticeAt + NOTICE.length, preAt).replace(/<[^>]+>/g, "")).toBe("");
+    expect(ptBlock).toContain(`${NOTICE}</p><div data-testid="official-constitution-body">`);
+    expect(enBlock).not.toContain(NOTICE);
+    expect(en).not.toContain(NOTICE);
     expect(pt.split(NOTICE).length - 1).toBe(1);
   });
 });
