@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import type { EnvelopeCaption } from "@/lib/envelope";
+import { coverLines, weekSeasonLine } from "@/lib/nomenclature";
 
 /**
  * The two per-wave layers of the envelope, drawn at render time (lib/envelope-render.ts):
@@ -19,19 +20,20 @@ const SAND = "rgb(216, 195, 160)";
 
 export const ENVELOPE_ASSET_DIR = path.join(process.cwd(), "assets", "envelope");
 
-type Fonts = { serifItalic: Buffer; serifBold: Buffer; sans600: Buffer; sans500: Buffer };
+type Fonts = { serifItalic: Buffer; serifBold: Buffer; serifSemiBold: Buffer; sans600: Buffer; sans500: Buffer };
 let fontsPromise: Promise<Fonts> | null = null;
 
 function loadFonts(): Promise<Fonts> {
   fontsPromise ??= (async () => {
     const dir = path.join(ENVELOPE_ASSET_DIR, "fonts");
-    const [serifItalic, serifBold, sans600, sans500] = await Promise.all([
+    const [serifItalic, serifBold, serifSemiBold, sans600, sans500] = await Promise.all([
       readFile(path.join(dir, "GSREnvelopeSerif-Italic-500.ttf")),
       readFile(path.join(dir, "GSREnvelopeSerif-700.ttf")),
+      readFile(path.join(dir, "GSREnvelopeSerif-600.ttf")),
       readFile(path.join(dir, "Inter-600.ttf")),
       readFile(path.join(dir, "Inter-500.ttf")),
     ]);
-    return { serifItalic, serifBold, sans600, sans500 };
+    return { serifItalic, serifBold, serifSemiBold, sans600, sans500 };
   })();
   fontsPromise.catch(() => {
     fontsPromise = null;
@@ -47,6 +49,7 @@ async function png(element: React.ReactElement): Promise<Buffer> {
     fonts: [
       { name: "Serif", data: fonts.serifItalic, weight: 500, style: "italic" },
       { name: "Serif", data: fonts.serifBold, weight: 700, style: "normal" },
+      { name: "Serif", data: fonts.serifSemiBold, weight: 600, style: "normal" },
       { name: "Sans", data: fonts.sans600, weight: 600, style: "normal" },
       { name: "Sans", data: fonts.sans500, weight: 500, style: "normal" },
     ],
@@ -184,6 +187,364 @@ export function lowerThirdLayer(caption: EnvelopeCaption): Promise<Buffer> {
           <div style={{ display: "flex", fontFamily: "Sans", fontWeight: 600, fontSize: tagSize, letterSpacing: Math.floor(15 * S * 0.3), whiteSpace: "nowrap" }}>{typographic(caption.tag)}</div>
           <div style={{ display: "flex", fontFamily: "Serif", fontWeight: 700, fontSize: nameSize, whiteSpace: "nowrap" }}>{caption.name}</div>
           <div style={{ display: "flex", fontFamily: "Sans", fontWeight: 500, fontSize: metaSize, whiteSpace: "nowrap" }}>{caption.spot}</div>
+        </div>
+      </div>
+    </div>,
+  );
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * New envelope standard (Bruno 15/12, approved 14:37; Art. 32 as rewritten 15/12 15:00; PACOTE lines 465-473).
+ * Layout and typography follow the approved references /workspace/sponsors-cards/v6/cover_2lines_*.png (cover) and
+ * v5/still_back*.png, v5/still_wave.png, v5/still_sub_rolex.png, drawn at 1920×1080; sizes below are those values
+ * scaled by K = 1280/1920 to the platform's 1280×720.
+ * ---------------------------------------------------------------------------------------------------------------- */
+const K = ENVELOPE_W / 1920;
+const k = (v: number) => Math.round(v * K * 100) / 100;
+const CREAM = "rgb(245, 241, 232)";
+const GOLD = "rgb(226, 196, 134)";
+/** Playfair italic ascender (hhea) and the italic cap height, in em. */
+const ITALIC_ASC = 1.082;
+
+export type EnvelopeSponsors = {
+  /** Modality Sponsor: starts the cover name. Empty/absent = no sponsor (launch). */
+  modalitySponsor?: string | null;
+  /** Founding Presenter / Leaderboard Sponsor: discreet subtitle on the back cover. */
+  leaderboardSponsor?: string | null;
+  /** Sub-ranking and its sponsor: the extra card, only in the sub-ranking context (Art. 32). */
+  subRanking?: { name: string; sponsor: string } | null;
+};
+
+export type EnvelopeCover = {
+  /** Column-2 title, with the Modality Sponsor in front when there is one. */
+  title: string;
+  week: number;
+  season: number;
+};
+
+function sponsorText(value: string | null | undefined): string {
+  return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+}
+
+/** The top-right GSR watermark (assets/envelope/bug.png), the only mark on the cover and on the wave. */
+async function watermark(): Promise<string> {
+  const bytes = await readFile(path.join(ENVELOPE_ASSET_DIR, "bug.png"));
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+
+async function ocean(): Promise<string> {
+  const bytes = await readFile(path.join(ENVELOPE_ASSET_DIR, "ocean-bg.png"));
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+
+function background(src: string) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} width={ENVELOPE_W} height={ENVELOPE_H} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
+  );
+}
+
+/** Top of a satori line box (line-height 1) that puts the baseline at `baseline`, for the italic serif. */
+function italicTop(baseline: number, size: number): number {
+  return Math.round(baseline - size * ITALIC_ASC);
+}
+
+/** Shrink a line so it stays inside 88 % of the width (estimate by average glyph width). */
+function fitSize(size: number, text: string, emPerChar: number): number {
+  const fit = Math.floor((ENVELOPE_W * 0.88) / Math.max(1, text.length * emPerChar));
+  return Math.max(10, Math.min(size, fit));
+}
+
+/**
+ * Cover, before the wave: the column-2 week name (starting with the Modality Sponsor when there is one), on two lines
+ * when long (line 2 "of the Week", slightly smaller), then "WEEK n · SEASON yyyy"; only the GSR watermark top-right.
+ * No written "Global Surf Rankings", no Founding Presenter.
+ */
+export async function coverLayer(cover: EnvelopeCover): Promise<Buffer> {
+  const [bg, mark] = await Promise.all([ocean(), watermark()]);
+  const lines = coverLines(cover.title);
+  const two = lines.line2 !== null;
+  const size1 = fitSize(k(two ? 128 : 92), lines.line1, 0.5);
+  const size2 = Math.round(size1 * (96 / 128));
+  // Two lines: v6 baselines 520 and 660, week line 770. One line: v5 baseline 560, week line 690 (1920×1080).
+  const base1 = k(two ? 520 : 560);
+  const base2 = k(660);
+  const baseWeek = k(two ? 770 : 690);
+  const weekSize = k(24);
+  const italic = (text: string, baseline: number, size: number) => (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: italicTop(baseline, size),
+        width: "100%",
+        display: "flex",
+        justifyContent: "center",
+        fontFamily: "Serif",
+        fontStyle: "italic",
+        fontWeight: 500,
+        fontSize: size,
+        lineHeight: 1,
+        color: CREAM,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {typographic(text)}
+    </div>
+  );
+  return png(
+    <div style={{ display: "flex", width: "100%", height: "100%", position: "relative" }}>
+      {background(bg)}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={mark} width={ENVELOPE_W} height={ENVELOPE_H} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
+      {italic(lines.line1, base1, size1)}
+      {two ? italic(lines.line2!, base2, size2) : null}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: Math.round(baseWeek - weekSize * 0.95),
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          fontFamily: "Sans",
+          fontWeight: 600,
+          fontSize: weekSize,
+          lineHeight: 1,
+          letterSpacing: k(7),
+          color: GOLD,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {weekSeasonLine(cover.week, cover.season)}
+      </div>
+    </div>,
+  );
+}
+
+/**
+ * Back cover: "Global Surf Rankings", with "presented by [Founding Presenter / Leaderboard Sponsor]" as a discreet
+ * subtitle only when that sponsor exists; "The best surfer wins."; www.GlobalSurfRankings.com.
+ */
+export async function backCoverLayer(leaderboardSponsor?: string | null): Promise<Buffer> {
+  const bg = await ocean();
+  const sponsor = sponsorText(leaderboardSponsor);
+  const titleSize = k(66);
+  const subSize = k(22);
+  const tagSize = k(112);
+  const domainSize = k(40);
+  const centred = (baseline: number, size: number, asc: number) => ({
+    position: "absolute" as const,
+    left: 0,
+    top: Math.round(baseline - size * asc),
+    width: "100%",
+    display: "flex",
+    justifyContent: "center",
+    lineHeight: 1,
+    whiteSpace: "nowrap" as const,
+  });
+  return png(
+    <div style={{ display: "flex", width: "100%", height: "100%", position: "relative" }}>
+      {background(bg)}
+      <div
+        style={{
+          ...centred(k(148), titleSize, 1.0),
+          fontFamily: "Serif",
+          fontWeight: 600,
+          fontSize: titleSize,
+          letterSpacing: k(2),
+          color: CREAM,
+        }}
+      >
+        Global Surf Rankings
+      </div>
+      {sponsor ? (
+        <div
+          style={{
+            ...centred(k(228), subSize, 0.95),
+            fontFamily: "Sans",
+            fontWeight: 600,
+            fontSize: subSize,
+            letterSpacing: k(5),
+            color: SAND,
+          }}
+        >
+          {`PRESENTED BY ${sponsor.toUpperCase()}`}
+        </div>
+      ) : null}
+      <div
+        style={{
+          ...centred(k(555), tagSize, ITALIC_ASC),
+          fontFamily: "Serif",
+          fontStyle: "italic",
+          fontWeight: 500,
+          fontSize: tagSize,
+          color: CREAM,
+        }}
+      >
+        The best surfer wins.
+      </div>
+      <div
+        style={{
+          ...centred(k(968), domainSize, 0.95),
+          fontFamily: "Sans",
+          fontWeight: 600,
+          fontSize: domainSize,
+          color: CREAM,
+        }}
+      >
+        www.GlobalSurfRankings.com
+      </div>
+    </div>,
+  );
+}
+
+/** Extra card after the back cover (≤1.5 s): "[Sub-ranking] by [brand]". */
+export async function subRankingCardLayer(card: { name: string; sponsor: string }): Promise<Buffer> {
+  const bg = await ocean();
+  const nameSize = fitSize(k(120), card.name, 0.52);
+  const bySize = k(44);
+  const brandSize = k(64);
+  return png(
+    <div style={{ display: "flex", width: "100%", height: "100%", position: "relative" }}>
+      {background(bg)}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: Math.round(k(540) - nameSize * 1.0),
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          fontFamily: "Serif",
+          fontWeight: 600,
+          fontSize: nameSize,
+          lineHeight: 1,
+          color: CREAM,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {typographic(card.name)}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: Math.round(ENVELOPE_W / 2 - k(45)),
+          top: Math.round(k(640)),
+          width: Math.round(k(90)),
+          height: Math.max(1, Math.round(k(2))),
+          display: "flex",
+          backgroundColor: GOLD,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: italicTop(k(712), bySize),
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          fontFamily: "Serif",
+          fontStyle: "italic",
+          fontWeight: 500,
+          fontSize: bySize,
+          lineHeight: 1,
+          color: SAND,
+        }}
+      >
+        by
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: Math.round(k(830) - brandSize * 1.0),
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          fontFamily: "Serif",
+          fontWeight: 700,
+          fontSize: brandSize,
+          lineHeight: 1,
+          letterSpacing: k(4),
+          color: GOLD,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {card.sponsor.toUpperCase()}
+      </div>
+    </div>,
+  );
+}
+
+/**
+ * Athlete caption during the wave (v5 ov_plate): the athlete's name and, below, where the wave was surfed, on an
+ * ocean plate with a gold bar, bottom-left. No modality or division line.
+ */
+export function athleteCaptionLayer(caption: Pick<EnvelopeCaption, "name" | "spot">): Promise<Buffer> {
+  const x0 = k(48);
+  const y1 = k(1022);
+  const bh = k(104);
+  const y0 = y1 - bh;
+  const pad = k(34);
+  const bar = k(7);
+  const nameSize = k(52);
+  const spotSize = k(25);
+  return png(
+    <div style={{ display: "flex", width: "100%", height: "100%", position: "relative" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: x0,
+          top: y0,
+          height: bh,
+          maxWidth: ENVELOPE_W - 2 * x0,
+          display: "flex",
+          flexDirection: "column",
+          paddingLeft: pad,
+          paddingRight: pad,
+          backgroundColor: "rgba(12, 40, 70, 0.933)",
+          borderLeft: `${bar}px solid ${GOLD}`,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: pad,
+            top: Math.round(k(58) - nameSize * 1.0),
+            display: "flex",
+            fontFamily: "Serif",
+            fontWeight: 700,
+            fontSize: nameSize,
+            lineHeight: 1,
+            color: CREAM,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {caption.name}
+        </div>
+        {caption.spot ? (
+          <div
+            style={{
+              position: "absolute",
+              left: pad,
+              top: Math.round(k(92) - spotSize * 0.95),
+              display: "flex",
+              fontFamily: "Sans",
+              fontWeight: 500,
+              fontSize: spotSize,
+              lineHeight: 1,
+              color: "rgb(225, 230, 235)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {caption.spot}
+          </div>
+        ) : null}
+        <div style={{ display: "flex", flexDirection: "column", opacity: 0, height: 0, overflow: "hidden" }}>
+          <div style={{ display: "flex", fontFamily: "Serif", fontWeight: 700, fontSize: nameSize, whiteSpace: "nowrap" }}>{caption.name}</div>
+          <div style={{ display: "flex", fontFamily: "Sans", fontWeight: 500, fontSize: spotSize, whiteSpace: "nowrap" }}>{caption.spot}</div>
         </div>
       </div>
     </div>,

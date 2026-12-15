@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { WaveClip } from "@/components/WaveClip";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
+import { annualTitle, modalityButtonLabel, overallAnnualTitle } from "@/lib/nomenclature";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
@@ -64,7 +65,8 @@ export default async function RankingPage({
   const edition = EDITIONS.find((item) => item.id === division) ?? EDITIONS[0]!;
   const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
   const world = worldRanking(editions, edition.category, edition.sex);
-  const worldName = locale === "pt" ? "Ranking Mundial da Temporada" : "Season World Ranking";
+  // Overall annual ranking title (Bruno 15/12 13:59): "Global Surfer of the Year". No Leaderboard Sponsor yet.
+  const worldName = overallAnnualTitle();
   if (!query.theme) {
     return (
       <RankingOverview
@@ -107,7 +109,8 @@ export default async function RankingPage({
         </FilterChip>
         {THEMES.map((item) => (
           <FilterChip key={item.slug} href={href(item.slug, division)} on={item.slug === theme}>
-            {locale === "pt" ? item.namePt : item.name}
+            {/* Platform buttons: column 1, raw modality (Bruno 15/12 13:59, 14:08). */}
+            {modalityButtonLabel(item.slug, locale === "pt" ? item.namePt : item.name)}
           </FilterChip>
         ))}
       </div>
@@ -264,7 +267,8 @@ async function RankingOverview({
     { slug: WORLD_BOARD, name: worldName, rows: worldRanking(editions, edition.category, edition.sex) },
     ...THEMES.map((theme) => ({
       slug: theme.slug,
-      name: locale === "pt" ? theme.namePt : theme.name,
+      // Opened annual ranking titles, column 3 (Bruno 15/12 13:59, 14:08). No Leaderboard Sponsor yet.
+      name: annualTitle(theme.slug) || (locale === "pt" ? theme.namePt : theme.name),
       rows: sorted(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values()),
     })),
   ];
@@ -345,7 +349,7 @@ async function RankingOverview({
                 href={`${base}?theme=${board.slug}&division=${edition.id}${cleanTag ? `&tag=${cleanTag}` : ""}`}
                 className="inline-flex min-h-11 items-center rounded-md border border-[#d9dde0] bg-white px-3 hover:border-[#3f6b00]"
               >
-                {board.name}
+                {modalityButtonLabel(board.slug, board.name)}
               </a>
             </li>
           ))}

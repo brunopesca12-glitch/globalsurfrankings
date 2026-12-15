@@ -14,7 +14,8 @@ import { ffmpegPath } from "@/lib/video-frames";
  */
 const src = (file: string) => readFileSync(file, "utf8");
 const caption = envelopeCaption({ themeName: "Pool Ride", category: "OPEN", sex: "M", displayName: "Synthetic Surfer", spot: "Synthetic Pool" });
-const files = { introBase: "intro.png", title: "title.png", source: "wave.bin", bug: "bug.png", outro: "outro.png", lowerThird: "lt.png" };
+const files = { cover: "cover.png", source: "wave.bin", bug: "bug.png", back: "back.png", caption: "caption.png" };
+const spec = { cover: { title: "Wave Pool Ride of the Week", week: 1, season: 2027 } };
 
 function synthetic(dir: string, seconds: number, opts: { audio: boolean; size?: string; rate?: string }): Uint8Array {
   const out = path.join(dir, "synthetic.mp4");
@@ -62,16 +63,16 @@ function probeOut(dir: string, video: Uint8Array) {
   return { probe: probeFromFfmpegLog(probe)!, frames: count, log: probe };
 }
 
-describe("envelope pattern (render_art32_lt.py, unchanged)", () => {
-  it("1.0 s opening, the whole wave, 1.5 s closing, 0.3 s cross-fades", () => {
+describe("envelope timeline (cover, the whole wave, back cover)", () => {
+  it("1.0 s cover, the whole wave, 1.5 s back cover, 0.3 s cross-fades", () => {
     const args = envelopeArgs(files, { duration: 12.5, fps: 29.97, hasAudio: true }, "out.mp4");
     const graph = args[args.indexOf("-filter_complex") + 1]!;
-    expect(args.join(" ")).toContain("-loop 1 -t 1.000 -framerate 30000/1001 -i intro.png");
-    expect(args.join(" ")).toContain("-loop 1 -t 1.500 -framerate 30000/1001 -i outro.png");
+    expect(args.join(" ")).toContain("-loop 1 -t 1.000 -framerate 30000/1001 -i cover.png");
+    expect(args.join(" ")).toContain("-loop 1 -t 1.500 -framerate 30000/1001 -i back.png");
     expect(args.join(" ")).toContain("-loop 1 -t 12.500 -framerate 30000/1001 -i bug.png");
     expect(graph).toContain("xfade=transition=fade:duration=0.3:offset=0.700");
     expect(graph).toContain("xfade=transition=fade:duration=0.3:offset=12.900");
-    expect(graph).toContain("[m0][3:v]overlay=0:0");
+    expect(graph).toContain("[m0][2:v]overlay=0:0");
     expect(envelopeDuration(12.5)).toBeCloseTo(14.4, 5);
     expect(args[args.indexOf("-t", args.indexOf("-map")) + 1]).toBe("14.400");
   });
@@ -79,7 +80,7 @@ describe("envelope pattern (render_art32_lt.py, unchanged)", () => {
   it("never cuts the wave: no trim, crop, seek or speed change on the source; it is fitted and padded, not cropped", () => {
     const args = envelopeArgs(files, { duration: 9, fps: 60, hasAudio: false }, "out.mp4");
     const graph = args[args.indexOf("-filter_complex") + 1]!;
-    const wave = graph.split(";").find((part) => part.startsWith("[2:v]"))!;
+    const wave = graph.split(";").find((part) => part.startsWith("[1:v]"))!;
     expect(wave).toContain("force_original_aspect_ratio=decrease");
     expect(wave).toContain("pad=1280:720");
     expect(graph).not.toMatch(/\b(trim|crop|setpts|select)=/);
@@ -90,7 +91,7 @@ describe("envelope pattern (render_art32_lt.py, unchanged)", () => {
     const withSound = envelopeArgs(files, { duration: 9, fps: 60, hasAudio: true }, "out.mp4");
     const soundGraph = withSound[withSound.indexOf("-filter_complex") + 1]!;
     // as in render_art32_lt.py: mapped from 0 s, no delay (it starts 0.7 s before the wave picture); padded so the closing stays
-    expect(soundGraph).toContain("[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:");
+    expect(soundGraph).toContain("[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:");
     expect(soundGraph).not.toContain("adelay");
   });
 
@@ -107,7 +108,7 @@ describe("envelope pattern (render_art32_lt.py, unchanged)", () => {
         "-af", "adelay=1000:all=1", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-t", "3", src,
       ]);
       expect(made.status).toBe(0);
-      const rendered = await renderEnvelope(new Uint8Array(readFileSync(src)), caption, { preset: "ultrafast" });
+      const rendered = await renderEnvelope(new Uint8Array(readFileSync(src)), caption, spec, { preset: "ultrafast" });
       writeFileSync(out, rendered.bytes);
       const info = spawnSync(ffmpegPath(), ["-hide_banner", "-i", out]).stderr.toString();
       const m = /Duration: (\d+):(\d+):(\d+\.\d+)/.exec(info)!;
@@ -148,7 +149,7 @@ describe("renderEnvelope on a synthetic clip (real ffmpeg-static)", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "gsr-envelope-test-"));
     try {
       const wave = synthetic(dir, 4, { audio: true });
-      const out = await renderEnvelope(wave, caption, { preset: "ultrafast" });
+      const out = await renderEnvelope(wave, caption, spec, { preset: "ultrafast" });
       const info = probeOut(dir, out.bytes);
       expect(info.probe.hasAudio).toBe(true);
       expect(info.probe.duration).toBeGreaterThan(envelopeDuration(out.probe.duration) - 0.1);
@@ -181,7 +182,7 @@ describe("renderEnvelope on a synthetic clip (real ffmpeg-static)", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "gsr-envelope-test-"));
     try {
       const wave = synthetic(dir, 2, { audio: false, size: "360x640", rate: "30" });
-      const out = await renderEnvelope(wave, caption, { preset: "ultrafast" });
+      const out = await renderEnvelope(wave, caption, spec, { preset: "ultrafast" });
       const info = probeOut(dir, out.bytes);
       expect(info.probe.hasAudio).toBe(true);
       const mid = frameAt(dir, out.bytes, 2.0);

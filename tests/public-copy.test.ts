@@ -48,7 +48,10 @@ describe("constitution public copy", () => {
       const lines = readFileSync(file, "utf8").split("\n");
       lines.forEach((line, index) => {
         for (const phrase of RETIRED) {
-          if (line.includes(phrase)) hits.push(`${file}:${index + 1} ${phrase}`);
+          // "Wave Pool Ride of the Week" is the official column-2 name approved by Bruno on 15/12 14:08 and written in
+          // the new Art. 32 (15/12 15:00); only that phrase is allowed, a bare "Wave Pool" stays retired.
+          const checked = phrase === "Wave Pool" ? line.replaceAll("Wave Pool Ride", "") : line;
+          if (checked.includes(phrase)) hits.push(`${file}:${index + 1} ${phrase}`);
         }
       });
     }

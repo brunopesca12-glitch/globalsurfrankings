@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readBoardDivision } from "@/lib/board-link";
 import { themeBySlug } from "@/lib/catalogue";
+import { annualTitle } from "@/lib/nomenclature";
 import { CATEGORY_CODES, CATEGORY_LABEL } from "@/lib/category";
 import { getEditionBoard } from "@/lib/data";
 import { BoardName } from "@/components/BoardName";
@@ -33,7 +34,8 @@ export default async function BoardPage({
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">World board · ordinal placement</p>
-      <h1 className="mt-2 font-serif text-5xl">{catalogue.name}</h1>
+      {/* Annual ranking title, column 3 of the nomenclature (Bruno 15/12 13:59, 14:08). No Leaderboard Sponsor yet. */}
+      <h1 className="mt-2 font-serif text-5xl">{annualTitle(slug) || catalogue.name}</h1>
       <p className="mt-2 text-ink/70">
         Season closes {formatDate(catalogue.finaleOn)}
         {catalogue.proposedDate ? " · proposed date" : ""}
