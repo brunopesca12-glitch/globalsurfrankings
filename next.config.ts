@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     "/my-waves": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
     "/pt/my-waves": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
     "/admin/review": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
+    // /rules and /pt/rules read the official Constitution file at render time.
+    "/rules": ["./content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md"],
+    "/pt/rules": ["./content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md"],
   },
   async headers() {
     const guardian = [

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
 import { DraftTag } from "@/components/DraftTag";
 import { JudgesGuide } from "@/components/JudgesGuide";
+import { OfficialConstitution } from "@/components/OfficialConstitution";
 import { JudgeRights, SurferRights } from "@/components/RulesRights";
 import { SurfersGuide } from "@/components/SurfersGuide";
 import { THEMES } from "@/lib/catalogue";
@@ -118,6 +119,7 @@ export default function RulesPage() {
         <JudgeRights locale="en" />
       </section>
 
+      <OfficialConstitution />
     </div>
   );
 }

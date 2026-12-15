@@ -120,7 +120,9 @@ describe("Portuguese public pages", () => {
     expect(pages[4].replace(/\s+/g, " ")).toContain("filmagem original e da temporada corrente");
     expect(pages[4]).not.toContain("não publicada");
     expect(pages[4]).toContain("banimento de um ano");
-    expect(pages[4]).not.toMatch(/Wave Pool|banimento permanente|pré-temporada|preseason|pre-season/i);
+    // The official English Constitution is appended below the summary and names Wave Pool Ride.
+    const rulesSummary = pages[4].replace(/<section\b[^>]*data-testid="official-constitution"[^>]*>[\s\S]*?<\/section>/, "");
+    expect(rulesSummary).not.toMatch(/Wave Pool|banimento permanente|pré-temporada|preseason|pre-season/i);
     expect(pages[7]).toContain("Pool Ride é uma modalidade");
     expect(pages[7]).toContain("banimento de um ano");
     expect(pages[7]).not.toContain("banimento permanente");

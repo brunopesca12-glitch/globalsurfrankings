@@ -357,6 +357,8 @@ describe("public audience pages", () => {
 
   it("does not state a judging model on the public pages", () => {
     const rules = html(createElement(RulesPage));
+    // The official Constitution is appended below the summary and uses words the summary avoids.
+    const rulesSummary = rules.replace(/<section\b[^>]*data-testid="official-constitution"[^>]*>[\s\S]*?<\/section>/, "");
     const terms = html(createElement(TermsPage));
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
       "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
@@ -380,7 +382,7 @@ describe("public audience pages", () => {
     expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
     expect(judges).not.toContain("Brasília");
     expect(judges).not.toContain("São Paulo time");
-    for (const page of [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer]) {
+    for (const page of [sponsors, surfers, judges, faq, rulesSummary, terms, privacy, home, footer]) {
       expect(page).not.toMatch(JUDGING_MODEL);
       expect(page).not.toMatch(/<div hidden>[\s\S]*DRAFT|pending legal review/i);
       expect(page).not.toContain("{{OPERADOR}}");
@@ -393,7 +395,7 @@ describe("public audience pages", () => {
     expect(rules).toContain("Each judge inserts one new wave into their own list.");
     expect(rules).toContain("Pool Ride");
     expect(rules).toContain("leads to a one-year ban");
-    expect(rules).not.toMatch(/Wave Pool|permanent ban|preseason|pré-temporada|pre-season/i);
+    expect(rulesSummary).not.toMatch(/Wave Pool|permanent ban|preseason|pré-temporada|pre-season/i);
     expect(terms).toContain("Pool Ride is a modality");
     expect(terms).toContain("leads to a one-year ban");
     expect(terms).toContain("A one-year ban is a later recorded decision");
@@ -428,7 +430,7 @@ describe("public audience pages", () => {
     expect(judges).not.toMatch(/13 to 17/);
     expect(home).toContain("Best Tube");
     expect(home).not.toMatch(/ridden in that week|only age division/);
-    const rendered = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer];
+    const rendered = [sponsors, surfers, judges, faq, rulesSummary, terms, privacy, home, footer];
     for (const page of rendered) {
       expect(page).not.toMatch(/six modalities|six of the seven/i);
     }
@@ -436,7 +438,7 @@ describe("public audience pages", () => {
     expect(privacy).not.toContain("under their own terms and safeguards");
     expect(readFileSync("content/pt/home_PT.md", "utf8")).not.toMatch(/seis modalidades/);
     expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
-    const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
+    const removed = [sponsors, surfers, judges, faq, rulesSummary, terms, privacy, home, footer].join("\n");
     // Art. 8 names the current season in the declaration, so that phrase stays on the public pages.
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year/i);
     for (const file of ["app/athlete/[slug]/page.tsx", "app/waves/[id]/page.tsx", "app/waves/[id]/receipt/page.tsx", "app/waves/page.tsx"]) {
