@@ -5,7 +5,8 @@ import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 import { ENVELOPED_PREFIX, envelopeCaption, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
-import { renderEnvelope } from "@/lib/envelope-render";
+import { renderEnvelope, type EnvelopeRenderSpec } from "@/lib/envelope-render";
+import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 
 /**
  * Automatic envelope (Bruno 12/12 16:15): once the robot has cleared an upload (reviewStatus CLEAR), the platform
@@ -51,7 +52,7 @@ export type EnvelopeOutcome =
 export type EnvelopeDeps = {
   now: () => number;
   readMedia: (media: { blobPath: string | null; bytes: Uint8Array | null }) => Promise<Uint8Array | null>;
-  render: (bytes: Uint8Array, caption: EnvelopeCaption) => Promise<{ bytes: Uint8Array; ms: number }>;
+  render: (bytes: Uint8Array, caption: EnvelopeCaption, spec: EnvelopeRenderSpec) => Promise<{ bytes: Uint8Array; ms: number }>;
   store: (entryId: string, bytes: Uint8Array) => Promise<string | null>;
   remove: (pathname: string) => Promise<void>;
 };
@@ -71,7 +72,7 @@ export const defaultEnvelopeDeps: EnvelopeDeps = {
     if (media.blobPath) return readPrivateBlob(media.blobPath);
     return media.bytes && media.bytes.byteLength > 0 ? media.bytes : null;
   },
-  render: (bytes, caption) => renderEnvelope(bytes, caption),
+  render: (bytes, caption, spec) => renderEnvelope(bytes, caption, spec),
   store: async (entryId, bytes) => {
     const token = blobReadWriteToken();
     if (!token) return null;
@@ -108,6 +109,9 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
       sex: true,
       spot: true,
       theme: { select: { slug: true, name: true } },
+      isoYear: true,
+      isoWeek: true,
+      season: { select: { vintage: true, startsOn: true } },
       athlete: { select: { displayName: true } },
       media: { select: { envelopedPath: true, blobPath: true, bytes: true } },
     },
@@ -144,7 +148,16 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
       displayName: entry.athlete.displayName,
       spot: entry.spot,
     });
-    const rendered = await deps.render(source, caption);
+    // New standard (item 11): cover with the column-2 week name and the wave's own week and season. No sponsor
+    // exists in data at launch, so every sponsor slot stays empty; the stored file is the main-ranking envelope.
+    const spec = envelopeSpecForEntry({
+      themeSlug: entry.theme.slug,
+      isoYear: entry.isoYear,
+      isoWeek: entry.isoWeek,
+      seasonVintage: entry.season.vintage,
+      seasonStartsOn: entry.season.startsOn,
+    });
+    const rendered = await deps.render(source, caption, spec);
     stored = await deps.store(entryId, rendered.bytes);
     if (!stored) {
       await release();

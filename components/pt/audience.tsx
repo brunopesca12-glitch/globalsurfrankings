@@ -1,4 +1,6 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
+import { DraftTag } from "@/components/DraftTag";
+import { JudgeRights, SurferRights } from "@/components/RulesRights";
 import { ART16_PT } from "@/lib/art16";
 import Link from "next/link";
 import { SponsorsPitch } from "@/components/SponsorsPitch";
@@ -7,11 +9,12 @@ import { HowItWorksDemo, HowItWorksLayers } from "@/components/HowItWorksLayers"
 import type { SponsorSample } from "@/lib/sponsor-samples";
 import { BIG_WAVE_NOTE_PT } from "@/lib/big-wave";
 import { THEMES } from "@/lib/catalogue";
-import { EDITIONS, WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
+import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
+import { rankingDivisions } from "@/lib/ranking-divisions";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] as const;
 
@@ -105,7 +108,9 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         A semana corre {week}. Os quadros saem toda segunda às {clock}.
       </p>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Sete modalidades, quatro divisões</h2>
+        <h2 className="font-serif text-3xl">
+          Sete modalidades, seis divisões, masculinas e femininas <DraftTag className="align-middle" />
+        </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           A Season One tem sete modalidades. Cada uma é o próprio campeonato, toda semana. {modality}
         </p>
@@ -117,7 +122,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
               </Link>
               {theme.slug === "biggest-paddle-in" ? (
                 <span>
-                  : a maior onda remada, só por remada, sem reboque, nas quatro divisões, só para surfistas de 18 anos
+                  : a maior onda remada, só por remada, sem reboque, em todas as suas divisões, só para surfistas de 18 anos
                   ou mais.
                 </span>
               ) : null}
@@ -125,9 +130,11 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           ))}
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Há quatro divisões em cada modalidade, inclusive Maior Onda Remada: Open masculino, Open feminino, Masters
-          40+ masculino e Masters 40+ feminino. Open abre a partir dos 13 anos — esse mínimo é uma regra de acesso, não
-          uma divisão — exceto Maior Onda Remada, que é só para 18 anos ou mais.
+          Cada modalidade tem seis divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.
+          Open é para todos. Masters 40+, 50+ e 60+ são por idade mínima, sem limite máximo, e o atleta pode entrar
+          em qualquer uma delas cuja idade mínima já alcançou, e escolhe. Sub-15 é para atletas de 13 e 14 anos, e
+          sub-18 para atletas de 13 a 17 anos; Open continua aberto a eles. Vale a idade do atleta na data da onda.
+          Maior Onda Remada é aberta só a atletas de 18 anos ou mais, então sub-18 e sub-15 não se aplicam ali.
         </p>
       </section>
       <section className="mt-12">
@@ -193,8 +200,8 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
-            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas quatro divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site.
+            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
+            apresentação do site. <DraftTag className="align-middle" />
           </p>
           <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
@@ -236,13 +243,15 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
   );
 }
 
+/**
+ * The former /pt/judges page text, shown inside /pt/rules as the Juízes section (GD-86 item 4, Bruno 13/12 11:00).
+ */
 export function PtJudges() {
   return (
-    <article className="mx-auto max-w-3xl px-5 pt-6 pb-10 md:py-14">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Juízes</p>
-      <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">Julgamento na GSR</h1>
+    <>
+      <p className="mt-4 text-lg leading-relaxed text-ink/80">Julgamento na GSR</p>
       <section className="mt-8 md:mt-10">
-        <h2 className="font-serif text-3xl">O que um juiz da GSR faz</h2>
+        <h3 className="font-serif text-2xl">O que um juiz da GSR faz</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>{ART16_PT}</p>
           <p>Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC−03).</p>
@@ -250,7 +259,7 @@ export function PtJudges() {
         </div>
       </section>
       <section className="mt-8 md:mt-12">
-        <h2 className="font-serif text-3xl">Como funciona o julgamento</h2>
+        <h3 className="font-serif text-2xl">Como funciona o julgamento</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Cada juiz coloca uma onda nova na própria lista, sem ver o nome.</p>
           <p>
@@ -260,7 +269,7 @@ export function PtJudges() {
         </div>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">O que se espera</h2>
+        <h3 className="font-serif text-2xl">O que se espera</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Não dê um número a uma onda.</li>
           <li>O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.</li>
@@ -272,7 +281,7 @@ export function PtJudges() {
         </ul>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Independência e conflitos de interesse</h2>
+        <h3 className="font-serif text-2xl">Independência e conflitos de interesse</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             Um juiz é independente. A nota do juiz vem de quão perto a lista dele fica do resultado de segunda e das ondas de resposta conhecida que ele coloca na lista — nunca do sentido de uma só colocação.
@@ -281,23 +290,25 @@ export function PtJudges() {
         </div>
       </section>
       <Nav />
-    </article>
+    </>
   );
 }
 
+/**
+ * The former /pt/surfers page text, shown inside /pt/rules as the Surfistas section (GD-86 item 4, Bruno 13/12 11:00).
+ */
 export function PtSurfers() {
   const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
   const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
   return (
-    <article className="mx-auto max-w-3xl px-5 py-10">
-      <p className="text-xs uppercase tracking-[0.22em] text-gold">Como inscrever</p>
-      <h1 className="mt-2 font-serif text-4xl">Surfistas</h1>
+    <>
+      <p className="mt-3 text-xs uppercase tracking-[0.22em] text-gold">Como inscrever</p>
       <p className="mt-4 leading-relaxed text-ink/80">
         Crie uma conta e envie sua melhor onda a cada semana, uma por modalidade. Os seus melhores{" "}
         {SEASON_COUNTING_WEEKS} semanas contam. {free} {modality}
       </p>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Como inscrever</h2>
+        <h3 className="font-serif text-2xl">Como inscrever</h3>
         <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>
             <Link href="/pt/sign-up">Crie a conta</Link>. Uma pessoa, uma conta. Você informa apelido, e-mail, senha e
@@ -314,7 +325,7 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">A onda</h2>
+        <h3 className="font-serif text-2xl">A onda</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda crua, não publicada. Envie sua melhor onda a cada semana, uma por modalidade. A semana corre {week}.
           O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV, até{" "}
@@ -327,7 +338,7 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">O que conta</h2>
+        <h3 className="font-serif text-2xl">O que conta</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           Os pontos semanais são os daquela modalidade naquela semana ({week}). O ranking da temporada é a
           soma dos seus melhores {SEASON_COUNTING_WEEKS} pontos semanais nessa modalidade e divisão. Uma semana de
@@ -335,15 +346,18 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Divisões</h2>
+        <h3 className="font-serif text-2xl">Divisões</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A idade da divisão é a idade em {longDatePt(SEASON_ONE.ageAsOf)}. Abaixo de 40 nesse dia é Open. 40 ou mais é
-          Masters 40+. Cada uma é masculina e feminina. Não há divisão Junior na Season One. Você não pode mudar a data
+          A idade da divisão é a idade na data da onda. Cada modalidade tem seis divisões, masculinas e femininas:
+          Open, Masters 40+, 50+, 60+, sub-18 e sub-15. Open é para todos. Masters 40+, 50+ e 60+ são por idade
+          mínima, sem limite máximo: você pode entrar em qualquer uma delas cuja idade mínima já alcançou, e você
+          escolhe. Sub-15 é para atletas de 13 e 14 anos, e sub-18 para atletas de 13 a 17 anos; Open continua aberto
+          a eles. Maior Onda Remada é aberta só a atletas de 18 anos ou mais. Você não pode mudar a data
           de nascimento. Um erro pode ser corrigido. A data não é publicada.
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Idade e responsável</h2>
+        <h3 className="font-serif text-2xl">Idade e responsável</h3>
         <p className="mt-3 leading-relaxed text-ink/80">Menores de 13 não criam conta. Nenhuma conta é guardada.</p>
         <p className="mt-3 leading-relaxed text-ink/80">
           De 13 a 17, você informa o e-mail de um pai, mãe ou responsável, diferente do seu. Enviamos um link para o
@@ -367,27 +381,27 @@ export function PtSurfers() {
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Maior Onda Remada</h2>
+        <h3 className="font-serif text-2xl">Maior Onda Remada</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           {BIG_WAVE_NOTE_PT} Uma conta mais nova não pode escolhê-la nem inscrever uma onda nela. Não há uma segunda
           modalidade de Maior Onda Remada.
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Nome e identidade</h2>
+        <h3 className="font-serif text-2xl">Nome e identidade</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           O apelido é o nome nos quadros. Um pseudônimo é permitido. Não pedimos nome civil. Não pedimos documento de
           identidade para criar a conta ou para inscrever uma onda. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31.
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Vereditos</h2>
+        <h3 className="font-serif text-2xl">Vereditos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           O veredito sai toda segunda às {clock}. Cada juiz coloca uma onda nova na própria lista. Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
         </p>
       </section>
       <section className="mt-10">
-        <h2 className="font-serif text-3xl">Recibos</h2>
+        <h3 className="font-serif text-2xl">Recibos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, a nota do juiz no
           momento do voto, o lugar da onda na lista de cada juiz e hashes que qualquer pessoa pode recalcular. O código muda a cada
@@ -396,7 +410,7 @@ export function PtSurfers() {
         </p>
       </section>
       <Nav />
-    </article>
+    </>
   );
 }
 
@@ -413,8 +427,9 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com quatro
-          divisões: Open e Masters 40+, masculina e feminina. {modality} Cada modalidade é a própria disputa semanal e
+          {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com seis
+          divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.{" "}
+          <DraftTag className="align-middle" /> {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
           dos 18 anos. Os dez melhores pontos semanais nessa modalidade decidem a temporada. Os campeões são
           coroados depois de {longDatePt(SEASON_ONE.endsOn)}.
@@ -467,6 +482,21 @@ export function PtRules() {
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
       </section>
+      {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfistas and Juízes pages moved here. */}
+      <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
+        <h2 className="font-serif text-3xl">
+          Surfistas <DraftTag className="align-middle" />
+        </h2>
+        <PtSurfers />
+        <SurferRights locale="pt" />
+      </section>
+      <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
+        <h2 className="font-serif text-3xl">
+          Juízes <DraftTag className="align-middle" />
+        </h2>
+        <PtJudges />
+        <JudgeRights locale="pt" />
+      </section>
       <Nav />
     </article>
   );
@@ -496,9 +526,8 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
           piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
-          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão é definida pela sua idade em{" "}
-          {longDatePt(SEASON_ONE.ageAsOf)}. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
-          mais para a Maior Onda Remada). Não há divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
+          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão segue a sua idade na data da onda, e você escolhe entre as divisões abertas à sua idade. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
+          mais para a Maior Onda Remada). Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, onde a onda ficou na lista de cada juiz e hashes que você
@@ -541,8 +570,9 @@ export function PtHowItWorks() {
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92]">A melhor onda vence.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
-            Um circuito independente e assíncrono de surfe. Sete títulos, quatro divisões, 28 campeões semanais, um
-            veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}
+            Um circuito independente e assíncrono de surfe. Sete títulos, seis divisões, masculinas e femininas, campeões semanais, um
+            veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}{" "}
+            <DraftTag className="align-middle" />
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/pt/ranking" className="bg-paper px-5 py-3 text-ocean">
@@ -584,7 +614,9 @@ export function PtHowItWorks() {
       </section>
       <section className="bg-foam">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-serif text-4xl">Sete títulos. Quatro divisões.</h2>
+          <h2 className="font-serif text-4xl">
+            Sete títulos. Seis divisões, masculinas e femininas. <DraftTag className="align-middle" />
+          </h2>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2">
             {THEMES.map((theme) => (
               <li key={theme.slug} className="border border-line bg-paper px-4 py-3">
@@ -594,9 +626,9 @@ export function PtHowItWorks() {
             ))}
           </ol>
           <ul className="mt-8 flex flex-wrap gap-2 text-sm">
-            {EDITIONS.map((edition) => (
-              <li key={edition.id} className="border border-line bg-paper px-3 py-1">
-                {edition.label}
+            {rankingDivisions("pt").map((division) => (
+              <li key={division.id} className="border border-line bg-paper px-3 py-1">
+                {division.label}
               </li>
             ))}
           </ul>

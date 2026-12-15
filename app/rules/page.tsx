@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
+import { DraftTag } from "@/components/DraftTag";
+import { JudgesGuide } from "@/components/JudgesGuide";
+import { JudgeRights, SurferRights } from "@/components/RulesRights";
+import { SurfersGuide } from "@/components/SurfersGuide";
 import { THEMES } from "@/lib/catalogue";
 import { UPLOAD_RULES } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
@@ -29,8 +33,9 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with four
-          divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each modality is its own weekly contest and
+          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with six
+          divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15.{" "}
+          <DraftTag className="align-middle" /> Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. Biggest Paddle-In Wave is open from age 18. Your ten best
           weekly points in that modality decide its season. Champions are crowned after {longDate(SEASON_ONE.endsOn)}.
@@ -95,6 +100,23 @@ export default function RulesPage() {
           the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
+      </section>
+
+      {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfers and Judges pages moved here. */}
+      <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
+        <h2 className="font-serif text-3xl">
+          Surfers <DraftTag className="align-middle" />
+        </h2>
+        <SurfersGuide />
+        <SurferRights locale="en" />
+      </section>
+
+      <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
+        <h2 className="font-serif text-3xl">
+          Judges <DraftTag className="align-middle" />
+        </h2>
+        <JudgesGuide />
+        <JudgeRights locale="en" />
       </section>
 
     </div>

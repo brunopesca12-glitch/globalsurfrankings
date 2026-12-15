@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DraftTag } from "@/components/DraftTag";
 import { THEMES } from "@/lib/catalogue";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
@@ -77,7 +78,9 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
       </p>
 
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Seven modalities, four divisions</h2>
+        <h2 className="font-serif text-3xl">
+          Seven modalities, six divisions, men&apos;s and women&apos;s <DraftTag className="align-middle" />
+        </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           Season One has seven modalities. Each one is its own championship, every week:
         </p>
@@ -89,7 +92,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
               </Link>
               {theme.slug === "biggest-paddle-in" ? (
                 <span>
-                  : the biggest paddled wave, paddle-in only, no tow-in, in all four
+                  : the biggest paddled wave, paddle-in only, no tow-in, in all its
                   divisions, only for surfers 18 or older.
                 </span>
               ) : null}
@@ -97,9 +100,12 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           ))}
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
-          There are four divisions in each modality, including Biggest Paddle-In Wave: Men&apos;s Open, Women&apos;s
-          Open, Men&apos;s Masters 40+, and Women&apos;s Masters 40+. Open is open from age 13 — that minimum is an
-          access rule, not a division — except Biggest Paddle-In Wave, which is 18+ only.
+          Each modality has six divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and
+          sub-15. Open is for everyone. Masters 40+, 50+ and 60+ are by minimum age, with no upper limit, and the
+          athlete may enter any of them whose minimum age they have reached, and chooses. Sub-15 is for athletes aged
+          13 and 14, and sub-18 for athletes aged 13 to 17; Open remains open to them. Your age on the date of the
+          wave governs. Biggest Paddle-In Wave is open only to athletes 18 or older, so sub-18 and sub-15 do not
+          apply there.
         </p>
       </section>
 

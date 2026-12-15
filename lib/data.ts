@@ -1,6 +1,6 @@
 import type { CategoryCode, Sex, VerificationTier } from "@prisma/client";
 import { DEMO_THEME_SLUG, SEASON_SLUGS } from "@/lib/catalogue";
-import { placedAthleteCount } from "@/lib/comparison";
+import { CURRENT_CATEGORY_CODES, placedAthleteCount } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
 import { submissionWeek } from "@/lib/iso-week";
 import { deriveLeaderboard } from "@/lib/leaderboard";
@@ -213,7 +213,7 @@ export async function getHashtagBoard(tag: string, category: CategoryCode, sex: 
 /** Only the seven Season One titles and the four current divisions are shown. */
 const CURRENT_ENTRY = {
   theme: { slug: { in: [...SEASON_SLUGS] } },
-  category: { in: ["OPEN", "MASTERS_40"] as CategoryCode[] },
+  category: { in: [...CURRENT_CATEGORY_CODES] as CategoryCode[] },
 };
 
 export async function listVideos() {

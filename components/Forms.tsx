@@ -6,6 +6,7 @@ import { login, register, type FormState } from "@/app/actions/auth";
 import { lightButton, lightField, lightLink } from "@/components/light-ui";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
+import { DraftTag } from "@/components/DraftTag";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
@@ -384,6 +385,10 @@ export type ThemeOption = {
   name: string;
   poolOnly: boolean;
   oceanOnly: boolean;
+  /** Divisions this athlete may choose for this modality (items 9, 9b, 9c). */
+  divisions?: { code: string; label: string }[];
+  /** Pre-selected division: the easiest one the athlete reaches (induction). */
+  induced?: string;
 };
 
 function DeclarationBox({ locale, minor }: { locale: Locale; minor: boolean }) {
@@ -427,6 +432,7 @@ export function EntryForm({
   locale = "en",
   minor = false,
   afterStepOne = null,
+  divisionChoice = false,
 }: {
   themes: ThemeOption[];
   usedSlugs: readonly string[];
@@ -438,6 +444,8 @@ export function EntryForm({
   /** Under 18. The Terms sentence is "I have read", and the guardian accepts. */
   minor?: boolean;
   afterStepOne?: ReactNode;
+  /** Show the division choice (items 9, 9b, 9c). */
+  divisionChoice?: boolean;
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -455,6 +463,9 @@ export function EntryForm({
   const uploadLimit = uploadCeiling(blobUpload);
   const [theme, setTheme] = useState(themes[0]?.slug ?? "");
   const selected = themes.find((item) => item.slug === theme);
+  // Induction (items 9, 9c): the first option, pre-selected, is the easiest division for the athlete.
+  const [division, setDivision] = useState(themes[0]?.induced ?? "");
+  const divisionOptions = selected?.divisions ?? [];
   const modalityUsed = usedSlugs.includes(theme);
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
   // A refused pool wave offers Pool Ride. The button switches the form and hides that refusal.
@@ -674,9 +685,39 @@ export function EntryForm({
             </option>
           ))}
         </select>
-        <span className="mt-1 block text-xs text-ink/60">
-          {locale === "pt" ? "Sua divisão é definida pela sua idade." : "Your division is set by your age."}
-        </span>
+        {divisionChoice ? null : (
+          <span className="mt-1 block text-xs text-ink/60">
+            {locale === "pt" ? "Sua divisão é definida pela sua idade." : "Your division is set by your age."}
+          </span>
+        )}
+      </label>
+      {divisionChoice && divisionOptions.length > 0 ? (
+        <label className="block text-sm" data-testid="entry-division">
+          {locale === "pt" ? "Divisão" : "Division"}
+          <select
+            className={field}
+            name="division"
+            required
+            value={divisionOptions.some((item) => item.code === division) ? division : (selected?.induced ?? divisionOptions[0]!.code)}
+            onChange={(event) => setDivision(event.target.value)}
+          >
+            {[...divisionOptions]
+              .sort((a, b) => Number(b.code === selected?.induced) - Number(a.code === selected?.induced))
+              .map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.label}
+                </option>
+              ))}
+          </select>
+          <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
+            <DraftTag />
+            {locale === "pt"
+              ? "Você escolhe a divisão, desde que tenha a idade da divisão no dia da onda. A primeira opção é a mais fácil para você."
+              : "You choose the division, as long as you meet its age rule on the day of the wave. The first option is the easiest one for you."}
+          </span>
+        </label>
+      ) : null}
+      <div className="text-sm">
         {theme === BIG_WAVE_SLUG ? (
           <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
         ) : null}
@@ -690,7 +731,7 @@ export function EntryForm({
             </span>
           </label>
         ) : null}
-      </label>
+      </div>
       <fieldset className="text-sm">
         <legend className="mb-2">{t.environment}</legend>
         <label className="mr-4">

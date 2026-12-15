@@ -8,10 +8,8 @@ import { SEASON_ONE } from "@/lib/seasons";
 const FOOTER_KEY = {
   "/waves": "videos",
   "/calendar": "calendar",
-  "/hashboards": "hashboards",
+  "/audit": "publicLog",
   "/sponsors": "sponsors",
-  "/surfers": "surfers",
-  "/judges": "judges",
   "/faq": "faq",
   "/about": "about",
   "/rules": "rules",

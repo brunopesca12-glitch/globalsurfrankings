@@ -5,11 +5,11 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AUDIENCE_LINKS, FOOTER_LINKS, HEADER_LINKS, controllerLabel, staticSitemapPaths } from "@/lib/public-site";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 import FaqPage from "@/app/faq/page";
-import JudgesPage from "@/app/judges/page";
+import { JudgesGuide as JudgesPage } from "@/components/JudgesGuide";
+import { SurfersGuide as SurfersPage } from "@/components/SurfersGuide";
 import PrivacyPage from "@/app/privacy/page";
 import RulesPage from "@/app/rules/page";
 import { SponsorsView as SponsorsPage } from "@/components/SponsorsView";
-import SurfersPage from "@/app/surfers/page";
 import TermsPage from "@/app/terms/page";
 import { Footer } from "@/components/Footer";
 import { HomeBoard } from "@/components/HomeBoard";
@@ -60,6 +60,7 @@ function expectPublic(page: string) {
 
 describe("public audience pages", () => {
   const sponsors = html(createElement(SponsorsPage));
+  // GD-86 item 4: the Surfers and Judges texts moved into /rules; the old routes redirect there.
   const surfers = html(createElement(SurfersPage));
   const judges = html(createElement(JudgesPage));
   const faq = html(createElement(FaqPage));
@@ -70,8 +71,12 @@ describe("public audience pages", () => {
 
   it("renders sponsors, surfers, judges, and the FAQ", () => {
     expect(sponsors).toContain("Sponsors");
-    expect(surfers).toContain("Surfers");
-    expect(judges).toContain("Judges");
+    // GD-86 item 4: the page titles "Surfers" and "Judges" are now the Rules section headings.
+    const rulesHtml = html(createElement(RulesPage));
+    expect(rulesHtml).toMatch(/Surfers <span[^>]*data-testid="draft-tag"/);
+    expect(rulesHtml).toMatch(/Judges <span[^>]*data-testid="draft-tag"/);
+    expect(surfers).toContain("How to enter");
+    expect(judges).toContain("Judging at GSR");
     expect(faq).toContain("FAQ");
     // Bruno 09/12 10:13: the sponsors page names Instagram once, inside the highlighted delivery line only.
     const delivery = sponsors.match(/<mark data-testid="sponsors-instagram"[\s\S]*?<\/mark>/)?.[0] ?? "";
@@ -116,7 +121,10 @@ describe("public audience pages", () => {
   it("tells a surfer how entry, age, identity, verdicts, and receipts work", () => {
     expect(surfers).toContain("raw, unpublished");
     expect(surfers).toContain("best 10");
-    expect(surfers).toContain(longDate(SEASON_ONE.ageAsOf));
+    // Art. 5 (legal file line 47): the athlete's age on the date of the wave governs; six divisions, men's and women's.
+    expect(surfers).toContain("Division age is your age on the date of the wave.");
+    expect(surfers).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
+    expect(surfers).not.toContain("Under 40 on that day is Open");
     expect(surfers).toContain("Ages 13 to 17");
     expect(surfers).toContain("Under 13");
     expect(surfers).toContain("pseudonym");
@@ -186,7 +194,8 @@ describe("public audience pages", () => {
     expect(judges).not.toContain("The operator filters");
     expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
     expect(judges).not.toMatch(/seat|slice/i);
-    expect(judges).toContain('href="/rules"');
+    // GD-86 item 4: the Judges text now sits inside /rules, so its "Also on GSR" links to /rules are gone.
+    expect(judges).toContain("Independence and conflicts of interest");
     expect(judges).not.toContain("before opening");
     expect(judges).not.toContain("How many judges");
     expect(judges).not.toMatch(/Chamber of Champions|Upper Chamber|Athletes' College|the published quorum|reconsideration/i);
@@ -202,7 +211,7 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
-    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/hashboards", "/judge", "/how-it-works"]);
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/#rankings", "/hashboards", "/judge", "/how-it-works"]);
     expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Sub-rankings", "Judge", "How It Works"]);
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain("t.submitWave");
@@ -215,13 +224,15 @@ describe("public audience pages", () => {
     expect(readFileSync("next.config.ts", "utf8")).not.toContain('"/judge"');
     expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
     expect(readFileSync("lib/locale-path.ts", "utf8")).toContain('"/lineup"');
-    for (const link of AUDIENCE_LINKS) {
+    // GD-86 items 2-4 (Bruno 13/12 11:00): Surfers and Judges left the footer; their texts are sections of /rules.
+    for (const link of AUDIENCE_LINKS.filter((item) => item.href !== "/surfers" && item.href !== "/judges")) {
       expect(HEADER_LINKS.map((item) => item.href)).not.toContain(link.href);
       expect(footer).toContain(`href="${link.href}"`);
       expect(FOOTER_LINKS.map((item) => item.href)).toContain(link.href);
       expect(staticSitemapPaths([])).toContain(link.href);
     }
-    for (const href of ["/waves", "/calendar", "/hashboards"]) {
+    // GD-86 item 3: Sub-rankings (/hashboards) left the footer; it stays in the top menu and the sitemap.
+    for (const href of ["/waves", "/calendar"]) {
       expect(footer).toContain(`href="${href}"`);
       expect(staticSitemapPaths([])).toContain(href);
     }

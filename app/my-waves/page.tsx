@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DraftTag } from "@/components/DraftTag";
 import { WavesPanel } from "@/components/owner/WavesPanel";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -53,6 +54,14 @@ export default async function MyEntriesPage() {
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16" data-testid="my-waves-page">
       <WavesPanel locale={locale} session={{ user: { id: session.user.id, role: session.user.role } }} athlete={athlete} envelopes={envelopes} />
+      {/* GD-86 item 1 (Bruno 13/12 11:00): My Waves shows the link to /verify, to check the vote receipt. */}
+      <p className="mt-8 text-sm">
+        <Link href="/verify" className="text-ocean" data-testid="my-waves-verify-link">
+          {locale === "pt" ? "Conferir o recibo do voto" : "Check the vote receipt"}
+        </Link>
+        {" "}
+        <DraftTag />
+      </p>
       <p className="mt-8 text-sm">
         <Link href={keepPtPath(athletePagePath(athlete.slug), locale)} className="text-ocean" data-testid="my-waves-profile-link">
           {locale === "pt" ? "Ver meu perfil público" : "See my public profile"}

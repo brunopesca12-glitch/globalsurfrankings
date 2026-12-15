@@ -301,7 +301,7 @@ describe("rules copy", () => {
     const en = "A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left.";
     const pt = "O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.";
     expect(readFileSync("app/rules/page.tsx", "utf8")).toContain(en);
-    expect(readFileSync("app/judges/page.tsx", "utf8")).toContain(en);
+    expect(readFileSync("components/JudgesGuide.tsx", "utf8")).toContain(en);
     expect(readFileSync("app/faq/page.tsx", "utf8")).toContain(en);
     const audience = readFileSync("components/pt/audience.tsx", "utf8");
     expect(audience.split(pt).length - 1).toBe(3);

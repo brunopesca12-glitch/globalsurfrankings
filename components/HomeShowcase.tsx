@@ -11,6 +11,8 @@ export const HOME_SHOWCASE_COPY = {
     howItWorks: "How GSR works",
     howJudging: "How judging works",
     soon: "Video coming soon",
+    sponsorSlot: "Sponsor video",
+    sponsorSlotNote: "Space reserved for the sponsor video",
     kicker: "How it works",
   },
   pt: {
@@ -19,6 +21,8 @@ export const HOME_SHOWCASE_COPY = {
     howItWorks: "Como a GSR funciona",
     howJudging: "Como funciona o julgamento",
     soon: "Vídeo em breve",
+    sponsorSlot: "Vídeo de patrocinador",
+    sponsorSlotNote: "Espaço reservado para o vídeo de patrocinador",
     kicker: "Como funciona",
   },
 } as const;
@@ -27,9 +31,43 @@ export const HOME_SHOWCASE_COPY = {
  * Home demo area. Replaces "Place a wave in the list" (22:53). Order: the judging showcase (the
  * didactic piece, 10:04), the long "how it works" video (10:05), then Caio's judging video (22:53).
  * Both videos are the unlisted YouTube embeds of the order of 12/12 (item 4); they replace the reserved spaces.
+ * Item 14 (Bruno 15/12 14:58): the two videos stay and a third space is reserved for the sponsor video,
+ * with a placeholder until Bruno delivers it.
  * Bruno 09/12 10:19: the whole region sits on the green bg-ocean block with white text and a small
  * text-sand kicker, like the opening of How It Works. Visual only.
  */
+/**
+ * Reserved third video space (item 14, Bruno 15/12 14:58). No video yet: a quiet placeholder, marked RASCUNHO.
+ */
+export function SponsorVideoSlot({
+  title,
+  note,
+  testId,
+  tone = "dark",
+}: {
+  title: string;
+  note: string;
+  testId: string;
+  /** "dark" on the green home block, "light" on white pages such as Sponsors. */
+  tone?: "dark" | "light";
+}) {
+  return (
+    <figure data-testid={testId} data-video-slot="placeholder" className="min-w-0">
+      <div
+        className={
+          "relative flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-[10px] border border-dashed p-4 text-center " +
+          (tone === "dark" ? "border-paper/40 bg-paper/5" : "border-[#9aa4aa] bg-[#f4f6f6]")
+        }
+      >
+        <DraftTag className="absolute left-3 top-3" />
+        <span className={"font-serif text-[22px] leading-tight md:text-[26px] " + (tone === "dark" ? "text-paper/90" : "text-[#0b0d0e]")}>{title}</span>
+        <span className={"text-[13px] " + (tone === "dark" ? "text-paper/70" : "text-[#59636a]")}>{note}</span>
+      </div>
+      <figcaption className={"mt-2 text-[13px] " + (tone === "dark" ? "text-paper/85" : "text-[#59636a]")}>{title}</figcaption>
+    </figure>
+  );
+}
+
 export function HomeShowcase({ locale }: { locale: Locale }) {
   const t = HOME_SHOWCASE_COPY[locale];
   return (
@@ -45,9 +83,10 @@ export function HomeShowcase({ locale }: { locale: Locale }) {
         </div>
         <JudgingShowcase locale={locale} tone="dark" />
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div data-testid="home-videos" className="grid gap-6 md:grid-cols-3">
         <YouTubeEmbed testId="home-video-how-it-works" id={HOME_VIDEOS.howItWorks} title={t.howItWorks} />
         <YouTubeEmbed testId="home-video-how-judging" id={HOME_VIDEOS.howJudging} title={t.howJudging} />
+        <SponsorVideoSlot title={t.sponsorSlot} note={t.sponsorSlotNote} testId="home-video-sponsor" />
       </div>
     </div>
   );

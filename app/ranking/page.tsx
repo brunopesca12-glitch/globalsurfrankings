@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { WaveClip } from "@/components/WaveClip";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
+import { annualTitle, modalityButtonLabel, overallAnnualTitle } from "@/lib/nomenclature";
 import { ExampleNote, EXAMPLE_STILLS, FilterChip } from "@/components/light-ui";
 import { THEMES } from "@/lib/catalogue";
 import { EDITIONS } from "@/lib/constitution";
@@ -18,8 +19,10 @@ import { editionLine } from "@/lib/panel";
 import { formatPoints } from "@/lib/format";
 import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { RankingColumn } from "@/components/RankingColumn";
+import { RankingsSection } from "@/components/RankingsSection";
 import { getAthleteByUser } from "@/lib/data";
 import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
+import { rankingDivisions, readRankingDivision } from "@/lib/ranking-divisions";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { weekSchedule } from "@/lib/week-close-copy";
 
@@ -60,12 +63,29 @@ export default async function RankingPage({
 }) {
   const [editions, locale, query] = await Promise.all([rankings(), getLocale(), searchParams]);
   const t = copy(locale);
-  const division = EDITIONS.some((item) => item.id === query.division) ? query.division! : EDITIONS[0]!.id;
-  const edition = EDITIONS.find((item) => item.id === division) ?? EDITIONS[0]!;
-  const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
+  const divisions = rankingDivisions(locale);
+  // Items 8, 9, 9b, 9c: every Season One division, men and women. Default Open men.
+  const chosenDivision = readRankingDivision(query.division, locale);
+  const division = chosenDivision.id;
+  const edition = chosenDivision;
+  const divisionName = chosenDivision.label;
   const world = worldRanking(editions, edition.category, edition.sex);
-  const worldName = locale === "pt" ? "Ranking Mundial da Temporada" : "Season World Ranking";
+  // Overall annual ranking title (Bruno 15/12 13:59): "Global Surfer of the Year". No Leaderboard Sponsor yet.
+  const worldName = overallAnnualTitle();
   if (!query.theme) {
+    // Item 8 (PACOTE_DEV_PENDENTE.md line 452): the rankings page is the same view as the Home Rankings section.
+    return (
+      <RankingsSection
+        locale={locale}
+        editions={editions}
+        division={division}
+        viewer={await viewerAthleteId()}
+        basePath={keepPtPath("/ranking", locale)}
+        heading="h1"
+      />
+    );
+  }
+  if (LEGACY_OVERVIEW) {
     return (
       <RankingOverview
         locale={locale}
@@ -107,14 +127,15 @@ export default async function RankingPage({
         </FilterChip>
         {THEMES.map((item) => (
           <FilterChip key={item.slug} href={href(item.slug, division)} on={item.slug === theme}>
-            {locale === "pt" ? item.namePt : item.name}
+            {/* Platform buttons: column 1, raw modality (Bruno 15/12 13:59, 14:08). */}
+            {modalityButtonLabel(item.slug, locale === "pt" ? item.namePt : item.name)}
           </FilterChip>
         ))}
       </div>
       <div className="flex gap-1 overflow-x-auto text-sm">
-        {EDITIONS.map((item) => {
+        {divisions.map((item) => {
           const on = item.id === division;
-          const label = shownEdition(editionLine(item.category, item.sex), locale);
+          const label = item.label;
           return (
             <FilterChip key={item.id} href={href(theme, item.id)} on={on}>
               <span className={on ? "" : "border-transparent"}>{label}</span>
@@ -240,6 +261,9 @@ async function viewerAthleteId(): Promise<string | null> {
  * three per row, top ten each, name and points only, the Season World Ranking always first and
  * highlighted. Each column links to its full ranking, where the clips and the envelope play.
  */
+/** Replaced by RankingsSection on /ranking (item 8, 15/12). Kept unrendered; only LEGACY_OVERVIEW would show it. */
+const LEGACY_OVERVIEW = false;
+
 async function RankingOverview({
   locale,
   editions,
@@ -264,7 +288,8 @@ async function RankingOverview({
     { slug: WORLD_BOARD, name: worldName, rows: worldRanking(editions, edition.category, edition.sex) },
     ...THEMES.map((theme) => ({
       slug: theme.slug,
-      name: locale === "pt" ? theme.namePt : theme.name,
+      // Opened annual ranking titles, column 3 (Bruno 15/12 13:59, 14:08). No Leaderboard Sponsor yet.
+      name: annualTitle(theme.slug) || (locale === "pt" ? theme.namePt : theme.name),
       rows: sorted(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values()),
     })),
   ];
@@ -345,7 +370,7 @@ async function RankingOverview({
                 href={`${base}?theme=${board.slug}&division=${edition.id}${cleanTag ? `&tag=${cleanTag}` : ""}`}
                 className="inline-flex min-h-11 items-center rounded-md border border-[#d9dde0] bg-white px-3 hover:border-[#3f6b00]"
               >
-                {board.name}
+                {modalityButtonLabel(board.slug, board.name)}
               </a>
             </li>
           ))}

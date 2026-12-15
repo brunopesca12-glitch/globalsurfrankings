@@ -12,7 +12,7 @@ import { entryInOpenJudgingWeek, judgingBounds, judgingWeek, sealWeekOpen } from
 import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
-import { eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
+import { CURRENT_CATEGORY_CODES, eventTitle, isCurrentModality, parseRankOrder, type RankCard } from "@/lib/comparison";
 import { watchFloorForEntries } from "@/lib/clip-duration";
 import { comparisonWatchAllows, entryIdFromWatchSrc, rankWatchBallotId, setWatchAllows, watchFloorRemainingMs, watchSecret, type WatchCookie } from "@/lib/judge-watch";
 import { eligibilityFor } from "@/lib/eligibility";
@@ -157,7 +157,7 @@ async function lockWeek(tx: Tx, userId: string, isoYear: number, isoWeekNumber: 
 
 const SUBMITTED_DRAW_WHERE: Pick<Prisma.EntryWhereInput, "status" | "category" | "theme"> = {
   status: "SUBMITTED",
-  category: { in: ["OPEN", "MASTERS_40"] },
+  category: { in: [...CURRENT_CATEGORY_CODES] },
   theme: { slug: { in: [...SEASON_SLUGS] } },
 };
 

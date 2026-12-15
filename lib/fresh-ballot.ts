@@ -1,5 +1,5 @@
 import { SEASON_SLUGS } from "@/lib/catalogue";
-import { eventTitle } from "@/lib/comparison";
+import { CURRENT_CATEGORY_CODES, eventTitle } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
 import { entryInOpenJudgingWeek, judgingWeek } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
@@ -61,7 +61,7 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
       status: "OPEN",
       entry: {
         status: { in: [...JUDGEABLE_ENTRY_STATUSES] },
-        category: { in: ["OPEN", "MASTERS_40"] },
+        category: { in: [...CURRENT_CATEGORY_CODES] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
     },
@@ -103,7 +103,7 @@ export async function openFreshComparison(email: string): Promise<FreshBallotRes
     where: {
       seasonId: ctx.seasonId,
       status: { in: [...JUDGEABLE_ENTRY_STATUSES] },
-      category: { in: ["OPEN", "MASTERS_40"] },
+      category: { in: [...CURRENT_CATEGORY_CODES] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
     },
     select: {

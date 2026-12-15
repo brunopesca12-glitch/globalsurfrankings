@@ -1,0 +1,202 @@
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { HomeShowcase } from "@/components/HomeShowcase";
+import { SponsorsView } from "@/components/SponsorsView";
+import { PtSponsors } from "@/components/pt/Pages";
+import { TendersView } from "@/components/TendersView";
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { ART5_EN, ART5_TITLE, ART32_EN, ART32_TITLE, ART33_PRICE_FLOOR_EN, TITLE6_INTRO_EN } from "@/lib/constitution-text";
+import { hasPortuguesePage } from "@/lib/locale-path";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { ...props, href }, children),
+}));
+vi.mock("next/image", () => ({ default: (props: { src: string; alt: string }) => createElement("img", { src: props.src, alt: props.alt }) }));
+
+const text = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+
+describe("GD-86 part D: home videos (12/12 15:16 embeds, item 14 Bruno 15/12 14:58)", () => {
+  for (const locale of ["en", "pt"] as const) {
+    it("shows three video slots on the " + locale + " home: two YouTube embeds and one reserved sponsor slot", () => {
+      const html = renderToStaticMarkup(createElement(HomeShowcase, { locale }));
+      const block = html.slice(html.indexOf('data-testid="home-videos"'));
+      expect(block).not.toBe("");
+      expect(block.match(/data-video-embed="youtube"/g)).toHaveLength(2);
+      expect(block.match(/data-video-slot="placeholder"/g)).toHaveLength(1);
+      expect(block).toContain("youtube-nocookie.com/embed/usqp0f6_xaw");
+      expect(block).toContain("youtube-nocookie.com/embed/zHsmimI_Dp0");
+      const sponsor = block.slice(block.indexOf('data-testid="home-video-sponsor"'));
+      expect(sponsor).toContain('data-video-slot="placeholder"');
+      expect(sponsor).not.toContain("<iframe");
+      expect(sponsor).not.toContain("<video");
+      expect(block.indexOf("zHsmimI_Dp0")).toBeLessThan(block.indexOf('data-testid="home-video-sponsor"'));
+    });
+  }
+});
+
+describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
+  const en = renderToStaticMarkup(createElement(SponsorsView, { samples: [] }));
+  const pt = renderToStaticMarkup(createElement(PtSponsors, { samples: [] }));
+
+  it("uses the invented brand names, one per seat", () => {
+    for (const html of [en, pt]) {
+      const seat = (id: string, next?: string) => html.slice(html.indexOf("sponsor-seat-" + id), next ? html.indexOf("sponsor-seat-" + next) : html.indexOf("sponsors-nomenclature"));
+      expect(seat("founding", "modality")).toContain("VALTORA");
+      expect(seat("modality", "subranking")).toContain("ondara");
+      expect(seat("subranking")).toContain("HALDEN OPTICS");
+      expect(html).not.toContain("{your brand}");
+      expect(html).not.toContain("{founding presenter company}");
+    }
+  });
+
+  it("makes Founding and Modality look like different seats, and drops the big yellow from the cards", () => {
+    const founding = en.slice(en.indexOf('data-testid="sponsor-seat-founding"'), en.indexOf('data-testid="sponsor-seat-modality"'));
+    const modality = en.slice(en.indexOf('data-testid="sponsor-seat-modality"'), en.indexOf('data-testid="sponsor-seat-subranking"'));
+    const cls = (s: string) => s.match(/^[^>]*class="([^"]+)"/)?.[1];
+    expect(cls(founding)).not.toBe(cls(modality));
+    const seats = en.slice(en.indexOf('data-testid="sponsor-seat-founding"'), en.indexOf('data-testid="sponsors-nomenclature"'));
+    expect(seats).not.toContain("#ffe94d");
+    expect(seats).not.toContain("#c8ff3d");
+    // Founding sits on the back cover as a discreet subtitle; Modality begins the cover name.
+    expect(founding).toContain('data-testid="sponsor-frame-founding-back"');
+    expect(founding).not.toContain('data-testid="sponsor-frame-modality-cover"');
+    expect(modality).toContain('data-testid="sponsor-frame-modality-cover"');
+  });
+
+  it("shows where the sub-ranking sponsor appears: surface and extra card of up to 1.5 s after the back cover", () => {
+    const sub = en.slice(en.indexOf('data-testid="sponsor-seat-subranking"'), en.indexOf('data-testid="sponsors-nomenclature"'));
+    expect(sub).toContain('data-testid="sponsor-frame-subranking-surface"');
+    expect(sub).toContain('data-testid="sponsor-frame-subranking-card"');
+    expect(sub).toContain("Extra card · up to 1.5 s, after the back cover");
+  });
+
+  it("makes the three-column nomenclature clear", () => {
+    const table = text(en.slice(en.indexOf('data-testid="sponsors-nomenclature"'), en.indexOf('data-testid="subranking-leaderboard-rule"')));
+    for (const name of ["Tube", "Aerial", "Paddle-In", "Small-Wave", "Frontside", "Backside", "Pool"]) expect(table).toContain(name);
+    for (const name of [
+      "Tube of the Week",
+      "Aerial of the Week",
+      "Big Wave of the Week",
+      "Small-Wave Ride of the Week",
+      "Frontside Line of the Week",
+      "Backside Line of the Week",
+      "Wave Pool Ride of the Week",
+    ])
+      expect(table).toContain(name);
+    for (const name of [
+      "Tube Rider of the Year",
+      "Aerialist of the Year",
+      "Paddle-In Champion of the Year",
+      "Small-Wave Surfer of the Year",
+      "Frontside Surfer of the Year",
+      "Backside Surfer of the Year",
+      "Pool Rider of the Year",
+      "Global Surfer of the Year presented by [Leaderboard Sponsor]",
+    ])
+      expect(table).toContain(name);
+    expect(table).toContain("[Modality Sponsor]");
+  });
+
+  it("states the sub-ranking leaderboard rule with Bruno's example, and links to /tenders", () => {
+    for (const [html, href] of [
+      [en, "/tenders"],
+      [pt, "/pt/tenders"],
+    ] as const) {
+      const rule = text(html.slice(html.indexOf('data-testid="subranking-leaderboard-rule"')));
+      expect(rule).toContain("Rolex São Paulo Surf Club Ranking");
+      expect(html).toContain('data-testid="sponsors-tenders-link"');
+      expect(html).toContain('href="' + href + '"');
+    }
+  });
+
+  it("reserves the sponsor video space on Sponsors, with no video", () => {
+    for (const html of [en, pt]) {
+      const slot = html.slice(html.indexOf('data-testid="sponsors-video-slot"'));
+      expect(slot.startsWith('data-testid="sponsors-video-slot" data-video-slot="placeholder"')).toBe(true);
+      expect(html).not.toContain("<video");
+      expect(html.indexOf('data-testid="sponsors-video-slot"')).toBeLessThan(html.indexOf("sponsor-seat-founding"));
+    }
+  });
+});
+
+describe("GD-86 part D: /tenders (item 13)", () => {
+  it("renders in EN and PT, quotes the Art. 33 floor and the Title 6 seats sentence, and shows no numeric price", () => {
+    for (const locale of ["en", "pt"] as const) {
+      const html = renderToStaticMarkup(createElement(TendersView, { locale }));
+      const plain = text(html);
+      expect(plain).toContain(ART33_PRICE_FLOOR_EN);
+      expect(plain).toContain(TITLE6_INTRO_EN);
+      expect(plain).toContain("Rolex São Paulo Surf Club Ranking");
+      expect(plain).not.toMatch(/[$€£R]\$\s*\d|\d[\d.,]*\s*(USD|BRL|EUR|dollars|reais|dólares)|\bUS\$|R\$/i);
+      // Article and date references carry digits; no price does.
+      expect(plain.replace(/Art\. \d+|Title \d+|Título \d+|\d\.\d ?s|\d\.\d+ ?s|15\/12 14:33/g, "")).not.toMatch(/\d/);
+    }
+    expect(hasPortuguesePage("/tenders")).toBe(true);
+    expect(readFileSync("app/pt/tenders/page.tsx", "utf8")).toContain('locale="pt"');
+  });
+});
+
+describe("GD-86 part D: Constitution Art. 32 (Bruno 15/12 15:00)", () => {
+  const copy = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md", "utf8").split("\n");
+  const plain = (line: string) => line.replace(/\*\*/g, "").trim();
+
+  it("product Art. 32 equals official file line 253, and the title equals line 251", () => {
+    expect(copy[252]!.startsWith("A wave's envelope carries")).toBe(true);
+    expect(ART32_EN).toBe(plain(copy[252]!));
+    expect(ART32_TITLE).toBe(plain(copy[250]!).replace(/^### /, ""));
+    expect(ART32_EN).toContain("the sub-ranking card (≤1.5s, after the back cover");
+    expect(ART32_EN).not.toContain("vignette");
+  });
+
+  it("Art. 33 floor and Title 6 intro are literal slices of the official copy", () => {
+    expect(plain(copy[256]!)).toContain(ART33_PRICE_FLOOR_EN);
+    expect(ART33_PRICE_FLOOR_EN.startsWith("Dynamic price floor")).toBe(true);
+    expect(TITLE6_INTRO_EN).toBe(plain(copy[248]!));
+  });
+
+  it("Art. 7 floor of 13 stays in the official copy", () => {
+    expect(copy[60]).toBe("§1 Minimum age: 13 full years. No account is opened for anyone under 13.");
+  });
+});
+
+describe("GD-86 part D: Constitution Art. 5 (correction 15/12 15:19, Bruno t872u) and Art. 32, against the official text", () => {
+  const copy = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md", "utf8").split("\n");
+  const plain = (line: string) => line.replace(/\*\*/g, "").trim();
+
+  it("product EN Art. 5 equals official file line 47, and the title equals line 45", () => {
+    expect(copy[46]!.startsWith("For Season 1 there are, per modality, these divisions")).toBe(true);
+    expect(ART5_EN).toBe(plain(copy[46]!));
+    expect(ART5_TITLE).toBe(plain(copy[44]!).replace(/^### /, ""));
+    expect(ART5_EN).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
+  });
+
+  it("product EN Art. 32 equals official file line 253", () => {
+    expect(ART32_EN).toBe(plain(copy[252]!));
+  });
+
+  it("the old four-division Art. 5 text is gone from the repo's English Constitution copy and text constants", () => {
+    const stale = /there are four divisions per modality|Further divisions will be added from Season 2/;
+    expect(copy.join("\n")).not.toMatch(stale);
+    expect([ART5_EN, ART32_EN, ART33_PRICE_FLOOR_EN, TITLE6_INTRO_EN].join("\n")).not.toMatch(stale);
+    const sources: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(ts|tsx)$/.test(name)) sources.push(path);
+      }
+    };
+    for (const dir of ["app", "components", "lib"]) walk(dir);
+    expect(sources.filter((path) => stale.test(readFileSync(path, "utf8")))).toEqual([]);
+  });
+});

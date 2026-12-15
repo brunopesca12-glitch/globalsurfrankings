@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomeBoard } from "@/components/HomeBoard";
 import { HomeShowcase } from "@/components/HomeShowcase";
+import { RankingsSection } from "@/components/RankingsSection";
 import { auth } from "@/lib/auth";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { languageAlternates } from "@/lib/alternates";
@@ -20,9 +21,13 @@ async function rankings(): Promise<Map<string, Map<string, RankingRow>>> {
   }
 }
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ division?: string }>;
+}) {
   const session = await auth().catch(() => null);
-  const editions = await rankings();
+  const [editions, query] = await Promise.all([rankings(), searchParams ?? Promise.resolve({} as { division?: string })]);
 
   return (
     <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -30,6 +35,8 @@ export default async function HomePage() {
       <section id="list" data-testid="home-green" className="scroll-mt-24 bg-ocean text-paper">
         <HomeShowcase locale="en" />
       </section>
+      {/* Item 8 (PACOTE_DEV_PENDENTE.md line 452): scrolling down, after the videos, the Rankings section. */}
+      <RankingsSection locale="en" editions={editions} division={query.division} basePath="/" />
     </div>
   );
 }
