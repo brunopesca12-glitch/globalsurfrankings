@@ -1,5 +1,6 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
 import { DraftTag } from "@/components/DraftTag";
+import { OfficialConstitution } from "@/components/OfficialConstitution";
 import { JudgeRights, SurferRights } from "@/components/RulesRights";
 import { ART16_PT } from "@/lib/art16";
 import Link from "next/link";
@@ -494,6 +495,7 @@ export function PtRules() {
         <PtJudges />
         <JudgeRights locale="pt" />
       </section>
+      <OfficialConstitution notice />
       <Nav />
     </article>
   );
