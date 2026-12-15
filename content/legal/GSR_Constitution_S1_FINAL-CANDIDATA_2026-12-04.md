@@ -44,7 +44,7 @@ Seven modalities, each a world championship of its own, with its ranking, annual
 
 ### Art. 5 The divisions.
 
-For Season 1 there are four divisions per modality: **Open men, Open women, Masters 40+ men and Masters 40+ women**. Further divisions will be added from Season 2. The athlete's age on the date of the wave governs.
+For Season 1 there are, per modality, these divisions, each for men and for women: **Open, Masters 40+, 50+, 60+, sub-18 and sub-15**. **Open** is for everyone. **Masters 40+**, **50+** and **60+** are by minimum age, with no upper limit: 40+ is open to any athlete aged 40 or older, 50+ to any athlete aged 50 or older, and 60+ to any athlete aged 60 or older. An athlete may enter any of these divisions whose minimum age they have reached, and chooses. On submission, the platform offers first the easiest of them: the division with the highest minimum age the athlete has reached. **Sub-18** is for athletes under 18, and **sub-15** for athletes under 15. No account is opened for anyone under 13 (Art. 7), so sub-15 is for athletes aged 13 and 14, and sub-18 for athletes aged 13 to 17. Open remains open to them. **Sub-12** is promised for year two and is not a Season 1 division. The athlete's age on the date of the wave governs.
 
 ### Art. 6 The integral and the sub-rankings.
 

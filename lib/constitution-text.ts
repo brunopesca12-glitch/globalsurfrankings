@@ -2,10 +2,17 @@
  * Constitution S1 candidate of 04/12, literal extracts (markdown markers removed: the "### " heading prefix and bold).
  * Source copy committed at content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md.
  * Art. 32 is the rewrite authorised by Bruno on 15/12 15:00 ("Reescreve o artigo de acordo com o que eu te passei agora.").
- * Do not edit these strings by hand: tests/gd86-d-constitution.test.ts checks them against the committed copy.
+ * Art. 5 is the correction of 15/12 15:19 (Bruno, chat t872u; DIARIO_DE_DECISOES.md line 290).
+ * Do not edit these strings by hand: tests/gd86-d.test.ts checks them against the committed copy.
  */
 
 export const CONSTITUTION_COPY_PATH = "content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md";
+
+/** Official file line 45. */
+export const ART5_TITLE = "Art. 5 The divisions.";
+
+/** Official file line 47, Art. 5 (correction of 15/12 15:19). */
+export const ART5_EN = "For Season 1 there are, per modality, these divisions, each for men and for women: Open, Masters 40+, 50+, 60+, sub-18 and sub-15. Open is for everyone. Masters 40+, 50+ and 60+ are by minimum age, with no upper limit: 40+ is open to any athlete aged 40 or older, 50+ to any athlete aged 50 or older, and 60+ to any athlete aged 60 or older. An athlete may enter any of these divisions whose minimum age they have reached, and chooses. On submission, the platform offers first the easiest of them: the division with the highest minimum age the athlete has reached. Sub-18 is for athletes under 18, and sub-15 for athletes under 15. No account is opened for anyone under 13 (Art. 7), so sub-15 is for athletes aged 13 and 14, and sub-18 for athletes aged 13 to 17. Open remains open to them. Sub-12 is promised for year two and is not a Season 1 division. The athlete's age on the date of the wave governs.";
 
 /** Official file line 251. */
 export const ART32_TITLE = "Art. 32 The envelope is sacred. ◆";

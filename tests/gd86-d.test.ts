@@ -6,7 +6,9 @@ import { HomeShowcase } from "@/components/HomeShowcase";
 import { SponsorsView } from "@/components/SponsorsView";
 import { PtSponsors } from "@/components/pt/Pages";
 import { TendersView } from "@/components/TendersView";
-import { ART32_EN, ART32_TITLE, ART33_PRICE_FLOOR_EN, TITLE6_INTRO_EN } from "@/lib/constitution-text";
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { ART5_EN, ART5_TITLE, ART32_EN, ART32_TITLE, ART33_PRICE_FLOOR_EN, TITLE6_INTRO_EN } from "@/lib/constitution-text";
 import { hasPortuguesePage } from "@/lib/locale-path";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -163,5 +165,37 @@ describe("GD-86 part D: Constitution Art. 32 (Bruno 15/12 15:00)", () => {
 
   it("Art. 7 floor of 13 stays in the official copy", () => {
     expect(copy[60]).toBe("§1 Minimum age: 13 full years. No account is opened for anyone under 13.");
+  });
+});
+
+describe("GD-86 part D: Constitution Art. 5 (correction 15/12 15:19, Bruno t872u) and Art. 32, against the official text", () => {
+  const copy = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md", "utf8").split("\n");
+  const plain = (line: string) => line.replace(/\*\*/g, "").trim();
+
+  it("product EN Art. 5 equals official file line 47, and the title equals line 45", () => {
+    expect(copy[46]!.startsWith("For Season 1 there are, per modality, these divisions")).toBe(true);
+    expect(ART5_EN).toBe(plain(copy[46]!));
+    expect(ART5_TITLE).toBe(plain(copy[44]!).replace(/^### /, ""));
+    expect(ART5_EN).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
+  });
+
+  it("product EN Art. 32 equals official file line 253", () => {
+    expect(ART32_EN).toBe(plain(copy[252]!));
+  });
+
+  it("the old four-division Art. 5 text is gone from the repo's English Constitution copy and text constants", () => {
+    const stale = /there are four divisions per modality|Further divisions will be added from Season 2/;
+    expect(copy.join("\n")).not.toMatch(stale);
+    expect([ART5_EN, ART32_EN, ART33_PRICE_FLOOR_EN, TITLE6_INTRO_EN].join("\n")).not.toMatch(stale);
+    const sources: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(ts|tsx)$/.test(name)) sources.push(path);
+      }
+    };
+    for (const dir of ["app", "components", "lib"]) walk(dir);
+    expect(sources.filter((path) => stale.test(readFileSync(path, "utf8")))).toEqual([]);
   });
 });
