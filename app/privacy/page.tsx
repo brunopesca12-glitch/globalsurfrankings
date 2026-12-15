@@ -71,7 +71,7 @@ export default function PrivacyPage() {
           </li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>
-            The unpublished-wave statement you tick. If you are 18 or older, the terms version and the time of your
+            The submission declaration you tick: that you are the surfer, that you hold the rights to the footage, and that the wave was ridden during the current season. If you are 18 or older, the terms version and the time of your
             acceptance, on the account and on the entry, at signup and at each entry, and the time and version of the
             license your two video ticks grant. If you are 13 to 17, acceptance and the video license belong to the
             guardian. That license covers judging and ranking only, not public display or promotion. The guardian
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
             entry. We do not store a license, a terms acceptance, or a terms version on your account.
           </li>
           <li>Judging ballots: which waves you inserted into your list and the order you saved. {ART16_EN}</li>
-          <li>Reports that a wave was already published, and notes on that review.</li>
+          <li>Reports that a wave is not from the current season, and notes on that review.</li>
           <li>When a judge opens a minor&apos;s video, the judge&apos;s account, the entry, and the time.</li>
         </ul>
         <p>
@@ -92,10 +92,10 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Why</h2>
         <p>
-          We use this data to run the account, assign the division, accept or refuse an entry, detect duplicate or
-          already published footage, run peer judging, publish places and season points, and secure the site. The legal bases are the contract (providing the circuit you
+          We use this data to run the account, assign the division, accept or refuse an entry, detect a duplicate of a wave already in GSR or
+          footage that is not from the current season, run peer judging, publish places and season points, and secure the site. The legal bases are the contract (providing the circuit you
           signed up for), legitimate interests (integrity of the rankings, security, and abuse reports), and consent
-          where we ask for it, including the terms tick and the unpublished-wave statement.
+          where we ask for it, including the terms tick and the submission declaration.
         </p>
         <p>
           Date of birth is used for the age check and the division. It is not shown on a public page.{" "}

@@ -204,7 +204,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
             <Link href={keepPtPath("/sign-in", locale)} className="text-ocean">
               {t.signIn}
             </Link>{" "}
-            {locale === "pt" ? "para avisar de uma onda que já foi publicada." : "to report a wave that was already posted."}
+            {locale === "pt" ? "para avisar de uma onda que não é da temporada corrente." : "to report a wave that is not from the current season."}
           </p>
         )}
       </div>

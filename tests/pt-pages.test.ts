@@ -117,7 +117,8 @@ describe("Portuguese public pages", () => {
     expect(pages[4].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`${ties} A tela não mostra o surfista.`);
     expect(pages[7].replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(`Você coloca cada onda nova na sua lista. ${ties} A tela não mostra o surfista.`);
     expect(pages[4].replace(/\s+/g, " ")).toContain("inclusive Pool Ride");
-    expect(pages[4].replace(/\s+/g, " ")).toContain("filmagem original, não publicada e da temporada corrente");
+    expect(pages[4].replace(/\s+/g, " ")).toContain("filmagem original e da temporada corrente");
+    expect(pages[4]).not.toContain("não publicada");
     expect(pages[4]).toContain("banimento de um ano");
     expect(pages[4]).not.toMatch(/Wave Pool|banimento permanente|pré-temporada|preseason|pre-season/i);
     expect(pages[7]).toContain("Pool Ride é uma modalidade");

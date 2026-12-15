@@ -105,7 +105,8 @@ describe("GD-86 items 4 and 7: Rules sections Surfers and Judges", () => {
   it("EN Rules has the Surfers and Judges sections with the moved texts", () => {
     expect(en).toContain('id="surfers"');
     expect(en).toContain('id="judges"');
-    expect(en).toContain("One raw, unpublished wave.");
+    expect(en).toContain("One raw wave.");
+    expect(en).not.toContain("unpublished");
     expect(en).toContain("Age and a guardian");
     expect(en).toContain("Independence and conflicts of interest");
     expect(en).toContain("What a GSR judge does");
@@ -114,7 +115,8 @@ describe("GD-86 items 4 and 7: Rules sections Surfers and Judges", () => {
   it("PT Rules has the Surfistas and Juízes sections with the moved texts", () => {
     expect(pt).toContain('id="surfers"');
     expect(pt).toContain('id="judges"');
-    expect(pt).toContain("Uma onda crua, não publicada.");
+    expect(pt).toContain("Uma onda crua.");
+    expect(pt).not.toContain("não publicada");
     expect(pt).toContain("Idade e responsável");
     expect(pt).toContain("Independência e conflitos de interesse");
   });

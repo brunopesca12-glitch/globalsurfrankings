@@ -150,18 +150,18 @@ describe("GD-86 part D: Constitution Art. 32 (Bruno 15/12 15:00)", () => {
   const copy = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md", "utf8").split("\n");
   const plain = (line: string) => line.replace(/\*\*/g, "").trim();
 
-  it("product Art. 32 equals official file line 253, and the title equals line 251", () => {
-    expect(copy[252]!.startsWith("A wave's envelope carries")).toBe(true);
-    expect(ART32_EN).toBe(plain(copy[252]!));
-    expect(ART32_TITLE).toBe(plain(copy[250]!).replace(/^### /, ""));
+  it("product Art. 32 equals official file line 258, and the title equals line 256", () => {
+    expect(copy[257]!.startsWith("A wave's envelope carries")).toBe(true);
+    expect(ART32_EN).toBe(plain(copy[257]!));
+    expect(ART32_TITLE).toBe(plain(copy[255]!).replace(/^### /, ""));
     expect(ART32_EN).toContain("the sub-ranking card (≤1.5s, after the back cover");
     expect(ART32_EN).not.toContain("vignette");
   });
 
   it("Art. 33 floor and Title 6 intro are literal slices of the official copy", () => {
-    expect(plain(copy[256]!)).toContain(ART33_PRICE_FLOOR_EN);
+    expect(plain(copy[261]!)).toContain(ART33_PRICE_FLOOR_EN);
     expect(ART33_PRICE_FLOOR_EN.startsWith("Dynamic price floor")).toBe(true);
-    expect(TITLE6_INTRO_EN).toBe(plain(copy[248]!));
+    expect(TITLE6_INTRO_EN).toBe(plain(copy[253]!));
   });
 
   it("Art. 7 floor of 13 stays in the official copy", () => {
@@ -180,8 +180,8 @@ describe("GD-86 part D: Constitution Art. 5 (correction 15/12 15:19, Bruno t872u
     expect(ART5_EN).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
   });
 
-  it("product EN Art. 32 equals official file line 253", () => {
-    expect(ART32_EN).toBe(plain(copy[252]!));
+  it("product EN Art. 32 equals official file line 258", () => {
+    expect(ART32_EN).toBe(plain(copy[257]!));
   });
 
   it("the old four-division Art. 5 text is gone from the repo's English Constitution copy and text constants", () => {

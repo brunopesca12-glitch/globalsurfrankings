@@ -236,7 +236,7 @@ export function PtPrivacy() {
           </li>
           <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de quadros amostrados.</li>
           <li>
-            A declaração de onda não publicada que você marca. Se você tem 18 anos ou mais, a versão dos termos e a
+            A declaração de envio que você marca: que você é o surfista, que tem os direitos sobre as imagens e que a onda foi surfada na temporada corrente. Se você tem 18 anos ou mais, a versão dos termos e a
             hora do seu aceite, na conta e no envio, no cadastro e em cada envio, e a hora e a versão da licença que as
             duas marcas do vídeo concedem. Se você tem de 13 a 17, o aceite e a licença do vídeo pertencem ao
             responsável. Essa licença cobre só o julgamento e o ranking, não a exibição pública nem a promoção. O
@@ -246,7 +246,7 @@ export function PtPrivacy() {
             conta.
           </li>
           <li>Cédulas de julgamento: quais ondas você colocou na lista e a ordem que guardou. {ART16_PT}</li>
-          <li>Denúncias de que uma onda já foi publicada, e notas dessa análise.</li>
+          <li>Denúncias de que uma onda não é da temporada corrente, e notas dessa análise.</li>
           <li>Quando um juiz abre o vídeo de um menor, a conta do juiz, o envio e a hora.</li>
         </ul>
         <p>
@@ -259,10 +259,10 @@ export function PtPrivacy() {
         <h2 className="font-serif text-3xl text-ink">Por quê</h2>
         <p>
           Usamos esses dados para operar a conta, atribuir a divisão, aceitar ou recusar um envio, detectar filmagem
-          duplicada ou já publicada, conduzir o julgamento entre pares, publicar lugares e pontos da temporada, e
+          duplicada ou que não é da temporada corrente, conduzir o julgamento entre pares, publicar lugares e pontos da temporada, e
           proteger o site. As bases legais são o contrato (prestar o circuito em que você se inscreveu), o legítimo
           interesse (integridade dos rankings, segurança e denúncias de abuso) e o consentimento quando o pedimos,
-          inclusive a marcação dos termos e a declaração de onda não publicada.
+          inclusive a marcação dos termos e a declaração de envio.
         </p>
         <p>
           A data de nascimento é usada para a verificação de idade e para a divisão. Ela não aparece em página pública.{" "}

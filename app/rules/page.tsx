@@ -53,7 +53,7 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. Enter a wave that has never been posted on any social network or platform. One wave per week in each
+          The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. One wave per week in each
           modality, including Pool Ride. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
           shape: a Pool Ride entry belongs in Pool Ride, an ocean wave does not, a frontside line
@@ -61,8 +61,8 @@ export default function RulesPage() {
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
           wave by surfers who are 18 or older, and a small-wave performance stays small. Every wave is accepted and
           goes to human review. An automatic check of frames from the file will be turned on later. If that check is
-          not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that was already published. Uploads must be original, unpublished,
-          current-season footage. Reposting an old or already published wave leads to a one-year ban.
+          not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that is not from the current season. Uploads must be original,
+          current-season footage. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.en}</p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.bystanders.en}</p>
@@ -84,8 +84,8 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">How to contest a result</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>The Monday verdict stands on the places the judges saved. You cannot appeal a place because you disagree with where a wave sits in a judge&apos;s list. That decision stands.</p>
-          <p>What you can raise is an integrity issue: a wave that was already published, edited, generated, or entered without the right to enter it, or more than one account for the same person.</p>
-          <p>Anyone signed in can report a wave that was already published, from the wave&apos;s page or from the judge&apos;s list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. Suspension is preventive. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A penalty without a record is not valid.</p>
+          <p>What you can raise is an integrity issue: a wave from a previous season, a wave edited, sped up, generated or altered, or entered without the right to enter it, or more than one account for the same person.</p>
+          <p>Anyone signed in can report a wave that is not from the current season, from the wave&apos;s page or from the judge&apos;s list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. Suspension is preventive. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A penalty without a record is not valid.</p>
           <p>A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven.</p>
         </div>
       </section>
@@ -93,9 +93,8 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Event points are 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 for 1st through 10th. From 11th
-          through the top 20% of the field each wave scores 25, and every wave below that scores 5. In a field of 50
-          waves or fewer, 1st through 10th keep the table and every place from 11th scores 5. Weekly points are
+          Event points are 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 / 37 / 32 / 27 / 23 / 20 / 17 / 15 / 13 / 11 / 9 / 8 / 7 for 1st through 22nd. From 23rd
+          onward each wave scores 5. In a field of 400 waves, 11th scores 37, 22nd scores 7, and 23rd through 400th score 5. Weekly points are
           that modality&apos;s points for
           the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.

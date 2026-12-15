@@ -1,5 +1,4 @@
-import { CUTOFF_BAND_POINTS, PARTICIPATION_POINTS, PLACEMENT_POINTS } from "@/lib/constitution";
-import { chamberCutoff } from "@/lib/tribunal";
+import { PARTICIPATION_POINTS, PLACEMENT_POINTS } from "@/lib/constitution";
 
 export function roundPoints(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -7,10 +6,10 @@ export function roundPoints(value: number): number {
 
 /**
  * Art. 19 weekly points.
- * 1st through 10th keep the table. 11th through the 20% cutoff scores 25.
- * Every place below that cutoff scores 5. The cutoff is `chamberCutoff`:
- * `ceil(0.2 × entrants)`, at least one when anyone entered. Art. 19's only
- * worked example is a field of 400, where 20% is exactly 80th.
+ * 1st through 22nd keep the table. 23rd onward scores 5.
+ * The 20% field cutoff does not apply to points. It remains the prize rule in Art. 29.
+ * Art. 19's worked example is a field of 400: 11th scores 37, 22nd scores 7,
+ * and 23rd through 400th score 5.
  */
 export function placementPoints(place: number, entrants: number): number {
   if (!Number.isInteger(place) || !Number.isInteger(entrants)) {
@@ -21,7 +20,6 @@ export function placementPoints(place: number, entrants: number): number {
   }
   if (place < 1 || place > entrants) return 0;
   if (place <= PLACEMENT_POINTS.length) return PLACEMENT_POINTS[place - 1]!;
-  if (place <= chamberCutoff(entrants)) return CUTOFF_BAND_POINTS;
   return PARTICIPATION_POINTS;
 }
 

@@ -62,11 +62,32 @@ export const CLUB_SERVICE_FEE_BPS = 2_000;
 
 /** Art. 19. 1st place on a weekly board. The table is not scaled by field size. */
 export const POINTS_BASE = 1_000;
-/** Art. 19. 1st through 10th. These places keep the table. The 25-point row starts at 11th. */
-export const PLACEMENT_POINTS = [POINTS_BASE, 571, 393, 321, 250, 179, 125, 89, 64, 43] as const;
-/** Art. 19. 11th through the 20% field cutoff. */
-export const CUTOFF_BAND_POINTS = 25;
-/** Art. 19. Every wave below the cutoff. */
+/** Art. 19. 1st through 22nd. 23rd onward is PARTICIPATION_POINTS. The 20% cutoff is not a points rule. */
+export const PLACEMENT_POINTS = [
+  POINTS_BASE,
+  571,
+  393,
+  321,
+  250,
+  179,
+  125,
+  89,
+  64,
+  43,
+  37,
+  32,
+  27,
+  23,
+  20,
+  17,
+  15,
+  13,
+  11,
+  9,
+  8,
+  7,
+] as const;
+/** Art. 19. 23rd onward, any valid wave. */
 export const PARTICIPATION_POINTS = 5;
 
 /** Podium curve, shares of the six. Sum 100. On a large field this is 80% of the table. */

@@ -5,7 +5,7 @@ import { THEMES } from "@/lib/catalogue";
 import { copy } from "@/lib/i18n";
 import { circuitClock } from "@/lib/season-clock";
 import {
-  SUB_RANKING_HONORS_EN,
+  SUB_RANKING_ART22_EN,
   SUB_RANKING_HONORS_PT,
   SUB_RANKING_SEAL_EN,
   SUB_RANKING_SEAL_PT,
@@ -103,24 +103,27 @@ describe("constitution public copy", () => {
     expect(copy("pt").hashboards).toBe("Sub-rankings");
   });
 
-  it("describes a sub-ranking with the Art. 22 honors and the Art. 35 seal", () => {
-    expect(SUB_RANKING_HONORS_EN).toBe(
-      "Every sub-ranking shows two recurring honors: its champion — the best result of the period — and its most active surfer — the most valid waves in the month. One rewards quality; the other, paddling.",
+  it("describes a sub-ranking with Art. 22 and the Art. 35 seal", () => {
+    expect(SUB_RANKING_ART22_EN).toBe(
+      "Any athlete may join a sub-ranking that already exists, or found a new one. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one.",
     );
     expect(SUB_RANKING_SEAL_EN).toBe(
       "Whoever founds a sub-ranking — of a spot, a group, a company — receives a perpetual seal on it and on their profile.",
     );
-    expect(SUB_RANKING_HONORS_PT).toContain("surfista mais ativo");
-    expect(SUB_RANKING_HONORS_PT).toContain("melhor resultado do período");
     expect(SUB_RANKING_SEAL_PT).toContain("selo perpétuo");
-    for (const locale of ["en", "pt"] as const) {
-      const text = subRankingCopy(locale);
-      expect(text.lead).toContain(locale === "pt" ? SUB_RANKING_HONORS_PT : SUB_RANKING_HONORS_EN);
-      expect(text.lead).toContain(locale === "pt" ? SUB_RANKING_SEAL_PT : SUB_RANKING_SEAL_EN);
-      expect(text.tagLead("Best Tube")).toContain(locale === "pt" ? SUB_RANKING_HONORS_PT : SUB_RANKING_HONORS_EN);
-      expect(`${text.lead} ${text.tagLead("Best Tube")}`).not.toMatch(/paid apart|pago à parte|pago a parte/i);
-      expect(text.listTitle).toBe("Sub-rankings");
-    }
+    const en = subRankingCopy("en");
+    expect(en.lead).toContain(SUB_RANKING_ART22_EN);
+    expect(en.lead).toContain(SUB_RANKING_SEAL_EN);
+    expect(en.tagLead("Best Tube")).toContain(SUB_RANKING_ART22_EN);
+    expect(`${en.lead} ${en.tagLead("Best Tube")}`).not.toMatch(/most active surfer|paddling|champion —/);
+    // No official Portuguese Art. 22 is attached, so the Portuguese lead keeps the previous honors sentence.
+    const pt = subRankingCopy("pt");
+    expect(pt.lead).toContain(SUB_RANKING_HONORS_PT);
+    expect(pt.lead).toContain(SUB_RANKING_SEAL_PT);
+    expect(pt.tagLead("Best Tube")).toContain(SUB_RANKING_HONORS_PT);
+    expect(`${en.lead} ${pt.lead}`).not.toMatch(/paid apart|pago à parte|pago a parte/i);
+    expect(en.listTitle).toBe("Sub-rankings");
+    expect(pt.listTitle).toBe("Sub-rankings");
   });
 
   it("calls December 2026 a closed test in the public clock", () => {

@@ -38,13 +38,12 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
           <p>
             <strong>A declaração (Art. 8).</strong> A inscrição é gratuita e continuará gratuita. Nenhum documento é
             exigido para enviar uma onda. A cada envio, o atleta declara, marcando uma caixa, que é o surfista que surfa
-            a onda, que tem os direitos sobre as imagens, que a onda foi surfada na temporada corrente e que as imagens
-            não foram publicadas. Uma declaração falsa, quando verificada, anula a onda e seus pontos, e o atleta é
+            a onda, que tem os direitos sobre as imagens e que a onda foi surfada na temporada corrente. Uma declaração falsa, quando verificada, anula a onda e seus pontos, e o atleta é
             banido da plataforma por um ano.
           </p>
           <p>
             <strong>Fraude de onda (Art. 38).</strong> Uma declaração falsa nos termos do Art. 8 — enviar como sua a onda
-            de outra pessoa, uma onda de temporada anterior, imagens já publicadas, uma onda editada, acelerada, gerada
+            de outra pessoa, uma onda de temporada anterior, uma onda editada, acelerada, gerada
             ou alterada por qualquer meio, ou enviada sem direito — anula a onda e seus pontos, e o atleta é banido da
             plataforma por um ano.
           </p>
@@ -68,13 +67,12 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
         <p>
           <strong>The declaration (Art. 8).</strong> Entry is free and will remain free. No document is required to
           submit a wave. With each submission the athlete declares, by ticking a box, that they are the surfer riding
-          the wave, that they hold the rights to the footage, that the wave was ridden during this season, and
-          that the footage is unpublished. A false declaration, whenever verified, voids the wave and its points, and
+          the wave, that they hold the rights to the footage, and that the wave was ridden during the current season. A false declaration, whenever verified, voids the wave and its points, and
           the athlete is banned from the platform for one year.
         </p>
         <p>
           <strong>Wave fraud (Art. 38).</strong> A false declaration under Art. 8 — sending someone else&apos;s wave as
-          your own, a wave from a previous season, previously published footage, a wave edited, sped up, generated or
+          your own, a wave from a previous season, a wave edited, sped up, generated or
           altered by any means, or submitted without right — voids the wave and its points, and the athlete is banned
           from the platform for one year.
         </p>

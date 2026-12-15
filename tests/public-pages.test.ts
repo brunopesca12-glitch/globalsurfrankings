@@ -119,7 +119,8 @@ describe("public audience pages", () => {
   });
 
   it("tells a surfer how entry, age, identity, verdicts, and receipts work", () => {
-    expect(surfers).toContain("raw, unpublished");
+    expect(surfers).toContain("One raw wave.");
+    expect(surfers).not.toContain("unpublished");
     expect(surfers).toContain("best 10");
     // Art. 5 (legal file line 47): the athlete's age on the date of the wave governs; six divisions, men's and women's.
     expect(surfers).toContain("Division age is your age on the date of the wave.");
@@ -436,7 +437,8 @@ describe("public audience pages", () => {
     expect(readFileSync("content/pt/home_PT.md", "utf8")).not.toMatch(/seis modalidades/);
     expect(readFileSync("content/pt/juiz_PT.md", "utf8")).not.toMatch(/só se julga/);
     const removed = [sponsors, surfers, judges, faq, rules, terms, privacy, home, footer].join("\n");
-    expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year|current season/i);
+    // Art. 8 names the current season in the declaration, so that phrase stays on the public pages.
+    expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year/i);
     for (const file of ["app/athlete/[slug]/page.tsx", "app/waves/[id]/page.tsx", "app/waves/[id]/receipt/page.tsx", "app/waves/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");
     }

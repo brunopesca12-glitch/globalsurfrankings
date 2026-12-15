@@ -327,14 +327,13 @@ export function PtSurfers() {
       <section className="mt-10">
         <h3 className="font-serif text-2xl">A onda</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda crua, não publicada. Envie sua melhor onda a cada semana, uma por modalidade. A semana corre {week}.
+          Uma onda crua. Envie sua melhor onda a cada semana, uma por modalidade. A semana corre {week}.
           O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV, até{" "}
           {maxMb} MB. O mesmo arquivo não pode ser inscrito duas vezes, nem numa segunda modalidade, inclusive uma cópia
           salva de novo, cortada ou recortada.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda nunca foi publicada em rede social ou outra plataforma. Republicar uma onda antiga, ou uma onda já
-          publicada, leva a um banimento de um ano. A onda e os seus pontos são anulados. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
+          Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda foi surfada na temporada corrente. Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">
@@ -443,7 +442,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Ondas originais</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {camera} Inscreva uma onda que nunca tenha sido publicada em rede social ou outra plataforma. Uma onda por
+          {camera} Uma onda por
           semana em cada modalidade, inclusive Pool Ride. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
           recortada. Cada modalidade tem uma forma: um envio de Pool Ride fica em Pool Ride, uma onda de oceano não;
@@ -451,8 +450,8 @@ export function PtRules() {
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
           pequena. Toda onda é aceita e vai para revisão humana. Uma checagem automática dos quadros do arquivo será
-          ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda já publicada. Os envios têm de ser filmagem original, não publicada e da temporada corrente.
-          Republicar uma onda antiga ou já publicada leva a um banimento de um ano.
+          ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda que não é da temporada corrente. Os envios têm de ser filmagem original e da temporada corrente.
+          Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.pt}</p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.bystanders.pt}</p>
@@ -467,17 +466,15 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Como contestar um resultado</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>O veredito de segunda fica nos lugares que os juízes salvaram. Não cabe recurso contra um lugar porque você discorda de onde uma onda ficou na lista de um juiz. Essa decisão permanece.</p>
-          <p>O que você pode suscitar é uma questão de integridade: uma onda que já tenha sido publicada, editada, gerada ou inscrita sem o direito de inscrevê-la, ou mais de uma conta para a mesma pessoa.</p>
-          <p>Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. A suspensão é preventiva. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Uma penalidade sem registro não vale.</p>
+          <p>O que você pode suscitar é uma questão de integridade: uma onda de temporada anterior, uma onda editada, acelerada, gerada ou alterada, ou inscrita sem o direito de inscrevê-la, ou mais de uma conta para a mesma pessoa.</p>
+          <p>Quem está autenticado pode denunciar uma onda que não é da temporada corrente, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. A suspensão é preventiva. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Uma penalidade sem registro não vale.</p>
           <p>Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda.</p>
         </div>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Os pontos do evento são 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 do 1º ao 10º. Do 11º até
-          o corte de 20% do campo cada onda faz 25, e cada onda abaixo do corte faz 5. Em um campo de 50 ondas ou
-          menos, os lugares do 1º ao 10º mantêm a tabela e cada lugar a partir do 11º faz 5. Os pontos semanais são os daquela
+          Os pontos do evento seguem o Art. 19: 1.000 pontos ao vencedor; depois 571, 393, 321, 250, 179, 125, 89, 64 e 43 do segundo ao décimo; 37, 32, 27, 23, 20, 17, 15, 13, 11, 9, 8 e 7 do 11º ao 22º; 5 do 23º em diante para qualquer outra onda válida. Num ranking semanal de 400 ondas, o 11º faz 37, o 22º faz 7, e do 23º ao 400º cada onda faz 5. Os pontos semanais são os daquela
           modalidade na semana ({week}). Os dez melhores pontos semanais nessa modalidade decidem a temporada. A
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
@@ -531,7 +528,7 @@ export function PtFaq() {
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, onde a onda ficou na lista de cada juiz e hashes que você
-          pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de onde uma onda ficou na lista de um juiz. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda já publicada, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
+          pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de onde uma onda ficou na lista de um juiz. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda que não é da temporada corrente, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
       </section>
       <section className="mt-12">
@@ -542,7 +539,7 @@ export function PtFaq() {
           coloca uma onda nova na própria lista. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
           são mostradas. O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
-          uma onda já foi publicada não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
+          uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
           proximidade da segunda pesa 60% e as ondas de resposta conhecida pesam 40%. A nota do juiz não muda o
           ranking da temporada. A lista não mostra quem surfou.
         </p>
