@@ -39,7 +39,7 @@ export const SPONSORS_PITCH = {
   en: {
     whatTitle: "What GSR is",
     what:
-      "GSR is the weekly global surf ranking by video submission. Surfers everywhere film their best wave, submit it and judge each other's waves, and every Monday the boards drop: seven modalities, four divisions and one Season World Ranking that crowns the world champion.",
+      "GSR is the weekly global surf ranking by video submission. Surfers everywhere film their best wave, submit it and judge each other's waves, and every Monday the boards drop: seven modalities, six divisions, men's and women's, and one Season World Ranking that crowns the world champion.",
     deliveryStrong: "Your media delivery happens on Instagram, not here.",
     delivery:
       "GSR.surf is the clearance and custody house — the ledger that validates every wave, judgment and ranking. Every ranked athlete must post their enveloped wave on Instagram, carrying your brand with it.",
@@ -98,7 +98,7 @@ export const SPONSORS_PITCH = {
   pt: {
     whatTitle: "O que é a GSR",
     what:
-      "A GSR é o ranking mundial semanal do surfe por envio de vídeo. Surfistas do mundo inteiro filmam a melhor onda, enviam e julgam as ondas uns dos outros, e toda segunda os quadros saem: sete modalidades, quatro divisões e um Ranking Mundial da Temporada que coroa o campeão mundial.",
+      "A GSR é o ranking mundial semanal do surfe por envio de vídeo. Surfistas do mundo inteiro filmam a melhor onda, enviam e julgam as ondas uns dos outros, e toda segunda os quadros saem: sete modalidades, seis divisões, masculinas e femininas, e um Ranking Mundial da Temporada que coroa o campeão mundial.",
     deliveryStrong: "A entrega de mídia da sua marca acontece no Instagram, não aqui.",
     delivery:
       "O GSR.surf é a clearance house e a custody house da liga — o ledger que valida cada onda, cada julgamento e cada ranking. Todo atleta ranqueado precisa postar a onda envelopada no Instagram, levando a sua marca junto.",

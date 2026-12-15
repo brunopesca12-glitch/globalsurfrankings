@@ -64,7 +64,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How is my division chosen?",
-        a: `Your division is set by your age on ${longDate(SEASON_ONE.ageAsOf)}. You must be 13 or older on the day you submit the wave (18 or older for Biggest Paddle-In Wave).`,
+        a: `Your division follows your age on the date of the wave, and you choose among the divisions open to your age. You must be 13 or older on the day you submit the wave (18 or older for Biggest Paddle-In Wave).`,
       },
       {
         q: "I am 13 to 17, or under 13.",

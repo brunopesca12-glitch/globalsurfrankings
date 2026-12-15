@@ -33,8 +33,9 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with four
-          divisions: Open and Masters 40+, men&apos;s and women&apos;s. Each modality is its own weekly contest and
+          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with six
+          divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15.{" "}
+          <DraftTag className="align-middle" /> Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. Biggest Paddle-In Wave is open from age 18. Your ten best
           weekly points in that modality decide its season. Champions are crowned after {longDate(SEASON_ONE.endsOn)}.

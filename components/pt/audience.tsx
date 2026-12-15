@@ -107,7 +107,9 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         A semana corre {week}. Os quadros saem toda segunda às {clock}.
       </p>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">Sete modalidades, quatro divisões</h2>
+        <h2 className="font-serif text-3xl">
+          Sete modalidades, seis divisões, masculinas e femininas <DraftTag className="align-middle" />
+        </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           A Season One tem sete modalidades. Cada uma é o próprio campeonato, toda semana. {modality}
         </p>
@@ -119,7 +121,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
               </Link>
               {theme.slug === "biggest-paddle-in" ? (
                 <span>
-                  : a maior onda remada, só por remada, sem reboque, nas quatro divisões, só para surfistas de 18 anos
+                  : a maior onda remada, só por remada, sem reboque, em todas as suas divisões, só para surfistas de 18 anos
                   ou mais.
                 </span>
               ) : null}
@@ -127,9 +129,11 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           ))}
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Há quatro divisões em cada modalidade, inclusive Maior Onda Remada: Open masculino, Open feminino, Masters
-          40+ masculino e Masters 40+ feminino. Open abre a partir dos 13 anos — esse mínimo é uma regra de acesso, não
-          uma divisão — exceto Maior Onda Remada, que é só para 18 anos ou mais.
+          Cada modalidade tem seis divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.
+          Open é para todos. Masters 40+, 50+ e 60+ são por idade mínima, sem limite máximo, e o atleta pode entrar
+          em qualquer uma delas cuja idade mínima já alcançou, e escolhe. Sub-15 é para atletas de 13 e 14 anos, e
+          sub-18 para atletas de 13 a 17 anos; Open continua aberto a eles. Vale a idade do atleta na data da onda.
+          Maior Onda Remada é aberta só a atletas de 18 anos ou mais, então sub-18 e sub-15 não se aplicam ali.
         </p>
       </section>
       <section className="mt-12">
@@ -195,8 +199,8 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
-            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas quatro divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site.
+            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
+            apresentação do site. <DraftTag className="align-middle" />
           </p>
           <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
@@ -343,8 +347,11 @@ export function PtSurfers() {
       <section className="mt-10">
         <h3 className="font-serif text-2xl">Divisões</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A idade da divisão é a idade em {longDatePt(SEASON_ONE.ageAsOf)}. Abaixo de 40 nesse dia é Open. 40 ou mais é
-          Masters 40+. Cada uma é masculina e feminina. Não há divisão Junior na Season One. Você não pode mudar a data
+          A idade da divisão é a idade na data da onda. Cada modalidade tem seis divisões, masculinas e femininas:
+          Open, Masters 40+, 50+, 60+, sub-18 e sub-15. Open é para todos. Masters 40+, 50+ e 60+ são por idade
+          mínima, sem limite máximo: você pode entrar em qualquer uma delas cuja idade mínima já alcançou, e você
+          escolhe. Sub-15 é para atletas de 13 e 14 anos, e sub-18 para atletas de 13 a 17 anos; Open continua aberto
+          a eles. Maior Onda Remada é aberta só a atletas de 18 anos ou mais. Você não pode mudar a data
           de nascimento. Um erro pode ser corrigido. A data não é publicada.
         </p>
       </section>
@@ -419,8 +426,9 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com quatro
-          divisões: Open e Masters 40+, masculina e feminina. {modality} Cada modalidade é a própria disputa semanal e
+          {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com seis
+          divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.{" "}
+          <DraftTag className="align-middle" /> {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
           dos 18 anos. Os dez melhores pontos semanais nessa modalidade decidem a temporada. Os campeões são
           coroados depois de {longDatePt(SEASON_ONE.endsOn)}.
@@ -517,9 +525,8 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
           piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
-          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão é definida pela sua idade em{" "}
-          {longDatePt(SEASON_ONE.ageAsOf)}. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
-          mais para a Maior Onda Remada). Não há divisão Junior. Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
+          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão segue a sua idade na data da onda, e você escolhe entre as divisões abertas à sua idade. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
+          mais para a Maior Onda Remada). Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
           público: o lugar, um código para cada juiz, a nota do juiz, onde a onda ficou na lista de cada juiz e hashes que você
@@ -562,8 +569,9 @@ export function PtHowItWorks() {
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92]">A melhor onda vence.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
-            Um circuito independente e assíncrono de surfe. Sete títulos, quatro divisões, 28 campeões semanais, um
-            veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}
+            Um circuito independente e assíncrono de surfe. Sete títulos, seis divisões, masculinas e femininas, campeões semanais, um
+            veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}{" "}
+            <DraftTag className="align-middle" />
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/pt/ranking" className="bg-paper px-5 py-3 text-ocean">
@@ -605,7 +613,9 @@ export function PtHowItWorks() {
       </section>
       <section className="bg-foam">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="font-serif text-4xl">Sete títulos. Quatro divisões.</h2>
+          <h2 className="font-serif text-4xl">
+            Sete títulos. Seis divisões, masculinas e femininas. <DraftTag className="align-middle" />
+          </h2>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2">
             {THEMES.map((theme) => (
               <li key={theme.slug} className="border border-line bg-paper px-4 py-3">

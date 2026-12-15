@@ -4,7 +4,6 @@ import { BIG_WAVE_NAME, BIG_WAVE_NOTE } from "@/lib/big-wave";
 import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
-import { longDate, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 
 /**
@@ -71,8 +70,11 @@ export function SurfersGuide() {
 
       <GuideSection heading="h3" title="Divisions">
         <p>
-          Division age is your age on {longDate(SEASON_ONE.ageAsOf)}. Under 40 on that day is Open. 40 or older is
-          Masters 40+. Each of those is men&apos;s and women&apos;s. There is no Junior division in Season One.
+          Division age is your age on the date of the wave. Each modality has six divisions, men&apos;s and
+          women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15. Open is for everyone. Masters 40+, 50+ and
+          60+ are by minimum age, with no upper limit: you may enter any of them whose minimum age you have reached,
+          and you choose. Sub-15 is for athletes aged 13 and 14, and sub-18 for athletes aged 13 to 17; Open remains
+          open to them. Biggest Paddle-In Wave is open only to athletes 18 or older.
         </p>
         <p>You cannot change the date of birth. A mistake can be corrected. The date is not published.</p>
       </GuideSection>
