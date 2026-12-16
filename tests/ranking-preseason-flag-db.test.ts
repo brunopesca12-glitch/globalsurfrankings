@@ -8,7 +8,7 @@ import { showPreseasonRanking } from "@/lib/staging-ranking-view";
 
 /**
  * Kai 07/12 09:58: staging may show preseason results on /rankings behind
- * GSR_STAGING_RANKING_SEASON_ZERO=1, labelled 'Pré-temporada · staging'. With the flag absent, or on a
+ * GSR_STAGING_RANKING_SEASON_ZERO=1, labelled 'Preseason · staging' in English. With the flag absent, or on a
  * production deployment, preseason is still ignored (E-03 unchanged). Real Postgres, real page.
  */
 vi.mock("next/link", () => ({
@@ -136,6 +136,7 @@ describe.skipIf(!local)("/ranking and preseason placements", () => {
     delete process.env.GSR_STAGING_RANKING_SEASON_ZERO;
     const html = await render();
     expect(html).not.toContain(NAME);
+    expect(html).not.toContain("Preseason · staging");
     expect(html).not.toContain("Pré-temporada · staging");
   });
 
@@ -144,6 +145,7 @@ describe.skipIf(!local)("/ranking and preseason placements", () => {
     process.env.VERCEL_ENV = "production";
     const html = await render();
     expect(html).not.toContain(NAME);
+    expect(html).not.toContain("Preseason · staging");
     expect(html).not.toContain("Pré-temporada · staging");
   });
 
@@ -152,7 +154,8 @@ describe.skipIf(!local)("/ranking and preseason placements", () => {
     process.env.VERCEL_ENV = "preview";
     const html = await render();
     expect(html).toContain(NAME);
-    expect(html).toContain("Pré-temporada · staging");
+    expect(html).toContain("Preseason · staging");
+    expect(html).not.toContain("Pré-temporada · staging");
     expect(html).toContain('data-testid="ranking-clip"');
   });
 });

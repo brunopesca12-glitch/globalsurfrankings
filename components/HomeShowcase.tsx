@@ -31,12 +31,21 @@ export const HOME_SHOWCASE_COPY = {
  * text-sand kicker, like the opening of How It Works. Visual only.
  */
 /** The approved sponsorship video, same embed as the other home videos. */
-export function SponsorVideoSlot({ testId, tone = "dark" }: { testId: string; tone?: "dark" | "light" }) {
+export function SponsorVideoSlot({
+  testId,
+  tone = "dark",
+  locale = "en",
+}: {
+  testId: string;
+  tone?: "dark" | "light";
+  locale?: Locale;
+}) {
+  const title = locale === "pt" ? "Como funciona o patrocínio" : SPONSORSHIP_VIDEO_TITLE;
   return (
     <YouTubeEmbed
       testId={testId}
       id={HOME_VIDEOS.howSponsorship}
-      title={SPONSORSHIP_VIDEO_TITLE}
+      title={title}
       captionClass={tone === "light" ? "text-[#59636a]" : "text-paper/85"}
     />
   );
@@ -60,7 +69,7 @@ export function HomeShowcase({ locale }: { locale: Locale }) {
       <div data-testid="home-videos" className="grid gap-6 md:grid-cols-3">
         <YouTubeEmbed testId="home-video-how-it-works" id={HOME_VIDEOS.howItWorks} title={t.howItWorks} />
         <YouTubeEmbed testId="home-video-how-judging" id={HOME_VIDEOS.howJudging} title={t.howJudging} />
-        <SponsorVideoSlot testId="home-video-sponsor" />
+        <SponsorVideoSlot testId="home-video-sponsor" locale={locale} />
       </div>
     </div>
   );

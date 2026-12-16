@@ -105,7 +105,7 @@ export const SPONSORS_PITCH = {
     envelopeSoon: "Amostra do envelope em breve",
     seats: {
       founding: {
-        title: "Founding Presenter",
+        title: "Apresentador fundador",
         where: "Cadeira da liga · contracapa e leaderboard da liga",
         body:
           "Uma empresa apresenta a liga inteira. O nome dela é um subtítulo discreto abaixo de Global Surf Rankings na contracapa de cada onda envelopada, nunca maior que Global Surf Rankings, e assina a liga. Ele não aparece na capa. Ela apresenta a liga; não é dona da liga, do nome, da plataforma nem da propriedade intelectual.",
@@ -353,7 +353,7 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
   return (
     <div data-testid="sponsors-pitch">
       <section className="mt-6" data-testid="sponsors-opening-video">
-        <SponsorVideoSlot testId="sponsors-video-slot" tone="light" />
+        <SponsorVideoSlot testId="sponsors-video-slot" tone="light" locale={locale} />
       </section>
       <section className="mt-6">
         <DraftTag locale={locale} />

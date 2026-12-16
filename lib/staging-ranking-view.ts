@@ -5,7 +5,12 @@
  * the official table is unchanged: preseason never counts (E-03, lib/seasons.ts).
  */
 export const RANKING_PRESEASON_FLAG = "GSR_STAGING_RANKING_SEASON_ZERO";
-export const PRESEASON_STAGING_LABEL = "Pré-temporada · staging";
+export const PRESEASON_STAGING_LABEL_EN = "Preseason · staging";
+export const PRESEASON_STAGING_LABEL_PT = "Pré-temporada · staging";
+
+export function preseasonStagingLabel(locale: "en" | "pt"): string {
+  return locale === "pt" ? PRESEASON_STAGING_LABEL_PT : PRESEASON_STAGING_LABEL_EN;
+}
 
 export function showPreseasonRanking(env: { [key: string]: string | undefined } = process.env): boolean {
   if (env.VERCEL_ENV === "production") return false;

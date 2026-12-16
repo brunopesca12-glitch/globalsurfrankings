@@ -138,7 +138,7 @@ The bar runs for the remainder of the season: one entry in a modality and divisi
 
 ### Art. 16 The ballot is open and accountable. ◆
 
-During the week, ballots are sealed: the public log shows only that a ballot was cast, never its content, and the judge may reorder their list until judging closes. When judging closes, each judge's final ballot is opened in the public log under that judge's name, so anyone can audit who placed which wave where and recompute the ranking. The platform does not promote individual ballots on its pages; they are open to anyone who audits the log. A judge under 18 never appears by name: their opened ballot is shown in the public log under a non-identifying judge code, with its full content, so the ranking stays auditable without exposing the minor (Bruno, 16/12 14:18).
+During the week, ballots are sealed: the public log shows only that a ballot was cast, never its content, and the judge may reorder their list until judging closes. When judging closes, each judge's final ballot is opened in the public log under that judge's name, so anyone can audit who placed which wave where and recompute the ranking. The platform does not promote individual ballots on its pages; they are open to anyone who audits the log. A judge under 18 never appears by name: their opened ballot is shown in the public log under a non-identifying judge code, with its full content, so the ranking stays auditable without exposing the minor.
 
 ### Art. 17 Judge to be judged — duty and quorum.
 
