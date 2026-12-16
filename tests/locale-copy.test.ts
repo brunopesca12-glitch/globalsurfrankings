@@ -68,6 +68,15 @@ describe("public copy fixes", () => {
     expect(copy).toContain("Patrocinador de sub-ranking");
   });
 
+  it("joins the week sentence and names the founding season in Portuguese on /pt/sponsors", () => {
+    const page = renderToStaticMarkup(createElement(PtSponsors, { samples: [sample] }));
+    expect(page).toContain("A semana corre e as inscrições fecham na sexta");
+    expect(page).not.toContain("A semana corre as inscrições fecham na sexta");
+    expect(page).toContain("Temporada Fundadora");
+    expect(page).not.toContain("Founding Season");
+    expect(page).toContain("World&#x27;s Best Surfer");
+  });
+
   it("labels the home rankings pill in English on the English home and in Portuguese on the Portuguese home", () => {
     process.env.GSR_STAGING_RANKING_SEASON_ZERO = "1";
     delete process.env.VERCEL_ENV;
