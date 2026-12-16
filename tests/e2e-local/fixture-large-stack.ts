@@ -2,7 +2,7 @@
  * LOCAL ONLY fixture for tests/e2e-local/two-column-ballot.spec.ts. Not the seed, never staging
  * or production: it refuses any DATABASE_URL that is not on localhost / 127.0.0.1.
  * Makes one judge with STACK (default 37) sealed waves in Best Tube · Men's Open and OPEN (default 4)
- * open ballots after them. Clips are flipped/cropped/trimmed copies of the e2e upload fixture,
+ * open ballots after them. Clips are cropped, trimmed and lightly graded copies of the e2e upload fixture,
  * stored as EntryMedia bytes. Names are synthetic. Prints the judge's email; the password is
  * GD64_JUDGE_PASSWORD (default "gd64-local-judge").
  *   DATABASE_URL=postgresql://…@127.0.0.1:…/db npx tsx tests/e2e-local/fixture-large-stack.ts
@@ -45,9 +45,10 @@ async function main() {
   const clips = Array.from({ length: 12 }, (_, i) => {
     const out = path.join(dir, `clip-${i + 1}.mp4`);
     const crop = 60 + ((i * 7) % 35);
-    const flip = i % 2 === 1 ? "hflip," : "";
+    const brightness = (((i % 7) - 3) * 0.02).toFixed(2);
+    const grain = 4 + (i % 8);
     execFileSync(ffmpegPath as unknown as string, ["-y", "-loglevel", "error", "-ss", ((i * 0.37) % 3).toFixed(2), "-i", source, "-t", "6",
-      "-vf", `${flip}crop=iw*${crop}/100:ih*${crop}/100,scale=1280:720,setsar=1`, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-movflags", "+faststart", out]);
+      "-vf", `crop=iw*${crop}/100:ih*${crop}/100,scale=1280:720,setsar=1,eq=brightness=${brightness},noise=alls=${grain}:allf=t`, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-movflags", "+faststart", out]);
     return readFileSync(out);
   });
   async function entry(i: number) {

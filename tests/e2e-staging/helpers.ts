@@ -322,14 +322,15 @@ export const REAL_CLIP_FIXTURE = path.resolve(__dirname, "fixtures/bruno-b17-wav
 const FIXTURE_SECONDS = 9.27;
 
 /**
- * ffmpeg arguments for one upload clip: the committed real clip, always mirrored horizontally
- * (hflip only: a vertical flip turns the wave upside down, and test uploads land in real
- * testers' ballots), with a random crop (55-92 % of each side, random position), a random trim
- * start and a random output length (4.0-9.2 s). The app refuses exact and near duplicates
- * (lib/duplicates.ts, perceptual dHash of sampled frames), so a fixed file only works once per
- * staging database. Crop, trim start and length vary per run, so the picture differs from the
- * master and usually from earlier runs. Before, this generated a synthetic "life" noise clip,
- * which polluted staging with noise.
+ * ffmpeg arguments for one upload clip: the committed real clip, shown as filmed.
+ * Bruno 16/12: a wave is never mirrored or turned on any screen, envelope or download,
+ * including these staging uploads (they land in real testers' ballots).
+ * A random crop (55-92 % of each side, random position), a random trim start and a random
+ * output length (4.0-9.2 s), fitted to 1280x720, plus a small brightness and grain change.
+ * The app refuses exact and near duplicates (lib/duplicates.ts, perceptual dHash of sampled
+ * frames), so a fixed file only works once per staging database. Crop, trim and grain vary
+ * per run, so the picture differs from the master and from earlier runs. Before, this
+ * generated a synthetic "life" noise clip, which polluted staging with noise.
  * Exported for the unit test.
  */
 export function realClipVariantArgs(out: string, rand: () => number = Math.random): string[] {
@@ -340,10 +341,13 @@ export function realClipVariantArgs(out: string, rand: () => number = Math.rando
   const posY = rand();
   const length = between(4.0, 9.2);
   const offset = between(0, Math.max(0, FIXTURE_SECONDS - length - 0.05));
+  const brightness = between(-0.06, 0.06);
+  const grain = Math.round(between(6, 14));
   const vf = [
-    "hflip",
     `crop=iw*${cropW.toFixed(3)}:ih*${cropH.toFixed(3)}:(iw-ow)*${posX.toFixed(3)}:(ih-oh)*${posY.toFixed(3)}`,
     "scale=1280:720",
+    `eq=brightness=${brightness.toFixed(3)}`,
+    `noise=alls=${grain}:allf=t`,
   ].join(",");
   return [
     "-hide_banner", "-loglevel", "error", "-y",
@@ -355,8 +359,8 @@ export function realClipVariantArgs(out: string, rand: () => number = Math.rando
 }
 
 /**
- * A fresh, unique clip of real surf footage for each upload (a flipped, cropped and trimmed copy
- * of the committed real clip). GSR_E2E_UPLOAD_FILE still wins when set.
+ * A fresh, unique clip of real surf footage for each upload (a cropped, trimmed and lightly
+ * graded copy of the committed real clip). GSR_E2E_UPLOAD_FILE still wins when set.
  */
 export function uploadFileFor(project: string): string {
   if (process.env.GSR_E2E_UPLOAD_FILE) return process.env.GSR_E2E_UPLOAD_FILE;
