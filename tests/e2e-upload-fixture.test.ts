@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,10 +12,32 @@ import { REAL_CLIP_FIXTURE, realClipVariantArgs, uploadFileFor } from "./e2e-sta
 
 /**
  * The staging e2e upload used to be a generated "life" noise clip. It now comes from Bruno's own
- * footage (committed fixture), flipped/cropped/trimmed differently per run so the app's
- * near-duplicate check (lib/duplicates.ts) does not refuse it.
+ * footage (committed fixture), cropped, trimmed and lightly graded differently per run so the
+ * app's near-duplicate check (lib/duplicates.ts) does not refuse it. Bruno 16/12: the variant is
+ * never mirrored or turned.
  */
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
+
+/** ffmpeg filters that mirror or turn a picture. Forbidden in every upload generator. */
+const MIRROR_OR_TURN = /\b(hflip|vflip|transpose|rotate)\b/;
+
+/** Directories whose scripts build a clip that can be uploaded or stored as a wave. */
+const GENERATOR_ROOTS = ["tests/e2e-staging", "tests/e2e-local", "scripts", "prisma"];
+
+function generatorSources(): string[] {
+  const out: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const rel = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === "fixtures" || entry.name === "node_modules") continue;
+        walk(rel);
+      } else if (/\.(ts|tsx|js|mjs|py)$/.test(entry.name)) out.push(rel);
+    }
+  };
+  for (const root of GENERATOR_ROOTS) walk(root);
+  return out;
+}
 
 function seeded(seed: number): () => number {
   let s = seed >>> 0;
@@ -29,21 +51,31 @@ async function hashesOf(file: string): Promise<string[]> {
   return (await sampleFrames(new Uint8Array(readFileSync(file)))).hashes;
 }
 
-describe("e2e upload fixture: flipped real clip, varied per run", () => {
+describe("e2e upload fixture: real clip, varied per run, never mirrored", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "gsr-fixture-test-"));
 
   it("the committed fixture is a small real clip (≤64 MB)", () => {
     expect(statSync(REAL_CLIP_FIXTURE).size).toBeLessThan(5 * 1024 * 1024);
   });
 
-  it("mirrors horizontally only (never upside down) and varies crop, trim start and length", () => {
+  it("no upload fixture or generator mirrors or turns the clip", () => {
+    const hits: string[] = [];
+    for (const file of generatorSources()) {
+      const source = readFileSync(file, "utf8");
+      if (MIRROR_OR_TURN.test(source)) hits.push(file);
+    }
+    expect(hits).toEqual([]);
     const seen = new Set<string>();
     for (let seed = 1; seed <= 40; seed += 1) {
       const args = realClipVariantArgs("/dev/null", seeded(seed));
+      const joined = args.join(" ");
+      expect(joined).not.toMatch(MIRROR_OR_TURN);
       const vf = args[args.indexOf("-vf") + 1]!;
-      expect(vf.startsWith("hflip,crop=")).toBe(true);
-      expect(vf).not.toContain("vflip");
-      seen.add(args.join(" "));
+      expect(vf.startsWith("crop=")).toBe(true);
+      expect(vf).toContain("scale=1280:720");
+      expect(vf).toMatch(/eq=brightness=-?0\.\d{3}/);
+      expect(vf).toMatch(/noise=alls=\d+:allf=t/);
+      seen.add(joined);
     }
     expect(seen.size).toBeGreaterThan(30);
     const lengths = new Set<string>();
