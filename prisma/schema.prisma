@@ -125,6 +125,7 @@ model User {
   guardianConsents GuardianConsent[]
   guardianTokens   GuardianToken[]
   subRankingPick   SubRankingPick?
+  subRankingKeepers SubRankingKeeper[]
   minorVideoAccess JudgeMinorVideoAccess[]
   ballotVersions   BallotVersion[]
 }
@@ -154,6 +155,10 @@ model Athlete {
   entries            Entry[]
   placements         Placement[]
   followers          Follow[]
+  subRankingMarksGiven    SubRankingMark[] @relation("SubRankingMarksGiven")
+  subRankingMarksReceived SubRankingMark[] @relation("SubRankingMarksReceived")
+  subRankingRemovals      SubRankingRemoval[]
+  subRankingMarkingBans   SubRankingMarkingBan[]
 }
 
 model Season {
@@ -818,6 +823,63 @@ model SubRankingPick {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tags      String[] @default([])
   updatedAt DateTime @updatedAt
+}
+
+/// Art. 37. The platform appoints one Keeper per sub-ranking.
+model SubRankingKeeper {
+  tag         String   @id
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointedAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Art. 22 §1. One active mark per member per target. A successful appeal retires it.
+model SubRankingMark {
+  id        String    @id @default(cuid())
+  tag       String
+  markerId  String
+  marker    Athlete   @relation("SubRankingMarksGiven", fields: [markerId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    Athlete   @relation("SubRankingMarksReceived", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  retiredAt DateTime?
+
+  @@unique([tag, markerId, targetId])
+  @@index([tag, targetId])
+}
+
+/// Art. 22 §2–§3. While restoredAt is empty, the athlete cannot put this tag back.
+model SubRankingRemoval {
+  id                String    @id @default(cuid())
+  tag               String
+  athleteId         String
+  athlete           Athlete   @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  fallenAt          DateTime  @default(now())
+  appealRequestedAt DateTime?
+  appealNote        String    @default("")
+  /// tag-restored or removal-upheld. Empty until the Keeper decides.
+  decision          String?
+  decidedAt         DateTime?
+  /// Keeper user id. The public log is the record (Art. 41); this is the working copy.
+  decidedById       String?
+  restoredAt        DateTime?
+
+  @@unique([tag, athleteId])
+  @@index([tag])
+}
+
+/// Art. 22 §3. The Keeper took this member's right to mark in this sub-ranking.
+model SubRankingMarkingBan {
+  id          String   @id @default(cuid())
+  tag         String
+  athleteId   String
+  athlete     Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  revokedAt   DateTime @default(now())
+  revokedById String
+
+  @@unique([tag, athleteId])
 }
 
 /// Pacote nº 4: event types of the public log, exactly Apêndice A (Art. 50). See lib/public-log/event-types.ts.

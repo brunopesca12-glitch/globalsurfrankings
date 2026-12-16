@@ -10,6 +10,7 @@ import { UPLOAD_RULES } from "@/lib/constitution";
 import { formatDate } from "@/lib/format";
 import { shareText } from "@/lib/page-meta";
 import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
+import { SUBRANKING_REMOVAL_RULES_EN } from "@/lib/subranking-removal-copy";
 
 const DESCRIPTION =
   "How GSR runs the competition: surfers enter waves, judges place each wave in a list, and the places are published every Monday. Entry is free.";
@@ -99,6 +100,11 @@ export default function RulesPage() {
           the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
           computed inside the modality.
         </p>
+      </section>
+
+      <section className="mt-12" data-testid="rules-subranking-removal">
+        <h2 className="font-serif text-3xl">Sub-rankings</h2>
+        <p className="mt-3 leading-relaxed text-ink/80">{SUBRANKING_REMOVAL_RULES_EN}</p>
       </section>
 
       {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfers and Judges pages moved here. */}

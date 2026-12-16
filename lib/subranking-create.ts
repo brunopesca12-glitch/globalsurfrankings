@@ -112,6 +112,9 @@ export function createCopy(locale: "en" | "pt") {
       full: pt
         ? `Seu perfil já carrega ${MAX_PROFILE_SUBRANKINGS} sub-rankings, o máximo. Remova um no perfil.`
         : `Your profile already carries ${MAX_PROFILE_SUBRANKINGS} sub-rankings, the maximum. Remove one on your profile.`,
+      removed: pt
+        ? "Esse sub-ranking retirou a sua tag. Você não pode colocá-la de volta sozinho."
+        : "This sub-ranking removed your tag. You cannot put it back yourself.",
       failed: pt ? "Não deu para criar agora. Tente de novo." : "Could not create it right now. Try again.",
     },
   };

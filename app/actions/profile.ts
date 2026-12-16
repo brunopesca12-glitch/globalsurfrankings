@@ -18,6 +18,7 @@ import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
 import { slugify } from "@/lib/slug";
 import { profileCountryUpdate } from "@/lib/profile-asks";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
+import { selfRetagBlocked } from "@/lib/subranking-removal-store";
 
 export type ProfileState = { error: string | null; saved: boolean };
 
@@ -109,6 +110,16 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const hashtags = access.publicProfile
     ? [...new Set(parsed.data.hashtags.split(",").map(normalizeHashtag).filter(Boolean))].slice(0, 8)
     : [];
+  if (access.publicProfile && (await selfRetagBlocked(athlete.id, hashtags)).length > 0) {
+    return {
+      error: say(
+        locale,
+        "That sub-ranking removed your tag. You cannot put it back yourself.",
+        "Esse sub-ranking retirou a sua tag. Você não pode colocá-la de volta sozinho.",
+      ),
+      saved: false,
+    };
+  }
 
   await prisma.athlete.update({
     where: { id: athlete.id },

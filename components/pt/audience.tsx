@@ -16,6 +16,7 @@ import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
 import { rankingDivisions } from "@/lib/ranking-divisions";
+import { SUBRANKING_REMOVAL_FAQ_PT_A, SUBRANKING_REMOVAL_FAQ_PT_Q, SUBRANKING_REMOVAL_RULES_PT } from "@/lib/subranking-removal-copy";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] as const;
 
@@ -480,6 +481,10 @@ export function PtRules() {
           classificação atualiza toda segunda. O veredito de segunda é calculado dentro da modalidade.
         </p>
       </section>
+      <section className="mt-12" data-testid="rules-subranking-removal">
+        <h2 className="font-serif text-3xl">Sub-rankings</h2>
+        <p className="mt-3 leading-relaxed text-ink/80">{SUBRANKING_REMOVAL_RULES_PT}</p>
+      </section>
       {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfistas and Juízes pages moved here. */}
       <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
         <h2 className="font-serif text-3xl">
@@ -532,6 +537,8 @@ export function PtFaq() {
           público: o lugar, o nome de cada juiz depois do fechamento do julgamento, onde a onda ficou na lista de cada juiz e hashes que você
           pode recalcular. Durante a semana, as cédulas ficam seladas. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz (<Link href="/audit">/audit</Link>). Confira um hash publicado na página de verificação. Você não pode recorrer de um lugar de segunda porque discorda de onde uma onda ficou na lista de um juiz. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda que não é da temporada corrente, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
+        <h3 className="mt-6 font-serif text-2xl">{SUBRANKING_REMOVAL_FAQ_PT_Q}</h3>
+        <p className="mt-3 leading-relaxed text-ink/80">{SUBRANKING_REMOVAL_FAQ_PT_A}</p>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>

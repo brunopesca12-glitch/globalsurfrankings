@@ -7,6 +7,7 @@ import { GuidePage } from "@/components/Guide";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { shareText } from "@/lib/page-meta";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
+import { SUBRANKING_REMOVAL_FAQ_EN_A, SUBRANKING_REMOVAL_FAQ_EN_Q } from "@/lib/subranking-removal-copy";
 
 const DESCRIPTION = "Short answers for sponsors, surfers, and judges on Global Surf Rankings, with links to the Terms and the Privacy Policy.";
 
@@ -85,6 +86,10 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       {
         q: "Can I contest a result?",
         a: "You cannot appeal a Monday place because you disagree with where a wave sits in a judge's list. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that is not from the current season, from the wave's page or from the judge's list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
+      },
+      {
+        q: SUBRANKING_REMOVAL_FAQ_EN_Q,
+        a: SUBRANKING_REMOVAL_FAQ_EN_A,
       },
       {
         q: "What is a receipt?",

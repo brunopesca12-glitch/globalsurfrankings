@@ -15,6 +15,8 @@ import { tagRows } from "@/lib/tag-rows";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { subRankingCopy } from "@/lib/sub-ranking-copy";
 import { rankingDivisions } from "@/lib/ranking-divisions";
+import { SubrankingRemovalPanel } from "@/components/SubrankingRemovalPanel";
+import { loadRemovalPanel } from "@/lib/subranking-removal-store";
 
 export const metadata: Metadata = { title: "Sub-ranking" };
 
@@ -38,6 +40,7 @@ export default async function HashboardPage({
   const tags = await listHashtags();
   const session = await auth().catch(() => null);
   const viewer = session?.user?.id ? ((await getAthleteByUser(session.user.id).catch(() => null))?.id ?? null) : null;
+  const removal = session?.user?.id && tag ? await loadRemovalPanel(session.user.id, session.user.role, tag) : null;
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-12 md:px-10">
@@ -48,6 +51,7 @@ export default async function HashboardPage({
       </p>
       <h1 className="mt-2 font-serif text-5xl">#{tag || "—"}</h1>
       <p className="mt-4 max-w-2xl text-ink/80">{copy.tagLead(locale === "pt" ? theme.namePt : theme.name)}</p>
+      {removal ? <SubrankingRemovalPanel view={removal} /> : null}
       <div className="mt-6 flex flex-wrap gap-2 text-sm">
         {tags.map((item) => (
           <Link

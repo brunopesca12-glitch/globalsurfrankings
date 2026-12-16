@@ -189,6 +189,12 @@ First on each modality/division annual table is the **title champion**. The **Cr
 
 Any athlete may join a sub-ranking that already exists, or found a new one. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one.
 
+§1 Removal by the members. Joining stays free and needs no invitation. Any member with a wave in a sub-ranking may mark another member as "does not belong to this group". When 3 different members have marked the same athlete, that athlete's #tag in the sub-ranking falls; in a sub-ranking with fewer than 5 members, a majority of its members is enough.
+
+§2 Only the tag falls. The athlete's waves stay ranked in the integral (Art. 10); they only stop appearing in that sub-ranking. An athlete whose tag has fallen cannot tag themselves into that sub-ranking again on their own.
+
+§3 Appeal. The athlete may ask the sub-ranking's Keeper (Art. 37) for a review, with the decision on the record (Art. 41). If the appeal succeeds, the tag returns, and a member who marked in bad faith may lose the right to mark.
+
 ### Art. 23 The Founder seal. ◆
 
 Every profile that takes part in Season 1 carries the **Founder · S1** seal — irrevocable, non-transferable, never issued again after Season 1 closes.

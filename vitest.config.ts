@@ -29,6 +29,7 @@ const databaseTests = [
   "tests/public-log-verifier-db.test.ts",
   "tests/public-log-alerts-db.test.ts",
   "tests/public-log-rehearsal-db.test.ts",
+  "tests/subranking-removal-db.test.ts",
 ];
 
 export default defineConfig({
