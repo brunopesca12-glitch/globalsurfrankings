@@ -59,6 +59,9 @@ vi.mock("@/lib/db", () => ({
       findUnique: async () => db.account,
       update: async () => ({ id: "user-1" }),
     },
+    subRankingRemoval: {
+      findMany: async () => [],
+    },
   },
 }));
 
