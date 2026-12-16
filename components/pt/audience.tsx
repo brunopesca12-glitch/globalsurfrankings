@@ -74,10 +74,10 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           <article className="border border-line bg-white px-4 py-4">
             <h3 className="font-serif text-2xl">Patrocinador</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              A Season One abre sem patrocinador. Founding Presenter é o nome da apresentação da GSR.
+              A Season One abre sem patrocinador. Apresentador fundador é o nome da apresentação da GSR.
             </p>
             <Link href="/pt/sponsors" className="mt-4 inline-flex min-h-11 items-center text-ocean">
-              Conhecer o Founding Presenter
+              Conhecer o Apresentador fundador
             </Link>
           </article>
         </div>
@@ -184,20 +184,20 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
         </div>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">O que é o Founding Presenter</h2>
+        <h2 className="font-serif text-3xl">O que é o Apresentador fundador</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            Founding Presenter apresenta o Global Surf Rankings. Quem ocupa esse lugar não é dono da liga, do nome, da
+            O Apresentador fundador apresenta o Global Surf Rankings. Quem ocupa esse lugar não é dono da liga, do nome, da
             plataforma nem da propriedade intelectual.
           </p>
-          <p>Nenhum Founding Presenter foi escolhido; esta página descreve o papel. Não há lista de preço.</p>
+          <p>Nenhum Apresentador fundador foi escolhido; esta página descreve o papel. Não há lista de preço.</p>
         </div>
       </section>
       <section className="mt-12">
-        <h2 className="font-serif text-3xl">O que um Founding Presenter recebe</h2>
+        <h2 className="font-serif text-3xl">O que um Apresentador fundador recebe</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            <span className="font-medium text-ink">O selo.</span> Global Surf Rankings apresentado por Founding Presenter.
+            <span className="font-medium text-ink">O selo.</span> Global Surf Rankings apresentado por Apresentador fundador.
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
@@ -516,7 +516,7 @@ export function PtFaq() {
           A GSR é um circuito de surfe assíncrono. Surfistas inscrevem uma onda. Cada juiz coloca uma onda nova na própria lista. O site
           publica o resultado toda segunda. Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}.
           Não publicamos contagem de visitantes, de seguidores nem um recorte demográfico. A Season One começa sem
-          patrocinador. A página de patrocinadores mostra as três cadeiras (Founding Presenter, Modality Presenter e Sub-ranking Sponsor), e a página de editais (/tenders) explica como elas são vendidas. Nenhuma das duas páginas é uma oferta. Parcerias:
+          patrocinador. A página de patrocinadores mostra as três cadeiras (Apresentador fundador, Apresentador da modalidade e Patrocinador de sub-ranking), e a página de editais (/tenders) explica como elas são vendidas. Nenhuma das duas páginas é uma oferta. Parcerias:
           partnerships@gsr.surf.
         </p>
       </section>

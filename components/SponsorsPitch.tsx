@@ -111,10 +111,10 @@ export const SPONSORS_PITCH = {
           "Uma empresa apresenta a liga inteira. O nome dela é um subtítulo discreto abaixo de Global Surf Rankings na contracapa de cada onda envelopada, nunca maior que Global Surf Rankings, e assina a liga. Ele não aparece na capa. Ela apresenta a liga; não é dona da liga, do nome, da plataforma nem da propriedade intelectual.",
       },
       modality: {
-        title: "Presenter da modalidade",
+        title: "Apresentador da modalidade",
         where: "Cadeira da modalidade · capa daquela modalidade",
         body:
-          "Cada uma das sete modalidades é um circuito da temporada inteira, com quadro próprio. O Presenter da modalidade começa o nome da semana de uma modalidade na capa, antes da onda: por exemplo, [YOUR BRAND] Wave Pool Ride of the Week.",
+          "Cada uma das sete modalidades é um circuito da temporada inteira, com quadro próprio. O Apresentador da modalidade começa o nome da semana de uma modalidade na capa, antes da onda: por exemplo, [YOUR BRAND] Wave Pool Ride of the Week.",
       },
       subranking: {
         title: "Patrocinador de sub-ranking",
@@ -133,16 +133,16 @@ export const SPONSORS_PITCH = {
     },
     namesTitle: "Os nomes: três colunas",
     namesLead:
-      "A coluna 1 é a modalidade crua, nos botões da plataforma. A coluna 2 é o nome da semana, nas capas do conteúdo, começando pelo Modality Sponsor quando houver. A coluna 3 é o título anual, com o sufixo “presented by [Leaderboard Sponsor]”.",
+      "A coluna 1 é a modalidade crua, nos botões da plataforma. A coluna 2 é o nome da semana, nas capas do conteúdo, começando pelo Apresentador da modalidade quando houver. A coluna 3 é o título anual, com o sufixo “apresentado por [Patrocinador do leaderboard]”.",
     namesHead: ["1 · Modalidade (botões da plataforma)", "2 · Semana (capas do conteúdo)", "3 · Título anual"],
-    namesCol2Prefix: "[Modality Sponsor]",
-    namesCol3Suffix: "presented by [Leaderboard Sponsor]",
-    namesOverall: "Geral: Global Surfer of the Year presented by [Leaderboard Sponsor]",
+    namesCol2Prefix: "[Apresentador da modalidade]",
+    namesCol3Suffix: "apresentado por [Patrocinador do leaderboard]",
+    namesOverall: "Geral: Global Surfer of the Year apresentado por [Patrocinador do leaderboard]",
     boardTitle: "Quem assina o leaderboard do sub-ranking",
     boardLead:
       "O patrocinador do sub-ranking assina o leaderboard daquele sub-ranking. Esse leaderboard deixa de ser global: passa a ser assinado pelo patrocinador dele.",
-    boardAlone: "Sem Founding Presenter / Leaderboard Sponsor da liga",
-    boardWith: "Com Founding Presenter / Leaderboard Sponsor da liga, a marca do sub-ranking vira o prenome",
+    boardAlone: "Sem Apresentador fundador / Patrocinador do leaderboard da liga",
+    boardWith: "Com Apresentador fundador / Patrocinador do leaderboard da liga, a marca do sub-ranking vira o prenome",
     tendersTitle: "Editais e lances mínimos",
     tendersLead:
       "Como as cadeiras e os sub-rankings são vendidos, os lances mínimos e o contrato padrão publicado estão na página de editais.",

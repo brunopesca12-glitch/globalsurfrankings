@@ -63,7 +63,7 @@ export const HOW_IT_WORKS_COPY = {
     matrixNote: "Três listas paralelas. Cada lista vale por si; as linhas não se correspondem uma a uma.",
     columns: [
       { title: "Rankings", items: ["Campeonato semanal", "Temporada da modalidade", "Ranking Mundial da Temporada"] },
-      { title: "Patrocínio", items: ["Founding Presenter", "Presenter da modalidade", "Dono de sub-ranking"] },
+      { title: "Patrocínio", items: ["Apresentador fundador", "Apresentador da modalidade", "Dono de sub-ranking"] },
       {
         title: "Prêmio",
         items: [

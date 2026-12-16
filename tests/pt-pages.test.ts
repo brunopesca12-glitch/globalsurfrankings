@@ -80,14 +80,14 @@ describe("Portuguese public pages", () => {
       "Para manifestar interesse, escreva para partnerships@gsr.surf. Isso não é uma oferta nem cria compromisso de nenhuma das partes.",
     );
     expect(pages[1]).not.toContain("sem patrocinador no lançamento");
-    expect(pages[1]).toContain("Global Surf Rankings apresentado por Founding Presenter");
+    expect(pages[1]).toContain("Global Surf Rankings apresentado por Apresentador fundador");
     expect(pages[1]).not.toContain("o nome do Founding Presenter");
     expect(pages[4].replace(/\s+/g, " ")).toContain("Os campeões são coroados depois de 31 de outubro de 2027.");
     expect(pages[1]).not.toContain("[Founding Presenter]");
     expect(pages[5]).toContain("A Season One começa sem patrocinador.");
     expect(pages[5]).toContain("três cadeiras");
     expect(readFileSync("app/pt/sponsors/page.tsx", "utf8")).toContain(
-      'description: "O que é o Founding Presenter e como falar com a GSR. A Season One não tem patrocinador."',
+      'description: "O que é o Apresentador fundador e como falar com a GSR. A Season One não tem patrocinador."',
     );
     expect(pages[2]).toContain("Julgar faz parte de participar.");
     const sealedHold = "Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum.";
