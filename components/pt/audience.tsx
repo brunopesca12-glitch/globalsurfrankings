@@ -174,7 +174,7 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
             graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
             privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
             surfistas de 18 anos ou mais. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
-            modalidade. {modality} A semana corre {week}. Os quadros saem toda segunda às {clock}.
+            modalidade. {modality} A semana corre e {week}. Os quadros saem toda segunda às {clock}.
           </p>
           <p>
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita.
@@ -219,7 +219,7 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
             segunda. A Season One é a primeira temporada: ainda não há números de inscritos, visitas ou alcance para
             publicar, e esta página não mostra nenhum.
           </p>
-          <p>Quem entra na Season One receberá o selo Founding Season. É a temporada fundadora do ranking.</p>
+          <p>Quem entra na Season One receberá o selo Temporada Fundadora. É a temporada fundadora do ranking.</p>
         </div>
       </section>
       <section className="mt-12">
