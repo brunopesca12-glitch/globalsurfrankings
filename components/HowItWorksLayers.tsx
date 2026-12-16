@@ -85,12 +85,12 @@ export function HowItWorksLayers({ locale }: { locale: Locale }) {
     <section data-testid="how-it-works-layers" className="mx-auto max-w-6xl space-y-12 px-5 py-16">
       <div className="grid gap-6 md:grid-cols-2">
         <div data-testid="how-world-champion" className="rounded-[14px] border border-[#c9e88a] bg-[#f3fbe2] p-6">
-          <DraftTag />
+          <DraftTag locale={locale} />
           <h2 className="mt-3 font-serif text-4xl">{t.worldTitle}</h2>
           <p className="mt-3 leading-relaxed text-ink/85">{t.world}</p>
         </div>
         <div data-testid="how-friends" className="rounded-[14px] border border-[#d9dde0] bg-white p-6">
-          <DraftTag />
+          <DraftTag locale={locale} />
           <h2 className="mt-3 font-serif text-4xl">{t.friendsTitle}</h2>
           <p className="mt-3 leading-relaxed text-ink/85">{t.friends}</p>
           <p className="mt-3 text-sm text-[#59636a]">
@@ -101,7 +101,7 @@ export function HowItWorksLayers({ locale }: { locale: Locale }) {
       <div data-testid="how-layers">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-4xl">{t.layersTitle}</h2>
-          <DraftTag />
+          <DraftTag locale={locale} />
         </div>
         <ol className="mt-4 space-y-2">
           {t.layers.map((line) => (
@@ -114,7 +114,7 @@ export function HowItWorksLayers({ locale }: { locale: Locale }) {
       <div data-testid="how-matrix">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-4xl">{t.matrixTitle}</h2>
-          <DraftTag />
+          <DraftTag locale={locale} />
         </div>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           {t.columns.map((column) => (

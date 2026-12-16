@@ -33,7 +33,7 @@ export function OAuthButtons({ callbackUrl = "", locale = "en" }: { callbackUrl?
   );
   return (
     <div className="mt-4 space-y-3" data-testid="oauth-buttons">
-      <DraftTag />
+      <DraftTag locale={locale} />
       {google ? button("google") : null}
       {apple ? button("apple") : null}
     </div>

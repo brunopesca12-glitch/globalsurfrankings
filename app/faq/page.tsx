@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { ART16_EN } from "@/lib/art16";
 import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { GuidePage } from "@/components/Guide";
-import { EYE_LEVEL_FLOORS } from "@/lib/eye";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { shareText } from "@/lib/page-meta";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
@@ -37,7 +37,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What does a sponsor get?",
-        a: "Season One has no sponsor. The site does not sell a package and does not list a price, a placement, or exclusivity. Nothing on the sponsors page is an offer.",
+        a: "Season One launches with no sponsor. The Sponsors page shows the three seats (Founding Presenter, Modality Presenter and Sub-ranking Sponsor), and the tenders page (/tenders) explains how they are sold. Neither page is an offer.",
       },
       {
         q: "How do I get in touch?",
@@ -88,7 +88,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What is a receipt?",
-        a: "A ranked wave has a public receipt: the place, a code for each judge, the eye level, where the wave sat in each judge's list, and hashes you can recompute. The code is not the judge's name. Check a published hash on the verify page.",
+        a: "A ranked wave has a public receipt: the place, the name of each judge once judging has closed, where the wave sat in each judge's list, and hashes you can recompute. During the week, ballots are sealed. When judging closes, each judge's final ballot is opened in the public log under that judge's name (/audit). Check a published hash on the verify page.",
       },
     ],
   },
@@ -106,10 +106,6 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
         a: "A known-answer wave already has a place. The judge inserts it into their own list before counting toward a verdict. It does not change a surfer's place. The home page lets you try that list with no account. That trial is not a published place.",
       },
       {
-        q: "What are the Eye levels?",
-        a: `The eye score runs from 0 to 100. ${EYE_LEVEL_FLOORS.map((level) => `${level.name} from ${level.min}`).join(", ")}. When both parts exist, closeness to Monday weighs 60% and the known-answer waves weigh 40%. The eye score does not change the season ranking.`,
-      },
-      {
         q: "Who hosts Monday?",
         a: "Each judge inserts one new wave into their own list. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not insert waves into a list and does not change a verdict. The verdict is published on Monday at 12:00 UTC−03.",
       },
@@ -119,11 +115,38 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What conduct is expected?",
-        a: "Insert each wave you are shown into your own list. A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left. Do not use the list to find out who rode them. Do not share an account. A report that a wave is not from the current season is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
+        a: "Insert each wave you are shown into your own list. Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm. Do not use the list to find out who rode them. Do not share an account. A report that a wave is not from the current season is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
       },
     ],
   },
 ];
+
+function linkAnswer(text: string) {
+  const parts: ReactNode[] = [];
+  const pattern = /the Rules|\(\/audit\)/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  while ((match = pattern.exec(text))) {
+    if (match.index > last) parts.push(text.slice(last, match.index));
+    if (match[0] === "the Rules") {
+      parts.push(
+        <Link key={key++} href="/rules" className="text-ocean hover:underline">
+          the Rules
+        </Link>,
+      );
+    } else {
+      parts.push(
+        <Link key={key++} href="/audit" className="text-ocean hover:underline">
+          (/audit)
+        </Link>,
+      );
+    }
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
 
 export default function FaqPage() {
   return (
@@ -144,19 +167,7 @@ export default function FaqPage() {
             {group.items.map((item) => (
               <details open key={item.q} className="border border-line bg-white px-4 py-3">
                 <summary className="min-h-11 cursor-pointer py-2 font-medium">{item.q}</summary>
-                <p className="pb-2 leading-relaxed text-ink/80">
-                  {item.a.includes("the Rules") ? (
-                    <>
-                      {item.a.split("the Rules")[0]}
-                      <Link href="/rules" className="text-ocean hover:underline">
-                        the Rules
-                      </Link>
-                      {item.a.split("the Rules")[1]}
-                    </>
-                  ) : (
-                    item.a
-                  )}
-                </p>
+                <p className="pb-2 leading-relaxed text-ink/80">{linkAnswer(item.a)}</p>
               </details>
             ))}
           </div>

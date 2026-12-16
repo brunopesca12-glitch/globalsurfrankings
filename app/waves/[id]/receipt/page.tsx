@@ -13,12 +13,15 @@ import {
   holdCopy,
   isOutlier,
   quorumCount,
+  receiptHmacSecret,
   verdictQuorum,
   agreementCopy,
   waveAgreement,
 } from "@/lib/receipt";
 import { canonicalFromCommit } from "@/lib/vote-commit";
-import { judgePublicName } from "@/lib/public-log/judge-name";
+import { publicJudgeLabel } from "@/lib/public-log/judge-name";
+import { openedJudgeByUser } from "@/lib/public-log/opened-label";
+import { appNow } from "@/lib/qa-clock";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const entry = await loadReceipt((await params).id);
@@ -55,20 +58,43 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const placeByUser = new Map(placed.map((ballot) => [ballot.userId, ballot.place]));
   const places = placed.map((ballot) => ballot.place).filter((place): place is number => place != null);
   const median = ordinalMedian(places);
-  const judges = new Map<
-    string,
-    { name: string; eyeScore: number; eyeLevel: string; qualified: boolean; calibrated: boolean; place: number | null; outlier: boolean }
-  >();
-  // Art. 16 (new): sealed during the week, opened at close under the judge's name. Names show only once the
-  // wave is ranked; before that the receipt shows that a ballot was cast and nothing about who cast it.
+  const judges = new Map<string, { name: string; place: number | null; outlier: boolean }>();
+  // Art. 16: sealed during the week, opened at close under the judge's name. A judge under 18 is opened
+  // under a stable code. Labels show only once the wave is ranked; before that the receipt shows that a
+  // ballot was cast and nothing about who cast it. Season 1 has no public eye score.
   const commitUserIds = [...new Set(entry.voteCommits.flatMap((commit) => (commit.userId ? [commit.userId] : [])))];
   const judgeNames = new Map<string, string>();
   if (ranked && commitUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: commitUserIds } },
-      select: { id: true, name: true, athlete: { select: { slug: true } } },
-    });
-    for (const user of users) judgeNames.set(user.id, judgePublicName({ slug: user.athlete?.slug ?? null, name: user.name }));
+    const [users, opened] = await Promise.all([
+      prisma.user.findMany({
+        where: { id: { in: commitUserIds } },
+        select: {
+          id: true,
+          name: true,
+          signedUpMinor: true,
+          birthDate: true,
+          athlete: { select: { slug: true, birthDate: true } },
+        },
+      }),
+      openedJudgeByUser(commitUserIds),
+    ]);
+    const now = appNow();
+    const secret = receiptHmacSecret();
+    for (const user of users) {
+      judgeNames.set(
+        user.id,
+        opened.get(user.id) ??
+          publicJudgeLabel({
+            userId: user.id,
+            slug: user.athlete?.slug ?? null,
+            name: user.name,
+            birthDate: user.athlete?.birthDate ?? user.birthDate,
+            signedUpMinor: user.signedUpMinor,
+            on: now,
+            secret,
+          }),
+      );
+    }
   }
   const nameOf = (commit: { userId: string | null }) =>
     !ranked ? "Sealed ballot" : ((commit.userId ? judgeNames.get(commit.userId) : null) ?? "Judge (account removed)");
@@ -78,10 +104,6 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     const place = commit.userId ? (placeByUser.get(commit.userId) ?? null) : null;
     judges.set(key, {
       name: nameOf(commit),
-      eyeScore: commit.eyeScore,
-      eyeLevel: commit.eyeLevel,
-      qualified: commit.qualified,
-      calibrated: commit.calibrated,
       place,
       outlier: isOutlier({ place, median }),
     });
@@ -146,13 +168,12 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <section className="mt-8">
         <h2 className="font-serif text-3xl">Who placed it</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Ballots are sealed during the week. When judging closes, each judge&apos;s final ballot is opened in the public log under the judge&apos;s name. Eye scores are totals, not a score next to a vote.
+          Ballots are sealed during the week. When judging closes, each judge&apos;s final ballot is opened in the public log under the judge&apos;s name.
         </p>
-        <PanelSummary judges={[...judges.values()]} />
         {judges.size === 0 ? <p className="mt-3 text-sm text-ink/60">No committed votes on this wave yet.</p> : null}
         <ul className="mt-4 space-y-2">
           {[...judges.values()].map((judge) => (
-            <li key={judge.name + judge.eyeScore + String(judge.place)} className="border border-line bg-white px-3 py-3 text-sm">
+            <li key={judge.name + String(judge.place)} className="border border-line bg-white px-3 py-3 text-sm">
               <p className="font-serif text-2xl">{judge.name}</p>
               <p className="mt-1 text-ink/70">
                 {judge.place != null ? "Counted." : "Not counted."}
@@ -193,7 +214,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <Link href="/verify" className="text-ocean">
             Verify a line
           </Link>
-          . We may anchor it publicly later; until then the hash is published here. Nothing is anchored yet.
+          . Nothing is anchored yet.
         </p>
         {roots.length === 0 ? <p className="mt-3 text-sm text-ink/60">Monday has not published a root for these votes yet.</p> : null}
         <ul className="mt-4 space-y-2 text-sm">
@@ -224,23 +245,6 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </ul>
       </section>
     </div>
-  );
-}
-
-function PanelSummary({
-  judges,
-}: {
-  judges: { eyeScore: number; eyeLevel: string }[];
-}) {
-  if (judges.length === 0) return null;
-  const mean = Math.round(judges.reduce((sum, judge) => sum + judge.eyeScore, 0) / judges.length);
-  const levels = new Map<string, number>();
-  for (const judge of judges) levels.set(judge.eyeLevel, (levels.get(judge.eyeLevel) ?? 0) + 1);
-  return (
-    <p className="mt-3 text-sm text-ink/80">
-      {judges.length} judges. Mean eye score {mean}.{" "}
-      {[...levels.entries()].map(([level, count]) => `${level} ${count}`).join(" · ")}.
-    </p>
   );
 }
 

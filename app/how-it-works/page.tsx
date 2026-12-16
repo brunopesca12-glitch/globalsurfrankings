@@ -23,7 +23,7 @@ export default async function HowItWorksPage() {
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] md:text-8xl">The best wave wins.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
             An asynchronous independent surf circuit. Seven titles, six divisions, men&apos;s and women&apos;s, weekly champions, a verdict every Monday at 12:00 UTC−03. You film the wave, you
-            enter it, and it receives a place. Entry is free. <DraftTag className="align-middle" />
+            enter it, and it receives a place. Entry is free. <DraftTag locale="en" className="align-middle" />
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/ranking" className="bg-paper px-5 py-3 text-ocean">
@@ -45,7 +45,7 @@ export default async function HowItWorksPage() {
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl md:grid-cols-2">
           {[
-            ["Free", "Entry is free. No membership and no banked waves."],
+            ["Free", "Entry is free. No membership. Every 3 judgments you seal earn 1 entry, banked across the season."],
             ["Points", `Season points open on ${longDate(SEASON_ONE.startsOn)}.`],
           ].map(([title, body]) => (
             <div key={title} className="border-line px-5 py-10 md:border-r md:last:border-r-0">
@@ -78,7 +78,7 @@ export default async function HowItWorksPage() {
         <div className="mx-auto max-w-6xl px-5 py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-serif text-4xl">
-              Seven titles. Six divisions, men&apos;s and women&apos;s. <DraftTag className="align-middle" />
+              Seven titles. Six divisions, men&apos;s and women&apos;s. <DraftTag locale="en" className="align-middle" />
             </h2>
             <Link href="/calendar" className="text-sm text-ocean">
               Full calendar

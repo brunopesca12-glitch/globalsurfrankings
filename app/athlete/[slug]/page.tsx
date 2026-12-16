@@ -112,7 +112,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
           <div key={label} className="rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] px-3 py-3">
             <dt className="flex items-center gap-2 text-xs uppercase tracking-wider text-ink/55">
               {label}
-              {label === "Strongest" || label === "Ponto forte" ? <DraftTag /> : null}
+              {label === "Strongest" || label === "Ponto forte" ? <DraftTag locale={locale} /> : null}
             </dt>
             <dd className="mt-1 font-serif text-2xl" data-testid={label === "Strongest" || label === "Ponto forte" ? "athlete-strongest" : "athlete-points"}>
               {value}

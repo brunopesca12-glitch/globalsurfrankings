@@ -27,8 +27,7 @@ export default function RulesPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        GSR runs the competition in public. Surfers enter waves. Judges place each wave in a list. Every Monday at 12:00 São
-        Paulo time, the places are published. The ranking is season points and ranking status. Entry is free.
+        GSR runs the competition in public. Surfers enter waves. Judges place each wave in a list. Every Monday at 12:00 UTC−03, the places are published. The ranking is season points and ranking status. Entry is free.
       </p>
 
       <section className="mt-12">
@@ -36,7 +35,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with six
           divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15.{" "}
-          <DraftTag className="align-middle" /> Each modality is its own weekly contest and
+          <DraftTag locale="en" className="align-middle" /> Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. Biggest Paddle-In Wave is open from age 18. Your ten best
           weekly points in that modality decide its season. Champions are crowned after {longDate(SEASON_ONE.endsOn)}.
@@ -74,7 +73,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           A wave does not get a score. Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03.
           A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.
-          A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left.
+          Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show the surfer.
@@ -105,7 +104,7 @@ export default function RulesPage() {
       {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfers and Judges pages moved here. */}
       <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
         <h2 className="font-serif text-3xl">
-          Surfers <DraftTag className="align-middle" />
+          Surfers <DraftTag locale="en" className="align-middle" />
         </h2>
         <SurfersGuide />
         <SurferRights locale="en" />
@@ -113,7 +112,7 @@ export default function RulesPage() {
 
       <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
         <h2 className="font-serif text-3xl">
-          Judges <DraftTag className="align-middle" />
+          Judges <DraftTag locale="en" className="align-middle" />
         </h2>
         <JudgesGuide />
         <JudgeRights locale="en" />

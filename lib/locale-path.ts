@@ -8,6 +8,7 @@ export const LOCALE_PATHS = [
   "/how-it-works",
   "/rules",
   "/constitution",
+  "/documents",
   "/terms",
   "/privacy",
   "/sponsors",

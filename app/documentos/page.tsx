@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { DocumentsIndex } from "@/components/DocumentsIndex";
+import { getLocale } from "@/lib/locale";
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Documentos", robots: { index: false, follow: false } };
 
-export default function DocumentosPage() {
-  notFound();
+export default async function DocumentosPage() {
+  return <DocumentsIndex locale={await getLocale()} />;
 }

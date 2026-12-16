@@ -21,10 +21,10 @@ function Expectation({ children }: { children: string }) {
   );
 }
 
-function Heading({ children }: { children: string }) {
+function Heading({ locale, children }: { locale: "en" | "pt"; children: string }) {
   return (
     <h3 className="mt-10 font-serif text-2xl">
-      {children} <DraftTag className="align-middle" />
+      {children} <DraftTag locale={locale} className="align-middle" />
     </h3>
   );
 }
@@ -33,7 +33,7 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
   if (locale === "pt") {
     return (
       <div data-testid="surfer-rights">
-        <Heading>Direitos e deveres do surfista na Constituição</Heading>
+        <Heading locale="pt">Direitos e deveres do surfista na Constituição</Heading>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <strong>A declaração (Art. 8).</strong> A inscrição é gratuita e continuará gratuita. Nenhum documento é
@@ -62,7 +62,7 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
   }
   return (
     <div data-testid="surfer-rights">
-      <Heading>Surfers&apos; rights and duties in the Constitution</Heading>
+      <Heading locale="en">Surfers&apos; rights and duties in the Constitution</Heading>
       <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
         <p>
           <strong>The declaration (Art. 8).</strong> Entry is free and will remain free. No document is required to
@@ -94,11 +94,11 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
   if (locale === "pt") {
     return (
       <div data-testid="judge-rights">
-        <Heading>Direitos e deveres do juiz na Constituição</Heading>
+        <Heading locale="pt">Direitos e deveres do juiz na Constituição</Heading>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <strong>Julgar para ser julgado (Art. 17).</strong> Para ser julgado, você precisa julgar. Uma onda enviada
-            só entra na pilha depois que seu atleta colocou pelo menos 3 ondas de outros atletas na mesma semana.
+            só entra na pilha depois que seu atleta colocou pelo menos 3 ondas de outros atletas na mesma semana. Se não houver outra onda que o atleta possa julgar, a onda enviada é liberada sem espera. Se houver menos de 3 dessas ondas, o dever cai para o número disponível.
           </p>
           <p>
             <strong>Ninguém julga o próprio ranking (Art. 15).</strong> Um atleta não julga o ranking em que compete — a
@@ -129,11 +129,10 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
   }
   return (
     <div data-testid="judge-rights">
-      <Heading>Judges&apos; rights and duties in the Constitution</Heading>
+      <Heading locale="en">Judges&apos; rights and duties in the Constitution</Heading>
       <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
         <p>
-          <strong>Judge to be judged (Art. 17).</strong> To be judged, you must judge. A submitted wave enters the pile
-          only after its athlete has placed at least 3 waves of other athletes that same week.
+          <strong>Judge to be judged (Art. 17).</strong> To be judged, you must judge. A submitted wave enters the pile only after its athlete has placed at least 3 waves of other athletes that same week. If there is no other wave the athlete is allowed to judge, the submitted wave is released without waiting. If fewer than 3 such waves are available, the duty drops to the number available.
         </p>
         <p>
           <strong>No one judges their own ranking (Art. 15).</strong> An athlete does not judge the ranking they compete

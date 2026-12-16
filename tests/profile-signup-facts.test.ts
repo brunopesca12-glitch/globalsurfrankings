@@ -29,9 +29,6 @@ vi.mock("@/app/actions/profile", () => ({
   updateProfile: async () => ({ error: null, saved: false }),
 }));
 
-const TERMS_LINE_50 =
-  "              country, or city until they accept. The box you tick at signup is an acknowledgement that the guardian";
-
 function html(node: ReactNode): string {
   return renderToStaticMarkup(node);
 }
@@ -62,9 +59,9 @@ describe("profile asks only for what signup did not already store", () => {
   });
 
   it("still asks a minor, because edition and country are not kept until the guardian accepts", () => {
-    const lines = readFileSync("app/terms/page.tsx", "utf8").split("\n");
-    expect(lines[49]).toBe(TERMS_LINE_50);
-    expect(lines[48]).toContain("We do not keep edition,");
+    const terms = readFileSync("app/terms/page.tsx", "utf8");
+    expect(terms).toContain("We do not keep edition,");
+    expect(terms).toContain("country, or city until they accept. The box you tick at signup is an acknowledgement that the guardian");
     expect(MINOR_SIGNUP_FIELDS).toEqual(["email", "password", "birthDate", "nickname", "guardianEmail"]);
     expect(profileAsks({ sex: null, country: null })).toEqual({ sex: true, country: true });
 

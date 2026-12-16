@@ -28,7 +28,9 @@ describe("/about manifesto (Bruno 09/12 10:16–10:18)", () => {
     expect(en).toContain(`href="${PUBLIC_REPO_URL}"`);
     expect(en).toContain("Documentation");
     expect(en).toContain("Open Execution");
-    expect(en).toContain("Rascunho");
+    expect(en).toContain("Draft");
+    expect(en).not.toContain("Rascunho");
+    expect(pt).toContain("Rascunho");
   });
 
   it("has no founder: no name, photo or bio", () => {

@@ -58,7 +58,7 @@ export function SponsorsView({ samples = [] }: { samples?: SponsorSample[] }) {
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
             the seven modalities, <Link href="/rules" className="text-ocean hover:underline">the divisions</Link>, the World&apos;s Best Surfer crown, the Monday board, and the
-            site&apos;s presentation. <DraftTag className="align-middle" />
+            site&apos;s presentation. <DraftTag locale="en" className="align-middle" />
           </p>
           <p>
             A sponsor does not receive registration or athlete data. That data is not a commercial benefit for any

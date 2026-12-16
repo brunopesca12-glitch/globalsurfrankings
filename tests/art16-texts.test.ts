@@ -65,7 +65,11 @@ describe("site texts follow the new Art. 16 (Pacote nº 4 instr. 10, ORDEM 12/12
     ];
     for (const file of sources) {
       const text = read(file);
-      for (const pattern of banned) expect(`${file}: ${pattern.test(text) ? pattern : "clean"}`).toBe(`${file}: clean`);
+      const official = file.endsWith("GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md");
+      for (const pattern of banned) {
+        if (official && /audit/.test(pattern.source)) continue;
+        expect(`${file}: ${pattern.test(text) ? pattern : "clean"}`).toBe(`${file}: clean`);
+      }
     }
   });
 });

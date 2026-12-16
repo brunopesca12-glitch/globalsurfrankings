@@ -110,7 +110,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
       </p>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">
-          Sete modalidades, seis divisões, masculinas e femininas <DraftTag className="align-middle" />
+          Sete modalidades, seis divisões, masculinas e femininas <DraftTag locale="pt" className="align-middle" />
         </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           A Season One tem sete modalidades. Cada uma é o próprio campeonato, toda semana. {modality}
@@ -202,7 +202,7 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
             modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site. <DraftTag className="align-middle" />
+            apresentação do site. <DraftTag locale="pt" className="align-middle" />
           </p>
           <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
@@ -273,7 +273,7 @@ export function PtJudges() {
         <h3 className="font-serif text-2xl">O que se espera</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Não dê um número a uma onda.</li>
-          <li>O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.</li>
+          <li>Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar.</li>
           <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>
@@ -403,9 +403,9 @@ export function PtSurfers() {
       <section className="mt-10">
         <h3 className="font-serif text-2xl">Recibos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda classificada tem um recibo público. Ele mostra o lugar, um código para cada juiz, a nota do juiz no
-          momento do voto, o lugar da onda na lista de cada juiz e hashes que qualquer pessoa pode recalcular. O código muda a cada
-          onda. Não é o nome do juiz. Você pode conferir um hash publicado na página de verificação. O nome do surfista
+          Uma onda classificada tem um recibo público. Ele mostra o lugar, o nome de cada juiz depois do fechamento do julgamento, onde a onda ficou na lista de cada juiz e hashes que qualquer pessoa pode recalcular. Durante a semana, as cédulas ficam seladas. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz (
+          <Link href="/audit" className="text-ocean hover:underline">/audit</Link>
+          ). Você pode conferir um hash publicado na página de verificação. O nome do surfista
           fica fora do recibo até a onda ser classificada. O vídeo de um menor não é público.
         </p>
       </section>
@@ -429,7 +429,7 @@ export function PtRules() {
         <p className="mt-3 leading-relaxed text-ink/80">
           {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com seis
           divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.{" "}
-          <DraftTag className="align-middle" /> {modality} Cada modalidade é a própria disputa semanal e
+          <DraftTag locale="pt" className="align-middle" /> {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
           dos 18 anos. Os dez melhores pontos semanais nessa modalidade decidem a temporada. Os campeões são
           coroados depois de {longDatePt(SEASON_ONE.endsOn)}.
@@ -460,7 +460,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -483,14 +483,14 @@ export function PtRules() {
       {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfistas and Juízes pages moved here. */}
       <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
         <h2 className="font-serif text-3xl">
-          Surfistas <DraftTag className="align-middle" />
+          Surfistas <DraftTag locale="pt" className="align-middle" />
         </h2>
         <PtSurfers />
         <SurferRights locale="pt" />
       </section>
       <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
         <h2 className="font-serif text-3xl">
-          Juízes <DraftTag className="align-middle" />
+          Juízes <DraftTag locale="pt" className="align-middle" />
         </h2>
         <PtJudges />
         <JudgeRights locale="pt" />
@@ -515,8 +515,8 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           A GSR é um circuito de surfe assíncrono. Surfistas inscrevem uma onda. Cada juiz coloca uma onda nova na própria lista. O site
           publica o resultado toda segunda. Os pontos da temporada abrem em {longDatePt(SEASON_ONE.startsOn)}.
-          Não publicamos contagem de visitantes, de seguidores nem um recorte demográfico. A Season One não tem
-          patrocinador. Esta página não vende um pacote e não lista preço, posição nem exclusividade. Parcerias:
+          Não publicamos contagem de visitantes, de seguidores nem um recorte demográfico. A Season One começa sem
+          patrocinador. A página de patrocinadores mostra as três cadeiras (Founding Presenter, Modality Presenter e Sub-ranking Sponsor), e a página de editais (/tenders) explica como elas são vendidas. Nenhuma das duas páginas é uma oferta. Parcerias:
           partnerships@gsr.surf.
         </p>
       </section>
@@ -529,21 +529,19 @@ export function PtFaq() {
           mais para a Maior Onda Remada). Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
           segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Uma onda classificada tem um recibo
-          público: o lugar, um código para cada juiz, a nota do juiz, onde a onda ficou na lista de cada juiz e hashes que você
-          pode recalcular. O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda porque discorda de onde uma onda ficou na lista de um juiz. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda que não é da temporada corrente, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
+          público: o lugar, o nome de cada juiz depois do fechamento do julgamento, onde a onda ficou na lista de cada juiz e hashes que você
+          pode recalcular. Durante a semana, as cédulas ficam seladas. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz (<Link href="/audit">/audit</Link>). Confira um hash publicado na página de verificação. Você não pode recorrer de um lugar de segunda porque discorda de onde uma onda ficou na lista de um juiz. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda que não é da temporada corrente, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
       </section>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03). São 3 julgamentos para 1 envio, acumulados ao longo da temporada. Uma onda de resposta conhecida já tem lugar. O juiz a coloca na própria lista antes de contar para o veredito. Ela não muda o lugar de um surfista. A página inicial deixa você experimentar essa lista sem conta. Esse
-          ensaio não é um lugar publicado. A nota do juiz vai de 0 a 100 e não muda o ranking da temporada. Cada juiz
+          ensaio não é um lugar publicado. Cada juiz
           coloca uma onda nova na própria lista. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
-          são mostradas. O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
-          uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. Quando as duas partes existem, a
-          proximidade da segunda pesa 60% e as ondas de resposta conhecida pesam 40%. A nota do juiz não muda o
-          ranking da temporada. A lista não mostra quem surfou.
+          são mostradas. Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar. Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
+          uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. A lista não mostra quem surfou.
         </p>
       </section>
       <section className="mt-12">
@@ -571,7 +569,7 @@ export function PtHowItWorks() {
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
             Um circuito independente e assíncrono de surfe. Sete títulos, seis divisões, masculinas e femininas, campeões semanais, um
             veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}{" "}
-            <DraftTag className="align-middle" />
+            <DraftTag locale="pt" className="align-middle" />
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/pt/ranking" className="bg-paper px-5 py-3 text-ocean">
@@ -588,7 +586,7 @@ export function PtHowItWorks() {
           <div className="px-5 py-10">
             <p className="font-serif text-5xl text-ocean">Gratuito</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/75">
-              {free} Sem mensalidade e sem semanas acumuladas.
+              {free} Sem mensalidade. Cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada.
             </p>
           </div>
           <div className="px-5 py-10">
@@ -614,7 +612,7 @@ export function PtHowItWorks() {
       <section className="bg-foam">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="font-serif text-4xl">
-            Sete títulos. Seis divisões, masculinas e femininas. <DraftTag className="align-middle" />
+            Sete títulos. Seis divisões, masculinas e femininas. <DraftTag locale="pt" className="align-middle" />
           </h2>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2">
             {THEMES.map((theme) => (

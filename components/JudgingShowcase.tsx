@@ -23,7 +23,7 @@ export function JudgingShowcase({ locale, tone = "light" }: { locale: Locale; to
           <span className="font-semibold text-[#0b0d0e]">{pt ? "Julgar · Pool Ride · Men's Open" : "Judge · Pool Ride · Men's Open"}</span>
           <span className="flex items-center gap-2">
             <span>{pt ? "Exemplo" : "Example"}</span>
-            <DraftTag />
+            <DraftTag locale={locale} />
           </span>
         </div>
         <p className="absolute left-[4%] top-[10%] text-[10px] uppercase tracking-[0.16em] text-[#59636a]">{pt ? "Onda nova" : "New wave"}</p>

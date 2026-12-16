@@ -28,7 +28,7 @@ export default async function RegisterPage({
         <h1 className="font-serif text-[40px] leading-[1.05] md:text-5xl">{t.signUp}</h1>
         <p className="mt-3 text-sm leading-relaxed">
           {minAge === 18 ? `${t.signUpLead18} ${division}` : `${t.signUpLead13} ${division}`}{" "}
-          <DraftTag className="align-middle" />
+          <DraftTag locale={locale} className="align-middle" />
         </p>
         {/* GD-86 item 5: a first Google/Apple sign-in with no GSR account lands here to finish registration. */}
         {fromOAuth ? (
@@ -36,7 +36,7 @@ export default async function RegisterPage({
             {locale === "pt"
               ? "Sua conta Google ou Apple ainda não tem cadastro na GSR. Complete o cadastro abaixo, com data de nascimento, responsável (de 13 a 17 anos) e termos."
               : "Your Google or Apple account has no GSR registration yet. Complete the registration below, with your date of birth, a guardian (ages 13 to 17), and the terms."}{" "}
-            <DraftTag />
+            <DraftTag locale={locale} />
           </p>
         ) : null}
         <div className="mt-6">

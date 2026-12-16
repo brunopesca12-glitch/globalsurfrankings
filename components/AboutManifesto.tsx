@@ -70,7 +70,7 @@ export function AboutManifesto({ locale }: { locale: Locale }) {
       <section className="bg-ocean text-paper">
         <div className="mx-auto max-w-4xl px-5 py-16 md:py-24">
           <p className="flex items-center gap-3 text-xs uppercase tracking-[0.28em] text-sand">
-            {t.kicker} <DraftTag />
+            {t.kicker} <DraftTag locale={locale} />
           </p>
           <h1 className="mt-6 font-serif text-5xl leading-[0.95] md:text-7xl">{t.title}</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
@@ -93,7 +93,7 @@ export function AboutManifesto({ locale }: { locale: Locale }) {
       <section className="mx-auto max-w-4xl px-5 py-14" data-testid="open-execution">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-4xl">{t.openTitle}</h2>
-          <DraftTag />
+          <DraftTag locale={locale} />
         </div>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">{t.open}</p>
         {showPrivateRulesLine() ? (

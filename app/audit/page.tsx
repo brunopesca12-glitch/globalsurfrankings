@@ -9,6 +9,8 @@ import { buildLogExport } from "@/lib/public-log/export";
 import { explorerTxUrl } from "@/lib/public-log/anchor";
 import { verifyChain } from "@/lib/public-log/chain";
 import { replayRun, type LogRow, type ResultContent } from "@/lib/public-log/from-log";
+import { OpenedBallotList } from "@/components/OpenedBallots";
+import { loadOpenedBallots } from "@/lib/public-log/opened-label";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Public log", robots: { index: false, follow: false } };
@@ -31,13 +33,14 @@ export default async function AuditPage() {
     }));
   const lastBlock = file.blocks.at(-1) ?? null;
   const lastStamp = file.anchors.at(-1) ?? null;
+  const openings = await loadOpenedBallots();
   const instruction =
     "Download gsr-log.json and gsr-verify.mjs from the GSR public log page, run `node gsr-verify.mjs gsr-log.json`, and tell me whether it prints OK.";
 
   return (
     <article className="mx-auto max-w-3xl px-5 pt-6 pb-10 md:py-14">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">
-        Public log <DraftTag />
+        Public log <DraftTag locale="en" />
       </p>
       <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">The GSR log</h1>
 
@@ -66,10 +69,7 @@ export default async function AuditPage() {
         </p>
       </section>
 
-      <section className="mt-8">
-        <h2 className="font-serif text-2xl">What this log does not prove yet</h2>
-        <p className="mt-2 text-sm text-ink/80">The limits in Art. 55 of the Constitution v1.1 will be listed here once it is approved.</p>
-      </section>
+      <OpenedBallotList openings={openings} />
 
       <section className="mt-8">
         <h2 className="font-serif text-2xl">Files</h2>
