@@ -13,4 +13,4 @@ export const ART16_PT =
 
 /** Portuguese summary of the Art. 16 minor-judge sentence. The official Constitution file keeps the English sentence and its internal note. */
 export const ART16_MINOR_PT =
-  "Um juiz menor de 18 anos nunca aparece pelo nome: a cédula aberta dele é mostrada no log público sob um código de juiz que não identifica a pessoa, com o conteúdo completo, para que qualquer pessoa possa auditar o ranking sem expor o menor.";
+  "Um juiz menor de 18 anos nunca aparece pelo nome: a cédula aberta dele é mostrada no log público sob um código que não identifica a pessoa, com o conteúdo completo, sem expor o menor.";

@@ -33,13 +33,14 @@ describe("public copy fixes", () => {
     else process.env.VERCEL_ENV = saved.vercel;
   });
 
-  it("keeps the Art. 16 internal note in the official Constitution file and out of the summaries", () => {
+  it("opens the official Art. 16 without the internal note, and shows Kai's Portuguese summary", () => {
     const file = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md");
     const blob = createHash("sha1").update(`blob ${file.length}\0`).update(file).digest("hex");
-    expect(blob).toBe("bd23fb849eafff6e059a93a7c79230cd6f2bfe42");
+    expect(blob).toBe("9047f2c4f5dfb5b7d38921aec3e99f9d229b4d2f");
     expect(file.toString("utf8")).toContain(
-      "A judge under 18 never appears by name: their opened ballot is shown in the public log under a non-identifying judge code, with its full content, so the ranking stays auditable without exposing the minor (Bruno, 16/12 14:18).",
+      "A judge under 18 never appears by name: their opened ballot is shown in the public log under a non-identifying judge code, with its full content, so the ranking stays auditable without exposing the minor.",
     );
+    expect(file.toString("utf8")).not.toContain("(Bruno, 16/12 14:18)");
     const rules = renderToStaticMarkup(createElement(PtRules));
     const summary = rules.slice(0, rules.indexOf('data-testid="official-constitution"'));
     expect(summary).toContain(ART16_MINOR_PT);

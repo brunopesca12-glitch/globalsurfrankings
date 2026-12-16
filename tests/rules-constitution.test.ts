@@ -106,7 +106,7 @@ const PT_SUMMARY = [
   "Vínculos (Art. 15).",
   "Conluio no julgamento (Art. 39).",
   "A cédula é aberta no encerramento (Art. 16).",
-  "Um juiz menor de 18 anos nunca aparece pelo nome: a cédula aberta dele é mostrada no log público sob um código de juiz que não identifica a pessoa, com o conteúdo completo, para que qualquer pessoa possa auditar o ranking sem expor o menor.",
+  "Um juiz menor de 18 anos nunca aparece pelo nome: a cédula aberta dele é mostrada no log público sob um código que não identifica a pessoa, com o conteúdo completo, sem expor o menor.",
   "nos termos do Art. 31.",
   "Os pontos do evento seguem o Art. 19",
   "A inscrição é gratuita e continuará gratuita.",
