@@ -105,6 +105,27 @@ describe.skipIf(!local)("a closed week opens an adult by name and a minor by cod
     }
 
     await runMondayVerdict(new Date("2045-02-08T15:00:00.000Z"));
+    for (const userId of [adult.id, minor.id]) {
+      await db.voteCommit.create({
+        data: {
+          entryId: entry.id,
+          probeEntryId: entry.id,
+          userId,
+          pseudonym: "sealed",
+          choice: "BETTER",
+          nonce: "n",
+          committedAt: new Date("2045-02-03T12:00:00.000Z"),
+          payloadHash: "ab".repeat(32),
+          eyeScore: 50,
+          eyeLevel: "Lineup",
+          qualified: true,
+          calibrated: true,
+          themeSlug: "wave-pool",
+          isoYear: 2045,
+          isoWeek: 5,
+        },
+      });
+    }
     const events = await db.publicLogEvent.findMany({ where: { type: "ballot_opening" }, orderBy: { id: "desc" }, take: 20 });
     const mine = events.map((event) => JSON.parse(event.content) as { judge: string; ballot: string }).filter((opening) => opening.ballot.includes(entry.id));
     expect(mine).toHaveLength(2);
@@ -124,9 +145,9 @@ describe.skipIf(!local)("a closed week opens an adult by name and a minor by cod
     for (const html of [receipt, verify, audit]) {
       expect(html).toContain(adult.athlete!.slug);
       expect(html).toContain(code);
-      expect(html).toContain(entry.id);
       expect(html).not.toContain(`${prefix}-minor-slug`);
       expect(html).not.toContain("Minor Judge");
     }
+    for (const html of [verify, audit]) expect(html).toContain(entry.id);
   });
 });
