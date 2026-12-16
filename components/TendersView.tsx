@@ -33,7 +33,7 @@ const COPY = {
     doorsNote: "Constituição, Título 6, citado literalmente (texto oficial em inglês):",
     seatsTitle: "Cadeiras",
     seats:
-      "A apresentação da liga (Founding Presenter / Leaderboard Sponsor) e os títulos de modalidade (Presenter da modalidade) são cadeiras, vendidas pela plataforma sob um contrato padrão publicado.",
+      "A apresentação da liga (Apresentador fundador / Patrocinador do leaderboard) e os títulos de modalidade (Apresentador da modalidade) são cadeiras, vendidas pela plataforma sob um contrato padrão publicado.",
     subTitle: "Sub-rankings",
     sub: "Os sub-rankings são patrocinados em autosserviço.",
     bidsTitle: "Lances mínimos",

@@ -52,10 +52,20 @@ describe("public copy fixes", () => {
     const pt = renderToStaticMarkup(createElement(PtSponsors, { samples: [sample] }));
     expect(seatTitle(en, "founding")).toBe("Founding Presenter");
     expect(seatTitle(pt, "founding")).toBe("Apresentador fundador");
-    expect(seatTitle(pt, "modality")).toBe("Presenter da modalidade");
+    expect(seatTitle(pt, "modality")).toBe("Apresentador da modalidade");
     expect(seatTitle(pt, "subranking")).toBe("Patrocinador de sub-ranking");
     expect(pt).toContain('title="Como funciona o patrocínio"');
     expect(en).toContain('title="How Sponsorship Works"');
+  });
+
+  it("uses Portuguese seat titles on /pt/sponsors and drops the English role names", () => {
+    const page = renderToStaticMarkup(createElement(PtSponsors, { samples: [sample] }));
+    const copy = `${page}\n${readFileSync("app/pt/sponsors/page.tsx", "utf8")}`;
+    expect(copy).not.toMatch(/presenter da modalidade|modality sponsor|founding presenter/i);
+    expect(copy).not.toMatch(/\bPresenter\b|\bSponsor\b/);
+    expect(copy).toContain("Apresentador fundador");
+    expect(copy).toContain("Apresentador da modalidade");
+    expect(copy).toContain("Patrocinador de sub-ranking");
   });
 
   it("labels the home rankings pill in English on the English home and in Portuguese on the Portuguese home", () => {
