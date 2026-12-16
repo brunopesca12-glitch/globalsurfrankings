@@ -23,6 +23,11 @@ describe("sponsors page (Bruno 09/12 10:09–10:13)", () => {
     expect(mark).toBeLessThan(en.indexOf("sponsor-seat-founding"));
     expect(en).toContain("#ffe94d");
     expect(pt).toContain("A entrega de mídia da sua marca acontece no Instagram, não aqui.");
+    expect(pt).toContain(
+      "O GSR.surf é o centro de compensação e de custódia da liga, o registro que valida cada onda, cada julgamento e cada ranking.",
+    );
+    expect(pt).not.toMatch(/clearance house|custody house|ledger/i);
+    expect(en).toContain("GSR.surf is the clearance and custody house — the ledger that validates every wave, judgment and ranking.");
   });
 
   it("keeps 13–17 and guardians out of the opening and in the footer details", () => {
