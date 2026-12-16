@@ -10,7 +10,7 @@ import {
   rankingModalities,
   readRankingDivision,
 } from "@/lib/ranking-divisions";
-import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
+import { preseasonStagingLabel, showPreseasonRanking } from "@/lib/staging-ranking-view";
 
 /**
  * Rankings section (item 8, PACOTE_DEV_PENDENTE.md line 452): "depois dos vídeos, aparece a seção
@@ -70,7 +70,7 @@ export function RankingsSection({
       </nav>
       {showPreseasonRanking() ? (
         <p data-testid="staging-season-label" className="inline-block rounded bg-[#fff4d6] px-2.5 py-1 text-[13px] font-medium text-[#6b4e00]">
-          {PRESEASON_STAGING_LABEL}
+          {preseasonStagingLabel(locale)}
         </p>
       ) : null}
       <div className="grid gap-4 md:grid-cols-3" data-testid="rankings-modalities">

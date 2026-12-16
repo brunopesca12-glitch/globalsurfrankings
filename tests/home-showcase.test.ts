@@ -20,7 +20,8 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
       expect(html).toContain('data-testid="judging-showcase"');
       expect(html.match(/data-video-embed="youtube"/g)).toHaveLength(3);
       expect(html).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
-      expect(html).toContain("How Sponsorship Works");
+      expect(html).toContain(locale === "pt" ? "Como funciona o patrocínio" : "How Sponsorship Works");
+      expect(html).not.toContain(locale === "pt" ? "How Sponsorship Works" : "Como funciona o patrocínio");
       expect(html).toContain(locale === "pt" ? "Rascunho" : "Draft");
       expect(html).not.toContain(locale === "pt" ? ">Draft<" : "Rascunho");
       expect(html).not.toContain("<video");

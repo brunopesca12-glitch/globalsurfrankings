@@ -36,7 +36,10 @@ describe("GD-86 part D: home videos (12/12 15:16 embeds, item 14 Bruno 15/12 14:
       expect(block).toContain("youtube-nocookie.com/embed/zHsmimI_Dp0");
       expect(block).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
       const sponsor = block.slice(block.indexOf('data-testid="home-video-sponsor"'));
-      expect(sponsor).toContain("How Sponsorship Works");
+      const caption = locale === "pt" ? "Como funciona o patrocínio" : "How Sponsorship Works";
+      expect(sponsor).toContain(caption);
+      expect(sponsor).toContain('title="' + caption + '"');
+      if (locale === "pt") expect(sponsor).not.toContain("How Sponsorship Works");
       expect(sponsor).not.toContain("autoplay");
       expect(sponsor).not.toContain("<video");
       expect(block.indexOf("zHsmimI_Dp0")).toBeLessThan(block.indexOf('data-testid="home-video-sponsor"'));
@@ -121,15 +124,23 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
   });
 
   it("embeds How Sponsorship Works at the top of Sponsors", () => {
-    for (const page of [en, pt]) {
+    const pages = [
+      [en, "How Sponsorship Works"],
+      [pt, "Como funciona o patrocínio"],
+    ] as const;
+    for (const [page, caption] of pages) {
       const slot = page.slice(page.indexOf('data-testid="sponsors-video-slot"'));
       expect(slot.startsWith('data-testid="sponsors-video-slot"')).toBe(true);
       expect(slot).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
-      expect(slot).toContain('title="How Sponsorship Works"');
+      expect(slot).toContain('title="' + caption + '"');
+      expect(slot).toContain(caption);
       expect(slot).not.toContain("autoplay");
       expect(page).not.toContain("<video");
       expect(page.indexOf('data-testid="sponsors-video-slot"')).toBeLessThan(page.indexOf("sponsor-seat-founding"));
     }
+    expect(pt.slice(pt.indexOf('data-testid="sponsors-video-slot"'), pt.indexOf("sponsor-seat-founding"))).not.toContain(
+      "How Sponsorship Works",
+    );
   });
 });
 

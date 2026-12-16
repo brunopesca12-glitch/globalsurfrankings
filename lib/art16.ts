@@ -10,3 +10,7 @@ export const ART16_EN =
 export const ART16_TITLE_PT = "Art. 16 O voto é aberto e sujeito à prestação de contas.";
 export const ART16_PT =
   "Durante a semana, as cédulas ficam seladas: o log público mostra apenas que uma cédula foi registrada, nunca o seu conteúdo, e o juiz pode reordenar a sua lista até o encerramento do julgamento. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz, para que qualquer pessoa possa auditar quem colocou cada onda em cada posição e recalcular o ranking. A plataforma não promove cédulas individuais nas suas páginas; elas ficam abertas a quem auditar o log.";
+
+/** Portuguese summary of the Art. 16 minor-judge sentence. The official Constitution file keeps the English sentence and its internal note. */
+export const ART16_MINOR_PT =
+  "Um juiz menor de 18 anos nunca aparece pelo nome: a cédula aberta dele é mostrada no log público sob um código de juiz que não identifica a pessoa, com o conteúdo completo, para que qualquer pessoa possa auditar o ranking sem expor o menor.";

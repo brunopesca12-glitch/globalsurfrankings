@@ -17,7 +17,7 @@ import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { editionLine } from "@/lib/panel";
 import { formatPoints } from "@/lib/format";
-import { PRESEASON_STAGING_LABEL, showPreseasonRanking } from "@/lib/staging-ranking-view";
+import { preseasonStagingLabel, showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { RankingColumn } from "@/components/RankingColumn";
 import { RankingsSection } from "@/components/RankingsSection";
 import { getAthleteByUser } from "@/lib/data";
@@ -145,7 +145,7 @@ export default async function RankingPage({
       </div>
       {showPreseasonRanking() ? (
         <p data-testid="staging-season-label" className="inline-block rounded bg-[#fff4d6] px-2.5 py-1 text-[13px] font-medium text-[#6b4e00]">
-          {PRESEASON_STAGING_LABEL}
+          {preseasonStagingLabel(locale)}
         </p>
       ) : null}
       {example ? <ExampleNote locale={locale} /> : null}
@@ -336,7 +336,7 @@ async function RankingOverview({
       </form>
       {showPreseasonRanking() ? (
         <p data-testid="staging-season-label" className="inline-block rounded bg-[#fff4d6] px-2.5 py-1 text-[13px] font-medium text-[#6b4e00]">
-          {PRESEASON_STAGING_LABEL}
+          {preseasonStagingLabel(locale)}
         </p>
       ) : null}
       {/* Kai 09/12 12:32: three columns, the Global ranking first and highlighted; every modality stays reachable below. */}

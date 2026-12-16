@@ -1,5 +1,5 @@
 import { DraftTag } from "@/components/DraftTag";
-import { ART16_EN, ART16_PT } from "@/lib/art16";
+import { ART16_EN, ART16_MINOR_PT, ART16_PT } from "@/lib/art16";
 
 /**
  * GD-86 item 7 (Bruno 13/12 15:03): the Rules sections Surfers and Judges also carry what the Constitution says about
@@ -120,7 +120,7 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
             do julgamento em definitivo.
           </p>
           <p>
-            <strong>A cédula é aberta no encerramento (Art. 16).</strong> {ART16_PT}
+            <strong>A cédula é aberta no encerramento (Art. 16).</strong> {ART16_PT} {ART16_MINOR_PT}
           </p>
         </div>
         <Expectation>Esperamos boa-fé e nenhum favorecimento de amigos.</Expectation>
