@@ -710,7 +710,7 @@ export function EntryForm({
               ))}
           </select>
           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
-            <DraftTag />
+            <DraftTag locale={locale} />
             {locale === "pt"
               ? "Você escolhe a divisão, desde que tenha a idade da divisão no dia da onda. A primeira opção é a mais fácil para você."
               : "You choose the division, as long as you meet its age rule on the day of the wave. The first option is the easiest one for you."}

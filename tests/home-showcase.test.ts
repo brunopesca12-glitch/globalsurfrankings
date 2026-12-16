@@ -18,10 +18,11 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     for (const locale of ["en", "pt"] as const) {
       const html = renderToStaticMarkup(createElement(HomeShowcase, { locale }));
       expect(html).toContain('data-testid="judging-showcase"');
-      // Item 14 (Bruno 15/12 14:58): one reserved placeholder, the third slot for the sponsor video.
-      expect(html.match(/data-video-slot="placeholder"/g)).toHaveLength(1);
-      expect(html.match(/data-video-embed="youtube"/g)).toHaveLength(2);
-      expect(html).toContain("Rascunho");
+      expect(html.match(/data-video-embed="youtube"/g)).toHaveLength(3);
+      expect(html).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
+      expect(html).toContain("How Sponsorship Works");
+      expect(html).toContain(locale === "pt" ? "Rascunho" : "Draft");
+      expect(html).not.toContain(locale === "pt" ? ">Draft<" : "Rascunho");
       expect(html).not.toContain("<video");
       expect(html).not.toContain("Place a wave in the list");
       expect(html.indexOf("judging-showcase")).toBeLessThan(html.indexOf("home-video-how-it-works"));
@@ -51,11 +52,12 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
   it("embeds exactly the two ordered videos: nocookie host, lazy, no autoplay, fits 390px", () => {
     const html = renderToStaticMarkup(createElement(HomeShowcase, { locale: "en" }));
     const srcs = [...html.matchAll(/<iframe[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]!.replace(/&amp;/g, "&"));
-    expect(srcs).toHaveLength(2);
+    expect(srcs).toHaveLength(3);
     expect(srcs[0]).toContain("https://www.youtube-nocookie.com/embed/usqp0f6_xaw?");
     expect(srcs[1]).toContain("https://www.youtube-nocookie.com/embed/zHsmimI_Dp0?");
+    expect(srcs[2]).toContain("https://www.youtube-nocookie.com/embed/L2Li5sLPi8k?");
     for (const src of srcs) expect(src).not.toMatch(/autoplay/i);
-    expect(html.match(/loading="lazy"/g)).toHaveLength(2);
+    expect(html.match(/loading="lazy"/g)).toHaveLength(3);
     expect(html).not.toMatch(/autoplay[;"]/);
     // 16:9 box, full width of its column: no fixed pixel width that would overflow a 390px phone.
     expect(html.match(/aspect-video w-full/g)).toHaveLength(3);

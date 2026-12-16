@@ -290,17 +290,16 @@ describe("3 of 3 completion", () => {
 });
 
 describe("rules copy", () => {
-  it("states the full-wave watch floor on /rules and /pt/rules", () => {
-    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain("A judge must watch the whole of the longest wave being compared before confirming a place");
-    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain(
-      "O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar",
-    );
+  it("states both watch rules on /rules and /pt/rules", () => {
+    const en = "Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm.";
+    const pt = "Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar.";
+    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain(en);
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain(pt);
   });
 
-  it("states the same watch-floor sentence on /judges, /faq, /pt/judges and /pt/faq", () => {
-    const en = "A judge must watch the whole of the longest wave being compared before confirming a place; until then, the confirm button counts down the seconds left.";
-    const pt = "O juiz precisa assistir inteira a onda mais longa da comparação antes de confirmar um lugar; até lá, o botão de confirmar mostra a contagem dos segundos que faltam.";
-    expect(readFileSync("app/rules/page.tsx", "utf8")).toContain(en);
+  it("states the same two rules on the judges guide, the FAQ, and the Portuguese pages", () => {
+    const en = "Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm.";
+    const pt = "Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar.";
     expect(readFileSync("components/JudgesGuide.tsx", "utf8")).toContain(en);
     expect(readFileSync("app/faq/page.tsx", "utf8")).toContain(en);
     const audience = readFileSync("components/pt/audience.tsx", "utf8");

@@ -11,17 +11,17 @@ import type { SponsorSample } from "@/lib/sponsor-samples";
 
 /**
  * Sponsors commercial copy (Bruno 14/12 20:55 item 10, 15/12 06:06 item 10a, 15/12 14:33 item 10b,
- * 15/12 14:58 item 13). Drafts, marked RASCUNHO on screen. Brand names are the invented ones named in
- * item 13: VALTORA (Founding Presenter), ondara (Modality Presenter), HALDEN OPTICS (sub-ranking).
- * Envelope positions follow the new Art. 32 (official file line 253) and item 11.
+ * 15/12 14:58 item 13, 16/12 14:27). Drafts, marked on screen. No invented brand: the placeholder is
+ * [YOUR BRAND]. Envelope positions follow the new Art. 32 (official file line 253) and item 11.
+ * Card 1 keeps the enveloped wave on the left. Card 2 mirrors it at desktop width only.
  */
 
 type SeatId = "founding" | "modality" | "subranking";
 
 export const SPONSOR_BRANDS = {
-  founding: "VALTORA",
-  modality: "ondara",
-  subranking: "HALDEN OPTICS",
+  founding: "[YOUR BRAND]",
+  modality: "[YOUR BRAND]",
+  subranking: "[YOUR BRAND]",
 } as const;
 
 /** Item 11: the three columns of the nomenclature. Names are the official English names in both locales. */
@@ -42,9 +42,7 @@ export const SPONSORS_PITCH = {
       "GSR is the weekly global surf ranking by video submission. Surfers everywhere film their best wave, submit it and judge each other's waves, and every Monday the boards drop: seven modalities, six divisions, men's and women's, and one Season World Ranking that crowns the world champion.",
     deliveryStrong: "Your media delivery happens on Instagram, not here.",
     delivery:
-      "GSR.surf is the clearance and custody house — the ledger that validates every wave, judgment and ranking. Every ranked athlete must post their enveloped wave on Instagram, carrying your brand with it.",
-    openingTitle: "Sponsor video",
-    openingNote: "Space reserved for the sponsor video",
+      "GSR.surf is the clearance and custody house — the ledger that validates every wave, judgment and ranking. After a wave is ranked, the athlete can download the enveloped wave and post it on Instagram, carrying your brand with it.",
     seatsTitle: "Three seats",
     example: "Example brand",
     envelope: "Enveloped wave · GSR standard",
@@ -60,7 +58,7 @@ export const SPONSORS_PITCH = {
         title: "Modality Presenter",
         where: "Modality seat · cover of that modality",
         body:
-          "Each of the seven modalities is a season-long tour with its own board. A Modality Presenter begins the week's name of one modality on the cover, before the wave: for example, ondara Wave Pool Ride of the Week.",
+          "Each of the seven modalities is a season-long tour with its own board. A Modality Presenter begins the week's name of one modality on the cover, before the wave: for example, [YOUR BRAND] Wave Pool Ride of the Week.",
       },
       subranking: {
         title: "Sub-ranking Sponsor",
@@ -89,7 +87,6 @@ export const SPONSORS_PITCH = {
       "The sub-ranking sponsor signs that sub-ranking's leaderboard. That leaderboard is no longer global: it is signed by its sponsor.",
     boardAlone: "Without a league Founding Presenter / Leaderboard Sponsor",
     boardWith: "With a league Founding Presenter / Leaderboard Sponsor, the sub-ranking brand becomes the first name",
-    boardWithNote: "Bruno's example, 15/12 14:33.",
     tendersTitle: "Tenders and minimum bids",
     tendersLead:
       "How seats and sub-rankings are sold, the minimum bids and the published standard contract are on the tenders page.",
@@ -101,9 +98,7 @@ export const SPONSORS_PITCH = {
       "A GSR é o ranking mundial semanal do surfe por envio de vídeo. Surfistas do mundo inteiro filmam a melhor onda, enviam e julgam as ondas uns dos outros, e toda segunda os quadros saem: sete modalidades, seis divisões, masculinas e femininas, e um Ranking Mundial da Temporada que coroa o campeão mundial.",
     deliveryStrong: "A entrega de mídia da sua marca acontece no Instagram, não aqui.",
     delivery:
-      "O GSR.surf é a clearance house e a custody house da liga — o ledger que valida cada onda, cada julgamento e cada ranking. Todo atleta ranqueado precisa postar a onda envelopada no Instagram, levando a sua marca junto.",
-    openingTitle: "Vídeo de patrocinador",
-    openingNote: "Espaço reservado para o vídeo de patrocinador",
+      "O GSR.surf é a clearance house e a custody house da liga — o ledger que valida cada onda, cada julgamento e cada ranking. Depois que a onda é ranqueada, o atleta pode baixar a onda envelopada e postá-la no Instagram, levando a sua marca junto.",
     seatsTitle: "Três cadeiras",
     example: "Marca de exemplo",
     envelope: "Onda envelopada · padrão GSR",
@@ -119,7 +114,7 @@ export const SPONSORS_PITCH = {
         title: "Presenter da modalidade",
         where: "Cadeira da modalidade · capa daquela modalidade",
         body:
-          "Cada uma das sete modalidades é um circuito da temporada inteira, com quadro próprio. O Presenter da modalidade começa o nome da semana de uma modalidade na capa, antes da onda: por exemplo, ondara Wave Pool Ride of the Week.",
+          "Cada uma das sete modalidades é um circuito da temporada inteira, com quadro próprio. O Presenter da modalidade começa o nome da semana de uma modalidade na capa, antes da onda: por exemplo, [YOUR BRAND] Wave Pool Ride of the Week.",
       },
       subranking: {
         title: "Patrocinador de sub-ranking",
@@ -148,7 +143,6 @@ export const SPONSORS_PITCH = {
       "O patrocinador do sub-ranking assina o leaderboard daquele sub-ranking. Esse leaderboard deixa de ser global: passa a ser assinado pelo patrocinador dele.",
     boardAlone: "Sem Founding Presenter / Leaderboard Sponsor da liga",
     boardWith: "Com Founding Presenter / Leaderboard Sponsor da liga, a marca do sub-ranking vira o prenome",
-    boardWithNote: "Exemplo do Bruno, 15/12 14:33.",
     tendersTitle: "Editais e lances mínimos",
     tendersLead:
       "Como as cadeiras e os sub-rankings são vendidos, os lances mínimos e o contrato padrão publicado estão na página de editais.",
@@ -298,6 +292,46 @@ function SampleEnvelope({
   );
 }
 
+/**
+ * Card 1: enveloped wave on the left, frames on the right.
+ * Card 2 mirrors that at md and up (frames left, wave right). Below md the wave stays above the frames,
+ * the same stack as card 1: the wave is visually first (`order-1`) and the frames follow (`order-2`).
+ */
+function SeatMedia({
+  id,
+  locale,
+  sample,
+  label,
+  soon,
+}: {
+  id: SeatId;
+  locale: Locale;
+  sample?: SponsorSample;
+  label: string;
+  soon: string;
+}) {
+  const frames = id === "founding" ? <FoundingFrames locale={locale} /> : id === "modality" ? <ModalityFrames locale={locale} /> : <SubrankingFrames locale={locale} />;
+  const wave = <SampleEnvelope sample={sample} locale={locale} label={label} soon={soon} testId={"sponsor-envelope-" + id} />;
+  if (id === "modality") {
+    return (
+      <div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.4fr]" data-testid="sponsor-seat-media-modality">
+        <div className="order-2 grid gap-3 md:order-1" data-testid="sponsor-frames-modality">
+          {frames}
+        </div>
+        <div className="order-1 md:order-2">{wave}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-5 grid gap-4 md:grid-cols-[1.4fr_1fr]" data-testid={"sponsor-seat-media-" + id}>
+      {wave}
+      <div className="grid gap-3" data-testid={"sponsor-frames-" + id}>
+        {frames}
+      </div>
+    </div>
+  );
+}
+
 const SEAT_ORDER: SeatId[] = ["founding", "modality", "subranking"];
 
 /** Each seat has its own look, so Founding and Modality never read as the same seat (Bruno 15/12 06:06). */
@@ -319,10 +353,10 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
   return (
     <div data-testid="sponsors-pitch">
       <section className="mt-6" data-testid="sponsors-opening-video">
-        <SponsorVideoSlot title={t.openingTitle} note={t.openingNote} testId="sponsors-video-slot" tone="light" />
+        <SponsorVideoSlot testId="sponsors-video-slot" tone="light" />
       </section>
       <section className="mt-6">
-        <DraftTag />
+        <DraftTag locale={locale} />
         <h2 className="mt-3 font-serif text-3xl">{t.whatTitle}</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           {t.what}{" "}
@@ -348,15 +382,10 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
                   <span className={id === "modality" ? "italic normal-case tracking-normal" : "tracking-[0.12em]"}>{SPONSOR_BRANDS[id]}</span>
                 </p>
               </div>
-              <DraftTag className="ml-auto" />
+              <DraftTag locale={locale} className="ml-auto" />
             </div>
             <p className="mt-3 leading-relaxed text-ink/80">{seat.body}</p>
-            <div className="mt-5 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-              <SampleEnvelope sample={samples[index] ?? samples[0]} locale={locale} label={t.envelope} soon={t.envelopeSoon} testId={"sponsor-envelope-" + id} />
-              <div className="grid gap-3">
-                {id === "founding" ? <FoundingFrames locale={locale} /> : id === "modality" ? <ModalityFrames locale={locale} /> : <SubrankingFrames locale={locale} />}
-              </div>
-            </div>
+            <SeatMedia id={id} locale={locale} sample={samples[index] ?? samples[0]} label={t.envelope} soon={t.envelopeSoon} />
           </section>
         );
       })}
@@ -364,7 +393,7 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
       <section className="mt-12" data-testid="sponsors-nomenclature">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-3xl">{t.namesTitle}</h2>
-          <DraftTag />
+          <DraftTag locale={locale} />
         </div>
         <p className="mt-3 leading-relaxed text-ink/80">{t.namesLead}</p>
         <div className="mt-4 overflow-x-auto">
@@ -401,7 +430,7 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
       <section className="mt-12 rounded-[14px] border border-[#d9dde0] bg-white p-5 md:p-7" data-testid="sponsors-tenders-link">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-3xl">{t.tendersTitle}</h2>
-          <DraftTag />
+          <DraftTag locale={locale} />
         </div>
         <p className="mt-3 leading-relaxed text-ink/80">{t.tendersLead}</p>
         <Link
@@ -422,7 +451,7 @@ export function SubrankingLeaderboardRule({ locale }: { locale: Locale }) {
     <section className="mt-12" data-testid="subranking-leaderboard-rule">
       <div className="flex items-center gap-3">
         <h2 className="font-serif text-3xl">{t.boardTitle}</h2>
-        <DraftTag />
+        <DraftTag locale={locale} />
       </div>
       <p className="mt-3 leading-relaxed text-ink/80">{t.boardLead}</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -433,10 +462,8 @@ export function SubrankingLeaderboardRule({ locale }: { locale: Locale }) {
           <figcaption className="mt-2 text-[12px] text-[#59636a]">{t.boardAlone}</figcaption>
         </figure>
         <figure className="rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-4" data-testid="subranking-leaderboard-with-league">
-          <p className="font-serif text-[20px] leading-tight">Rolex São Paulo Surf Club Ranking</p>
-          <figcaption className="mt-2 text-[12px] text-[#59636a]">
-            {t.boardWith}. {t.boardWithNote}
-          </figcaption>
+          <p className="font-serif text-[20px] leading-tight">[YOUR BRAND] São Paulo Surf Club Ranking</p>
+          <figcaption className="mt-2 text-[12px] text-[#59636a]">{t.boardWith}</figcaption>
         </figure>
       </div>
     </section>

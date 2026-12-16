@@ -84,7 +84,8 @@ describe("Portuguese public pages", () => {
     expect(pages[1]).not.toContain("o nome do Founding Presenter");
     expect(pages[4].replace(/\s+/g, " ")).toContain("Os campeões são coroados depois de 31 de outubro de 2027.");
     expect(pages[1]).not.toContain("[Founding Presenter]");
-    expect(pages[5]).toContain("A Season One não tem patrocinador.");
+    expect(pages[5]).toContain("A Season One começa sem patrocinador.");
+    expect(pages[5]).toContain("três cadeiras");
     expect(readFileSync("app/pt/sponsors/page.tsx", "utf8")).toContain(
       'description: "O que é o Founding Presenter e como falar com a GSR. A Season One não tem patrocinador."',
     );
@@ -103,7 +104,7 @@ describe("Portuguese public pages", () => {
     expect(pages[2]).toContain(undo);
     expect(pages[4]).toContain(undo);
     expect(pages[7]).toContain(undo);
-    expect(pages[7]).toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
+    expect(pages[7]).not.toContain("A nota do juiz (eye score) é a pontuação do juiz, não da onda.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto 'Ties'. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.");
     expect(pages[2].replace(/&#x27;/g, "'")).toContain("O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto 'Ties', o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Julgar a onda de alguém com quem você tem esse vínculo, sem declarar, significa banimento. Você julga o que lhe é apresentado e não se recusa.");
     expect(pages[2]).toContain("Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC−03).");

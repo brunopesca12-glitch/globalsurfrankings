@@ -382,6 +382,32 @@ function commitmentOf(ballotText, saltHex) {
   return createHash3("sha256").update(Buffer.from(ballotText, "utf8")).update(Buffer.from(saltHex, "hex")).digest("hex");
 }
 
+// lib/category.ts
+var CATEGORY_LABEL = {
+  OPEN: "Open",
+  MASTERS_40: "Masters 40+",
+  MASTERS_50: "50+",
+  MASTERS_60: "60+",
+  U18: "Sub-18",
+  U15: "Sub-15",
+  JUNIOR: "Junior (retired)"
+};
+var CATEGORY_LABEL_PT = {
+  ...CATEGORY_LABEL,
+  U18: "sub-18",
+  U15: "sub-15"
+};
+
+// lib/min-age.ts
+var UNDERAGE_AT_13 = "You must be 13 or older to create an account.";
+var UNDERAGE_AT_18 = "You must be 18 or older to create an account.";
+function underageMessage(minAge) {
+  return minAge === 18 ? UNDERAGE_AT_18 : UNDERAGE_AT_13;
+}
+
+// lib/age.ts
+var UNDERAGE_MESSAGE = underageMessage(13);
+
 // lib/public-log/openings.ts
 function judgeKeyOf(opening) {
   return opening.judge;

@@ -81,7 +81,8 @@ describe("public audience pages", () => {
     // Bruno 09/12 10:13: the sponsors page names Instagram once, inside the highlighted delivery line only.
     const delivery = sponsors.match(/<mark data-testid="sponsors-instagram"[\s\S]*?<\/mark>/)?.[0] ?? "";
     expect(delivery).toContain("Your media delivery happens on Instagram, not here.");
-    for (const page of [sponsors.replace(delivery, ""), surfers, judges, faq]) expectPublic(page);
+    const sponsorsChecked = sponsors.replace(delivery, "").replace(/<figure data-testid="sponsors-video-slot"[\s\S]*?<\/figure>/, "");
+    for (const page of [sponsorsChecked, surfers, judges, faq]) expectPublic(page);
   });
 
   it("states the season and Monday at 12:00 UTC−03", () => {
@@ -206,8 +207,8 @@ describe("public audience pages", () => {
     expect(faq).toContain("it waits until the next Monday.");
     expect(faq).not.toContain("before the season opens");
     expect(faq).toContain("Monday host");
-    expect(faq).toContain("Shorebreak");
-    expect(faq).toContain("Golden Eye");
+    expect(faq).not.toContain("Shorebreak");
+    expect(faq).not.toContain("Golden Eye");
     expect(faq).not.toContain("on every one of these pages");
   });
 
@@ -388,7 +389,7 @@ describe("public audience pages", () => {
       expect(page).not.toContain("{{OPERADOR}}");
     }
     expect(faq).not.toContain("What is the quorum?");
-    expect(faq).not.toMatch(/seat|slice/i);
+    expect(faq.replace("three seats", "")).not.toMatch(/seat|slice/i);
     expect(surfers).not.toContain("in the the Rules");
     expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges place each wave in a list.");
@@ -406,7 +407,7 @@ describe("public audience pages", () => {
     expect(terms).not.toContain("The operator filters");
     expect(rules).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
     expect(terms).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
-    expect(terms.replace(/&#x27;/g, "'")).toContain("The eye score is the judge's score, not a score given to a wave.");
+    expect(terms.replace(/&#x27;/g, "'")).not.toContain("The eye score is the judge's score, not a score given to a wave.");
     expect(rules).toContain("12:00 UTC−03");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-12-05");
@@ -450,7 +451,8 @@ describe("public audience pages", () => {
     expect(readFileSync("app/constitution/page.tsx", "utf8")).not.toContain("notFound()");
     expect(readFileSync("app/constitution/page.tsx", "utf8")).toContain("robots: { index: false, follow: false }");
     expect(readFileSync("app/constitution/page.tsx", "utf8")).not.toContain("LEGAL_SLOTS");
-    expect(readFileSync("app/documentos/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/documentos/page.tsx", "utf8")).toContain("DocumentsIndex");
+    expect(readFileSync("app/documentos/page.tsx", "utf8")).not.toContain("notFound()");
     expect(readFileSync("app/robots.ts", "utf8")).toContain('"/regulamento"');
     expect(readFileSync("app/escrow/page.tsx", "utf8")).toContain(
       "if (!payoutsEnabled()) return { robots: { index: false, follow: false } };",

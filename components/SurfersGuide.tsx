@@ -128,10 +128,10 @@ export function SurfersGuide() {
 
       <GuideSection heading="h3" title="Receipts">
         <p>
-          A ranked wave has a public receipt. It shows the place, a code for each judge, the eye level at
-          the time of the vote, where the wave sat in each judge&apos;s list, and hashes anyone can recompute. The code changes with every wave.
-          It is not the judge&apos;s name. You can check a published hash at{" "}
-          <Link href="/verify" className="text-ocean hover:underline">verify</Link>.
+          A ranked wave has a public receipt. It shows the place, the name of each judge once judging has closed, where the wave sat in each judge&apos;s list, and hashes anyone can recompute. During the week, ballots are sealed. When judging closes, each judge&apos;s final ballot is opened in the public log under that judge&apos;s name (
+          <Link href="/audit" className="text-ocean hover:underline">/audit</Link>
+          ). Check a published hash on the{" "}
+          <Link href="/verify" className="text-ocean hover:underline">verify page</Link>.
         </p>
         <p>The surfer&apos;s name stays off the receipt until the wave is ranked. A minor&apos;s video is not public.</p>
       </GuideSection>

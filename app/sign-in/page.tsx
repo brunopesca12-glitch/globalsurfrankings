@@ -37,7 +37,7 @@ export default async function LoginPage({
               : locale === "pt"
                 ? "Esta conta não pode entrar. Se você recebeu uma penalidade, veja a página da sua conta."
                 : "This account cannot sign in. If you received a penalty, see your account page."}{" "}
-            <DraftTag />
+            <DraftTag locale={locale} />
           </p>
         ) : null}
         <div className="mt-6">

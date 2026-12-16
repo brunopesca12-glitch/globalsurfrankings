@@ -15,7 +15,7 @@ describe("Kai 09/12 12:32", () => {
 
   it("marks Strongest as a draft proposal on the athlete card", () => {
     const page = readFileSync("app/athlete/[slug]/page.tsx", "utf8");
-    expect(page).toContain('{label === "Strongest" || label === "Ponto forte" ? <DraftTag /> : null}');
+    expect(page).toContain('{label === "Strongest" || label === "Ponto forte" ? <DraftTag locale={locale} /> : null}');
   });
 
   it("labels the About repository link just GitHub", () => {

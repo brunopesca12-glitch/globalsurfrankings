@@ -5,7 +5,10 @@
 export const HOME_VIDEOS = {
   howItWorks: "usqp0f6_xaw",
   howJudging: "zHsmimI_Dp0",
+  howSponsorship: "L2Li5sLPi8k",
 } as const;
+
+export const SPONSORSHIP_VIDEO_TITLE = "How Sponsorship Works";
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
@@ -15,7 +18,17 @@ export function youtubeEmbedSrc(id: string): string {
   return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`;
 }
 
-export function YouTubeEmbed({ id, title, testId }: { id: string; title: string; testId: string }) {
+export function YouTubeEmbed({
+  id,
+  title,
+  testId,
+  captionClass = "text-paper/85",
+}: {
+  id: string;
+  title: string;
+  testId: string;
+  captionClass?: string;
+}) {
   return (
     <figure data-testid={testId} data-video-embed="youtube" className="min-w-0">
       <div className="relative aspect-video w-full overflow-hidden rounded-[10px] border border-[#d9dde0] bg-black">
@@ -29,7 +42,7 @@ export function YouTubeEmbed({ id, title, testId }: { id: string; title: string;
           allowFullScreen
         />
       </div>
-      <figcaption className="mt-2 text-[13px] text-paper/85">{title}</figcaption>
+      <figcaption className={`mt-2 text-[13px] ${captionClass}`}>{title}</figcaption>
     </figure>
   );
 }

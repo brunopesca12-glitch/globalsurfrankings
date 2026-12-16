@@ -38,16 +38,17 @@ describe("sponsors page (Bruno 09/12 10:09–10:13)", () => {
     expect(en).toContain("/media/entries/cmxsample0001/enveloped");
     // Item 13 (Bruno 15/12 14:58): the literal placeholders are replaced by invented brand names.
     const founding = en.slice(order[0], order[1]);
-    expect(founding).toContain("VALTORA");
-    expect(founding).not.toContain("ondara");
-    expect(en.slice(order[1], order[2])).toContain("ondara");
-    expect(en.slice(order[2])).toMatch(/São Paulo Surf Club[\s\S]*HALDEN OPTICS/);
-    expect(en.match(/Rascunho/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(founding).toContain("[YOUR BRAND]");
+    expect(founding).not.toMatch(/valtora|ondara|rolex/i);
+    expect(en.slice(order[1], order[2])).toContain("[YOUR BRAND]");
+    expect(en.slice(order[2])).toMatch(/São Paulo Surf Club[\s\S]*\[YOUR BRAND\]/);
+    expect(en.match(/Draft/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(en).not.toMatch(/Rascunho/);
   });
 
   it("falls back to a reserved space when no enveloped wave exists", () => {
     const empty = renderToStaticMarkup(createElement(SponsorsView, { samples: [] }));
-    expect(empty.match(/data-video-slot="placeholder"/g)).toHaveLength(4);
+    expect(empty.match(/data-video-slot="placeholder"/g)).toHaveLength(3);
     expect(empty).not.toContain("envelope-download");
   });
 });

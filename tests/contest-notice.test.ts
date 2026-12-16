@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import ConstitutionPage from "@/app/constitution/page";
-import VerifyPage from "@/app/verify/page";
 import FaqPage from "@/app/faq/page";
-import PtConstitutionPage from "@/app/pt/constitution/page";
 import RulesPage from "@/app/rules/page";
 import { PtFaq, PtRules } from "@/components/pt/Pages";
 
@@ -63,40 +60,27 @@ describe("contest notice", () => {
 
   it("adds the Portuguese FAQ sentences and keeps the judge paragraph around them", () => {
     const faq = html(createElement(PtFaq));
-    expect(faq).toContain("O código não é o nome do juiz. Você não pode recorrer de um lugar de segunda");
+    expect(faq).toContain("Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz");
+    expect(faq).toContain("Você não pode recorrer de um lugar de segunda");
     expect(faq).toContain("A explicação mais longa está nas Regras.");
     expect(faq).toContain(
       "Uma denúncia de que uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali.",
     );
-    expect(faq).toContain("Quando as duas partes existem");
+    expect(faq).not.toContain("O código não é o nome do juiz");
+    expect(faq).not.toContain("Quando as duas partes existem");
     expect(faq).not.toContain("O surfista pode escrever uma defesa.");
   });
 
-  it("shows the constitution notice in both languages and does not publish the constitution", () => {
-    const en = html(createElement(ConstitutionPage));
-    const pt = html(createElement(PtConstitutionPage));
-    expect(en).toContain("The public version will be Version 1.");
-    expect(en).not.toContain("23 December 2026");
-    expect(en).not.toContain("pre-publication corrections");
-    expect(pt).toContain("A versão pública será a Versão 1.");
-    expect(pt).not.toContain("23 de dezembro de 2026");
-    expect(pt).not.toContain("correções pré-publicação");
-    expect(html(createElement(VerifyPage))).toContain(
-      "We may anchor it publicly later; until then the hash is published here.",
-    );
-    expect(html(createElement(VerifyPage))).not.toContain("anchored later");
-    expect(readFileSync("app/waves/[id]/receipt/page.tsx", "utf8")).toContain(
-      "We may anchor it publicly later; until then the hash is published here.",
-    );
-    expect(readFileSync("app/waves/[id]/receipt/page.tsx", "utf8")).not.toContain("anchor on a chain later");
-    expect(en).toContain('href="/rules"');
-    expect(en).not.toContain('href="/documentos"');
-    expect(pt).not.toContain('href="/documentos"');
-    expect(en).toContain(">Rules</a>.");
-    expect(pt).toContain("em 1º de janeiro de 2027.");
-    expect(pt).toContain('href="/pt/rules"');
-    expect(pt).toContain(">Regras</a>.");
-    expect(en).not.toMatch(/Art\.|Título VIII|privacy@/i);
-    expect(pt).not.toMatch(/Art\.|Título VIII|privacy@/i);
+  it("sends the constitution routes to the published rules", () => {
+    expect(readFileSync("app/constitution/page.tsx", "utf8")).toContain('keepPtPath("/rules"');
+    expect(readFileSync("app/pt/constitution/page.tsx", "utf8")).toContain('redirect("/pt/rules")');
+    const verify = readFileSync("app/verify/page.tsx", "utf8");
+    expect(verify).toContain("holds the sealed blocks, the opened ballots with each judge");
+    expect(verify).not.toContain("We may anchor it publicly later");
+    expect(verify).not.toContain("The code on the receipt is an HMAC");
+    const receipt = readFileSync("app/waves/[id]/receipt/page.tsx", "utf8");
+    expect(receipt).not.toContain("We may anchor it publicly later");
+    expect(receipt).not.toContain("anchor on a chain later");
+    expect(receipt).not.toContain("Mean eye score");
   });
 });

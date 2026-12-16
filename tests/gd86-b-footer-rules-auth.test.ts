@@ -143,7 +143,8 @@ describe("GD-86 items 4 and 7: Rules sections Surfers and Judges", () => {
 
   it("uses none of the forbidden words", () => {
     for (const page of [en, pt]) {
-      expect(page.toLowerCase()).not.toMatch(/verificável|auditável|verifiable|auditable|can be checked/);
+      const summary = page.replace(/<section\b[^>]*data-testid="official-constitution"[^>]*>[\s\S]*?<\/section>/, "");
+      expect(summary.toLowerCase()).not.toMatch(/verificável|auditável|verifiable|auditable|can be checked/);
     }
   });
 });

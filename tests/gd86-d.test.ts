@@ -27,17 +27,17 @@ const text = (html: string) =>
 
 describe("GD-86 part D: home videos (12/12 15:16 embeds, item 14 Bruno 15/12 14:58)", () => {
   for (const locale of ["en", "pt"] as const) {
-    it("shows three video slots on the " + locale + " home: two YouTube embeds and one reserved sponsor slot", () => {
+    it("shows three video slots on the " + locale + " home, including How Sponsorship Works", () => {
       const html = renderToStaticMarkup(createElement(HomeShowcase, { locale }));
       const block = html.slice(html.indexOf('data-testid="home-videos"'));
       expect(block).not.toBe("");
-      expect(block.match(/data-video-embed="youtube"/g)).toHaveLength(2);
-      expect(block.match(/data-video-slot="placeholder"/g)).toHaveLength(1);
+      expect(block.match(/data-video-embed="youtube"/g)).toHaveLength(3);
       expect(block).toContain("youtube-nocookie.com/embed/usqp0f6_xaw");
       expect(block).toContain("youtube-nocookie.com/embed/zHsmimI_Dp0");
+      expect(block).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
       const sponsor = block.slice(block.indexOf('data-testid="home-video-sponsor"'));
-      expect(sponsor).toContain('data-video-slot="placeholder"');
-      expect(sponsor).not.toContain("<iframe");
+      expect(sponsor).toContain("How Sponsorship Works");
+      expect(sponsor).not.toContain("autoplay");
       expect(sponsor).not.toContain("<video");
       expect(block.indexOf("zHsmimI_Dp0")).toBeLessThan(block.indexOf('data-testid="home-video-sponsor"'));
     });
@@ -51,9 +51,10 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
   it("uses the invented brand names, one per seat", () => {
     for (const html of [en, pt]) {
       const seat = (id: string, next?: string) => html.slice(html.indexOf("sponsor-seat-" + id), next ? html.indexOf("sponsor-seat-" + next) : html.indexOf("sponsors-nomenclature"));
-      expect(seat("founding", "modality")).toContain("VALTORA");
-      expect(seat("modality", "subranking")).toContain("ondara");
-      expect(seat("subranking")).toContain("HALDEN OPTICS");
+      expect(seat("founding", "modality")).toContain("[YOUR BRAND]");
+      expect(seat("modality", "subranking")).toContain("[YOUR BRAND]");
+      expect(seat("subranking")).toContain("[YOUR BRAND]");
+      expect(html).not.toMatch(/valtora|ondara|rolex|halden/i);
       expect(html).not.toContain("{your brand}");
       expect(html).not.toContain("{founding presenter company}");
     }
@@ -113,18 +114,21 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
       [pt, "/pt/tenders"],
     ] as const) {
       const rule = text(html.slice(html.indexOf('data-testid="subranking-leaderboard-rule"')));
-      expect(rule).toContain("Rolex São Paulo Surf Club Ranking");
+      expect(rule).toContain("[YOUR BRAND] São Paulo Surf Club Ranking");
       expect(html).toContain('data-testid="sponsors-tenders-link"');
       expect(html).toContain('href="' + href + '"');
     }
   });
 
-  it("reserves the sponsor video space on Sponsors, with no video", () => {
-    for (const html of [en, pt]) {
-      const slot = html.slice(html.indexOf('data-testid="sponsors-video-slot"'));
-      expect(slot.startsWith('data-testid="sponsors-video-slot" data-video-slot="placeholder"')).toBe(true);
-      expect(html).not.toContain("<video");
-      expect(html.indexOf('data-testid="sponsors-video-slot"')).toBeLessThan(html.indexOf("sponsor-seat-founding"));
+  it("embeds How Sponsorship Works at the top of Sponsors", () => {
+    for (const page of [en, pt]) {
+      const slot = page.slice(page.indexOf('data-testid="sponsors-video-slot"'));
+      expect(slot.startsWith('data-testid="sponsors-video-slot"')).toBe(true);
+      expect(slot).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
+      expect(slot).toContain('title="How Sponsorship Works"');
+      expect(slot).not.toContain("autoplay");
+      expect(page).not.toContain("<video");
+      expect(page.indexOf('data-testid="sponsors-video-slot"')).toBeLessThan(page.indexOf("sponsor-seat-founding"));
     }
   });
 });
@@ -136,7 +140,7 @@ describe("GD-86 part D: /tenders (item 13)", () => {
       const plain = text(html);
       expect(plain).toContain(ART33_PRICE_FLOOR_EN);
       expect(plain).toContain(TITLE6_INTRO_EN);
-      expect(plain).toContain("Rolex São Paulo Surf Club Ranking");
+      expect(plain).toContain("[YOUR BRAND] São Paulo Surf Club Ranking");
       expect(plain).not.toMatch(/[$€£R]\$\s*\d|\d[\d.,]*\s*(USD|BRL|EUR|dollars|reais|dólares)|\bUS\$|R\$/i);
       // Article and date references carry digits; no price does.
       expect(plain.replace(/Art\. \d+|Title \d+|Título \d+|\d\.\d ?s|\d\.\d+ ?s|15\/12 14:33/g, "")).not.toMatch(/\d/);

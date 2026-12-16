@@ -414,7 +414,7 @@ export function PlaceBoard({
         ) : null}
         <p className="mt-2 text-sm text-ink/70">{eventLine}</p>
         <h1 className="mt-1 font-serif text-4xl md:text-3xl">{t.listTitle}</h1>
-        <p className={`mt-3 text-ink/75 md:mt-1 md:text-sm${desktop && slot != null ? " md:hidden" : ""}`}>{t.listHelp}</p>
+        <p className={`mt-3 text-ink/75 md:mt-1 md:text-sm${desktop && slot != null ? " md:hidden" : ""}`}>{tiles.length === 0 ? t.watchThenConfirm : t.listHelp}</p>
 
         <figure
           ref={incomingRef}

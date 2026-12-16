@@ -262,7 +262,7 @@ export function SubrankingsBuilder({
       {ready && shown.length === 0 ? (
         <p className="flex flex-wrap items-center gap-2 text-sm text-[#59636a]" data-testid="subranking-empty">
           <span>{t.empty}</span>
-          <DraftTag />
+          <DraftTag locale={locale} />
         </p>
       ) : null}
 

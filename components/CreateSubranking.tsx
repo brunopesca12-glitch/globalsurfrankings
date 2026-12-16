@@ -73,7 +73,7 @@ export function CreateSubranking({
     <section data-testid="subranking-create" aria-labelledby={`${id}-h`} className="max-w-xl space-y-2 border-t border-[#d9dde0] pt-4">
       <h2 id={`${id}-h`} className="flex items-center gap-2 font-serif text-2xl">
         {t.heading}
-        <DraftTag />
+        <DraftTag locale={locale} />
       </h2>
       <p className="text-[13px] text-[#59636a]">{t.hint}</p>
       <form

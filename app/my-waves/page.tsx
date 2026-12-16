@@ -60,7 +60,7 @@ export default async function MyEntriesPage() {
           {locale === "pt" ? "Conferir o recibo do voto" : "Check the vote receipt"}
         </Link>
         {" "}
-        <DraftTag />
+        <DraftTag locale={locale} />
       </p>
       <p className="mt-8 text-sm">
         <Link href={keepPtPath(athletePagePath(athlete.slug), locale)} className="text-ocean" data-testid="my-waves-profile-link">

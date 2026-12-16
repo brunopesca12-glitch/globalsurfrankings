@@ -79,7 +79,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
 
       <section className="mt-12">
         <h2 className="font-serif text-3xl">
-          Seven modalities, six divisions, men&apos;s and women&apos;s <DraftTag className="align-middle" />
+          Seven modalities, six divisions, men&apos;s and women&apos;s <DraftTag locale="en" className="align-middle" />
         </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           Season One has seven modalities. Each one is its own championship, every week:
