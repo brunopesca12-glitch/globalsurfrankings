@@ -98,7 +98,7 @@ export const SPONSORS_PITCH = {
       "A GSR é o ranking mundial semanal do surfe por envio de vídeo. Surfistas do mundo inteiro filmam a melhor onda, enviam e julgam as ondas uns dos outros, e toda segunda os quadros saem: sete modalidades, seis divisões, masculinas e femininas, e um Ranking Mundial da Temporada que coroa o campeão mundial.",
     deliveryStrong: "A entrega de mídia da sua marca acontece no Instagram, não aqui.",
     delivery:
-      "O GSR.surf é a clearance house e a custody house da liga — o ledger que valida cada onda, cada julgamento e cada ranking. Depois que a onda é ranqueada, o atleta pode baixar a onda envelopada e postá-la no Instagram, levando a sua marca junto.",
+      "O GSR.surf é a câmara de compensação e de custódia da liga, o registro que valida cada onda, cada julgamento e cada ranking. Depois que a onda é ranqueada, o atleta pode baixar a onda envelopada e postá-la no Instagram, levando a sua marca junto.",
     seatsTitle: "Três cadeiras",
     example: "Marca de exemplo",
     envelope: "Onda envelopada · padrão GSR",
