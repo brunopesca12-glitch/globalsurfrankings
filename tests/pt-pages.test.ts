@@ -40,8 +40,6 @@ vi.mock("next/link", () => ({
 const BANNED = /quórum|câmara|painel|mediana|prêmio|premiação|seis modalidades|\b7[\s-]*juízes?\b|partners@|sponsors@|parcerias@/i;
 const IDENTITY_WHEN_PAID_PT =
   "Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31.";
-const CLEARING_HOUSE_PT =
-  "O GSR.surf é a câmara de compensação e de custódia da liga, o registro que valida cada onda, cada julgamento e cada ranking.";
 
 function html(node: ReactNode): string {
   return renderToStaticMarkup(createElement(() => node));
@@ -62,7 +60,7 @@ describe("Portuguese public pages", () => {
 
   it("keeps the banned judging and prize words off every Portuguese page", () => {
     for (const page of pages) {
-      expect(page.replaceAll(IDENTITY_WHEN_PAID_PT, "").replaceAll(CLEARING_HOUSE_PT, "")).not.toMatch(BANNED);
+      expect(page.replaceAll(IDENTITY_WHEN_PAID_PT, "")).not.toMatch(BANNED);
       expect(page).not.toContain("<div hidden");
     }
   });

@@ -24,7 +24,7 @@ describe("sponsors page (Bruno 09/12 10:09–10:13)", () => {
     expect(en).toContain("#ffe94d");
     expect(pt).toContain("A entrega de mídia da sua marca acontece no Instagram, não aqui.");
     expect(pt).toContain(
-      "O GSR.surf é a câmara de compensação e de custódia da liga, o registro que valida cada onda, cada julgamento e cada ranking.",
+      "O GSR.surf é o centro de compensação e de custódia da liga, o registro que valida cada onda, cada julgamento e cada ranking.",
     );
     expect(pt).not.toMatch(/clearance house|custody house|ledger/i);
     expect(en).toContain("GSR.surf is the clearance and custody house — the ledger that validates every wave, judgment and ranking.");
