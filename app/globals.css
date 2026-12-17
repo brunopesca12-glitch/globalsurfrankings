@@ -116,3 +116,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .gsr-col-in { animation: none; }
 }
+
+/* After the file is uploaded, the date, duration and format check keeps moving. */
+.gsr-check-bar { animation: gsr-check-slide 1.2s ease-in-out infinite; }
+@keyframes gsr-check-slide {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(400%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsr-check-bar { animation: none; width: 100%; }
+}

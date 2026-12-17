@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/alternates";
-import { DraftTag } from "@/components/DraftTag";
 import { JudgesGuide } from "@/components/JudgesGuide";
 import { OfficialConstitution } from "@/components/OfficialConstitution";
 import { JudgeRights, SurferRights } from "@/components/RulesRights";
@@ -36,7 +35,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with six
           divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15.{" "}
-          <DraftTag locale="en" className="align-middle" /> Each modality is its own weekly contest and
+          Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. Biggest Paddle-In Wave is open from age 18. Your ten best
           weekly points in that modality decide its season. Champions are crowned after {longDate(SEASON_ONE.endsOn)}.
@@ -110,16 +109,16 @@ export default function RulesPage() {
       {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfers and Judges pages moved here. */}
       <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
         <h2 className="font-serif text-3xl">
-          Surfers <DraftTag locale="en" className="align-middle" />
-        </h2>
+          Surfers
+          </h2>
         <SurfersGuide />
         <SurferRights locale="en" />
       </section>
 
       <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
         <h2 className="font-serif text-3xl">
-          Judges <DraftTag locale="en" className="align-middle" />
-        </h2>
+          Judges
+          </h2>
         <JudgesGuide />
         <JudgeRights locale="en" />
       </section>

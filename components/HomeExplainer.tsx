@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { DraftTag } from "@/components/DraftTag";
 import { THEMES } from "@/lib/catalogue";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
@@ -79,8 +78,8 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
 
       <section className="mt-12">
         <h2 className="font-serif text-3xl">
-          Seven modalities, six divisions, men&apos;s and women&apos;s <DraftTag locale="en" className="align-middle" />
-        </h2>
+          Seven modalities, six divisions, men&apos;s and women&apos;s
+          </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           Season One has seven modalities. Each one is its own championship, every week:
         </p>

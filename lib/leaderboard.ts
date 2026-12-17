@@ -22,6 +22,20 @@ export function normalizeHashtag(raw: string): string {
     .replace(/[^a-z0-9]+/g, "");
 }
 
+/**
+ * Profile hashtags. A space, a comma, or a # separates tags, so "#poolride #ubatuba"
+ * is poolride and ubatuba. Comma-separated input stays the same.
+ */
+export function parseHashtagField(raw: string): string[] {
+  const tags: string[] = [];
+  for (const part of raw.split(/[#,\s]+/)) {
+    const tag = normalizeHashtag(part);
+    if (!tag || tags.includes(tag)) continue;
+    tags.push(tag);
+  }
+  return tags;
+}
+
 /** One modality, one division. Monday inserts onto this contest and no other. */
 export function modalityContestKey(modalityKey: string, category: string, sex: string): string {
   return `${modalityKey}:${category}:${sex}`;

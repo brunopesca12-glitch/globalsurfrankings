@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DraftTag } from "@/components/DraftTag";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
 import { SponsorVideoSlot } from "@/components/HomeShowcase";
 import { WaveClip } from "@/components/WaveClip";
@@ -356,7 +355,6 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
         <SponsorVideoSlot testId="sponsors-video-slot" tone="light" locale={locale} />
       </section>
       <section className="mt-6">
-        <DraftTag locale={locale} />
         <h2 className="mt-3 font-serif text-3xl">{t.whatTitle}</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           {t.what}{" "}
@@ -382,7 +380,6 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
                   <span className={id === "modality" ? "italic normal-case tracking-normal" : "tracking-[0.12em]"}>{SPONSOR_BRANDS[id]}</span>
                 </p>
               </div>
-              <DraftTag locale={locale} className="ml-auto" />
             </div>
             <p className="mt-3 leading-relaxed text-ink/80">{seat.body}</p>
             <SeatMedia id={id} locale={locale} sample={samples[index] ?? samples[0]} label={t.envelope} soon={t.envelopeSoon} />
@@ -393,7 +390,6 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
       <section className="mt-12" data-testid="sponsors-nomenclature">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-3xl">{t.namesTitle}</h2>
-          <DraftTag locale={locale} />
         </div>
         <p className="mt-3 leading-relaxed text-ink/80">{t.namesLead}</p>
         <div className="mt-4 overflow-x-auto">
@@ -430,7 +426,6 @@ export function SponsorsPitch({ locale, samples }: { locale: Locale; samples: Sp
       <section className="mt-12 rounded-[14px] border border-[#d9dde0] bg-white p-5 md:p-7" data-testid="sponsors-tenders-link">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-3xl">{t.tendersTitle}</h2>
-          <DraftTag locale={locale} />
         </div>
         <p className="mt-3 leading-relaxed text-ink/80">{t.tendersLead}</p>
         <Link
@@ -451,7 +446,6 @@ export function SubrankingLeaderboardRule({ locale }: { locale: Locale }) {
     <section className="mt-12" data-testid="subranking-leaderboard-rule">
       <div className="flex items-center gap-3">
         <h2 className="font-serif text-3xl">{t.boardTitle}</h2>
-        <DraftTag locale={locale} />
       </div>
       <p className="mt-3 leading-relaxed text-ink/80">{t.boardLead}</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">

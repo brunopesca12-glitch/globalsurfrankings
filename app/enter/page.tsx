@@ -24,6 +24,8 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { weekCloseSentence, weekJudgeRank } from "@/lib/week-close-copy";
 import { ENTER_NO_WAVES_NOTICE } from "@/lib/login-destination";
 import { blobReadWriteToken } from "@/lib/blob-token";
+import { captureWindowNotice } from "@/lib/footage";
+import { activeCaptureWindow } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 300;
@@ -113,6 +115,9 @@ export default async function EnterPage(props: {
           </li>
         ))}
       </ul>
+      <p className="mt-3 text-sm" data-testid="capture-window">
+        {captureWindowNotice(activeCaptureWindow(now), locale)}
+      </p>
       <p className="mt-2 text-sm text-ink/75" data-testid="week-schedule">
         {weekJudgeRank(locale)}
       </p>

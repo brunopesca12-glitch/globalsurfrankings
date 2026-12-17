@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DraftTag } from "@/components/DraftTag";
 import { WavesPanel } from "@/components/owner/WavesPanel";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -11,6 +10,9 @@ import { keepPtPath } from "@/lib/locale-path";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { athletePagePath } from "@/lib/athlete-card";
 import { envelopeNeeded, scheduleEnvelope } from "@/lib/envelope-job";
+import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
+import { signupWelcome } from "@/lib/judging-credits";
+import { SIGNUP_WELCOME } from "@/lib/login-destination";
 
 export const metadata: Metadata = { title: "My waves" };
 
@@ -25,8 +27,13 @@ export const ENVELOPE_RETRIES_PER_VISIT = 2;
  * /athlete/<slug> (that was the 09/12 10:25 unification). Each wave shows enveloped, with its status, and DOWNLOAD / POST
  * once ranked. Profile is the public athlete page, linked from here.
  */
-export default async function MyEntriesPage() {
+export default async function MyEntriesPage(props: {
+  searchParams?: Promise<{ welcome?: string | string[] }>;
+}) {
   const locale = await getLocale();
+  const query = props?.searchParams ? await props.searchParams : {};
+  const welcomeFlag = Array.isArray(query.welcome) ? query.welcome[0] : query.welcome;
+  const welcome = welcomeFlag === SIGNUP_WELCOME ? signupWelcome(locale) : null;
   const session = await auth();
   if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({
@@ -53,14 +60,25 @@ export default async function MyEntriesPage() {
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16" data-testid="my-waves-page">
+      {welcome ? (
+        <div className="mb-6 border border-line bg-white px-4 py-4" data-testid="signup-welcome" role="status">
+          <p className="text-base leading-relaxed">{welcome.body}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href={keepPtPath("/enter", locale)} className="inline-flex min-h-11 items-center bg-ocean px-4 text-paper">
+              {welcome.submit}
+            </Link>
+            <Link href={judgeHomeRedirect(locale)} className="inline-flex min-h-11 items-center border border-ocean px-4 text-ocean">
+              {welcome.judge}
+            </Link>
+          </div>
+        </div>
+      ) : null}
       <WavesPanel locale={locale} session={{ user: { id: session.user.id, role: session.user.role } }} athlete={athlete} envelopes={envelopes} />
       {/* GD-86 item 1 (Bruno 13/12 11:00): My Waves shows the link to /verify, to check the vote receipt. */}
       <p className="mt-8 text-sm">
-        <Link href="/verify" className="text-ocean" data-testid="my-waves-verify-link">
+        <Link href={keepPtPath("/verify", locale)} className="text-ocean" data-testid="my-waves-verify-link">
           {locale === "pt" ? "Conferir o recibo do voto" : "Check the vote receipt"}
         </Link>
-        {" "}
-        <DraftTag locale={locale} />
       </p>
       <p className="mt-8 text-sm">
         <Link href={keepPtPath(athletePagePath(athlete.slug), locale)} className="text-ocean" data-testid="my-waves-profile-link">

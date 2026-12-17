@@ -89,7 +89,6 @@ const WITHOUT_PT = [
   "/reset-password",
   "/t/[tag]",
   "/verdict",
-  "/verify",
   "/waves",
   "/waves/[id]",
   "/waves/[id]/receipt",

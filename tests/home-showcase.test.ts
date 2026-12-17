@@ -14,7 +14,7 @@ vi.mock("next/link", () => ({
 vi.mock("next/image", () => ({ default: (props: { src: string; alt: string }) => createElement("img", { src: props.src, alt: props.alt }) }));
 
 describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
-  it("replaces the list demo with the judging showcase and the two YouTube embeds, marked draft", () => {
+  it("replaces the list demo with the judging showcase and the two YouTube embeds", () => {
     for (const locale of ["en", "pt"] as const) {
       const html = renderToStaticMarkup(createElement(HomeShowcase, { locale }));
       expect(html).toContain('data-testid="judging-showcase"');
@@ -22,8 +22,8 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
       expect(html).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
       expect(html).toContain(locale === "pt" ? "Como funciona o patrocínio" : "How Sponsorship Works");
       expect(html).not.toContain(locale === "pt" ? "How Sponsorship Works" : "Como funciona o patrocínio");
-      expect(html).toContain(locale === "pt" ? "Rascunho" : "Draft");
-      expect(html).not.toContain(locale === "pt" ? ">Draft<" : "Rascunho");
+      expect(html).not.toContain('data-testid="draft-tag"');
+      expect(html).not.toMatch(/>Draft<|>Rascunho</);
       expect(html).not.toContain("<video");
       expect(html).not.toContain("Place a wave in the list");
       expect(html.indexOf("judging-showcase")).toBeLessThan(html.indexOf("home-video-how-it-works"));
@@ -65,7 +65,12 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     expect(html).not.toMatch(/<iframe[^>]*\swidth=/);
     // in order: How GSR works first, How judging works second
     expect(html.indexOf("usqp0f6_xaw")).toBeLessThan(html.indexOf("zHsmimI_Dp0"));
-    expect(renderToStaticMarkup(createElement(HomeShowcase, { locale: "pt" }))).toContain("Como funciona o julgamento");
+    const pt = renderToStaticMarkup(createElement(HomeShowcase, { locale: "pt" }));
+    expect(pt).toContain("Como funciona o julgamento");
+    expect(pt).toContain("um juiz coloca a onda no ranking dele");
+    expect(pt).toContain("Julgar · Pool Ride · Open masculino");
+    expect(pt).not.toContain("stockpile");
+    expect(pt).not.toContain("Men's Open");
   });
 
   it("refuses an id that is not a YouTube video id", () => {

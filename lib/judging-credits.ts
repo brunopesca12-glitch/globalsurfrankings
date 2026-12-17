@@ -61,6 +61,22 @@ export function creditLine(balance: CreditBalance, locale: "en" | "pt"): string 
   return `${credits}. Every ${CREDIT_BALLOTS} ballots you seal in the season earns 1; ${sealed} this season, ${tail}.`;
 }
 
+/** First screen after a new account. The 3-for-1 rule is CREDIT_BALLOTS; this only explains it. */
+export function signupWelcome(locale: "en" | "pt"): { body: string; submit: string; judge: string } {
+  if (locale === "pt") {
+    return {
+      body: `Bem-vindo. Você pode enviar sua onda. A cada ${CREDIT_BALLOTS} julgamentos, 1 envio é liberado.`,
+      submit: "Enviar onda",
+      judge: "Julgar ondas",
+    };
+  }
+  return {
+    body: `Welcome. You can submit your wave. Every ${CREDIT_BALLOTS} judgments unlock 1 submission.`,
+    submit: "Submit wave",
+    judge: "Judge waves",
+  };
+}
+
 /** The submission screen notice. Sending a wave spends one credit. */
 export function creditSubmitNotice(balance: CreditBalance, locale: "en" | "pt"): string {
   const { available, needForNewWave } = balance;

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { DraftTag } from "@/components/DraftTag";
 import { COMPETITOR_RAIL_BPS, JUDGE_RAIL_BPS, PLATFORM_RAIL_BPS, SURFER_RAIL_BPS } from "@/lib/constitution";
 import { HIGHLIGHTER } from "@/lib/highlighter";
 import type { Locale } from "@/lib/locale-path";
@@ -38,7 +37,6 @@ export const ABOUT_COPY = {
     rules: "Competition rules",
     privateLine:
       "The judging and ranking engine is open and documented. The desk robot's anti-fraud rules stay private and are not in the public repository, because publishing them would teach people how to cheat.",
-    privateNote: "Goes live only together with the move of the desk rules to the private repository.",
   },
   pt: {
     kicker: "Global Surf Rankings",
@@ -57,7 +55,6 @@ export const ABOUT_COPY = {
     rules: "Regras da competição",
     privateLine:
       "O motor de julgamento e de ranking é aberto e documentado. As regras anti-fraude do robô da mesa ficam privadas e não estão no repositório público, porque expô-las ensinaria a burlar.",
-    privateNote: "Só vai ao ar junto com a mudança das regras da mesa para o repositório privado.",
   },
 } as const;
 
@@ -70,8 +67,8 @@ export function AboutManifesto({ locale }: { locale: Locale }) {
       <section className="bg-ocean text-paper">
         <div className="mx-auto max-w-4xl px-5 py-16 md:py-24">
           <p className="flex items-center gap-3 text-xs uppercase tracking-[0.28em] text-sand">
-            {t.kicker} <DraftTag locale={locale} />
-          </p>
+            {t.kicker}
+            </p>
           <h1 className="mt-6 font-serif text-5xl leading-[0.95] md:text-7xl">{t.title}</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
             {t.body}{" "}
@@ -93,13 +90,11 @@ export function AboutManifesto({ locale }: { locale: Locale }) {
       <section className="mx-auto max-w-4xl px-5 py-14" data-testid="open-execution">
         <div className="flex items-center gap-3">
           <h2 className="font-serif text-4xl">{t.openTitle}</h2>
-          <DraftTag locale={locale} />
         </div>
         <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">{t.open}</p>
         {showPrivateRulesLine() ? (
           <p className="mt-4 max-w-2xl leading-relaxed" data-testid="about-private-rules">
             <mark className={`${HIGHLIGHTER} text-ink`}>{t.privateLine}</mark>
-            <span className="mt-1 block text-[12px] text-[#6b4e00]">{t.privateNote}</span>
           </p>
         ) : null}
         <ul className="mt-6 flex flex-wrap gap-3 text-sm">

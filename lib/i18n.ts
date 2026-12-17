@@ -1,4 +1,6 @@
+import { MAX_CLIP_SECONDS } from "@/lib/clip-length";
 import { UPLOAD_RULES } from "@/lib/constitution";
+import { MAX_UPLOAD_MB } from "@/lib/upload-limit";
 import { DECLARATION_EN, DECLARATION_MINOR_EN, DECLARATION_MINOR_PT, DECLARATION_PT } from "@/lib/entry-confirmations";
 import {
   MINOR_ENTRY_ACK_EN,
@@ -33,7 +35,7 @@ const en = {
   judge: "Judge",
   judgeNow: "Judge now",
   oneWaveWeek: "One wave per week",
-  recordLimit: "1080p, up to the limit",
+  recordLimit: `1080p, up to ${MAX_UPLOAD_MB} MB and ${MAX_CLIP_SECONDS} s`,
   details: "Details",
   profile: "Profile",
   admin: "Admin",
@@ -116,6 +118,7 @@ const en = {
   minorEntryAck: MINOR_ENTRY_ACK_EN,
   enterWave: "Enter wave",
   checking: "Checking the video…",
+  checkingDetail: "Checking the date, duration, and format. Larger videos can take up to 1 minute.",
   watchA: "Watch the new wave through.",
   watchWave: "Watch the wave through.",
   watchB: "Watch the wave already in your list through. Then the place opens.",
@@ -401,7 +404,7 @@ const pt: typeof en = {
   judge: "Julgar",
   judgeNow: "Julgar agora",
   oneWaveWeek: "Uma onda por semana",
-  recordLimit: "1080p, até o limite",
+  recordLimit: `1080p, até ${MAX_UPLOAD_MB} MB e ${MAX_CLIP_SECONDS} s`,
   details: "Detalhes",
   profile: "Perfil",
   admin: "Admin",
@@ -484,6 +487,7 @@ const pt: typeof en = {
   minorEntryAck: MINOR_ENTRY_ACK_PT,
   enterWave: "Inscrever onda",
   checking: "Verificando o vídeo…",
+  checkingDetail: "Verificando a data, a duração e o formato. Vídeos maiores podem levar até 1 minuto.",
   watchA: "Assista a onda nova até o fim.",
   watchWave: "Assista a onda até o fim.",
   watchB: "Assista a onda que já está na sua lista até o fim. Depois o lugar abre.",

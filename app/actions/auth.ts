@@ -16,7 +16,7 @@ import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { TERMS_REQUIRED, adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
 import { rememberAuthLocale } from "@/lib/locale";
-import { isGenericAuthPath, landingPath, postAuthPath } from "@/lib/login-destination";
+import { isGenericAuthPath, landingPath, postAuthPath, SIGNUP_WELCOME_PATH } from "@/lib/login-destination";
 import { readPostAuthJudgeState } from "@/lib/judge-queue";
 
 import { slugify } from "@/lib/slug";
@@ -216,7 +216,6 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
-  let createdUser: { id: string; accountStatus: string } | null = null;
   try {
     if (decision.pending) {
       // Terms: edition, country, and city are not kept until the guardian accepts.
@@ -242,7 +241,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       });
     } else {
       const slug = await uniqueSlug(nickname);
-      createdUser = await prisma.user.create({
+      await prisma.user.create({
         data: {
           email,
           name: nickname,
@@ -284,8 +283,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
 
   const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
   if (failed) return { ...failed, values: signupFieldValues(formData) };
-  const redirectTo = decision.pending
-    ? "/guardian"
-    : await signedInDestination(createdUser, "/judge");
+  // A new surfer sees My Waves first. Sign-in still uses signedInDestination.
+  const redirectTo = decision.pending ? "/guardian" : SIGNUP_WELCOME_PATH;
   return finishSignIn(redirectTo);
 }

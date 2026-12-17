@@ -229,6 +229,11 @@ export function captureWindow(day: string): { startsOn: string; endsOn: string }
   return { startsOn: season.startsOn, endsOn: season.endsOn };
 }
 
+/** The camera-date window the entry gate enforces for this instant. Same clock as submitEntry. */
+export function activeCaptureWindow(now: Date): { startsOn: string; endsOn: string } {
+  return captureWindow(utcCalendarDay(now));
+}
+
 /** True when the season's points belong on an official table. Preseason never does. */
 export function countsTowardFounding(season: { vintage: number; countsForRanking?: boolean }): boolean {
   if (season.countsForRanking === false) return false;

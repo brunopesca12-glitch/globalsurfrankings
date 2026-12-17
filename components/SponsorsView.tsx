@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { DraftTag } from "@/components/DraftTag";
 import { longDate, SEASON_ONE } from "@/lib/seasons";
 import { SponsorsPitch } from "@/components/SponsorsPitch";
 import type { SponsorSample } from "@/lib/sponsor-samples";
@@ -58,8 +57,8 @@ export function SponsorsView({ samples = [] }: { samples?: SponsorSample[] }) {
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
             the seven modalities, <Link href="/rules" className="text-ocean hover:underline">the divisions</Link>, the World&apos;s Best Surfer crown, the Monday board, and the
-            site&apos;s presentation. <DraftTag locale="en" className="align-middle" />
-          </p>
+            site&apos;s presentation.
+            </p>
           <p>
             A sponsor does not receive registration or athlete data. That data is not a commercial benefit for any
             sponsor. The wave footage remains the athlete&apos;s; the league does not grant a

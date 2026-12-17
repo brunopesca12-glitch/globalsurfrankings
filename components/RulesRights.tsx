@@ -1,4 +1,3 @@
-import { DraftTag } from "@/components/DraftTag";
 import { ART16_EN, ART16_MINOR_PT, ART16_PT } from "@/lib/art16";
 
 /**
@@ -21,19 +20,15 @@ function Expectation({ children }: { children: string }) {
   );
 }
 
-function Heading({ locale, children }: { locale: "en" | "pt"; children: string }) {
-  return (
-    <h3 className="mt-10 font-serif text-2xl">
-      {children} <DraftTag locale={locale} className="align-middle" />
-    </h3>
-  );
+function Heading({ children }: { children: string }) {
+  return <h3 className="mt-10 font-serif text-2xl">{children}</h3>;
 }
 
 export function SurferRights({ locale }: { locale: "en" | "pt" }) {
   if (locale === "pt") {
     return (
       <div data-testid="surfer-rights">
-        <Heading locale="pt">Direitos e deveres do surfista na Constituição</Heading>
+        <Heading>Direitos e deveres do surfista na Constituição</Heading>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <strong>A declaração (Art. 8).</strong> A inscrição é gratuita e continuará gratuita. Nenhum documento é
@@ -62,7 +57,7 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
   }
   return (
     <div data-testid="surfer-rights">
-      <Heading locale="en">Surfers&apos; rights and duties in the Constitution</Heading>
+      <Heading>Surfers&apos; rights and duties in the Constitution</Heading>
       <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
         <p>
           <strong>The declaration (Art. 8).</strong> Entry is free and will remain free. No document is required to
@@ -94,7 +89,7 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
   if (locale === "pt") {
     return (
       <div data-testid="judge-rights">
-        <Heading locale="pt">Direitos e deveres do juiz na Constituição</Heading>
+        <Heading>Direitos e deveres do juiz na Constituição</Heading>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
             <strong>Julgar para ser julgado (Art. 17).</strong> Para ser julgado, você precisa julgar. Uma onda enviada
@@ -129,7 +124,7 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
   }
   return (
     <div data-testid="judge-rights">
-      <Heading locale="en">Judges&apos; rights and duties in the Constitution</Heading>
+      <Heading>Judges&apos; rights and duties in the Constitution</Heading>
       <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
         <p>
           <strong>Judge to be judged (Art. 17).</strong> To be judged, you must judge. A submitted wave enters the pile only after its athlete has placed at least 3 waves of other athletes that same week. If there is no other wave the athlete is allowed to judge, the submitted wave is released without waiting. If fewer than 3 such waves are available, the duty drops to the number available.

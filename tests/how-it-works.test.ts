@@ -47,7 +47,7 @@ describe("/how-it-works (Bruno 09/12 10:20–10:22)", () => {
     expect(layers).toContain("11% world champions");
     expect(layers).toContain("not a match line by line");
     expect(layers).not.toContain("<table");
-    expect(layers.match(/Draft/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(layers).not.toContain('data-testid="draft-tag"');
     expect(layers).not.toContain("Rascunho");
   });
 

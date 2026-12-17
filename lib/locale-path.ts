@@ -22,6 +22,7 @@ export const LOCALE_PATHS = [
   "/enter",
   "/my-waves",
   "/profile",
+  "/verify",
 ] as const;
 
 export function barePath(path: string): string {
@@ -78,7 +79,6 @@ export const EN_ONLY_BODIES = [
   "/purse",
   "/t",
   "/verdict",
-  "/verify",
   "/waves/:id/receipt",
   "/waves/:id/share",
 ] as const;

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { birthIsoForAge, saoPauloToday } from "@/lib/age";
 import { underageMessage } from "@/lib/min-age";
+import { SIGNUP_WELCOME_PATH } from "@/lib/login-destination";
 import { COUNTRY_REQUIRED, GENDER_REQUIRED } from "@/lib/signup-form";
 
 const db = vi.hoisted(() => ({
@@ -186,8 +187,8 @@ describe("sign-up and sign-in landing", () => {
     else process.env.GSR_WALLET_FIELD = savedWallet;
   });
 
-  it("sends a new adult to /enter with a notice when nothing is waiting, and to the ballot when a wave is", async () => {
-    await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe("/enter?notice=no-waves");
+  it("sends a new adult to /my-waves with a welcome, not to /judge/ballot", async () => {
+    await expect(redirectOf(() => register({ error: null }, adultForm()))).resolves.toBe(SIGNUP_WELCOME_PATH);
     expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
     expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "M", country: "BR" } });
     expect(db.athleteUserLookups).toBe(0);
@@ -198,7 +199,7 @@ describe("sign-up and sign-in landing", () => {
     queue.open = 8;
     queue.onboarded = false;
     await expect(redirectOf(() => register({ error: null }, adultForm("ada2@example.com")))).resolves.toBe(
-      "/judge/ballot",
+      SIGNUP_WELCOME_PATH,
     );
   });
 
@@ -206,7 +207,7 @@ describe("sign-up and sign-in landing", () => {
     const data = adultForm("willa@example.com");
     data.set("sex", "W");
     data.set("country", "PT");
-    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/enter?notice=no-waves");
+    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe(SIGNUP_WELCOME_PATH);
     expect(db.created[0]?.athlete).toMatchObject({ create: { sex: "W", country: "PT" } });
   });
 
@@ -253,10 +254,10 @@ describe("sign-up and sign-in landing", () => {
     expect(db.created).toHaveLength(0);
   });
 
-  it("sends a new adult who signed up in Portuguese to /pt/enter", async () => {
+  it("sends a new adult who signed up in Portuguese to /pt/my-waves", async () => {
     useRoute("/pt/sign-up");
     await expect(redirectOf(() => register({ error: null }, adultForm("ana@example.com")))).resolves.toBe(
-      "/pt/enter?notice=no-waves",
+      "/pt/my-waves?welcome=1",
     );
   });
 
@@ -392,29 +393,29 @@ describe("sign-up and sign-in landing", () => {
     expect(queue.ballotWrites).toBe(0);
   });
 
-  it("sends Bruno's case — a new adult with no own entry and open waves — to /judge/ballot, without drawing", async () => {
+  it("sends Bruno's case — a new adult with no own entry and open waves — to /my-waves, without drawing", async () => {
     db.athleteByUser = { entries: [] };
     queue.open = 8;
     queue.onboarded = false;
     useRoute("/sign-up");
     await expect(redirectOf(() => register({ error: null }, adultForm("pesca@example.com")))).resolves.toBe(
-      "/judge/ballot",
+      SIGNUP_WELCOME_PATH,
     );
     expect(db.created[0]).toMatchObject({ accountStatus: "ACTIVE", signedUpMinor: false });
     expect(queue.ensureCalls).toBe(0);
     expect(queue.ballotWrites).toBe(0);
-    expect(queue.landingCalls).toBe(1);
+    expect(queue.landingCalls).toBe(0);
   });
 
   it("adds no draw cost on sign-up when nothing is waiting, and still does not call the draw", async () => {
     queue.open = 0;
     useRoute("/sign-up");
     await expect(redirectOf(() => register({ error: null }, adultForm("new@example.com")))).resolves.toBe(
-      "/enter?notice=no-waves",
+      SIGNUP_WELCOME_PATH,
     );
     expect(queue.ensureCalls).toBe(0);
     expect(queue.ballotWrites).toBe(0);
-    expect(queue.landingCalls).toBe(1);
+    expect(queue.landingCalls).toBe(0);
   });
 
   it("keeps an unsafe callback off the destination and still does not draw", async () => {

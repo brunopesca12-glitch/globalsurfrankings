@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import { createSubRanking, type CreateSubRankingResult } from "@/app/actions/subranking-picks";
-import { DraftTag } from "@/components/DraftTag";
 import { createCopy, planSubRankingCreate, type CreatePlan } from "@/lib/subranking-create";
 
 type Review = { plan: Extract<CreatePlan, { kind: "exists" | "new" }>; raw: string };
@@ -73,7 +72,6 @@ export function CreateSubranking({
     <section data-testid="subranking-create" aria-labelledby={`${id}-h`} className="max-w-xl space-y-2 border-t border-[#d9dde0] pt-4">
       <h2 id={`${id}-h`} className="flex items-center gap-2 font-serif text-2xl">
         {t.heading}
-        <DraftTag locale={locale} />
       </h2>
       <p className="text-[13px] text-[#59636a]">{t.hint}</p>
       <form

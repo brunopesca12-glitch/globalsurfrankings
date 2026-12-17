@@ -4,7 +4,6 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreateSubranking } from "@/components/CreateSubranking";
 import { RankingColumn } from "@/components/RankingColumn";
-import { DraftTag } from "@/components/DraftTag";
 import { mergeVisitorSubRankingPicks, saveSubRankingPicks } from "@/app/actions/subranking-picks";
 import {
   SUBRANKING_PICKS_STORAGE_KEY,
@@ -262,7 +261,6 @@ export function SubrankingsBuilder({
       {ready && shown.length === 0 ? (
         <p className="flex flex-wrap items-center gap-2 text-sm text-[#59636a]" data-testid="subranking-empty">
           <span>{t.empty}</span>
-          <DraftTag locale={locale} />
         </p>
       ) : null}
 

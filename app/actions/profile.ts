@@ -8,7 +8,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
-import { normalizeHashtag } from "@/lib/leaderboard";
+import { parseHashtagField } from "@/lib/leaderboard";
 import { saoPauloToday } from "@/lib/age";
 import { planDobCorrection } from "@/lib/dob-correction";
 import { readMinimumAge } from "@/lib/min-age";
@@ -107,9 +107,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     };
   }
 
-  const hashtags = access.publicProfile
-    ? [...new Set(parsed.data.hashtags.split(",").map(normalizeHashtag).filter(Boolean))].slice(0, 8)
-    : [];
+  const hashtags = access.publicProfile ? parseHashtagField(parsed.data.hashtags).slice(0, 8) : [];
   if (access.publicProfile && (await selfRetagBlocked(athlete.id, hashtags)).length > 0) {
     return {
       error: say(
