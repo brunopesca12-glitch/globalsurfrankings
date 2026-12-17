@@ -246,9 +246,39 @@ const NOTE_PT: Record<string, string> = {
     "O arquivo não tinha data de captura. A mesa vai conferir se pertence a esta temporada.",
 };
 
+const FIT_NOTE = /^This wave fits (.+)\.$/;
+
+/** Details that unsure() stores in front of "It is in <title>, and the desk will review it." */
+const UNSURE_DETAIL_PT: Record<string, string> = {
+  "We could not tell an ocean wave from a pool wave.": "Não deu para distinguir uma onda de oceano de uma onda de piscina.",
+  "We could not see a tube.": "Não deu para ver um tubo.",
+  "We could not see an aerial.": "Não deu para ver um aéreo.",
+  "This does not clearly look like a big wave.": "Isto não parece claramente uma onda grande.",
+  "We could not see a paddle-in takeoff.": "Não deu para ver uma entrada remada.",
+  "This may be above waist-high.": "Isto pode estar acima da altura da cintura.",
+  "We could not tell frontside from backside.": "Não deu para distinguir frontside de backside.",
+  "We could not see a pool wave.": "Não deu para ver uma onda de piscina.",
+  "This title could not be checked.": "Não deu para conferir este título.",
+};
+
+const UNSURE_NOTE = /^(.*) It is in (.+), and the desk will review it\.$/;
+
+/**
+ * Stored modality notes are English. Portuguese screens translate the known sentences,
+ * including "This wave fits <title>." The title stays the English modality name.
+ */
 export function shownNote(note: string, locale: "en" | "pt" = "en"): string {
   if (locale !== "pt") return note;
-  return NOTE_PT[note] ?? note;
+  const known = NOTE_PT[note];
+  if (known) return known;
+  const fit = FIT_NOTE.exec(note);
+  if (fit) return `Esta onda se encaixa em ${fit[1]}.`;
+  const unsure = UNSURE_NOTE.exec(note);
+  if (unsure) {
+    const detail = UNSURE_DETAIL_PT[unsure[1] ?? ""];
+    if (detail) return `${detail} Entrou em ${unsure[2]}, e a mesa vai revisar.`;
+  }
+  return note;
 }
 
 const TITLE_CHECK_UNSET = new Set<string>([NO_VISION_NOTE, NOTE_PT[NO_VISION_NOTE]!]);

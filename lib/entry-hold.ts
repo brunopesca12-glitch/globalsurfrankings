@@ -215,10 +215,14 @@ export function judgingHoldCopy(
     const pile = locale === "pt" ? "3 de 3 — sua onda entrou" : "3 of 3 — your wave is in";
     return { label: null, counter: hasWave ? pile : count };
   }
-  return {
-    label: locale === "pt" ? "Retida até julgar." : "Held until you judge.",
-    counter: locale === "pt" ? `${placed} de 3` : `${placed} of 3`,
-  };
+  const still = Math.max(0, WEEKLY_DUTY - placed);
+  const counter = locale === "pt" ? `${placed} de 3` : `${placed} of 3`;
+  if (locale === "pt") {
+    const noun = still === 1 ? "onda" : "ondas";
+    return { label: `Retida até você julgar ${still} ${noun} (${placed} de 3)`, counter };
+  }
+  const noun = still === 1 ? "wave" : "waves";
+  return { label: `Held until you judge ${still} ${noun} (${placed} of 3 done)`, counter };
 }
 
 /**

@@ -97,9 +97,10 @@ export function duelAgreements(pairs: readonly PairTally[]): DuelAgreement[] {
  * With no shared duel, the share of judges who landed on the median place.
  */
 /** Zero votes must not read as full agreement. */
-export function agreementCopy(voteCount: number, agreement: number): string {
-  if (!Number.isFinite(voteCount) || voteCount <= 0) return "Agreement —.";
-  return `Agreement ${Math.round(agreement * 100)}%.`;
+export function agreementCopy(voteCount: number, agreement: number, locale: "en" | "pt" = "en"): string {
+  const word = locale === "pt" ? "Concordância" : "Agreement";
+  if (!Number.isFinite(voteCount) || voteCount <= 0) return `${word} —.`;
+  return `${word} ${Math.round(agreement * 100)}%.`;
 }
 
 export function waveAgreement(duels: readonly DuelAgreement[], places: readonly number[]): number {
@@ -188,8 +189,12 @@ export function holdCopy(reason: "NONE" | "QUORUM", _quorum: number, locale: "en
 }
 
 /** "Verdict final" only after the quorum of qualified judges is in. */
-export function finalLine(judges: number, quorum = DEFAULT_VERDICT_QUORUM): string | null {
+export function finalLine(judges: number, quorum = DEFAULT_VERDICT_QUORUM, locale: "en" | "pt" = "en"): string | null {
   if (!Number.isInteger(judges) || judges < quorum) return null;
+  if (locale === "pt") {
+    const noun = judges === 1 ? "juiz qualificado" : "juízes qualificados";
+    return `Julgada por ${judges} ${noun}.`;
+  }
   const noun = judges === 1 ? "judge" : "judges";
   return `Judged by ${judges} qualified ${noun}.`;
 }

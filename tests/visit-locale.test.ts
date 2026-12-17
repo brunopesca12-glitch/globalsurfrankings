@@ -91,7 +91,6 @@ const WITHOUT_PT = [
   "/verdict",
   "/waves",
   "/waves/[id]",
-  "/waves/[id]/receipt",
   "/waves/[id]/share",
 ];
 

@@ -62,7 +62,7 @@ export const BARE_AFTER_PT = ["/lineup", "/waves", "/calendar", "/hashboards"] a
  * Bodies with no Portuguese copy. A pt cookie still stands for the rest of the
  * visit, but this screen is English from the header through the footer.
  * `/waves` and `/waves/:id` are not in this list: those pages already have
- * Portuguese copy. The receipt and the story card do not.
+ * Portuguese copy. The story card does not. The verdict receipt has a /pt page.
  * Invite stays here: "I agree to the Terms of Use" has no Portuguese version,
  * so the whole invite screen stays English.
  */
@@ -79,9 +79,20 @@ export const EN_ONLY_BODIES = [
   "/purse",
   "/t",
   "/verdict",
-  "/waves/:id/receipt",
   "/waves/:id/share",
 ] as const;
+
+/** /waves/:id/receipt has a Portuguese page. The rest of /waves does not. */
+export function isVerdictReceiptPath(pathname: string): boolean {
+  const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  return /^\/waves\/[^/]+\/receipt$/.test(bare);
+}
+
+/** Receipt link. Portuguese visits open /pt/waves/:id/receipt directly. */
+export function receiptHref(entryId: string, locale: Locale): string {
+  const bare = `/waves/${entryId}/receipt`;
+  return locale === "pt" ? `/pt${bare}` : bare;
+}
 
 /** True when this URL's body has no Portuguese copy, including nested admin and board pages. */
 export function englishOnlyBody(pathname: string): boolean {
@@ -114,6 +125,7 @@ export function guardianLinkPath(pathname: string): boolean {
 /** True when this English path has a /pt page, including the guardian waiting screen. */
 export function hasPortuguesePage(pathname: string): boolean {
   const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  if (isVerdictReceiptPath(bare)) return true;
   if ((LOCALE_PATHS as readonly string[]).includes(bare)) return true;
   return bare === "/guardian" || bare.startsWith("/guardian/");
 }
@@ -129,6 +141,8 @@ export function ptEquivalent(pathname: string): string | null {
 export function bareAfterPtPrefix(pathname: string): string | null {
   if (!isPtPath(pathname)) return null;
   const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
+  // The receipt is a real /pt page even though the rest of /waves is not.
+  if (isVerdictReceiptPath(bare)) return null;
   for (const root of BARE_AFTER_PT) {
     if (bare === root || bare.startsWith(`${root}/`)) return bare;
   }
@@ -235,6 +249,7 @@ export function pathLocale(pathname: string, cookie: string | undefined, acceptL
   if (isPtPath(pathname)) return "pt";
   if (englishOnlyBody(pathname)) return "en";
   if (guardianLinkPath(pathname)) return "en";
+  if (isVerdictReceiptPath(pathname)) return "en";
   if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian") return "en";
   if (cookie === "pt") return "pt";
   if (cookie === "en") return "en";
@@ -368,6 +383,7 @@ export function keepPtPath(path: string, locale: Locale): string {
     bare === "/guardian" ||
     bare.startsWith("/guardian/") ||
     bare.startsWith("/athlete/") ||
+    isVerdictReceiptPath(bare) ||
     (LOCALE_PATHS as readonly string[]).includes(bare);
   if (!moves) return path;
   const next = bare === "/" ? "/pt" : `/pt${bare}`;
@@ -378,6 +394,10 @@ export function keepPtPath(path: string, locale: Locale): string {
 export function localeSwitchTarget(current: string, locale: Locale): string {
   const url = new URL(current, "https://gsr.surf");
   const bare = barePath(url.pathname);
+  if (isVerdictReceiptPath(bare)) {
+    const next = locale === "en" ? bare : `/pt${bare}`;
+    return `${next}${url.search}`;
+  }
   const moves = (LOCALE_PATHS as readonly string[]).includes(bare) || bare === "/guardian" || bare.startsWith("/guardian/");
   const nextPath = moves
     ? locale === "en"
@@ -400,6 +420,7 @@ export function localeHref(path: string, currentPath: string, locale: Locale = "
   const hashAt = path.indexOf("#");
   const hash = hashAt >= 0 ? path.slice(hashAt) : "";
   const bare = barePath(hashAt >= 0 ? path.slice(0, hashAt) : path);
+  if (isVerdictReceiptPath(bare)) return `/pt${bare}${hash}`;
   if (!(LOCALE_PATHS as readonly string[]).includes(bare)) return path;
   return toLocale(bare, "pt") + hash;
 }

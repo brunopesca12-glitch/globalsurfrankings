@@ -141,11 +141,11 @@ describe("a competition week is held until three placements", () => {
   });
 
   it("counts the weekly placements on my waves", () => {
-    expect(judgingHoldCopy(2, "pt")).toEqual({ label: "Retida até julgar.", counter: "1 de 3" });
-    expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até julgar.", counter: "2 de 3" });
+    expect(judgingHoldCopy(2, "pt")).toEqual({ label: "Retida até você julgar 2 ondas (1 de 3)", counter: "1 de 3" });
+    expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até você julgar 1 onda (2 de 3)", counter: "2 de 3" });
     expect(judgingHoldCopy(0, "pt")).toEqual({ label: null, counter: "3 de 3 — sua onda entrou" });
-    expect(judgingHoldCopy(2, "en")).toEqual({ label: "Held until you judge.", counter: "1 of 3" });
-    expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge.", counter: "2 of 3" });
+    expect(judgingHoldCopy(2, "en")).toEqual({ label: "Held until you judge 2 waves (1 of 3 done)", counter: "1 of 3" });
+    expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge 1 wave (2 of 3 done)", counter: "2 of 3" });
     expect(judgingHoldCopy(0, "en")).toEqual({ label: null, counter: "3 of 3 — your wave is in" });
     expect(dutyStatusLine(0)).toBe("3 of 3 — your wave is in");
     expect(dutyStatusLine(2)).toBe("1 of 3");

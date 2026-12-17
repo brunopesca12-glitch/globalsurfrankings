@@ -18,7 +18,7 @@ import { judgingHasClosed } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { worldBoardHref } from "@/lib/board-link";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
+import { keepPtPath, receiptHref } from "@/lib/locale-path";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { editionLine } from "@/lib/panel";
@@ -191,7 +191,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
             {locale === "pt" ? "Cartão de story" : "Instagram story card"}
           </Link>
           <span className="mx-2 text-ink/40">·</span>
-          <Link href={`/waves/${video.id}/receipt`} className="text-ocean">
+          <Link href={receiptHref(video.id, locale)} className="text-ocean">
             {t.receipt}
           </Link>
         </p>

@@ -30,7 +30,7 @@ describe("open judging week", () => {
     const before = judgingHoldCopy(3, "pt");
     const after = judgingHoldCopy(0, "pt", false, true);
     expect(before.counter).toBe("0 de 3");
-    expect(before.label).toBe("Retida até julgar.");
+    expect(before.label).toBe("Retida até você julgar 3 ondas (0 de 3)");
     expect(after.counter.startsWith("3 de 3")).toBe(true);
     expect(after.label).toBeNull();
   });

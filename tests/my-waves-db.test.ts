@@ -156,7 +156,8 @@ describe.skipIf(!local)("My Waves and sub-rankings on Postgres", () => {
     const html = await renderMyWaves();
     expect(html).toContain('data-testid="my-waves-page"');
     expect(html.match(/data-testid="my-wave"/g)).toHaveLength(3);
-    expect(html).toContain("Awaiting for judges");
+    expect(html).toContain("Awaiting judges");
+    expect(html).not.toContain("Awaiting for judges");
     expect(html).not.toContain("Awaiting verdict");
     expect(html).toContain("Judged, ranked");
     expect(html).toContain("In review");

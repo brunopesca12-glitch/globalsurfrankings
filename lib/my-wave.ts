@@ -5,7 +5,7 @@ import { envelopeCaption, envelopeDownloadName, envelopedMediaHref, isEnvelopedP
  *
  * - From the moment the upload is cleared (reviewStatus CLEAR), the surfer sees the wave enveloped, as often as they like,
  *   with its status. The judges keep reading the original (app/judge/media/*), which never touches envelopedPath.
- * - SUBMITTED  = "Awaiting for judges". PLACED = "Judged, ranked" (the only two states EntryStatus has).
+ * - SUBMITTED  = "Awaiting judges". PLACED = "Judged, ranked" (the only two states EntryStatus has).
  * - After ranked: DOWNLOAD / POST. v1 downloads the enveloped file; nothing is posted to Instagram.
  * - The envelope is rendered by the platform right after the clearance (lib/envelope-job.ts, Bruno 12/12 16:15).
  */
@@ -24,7 +24,7 @@ export function myWaveCopy(locale: "en" | "pt") {
   return {
     status: {
       "in-review": pt ? "Em revisão" : "In review",
-      awaiting: pt ? "Aguardando os juízes" : "Awaiting for judges",
+      awaiting: pt ? "Aguardando os juízes" : "Awaiting judges",
       ranked: pt ? "Julgada, ranqueada" : "Judged, ranked",
     } satisfies Record<MyWaveStatusKind, string>,
     inReviewNote: pt
