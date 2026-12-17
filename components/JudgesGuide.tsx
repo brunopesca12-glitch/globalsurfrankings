@@ -2,7 +2,7 @@ import { ART16_EN } from "@/lib/art16";
 import { GuideNav } from "@/components/Guide";
 
 /**
- * JUDGE_PANEL = 7
+ * JUDGE_PANEL = 3
  * The number stays in this comment while Q-02 is open. Do not render it.
  */
 

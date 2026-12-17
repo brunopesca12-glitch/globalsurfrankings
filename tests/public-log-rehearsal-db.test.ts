@@ -43,7 +43,8 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
     // lib/db caches its client on globalThis across test files: start a fresh one on this schema.
     (globalThis as { prisma?: unknown }).prisma = undefined;
     dir = mkdtempSync(path.join(tmpdir(), "gsr-rehearsal-"));
-    delete process.env.GSR_VERDICT_QUORUM;
+    // Launch default is 3. This rehearsal holds a 5-judge wave, so it pins the override at 7.
+    process.env.GSR_VERDICT_QUORUM = "7";
   }, 120_000);
   afterAll(async () => {
     if (previousQuorum == null) delete process.env.GSR_VERDICT_QUORUM;
@@ -135,7 +136,7 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
     // quorum); result 1 stays as it was and still recomputes.
     process.env.GSR_VERDICT_QUORUM = "5";
     const monday2 = await runMondayVerdict(new Date("2047-02-11T15:00:00.000Z"));
-    delete process.env.GSR_VERDICT_QUORUM;
+    process.env.GSR_VERDICT_QUORUM = "7";
     expect(monday2.placed).toBe(1);
     await sealPending(prisma, { signer, environment: "staging", constitutionSha256: null });
     expect((await anchorLastBlock(prisma, wallet, "staging")).status).toBe("anchored");

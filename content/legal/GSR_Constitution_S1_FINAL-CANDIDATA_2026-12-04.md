@@ -120,7 +120,7 @@ Judging is done by five colleges. **The five colleges carry equal weight.**
 
 There is no weight between colleges: every college counts the same. A college with a higher eligibility criterion has fewer members, so the individual ballot of each of its members weighs more than a ballot in the Public college.
 
-No member of any college judges their own ranking (Art. 15). A college may have no judge in a given wave; the verdict needs at least 7 different individuals across the colleges together (Art. 17).
+No member of any college judges their own ranking (Art. 15). A college may have no judge in a given wave; the verdict needs at least 3 different individuals across the colleges together (Art. 17).
 
 The resultant always yields a strict order. Outside a tie there is no weight between colleges; for breaking a tie only, the colleges follow this hierarchy: Legends, Professionals, Chamber, Ranked, Public. If two waves fall level, the ballots of the Public college are discarded and the resultant is recomputed; if still level, the ballots of the Ranked are discarded, then those of the Chamber, then those of the Professionals.
 
@@ -142,9 +142,9 @@ During the week, ballots are sealed: the public log shows only that a ballot was
 
 ### Art. 17 Judge to be judged — duty and quorum.
 
-**To be judged, you must judge.** A submitted wave enters the pile only after its athlete has placed at least **3 waves of other athletes** that same week [d]. If there is no other wave the athlete is allowed to judge, the submitted wave is released without waiting. If fewer than 3 such waves are available, the duty drops to the number available. Those who submit and do not judge are not judged: without judges there is no ranking, and judging the waves of others is the social heart of the league. A wave receives a valid resultant once it has been placed by at least **7 different judges** [d] — seven different individuals, counted across the five colleges together; a college may have no judge among them; a wave without quorum when results come out stays in the queue and scores in the week its quorum completes, at its original standing.
+**To be judged, you must judge.** Every **3 waves of other athletes** an athlete places during the season earns 1 submission credit, banked across the season [d]; a submitted wave enters the pile only once covered by a credit. If there is no other wave the athlete is allowed to judge, the submitted wave is released without waiting. If fewer than 3 such waves are available, the duty drops to the number available. Those who submit and do not judge are not judged: without judges there is no ranking, and judging the waves of others is the social heart of the league. A wave receives a valid resultant once it has been placed by at least **3 different judges** [d] — three different individuals, counted across the five colleges together; a college may have no judge among them; a wave without quorum when results come out stays in the queue and scores in the week its quorum completes, at its original standing.
 
-These are two different counts. The duty is the athlete's own work in return: judging at least 3 waves of other athletes. The quorum is the athlete's guarantee: at least 7 different individuals judged their wave.
+These are two different counts. The duty is the athlete's own work in return: judging at least 3 waves of other athletes. The quorum is the athlete's guarantee: at least 3 different individuals judged their wave.
 
 ### Art. 18 A judge's reputation.
 
