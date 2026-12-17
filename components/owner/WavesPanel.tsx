@@ -28,7 +28,7 @@ export type OwnerSession = { user: { id: string; role?: string } };
 
 /**
  * The owner's waves: duty counter, hold reason, receipt, desk note, and (Bruno 10/12 11:01–11:12, ordem 12/12 parte B)
- * each wave enveloped with its status and DOWNLOAD / POST once ranked. Lives on /my-waves again, which undoes the
+ * each wave enveloped with its status, and download as soon as the envelope exists. Lives on /my-waves again, which undoes the
  * 09/12 10:25 unification into /athlete/<slug>. Only the signed-in owner gets this. Visitors never do.
  * `envelopes` maps entry id -> enveloped path (null when none is rendered yet).
  */

@@ -258,10 +258,20 @@ export async function collegeVerdictMap(entryIds: string[]) {
   return map;
 }
 
+const WAVE_PAGE_INCLUDE = { athlete: true, theme: true, placement: true, media: { select: { envelopedPath: true } } } as const;
+
 export async function getVideo(id: string) {
   return prisma.entry.findFirst({
     where: { id, status: "PLACED", ...CURRENT_ENTRY },
-    include: { athlete: true, theme: true, placement: true, media: { select: { envelopedPath: true } } },
+    include: WAVE_PAGE_INCLUDE,
+  });
+}
+
+/** The owner's own wave, including one that has not been judged yet. Visitors still use getVideo. */
+export async function getWaveForOwner(id: string) {
+  return prisma.entry.findFirst({
+    where: { id, status: { in: ["SUBMITTED", "PLACED"] }, ...CURRENT_ENTRY },
+    include: WAVE_PAGE_INCLUDE,
   });
 }
 

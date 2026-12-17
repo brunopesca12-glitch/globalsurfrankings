@@ -41,7 +41,7 @@ describe("My Waves: status", () => {
 });
 
 describe("My Waves: the enveloped wave, watchable as often as wanted", () => {
-  it("a cleared wave whose envelope is still rendering says so, with no CSS stand-in and no download (Bruno 12/12 16:15)", () => {
+  it("a cleared wave whose envelope is still rendering says so, with no CSS stand-in and no dead download (Bruno 12/12 16:15)", () => {
     const html = render({ status: "SUBMITTED", reviewStatus: "CLEAR" }, null);
     expect(html).toContain('data-status="awaiting"');
     expect(html).toContain("Awaiting judges");
@@ -51,7 +51,7 @@ describe("My Waves: the enveloped wave, watchable as often as wanted", () => {
     expect(html).not.toContain("<video");
     expect(html).not.toContain("my-wave-envelope-preview");
     expect(html).not.toContain('data-testid="my-wave-download"');
-    expect(html).not.toContain('data-testid="my-wave-download-waiting"');
+    expect(html).toContain('data-testid="my-wave-download-waiting"');
     expect(render({ status: "SUBMITTED", reviewStatus: "CLEAR" }, "rendering:0000000000001")).toContain('data-testid="my-wave-preparing"');
   });
 
@@ -95,6 +95,7 @@ describe("My Waves: DOWNLOAD / POST after ranked", () => {
     expect(html).toContain("Test Surfer");
     expect(html).toContain("Test Pool");
     expect(html).toContain("GSR does not post for you");
+    expect(html).toContain("Share on Instagram");
     expect(html).not.toMatch(/instagram\.com|graph\.facebook/i);
   });
 
@@ -104,15 +105,22 @@ describe("My Waves: DOWNLOAD / POST after ranked", () => {
     expect(html).not.toContain('data-testid="my-wave-download"');
   });
 
-  it("never before ranked", () => {
-    expect(myWaveDownload({ entryId: "e", slug: "s", status: "awaiting", envelopedPath: "enveloped/e.mp4" })).toEqual({ kind: "none" });
-    expect(myWaveDownload({ entryId: "e", slug: "s", status: "in-review", envelopedPath: "enveloped/e.mp4" })).toEqual({ kind: "none" });
+  it("the owner downloads an enveloped wave before it is judged, and waits while the file is still rendering", () => {
+    expect(myWaveDownload({ entryId: "e", slug: "s", status: "awaiting", envelopedPath: "enveloped/e.mp4" })).toEqual({
+      kind: "ready",
+      href: "/media/entries/e/enveloped?download=1",
+      fileName: "gsr-s-e.mp4",
+    });
+    expect(myWaveDownload({ entryId: "e", slug: "s", status: "in-review", envelopedPath: "enveloped/e.mp4" }).kind).toBe("ready");
+    expect(myWaveDownload({ entryId: "e", slug: "s", status: "awaiting", envelopedPath: null })).toEqual({ kind: "waiting" });
+    expect(myWaveDownload({ entryId: "e", slug: "s", status: "in-review", envelopedPath: "rendering:1" })).toEqual({ kind: "waiting" });
   });
 
   it("speaks Portuguese", () => {
     const html = render({ status: "PLACED", reviewStatus: "CLEAR" }, "enveloped/ent1.mp4", "pt");
     expect(html).toContain("Julgada, ranqueada");
     expect(html).toContain("BAIXAR / POSTAR");
+    expect(html).toContain("Compartilhar no Instagram");
   });
 });
 
@@ -203,7 +211,7 @@ describe("Sub-rankings: creating one", () => {
 
 describe("no forbidden words on the new screens", () => {
   it("never writes verifiable / auditable", () => {
-    for (const file of ["lib/my-wave.ts", "lib/subranking-create.ts", "components/owner/MyWaveMedia.tsx", "components/CreateSubranking.tsx", "components/YouTubeEmbed.tsx"]) {
+    for (const file of ["lib/my-wave.ts", "lib/instagram-share.ts", "lib/subranking-create.ts", "components/owner/MyWaveMedia.tsx", "components/InstagramShare.tsx", "components/CreateSubranking.tsx", "components/YouTubeEmbed.tsx"]) {
       expect(src(file), file).not.toMatch(/verific[aá]vel|audit[aá]vel|verifiable|auditable/i);
     }
   });
