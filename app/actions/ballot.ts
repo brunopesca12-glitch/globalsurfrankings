@@ -105,12 +105,18 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     // No cache revalidation here. A seal is followed by a full page load (PlaceBoard: window.location.assign),
     // which drops the client router cache and renders /judge fresh. Revalidating made this action
     // re-render the whole ballot page (~25 queries) into its response, and the browser threw that away.
-    return placeOutcomeState(
+    const outcome = placeOutcomeState(
       result.outcome,
       locale,
       place,
       result.outcome === "early" ? result.remainingMs : undefined,
     );
+    if (String(formData.get("desk") ?? "") === "desktop" && outcome.status === "sealed") {
+      const base = locale === "pt" ? "/pt/judge" : "/judge";
+      const earned = String(formData.get("earned") ?? "") === "1" ? "&earned=1" : "";
+      return { status: "sealed", href: `${base}?placed=${place}&undo=${encodeURIComponent(ballotId)}${earned}` };
+    }
+    return outcome;
   } catch (error) {
     console.error("placeWaveState failed", error instanceof Error ? error.message : error);
     return { status: "error", code: "notSaved" };

@@ -31,26 +31,19 @@ export const AUDIENCE_LINKS = [
 ] as const;
 
 export const HEADER_LINKS = [
-  // Item 8 (PACOTE_DEV_PENDENTE.md line 452): "O item Rankings do menu de cima leva a essa seção da Home".
-  { href: "/#rankings", label: "Rankings" },
-  // Bruno 09/12 13:14 / 19:47: Sub-rankings sits next to Rankings in the top menu.
-  { href: "/hashboards", label: "Sub-rankings" },
+  { href: "/ranking", label: "Rankings" },
+  { href: "/league", label: "The league" },
   { href: "/judge", label: "Judge" },
-  { href: "/how-it-works", label: "How It Works" },
 ] as const;
 
 export const FOOTER_LINKS = [
-  { href: "/waves", label: "Waves" },
-  { href: "/calendar", label: "Calendar" },
-  // GD-86 items 2-4 (Bruno 13/12 11:00): /audit joins the footer, labelled "Public log" (Kai, diary 13/12 11:00);
-  // Sub-rankings leaves it (it is in the top menu), and so do Surfers and Judges (their texts moved into Rules).
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/rules", label: "Rules" },
+  { href: "/constitution", label: "Constitution" },
   { href: "/audit", label: "Public log" },
   { href: "/sponsors", label: "Sponsors" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
-  { href: "/rules", label: "Rules" },
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
 ] as const;
 
 /** Paths that do not depend on the database. Board paths are added beside these. */
@@ -75,6 +68,8 @@ export const SITEMAP_PATHS = [
   "/surfers",
   "/judges",
   "/faq",
+  "/league",
+  "/constitution",
   "/pt",
   "/pt/about",
   "/pt/how-it-works",

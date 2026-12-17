@@ -187,7 +187,7 @@ function FoundingFrames({ locale }: { locale: Locale }) {
           presented by {SPONSOR_BRANDS.founding}
         </span>
         <span className="mt-1 text-[12px] opacity-85">The best surfer wins.</span>
-        <span className="text-[11px] opacity-70">www.GlobalSurfRankings.com</span>
+        <span className="text-[11px] opacity-70">gsr.surf</span>
       </FrameBox>
       <FrameBox tone="light" label={f.foundingBoard} testId="sponsor-frame-founding-board">
         <span className="text-[11px] uppercase tracking-[0.2em] opacity-60">Leaderboard</span>

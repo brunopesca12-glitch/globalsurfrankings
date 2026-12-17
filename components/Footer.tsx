@@ -5,23 +5,20 @@ import { getLocale } from "@/lib/locale";
 import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
 import { SEASON_ONE } from "@/lib/seasons";
 
-const FOOTER_KEY = {
-  "/waves": "videos",
-  "/calendar": "calendar",
-  "/audit": "publicLog",
-  "/sponsors": "sponsors",
-  "/faq": "faq",
-  "/about": "about",
-  "/rules": "rules",
-  "/terms": "terms",
-  "/privacy": "privacy",
-} as const;
-
 export async function Footer() {
   const locale = await getLocale();
   const t = copy(locale);
   const seasonRange = seasonRangeLabel(locale);
   const operator = operatorName();
+  const label = (href: (typeof FOOTER_LINKS)[number]["href"]): string => {
+    if (href === "/constitution") return locale === "pt" ? "Constituição" : "Constitution";
+    if (href === "/how-it-works") return locale === "pt" ? "Como funciona" : "How it works";
+    if (href === "/rules") return t.rules;
+    if (href === "/audit") return t.publicLog;
+    if (href === "/sponsors") return t.sponsors;
+    if (href === "/faq") return t.faq;
+    return t.about;
+  };
   return (
     <footer className="mt-16 border-t border-[#d9dde0]">
       <div className="mx-auto max-w-[1320px] px-5 pt-8 pb-24 text-sm text-[#59636a] md:pb-8">
@@ -29,12 +26,11 @@ export async function Footer() {
           {FOOTER_LINKS.map((link) => (
             <LocaleHref key={link.href} href={link.href} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[#3f6b00]">
               {link.href === "/sponsors" ? (
-                // Bruno 09/12 10:07: Sponsors carries a yellow highlighter; the other items stay as they are.
                 <span data-testid="footer-sponsors-highlight" className={`${HIGHLIGHTER} px-0.5 text-[#0b0d0e]`}>
-                  {t[FOOTER_KEY[link.href]]}
+                  {label(link.href)}
                 </span>
               ) : (
-                t[FOOTER_KEY[link.href]]
+                label(link.href)
               )}
             </LocaleHref>
           ))}

@@ -128,6 +128,7 @@ model User {
   subRankingKeepers SubRankingKeeper[]
   minorVideoAccess JudgeMinorVideoAccess[]
   ballotVersions   BallotVersion[]
+  judgePasses      JudgePass[]
 }
 
 model Athlete {
@@ -267,6 +268,7 @@ model Entry {
   ballots     Ballot[]
   verdicts    CollegeVerdict[]
   publicationFlags PublicationFlag[]
+  judgePasses      JudgePass[]
   media       EntryMedia?
   keyframes   EntryKeyframe[]
   shakas      Shaka[]
@@ -303,6 +305,19 @@ model EntryMedia {
 }
 
 /// A signed-in surfer or judge reports that this wave was already published.
+/// A judge skipped this wave for themselves (conflict of interest). Not a judgment and not a penalty.
+model JudgePass {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId   String
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, entryId])
+  @@index([entryId])
+}
+
 model PublicationFlag {
   id         String    @id @default(cuid())
   entryId    String

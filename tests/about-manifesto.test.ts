@@ -51,7 +51,8 @@ describe("/about manifesto (Bruno 09/12 10:16–10:18)", () => {
   });
 
   it("menu How It Works opens /how-it-works; About stays in the footer", () => {
-    expect(HEADER_LINKS.find((l) => l.label === "How It Works")?.href).toBe("/how-it-works");
+    expect(HEADER_LINKS.find((l) => l.label === "The league")?.href).toBe("/league");
+    expect(FOOTER_LINKS.find((l) => l.href === "/how-it-works")?.label).toBe("How it works");
     expect(FOOTER_LINKS.find((l) => l.label === "About")?.href).toBe("/about");
   });
 });

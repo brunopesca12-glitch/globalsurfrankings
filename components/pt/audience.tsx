@@ -1,4 +1,5 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
+import { JUDGING_RULE_PT } from "@/lib/desktop-ux";
 import { OfficialConstitution } from "@/components/OfficialConstitution";
 import { JudgeRights, SurferRights } from "@/components/RulesRights";
 import { ART16_PT } from "@/lib/art16";
@@ -273,7 +274,7 @@ export function PtJudges() {
         <h3 className="font-serif text-2xl">O que se espera</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Não dê um número a uma onda.</li>
-          <li>Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar.</li>
+          <li>{JUDGING_RULE_PT}</li>
           <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>
@@ -460,7 +461,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. {JUDGING_RULE_PT} O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -546,7 +547,7 @@ export function PtFaq() {
           ensaio não é um lugar publicado. Cada juiz
           coloca uma onda nova na própria lista. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
-          são mostradas. Antes de confirmar um lugar, o juiz precisa assistir à onda que está sendo colocada pelo tempo inteiro da onda mais longa da comparação; até lá, o botão de confirmar mostra a contagem dos segundos que faltam. O juiz também precisa rever a onda imediatamente acima e a onda imediatamente abaixo da posição escolhida, e então confirmar. Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
+          são mostradas. {JUDGING_RULE_PT} Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. A lista não mostra quem surfou.
         </p>
       </section>
@@ -637,6 +638,10 @@ export function PtHowItWorks() {
         </div>
       </section>
       <HowItWorksLayers locale="pt" />
+      <section id="watch" className="mx-auto max-w-3xl px-5 py-12">
+        <h2 className="font-serif text-4xl">Veja como funciona · 60 s</h2>
+        <p className="mt-4 leading-relaxed text-ink/80">{JUDGING_RULE_PT}</p>
+      </section>
       <HowItWorksDemo locale="pt" />
     </article>
   );
