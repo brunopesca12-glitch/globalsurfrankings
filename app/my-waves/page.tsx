@@ -24,8 +24,8 @@ export const ENVELOPE_RETRIES_PER_VISIT = 2;
 
 /**
  * My Waves (Bruno 10/12 11:01–11:12, ordem 12/12 parte B): the surfer's own page again, no longer a redirect to
- * /athlete/<slug> (that was the 09/12 10:25 unification). Each wave shows enveloped, with its status, and DOWNLOAD / POST
- * once ranked. Profile is the public athlete page, linked from here.
+ * /athlete/<slug> (that was the 09/12 10:25 unification). Each wave shows enveloped, with its status, and download as soon as the envelope exists.
+ * Profile is the public athlete page, linked from here.
  */
 export default async function MyEntriesPage(props: {
   searchParams?: Promise<{ welcome?: string | string[] }>;
