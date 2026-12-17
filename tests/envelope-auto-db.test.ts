@@ -262,7 +262,9 @@ describe.skipIf(!local)("automatic envelope on Postgres (Bruno 12/12 16:15)", ()
     expect(html).toContain('data-status="awaiting" data-playback="enveloped"');
     expect(html).toContain(`src="/media/entries/${ids.cleared}/enveloped"`);
     expect(html).toContain('data-status="ranked" data-playback="enveloped"');
+    expect(html).toContain(`href="/media/entries/${ids.cleared}/enveloped?download=1"`);
     expect(html).toContain(`href="/media/entries/${ids.ranked}/enveloped?download=1"`);
+    expect(html).toContain("Share on Instagram");
     expect(html).toContain('data-testid="my-wave-download-caption"');
     expect(html).toContain("Synthetic QA");
     expect(html).toContain("Synthetic Pool");

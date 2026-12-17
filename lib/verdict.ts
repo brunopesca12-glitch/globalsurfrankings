@@ -23,7 +23,7 @@ export type VerdictResult = { placed: number; held: number };
 
 /**
  * Publish a submitted wave once its competition week has closed and at least
- * seven distinct judges have placed it. The surfer's own weekly duty is separate:
+ * three distinct judges have placed it. The surfer's own weekly duty is separate:
  * three placements of other athletes' waves release every wave they sent that week.
  * A short bench stays in the queue and keeps its submission week.
  */

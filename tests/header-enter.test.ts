@@ -91,9 +91,10 @@ describe("submit-your-wave header link", () => {
     const html = await markup();
     expect(html).not.toContain("Enviar sua onda");
     expect(html).not.toContain("Submit your wave");
-    expect(html).toContain("Julgar");
+    expect(html).toContain("A liga");
     expect(html).not.toContain(">Envios<");
-    expect(html).toContain("Criar conta");
+    expect(html).not.toContain("Criar conta");
+    expect(html).not.toContain(">Julgar<");
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("grid-cols-4");
   });
@@ -104,9 +105,10 @@ describe("submit-your-wave header link", () => {
     const html = await markup();
     expect(count(html, "/enter")).toBe(2);
     expect(count(html, "/pt/enter")).toBe(0);
-    const links = [...html.matchAll(/<a href="\/enter" class="([^"]*)">Submit your wave<\/a>/g)].map((match) => match[1]);
+    const links = [...html.matchAll(/<a href="\/enter" class="([^"]*)">([^<]*)<\/a>/g)];
     expect(links).toHaveLength(2);
-    expect(links.some((className) => className.includes("bg-[#c8ff3d]") && className.includes("min-h-11"))).toBe(true);
+    expect(links.every((match) => match[2]?.startsWith("Submit your wave"))).toBe(true);
+    expect(links.some((match) => match[1]?.includes("bg-[#c8ff3d]") && match[1]?.includes("min-h-11"))).toBe(true);
     expect(html).toContain("My waves");
     expect(html).toContain("Account");
     expect(html).toContain("grid-cols-4");

@@ -140,6 +140,31 @@ export function entryMediaAudience(input: {
   return "hidden";
 }
 
+/** The signed-in owner, or an admin, may open a wave that has not been placed yet. */
+export function ownerMayOpenUnplaced(input: {
+  viewerId?: string | null;
+  ownerId: string;
+  viewerRole?: string | null;
+}): boolean {
+  if (input.viewerRole === "ADMIN") return true;
+  return input.viewerId != null && input.viewerId === input.ownerId;
+}
+
+/**
+ * Placed waves keep the public/private rule. A pending or unplaced wave's enveloped file
+ * is only for its owner and an admin.
+ */
+export function waveFileAudience(input: {
+  placed: boolean;
+  publicVideo: boolean;
+  viewerId?: string | null;
+  ownerId: string;
+  viewerRole?: string | null;
+}): "public" | "private" | "hidden" {
+  if (!input.placed) return ownerMayOpenUnplaced(input) ? "private" : "hidden";
+  return entryMediaAudience(input);
+}
+
 export function surfaceIsOpen(access: AccountAccess, surface: VisibilitySurface): boolean {
   switch (surface) {
     case "profile":

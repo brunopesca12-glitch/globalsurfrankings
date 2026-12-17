@@ -19,6 +19,7 @@ export const CHECK_FIELDS = "Check the fields. The password needs 8 characters."
 export const GUARDIAN_UNDER_18 = "That guardian email belongs to an account under 18.";
 export const WALLET_MISMATCH = "That wallet address does not match the network. Paste the public address only.";
 export const RULES_REQUIRED = "Tick the box to agree to the competition rules.";
+export const TIES_REQUIRED = "Tick the ties notice before creating the account.";
 export const SIGN_IN_FAILED = "Account created, but sign-in failed. Try signing in.";
 
 const ISO_CODES: ReadonlySet<string> = new Set(COUNTRY_CODES);
@@ -70,6 +71,7 @@ export function signupShownError(message: string | null, locale: Locale): string
     [GUARDIAN_UNDER_18]: t.signupGuardianMinor,
     [WALLET_MISMATCH]: t.signupWallet,
     [RULES_REQUIRED]: t.signupRules,
+    [TIES_REQUIRED]: "Marque o aviso de vínculos antes de criar a conta.",
     [TERMS_REQUIRED]: t.signupTerms,
     [SIGN_IN_FAILED]: t.signupSignInFailed,
   };

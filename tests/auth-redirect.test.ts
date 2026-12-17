@@ -121,6 +121,7 @@ function adultForm(email = "ada@example.com") {
   data.set("city", "Rio");
   data.set("rules", "on");
   data.set("terms", "on");
+  data.set("ties", "on");
   return data;
 }
 
@@ -135,6 +136,7 @@ function minorForm(email = "lia@example.com") {
   data.set("guardianEmail", "parent@example.com");
   data.set("rules", "on");
   data.set("terms", "on");
+  data.set("ties", "on");
   return data;
 }
 
@@ -302,14 +304,14 @@ describe("sign-up and sign-in landing", () => {
     useRoute("/sign-in");
     queue.open = 0;
     queue.onboarded = false;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/enter?notice=no-waves");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/practice");
 
     queue.open = 8;
     queue.onboarded = false;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/practice");
 
     queue.onboarded = true;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge");
   });
 
   it("keeps the Portuguese locale on the direct ballot landing", async () => {
@@ -317,16 +319,14 @@ describe("sign-up and sign-in landing", () => {
     queue.open = 8;
     queue.onboarded = true;
     useRoute("/pt/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/judge/ballot");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/judge");
   });
 
   it("sends a Portuguese returning surfer with nothing to judge to /pt/enter with the notice", async () => {
     account("ana@example.com", "ACTIVE");
     queue.open = 0;
     useRoute("/pt/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe(
-      "/pt/enter?notice=no-waves",
-    );
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/practice");
   });
 
   it("keeps a callback that is not the empty judge screen", async () => {
@@ -387,7 +387,7 @@ describe("sign-up and sign-in landing", () => {
     queue.open = 8;
     queue.onboarded = false;
     useRoute("/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge/ballot");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/practice");
     expect(queue.ensureCalls).toBe(0);
     expect(queue.landingCalls).toBe(1);
     expect(queue.ballotWrites).toBe(0);
@@ -425,7 +425,7 @@ describe("sign-up and sign-in landing", () => {
     useRoute("/sign-in");
     await expect(
       redirectOf(() => login({ error: null }, loginForm("ada@example.com", "//evil.example"))),
-    ).resolves.toBe("/judge/ballot");
+    ).resolves.toBe("/practice");
     expect(queue.ensureCalls).toBe(0);
     expect(queue.ballotWrites).toBe(0);
   });

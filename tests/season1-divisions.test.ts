@@ -146,7 +146,7 @@ describe("item 8: Home Rankings section", () => {
   });
 
   it("points the top menu Rankings item at the Home section, in EN and PT", () => {
-    expect(HEADER_LINKS[0]).toEqual({ href: "/#rankings", label: "Rankings" });
+    expect(HEADER_LINKS[0]).toEqual({ href: "/ranking", label: "Rankings" });
     expect(localeHref("/#rankings", "/pt/rules")).toBe("/pt#rankings");
     expect(localeHref("/#rankings", "/rules")).toBe("/#rankings");
   });

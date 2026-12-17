@@ -1,10 +1,11 @@
+import { InstagramShare } from "@/components/InstagramShare";
 import { WavePlayer } from "@/components/WavePlayer";
 import { EnvelopeRefresh } from "@/components/owner/EnvelopeRefresh";
 import type { EnvelopeCaption } from "@/lib/envelope";
 import { myWaveCopy, myWaveDownload, myWavePlayback, myWaveStatusKind } from "@/lib/my-wave";
 
 /**
- * The owner's view of one wave on /my-waves: status, the enveloped player, DOWNLOAD / POST once ranked.
+ * The owner's view of one wave on /my-waves: status, the enveloped player, and download as soon as the envelope exists.
  * Owner only: /media/entries/[id] serves the original to its owner, /media/entries/[id]/enveloped serves the envelope.
  */
 export function MyWaveMedia({
@@ -66,14 +67,17 @@ export function MyWaveMedia({
             <span className="font-semibold">{caption.name}</span>
             {caption.spot ? ` · ${caption.spot}` : ""}
           </p>
-          <a
-            href={download.href}
-            download={download.fileName}
-            data-testid="my-wave-download"
-            className="inline-flex min-h-11 items-center rounded-lg bg-[#c8ff3d] px-5 text-[15px] font-bold tracking-wide text-[#0b0d0e]"
-          >
-            {t.download}
-          </a>
+          <div data-testid="my-wave-actions" className="flex flex-wrap items-center gap-2">
+            <a
+              href={download.href}
+              download={download.fileName}
+              data-testid="my-wave-download"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[#c8ff3d] px-5 text-[15px] font-bold tracking-wide text-[#0b0d0e]"
+            >
+              {t.download}
+            </a>
+            <InstagramShare href={download.href} fileName={download.fileName} locale={locale} testId="my-wave-instagram" />
+          </div>
           <p className="mt-2 text-[13px] text-[#59636a]">{t.downloadHelp}</p>
         </div>
       ) : null}

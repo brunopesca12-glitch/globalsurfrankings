@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlagWave } from "@/components/FlagWave";
 import { Icon } from "@/components/icons";
+import { InstagramShare } from "@/components/InstagramShare";
 import { LineupActions } from "@/components/LineupActions";
 import { WavePlayer } from "@/components/WavePlayer";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
@@ -10,7 +11,7 @@ import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
-import { getVideo } from "@/lib/data";
+import { getVideo, getWaveForOwner } from "@/lib/data";
 import { shownEdition } from "@/lib/edition-label";
 import { environmentLabel, publishedWavePoints, shownPlace, verificationBadge } from "@/lib/format";
 import { copy } from "@/lib/i18n";
@@ -19,7 +20,8 @@ import { appNow } from "@/lib/qa-clock";
 import { worldBoardHref } from "@/lib/board-link";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath, receiptHref } from "@/lib/locale-path";
-import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
+import { athleteAccess, openGraphForPrivate, ownerMayOpenUnplaced, pageRobots } from "@/lib/minor-privacy";
+import { myWaveCopy } from "@/lib/my-wave";
 import { prisma } from "@/lib/db";
 import { editionLine } from "@/lib/panel";
 import { submissionStatus } from "@/lib/submission-check";
@@ -57,7 +59,24 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function WatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const video = await getVideo(id);
+  const [placedVideo, session, locale] = await Promise.all([getVideo(id), auth(), getLocale()]);
+  let video = placedVideo;
+  let ownerUnplaced = false;
+  if (!video) {
+    const owned = await getWaveForOwner(id);
+    if (
+      !owned ||
+      !ownerMayOpenUnplaced({
+        viewerId: session?.user?.id,
+        ownerId: owned.athlete.userId,
+        viewerRole: session?.user?.role,
+      })
+    ) {
+      notFound();
+    }
+    video = owned;
+    ownerUnplaced = true;
+  }
   if (!video) notFound();
   const account = await prisma.user.findUnique({
     where: { id: video.athlete.userId },
@@ -69,8 +88,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
     signedUpMinor: account?.signedUpMinor ?? false,
     publicOptIn: account?.publicOptIn ?? false,
   });
-  if (!access.publicVideo) notFound();
-  const [session, locale] = await Promise.all([auth(), getLocale()]);
+  if (!access.publicVideo && !ownerUnplaced) notFound();
   const t = copy(locale);
   const [shakaCount, mineShaka] = await Promise.all([
     prisma.shaka.count({ where: { entryId: video.id } }),
@@ -131,7 +149,20 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
                   >
                     {envelopeCopy(locale).download}
                   </a>
+                  {" · "}
+                  <InstagramShare
+                    href={envelopedMediaHref(video.id, true)}
+                    fileName={envelopeDownloadName(video.athlete.slug, video.id)}
+                    locale={locale}
+                    testId="watch-instagram"
+                    variant="link"
+                  />
                 </>
+              ) : ownerUnplaced ? (
+                <span data-testid="watch-download-waiting">
+                  {" · "}
+                  {myWaveCopy(locale).downloadWaiting}
+                </span>
               ) : null}
             </p>
           </div>

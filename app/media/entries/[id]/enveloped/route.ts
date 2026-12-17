@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { envelopeDownloadName, isEnvelopedPath } from "@/lib/envelope";
 import { PRIVATE_NO_STORE } from "@/lib/judge-video";
-import { athleteAccess, entryMediaAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
+import { athleteAccess, waveFileAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { streamPrivateBlob } from "@/lib/private-blob";
 
 export const runtime = "nodejs";
@@ -17,6 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     where: { id },
     select: {
       id: true,
+      status: true,
       athlete: {
         select: {
           userId: true,
@@ -35,8 +36,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     signedUpMinor: entry.athlete.user.signedUpMinor,
     publicOptIn: entry.athlete.user.publicOptIn,
   });
-  const session = access.publicVideo ? null : await auth();
-  const audience = entryMediaAudience({
+  const placed = entry.status === "PLACED";
+  // An unplaced wave is not public, even when the athlete's placed videos are.
+  const session = placed && access.publicVideo ? null : await auth();
+  const audience = waveFileAudience({
+    placed,
     publicVideo: access.publicVideo,
     viewerId: session?.user?.id,
     ownerId: entry.athlete.userId,
@@ -51,6 +55,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (new URL(request.url).searchParams.get("download") === "1") {
     headers.set("Content-Disposition", `attachment; filename="${envelopeDownloadName(entry.athlete.slug, entry.id)}"`);
   }
-  if (!access.publicVideo) headers.set("X-Robots-Tag", X_ROBOTS_NOINDEX);
+  if (!placed || !access.publicVideo) headers.set("X-Robots-Tag", X_ROBOTS_NOINDEX);
   return new Response(served.body, { status: served.status, headers });
 }

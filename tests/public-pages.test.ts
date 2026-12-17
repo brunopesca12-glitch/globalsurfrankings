@@ -214,8 +214,8 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
-    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/#rankings", "/hashboards", "/judge", "/how-it-works"]);
-    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "Sub-rankings", "Judge", "How It Works"]);
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/league", "/judge"]);
+    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "The league", "Judge"]);
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain("t.submitWave");
     expect(header).toContain('href={keepPtPath("/enter", locale)}');
@@ -234,13 +234,11 @@ describe("public audience pages", () => {
       expect(FOOTER_LINKS.map((item) => item.href)).toContain(link.href);
       expect(staticSitemapPaths([])).toContain(link.href);
     }
-    // GD-86 item 3: Sub-rankings (/hashboards) left the footer; it stays in the top menu and the sitemap.
-    for (const href of ["/waves", "/calendar"]) {
+    for (const href of ["/how-it-works", "/rules", "/constitution", "/audit", "/about"]) {
       expect(footer).toContain(`href="${href}"`);
-      expect(staticSitemapPaths([])).toContain(href);
     }
-    expect(footer).toContain('href="/terms"');
-    expect(footer).toContain('href="/privacy"');
+    expect(staticSitemapPaths([])).toContain("/waves");
+    expect(staticSitemapPaths([])).toContain("/calendar");
     expect(footer).toContain("GSR · Global Surf Rankings");
     expect(footer).toContain("gsr.surf");
     expect(footer).toContain("GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.");
@@ -292,12 +290,12 @@ describe("public audience pages", () => {
     const page = readFileSync("app/page.tsx", "utf8");
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
-    expect(page.indexOf("<HomeBoard")).toBeLessThan(page.indexOf("<HomeShowcase"));
+    expect(page).toContain("<HomeHero");
     expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(readFileSync("components/HomeBoard.tsx", "utf8")).not.toContain("t.closedTest");
     expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
     const ptPage = readFileSync("app/pt/page.tsx", "utf8");
-    expect(ptPage).toContain("<HomeShowcase");
+    expect(ptPage).toContain("<HomeHero");
     expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");

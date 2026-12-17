@@ -6,6 +6,8 @@ import { SEASON_ONE, longDate, mondayCount } from "@/lib/seasons";
 import { auth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { HowItWorksDemo, HowItWorksLayers } from "@/components/HowItWorksLayers";
+import { HOME_VIDEOS, YouTubeEmbed } from "@/components/YouTubeEmbed";
+import { JUDGING_RULE_EN } from "@/lib/desktop-ux";
 import { rankingDivisions } from "@/lib/ranking-divisions";
 
 export const metadata: Metadata = { title: "How it works", alternates: languageAlternates("/how-it-works") };
@@ -67,6 +69,7 @@ export default async function HowItWorksPage() {
           <p className="mt-4 leading-relaxed text-ink/80">
             Each judge inserts one new wave into their own list.
           </p>
+          <p className="mt-4 leading-relaxed text-ink/80">{JUDGING_RULE_EN}</p>
         </div>
         <blockquote className="border-l-2 border-gold pl-6">
           <p className="font-serif text-3xl leading-snug">&ldquo;A wave does not receive a score. It receives a place.&rdquo;</p>
@@ -141,6 +144,13 @@ export default async function HowItWorksPage() {
               </Link>
             </li>
           </ul>
+        </div>
+      </section>
+
+      <section id="watch" className="mx-auto max-w-3xl px-5 py-12">
+        <h2 className="font-serif text-4xl">Watch how it works · 60 s</h2>
+        <div className="mt-6">
+          <YouTubeEmbed testId="how-it-works-60" id={HOME_VIDEOS.howItWorks} title="Watch how it works · 60 s" />
         </div>
       </section>
 

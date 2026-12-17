@@ -6,7 +6,8 @@ import { envelopeCaption, envelopeDownloadName, envelopedMediaHref, isEnvelopedP
  * - From the moment the upload is cleared (reviewStatus CLEAR), the surfer sees the wave enveloped, as often as they like,
  *   with its status. The judges keep reading the original (app/judge/media/*), which never touches envelopedPath.
  * - SUBMITTED  = "Awaiting judges". PLACED = "Judged, ranked" (the only two states EntryStatus has).
- * - After ranked: DOWNLOAD / POST. v1 downloads the enveloped file; nothing is posted to Instagram.
+ * - The owner downloads the enveloped file as soon as it exists, including before the wave is judged.
+ *   While it is still rendering, the control waits instead of offering a dead link. Nothing is posted to Instagram.
  * - The envelope is rendered by the platform right after the clearance (lib/envelope-job.ts, Bruno 12/12 16:15).
  */
 
@@ -73,19 +74,20 @@ export function myWavePlayback(input: {
   return { kind: "preparing" };
 }
 
-export type MyWaveDownload =
-  | { kind: "none" }
-  | { kind: "waiting" }
-  | { kind: "ready"; href: string; fileName: string };
+export type MyWaveDownload = { kind: "waiting" } | { kind: "ready"; href: string; fileName: string };
 
-/** DOWNLOAD / POST only after the wave is ranked, and only for a file that exists. */
+/**
+ * The owner may download their own enveloped wave before it is judged.
+ * `status` is only the card label. A file that is not an enveloped path yet is still rendering:
+ * the button stays off until that file exists.
+ */
 export function myWaveDownload(input: {
   entryId: string;
   slug: string;
+  /** Kept so callers can pass the card status. It does not hide the file. */
   status: MyWaveStatusKind;
   envelopedPath: string | null | undefined;
 }): MyWaveDownload {
-  if (input.status !== "ranked") return { kind: "none" };
   if (!isEnvelopedPath(input.envelopedPath)) return { kind: "waiting" };
   return {
     kind: "ready",
