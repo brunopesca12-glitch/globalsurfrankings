@@ -3,55 +3,36 @@ import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
-import { loadEyeSnapshot } from "@/lib/eye-record";
-import { ensureWeeklyQueue } from "@/lib/judge-queue";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Eye" };
 
 export default async function EyePage() {
+  const locale = await getLocale();
   const session = await auth();
-  if (!session?.user) return redirectToSignIn(await getLocale(), "/eye");
-  const queue = await ensureWeeklyQueue(session.user.id);
-  const eye = await loadEyeSnapshot(session.user.id, queue.accuracy?.mean ?? null, queue.accuracy?.verdicts ?? 0);
+  if (!session?.user) return redirectToSignIn(locale, "/eye");
+  const recorded = await prisma.ballot.count({
+    where: { userId: session.user.id, status: "SEALED" },
+  });
+  const title = locale === "pt" ? "Olho" : "Eye";
+  const note =
+    locale === "pt"
+      ? "Na Temporada 1, o volume e a concordância de cada juiz ficam só no registro interno. Não há pontuação, nível nem selo públicos."
+      : "In Season 1, judge volume and concordance stay on the internal record. There is no public score, level, or badge.";
+  const volume = locale === "pt" ? "Cédulas registradas" : "Ballots recorded";
 
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">
         <Link href="/judge" className="hover:text-ocean">
-          Judge
+          {locale === "pt" ? "Juiz" : "Judge"}
         </Link>
       </p>
-      <h1 className="mt-3 font-serif text-6xl leading-none">{eye.score}</h1>
-      <p className="mt-2 font-serif text-3xl text-gold">{eye.level}</p>
-      <p className="mt-4 text-ink/75">
-        The eye score mixes how close you sit to Monday with your calibration hits. Season points still come only from the Monday verdict.
+      <h1 className="mt-3 font-serif text-6xl leading-none">{title}</h1>
+      <p className="mt-4 text-ink/75">{note}</p>
+      <p className="mt-8 border border-line bg-white px-4 py-4 text-sm">
+        {volume}: {recorded}
       </p>
-      {eye.streaksOpen ? (
-        <dl className="mt-8 grid grid-cols-2 gap-3 text-sm">
-          <div className="border border-line bg-white px-3 py-3">
-            <dt className="text-xs uppercase tracking-wider text-ink/55">Daily streak</dt>
-            <dd className="mt-1 font-serif text-3xl">{eye.daily}</dd>
-            <p className="mt-1 text-ink/60">One Flat Day freeze each week.</p>
-          </div>
-          <div className="border border-line bg-white px-3 py-3">
-            <dt className="text-xs uppercase tracking-wider text-ink/55">Weekly streak</dt>
-            <dd className="mt-1 font-serif text-3xl">{eye.weekly}</dd>
-          </div>
-        </dl>
-      ) : null}
-      <p className="mt-6 text-sm text-ink/60">
-        Shorebreak, Lineup, Channel, Tower, Golden Eye.
-        {eye.calibrations > 0 ? ` Calibration ${eye.calibrationHits}/${eye.calibrations}.` : ""}
-      </p>
-      <ul className="mt-6 space-y-2">
-        {eye.badges.length === 0 ? <li className="text-sm text-ink/55">Badges appear as you judge.</li> : null}
-        {eye.badges.map((badge) => (
-          <li key={badge.id} className="border border-line bg-white px-3 py-3">
-            <p className="font-serif text-2xl">{badge.name}</p>
-            <p className="text-sm text-ink/70">{badge.detail}</p>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

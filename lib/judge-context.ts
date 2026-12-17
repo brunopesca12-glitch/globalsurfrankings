@@ -4,8 +4,8 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { saoPauloToday } from "@/lib/age";
 import { categoryFor, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
-import { placementPoints } from "@/lib/points";
 import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { pointsForWave } from "@/lib/weekly-standings";
 import { entryVintage, SEASON_ONE } from "@/lib/seasons";
 import { chamberAthleteIds, type ContestSlot } from "@/lib/tribunal";
 
@@ -53,6 +53,8 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
         isoWeek: true,
         theme: { select: { slug: true } },
         placement: { select: { place: true } },
+        weeklyPlace: true,
+        voidedAt: true,
       },
     }),
   ]);
@@ -67,6 +69,7 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
   const enteredAthleteIds = new Set<string>();
   const entryContests = new Map<string, ContestSlot[]>();
   const field = new Map<string, number>();
+  const weeklyField = new Map<string, number>();
   const scored = new Map<string, SeasonScoreInput[]>();
 
   for (const entry of entries) {
@@ -74,21 +77,33 @@ export const loadJudgeContext = cache(async (): Promise<JudgeContext> => {
     const slots = entryContests.get(entry.athleteId) ?? [];
     slots.push({ themeId: entry.themeId, category: entry.category, sex: entry.sex });
     entryContests.set(entry.athleteId, slots);
+    if (entry.voidedAt) continue;
     const fieldKey = `${entry.themeId}:${entry.category}:${entry.sex}`;
     field.set(fieldKey, (field.get(fieldKey) ?? 0) + 1);
+    if (entry.placement && entry.weeklyPlace != null) {
+      const week = `${fieldKey}:${entry.isoYear}:${entry.isoWeek}`;
+      weeklyField.set(week, (weeklyField.get(week) ?? 0) + 1);
+    }
   }
 
   for (const entry of entries) {
-    if (!entry.placement || !SEASON_SLUGS.includes(entry.theme.slug)) continue;
+    if (entry.voidedAt || !entry.placement || !SEASON_SLUGS.includes(entry.theme.slug)) continue;
     const contest = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
-    const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
+    const boardKey = `${entry.themeId}:${entry.category}:${entry.sex}`;
+    const entrants = field.get(boardKey) ?? 0;
     const list = scored.get(contest) ?? [];
     list.push({
       athleteId: entry.athleteId,
       isoYear: entry.isoYear,
       isoWeek: entry.isoWeek,
       modalityKey: entry.theme.slug,
-      points: placementPoints(entry.placement.place, entrants),
+      weeklyPlace: entry.weeklyPlace,
+      points: pointsForWave({
+        weeklyPlace: entry.weeklyPlace,
+        boardPlace: entry.placement.place,
+        weeklyEntrants: weeklyField.get(`${boardKey}:${entry.isoYear}:${entry.isoWeek}`) ?? 0,
+        boardEntrants: entrants,
+      }),
     });
     scored.set(contest, list);
   }

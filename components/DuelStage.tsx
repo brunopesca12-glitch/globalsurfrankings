@@ -162,7 +162,6 @@ function ReportWave({ ballotId, locale }: { ballotId: string; locale: Locale }) 
 }
 
 function Chrome({
-  eye,
   label,
   locale,
 }: {
@@ -179,7 +178,7 @@ function Chrome({
       <p>{label}</p>
       <div className="flex items-center gap-3">
         <Link href="/eye" className="min-h-11 text-[#3f6b00]">
-          {eye && (eye.score > 0 || eye.calibrations > 0 || eye.daily > 0) ? `${eye.level} · ${eye.score}` : locale === "pt" ? "Olho" : "Eye"}
+          {locale === "pt" ? "Olho" : "Eye"}
         </Link>
         <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="uppercase tracking-[0.18em] text-[#59636a]" />
       </div>

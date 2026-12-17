@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { rejectDeletedUserToken } from "@/lib/session-user";
 import { localeFromCookieAndLanguage } from "@/lib/locale";
 import { APPLE_FORM_POST_COOKIES, appleLoginEnabled, isOAuthProvider, oauthProviders } from "@/lib/oauth-providers";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { decideOAuthSignIn, verifiedOAuthEmail } from "@/lib/oauth-signin";
 
 const userStillExists = cache(async (userId: string) => {
@@ -33,7 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const found = email
         ? await prisma.user.findUnique({
             where: { email },
-            select: { id: true, role: true, bannedAt: true, accountStatus: true },
+            select: { id: true, role: true, bannedAt: true, bannedUntil: true, accountStatus: true },
           })
         : null;
       const decision = decideOAuthSignIn({
@@ -74,7 +75,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user) return null;
         const ok = await compare(password, user.passwordHash);
-        if (!ok) return null;
+        if (!ok || isUserCurrentlyBanned(user)) return null;
         return {
           id: user.id,
           email: user.email,

@@ -4,6 +4,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { DefenseForm } from "@/components/DefenseForm";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
@@ -19,7 +20,7 @@ export default async function DefensePage() {
   const [user, open] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { suspendedAt: true, bannedAt: true, suspensionReason: true },
+      select: { suspendedAt: true, bannedAt: true, bannedUntil: true, suspensionReason: true },
     }),
     prisma.conductCase.findFirst({
       where: { userId: session.user.id, status: { in: ["OPEN", "DEFENSE"] } },
@@ -27,7 +28,7 @@ export default async function DefensePage() {
     }),
   ]);
   const t = copy(locale);
-  if (user?.bannedAt) {
+  if (user && isUserCurrentlyBanned(user)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">{t.closed}</h1>

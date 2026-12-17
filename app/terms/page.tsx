@@ -77,18 +77,17 @@ export default function TermsPage() {
           no banking of unused weeks.
         </p>
         <p>
-          Every upload must be your original footage. Submit your best wave each week, one per modality. It must never have
-          been posted on any social network or other platform. You confirm that when you enter. The same wave cannot
+          Every upload must be your original footage. Submit your best wave each week, one per modality. The same wave cannot
           be entered twice, and it cannot be entered in a second modality, including a copy that was saved again,
           trimmed, or cropped. The clip has to fit the modality you chose.
         </p>
         <p>
-          Reposting an old wave, or a wave that was already published anywhere, is a breach of these terms and leads
+          Submitting a wave from outside the current season, or a false declaration, is a breach of these terms and leads
           to a one-year ban. The wave and its points are voided. GSR may refuse the entry and remove it. A signed-in surfer or judge may
-          report a wave that was already published. We review that report.
+          report a wave that is not from the current season. We review that report.
         </p>
         <p>
-          When you upload, you confirm: You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. Authorship stays with the surfer. If you are 18 or older,
+          When you upload, you confirm: you are the surfer riding the wave, you hold the rights to the footage, and the wave was ridden during the current season. Authorship stays with the surfer. If you are 18 or older,
           those ticks grant GSR a non-exclusive license to display, rank, and promote the wave, and we store the time
           and the version of that license on the entry. Your acceptance of these terms is recorded at signup and again
           at each entry, on your account and on the entry. If you are 13 to 17, you do not accept these terms and you
@@ -129,7 +128,7 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Suspension</h2>
         <p>
-          A report that a wave was seen before is a report, not proof. We may suspend the account while it is
+          A report that a wave is not from the current season is a report, not proof. We may suspend the account while it is
           reviewed. Suspension is preventive. We email notice and you have a written defense of seven days. A
           one-year ban is a later recorded decision with a written reason.
         </p>

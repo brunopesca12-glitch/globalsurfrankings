@@ -14,8 +14,9 @@ const db = vi.hoisted(() => ({
   emailOutboxCreate: vi.fn(async () => ({})),
   flagFindUnique: vi.fn(),
   userUpdate: vi.fn(async () => ({})),
-  conductCreate: vi.fn(async () => ({})),
+  conductCreate: vi.fn(async () => ({ id: "case-1" })),
   conductUpdateMany: vi.fn(async () => ({ count: 0 })),
+  executeRaw: vi.fn(async () => 1),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -32,6 +33,12 @@ vi.mock("@/lib/db", () => ({
     emailOutbox: { create: db.emailOutboxCreate },
     publicationFlag: { findUnique: db.flagFindUnique },
     conductCase: { create: db.conductCreate, updateMany: db.conductUpdateMany },
+    $transaction: async (run: (tx: object) => Promise<unknown>) =>
+      run({
+        user: { update: db.userUpdate },
+        conductCase: { create: db.conductCreate },
+        $executeRaw: db.executeRaw,
+      }),
   },
 }));
 

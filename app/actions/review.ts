@@ -9,6 +9,7 @@ import { deleteBlobTargets } from "@/lib/blob-object";
 import { prisma } from "@/lib/db";
 import { footageBlobTargets } from "@/lib/erasure";
 import { scheduleEnvelope } from "@/lib/envelope-job";
+import { appendEvent } from "@/lib/public-log/append";
 
 export type FlagState = { error: string | null; sent: boolean };
 
@@ -128,21 +129,25 @@ export async function suspendFromReport(formData: FormData) {
   const { defenseWindowDays } = await import("@/lib/retention");
   const { sendConductNotice } = await import("@/lib/mailer");
   const due = new Date(Date.now() + defenseWindowDays() * 86_400_000);
-  await prisma.user.update({
-    where: { id: flag.entry.athlete.userId },
-    data: {
-      suspendedAt: new Date(),
-      suspensionReason: "A report says this wave was seen before. The report is not a finding.",
-    },
-  });
-  await prisma.conductCase.create({
-    data: {
-      userId: flag.entry.athlete.userId,
-      entryId: flag.entryId,
-      flagId: flag.id,
-      status: "DEFENSE",
-      defenseDueAt: due,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: flag.entry.athlete.userId },
+      data: {
+        suspendedAt: new Date(),
+        suspensionReason: "A report says this wave was seen before. The report is not a finding.",
+      },
+    });
+    const opened = await tx.conductCase.create({
+      data: {
+        userId: flag.entry.athlete.userId,
+        entryId: flag.entryId,
+        flagId: flag.id,
+        status: "DEFENSE",
+        defenseDueAt: due,
+      },
+    });
+    await appendEvent(tx, "penalty", { stage: "suspension", case: opened.id });
+    await appendEvent(tx, "decision", { case: opened.id, decision: "SUSPEND" });
   });
   const mailed = await sendConductNotice({
     apiKey: process.env.RESEND_API_KEY,

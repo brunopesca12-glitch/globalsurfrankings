@@ -1,3 +1,4 @@
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { isOAuthProvider, type OAuthProviderId } from "@/lib/oauth-providers";
 import type { Locale } from "@/lib/locale-path";
 
@@ -10,7 +11,13 @@ import type { Locale } from "@/lib/locale-path";
  *   (/sign-up or /pt/sign-up), which asks for date of birth, the guardian's e-mail for ages 13 to 17, and the terms.
  * The provider's e-mail must be verified.
  */
-export type OAuthAccount = { id: string; role: string; bannedAt: Date | null; accountStatus: string } | null;
+export type OAuthAccount = {
+  id: string;
+  role: string;
+  bannedAt: Date | null;
+  bannedUntil?: Date | null;
+  accountStatus: string;
+} | null;
 
 export type OAuthDecision =
   | { kind: "signin"; userId: string; role: "ADMIN" | "ATHLETE" }
@@ -45,7 +52,7 @@ export function decideOAuthSignIn(input: {
   const signIn = input.locale === "pt" ? "/pt/sign-in" : "/sign-in";
   if (!input.email) return { kind: "deny", redirectTo: signIn + "?error=OAuthEmail" };
   if (!input.account) return { kind: "register", redirectTo: signUpPath(input.locale, input.provider) };
-  if (input.account.bannedAt) return { kind: "deny", redirectTo: signIn + "?error=OAuthClosed" };
+  if (isUserCurrentlyBanned(input.account)) return { kind: "deny", redirectTo: signIn + "?error=OAuthClosed" };
   return { kind: "signin", userId: input.account.id, role: input.account.role === "ADMIN" ? "ADMIN" : "ATHLETE" };
 }
 

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { SEASON_ONE } from "@/lib/seasons";
-import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { compareSeasonRows, seasonRankingTotals, seasonTiebreaks, type SeasonScoreInput } from "@/lib/season-rank";
+import { pointsForWave } from "@/lib/weekly-standings";
 import type { CategoryCode } from "@/lib/category";
 import {
   EDITIONS,
@@ -14,7 +15,6 @@ import {
 import { isoWeekKey, weekKey } from "@/lib/iso-week";
 import { editionLine } from "@/lib/panel";
 import { paidPlaceCount, payoutCents } from "@/lib/payout";
-import { placementPoints } from "@/lib/points";
 import { CHAIN_EXECUTION } from "@/lib/escrow";
 import { parseWallet, type WalletNetwork } from "@/lib/wallet";
 
@@ -146,6 +146,8 @@ export type OrderPlacement = {
   category: CategoryCode;
   sex: "M" | "W";
   place: number;
+  /** Weekly place when the wave was scored that way. Absent on older rows. */
+  weeklyPlace?: number | null;
   isoYear: number;
   isoWeek: number;
   walletNetwork: string | null;
@@ -429,7 +431,9 @@ function weeklyAthleteOrders(
       boardList.map(([, list]) => list.length),
     );
     boardList.forEach(([, list], boardIndex) => {
-      const ranked = [...list].sort((a, b) => a.place - b.place || a.entryId.localeCompare(b.entryId));
+      const ranked = [...list].sort(
+        (a, b) => (a.weeklyPlace ?? a.place) - (b.weeklyPlace ?? b.place) || a.entryId.localeCompare(b.entryId),
+      );
       const paid = paidPlaceCount(ranked.length);
       const amounts = payoutCents(boardShares[boardIndex] ?? 0, paid);
       for (let placeIndex = 0; placeIndex < paid; placeIndex += 1) {
@@ -590,12 +594,31 @@ function championOrders(
   };
   const identity = new Map<string, Omit<Score, "points">>();
   const scored: SeasonScoreInput[] = [];
+  const weekCount = new Map<string, number>();
+  for (const row of placements) {
+    if (row.minor || row.weeklyPlace == null) continue;
+    const week = `${row.themeSlug}:${row.category}:${row.sex}:${row.isoYear}:${row.isoWeek}`;
+    weekCount.set(week, (weekCount.get(week) ?? 0) + 1);
+  }
   for (const row of placements) {
     if (row.minor) continue;
     const entrants = fieldEntrants(fields, row.themeSlug, row.category, row.sex, 1);
-    const points = placementPoints(row.place, entrants);
+    const week = `${row.themeSlug}:${row.category}:${row.sex}:${row.isoYear}:${row.isoWeek}`;
+    const points = pointsForWave({
+      weeklyPlace: row.weeklyPlace,
+      boardPlace: row.place,
+      weeklyEntrants: weekCount.get(week) ?? 0,
+      boardEntrants: entrants,
+    });
     const key = `${row.category}:${row.sex}:${row.athleteId}`;
-    scored.push({ athleteId: key, isoYear: row.isoYear, isoWeek: row.isoWeek, points });
+    scored.push({
+      athleteId: key,
+      isoYear: row.isoYear,
+      isoWeek: row.isoWeek,
+      modalityKey: row.themeSlug,
+      points,
+      weeklyPlace: row.weeklyPlace,
+    });
     if (!identity.has(key)) {
       identity.set(key, {
         athleteId: row.athleteId,
@@ -607,14 +630,15 @@ function championOrders(
   }
 
   const totals = seasonRankingTotals(scored);
-  const byEdition = new Map<string, Score[]>();
+  const breaks = seasonTiebreaks(scored);
+  const byEdition = new Map<string, (Score & { key: string })[]>();
   for (const [key, total] of totals) {
     if (total.points <= 0) continue;
     const who = identity.get(key);
     if (!who) continue;
     const editionKey = key.split(":").slice(0, 2).join(":");
     const list = byEdition.get(editionKey) ?? [];
-    list.push({ ...who, points: total.points });
+    list.push({ ...who, points: total.points, key });
     byEdition.set(editionKey, list);
   }
 
@@ -626,7 +650,12 @@ function championOrders(
   EDITIONS.forEach((edition, index) => {
     const contenders = byEdition.get(`${edition.category}:${edition.sex}`);
     if (!contenders || contenders.length === 0) return;
-    contenders.sort((a, b) => b.points - a.points || a.athleteId.localeCompare(b.athleteId));
+    contenders.sort((a, b) =>
+      compareSeasonRows(
+        { points: a.points, athleteId: a.athleteId, ...breaks.get(a.key) },
+        { points: b.points, athleteId: b.athleteId, ...breaks.get(b.key) },
+      ),
+    );
     const winner = contenders[0];
     const amount = shares[index] ?? 0;
     if (!winner || amount <= 0) return;

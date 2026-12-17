@@ -34,11 +34,11 @@ export async function loadPublication(): Promise<Publication> {
 
   const [placed, entrants, ballots] = await Promise.all([
     prisma.placement.findMany({
-      where: { entry: { themeId: { in: themeIds }, status: "PLACED" } },
+      where: { entry: { themeId: { in: themeIds }, status: "PLACED", voidedAt: null } },
       include: { athlete: true, entry: true },
     }),
     prisma.entry.findMany({
-      where: { themeId: { in: themeIds }, status: { in: ["SUBMITTED", "PLACED"] } },
+      where: { themeId: { in: themeIds }, status: { in: ["SUBMITTED", "PLACED"] }, voidedAt: null },
       select: { themeId: true, category: true, sex: true },
     }),
     prisma.ballot.findMany({
@@ -66,6 +66,7 @@ export async function loadPublication(): Promise<Publication> {
       category: row.entry.category as "OPEN" | "MASTERS_40",
       sex: row.entry.sex,
       place: row.place,
+      weeklyPlace: row.entry.weeklyPlace,
       isoYear: row.entry.isoYear,
       isoWeek: row.entry.isoWeek,
       walletNetwork: row.athlete.walletNetwork,

@@ -4,8 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
+import { addOneYear } from "@/lib/ban";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { voidPlacedEntry } from "@/lib/fraud-void";
+import { appendEvent } from "@/lib/public-log/append";
 
 async function requireAdmin() {
   const session = await auth();
@@ -44,28 +47,48 @@ export async function decideConduct(formData: FormData) {
   }
   const row = await prisma.conductCase.findUnique({ where: { id: caseId } });
   if (!row || row.status === "DECIDED") redirect("/admin/conduct?error=decision");
-  await prisma.conductCase.update({
-    where: { id: caseId },
-    data: {
-      status: "DECIDED",
-      decision,
-      decisionReason: reason,
-      decidedById: admin.id,
-      decidedAt: new Date(),
-    },
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    await tx.conductCase.update({
+      where: { id: caseId },
+      data: {
+        status: "DECIDED",
+        decision,
+        decisionReason: reason,
+        decidedById: admin.id,
+        decidedAt: now,
+      },
+    });
+    if (decision === "BAN") {
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { bannedAt: now, bannedUntil: addOneYear(now), banReason: reason, suspendedAt: null },
+      });
+      await appendEvent(tx, "penalty", { stage: "ban", case: caseId });
+      await appendEvent(tx, "decision", { case: caseId, decision: "BAN" });
+    } else {
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { suspendedAt: null, suspensionReason: "" },
+      });
+      await appendEvent(tx, "decision", { case: caseId, decision: "RESTORE" });
+    }
   });
-  if (decision === "BAN") {
-    await prisma.user.update({
-      where: { id: row.userId },
-      data: { bannedAt: new Date(), banReason: reason, suspendedAt: null },
-    });
-  } else {
-    await prisma.user.update({
-      where: { id: row.userId },
-      data: { suspendedAt: null, suspensionReason: "" },
-    });
-  }
   revalidatePath("/admin/conduct");
   revalidatePath("/account/defense");
   redirect("/admin/conduct?saved=decided");
+}
+
+/** Desk: proven fraud voids a placed wave, its points, and the affected weekly places. */
+export async function voidPlacedWave(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) return redirectToSignIn(await getLocale());
+  const entryId = String(formData.get("entryId") ?? "").trim();
+  const result = await voidPlacedEntry(entryId);
+  if (!result.ok) redirect(`/admin/conduct?error=${result.error}`);
+  revalidatePath("/admin/conduct");
+  revalidatePath("/admin/review");
+  revalidatePath("/ranking");
+  revalidatePath("/waves");
+  redirect("/admin/conduct?saved=voided");
 }

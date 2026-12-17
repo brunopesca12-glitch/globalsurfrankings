@@ -1,13 +1,12 @@
 import type { RankingRow } from "@/lib/data";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { compareSeasonRows } from "@/lib/season-rank";
 
 /** Board key of the consolidated Season World Ranking (all modalities of one division). */
 export const WORLD_BOARD = "world";
 
 export function sortRanking(rows: Iterable<RankingRow> | undefined): RankingRow[] {
-  return [...(rows ?? [])].sort(
-    (a, b) => b.points - a.points || a.displayName.localeCompare(b.displayName, "en"),
-  );
+  return [...(rows ?? [])].sort(compareSeasonRows);
 }
 
 /**
@@ -29,12 +28,25 @@ export function worldRanking(
       totals.set(
         row.athleteId,
         seen
-          ? { ...seen, points: Math.round((seen.points + row.points) * 100) / 100, results: seen.results + row.results }
+          ? {
+              ...seen,
+              points: Math.round((seen.points + row.points) * 100) / 100,
+              results: seen.results + row.results,
+              weeklyWins: (seen.weeklyWins ?? 0) + (row.weeklyWins ?? 0),
+              bestResultant: betterResultant(seen.bestResultant, row.bestResultant),
+              activeWeeks: (seen.activeWeeks ?? 0) + (row.activeWeeks ?? 0),
+            }
           : { ...row, clipEntryId: null },
       );
     }
   }
   return sortRanking(totals.values());
+}
+
+function betterResultant(left: number | null | undefined, right: number | null | undefined): number | null {
+  const values = [left, right].filter((value): value is number => value != null && value > 0);
+  if (values.length === 0) return null;
+  return Math.min(...values);
 }
 
 /** Keep only athletes carrying the hashtag; places are renumbered by sortRanking order. */
