@@ -107,9 +107,24 @@ describe("screen copy", () => {
     expect(pt).not.toMatch(/verificável|auditável/);
     const hero = renderToStaticMarkup(createElement(HomeHero, { locale: "en", clip: null, queueOpen: true }));
     expect(hero).toContain("WAVE BY WAVE, WEEK BY WEEK.");
-    expect(hero).toContain("Mateus Silva");
+    // The athlete name lives inside the enveloped video. The page does not paint a second caption on top.
+    expect(hero).not.toContain("Mateus Silva");
+    expect(hero).not.toContain('data-testid="home-surfer"');
+    expect(hero).not.toContain("<figcaption");
     expect(hero).toContain('href="/judge"');
     expect(hero).toContain("Watch how it works · 60 s");
+    const playing = renderToStaticMarkup(
+      createElement(HomeHero, {
+        locale: "en",
+        clip: { id: "gd93proofwave1", src: "/media/showcase/pool?id=gd93proofwave1" },
+        queueOpen: true,
+      }),
+    );
+    expect(playing).toContain('data-testid="home-pool-video"');
+    expect(playing).not.toContain('data-testid="home-surfer"');
+    expect(playing).not.toContain("<figcaption");
+    expect(playing).not.toContain("Mateus Silva");
+    expect(playing).not.toContain("GD93");
     const closed = renderToStaticMarkup(createElement(HomeHero, { locale: "pt", clip: null, queueOpen: false }));
     expect(closed).toContain("Enviar sua onda");
     expect(closed).toContain('href="/pt/judge?intent=submit"');
@@ -120,9 +135,9 @@ describe("constitution file", () => {
   it("matches the published SHA-256", () => {
     const bytes = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md");
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(
-      "7d9f1f99e88fc0416d6186c3ae3586013f64334647a56f67f4e98948652c2faf",
+      "caa7eab9c7c9e3aa4578d3dd57264c723be510caa90a58036fbae006f61aa7d7",
     );
-    expect(bytes.length).toBe(26854);
+    expect(bytes.length).toBe(26969);
     const text = bytes.toString("utf8");
     expect(text).toContain("watching both waves of each pair in full");
     expect(text).toContain("and gsr.surf.");

@@ -444,7 +444,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Ondas originais</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {camera} Uma onda por
+          {camera} A onda tem que estar filmada do início ao fim. Um clipe que mostra só um trecho da onda não pode ser aprovado. Uma onda por
           semana em cada modalidade, inclusive Pool Ride. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
           recortada. Cada modalidade tem uma forma: um envio de Pool Ride fica em Pool Ride, uma onda de oceano não;

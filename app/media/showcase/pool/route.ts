@@ -1,15 +1,22 @@
 import { prisma } from "@/lib/db";
 import { isEnvelopedPath } from "@/lib/envelope";
 import { streamPrivateBlob } from "@/lib/private-blob";
+import { HOME_SHOWCASE_FILE, HOME_SHOWCASE_ID, streamShowcaseFile } from "@/lib/showcase-file";
 
 export const runtime = "nodejs";
 
 /**
  * One enveloped Pool Ride, with no athlete name on the response.
  * Home and practice use it. The picture is never flipped.
+ * The homepage clip is the approved Art. 32 envelope of the whole Pool Ride master.
  */
 export async function GET(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
+  if (id === HOME_SHOWCASE_ID) {
+    const local = await streamShowcaseFile(HOME_SHOWCASE_FILE, request.headers.get("range")).catch(() => null);
+    if (!local) return new Response("Not found", { status: 404 });
+    return local;
+  }
   const entry = await prisma.entry
     .findFirst({
       where: {
