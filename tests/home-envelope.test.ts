@@ -5,8 +5,8 @@ import { envelopeDuration } from "@/lib/envelope-render";
 import { HOME_SHOWCASE_FILE, HOME_SHOWCASE_ID, fileByteSpan } from "@/lib/showcase-file";
 import { ffmpegPath, parseDuration } from "@/lib/video-frames";
 
-/** C0008 Pool Ride, the whole wave (ffprobe). The homepage envelope is this file, uncut. */
-const MASTER_SECONDS = 16.016;
+/** C0015 Pool Ride, the whole wave (ffprobe, 18.5185 s). The homepage envelope is this file, uncut. */
+const MASTER_SECONDS = 18.5185;
 
 describe("homepage envelope file", () => {
   it("is the whole master plus the Art. 32 cards, and it is not turned", () => {
