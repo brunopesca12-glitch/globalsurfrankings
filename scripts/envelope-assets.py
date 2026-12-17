@@ -43,7 +43,7 @@ def bug(path):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     alpha = 190
     fg = E.font("serif", int(58 * s), 700)
-    # Art. 32: the corner mark is the letters GSR alone.
+    # Art. 32: the corner mark is the letters GSR alone. No "Global Surf Rankings" under it.
     bw = E.text_w(d, "GSR", fg, int(2 * s))
     bx = W - m - bw / 2; by = m + int(50 * s)
     E.draw_text(d, (bx, by), "GSR", fg, (*E.PAPER, alpha), tracking=int(2 * s), anchor="ms")

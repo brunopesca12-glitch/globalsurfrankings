@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { WaveClip } from "@/components/WaveClip";
-import { SHOWCASE_SURFER } from "@/lib/desktop-ux";
 import type { Locale } from "@/lib/locale-path";
 import type { PoolClip } from "@/lib/showcase-pool";
 
@@ -63,10 +62,6 @@ export function HomeHero({
             <p>Pool Ride</p>
           </div>
         )}
-        <figcaption className="absolute bottom-3 left-3 bg-black/60 px-2 py-1 text-sm text-white" data-testid="home-surfer">
-          {SHOWCASE_SURFER}
-          <span className="ml-2 text-white/70">Pool Ride</span>
-        </figcaption>
       </figure>
     </section>
   );

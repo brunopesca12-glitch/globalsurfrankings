@@ -82,7 +82,7 @@ A false declaration, whenever verified — including by automated analysis, for 
 
 ### Art. 9 One wave per week, per modality.
 
-Each athlete may submit one wave per week in each modality: the raw file — no cuts, no editing, no music, no overlays; the wave as the camera saw it. The wave must have been ridden during the current season (Art. 8).
+Each athlete may submit one wave per week in each modality: the raw file — no cuts, no editing, no music, no overlays; the wave as the camera saw it. The wave must be filmed from its beginning to its end. A clip that shows only part of the wave cannot be approved. The wave must have been ridden during the current season (Art. 8).
 
 ### Art. 10 Every submitted wave is ranked. ◆
 

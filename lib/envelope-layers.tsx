@@ -20,20 +20,21 @@ const SAND = "rgb(216, 195, 160)";
 
 export const ENVELOPE_ASSET_DIR = path.join(process.cwd(), "assets", "envelope");
 
-type Fonts = { serifItalic: Buffer; serifBold: Buffer; serifSemiBold: Buffer; sans600: Buffer; sans500: Buffer };
+type Fonts = { serifItalic: Buffer; serifBold: Buffer; serifSemiBold: Buffer; sans600: Buffer; sans500: Buffer; display: Buffer };
 let fontsPromise: Promise<Fonts> | null = null;
 
 function loadFonts(): Promise<Fonts> {
   fontsPromise ??= (async () => {
     const dir = path.join(ENVELOPE_ASSET_DIR, "fonts");
-    const [serifItalic, serifBold, serifSemiBold, sans600, sans500] = await Promise.all([
+    const [serifItalic, serifBold, serifSemiBold, sans600, sans500, display] = await Promise.all([
       readFile(path.join(dir, "GSREnvelopeSerif-Italic-500.ttf")),
       readFile(path.join(dir, "GSREnvelopeSerif-700.ttf")),
       readFile(path.join(dir, "GSREnvelopeSerif-600.ttf")),
       readFile(path.join(dir, "Inter-600.ttf")),
       readFile(path.join(dir, "Inter-500.ttf")),
+      readFile(path.join(dir, "Anton-Regular.ttf")),
     ]);
-    return { serifItalic, serifBold, serifSemiBold, sans600, sans500 };
+    return { serifItalic, serifBold, serifSemiBold, sans600, sans500, display };
   })();
   fontsPromise.catch(() => {
     fontsPromise = null;
@@ -52,6 +53,7 @@ async function png(element: React.ReactElement): Promise<Buffer> {
       { name: "Serif", data: fonts.serifSemiBold, weight: 600, style: "normal" },
       { name: "Sans", data: fonts.sans600, weight: 600, style: "normal" },
       { name: "Sans", data: fonts.sans500, weight: 500, style: "normal" },
+      { name: "Display", data: fonts.display, weight: 400, style: "normal" },
     ],
   });
   return Buffer.from(await response.arrayBuffer());
@@ -257,39 +259,40 @@ function fitSize(size: number, text: string, emPerChar: number): number {
 
 /**
  * Cover, before the wave: the column-2 week name (starting with the Modality Sponsor when there is one), on two lines
- * when long (line 2 "of the Week", slightly smaller), then "WEEK n · SEASON yyyy"; only the GSR watermark top-right.
+ * when long (line 2 "OF THE WEEK", slightly smaller), then "WEEK n · SEASON yyyy"; only the GSR watermark top-right.
+ * Lettering is the site heading face (Anton), bold condensed sans, uppercase, as on the sponsors cards.
  * No written "Global Surf Rankings", no Founding Presenter.
  */
 export async function coverLayer(cover: EnvelopeCover): Promise<Buffer> {
   const [bg, mark] = await Promise.all([ocean(), watermark()]);
   const lines = coverLines(cover.title);
   const two = lines.line2 !== null;
-  const size1 = fitSize(k(two ? 128 : 92), lines.line1, 0.5);
+  const size1 = fitSize(k(two ? 128 : 92), lines.line1.toUpperCase(), 0.55);
   const size2 = Math.round(size1 * (96 / 128));
   // Two lines: v6 baselines 520 and 660, week line 770. One line: v5 baseline 560, week line 690 (1920×1080).
   const base1 = k(two ? 520 : 560);
   const base2 = k(660);
   const baseWeek = k(two ? 770 : 690);
   const weekSize = k(24);
-  const italic = (text: string, baseline: number, size: number) => (
+  const display = (text: string, baseline: number, size: number) => (
     <div
       style={{
         position: "absolute",
         left: 0,
-        top: italicTop(baseline, size),
+        top: Math.round(baseline - size * 0.82),
         width: "100%",
         display: "flex",
         justifyContent: "center",
-        fontFamily: "Serif",
-        fontStyle: "italic",
-        fontWeight: 500,
+        fontFamily: "Display",
+        fontWeight: 400,
         fontSize: size,
         lineHeight: 1,
+        letterSpacing: Math.round(size * 0.02),
         color: CREAM,
         whiteSpace: "nowrap",
       }}
     >
-      {typographic(text)}
+      {text.toUpperCase()}
     </div>
   );
   return png(
@@ -297,8 +300,8 @@ export async function coverLayer(cover: EnvelopeCover): Promise<Buffer> {
       {background(bg)}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={mark} width={ENVELOPE_W} height={ENVELOPE_H} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
-      {italic(lines.line1, base1, size1)}
-      {two ? italic(lines.line2!, base2, size2) : null}
+      {display(lines.line1, base1, size1)}
+      {two ? display(lines.line2!, base2, size2) : null}
       <div
         style={{
           position: "absolute",
@@ -323,16 +326,17 @@ export async function coverLayer(cover: EnvelopeCover): Promise<Buffer> {
 }
 
 /**
- * Back cover: "Global Surf Rankings", with "presented by [Founding Presenter / Leaderboard Sponsor]" as a discreet
- * subtitle only when that sponsor exists; "The best surfer wins."; gsr.surf.
+ * Back cover: "GLOBAL SURF RANKINGS" in the site heading face, with "presented by [Founding Presenter]" as a discreet
+ * subtitle only when that sponsor exists; "The best surfer wins." in upright sans; gsr.surf; GSR top-right.
  */
 export async function backCoverLayer(leaderboardSponsor?: string | null): Promise<Buffer> {
-  const bg = await ocean();
+  const [bg, mark] = await Promise.all([ocean(), watermark()]);
   const sponsor = sponsorText(leaderboardSponsor);
-  const titleSize = k(66);
+  const title = "GLOBAL SURF RANKINGS";
+  const titleSize = fitSize(k(78), title, 0.52);
   const subSize = k(22);
-  const tagSize = k(112);
-  const domainSize = k(40);
+  const tagSize = k(44);
+  const domainSize = k(36);
   const centred = (baseline: number, size: number, asc: number) => ({
     position: "absolute" as const,
     left: 0,
@@ -346,17 +350,19 @@ export async function backCoverLayer(leaderboardSponsor?: string | null): Promis
   return png(
     <div style={{ display: "flex", width: "100%", height: "100%", position: "relative" }}>
       {background(bg)}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={mark} width={ENVELOPE_W} height={ENVELOPE_H} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
       <div
         style={{
-          ...centred(k(148), titleSize, 1.0),
-          fontFamily: "Serif",
-          fontWeight: 600,
+          ...centred(k(150), titleSize, 0.82),
+          fontFamily: "Display",
+          fontWeight: 400,
           fontSize: titleSize,
-          letterSpacing: k(2),
+          letterSpacing: Math.round(titleSize * 0.02),
           color: CREAM,
         }}
       >
-        Global Surf Rankings
+        {title}
       </div>
       {sponsor ? (
         <div
@@ -374,9 +380,8 @@ export async function backCoverLayer(leaderboardSponsor?: string | null): Promis
       ) : null}
       <div
         style={{
-          ...centred(k(555), tagSize, ITALIC_ASC),
-          fontFamily: "Serif",
-          fontStyle: "italic",
+          ...centred(k(520), tagSize, 0.95),
+          fontFamily: "Sans",
           fontWeight: 500,
           fontSize: tagSize,
           color: CREAM,
