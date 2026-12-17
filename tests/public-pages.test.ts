@@ -73,8 +73,9 @@ describe("public audience pages", () => {
     expect(sponsors).toContain("Sponsors");
     // GD-86 item 4: the page titles "Surfers" and "Judges" are now the Rules section headings.
     const rulesHtml = html(createElement(RulesPage));
-    expect(rulesHtml).toMatch(/Surfers <span[^>]*data-testid="draft-tag"/);
-    expect(rulesHtml).toMatch(/Judges <span[^>]*data-testid="draft-tag"/);
+    expect(rulesHtml).toContain("Surfers");
+    expect(rulesHtml).toContain("Judges");
+    expect(rulesHtml).not.toContain('data-testid="draft-tag"');
     expect(surfers).toContain("How to enter");
     expect(judges).toContain("Judging at GSR");
     expect(faq).toContain("FAQ");

@@ -1,4 +1,3 @@
-import { DraftTag } from "@/components/DraftTag";
 import { lightButton } from "@/components/light-ui";
 import { signIn } from "@/lib/auth";
 import { appleLoginEnabled, googleLoginEnabled } from "@/lib/oauth-providers";
@@ -33,7 +32,6 @@ export function OAuthButtons({ callbackUrl = "", locale = "en" }: { callbackUrl?
   );
   return (
     <div className="mt-4 space-y-3" data-testid="oauth-buttons">
-      <DraftTag locale={locale} />
       {google ? button("google") : null}
       {apple ? button("apple") : null}
     </div>

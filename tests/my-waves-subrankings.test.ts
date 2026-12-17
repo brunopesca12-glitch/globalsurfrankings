@@ -193,9 +193,9 @@ describe("Sub-rankings: creating one", () => {
     expect(src("app/actions/profile.ts")).toContain(`.slice(0, ${MAX_PROFILE_SUBRANKINGS})`);
   });
 
-  it("the page wires the create box into the builder, and the copy is marked draft", () => {
+  it("the page wires the create box into the builder", () => {
     expect(src("components/SubrankingsBuilder.tsx")).toContain("<CreateSubranking");
-    expect(src("components/CreateSubranking.tsx")).toContain("<DraftTag");
+    expect(src("components/CreateSubranking.tsx")).not.toContain("<DraftTag");
     expect(src("components/CreateSubranking.tsx")).toContain("planSubRankingCreate(allTags, value)");
   });
 });

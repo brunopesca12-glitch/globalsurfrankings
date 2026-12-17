@@ -217,7 +217,7 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     expect(await ballotCount()).toBe(0);
   });
 
-  it("Bruno's case: a new adult with no own entry and open waves signs up and lands on /judge/ballot with 0 ballots", async () => {
+  it("Bruno's case: a new adult with no own entry and open waves signs up and lands on /my-waves with 0 ballots", async () => {
     const { register } = await import("@/app/actions/auth");
     const data = new FormData();
     data.set("displayName", "Bruno Case");
@@ -230,7 +230,7 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     data.set("rules", "on");
     data.set("terms", "on");
     req.headers = new Headers({ "next-url": "/sign-up" });
-    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/judge/ballot");
+    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/my-waves?welcome=1");
     expect(await ballotCount()).toBe(0);
   });
 

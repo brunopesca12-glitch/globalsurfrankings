@@ -6,6 +6,10 @@ export const JUDGE_WELCOME_PATH = "/judge/welcome";
 export const ENTER_NO_WAVES_NOTICE = "no-waves";
 export const ENTER_NO_WAVES_PATH = `/enter?notice=${ENTER_NO_WAVES_NOTICE}`;
 
+/** A brand-new surfer lands on My Waves, with this notice, instead of the ballot. */
+export const SIGNUP_WELCOME = "1";
+export const SIGNUP_WELCOME_PATH = `/my-waves?welcome=${SIGNUP_WELCOME}`;
+
 /**
  * Strip a trailing slash and an optional /pt prefix so /pt/enter and /enter
  * are compared the same way. Query strings stay out of the comparison.

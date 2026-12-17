@@ -1,5 +1,4 @@
 import { UPLOAD_RULES } from "@/lib/constitution";
-import { DraftTag } from "@/components/DraftTag";
 import { OfficialConstitution } from "@/components/OfficialConstitution";
 import { JudgeRights, SurferRights } from "@/components/RulesRights";
 import { ART16_PT } from "@/lib/art16";
@@ -111,8 +110,8 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
       </p>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">
-          Sete modalidades, seis divisões, masculinas e femininas <DraftTag locale="pt" className="align-middle" />
-        </h2>
+          Sete modalidades, seis divisões, masculinas e femininas
+          </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
           A Season One tem sete modalidades. Cada uma é o próprio campeonato, toda semana. {modality}
         </p>
@@ -203,8 +202,8 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
             modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
-            apresentação do site. <DraftTag locale="pt" className="align-middle" />
-          </p>
+            apresentação do site.
+            </p>
           <p>
             Um patrocinador não recebe dados de cadastro nem de atletas. Esses dados não são um benefício comercial
             para nenhum patrocinador. A filmagem da onda continua do atleta; a liga não concede a um
@@ -430,7 +429,7 @@ export function PtRules() {
         <p className="mt-3 leading-relaxed text-ink/80">
           {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com seis
           divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.{" "}
-          <DraftTag locale="pt" className="align-middle" /> {modality} Cada modalidade é a própria disputa semanal e
+          {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
           dos 18 anos. Os dez melhores pontos semanais nessa modalidade decidem a temporada. Os campeões são
           coroados depois de {longDatePt(SEASON_ONE.endsOn)}.
@@ -488,15 +487,15 @@ export function PtRules() {
       {/* GD-86 items 4 and 7 (Bruno 13/12 11:00 and 15:03): the Surfistas and Juízes pages moved here. */}
       <section id="surfers" className="mt-12 scroll-mt-8" data-testid="rules-surfers">
         <h2 className="font-serif text-3xl">
-          Surfistas <DraftTag locale="pt" className="align-middle" />
-        </h2>
+          Surfistas
+          </h2>
         <PtSurfers />
         <SurferRights locale="pt" />
       </section>
       <section id="judges" className="mt-12 scroll-mt-8" data-testid="rules-judges">
         <h2 className="font-serif text-3xl">
-          Juízes <DraftTag locale="pt" className="align-middle" />
-        </h2>
+          Juízes
+          </h2>
         <PtJudges />
         <JudgeRights locale="pt" />
       </section>
@@ -576,7 +575,6 @@ export function PtHowItWorks() {
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
             Um circuito independente e assíncrono de surfe. Sete títulos, seis divisões, masculinas e femininas, campeões semanais, um
             veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}{" "}
-            <DraftTag locale="pt" className="align-middle" />
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/pt/ranking" className="bg-paper px-5 py-3 text-ocean">
@@ -619,8 +617,8 @@ export function PtHowItWorks() {
       <section className="bg-foam">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="font-serif text-4xl">
-            Sete títulos. Seis divisões, masculinas e femininas. <DraftTag locale="pt" className="align-middle" />
-          </h2>
+            Sete títulos. Seis divisões, masculinas e femininas.
+            </h2>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2">
             {THEMES.map((theme) => (
               <li key={theme.slug} className="border border-line bg-paper px-4 py-3">

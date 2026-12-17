@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { DraftTag } from "@/components/DraftTag";
 import { CopyText } from "@/components/CopyText";
 import { PUBLIC_REPO_URL } from "@/components/AboutManifesto";
 import { logEnvironment } from "@/lib/public-log/seal";
@@ -40,8 +39,8 @@ export default async function AuditPage() {
   return (
     <article className="mx-auto max-w-3xl px-5 pt-6 pb-10 md:py-14">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">
-        Public log <DraftTag locale="en" />
-      </p>
+        Public log
+        </p>
       <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">The GSR log</h1>
 
       <section className="mt-8" data-testid="audit-state">

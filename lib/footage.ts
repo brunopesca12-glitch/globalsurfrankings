@@ -1,3 +1,6 @@
+import { longDatePt } from "@/lib/i18n";
+import { longDate } from "@/lib/seasons";
+
 export type FootageFacts = {
   dates: string[];
   device: string | null;
@@ -73,8 +76,21 @@ export function decideFootage(
   return { outcome: "inside", capturedOn: facts.dates[0]! };
 }
 
-export const OUTSIDE_SEASON_MESSAGE =
-  "This footage is dated outside the current season. Reposting an old wave is not allowed.";
+/** The accepted camera-date window, in the same words on /enter and in a refusal. */
+export function captureWindowNotice(window: { startsOn: string; endsOn: string }, locale: "en" | "pt"): string {
+  if (locale === "pt") {
+    return `Data da câmera aceita: de ${longDatePt(window.startsOn)} a ${longDatePt(window.endsOn)}.`;
+  }
+  return `Accepted camera date: ${longDate(window.startsOn)} to ${longDate(window.endsOn)}.`;
+}
+
+/** A dated file outside captureWindow. States the window. Does not accuse the surfer. */
+export function outsideSeasonMessage(window: { startsOn: string; endsOn: string }, locale: "en" | "pt"): string {
+  if (locale === "pt") {
+    return `Este vídeo está datado fora da janela aceita (${longDatePt(window.startsOn)} a ${longDatePt(window.endsOn)}).`;
+  }
+  return `This video is dated outside the accepted window (${longDate(window.startsOn)} to ${longDate(window.endsOn)}).`;
+}
 
 export const MISSING_METADATA_NOTE =
   "The file had no capture date. The desk will check that it belongs to this season.";

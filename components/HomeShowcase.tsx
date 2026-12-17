@@ -1,4 +1,3 @@
-import { DraftTag } from "@/components/DraftTag";
 import { JudgingShowcase } from "@/components/JudgingShowcase";
 import { HOME_VIDEOS, SPONSORSHIP_VIDEO_TITLE, YouTubeEmbed } from "@/components/YouTubeEmbed";
 import type { Locale } from "@/lib/locale-path";
@@ -14,7 +13,7 @@ export const HOME_SHOWCASE_COPY = {
   },
   pt: {
     title: "Da sua onda ao ranking",
-    lead: "Filme, envie, um juiz coloca a onda no stockpile dele, e o ranking anda.",
+    lead: "Filme, envie, um juiz coloca a onda no ranking dele, e o ranking anda.",
     howItWorks: "Como a GSR funciona",
     howJudging: "Como funciona o julgamento",
     kicker: "Como funciona",
@@ -60,7 +59,6 @@ export function HomeShowcase({ locale }: { locale: Locale }) {
           <p data-testid="home-showcase-kicker" className="text-xs uppercase tracking-[0.28em] text-sand">
             {t.kicker}
           </p>
-          <DraftTag locale={locale} className="mt-3" />
           <h2 className="mt-3 font-serif text-[34px] leading-tight md:text-[48px]">{t.title}</h2>
           <p className="mt-3 max-w-md text-[16px] leading-snug text-paper/85">{t.lead}</p>
         </div>

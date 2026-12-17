@@ -24,13 +24,14 @@ describe("/about manifesto (Bruno 09/12 10:16–10:18)", () => {
     expect(en).not.toMatch(/Global Self-Rankings/i);
   });
 
-  it("links the public code and the documentation (Open Execution) and marks the copy as draft", () => {
+  it("links the public code and the documentation (Open Execution) without a draft stamp or the internal desk note", () => {
     expect(en).toContain(`href="${PUBLIC_REPO_URL}"`);
     expect(en).toContain("Documentation");
     expect(en).toContain("Open Execution");
-    expect(en).toContain("Draft");
-    expect(en).not.toContain("Rascunho");
-    expect(pt).toContain("Rascunho");
+    expect(en).not.toContain('data-testid="draft-tag"');
+    expect(pt).not.toContain('data-testid="draft-tag"');
+    expect(en).not.toContain("Goes live only together with the move of the desk rules");
+    expect(pt).not.toContain("Só vai ao ar junto com a mudança das regras da mesa");
   });
 
   it("has no founder: no name, photo or bio", () => {

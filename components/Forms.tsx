@@ -6,7 +6,6 @@ import { login, register, type FormState } from "@/app/actions/auth";
 import { lightButton, lightField, lightLink } from "@/components/light-ui";
 import { requestPasswordReset, resetPassword } from "@/app/actions/password";
 import { submitEntry, type EntryState } from "@/app/actions/entry";
-import { DraftTag } from "@/components/DraftTag";
 import { completeAthleteProfile, updateProfile, type ProfileState } from "@/app/actions/profile";
 import { ageBand, saoPauloToday, signupCollectsGuardian } from "@/lib/age";
 import { UNDERAGE_AT_13, UNDERAGE_AT_18, underageMessage, type MinimumAge } from "@/lib/min-age";
@@ -336,7 +335,10 @@ export function ProfileForm({
           </div>
           <label className="block text-sm">
             {t.hashtags}
-            <input className={field} name="hashtags" defaultValue={hashtags} placeholder="ipanema, brazil" />
+            <input className={field} name="hashtags" defaultValue={hashtags} placeholder="#poolride #ubatuba" />
+            <span className="mt-1 block text-xs text-ink/60">
+              {locale === "pt" ? "Separe com espaço, # ou vírgula." : "Separate with a space, #, or a comma."}
+            </span>
           </label>
         </>
       )}
@@ -455,6 +457,7 @@ export function EntryForm({
   const pickedDuration = useRef<number | null>(null);
   const durationRead = useRef<Promise<number | null>>(Promise.resolve(null));
   const [uploading, setUploading] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [retryable, setRetryable] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -481,8 +484,22 @@ export function EntryForm({
   const shownError = state === movedFrom ? null : state.error;
   const [spot, setSpot] = useState("");
   const [, startTransition] = useTransition();
-  const busy = pending || uploading;
+  const busy = pending || uploading || checking;
+  const showChecking = checking || progress === 100 || (pending && !uploading);
   const t = copy(locale);
+  const sawPending = useRef(false);
+
+  useEffect(() => {
+    if (!checking) {
+      sawPending.current = false;
+      return;
+    }
+    if (pending) sawPending.current = true;
+    if (sawPending.current && !pending) {
+      setChecking(false);
+      setProgress(null);
+    }
+  }, [pending, checking]);
 
   // redirect() from sign-up keeps that page's scroll offset, so the title opens off screen.
   useLayoutEffect(() => {
@@ -565,6 +582,7 @@ export function EntryForm({
     });
     stallRef.current = stall;
 
+    let handedOff = false;
     try {
       const client = await import("@vercel/blob/client");
       const safeName = file.name.split(/[/\\]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, "") || "wave.mp4";
@@ -610,6 +628,7 @@ export function EntryForm({
       startTransition(() => {
         action(data);
       });
+      handedOff = true;
     } catch (error) {
       if (uploadGen.current !== generation || controller.signal.aborted || isAbortError(error)) {
         return;
@@ -631,7 +650,12 @@ export function EntryForm({
         stallRef.current?.stop();
         stallRef.current = null;
         setUploading(false);
-        setProgress(null);
+        if (handedOff) {
+          setChecking(true);
+          setProgress(100);
+        } else {
+          setProgress(null);
+        }
       }
     }
   }
@@ -710,7 +734,6 @@ export function EntryForm({
               ))}
           </select>
           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
-            <DraftTag locale={locale} />
             {locale === "pt"
               ? "Você escolhe a divisão, desde que tenha a idade da divisão no dia da onda. A primeira opção é a mais fácil para você."
               : "You choose the division, as long as you meet its age rule on the day of the wave. The first option is the easiest one for you."}
@@ -813,7 +836,14 @@ export function EntryForm({
       </label>
       <p className="font-serif text-lg leading-none">3</p>
       <DeclarationBox locale={locale} minor={minor} />
-      {uploading ? (
+      {showChecking ? (
+        <div data-testid="video-check" role="status" aria-live="polite">
+          <p className="text-sm">{t.checkingDetail}</p>
+          <div className="mt-2 h-1 overflow-hidden bg-line" role="progressbar" aria-busy="true" aria-valuetext={t.checking}>
+            <div className="gsr-check-bar h-1 w-1/3 bg-ocean" />
+          </div>
+        </div>
+      ) : uploading ? (
         <div>
           <p className="text-sm" role="status">
             {locale === "pt" ? "Enviando" : "Uploading"}

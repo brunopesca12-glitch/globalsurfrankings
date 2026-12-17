@@ -153,7 +153,7 @@ describe("GD-86 item 1: My Waves links to /verify", () => {
   it("shows the link on /my-waves and /pt/my-waves (shared page)", () => {
     const page = readFileSync("app/my-waves/page.tsx", "utf8");
     expect(page).toContain('data-testid="my-waves-verify-link"');
-    expect(page).toContain('href="/verify"');
+    expect(page).toContain('keepPtPath("/verify", locale)');
     expect(page).toContain("Check the vote receipt");
     expect(page).toContain("Conferir o recibo do voto");
     expect(readFileSync("app/pt/my-waves/page.tsx", "utf8")).toContain('from "../../my-waves/page"');

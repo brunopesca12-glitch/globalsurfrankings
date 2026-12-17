@@ -1,4 +1,3 @@
-import { DraftTag } from "@/components/DraftTag";
 import { FilterChip } from "@/components/light-ui";
 import { RankingColumn } from "@/components/RankingColumn";
 import type { RankingRow } from "@/lib/data";
@@ -55,7 +54,6 @@ export function RankingsSection({
     >
       <div className="flex flex-wrap items-center gap-3">
         <Title className="font-serif text-[36px] leading-none md:text-[48px]">Rankings</Title>
-        <DraftTag locale={locale} />
       </div>
       <nav aria-label={locale === "pt" ? "Divisão" : "Division"} data-testid="rankings-division-filter" className="flex gap-1 overflow-x-auto text-sm">
         {divisions.map((item) => (

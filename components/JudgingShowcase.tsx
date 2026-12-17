@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { DraftTag } from "@/components/DraftTag";
 import { EXAMPLE_STILLS } from "@/components/light-ui";
 import type { Locale } from "@/lib/locale-path";
 
@@ -10,7 +9,7 @@ import type { Locale } from "@/lib/locale-path";
  */
 export const SHOWCASE_STEPS = {
   en: ["Submit", "Stockpile", "Judge", "Rank"],
-  pt: ["Enviar", "Stockpile", "Julgar", "Ranquear"],
+  pt: ["Enviar", "Ranking", "Julgar", "Ranquear"],
 } as const;
 
 export function JudgingShowcase({ locale, tone = "light" }: { locale: Locale; tone?: "light" | "dark" }) {
@@ -20,14 +19,13 @@ export function JudgingShowcase({ locale, tone = "light" }: { locale: Locale; to
     <figure data-testid="judging-showcase" className="mx-auto w-full max-w-[560px]">
       <div className="relative aspect-square w-full overflow-hidden rounded-[14px] border border-[#d9dde0] bg-white text-[#0b0d0e] shadow-[0_1px_2px_rgba(0,0,0,.04)] md:aspect-[5/4]">
         <div className="absolute inset-x-0 top-0 flex items-center justify-between border-b border-[#d9dde0] px-3 py-2 text-[11px] text-[#59636a]">
-          <span className="font-semibold text-[#0b0d0e]">{pt ? "Julgar · Pool Ride · Men's Open" : "Judge · Pool Ride · Men's Open"}</span>
+          <span className="font-semibold text-[#0b0d0e]">{pt ? "Julgar · Pool Ride · Open masculino" : "Judge · Pool Ride · Men's Open"}</span>
           <span className="flex items-center gap-2">
             <span>{pt ? "Exemplo" : "Example"}</span>
-            <DraftTag locale={locale} />
           </span>
         </div>
         <p className="absolute left-[4%] top-[10%] text-[10px] uppercase tracking-[0.16em] text-[#59636a]">{pt ? "Onda nova" : "New wave"}</p>
-        <p className="absolute left-[52%] top-[10%] text-[10px] uppercase tracking-[0.16em] text-[#59636a]">{pt ? "Seu stockpile" : "Your stockpile"}</p>
+        <p className="absolute left-[52%] top-[10%] text-[10px] uppercase tracking-[0.16em] text-[#59636a]">{pt ? "Seu ranking" : "Your stockpile"}</p>
         {[0, 1, 2, 3].map((index) => (
           <span
             key={index}

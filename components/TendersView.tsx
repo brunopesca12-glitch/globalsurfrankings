@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { DraftTag } from "@/components/DraftTag";
 import { SubrankingLeaderboardRule } from "@/components/SponsorsPitch";
 import { ART33_EN, ART33_PRICE_FLOOR_EN, TITLE6_INTRO_EN } from "@/lib/constitution-text";
 import type { Locale } from "@/lib/locale-path";
@@ -51,7 +50,6 @@ export function TendersView({ locale }: { locale: Locale }) {
     <article className="mx-auto max-w-3xl px-5 py-10 md:py-14" data-testid="tenders-page">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Global Surf Rankings</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight md:text-5xl">{t.title}</h1>
-      <DraftTag locale={locale} className="mt-3" />
       <p className="mt-3 leading-relaxed text-ink/80">{t.lead}</p>
 
       <section className="mt-10" data-testid="tenders-doors">

@@ -13,9 +13,10 @@ describe("Kai 09/12 12:32", () => {
     expect(readFileSync("lib/season-rank.ts", "utf8")).toContain("SEASON_COUNTING_WEEKS = 10");
   });
 
-  it("marks Strongest as a draft proposal on the athlete card", () => {
+  it("does not stamp Strongest as a draft on the athlete card", () => {
     const page = readFileSync("app/athlete/[slug]/page.tsx", "utf8");
-    expect(page).toContain('{label === "Strongest" || label === "Ponto forte" ? <DraftTag locale={locale} /> : null}');
+    expect(page).not.toContain("DraftTag");
+    expect(page).toContain('data-testid={label === "Strongest" || label === "Ponto forte" ? "athlete-strongest" : "athlete-points"}');
   });
 
   it("labels the About repository link just GitHub", () => {

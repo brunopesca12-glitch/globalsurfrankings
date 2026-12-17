@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
-import { MISSING_METADATA_NOTE, OUTSIDE_SEASON_MESSAGE, decideFootage, parseFootageProbe } from "@/lib/footage";
+import { MISSING_METADATA_NOTE, decideFootage, outsideSeasonMessage, parseFootageProbe } from "@/lib/footage";
 import { captureWindow, entryVintage, preseasonEntryAllowed, utcCalendarDay } from "@/lib/seasons";
 import { ageOn, chosenDivision, parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
@@ -370,11 +370,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (gate.outcome === "outside") {
     await discardBlob(intake.blobUrl);
     return {
-      error: say(
-        locale,
-        OUTSIDE_SEASON_MESSAGE,
-        "Esta imagem está datada fora da temporada atual. Republicar uma onda antiga não é permitido.",
-      ),
+      error: outsideSeasonMessage(captureWindow(seasonDay), locale),
     };
   }
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";

@@ -47,7 +47,7 @@ describe("sponsors page (Bruno 09/12 10:09–10:13)", () => {
     expect(founding).not.toMatch(/valtora|ondara|rolex/i);
     expect(en.slice(order[1], order[2])).toContain("[YOUR BRAND]");
     expect(en.slice(order[2])).toMatch(/São Paulo Surf Club[\s\S]*\[YOUR BRAND\]/);
-    expect(en.match(/Draft/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(en).not.toContain('data-testid="draft-tag"');
     expect(en).not.toMatch(/Rascunho/);
   });
 
