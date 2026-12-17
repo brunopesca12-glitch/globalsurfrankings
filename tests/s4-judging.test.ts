@@ -142,7 +142,7 @@ describe("D duty line follows the draw", () => {
       now: saturday,
     });
     expect(open.counter).toBe("0 of 3");
-    expect(open.label).toBe("Held until you judge.");
+    expect(open.label).toBe("Held until you judge 3 waves (0 of 3 done)");
   });
 });
 

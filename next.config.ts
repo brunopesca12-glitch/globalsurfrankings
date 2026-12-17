@@ -30,10 +30,20 @@ const nextConfig: NextConfig = {
     // These paths have no Portuguese page. Middleware sets the pt cookie and redirects;
     // this list is the same fallback, and it does not include /judge.
     const bare = ["/lineup", "/waves", "/calendar", "/hashboards"];
-    const ptFallback = bare.flatMap((path) => [
-      { source: `/pt${path}`, destination: path, permanent: false },
-      { source: `/pt${path}/:path*`, destination: `${path}/:path*`, permanent: false },
-    ]);
+    const ptFallback = bare.flatMap((path) =>
+      path === "/waves"
+        ? [
+            // The verdict receipt is a Portuguese page. Other /pt/waves URLs still open in English.
+            { source: "/pt/waves", destination: "/waves", permanent: false },
+            { source: "/pt/waves/:id", destination: "/waves/:id", permanent: false },
+            { source: "/pt/waves/:id/share", destination: "/waves/:id/share", permanent: false },
+            { source: "/pt/waves/:id/card", destination: "/waves/:id/card", permanent: false },
+          ]
+        : [
+            { source: `/pt${path}`, destination: path, permanent: false },
+            { source: `/pt${path}/:path*`, destination: `${path}/:path*`, permanent: false },
+          ],
+    );
     // Bruno 09/12 13:14 (final): the Videos page is now Waves. Old shared links keep working with a 301.
     const videosToWaves = [
       { source: "/videos", destination: "/waves", statusCode: 301 as const },

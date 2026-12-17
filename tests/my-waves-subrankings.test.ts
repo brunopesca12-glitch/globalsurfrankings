@@ -35,7 +35,7 @@ describe("My Waves: status", () => {
     expect(myWaveStatusKind({ status: "SUBMITTED", reviewStatus: "CLEAR" })).toBe("awaiting");
     expect(myWaveStatusKind({ status: "PLACED", reviewStatus: "CLEAR" })).toBe("ranked");
     expect(myWaveStatusKind({ status: "SUBMITTED", reviewStatus: "PENDING_REVIEW" })).toBe("in-review");
-    expect(myWaveCopy("en").status.awaiting).toBe("Awaiting for judges");
+    expect(myWaveCopy("en").status.awaiting).toBe("Awaiting judges");
     expect(myWaveCopy("en").status.ranked).toBe("Judged, ranked");
   });
 });
@@ -44,7 +44,8 @@ describe("My Waves: the enveloped wave, watchable as often as wanted", () => {
   it("a cleared wave whose envelope is still rendering says so, with no CSS stand-in and no download (Bruno 12/12 16:15)", () => {
     const html = render({ status: "SUBMITTED", reviewStatus: "CLEAR" }, null);
     expect(html).toContain('data-status="awaiting"');
-    expect(html).toContain("Awaiting for judges");
+    expect(html).toContain("Awaiting judges");
+    expect(html).not.toContain("Awaiting for judges");
     expect(html).toContain('data-testid="my-wave-preparing"');
     expect(html).toContain("Your enveloped wave is being prepared.");
     expect(html).not.toContain("<video");
@@ -215,7 +216,7 @@ describe("My Waves card: legacy waiting label (Kai 12/12 16:02)", () => {
     expect(shownPlace({ place: null, points: 0 }, "pt")).toBe("À espera do veredito");
     const panel = src("components/owner/WavesPanel.tsx");
     expect(panel).toContain("place === shownPlace({ place: null, points: 0 }, locale) ? myWaveCopy(locale).status.awaiting : place");
-    expect(myWaveCopy("en").status.awaiting).toBe("Awaiting for judges");
+    expect(myWaveCopy("en").status.awaiting).toBe("Awaiting judges");
     expect(myWaveCopy("pt").status.awaiting).toBe("Aguardando os juízes");
   });
 });

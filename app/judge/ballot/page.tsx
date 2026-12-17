@@ -10,7 +10,8 @@ import { PlaceBoard } from "@/components/PlaceBoard";
 import { auth } from "@/lib/auth";
 import { ballotScreenDutyCounter, hasEntryThisWeek, judgingDutyLine, judgingHoldHref } from "@/lib/entry-hold";
 import { waitingLine } from "@/lib/judge-waiting";
-import { emptyQueueCopy } from "@/lib/insert-list";
+import { emptyQueueCopy, type EmptyQueueKind } from "@/lib/insert-list";
+import { loadEmptyQueueKind } from "@/lib/empty-queue";
 import { canReverseSeal, ensureWeeklyQueue, loadJudgeStack, loadRankSession, readWeeklyQueue, sealedAtPlace } from "@/lib/judge-queue";
 import { judgeHomeRedirect, judgeSectionRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
@@ -177,7 +178,7 @@ export default async function BallotPage({
   }
 
   if (!queue.ballot) {
-    return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
+    return <EmptyList saveError={saveError} counter={counter} locale={locale} kind={await loadEmptyQueueKind(session.user.id)} />;
   }
 
   const [ranking, stack] = await Promise.all([
@@ -185,7 +186,7 @@ export default async function BallotPage({
     loadJudgeStack(session.user.id, queue.ballot.id),
   ]);
   if (!stack) {
-    return <EmptyList saveError={saveError} counter={counter} locale={locale} />;
+    return <EmptyList saveError={saveError} counter={counter} locale={locale} kind={await loadEmptyQueueKind(session.user.id)} />;
   }
 
   // The ballot is on screen, so the intro has been seen. The first time only, show it as one line
@@ -244,12 +245,14 @@ function EmptyList({
   saveError,
   counter,
   locale,
+  kind,
 }: {
   saveError: ReactNode;
   counter: string;
   locale: Locale;
+  kind: EmptyQueueKind;
 }) {
-  const empty = emptyQueueCopy(locale);
+  const empty = emptyQueueCopy(locale, kind);
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
       {saveError}

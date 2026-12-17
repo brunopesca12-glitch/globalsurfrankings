@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MyWaveMedia } from "@/components/owner/MyWaveMedia";
+import { WaveCheckLine } from "@/components/owner/WaveCheckLine";
 import { myWaveCopy } from "@/lib/my-wave";
 import { prisma } from "@/lib/db";
 import { envelopeCaption } from "@/lib/envelope";
@@ -14,10 +15,12 @@ import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingCreditsForUser, judgingDutyLin
 import { creditLine } from "@/lib/judging-credits";
 import { appNow } from "@/lib/qa-clock";
 import { holdCopy, verdictQuorum } from "@/lib/receipt";
+import { loadEmptyQueueKind } from "@/lib/empty-queue";
+import { heldWithoutEligibleNote } from "@/lib/insert-list";
 import { SEASON_POINTS_NOTE, SEASON_POINTS_NOTE_PT } from "@/lib/season-rank";
 import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
-import { keepPtPath, type Locale } from "@/lib/locale-path";
+import { keepPtPath, receiptHref, type Locale } from "@/lib/locale-path";
 import { shownSubmissionNote, submissionStatus } from "@/lib/submission-check";
 
 export type OwnerAthlete = NonNullable<Awaited<ReturnType<typeof getAthleteByUser>>>;
@@ -49,6 +52,7 @@ export async function WavesPanel({
     judgingCreditsForUser(prisma, session.user.id, appNow()),
   ]);
   const hasWave = hasEntryThisWeek(athlete.entries);
+  const emptyKind = queue.open > 0 ? "none" : await loadEmptyQueueKind(session.user.id);
   const count =
     athlete.entries.length === 0
       ? t.noWavesYet
@@ -113,7 +117,7 @@ export async function WavesPanel({
                 </Link>
               </h2>
               <p className={publishedWavePoints(entry) > 0 ? "font-serif text-3xl" : "text-sm text-ink/60"}>
-                {/* Kai 12/12 16:02: on the My Waves card the legacy waiting label reads "Awaiting for judges" (PT: the status text already on this card).
+                {/* Kai 12/12 16:02: on the My Waves card the waiting label reads "Awaiting judges" (PT: the status text already on this card).
                     shownPlace itself is unchanged, so public pages keep their own wording. */}
                 {(() => {
                   const place = shownPlace(
@@ -132,15 +136,10 @@ export async function WavesPanel({
               {entryWeekLabel(entry.isoYear, entry.isoWeek, new Date(), undefined, locale)}
               {entry.spot ? ` · ${entry.spot}` : ""}
             </p>
-            <p className="mt-2 text-sm">
-              <span className="border border-line px-2 py-0.5 text-xs uppercase tracking-wider text-ink/70">
-                {status.label}
-              </span>
-              {note ? <span className="ml-2 text-ink/70">{note}</span> : null}
-            </p>
+            <WaveCheckLine label={status.label} note={note} />
             <p className="mt-1 text-sm">
               {publishedWavePoints(entry) > 0 ? t.placementPublished : t.resultsMonday}{" "}
-              <Link className="text-ocean" href={`/waves/${entry.id}/receipt`}>
+              <Link className="text-ocean" href={receiptHref(entry.id, locale)}>
                 {t.receipt}
               </Link>
             </p>
@@ -168,11 +167,15 @@ export async function WavesPanel({
                   className="inline-flex min-h-11 items-center gap-2 bg-ocean px-4 py-2 text-sm text-paper"
                 >
                   <span>{judging.label}</span>
-                  <span>{judging.counter}</span>
                 </Link>
               </p>
             ) : judging && !hold?.waived && judging.counter ? (
               <p className="mt-2 text-sm text-ink/80">{judging.counter}</p>
+            ) : null}
+            {judging?.label && queue.open === 0 ? (
+              <p className="mt-2 text-sm text-ink/75" data-testid="held-wave-context">
+                {heldWithoutEligibleNote(emptyKind, locale)}
+              </p>
             ) : null}
             {judging?.countsFromMonday ? <p className="mt-2 text-sm text-ink/70">{t.countsFromMonday}</p> : null}
           </li>

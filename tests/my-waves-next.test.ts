@@ -60,10 +60,10 @@ function formHtml(locale: "en" | "pt"): string {
 
 describe("my waves hold link", () => {
   it("keeps the existing English and Portuguese countdown and links to judge", () => {
-    expect(judgingHoldCopy(3, "en")).toEqual({ label: "Held until you judge.", counter: "0 of 3" });
-    expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge.", counter: "2 of 3" });
-    expect(judgingHoldCopy(3, "pt")).toEqual({ label: "Retida até julgar.", counter: "0 de 3" });
-    expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até julgar.", counter: "2 de 3" });
+    expect(judgingHoldCopy(3, "en")).toEqual({ label: "Held until you judge 3 waves (0 of 3 done)", counter: "0 of 3" });
+    expect(judgingHoldCopy(1, "en")).toEqual({ label: "Held until you judge 1 wave (2 of 3 done)", counter: "2 of 3" });
+    expect(judgingHoldCopy(3, "pt")).toEqual({ label: "Retida até você julgar 3 ondas (0 de 3)", counter: "0 de 3" });
+    expect(judgingHoldCopy(1, "pt")).toEqual({ label: "Retida até você julgar 1 onda (2 de 3)", counter: "2 de 3" });
     expect(judgingHoldHref("en")).toBe("/judge");
     expect(judgingHoldHref("pt")).toBe("/pt/judge");
 
