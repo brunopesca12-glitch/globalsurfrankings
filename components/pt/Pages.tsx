@@ -83,18 +83,17 @@ export function PtTerms() {
           limite. Não se acumulam semanas não usadas.
         </p>
         <p>
-          Todo envio tem de ser a sua filmagem original. Envie sua melhor onda a cada semana, uma por modalidade. Ela
-          nunca pode ter sido publicada em rede social ou outra plataforma. Você confirma isso ao inscrever. A mesma
+          Todo envio tem de ser a sua filmagem original. Envie sua melhor onda a cada semana, uma por modalidade. A mesma
           onda não pode ser inscrita duas vezes, nem em uma segunda modalidade, inclusive uma cópia salva de novo,
           cortada ou recortada. O clipe tem de caber na modalidade que você escolheu. {camera}
         </p>
         <p>
-          Republicar uma onda antiga, ou uma onda que já tenha sido publicada em qualquer lugar, é quebra destes termos
+          Enviar uma onda de fora da temporada corrente, ou uma declaração falsa, é quebra destes termos
           e leva a um banimento de um ano. A onda e os seus pontos são anulados. A GSR pode recusar o envio e removê-lo. Um surfista ou juiz
-          autenticado pode denunciar uma onda que já tenha sido publicada. Nós analisamos essa denúncia.
+          autenticado pode denunciar uma onda que não é da temporada corrente. Nós analisamos essa denúncia.
         </p>
         <p>
-          Ao enviar, você confirma: Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas
+          Ao enviar, você confirma: você é o surfista que surfa a onda, tem os direitos sobre as imagens e a onda foi surfada na temporada corrente. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas
           marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a onda, e guardamos a
           hora e a versão dessa licença no envio. O seu aceite destes termos é registrado no cadastro e de novo em cada
           envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos e não concede essa
@@ -136,7 +135,7 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Suspensão</h2>
         <p>
-          Uma denúncia de que uma onda já foi vista é uma denúncia, não uma prova. Podemos suspender a conta enquanto
+          Uma denúncia de que uma onda não é da temporada corrente é uma denúncia, não uma prova. Podemos suspender a conta enquanto
           ela é analisada. A suspensão é preventiva. Enviamos um aviso por e-mail e você tem uma defesa escrita de sete
           dias. Um banimento de um ano é uma decisão posterior, registrada, com um motivo escrito.
         </p>
