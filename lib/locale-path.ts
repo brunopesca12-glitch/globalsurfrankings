@@ -25,6 +25,13 @@ export const LOCALE_PATHS = [
   "/verify",
 ] as const;
 
+/** /judge and /pt/judge are the public email door. Child routes stay signed-in. */
+export function isJudgeDoorRequest(pathname: string | null | undefined): boolean {
+  const raw = (pathname ?? "").split("?")[0] || "";
+  if (!raw) return false;
+  return barePath(raw) === "/judge";
+}
+
 export function barePath(path: string): string {
   if (path === "/pt") return "/";
   if (path.startsWith("/pt/")) return path.slice(3) || "/";
