@@ -91,7 +91,7 @@ describe("screen copy", () => {
       }
       expect(source, file).not.toMatch(/scaleX\(\s*-1|rotateY\(180|Bruno Pesca|Bruno Amaral/);
     }
-    expect(SHOWCASE_SURFER).toBe("Mateus Silva");
+    expect(SHOWCASE_SURFER).toBe("Nereu Valcora");
     expect(JUDGING_RULE_EN).toContain("watching the new wave again in full on the second pair");
     expect(JUDGING_RULE_PT).toContain("Conheço esse surfista / conflito de interesse");
     expect(JUDGING_RULE_PT).not.toMatch(/quórum|câmara|painel|mediana|prêmio/);
@@ -108,6 +108,7 @@ describe("screen copy", () => {
     const hero = renderToStaticMarkup(createElement(HomeHero, { locale: "en", clip: null, queueOpen: true }));
     expect(hero).toContain("WAVE BY WAVE, WEEK BY WEEK.");
     // The athlete name lives inside the enveloped video. The page does not paint a second caption on top.
+    expect(hero).not.toContain("Nereu Valcora");
     expect(hero).not.toContain("Mateus Silva");
     expect(hero).not.toContain('data-testid="home-surfer"');
     expect(hero).not.toContain("<figcaption");
@@ -123,6 +124,7 @@ describe("screen copy", () => {
     expect(playing).toContain('data-testid="home-pool-video"');
     expect(playing).not.toContain('data-testid="home-surfer"');
     expect(playing).not.toContain("<figcaption");
+    expect(playing).not.toContain("Nereu Valcora");
     expect(playing).not.toContain("Mateus Silva");
     expect(playing).not.toContain("GD93");
     const closed = renderToStaticMarkup(createElement(HomeHero, { locale: "pt", clip: null, queueOpen: false }));

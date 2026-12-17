@@ -122,7 +122,7 @@ export function confirmPlaceLabel(place: number, locale: Locale): string {
   return locale === "pt" ? `Confirmar o ${placeOrdinal(place, "pt")} lugar` : `Confirm ${placeOrdinal(place, "en")} place`;
 }
 
-export const SHOWCASE_SURFER = "Mateus Silva";
+export const SHOWCASE_SURFER = "Nereu Valcora";
 
 export const JUDGING_RULE_EN =
   "Before the placement is confirmed, the judge compares the new wave in pairs against the wave immediately above and, separately, against the wave immediately below the chosen position, watching both waves of each pair in full before answering which is better, and watching the new wave again in full on the second pair, and confirms once the answers match the position. If an answer points above or below the chosen position, the judge moves the wave and continues comparing with the new neighbor until the answers match, with no round cap, reusing any neighbor comparison already answered. When the judge's own list for that week is still empty, the judge watches the first wave in full once and places it as #1. The first visit is one practice wave that does not count. Every 3 placements in the season earn 1 submission credit, banked across the season. The conflict-of-interest notice is shown once, at the end of signup. Inside Report this wave, I know this surfer / conflict of interest skips that wave for that judge with no penalty. The back cover shows gsr.surf.";
