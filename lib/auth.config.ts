@@ -3,10 +3,12 @@ import { NextResponse } from "next/server";
 import { publicOrigin, safeCallback } from "@/lib/auth-redirect";
 import { barePath, LOCALE_COOKIE, pathLocale, portugueseJudgeRewrite, signInHref } from "@/lib/locale-path";
 
-const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge"];
+const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge", "/practice"];
 
 function needsAccount(pathname: string): boolean {
   const path = barePath(pathname);
+  // /judge itself is the email door when signed out. Its children stay signed-in.
+  if (path === "/judge") return false;
   return PROTECTED.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 

@@ -45,7 +45,7 @@ export const PURSE_WEIGHTS = {
  * Distinct judges, summed across colleges, before a wave's verdict is valid.
  * A college does not have its own quorum.
  */
-export const VERDICT_JUDGE_QUORUM = 7;
+export const VERDICT_JUDGE_QUORUM = 3;
 /**
  * Placements of other athletes' waves that release every wave this athlete sent in that competition week.
  */

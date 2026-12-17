@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ART16_EN } from "@/lib/art16";
+import { JUDGING_RULE_EN } from "@/lib/desktop-ux";
 import { languageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -120,7 +121,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "What conduct is expected?",
-        a: "Insert each wave you are shown into your own list. Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm. Do not use the list to find out who rode them. Do not share an account. A report that a wave is not from the current season is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.",
+        a: `Insert each wave you are shown into your own list. ${JUDGING_RULE_EN} Do not use the list to find out who rode them. Do not share an account. A report that a wave is not from the current season is not proof. If a review is opened, the surfer has seven days to write a defense at /account/defense. A published ranking is not changed there.`,
       },
     ],
   },

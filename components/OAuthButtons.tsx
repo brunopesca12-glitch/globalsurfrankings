@@ -8,14 +8,22 @@ import { appleLoginEnabled, googleLoginEnabled } from "@/lib/oauth-providers";
  * sign-in page is exactly as before. A first sign-in with an e-mail that has no GSR account goes to sign-up, so the
  * date of birth, guardian and terms steps are not skipped (lib/oauth-signin.ts).
  */
-export function OAuthButtons({ callbackUrl = "", locale = "en" }: { callbackUrl?: string; locale?: "en" | "pt" }) {
+export function OAuthButtons({
+  callbackUrl = "",
+  locale = "en",
+  labels,
+}: {
+  callbackUrl?: string;
+  locale?: "en" | "pt";
+  labels?: { google?: string; apple?: string };
+}) {
   const google = googleLoginEnabled();
   const apple = appleLoginEnabled();
   if (!google && !apple) return null;
   const redirectTo = callbackUrl || (locale === "pt" ? "/pt/judge" : "/judge");
   const label = {
-    google: locale === "pt" ? "Entrar com Google" : "Sign in with Google",
-    apple: locale === "pt" ? "Entrar com Apple" : "Sign in with Apple",
+    google: labels?.google ?? (locale === "pt" ? "Entrar com Google" : "Sign in with Google"),
+    apple: labels?.apple ?? (locale === "pt" ? "Entrar com Apple" : "Sign in with Apple"),
   };
   const button = (provider: "google" | "apple") => (
     <form

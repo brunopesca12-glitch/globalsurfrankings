@@ -10,6 +10,7 @@ import type { CountryOption } from "@/lib/countries";
 import { copy } from "@/lib/i18n";
 import { underageMessage, type MinimumAge } from "@/lib/min-age";
 import type { Locale } from "@/lib/locale-path";
+import { TIES_NOTICE_EN, TIES_NOTICE_PT } from "@/lib/desktop-ux";
 import {
   COUNTRY_REQUIRED,
   EMAIL_TAKEN,
@@ -100,11 +101,14 @@ export function RegisterForm({
   locale = "en",
   countries,
   initialState = EMPTY,
+  door = false,
 }: {
   minAge: MinimumAge;
   locale?: Locale;
   countries: CountryOption[];
   initialState?: FormState;
+  /** The single /judge door. A new account continues into the one practice wave. */
+  door?: boolean;
 }) {
   const [state, action, pending] = useActionState(register, initialState);
   const { locked, guard } = useSubmitLock(state);
@@ -259,6 +263,14 @@ export function RegisterForm({
       {askToTickAgain ? <p className="border border-stamp/40 bg-white px-3 py-2 text-sm text-stamp">{t.tickAgain}</p> : null}
       <AgreementBox id="signup-rules" name="rules" sentence={t.rulesBox} locale={locale} />
       <AgreementBox id="signup-terms" name="terms" sentence={minor ? t.termsMinor : t.termsAdult} locale={locale} />
+      <div className="border border-[#d9dde0] bg-[#f7f8f4] px-3 py-3 text-sm leading-relaxed" data-testid="signup-ties">
+        <p>{locale === "pt" ? TIES_NOTICE_PT : TIES_NOTICE_EN}</p>
+        <label className="mt-3 flex items-start gap-2">
+          <input className={agreeBox} type="checkbox" name="ties" required />
+          <span>{locale === "pt" ? "Li o aviso de vínculos." : "I have read the ties notice."}</span>
+        </label>
+      </div>
+      {door ? <input type="hidden" name="entry" value="judge" /> : null}
       <button className={button} type="submit" disabled={pending || locked || blocked}>
         {pending || locked ? t.creating : t.create}
       </button>

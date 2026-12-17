@@ -33,7 +33,8 @@ describe("judge home redirect", () => {
     expect(judgeHomeRedirect("pt")).toBe("/pt/judge/ballot");
     expect(judgeHomeRedirect("en")).toBe("/judge/ballot");
     const page = readFileSync("app/judge/page.tsx", "utf8");
-    expect(page).toContain("redirect(judgeHomeRedirect(locale))");
+    expect(page).toContain("JudgeDesk");
+    expect(page).toContain("JudgeDoor");
   });
 });
 

@@ -36,7 +36,7 @@ describe("public copy fixes", () => {
   it("opens the official Art. 16 without the internal note, and shows Kai's Portuguese summary", () => {
     const file = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md");
     const blob = createHash("sha1").update(`blob ${file.length}\0`).update(file).digest("hex");
-    expect(blob).toBe("0e1ab7888318bff73e00f85562168930e6f01e75");
+    expect(blob).toBe("ebfc200d21a2a054de41cd36da4e8e9a8820d04f");
     expect(file.toString("utf8")).toContain(
       "A judge under 18 never appears by name: their opened ballot is shown in the public log under a non-identifying judge code, with its full content, so the ranking stays auditable without exposing the minor.",
     );

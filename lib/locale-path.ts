@@ -25,6 +25,13 @@ export const LOCALE_PATHS = [
   "/verify",
 ] as const;
 
+/** /judge and /pt/judge are the public email door. Child routes stay signed-in. */
+export function isJudgeDoorRequest(pathname: string | null | undefined): boolean {
+  const raw = (pathname ?? "").split("?")[0] || "";
+  if (!raw) return false;
+  return barePath(raw) === "/judge";
+}
+
 export function barePath(path: string): string {
   if (path === "/pt") return "/";
   if (path.startsWith("/pt/")) return path.slice(3) || "/";
@@ -366,9 +373,11 @@ export function signInHref(input: {
   return "/sign-in";
 }
 
-/** /pt/judge and its children render the judge screen in Portuguese. The URL stays /pt/judge. */
+/** /pt/judge, /pt/practice and /pt/league render the English route in Portuguese. The URL stays. */
 export function portugueseJudgeRewrite(pathname: string): string | null {
   if (pathname === "/pt/judge" || pathname.startsWith("/pt/judge/")) return pathname.slice(3);
+  if (pathname === "/pt/practice" || pathname.startsWith("/pt/practice/")) return pathname.slice(3);
+  if (pathname === "/pt/league" || pathname.startsWith("/pt/league/")) return pathname.slice(3);
   return null;
 }
 

@@ -1,3 +1,4 @@
+import { intentSuffix } from "@/lib/desktop-ux";
 import { judgeHomeRedirect, judgeWelcomeRedirect } from "@/lib/judge-home-redirect";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 
@@ -41,11 +42,14 @@ export function postAuthPath(input: {
   accountStatus: string;
   requested: string;
   hasEligibleWave: boolean;
+  /** A judge who has not finished the one practice wave. */
+  firstVisit?: boolean;
 }): string {
   if (input.accountStatus === "PENDING_GUARDIAN") return "/guardian";
   if (!isGenericAuthPath(input.requested)) return input.requested;
-  if (input.hasEligibleWave) return JUDGE_BALLOT_PATH;
-  return ENTER_NO_WAVES_PATH;
+  const intent = intentSuffix(input.requested);
+  if (input.firstVisit) return `/practice${intent}`;
+  return `/judge${intent}`;
 }
 
 /**
@@ -63,7 +67,11 @@ export function directJudgePath(requested: string): string {
 /** The URL the browser lands on. The Portuguese ballot is the real URL /pt/judge/ballot. */
 export function landingPath(path: string, locale: Locale): string {
   const pathname = path.split("?")[0] ?? path;
+  const search = path.includes("?") ? path.slice(path.indexOf("?")) : "";
   if (pathname === JUDGE_BALLOT_PATH) return judgeHomeRedirect(locale);
   if (pathname === JUDGE_WELCOME_PATH) return judgeWelcomeRedirect(locale);
+  if (pathname === "/judge" || pathname === "/practice" || pathname === "/league") {
+    return locale === "pt" ? `/pt${pathname}${search}` : `${pathname}${search}`;
+  }
   return keepPtPath(path, locale);
 }

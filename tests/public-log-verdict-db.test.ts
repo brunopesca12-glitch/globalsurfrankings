@@ -24,7 +24,8 @@ const prefix = `verdict-log-${Date.now()}`;
 describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 instr. 5, PRONTO QUANDO)", () => {
   const previousQuorum = process.env.GSR_VERDICT_QUORUM;
   beforeAll(() => {
-    delete process.env.GSR_VERDICT_QUORUM;
+    // Launch default is 3. This fixture holds a 5-judge wave, so it pins the override at 7.
+    process.env.GSR_VERDICT_QUORUM = "7";
   });
   afterAll(async () => {
     if (previousQuorum != null) process.env.GSR_VERDICT_QUORUM = previousQuorum;
