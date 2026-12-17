@@ -1,8 +1,9 @@
 import { ART16_EN } from "@/lib/art16";
+import { JUDGING_RULE_EN } from "@/lib/desktop-ux";
 import { GuideNav } from "@/components/Guide";
 
 /**
- * JUDGE_PANEL = 7
+ * JUDGE_PANEL = 3
  * The number stays in this comment while Q-02 is open. Do not render it.
  */
 
@@ -38,7 +39,7 @@ export function JudgesGuide() {
         <h3 className="font-serif text-2xl">What is expected</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>Do not give a wave a number.</li>
-          <li>Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm.</li>
+          <li>{JUDGING_RULE_EN}</li>
           <li>Judge independently. The wave&apos;s place comes from what is in the film, not from who is surfing.</li>
           <li>The verdict is published on Monday at 12:00 UTC−03.</li>
           <li>

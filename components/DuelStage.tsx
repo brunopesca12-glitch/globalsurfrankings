@@ -189,7 +189,7 @@ function Chrome({
 export function JudgeFeed({
   initial,
   eye,
-  quorum: _quorum = 7,
+  quorum: _quorum = 3,
   locale = "en",
 }: {
   initial: FeedCard;

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { copy } from "@/lib/i18n";
 import { entryInOpenJudgingWeek, judgingHasClosed, judgingWeek, judgingWeekHasOpened, weekKey } from "@/lib/iso-week";
+import { appNow } from "@/lib/qa-clock";
 import { entryVintage } from "@/lib/seasons";
 import { CREDIT_BALLOTS, bankSeason, bankSeasonKey, creditBalance, sealSeasonKey, type CreditBalance } from "@/lib/judging-credits";
 import type { College } from "@/lib/median";
@@ -304,7 +305,15 @@ export async function sealedPlacementsByWeek(
 
 export type StickyWave = { id: string; createdAt: number; contest: string };
 export type StickyContest = { contest: string; createdAt: number };
-export type StickyPoolWave = { id: string; createdAt: number; athleteId: string; contest: string };
+export type StickyPoolWave = {
+  id: string;
+  createdAt: number;
+  athleteId: string;
+  contest: string;
+  /** When set, the wave counts only while its week is the open judging week. Omitted waves stay in the count. */
+  isoYear?: number;
+  isoWeek?: number;
+};
 export type StickySeal = {
   entryId: string;
   sealedAt: number;
@@ -475,6 +484,12 @@ function sealedEntryIds(seals: readonly StickySeal[], time: number): Set<string>
   return ids;
 }
 
+/** A dated wave counts only in the open judging week, the same helper the draw uses. An undated wave stays in the count. */
+function availableThisOpenWeek(wave: StickyPoolWave, now: Date): boolean {
+  if (typeof wave.isoYear !== "number" || typeof wave.isoWeek !== "number") return true;
+  return entryInOpenJudgingWeek({ isoYear: wave.isoYear, isoWeek: wave.isoWeek }, now);
+}
+
 /** `blockLate` false keeps a previously judgeable wave in the count after the surfer enters its contest. */
 function countAvailable(
   input: {
@@ -493,9 +508,10 @@ function countAvailable(
     if (!blockLate && late.has(entry.contest)) continue;
     forbidden.add(entry.contest);
   }
+  const openNow = appNow();
   let available = 0;
   for (const wave of input.pool) {
-    if (wave.createdAt > time || sealedIds.has(wave.id)) continue;
+    if (wave.createdAt > time || sealedIds.has(wave.id) || !availableThisOpenWeek(wave, openNow)) continue;
     if (
       canJudgeEntry({
         judgeAthleteId: input.judgeAthleteId,
@@ -556,6 +572,9 @@ async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promi
     select: { id: true },
   });
   const seasonIds = season ? [season.id] : [];
+  // Same open judging week as lib/judge-queue.ts. Closed weeks are not waves anyone can judge now.
+  const openWeekNow = appNow();
+  const openWeek = judgingWeek(openWeekNow);
   const [users, waves, submitted, ownEntries, sealed] = await Promise.all([
     db.user.findMany({
       where: { id: { in: [...userIds] } },
@@ -588,10 +607,12 @@ async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promi
       where: {
         seasonId: { in: seasonIds },
         status: "SUBMITTED",
+        isoYear: openWeek.isoYear,
+        isoWeek: openWeek.isoWeek,
         category: { in: [...CURRENT_CATEGORY_CODES] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
-      select: { id: true, createdAt: true, athleteId: true, themeId: true, category: true, sex: true },
+      select: { id: true, createdAt: true, athleteId: true, themeId: true, category: true, sex: true, isoYear: true, isoWeek: true },
     }),
     db.entry.findMany({
       where: { seasonId: { in: seasonIds }, athlete: { userId: { in: [...userIds] } } },
@@ -662,12 +683,16 @@ async function loadStickyHoldData(db: HoldDb, userIds: readonly string[]): Promi
     });
     sealsByUser.set(ballot.userId, list);
   }
-  const pool: StickyPoolWave[] = submitted.map((entry) => ({
-    id: entry.id,
-    createdAt: entry.createdAt.getTime(),
-    athleteId: entry.athleteId,
-    contest: contestKey(entry),
-  }));
+  const pool: StickyPoolWave[] = submitted
+    .filter((entry) => entryInOpenJudgingWeek(entry, openWeekNow))
+    .map((entry) => ({
+      id: entry.id,
+      createdAt: entry.createdAt.getTime(),
+      athleteId: entry.athleteId,
+      contest: contestKey(entry),
+      isoYear: entry.isoYear,
+      isoWeek: entry.isoWeek,
+    }));
 
   for (const user of users) {
     const ownWaves = wavesByUser.get(user.id) ?? [];

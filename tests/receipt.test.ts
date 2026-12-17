@@ -26,10 +26,12 @@ const vote = {
 };
 
 describe("verdict quorum", () => {
-  it("defaults to 7 and reads a later raise from the env", () => {
-    expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: undefined })).toBe(7);
+  it("defaults to 3 and reads a later raise from the env", () => {
+    expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: undefined })).toBe(3);
+    expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: "" })).toBe(3);
     expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: "11" })).toBe(11);
-    expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: "nope" })).toBe(7);
+    expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: "nope" })).toBe(3);
+    expect(verdictQuorum({ ...process.env, GSR_VERDICT_QUORUM: "0" })).toBe(3);
   });
 
   it("counts every distinct judge who placed the wave, calibrated or not", () => {
@@ -45,31 +47,33 @@ describe("verdict quorum", () => {
     expect(quorumCount(judges)).toBe(4);
   });
 
-  it("publishes on 7 distinct uncalibrated judges and holds on 6", () => {
-    const judges = Array.from({ length: 7 }, (_, index) => ({
+  it("publishes on 3 distinct uncalibrated judges and holds on 2", () => {
+    const judges = Array.from({ length: 3 }, (_, index) => ({
       userId: `j${index}`,
       calibrated: false,
       qualified: false,
     }));
-    expect(mondayGate({ judges: judges.slice(0, 6), quorum: 7 })).toBe("quorum");
-    expect(mondayGate({ judges, quorum: 7 })).toBe("rank");
-    expect(quorumCount(judges)).toBe(7);
-    expect(quorumCount(judges.slice(0, 6))).toBe(6);
+    expect(mondayGate({ judges: judges.slice(0, 2), quorum: 3 })).toBe("quorum");
+    expect(mondayGate({ judges, quorum: 3 })).toBe("rank");
+    expect(quorumCount(judges)).toBe(3);
+    expect(quorumCount(judges.slice(0, 2))).toBe(2);
   });
 
   it("rolls a short bench to next Monday and ranks once the quorum is in", () => {
-    const judges = Array.from({ length: 7 }, (_, index) => ({
+    const judges = Array.from({ length: 3 }, (_, index) => ({
       userId: `j${index}`,
       calibrated: true,
       qualified: true,
     }));
-    expect(mondayGate({ judges: judges.slice(0, 6), quorum: 7 })).toBe("quorum");
-    expect(mondayGate({ judges, quorum: 7 })).toBe("rank");
-    expect(holdCopy("QUORUM", 7)).toContain("rolls to next Monday");
-    expect(holdCopy("QUORUM", 7)).toContain("not ranked");
+    expect(mondayGate({ judges: judges.slice(0, 2), quorum: 3 })).toBe("quorum");
+    expect(mondayGate({ judges, quorum: 3 })).toBe("rank");
+    expect(holdCopy("QUORUM", 3)).toContain("rolls to next Monday");
+    expect(holdCopy("QUORUM", 3)).toContain("not ranked");
     expect(finalLine(0)).toBeNull();
-    expect(finalLine(6)).toBeNull();
-    expect(finalLine(7)).toBe("Judged by 7 qualified judges.");
+    expect(finalLine(2)).toBeNull();
+    expect(finalLine(3)).toBe("Judged by 3 qualified judges.");
+    expect(finalLine(6, 7)).toBeNull();
+    expect(finalLine(7, 7)).toBe("Judged by 7 qualified judges.");
     expect(agreementCopy(0, 1)).toBe("Agreement —.");
     expect(agreementCopy(0, 1)).not.toContain("100%");
     expect(agreementCopy(3, 1)).toBe("Agreement 100%.");
@@ -78,12 +82,12 @@ describe("verdict quorum", () => {
 
 describe("a split still ranks", () => {
   it("does not send a low-agreement wave back for another judgment", () => {
-    const judges = Array.from({ length: 7 }, (_, index) => ({
+    const judges = Array.from({ length: 3 }, (_, index) => ({
       userId: `j${index}`,
       calibrated: true,
       qualified: true,
     }));
-    expect(mondayGate({ judges, quorum: 7 })).toBe("rank");
+    expect(mondayGate({ judges, quorum: 3 })).toBe("rank");
   });
 
   it("flags a low-agreement duel and an outlier place", () => {

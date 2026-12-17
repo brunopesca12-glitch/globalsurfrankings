@@ -48,13 +48,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
   const pt = headerList.get("x-gsr-locale") === "pt";
   const lang = pt ? "pt-BR" : "en";
+  const path = headerList.get("x-gsr-pathname") ?? "";
+  const bare = path === "/pt" ? "/" : path.startsWith("/pt/") ? path.slice(3) : path;
+  const focus = bare === "/practice" || bare.startsWith("/judge/confirm");
   return (
     <html lang={lang}>
       <body className={`${inter.variable} ${anton.variable} min-h-screen font-sans antialiased`}>
         <ActiveLocale locale={pt ? "pt" : "en"}>
-          <Header />
-          <main className="pb-16 md:pb-0">{children}</main>
-          <Footer />
+          {focus ? null : <Header />}
+          <main className={focus ? "" : "pb-16 md:pb-0"}>{children}</main>
+          {focus ? null : <Footer />}
         </ActiveLocale>
       </body>
     </html>

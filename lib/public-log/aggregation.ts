@@ -13,7 +13,7 @@
  *     central places (median.ts:12-19; tribunal.ts:295-304). Wave place = the same median over the
  *     colleges that returned a seat, colleges equal weight (median.ts:35-42; tribunal.ts:306-308).
  *     No seat at all: held (verdict.ts:84-88).
- *  5. Quorum: fewer than GSR_VERDICT_QUORUM (default 7) distinct judges: held, the wave rolls over
+ *  5. Quorum: fewer than GSR_VERDICT_QUORUM (default 3) distinct judges: held, the wave rolls over
  *     (verdict.ts:89-94; receipt.ts:5,10-12,54-67).
  *  6. Per contest (theme, category, sex), the ready waves are inserted worst first, so the better one
  *     ends in front; the order is strict: place, then drop Public, Ranked, Chamber, Professionals on a

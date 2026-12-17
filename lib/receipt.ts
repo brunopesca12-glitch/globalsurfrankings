@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { eyeLevel, type EyeLevel } from "@/lib/eye";
 import { ordinalMedian } from "@/lib/median";
 
-export const DEFAULT_VERDICT_QUORUM = 7;
+export const DEFAULT_VERDICT_QUORUM = 3;
 export const DEFAULT_CALIBRATION_MINIMUM = 1;
 
 export type HoldDecision = "rank" | "quorum";

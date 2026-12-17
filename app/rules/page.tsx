@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { JUDGING_RULE_EN } from "@/lib/desktop-ux";
 import { languageAlternates } from "@/lib/alternates";
 import { JudgesGuide } from "@/components/JudgesGuide";
 import { OfficialConstitution } from "@/components/OfficialConstitution";
@@ -73,7 +74,7 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           A wave does not get a score. Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03.
           A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.
-          Before confirming a place, the judge must watch the wave being placed for the full length of the longest wave in the comparison; until then, the confirm button counts down the seconds left. The judge must also rewatch the wave immediately above and the wave immediately below the chosen position, then confirm.
+          {JUDGING_RULE_EN}
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show the surfer.

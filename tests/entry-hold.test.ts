@@ -14,7 +14,8 @@ import {
   WEEKLY_DUTY,
   weekHeldForJudging,
 } from "@/lib/entry-hold";
-import { judgingWeek, sealWeekOpen, submissionWeek, weekKey } from "@/lib/iso-week";
+import { entryInOpenJudgingWeek, judgingWeek, sealWeekOpen, submissionWeek, weekKey } from "@/lib/iso-week";
+import { appNow } from "@/lib/qa-clock";
 import { decideEntry } from "@/lib/entry-rules";
 import { WEEKLY_JUDGING_BALLOTS } from "@/lib/constitution";
 import { themeBySlug } from "@/lib/catalogue";
@@ -356,5 +357,76 @@ describe("ballot screen counter only for a judge with a held wave (Kai 08/12 13:
     }
     // The "N of 8 waiting" line is separate and untouched.
     expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("{waitingLine(queue.open, locale)}");
+  });
+});
+
+describe("Art. 17 available waves are the open judging week", () => {
+  const tube = "tube:OPEN:M";
+  const air = "air:OPEN:M";
+
+  it("does not count SUBMITTED waves from closed weeks, and releases when the open week has none", () => {
+    const previous = process.env.GSR_TEST_NOW;
+    process.env.GSR_TEST_NOW = "2026-12-14T15:00:00.000Z";
+    try {
+      const now = appNow();
+      const open = judgingWeek(now);
+      expect(entryInOpenJudgingWeek(open, now)).toBe(true);
+      const closedWeeks = [1, 2, 3].map((back) => ({ isoYear: open.isoYear, isoWeek: open.isoWeek - back }));
+      for (const week of closedWeeks) expect(entryInOpenJudgingWeek(week, now)).toBe(false);
+
+      const own = {
+        ownWaves: [{ id: "own", createdAt: 1_000, contest: tube }],
+        ownContests: [{ contest: tube, createdAt: 1_000 }],
+        seals: [] as { entryId: string; sealedAt: number }[],
+        judgeAthleteId: "a",
+      };
+      const stuck = resolveStickyHolds({
+        ...own,
+        pool: closedWeeks.map((week, i) => ({
+          id: `closed-${week.isoWeek}`,
+          createdAt: 100 + i,
+          athleteId: `other-${i}`,
+          contest: air,
+          isoYear: week.isoYear,
+          isoWeek: week.isoWeek,
+        })),
+      });
+      expect(stuck.get("own")).toEqual({ held: false, remaining: 0, waived: true });
+
+      const live = resolveStickyHolds({
+        ...own,
+        pool: [
+          {
+            id: "open",
+            createdAt: 200,
+            athleteId: "e",
+            contest: air,
+            isoYear: open.isoYear,
+            isoWeek: open.isoWeek,
+          },
+          {
+            id: "old",
+            createdAt: 150,
+            athleteId: "f",
+            contest: air,
+            isoYear: closedWeeks[0]!.isoYear,
+            isoWeek: closedWeeks[0]!.isoWeek,
+          },
+        ],
+      });
+      expect(live.get("own")).toEqual({ held: true, remaining: 1, waived: false });
+    } finally {
+      if (previous == null) delete process.env.GSR_TEST_NOW;
+      else process.env.GSR_TEST_NOW = previous;
+    }
+  });
+
+  it("loads available waves with the open-week helper the draw uses", () => {
+    const src = readFileSync("lib/entry-hold.ts", "utf8");
+    expect(src).toContain("isoYear: openWeek.isoYear");
+    expect(src).toContain("isoWeek: openWeek.isoWeek");
+    expect(src).toContain("entryInOpenJudgingWeek(entry, openWeekNow)");
+    expect(src).toContain("availableThisOpenWeek(wave, openNow)");
+    expect(src).toContain("canJudgeEntry({");
   });
 });

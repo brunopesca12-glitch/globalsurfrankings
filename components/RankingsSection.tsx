@@ -1,4 +1,5 @@
 import { FilterChip } from "@/components/light-ui";
+import { LocaleHref } from "@/components/LocaleSwitch";
 import { RankingColumn } from "@/components/RankingColumn";
 import type { RankingRow } from "@/lib/data";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
@@ -52,9 +53,17 @@ export function RankingsSection({
       data-division={chosen.id}
       className="mx-auto max-w-[1320px] scroll-mt-24 space-y-5 px-4 py-10 md:px-10 md:py-14"
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <Title className="font-serif text-[36px] leading-none md:text-[48px]">Rankings</Title>
+        <LocaleHref href="/hashboards" className="text-sm font-semibold text-[#3f6b00]">
+          {locale === "pt" ? "Sub-rankings" : "Sub-rankings"}
+        </LocaleHref>
       </div>
+      <p className="text-sm text-[#59636a]">
+        {locale === "pt"
+          ? "Tabelas da temporada, por modalidade e divisão. A semana é um filtro dentro de cada modalidade."
+          : "Season standings, by modality and division. The week is a filter inside each modality."}
+      </p>
       <nav aria-label={locale === "pt" ? "Divisão" : "Division"} data-testid="rankings-division-filter" className="flex gap-1 overflow-x-auto text-sm">
         {divisions.map((item) => (
           <FilterChip

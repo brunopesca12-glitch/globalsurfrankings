@@ -209,7 +209,7 @@ describe("sign-up form", () => {
     expect(page).not.toContain(copy("en").tickAgain);
     expect(page).not.toContain(copy("en").genderRequired);
     expect(block(page, "password")).not.toContain("value=");
-    expect(page.match(/type="checkbox"/g)).toHaveLength(2);
+    expect(page.match(/type="checkbox"/g)).toHaveLength(3);
   });
 
   it("keeps name, email, birth date, gender and country after a duplicate email, and leaves the password empty", () => {
@@ -237,7 +237,7 @@ describe("sign-up form", () => {
     expect(tickAt).toBeLessThan(rulesAt);
     expect(rulesAt).toBeLessThan(termsAt);
     expect(page).not.toMatch(/type="checkbox"[^>]*checked/);
-    expect(page.match(/type="checkbox"/g)).toHaveLength(2);
+    expect(page.match(/type="checkbox"/g)).toHaveLength(3);
     expect(visible(page)).toContain("I agree to the competition rules.");
     expect(visible(page)).toContain("I agree to the Terms of Use and Privacy Policy.");
   });
@@ -407,7 +407,7 @@ describe("sign-up form", () => {
     ]);
 
     for (const page of [adult, minorPage, pt, ptMinor]) {
-      expect(page.match(/type="checkbox"/g)).toHaveLength(2);
+      expect(page.match(/type="checkbox"/g)).toHaveLength(3);
       expect(page).toContain('name="rules"');
       expect(page).toContain('name="terms"');
       expect(page).toContain('id="signup-rules"');

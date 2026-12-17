@@ -316,6 +316,8 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
   const kept = existing.filter((ballot) => !dropIds.includes(ballot.id));
   // One ballot per wave for the life of the entry. A later week must not draw it again.
   const heldIds = new Set(kept.map((ballot) => ballot.entryId));
+  const passed = await prisma.judgePass.findMany({ where: { userId }, select: { entryId: true } }).catch(() => []);
+  for (const row of passed) heldIds.add(row.entryId);
   const thisWeekCount = kept.filter(
     (ballot) => ballot.isoYear === week.isoYear && ballot.isoWeek === week.isoWeek,
   ).length;
@@ -511,6 +513,8 @@ export async function readPostAuthJudgeState(userId: string): Promise<{
   }
 
   const heldIds = new Set(kept.map((ballot) => ballot.entryId));
+  const passedRows = await prisma.judgePass.findMany({ where: { userId }, select: { entryId: true } }).catch(() => []);
+  for (const row of passedRows) heldIds.add(row.entryId);
   const submitted = await prisma.entry.findMany({
     where: {
       seasonId: ctx.seasonId,

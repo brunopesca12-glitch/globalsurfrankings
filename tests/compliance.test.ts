@@ -545,7 +545,8 @@ describe("judge codes rotate per wave", () => {
   it("does not reuse a code on the next wave", () => {
     const secret = "test-hmac-secret";
     expect(waveJudgeCode("judge", "wave-a", secret)).not.toBe(waveJudgeCode("judge", "wave-b", secret));
-    expect(finalLine(7)).toBe("Judged by 7 qualified judges.");
+    expect(finalLine(2)).toBeNull();
+    expect(finalLine(3)).toBe("Judged by 3 qualified judges.");
   });
 
   it("fails closed in production when the HMAC secret is missing", () => {

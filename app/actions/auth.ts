@@ -29,6 +29,7 @@ import {
   GUARDIAN_UNDER_18,
   isSignupCountry,
   RULES_REQUIRED,
+  TIES_REQUIRED,
   SIGN_IN_FAILED,
   signupFieldValues,
   WALLET_MISMATCH,
@@ -66,6 +67,7 @@ async function signedInDestination(
     accountStatus: user.accountStatus,
     requested,
     hasEligibleWave: state.hasEligibleWave,
+    firstVisit: !state.onboarded,
   });
 }
 
@@ -204,6 +206,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     return keep(formData, RULES_REQUIRED);
   }
   if (!termsBoxChecked(formData.get("terms"))) return keep(formData, TERMS_REQUIRED);
+  if (formData.get("ties") !== "on") return keep(formData, TIES_REQUIRED);
   const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
 
   const email = parsed.data.email.toLowerCase();
@@ -284,7 +287,11 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
 
   const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
   if (failed) return { ...failed, values: signupFieldValues(formData) };
-  // A new surfer sees My Waves first. Sign-in still uses signedInDestination.
-  const redirectTo = decision.pending ? "/guardian" : SIGNUP_WELCOME_PATH;
+  // The judge door sends a new surfer to the one practice wave. Other sign-up pages still open My Waves.
+  const redirectTo = decision.pending
+    ? "/guardian"
+    : String(formData.get("entry") ?? "") === "judge"
+      ? "/practice"
+      : SIGNUP_WELCOME_PATH;
   return finishSignIn(redirectTo);
 }

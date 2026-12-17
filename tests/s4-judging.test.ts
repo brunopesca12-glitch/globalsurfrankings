@@ -227,8 +227,7 @@ describe("E and F seal count", () => {
 
 describe("G wave quota", () => {
   it("counts two waves from the same other athlete as 2", () => {
-    // Constitution S1, Art. 17, l.144: placed at least "3 waves of other athletes" that same week.
-    // l.146 repeats "judging at least 3 waves of other athletes".
+    // Constitution S1, Art. 17: "3 waves of other athletes" (l.145) and "judging at least 3 waves of other athletes" (l.147).
     // The quota is 3 waves of anyone other than the judge, even if two are from the same athlete.
     const at = midweek;
     expect(
