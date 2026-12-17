@@ -5,8 +5,8 @@ import { prisma } from "@/lib/db";
 import { submissionWeek } from "@/lib/iso-week";
 import { deriveLeaderboard } from "@/lib/leaderboard";
 import type { College } from "@/lib/median";
-import { placementPoints } from "@/lib/points";
-import { seasonRankingTotals, type SeasonScoreInput } from "@/lib/season-rank";
+import { seasonRankingTotals, seasonTiebreaks, type SeasonScoreInput } from "@/lib/season-rank";
+import { pointsForWave } from "@/lib/weekly-standings";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { PRESEASON, SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
@@ -24,6 +24,7 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
       category,
       sex,
       status: { in: ["SUBMITTED", "PLACED"] },
+      voidedAt: null,
       createdAt: { gte: SEASON_ONE_OPENS_AT },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
@@ -40,6 +41,12 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
   const visible = entries.filter((entry) => !held.has(entry.id));
 
   const entrants = visible.length;
+  const weeklyEntrants = new Map<string, number>();
+  for (const entry of visible) {
+    if (!entry.placement || entry.weeklyPlace == null) continue;
+    const key = `${entry.isoYear}:${entry.isoWeek}`;
+    weeklyEntrants.set(key, (weeklyEntrants.get(key) ?? 0) + 1);
+  }
   const placedAthletes = placedAthleteCount(
     entries.map((entry) => ({ athleteId: entry.athleteId, placed: entry.placement != null })),
   );
@@ -50,7 +57,12 @@ export async function getEditionBoard(slug: string, category: CategoryCode, sex:
     .map((entry) => ({
       entryId: entry.id,
       place: entry.placement!.place,
-      points: placementPoints(entry.placement!.place, entrants),
+      points: pointsForWave({
+        weeklyPlace: entry.weeklyPlace,
+        boardPlace: entry.placement!.place,
+        weeklyEntrants: weeklyEntrants.get(`${entry.isoYear}:${entry.isoWeek}`) ?? 0,
+        boardEntrants: entrants,
+      }),
       videoUrl: entry.videoUrl,
       spot: entry.spot,
       environment: entry.environment,
@@ -73,6 +85,12 @@ export type RankingRow = {
   hashtags: string[];
   points: number;
   results: number;
+  /** Art. 20. Weeks this athlete won inside the ranking. */
+  weeklyWins?: number;
+  /** Best (lowest) weekly place of the year. */
+  bestResultant?: number | null;
+  /** Weeks with a scored wave, including weeks that do not count toward the ten. */
+  activeWeeks?: number;
   /** False while the athlete is under 18. The nickname still ranks. */
   publicProfile: boolean;
   /** The athlete's best-placed wave in this ranking, for its clip. Null when the profile is private. */
@@ -100,6 +118,7 @@ export async function getSeasonRankings() {
         ? { season: { vintage: PRESEASON.vintage } }
         : { season: { vintage: SEASON_ONE.vintage, countsForRanking: true }, createdAt: { gte: SEASON_ONE_OPENS_AT } }),
       status: { in: ["SUBMITTED", "PLACED"] },
+      voidedAt: null,
       theme: { slug: { in: [...SEASON_SLUGS] } },
       athlete: { user: { accountStatus: "ACTIVE" } },
     },
@@ -116,9 +135,14 @@ export async function getSeasonRankings() {
   const visible = entries.filter((entry) => !held.has(entry.id));
 
   const field = new Map<string, number>();
+  const weeklyField = new Map<string, number>();
   for (const entry of visible) {
     const key = `${entry.themeId}:${entry.category}:${entry.sex}`;
     field.set(key, (field.get(key) ?? 0) + 1);
+    if (entry.placement && entry.weeklyPlace != null) {
+      const week = `${key}:${entry.isoYear}:${entry.isoWeek}`;
+      weeklyField.set(week, (weeklyField.get(week) ?? 0) + 1);
+    }
   }
 
   const scored = new Map<string, SeasonScoreInput[]>();
@@ -127,20 +151,28 @@ export async function getSeasonRankings() {
   for (const entry of visible) {
     if (!entry.placement) continue;
     const contestKey = `${entry.theme.slug}:${entry.category}:${entry.sex}`;
-    const entrants = field.get(`${entry.themeId}:${entry.category}:${entry.sex}`) ?? 0;
+    const boardKey = `${entry.themeId}:${entry.category}:${entry.sex}`;
+    const entrants = field.get(boardKey) ?? 0;
     const list = scored.get(contestKey) ?? [];
     list.push({
       athleteId: entry.athleteId,
       isoYear: entry.isoYear,
       isoWeek: entry.isoWeek,
       modalityKey: entry.theme.slug,
-      points: placementPoints(entry.placement.place, entrants),
+      weeklyPlace: entry.weeklyPlace,
+      points: pointsForWave({
+        weeklyPlace: entry.weeklyPlace,
+        boardPlace: entry.placement.place,
+        weeklyEntrants: weeklyField.get(`${boardKey}:${entry.isoYear}:${entry.isoWeek}`) ?? 0,
+        boardEntrants: entrants,
+      }),
     });
     scored.set(contestKey, list);
     const waveKey = `${contestKey}:${entry.athleteId}`;
+    const standing = entry.weeklyPlace ?? entry.placement.place;
     const best = bestWave.get(waveKey);
-    if (!best || entry.placement.place < best.place) {
-      bestWave.set(waveKey, { entryId: entry.id, place: entry.placement.place });
+    if (!best || standing < best.place) {
+      bestWave.set(waveKey, { entryId: entry.id, place: standing });
     }
     if (!identity.has(entry.athleteId)) {
       identity.set(entry.athleteId, {
@@ -164,11 +196,21 @@ export async function getSeasonRankings() {
   const editions = new Map<string, Map<string, RankingRow>>();
   for (const [editionKey, rows] of scored) {
     const bucket = new Map<string, RankingRow>();
+    const breaks = seasonTiebreaks(rows);
     for (const [athleteId, total] of seasonRankingTotals(rows)) {
       const row = identity.get(athleteId);
       if (!row) continue;
       const clipEntryId = row.publicProfile ? (bestWave.get(`${editionKey}:${athleteId}`)?.entryId ?? null) : null;
-      bucket.set(athleteId, { ...row, points: total.points, results: total.results, clipEntryId });
+      const tie = breaks.get(athleteId);
+      bucket.set(athleteId, {
+        ...row,
+        points: total.points,
+        results: total.results,
+        weeklyWins: tie?.weeklyWins ?? 0,
+        bestResultant: tie?.bestResultant ?? null,
+        activeWeeks: tie?.activeWeeks ?? 0,
+        clipEntryId,
+      });
     }
     editions.set(editionKey, bucket);
   }

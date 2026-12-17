@@ -77,13 +77,17 @@ export function publishedWavePoints(entry: {
   createdAt: Date;
   status: string;
   holdReason?: string | null;
+  weeklyPlace?: number | null;
+  voidedAt?: Date | null;
   placement: { place: number } | null;
 }): number {
+  if (entry.voidedAt) return 0;
   if (!entry.placement || entry.status !== "PLACED" || entry.holdReason === "QUORUM") return 0;
   if (!scoresOnOfficialTable({ vintage: SEASON_ONE.vintage, countsForRanking: true, createdAt: entry.createdAt })) {
     return 0;
   }
-  return placementPoints(entry.placement.place, entry.placement.place);
+  const place = entry.weeklyPlace ?? entry.placement.place;
+  return placementPoints(place, place);
 }
 
 export function ordinal(place: number): string {

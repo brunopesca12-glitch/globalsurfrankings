@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { undoPlacement } from "@/app/actions/ballot";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { FlagWave } from "@/components/FlagWave";
 import { JudgeIntro } from "@/components/JudgeIntro";
 import { PlaceBoard } from "@/components/PlaceBoard";
@@ -39,10 +40,10 @@ export default async function BallotPage({
   // account; this screen only sends them there, with the /pt prefix kept.
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true },
+    select: { bannedAt: true, bannedUntil: true, suspendedAt: true },
   });
   if (!account) return redirectToSignIn(locale);
-  if (account.bannedAt || account.suspendedAt) redirect(judgingHoldHref(locale));
+  if (isUserCurrentlyBanned(account) || account.suspendedAt) redirect(judgingHoldHref(locale));
   const query = await searchParams;
   const t = copy(locale);
   // The saved screen (?sealed=1) follows a seal, so this week is already drawn: read the queue,

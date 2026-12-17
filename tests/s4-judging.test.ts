@@ -43,7 +43,7 @@ describe("F5 closed-week save", () => {
     expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC−03.");
     expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC−03.");
     expect(readFileSync("lib/judge-queue.ts", "utf8")).toContain(
-      'if (anchor && !sealWeekOpen(anchor.entry, new Date(now))) return "closed";',
+      'if (anchor && !ballotWeekOpen(anchor.entry, new Date(now))) return "closed";',
     );
   });
 });

@@ -2,7 +2,6 @@ import { SEASON_SLUGS } from "@/lib/catalogue";
 import { CURRENT_CATEGORY_CODES } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
 import { saoPauloToday } from "@/lib/age";
-import { entryInOpenJudgingWeek, judgingWeek } from "@/lib/iso-week";
 import { classifyEmptyQueue, type EmptyQueueKind, type EmptyQueueWave } from "@/lib/insert-list";
 import { MINOR_CONSENT_SELECT } from "@/lib/judgeable";
 import { isEligibleForJudgeDraw } from "@/lib/judge-queue";
@@ -23,7 +22,6 @@ export async function loadEmptyQueueKind(userId: string): Promise<EmptyQueueKind
     loadJudgeContext(),
   ]);
   const now = appNow();
-  const week = judgingWeek(now);
   const athleteId = user?.athlete?.id ?? null;
   const forbidden = forbiddenContests(athleteId, ctx.entryContests);
   if (!ctx.seasonId) return "none";
@@ -35,8 +33,6 @@ export async function loadEmptyQueueKind(userId: string): Promise<EmptyQueueKind
         status: "SUBMITTED",
         category: { in: [...CURRENT_CATEGORY_CODES] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
-        isoYear: week.isoYear,
-        isoWeek: week.isoWeek,
       },
       select: {
         id: true,
@@ -46,6 +42,7 @@ export async function loadEmptyQueueKind(userId: string): Promise<EmptyQueueKind
         themeId: true,
         isoYear: true,
         isoWeek: true,
+        holdReason: true,
         athlete: MINOR_CONSENT_SELECT,
       },
     }),
@@ -59,7 +56,6 @@ export async function loadEmptyQueueKind(userId: string): Promise<EmptyQueueKind
   const heldIds = new Set(ballots.map((ballot) => ballot.entryId));
   const waves: EmptyQueueWave[] = [];
   for (const entry of submitted) {
-    if (!entryInOpenJudgingWeek(entry, now)) continue;
     if (athleteId != null && entry.athleteId === athleteId) continue;
     const contest = contestKey({ themeId: entry.themeId, category: entry.category, sex: entry.sex });
     waves.push({

@@ -104,6 +104,29 @@ export function sealWeekOpen(entry: { isoYear: number; isoWeek: number }, now: D
   return !judgingHasClosed(entry.isoYear, entry.isoWeek, now);
 }
 
+/**
+ * A closed week still accepts ballots when the wave is submitted and waiting on quorum,
+ * or it was held for the judging duty and that hold has been released.
+ * An ordinary closed week, and a wave that has already scored, stays closed.
+ */
+export function isCarryoverEntry(
+  entry: { isoYear: number; isoWeek: number; holdReason?: string | null },
+  now: Date,
+): boolean {
+  if (entryInOpenJudgingWeek(entry, now)) return false;
+  if (!judgingHasClosed(entry.isoYear, entry.isoWeek, now)) return false;
+  return entry.holdReason === "QUORUM" || entry.holdReason === "DUTY";
+}
+
+export function ballotWeekOpen(
+  entry: { isoYear: number; isoWeek: number; status?: string; holdReason?: string | null },
+  now: Date,
+): boolean {
+  if (sealWeekOpen(entry, now)) return true;
+  if (entry.status != null && entry.status !== "SUBMITTED") return false;
+  return isCarryoverEntry(entry, now);
+}
+
 /** Monday 00:00:00.000 UTC−03, when this wave's judging week opens. */
 export function judgingWeekOpens(isoYear: number, isoWeek: number): Date {
   return new Date(isoWeekStart(isoYear, isoWeek).getTime() + UTC_MINUS_3_MS);

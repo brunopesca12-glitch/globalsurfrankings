@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { JudgeDesk } from "@/components/desktop/JudgeDesk";
 import { JudgeDoor } from "@/components/desktop/JudgeDoor";
 import { OAuthButtons } from "@/components/OAuthButtons";
@@ -69,7 +70,7 @@ export default async function JudgeHomePage({
     );
   }
   const t = copy(locale);
-  if (user.bannedAt) {
+  if (isUserCurrentlyBanned(user)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
         <h1 className="font-serif text-5xl">{t.closed}</h1>

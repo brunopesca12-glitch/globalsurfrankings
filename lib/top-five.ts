@@ -1,5 +1,6 @@
 import type { RankingRow } from "@/lib/data";
 import { formatPoints } from "@/lib/format";
+import { compareSeasonRows } from "@/lib/season-rank";
 
 export type FiveRow = {
   place: number;
@@ -10,9 +11,7 @@ export type FiveRow = {
 };
 
 export function fiveRows(rows: Iterable<RankingRow> | undefined): FiveRow[] {
-  const sorted = [...(rows ?? [])].sort(
-    (a, b) => b.points - a.points || a.displayName.localeCompare(b.displayName, "en"),
-  );
+  const sorted = [...(rows ?? [])].sort(compareSeasonRows);
   return Array.from({ length: 5 }, (_, index) => {
     const row = sorted[index];
     if (!row) return { place: index + 1, name: null, slug: null, publicProfile: false, points: null };

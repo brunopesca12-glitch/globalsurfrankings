@@ -21,7 +21,7 @@ import { preseasonStagingLabel, showPreseasonRanking } from "@/lib/staging-ranki
 import { RankingColumn } from "@/components/RankingColumn";
 import { RankingsSection } from "@/components/RankingsSection";
 import { getAthleteByUser } from "@/lib/data";
-import { filterByHashtag, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
+import { filterByHashtag, sortRanking, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
 import { rankingDivisions, readRankingDivision } from "@/lib/ranking-divisions";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { weekSchedule } from "@/lib/week-close-copy";
@@ -48,12 +48,6 @@ async function envelopedIds(ids: string[]): Promise<Set<string>> {
   } catch {
     return new Set();
   }
-}
-
-function sorted(rows: Iterable<RankingRow> | undefined): RankingRow[] {
-  return [...(rows ?? [])].sort(
-    (a, b) => b.points - a.points || a.displayName.localeCompare(b.displayName, "en"),
-  );
 }
 
 export default async function RankingPage({
@@ -102,7 +96,7 @@ export default async function RankingPage({
   const themeName = isWorld
     ? worldName
     : ((locale === "pt" ? THEMES.find((item) => item.slug === theme)?.namePt : THEMES.find((item) => item.slug === theme)?.name) ?? theme);
-  const rows = isWorld ? world : sorted(editions.get(`${theme}:${edition.category}:${edition.sex}`)?.values());
+  const rows = isWorld ? world : sortRanking(editions.get(`${theme}:${edition.category}:${edition.sex}`)?.values());
   const example = rows.length === 0;
   const withEnvelope = await envelopedIds(rows.flatMap((row) => (row.clipEntryId ? [row.clipEntryId] : [])));
   const base = keepPtPath("/ranking", locale);
@@ -290,7 +284,7 @@ async function RankingOverview({
       slug: theme.slug,
       // Opened annual ranking titles, column 3 (Bruno 15/12 13:59, 14:08). No Leaderboard Sponsor yet.
       name: annualTitle(theme.slug) || (locale === "pt" ? theme.namePt : theme.name),
-      rows: sorted(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values()),
+      rows: sortRanking(editions.get(`${theme.slug}:${edition.category}:${edition.sex}`)?.values()),
     })),
   ];
   const see = locale === "pt" ? "Ver ranking completo" : "See full ranking";
