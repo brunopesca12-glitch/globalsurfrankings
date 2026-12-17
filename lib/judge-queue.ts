@@ -8,7 +8,7 @@ import { idempotentTransaction } from "@/lib/tx-retry";
 import { ageBand, saoPauloToday } from "@/lib/age";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { loadJudgeContext } from "@/lib/judge-context";
-import { entryInOpenJudgingWeek, judgingBounds, judgingWeek, sealWeekOpen } from "@/lib/iso-week";
+import { ballotWeekOpen, entryInOpenJudgingWeek, isCarryoverEntry, judgingBounds, judgingWeek, sealWeekOpen } from "@/lib/iso-week";
 import { appNow } from "@/lib/qa-clock";
 import { applyComparison, probeInsertion } from "@/lib/binary-insertion";
 import { SEASON_SLUGS } from "@/lib/catalogue";
@@ -169,6 +169,7 @@ type DrawCandidate = {
   themeId: string;
   isoYear: number;
   isoWeek: number;
+  holdReason?: string | null;
   athlete: MinorConsentFacts;
 };
 
@@ -183,8 +184,9 @@ export function isEligibleForJudgeDraw(
     forbidden: ReturnType<typeof forbiddenContests>;
   },
 ): boolean {
+  const drawable = entryInOpenJudgingWeek(entry, input.now) || isCarryoverEntry(entry, input.now);
   return (
-    entryInOpenJudgingWeek(entry, input.now) &&
+    drawable &&
     !input.heldIds.has(entry.id) &&
     !minorWithoutActiveConsent(entry.athlete, input.today) &&
     canJudgeEntry({
@@ -335,12 +337,14 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
         themeId: true,
         isoYear: true,
         isoWeek: true,
+        holdReason: true,
         athlete: MINOR_CONSENT_SELECT,
       },
     });
     // The draw refuses the surfer's own waves and the modality-and-division they
-    // entered this season. Only the judging week that is open now is drawn.
-    // A closed week's waves stay in the database and are not offered again.
+    // entered this season. The open judging week is drawn. A closed week is drawn
+    // again only while the wave is still submitted for quorum, or it was duty-held
+    // and that hold has since been released.
     const eligible = submitted.filter((entry) =>
       isEligibleForJudgeDraw(entry, { now, today, heldIds, judgeAthleteId: athleteId, forbidden }),
     );
@@ -464,7 +468,6 @@ export async function readPostAuthJudgeState(userId: string): Promise<{
 
   const ctx = await loadJudgeContext();
   const now = appNow();
-  const week = judgingWeek(now);
   const athleteId = user.athlete?.id ?? null;
   const forbidden = forbiddenContests(athleteId, ctx.entryContests);
   const college = resolveSeatedCollege({
@@ -512,8 +515,6 @@ export async function readPostAuthJudgeState(userId: string): Promise<{
     where: {
       seasonId: ctx.seasonId,
       ...SUBMITTED_DRAW_WHERE,
-      isoYear: week.isoYear,
-      isoWeek: week.isoWeek,
     },
     select: {
       id: true,
@@ -523,6 +524,7 @@ export async function readPostAuthJudgeState(userId: string): Promise<{
       themeId: true,
       isoYear: true,
       isoWeek: true,
+      holdReason: true,
       athlete: MINOR_CONSENT_SELECT,
     },
   });
@@ -707,7 +709,7 @@ export async function applyBallotComparison(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } } },
+        include: { entry: { select: { status: true, holdReason: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
@@ -726,7 +728,7 @@ export async function applyBallotComparison(
       const next = applyComparison({ lo: ballot.lo, hi: ballot.hi }, probe.index, comparison);
       const after = probeInsertion(next);
       const sealed = after.kind === "done";
-      if (sealed && !sealWeekOpen(ballot.entry, new Date(now))) return "closed";
+      if (sealed && !ballotWeekOpen(ballot.entry, new Date(now))) return "closed";
       const updated = await tx.ballot.updateMany({
         where: { id: ballot.id, status: "OPEN", lo: ballot.lo, hi: ballot.hi },
         data: {
@@ -770,12 +772,12 @@ export async function sealFinishedBallot(
       await tx.$queryRaw`SELECT "id" FROM "Ballot" WHERE "id" = ${ballotId} AND "userId" = ${userId} FOR UPDATE`;
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId },
-        include: { entry: { select: { status: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } } },
+        include: { entry: { select: { status: true, holdReason: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return "rejected";
       }
-      if (!sealWeekOpen(ballot.entry, new Date(now))) return "closed";
+      if (!ballotWeekOpen(ballot.entry, new Date(now))) return "closed";
       const probe = probeInsertion({ lo: ballot.lo, hi: ballot.hi });
       if (probe.kind !== "done") return "rejected";
       const seatFloorMs = await watchFloorForEntries([ballot.entryId]);
@@ -897,7 +899,7 @@ async function placeOnStackOnce(
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return { outcome: "rejected" };
       }
-      if (!sealWeekOpen(ballot.entry, new Date(now))) return { outcome: "closed" };
+      if (!ballotWeekOpen(ballot.entry, new Date(now))) return { outcome: "closed" };
       const sealed = await tx.ballot.findMany({
         where: {
           userId,
@@ -989,7 +991,7 @@ export async function undoStackPlacement(
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "SEALED" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, isoYear: true, isoWeek: true, athlete: MINOR_CONSENT_SELECT } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, holdReason: true, isoYear: true, isoWeek: true, athlete: MINOR_CONSENT_SELECT } } },
       });
       if (!ballot || !isJudgeableEntryStatus(ballot.entry.status)) return "rejected";
       // The wave of a minor without an active guardian consent cannot be reopened. Reopening it
@@ -1317,10 +1319,11 @@ export async function saveRankingOrder(
 ): Promise<"saved" | "rejected" | "closed"> {
   const anchor = await prisma.ballot.findFirst({
     where: { id: ballotId, userId },
-    select: { entry: { select: { isoYear: true, isoWeek: true } } },
+    select: { entry: { select: { status: true, holdReason: true, isoYear: true, isoWeek: true } } },
   });
   // A ranking loaded on Sunday and saved on Monday is a closed week, not a generic failure.
-  if (anchor && !sealWeekOpen(anchor.entry, new Date(now))) return "closed";
+  // A still-submitted rollover wave keeps accepting a seal.
+  if (anchor && !ballotWeekOpen(anchor.entry, new Date(now))) return "closed";
   const order = parseRankOrder(rawOrder);
   if (!order) return "rejected";
   const session = await loadRankSession(userId, ballotId);
@@ -1342,9 +1345,9 @@ export async function saveRankingOrder(
     if (expected.has(token.id)) continue;
     const row = await prisma.ballot.findFirst({
       where: { id: token.id, userId },
-      select: { entry: { select: { isoYear: true, isoWeek: true } } },
+      select: { entry: { select: { status: true, holdReason: true, isoYear: true, isoWeek: true } } },
     });
-    if (row && !sealWeekOpen(row.entry, new Date(now))) {
+    if (row && !ballotWeekOpen(row.entry, new Date(now))) {
       closedIds.add(token.id);
       continue;
     }
@@ -1377,12 +1380,12 @@ export async function saveRankingOrder(
             status: true,
             isoYear: true,
             isoWeek: true,
-            entry: { select: { status: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } },
+            entry: { select: { status: true, holdReason: true, isoYear: true, isoWeek: true, themeId: true, category: true, sex: true } },
           },
         });
         if (!ballot) return "rejected";
         if (ballot.entry.status !== "SUBMITTED") continue;
-        if (!sealWeekOpen(ballot.entry, new Date(now))) continue;
+        if (!ballotWeekOpen(ballot.entry, new Date(now))) continue;
         const round = roundOf(ballot);
         rounds.set(roundKey(round), round);
         if (ballot.status === "OPEN") {

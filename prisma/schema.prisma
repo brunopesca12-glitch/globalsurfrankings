@@ -106,6 +106,8 @@ model User {
   suspensionReason String    @default("")
   /// Set only after notice, a defense window, and a recorded decision.
   bannedAt         DateTime?
+  /// When the one-year ban ends. Null on older rows: the ban then ends one year after bannedAt.
+  bannedUntil      DateTime?
   banReason        String    @default("")
   /// May lock calibration keys with the desk.
   calibrationPro   Boolean   @default(false)
@@ -279,6 +281,10 @@ model Entry {
   rolloverCount    Int             @default(0)
   lastHoldYear     Int?
   lastHoldWeek     Int?
+  /// Place among that week's qualifying waves. Null until the wave scores. Not the cumulative board rank.
+  weeklyPlace      Int?
+  /// Set when proven fraud voids a placed wave. The row stays; rankings leave it out.
+  voidedAt         DateTime?
   voteCommits      VoteCommit[]
 
   @@index([athleteId, isoYear, isoWeek, environment])
@@ -634,6 +640,8 @@ enum HigherSide {
 enum HoldReason {
   NONE
   QUORUM
+  /// Left unplaced because the athlete's judging duty was not done. Drawable once that duty is released.
+  DUTY
 }
 
 enum VoteConfidence {

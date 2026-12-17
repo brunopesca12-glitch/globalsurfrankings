@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { auth } from "@/lib/auth";
 import { eligibilityFor } from "@/lib/eligibility";
 import { loadJudgeContext } from "@/lib/judge-context";
@@ -24,7 +25,7 @@ export default async function JudgeHomePage() {
   });
   if (!user) return redirectToSignIn(locale);
   const t = copy(locale);
-  if (user.bannedAt) {
+  if (isUserCurrentlyBanned(user)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
         <h1 className="font-serif text-5xl">{t.closed}</h1>

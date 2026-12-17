@@ -16,6 +16,8 @@ import {
   type AggregationWave,
   type BoardRow,
 } from "@/lib/public-log/aggregation";
+import { weeklyPlaceForNew, type StandingWave } from "@/lib/weekly-standings";
+import type { CollegeBallot } from "@/lib/median";
 
 type Tx = Prisma.TransactionClient;
 
@@ -69,6 +71,8 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
         sex: Sex;
         athleteId: string;
         createdAt: Date;
+        isoYear: number;
+        isoWeek: number;
         place: number;
         seats: { college: College; place: number | null }[];
         verdicts: { college: College; place: number | null; ballots: number }[];
@@ -91,7 +95,12 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
         const entry = submitted[index]!;
         const decision = decisions[index]!;
         if (decision.outcome === "not_closed") continue;
-        if (decision.outcome === "held_duty" || decision.outcome === "held_no_place") {
+        if (decision.outcome === "held_duty") {
+          await tx.entry.update({ where: { id: entry.id }, data: { holdReason: "DUTY" } });
+          held += 1;
+          continue;
+        }
+        if (decision.outcome === "held_no_place") {
           held += 1;
           continue;
         }
@@ -107,12 +116,15 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
           sex: entry.sex,
           athleteId: entry.athleteId,
           createdAt: entry.createdAt,
+          isoYear: entry.isoYear,
+          isoWeek: entry.isoWeek,
           place: decision.place!,
           seats: decision.verdicts.map((verdict) => ({ college: verdict.college, place: verdict.place })),
           verdicts: decision.verdicts,
         });
       }
 
+      const weeklyPlaceById = await weeklyPlacesForReady(tx, ready);
       const groups = groupByModalityContest(
         ready.map((wave) => ({ ...wave, modalityKey: wave.themeId })),
       );
@@ -146,7 +158,7 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
           const source = group.find((item) => item.id === wave.id)!;
           const count = await tx.placement.count({ where: { boardId: board.id } });
           const place = Math.min(Math.max(wave.place, 1), count + 1);
-          await insertAt(tx, board.id, wave.id, source.athleteId, place);
+          await insertAt(tx, board.id, wave.id, source.athleteId, place, weeklyPlaceById.get(wave.id) ?? 1);
           await tx.collegeVerdict.createMany({
             data: source.verdicts.map((verdict) => ({
               entryId: wave.id,
@@ -203,8 +215,79 @@ async function holdWave(
   });
 }
 
-/** Shift from the worst place so the (board, place) unique key never collides. */
-async function insertAt(tx: Tx, boardId: string, entryId: string, athleteId: string, place: number) {
+/**
+ * Weekly place among that week's qualifying waves. Already stored weekly places are left as they are,
+ * so a later rollover wave does not rewrite points that have already been published.
+ */
+async function weeklyPlacesForReady(
+  tx: Tx,
+  ready: readonly {
+    id: string;
+    themeId: string;
+    category: CategoryCode;
+    sex: Sex;
+    isoYear: number;
+    isoWeek: number;
+    createdAt: Date;
+    seats: readonly CollegeBallot[];
+  }[],
+): Promise<Map<string, number>> {
+  const places = new Map<string, number>();
+  const groups = new Map<string, typeof ready[number][]>();
+  for (const wave of ready) {
+    const key = `${wave.themeId}:${wave.category}:${wave.sex}:${wave.isoYear}:${wave.isoWeek}`;
+    const list = groups.get(key) ?? [];
+    list.push(wave);
+    groups.set(key, list);
+  }
+  for (const group of groups.values()) {
+    const sample = group[0]!;
+    const existing = await tx.entry.findMany({
+      where: {
+        themeId: sample.themeId,
+        category: sample.category,
+        sex: sample.sex,
+        isoYear: sample.isoYear,
+        isoWeek: sample.isoWeek,
+        status: "PLACED",
+        voidedAt: null,
+        weeklyPlace: { not: null },
+        id: { notIn: group.map((wave) => wave.id) },
+      },
+      select: {
+        id: true,
+        createdAt: true,
+        verdicts: { select: { college: true, place: true } },
+      },
+    });
+    const assigned = weeklyPlaceForNew(
+      group.map((wave) => standingOf(wave.id, wave.createdAt, wave.seats)),
+      existing.map((row) =>
+        standingOf(
+          row.id,
+          row.createdAt,
+          row.verdicts.map((verdict) => ({ college: verdict.college, place: verdict.place })),
+        ),
+      ),
+    );
+    for (const [id, place] of assigned) places.set(id, place);
+  }
+  return places;
+}
+
+function standingOf(id: string, createdAt: Date, seats: readonly CollegeBallot[]): StandingWave {
+  return { id, createdAt: createdAt.getTime(), seats };
+}
+
+/** Shift the cumulative board for display. Weekly places of waves already scored are not rewritten. */
+async function insertAt(
+  tx: Tx,
+  boardId: string,
+  entryId: string,
+  athleteId: string,
+  place: number,
+  weeklyPlace: number,
+) {
   const current = await tx.placement.findMany({ where: { boardId }, orderBy: { place: "desc" } });
   for (const row of current) {
     if (row.place >= place) {
@@ -212,7 +295,10 @@ async function insertAt(tx: Tx, boardId: string, entryId: string, athleteId: str
     }
   }
   await tx.placement.create({ data: { boardId, entryId, athleteId, place } });
-  await tx.entry.update({ where: { id: entryId }, data: { status: "PLACED", holdReason: "NONE" } });
+  await tx.entry.update({
+    where: { id: entryId },
+    data: { status: "PLACED", holdReason: "NONE", weeklyPlace },
+  });
   await tx.ballot.deleteMany({ where: { entryId, status: "OPEN" } });
 }
 

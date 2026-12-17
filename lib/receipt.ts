@@ -179,7 +179,7 @@ export function merkleRoot(leaves: readonly string[]): string {
   return layer[0]!;
 }
 
-export function holdCopy(reason: "NONE" | "QUORUM", _quorum: number, locale: "en" | "pt" = "en"): string | null {
+export function holdCopy(reason: string | null | undefined, _quorum: number, locale: "en" | "pt" = "en"): string | null {
   if (reason === "QUORUM") {
     return locale === "pt"
       ? "Esta onda ainda não tem colocação. Ela passa para a próxima segunda."

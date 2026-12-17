@@ -42,12 +42,11 @@ def bug(path):
     s = min(W, H) / 1080; m = int(48 * s)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     alpha = 190
-    fg = E.font("serif", int(58 * s), 700); fs = E.font("sans", int(13 * s), 600)
-    sub = "GLOBAL SURF RANKINGS"; trs = int(13 * s * 0.25)
-    bw = max(E.text_w(d, "GSR", fg, int(2 * s)), E.text_w(d, sub, fs, trs))
+    fg = E.font("serif", int(58 * s), 700)
+    # Art. 32: the corner mark is the letters GSR alone.
+    bw = E.text_w(d, "GSR", fg, int(2 * s))
     bx = W - m - bw / 2; by = m + int(50 * s)
     E.draw_text(d, (bx, by), "GSR", fg, (*E.PAPER, alpha), tracking=int(2 * s), anchor="ms")
-    E.draw_text(d, (bx, by + int(26 * s)), sub, fs, (*E.PAPER, alpha), tracking=trs, anchor="ms")
     E.shadowed(lay, int(6 * s), 150).save(path)
 
 def static_font(src, out, axes, family=None, style=None):

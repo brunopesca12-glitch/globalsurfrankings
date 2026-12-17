@@ -46,6 +46,7 @@ import {
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { scheduleEnvelope } from "@/lib/envelope-job";
 import { clientHashDecision } from "@/lib/file-sha256";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { appendEvent } from "@/lib/public-log/append";
 
 export type EntryState = { error: string | null; goTo?: string };
@@ -179,9 +180,9 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { bannedAt: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true, termsVersion: true },
+    select: { bannedAt: true, bannedUntil: true, suspendedAt: true, accountStatus: true, signedUpMinor: true, publicOptIn: true, termsVersion: true },
   });
-  if (account?.bannedAt) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
+  if (account && isUserCurrentlyBanned(account)) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
   if (account?.suspendedAt) {
     return stop(say(locale, "This account is suspended while a report is reviewed.", "Esta conta está suspensa enquanto uma denúncia é analisada."));
   }

@@ -5,6 +5,7 @@ import { compare, hash } from "bcryptjs";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isUserCurrentlyBanned } from "@/lib/ban";
 import { safeCallback } from "@/lib/auth-redirect";
 import { cookies } from "next/headers";
 import { BIRTH_DATE_MESSAGE, decideSignup, saoPauloToday, ageBand } from "@/lib/age";
@@ -105,9 +106,9 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, bannedAt: true, passwordHash: true, accountStatus: true },
+    select: { id: true, bannedAt: true, bannedUntil: true, passwordHash: true, accountStatus: true },
   });
-  if (existing?.bannedAt) {
+  if (existing && isUserCurrentlyBanned(existing)) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
     if (matches) return { error: "This account is closed." };
   }

@@ -25,7 +25,75 @@ export type SeasonScoreInput = {
   points: number;
   /** When set, this week stays inside that modality and does not add to another title. */
   modalityKey?: string;
+  /** 1 is a weekly win. Absent on rows scored before weekly places were stored. */
+  weeklyPlace?: number | null;
 };
+
+export type SeasonTiebreak = {
+  weeklyWins: number;
+  /** Lowest weekly place of the year. Null when no weekly place is stored. */
+  bestResultant: number | null;
+  activeWeeks: number;
+};
+
+/**
+ * Art. 20, after points: more weekly wins, then the best single-wave resultant,
+ * then more active weeks. Athlete id is only the last, stable, order.
+ */
+export function compareSeasonRows(a: {
+  points: number;
+  athleteId: string;
+  weeklyWins?: number;
+  bestResultant?: number | null;
+  activeWeeks?: number;
+}, b: {
+  points: number;
+  athleteId: string;
+  weeklyWins?: number;
+  bestResultant?: number | null;
+  activeWeeks?: number;
+}): number {
+  if (a.points !== b.points) return b.points - a.points;
+  const wins = (b.weeklyWins ?? 0) - (a.weeklyWins ?? 0);
+  if (wins !== 0) return wins;
+  const aBest = a.bestResultant != null && a.bestResultant > 0 ? a.bestResultant : Number.POSITIVE_INFINITY;
+  const bBest = b.bestResultant != null && b.bestResultant > 0 ? b.bestResultant : Number.POSITIVE_INFINITY;
+  if (aBest !== bBest) return aBest - bBest;
+  const weeks = (b.activeWeeks ?? 0) - (a.activeWeeks ?? 0);
+  if (weeks !== 0) return weeks;
+  return a.athleteId < b.athleteId ? -1 : a.athleteId > b.athleteId ? 1 : 0;
+}
+
+/** Tie-break facts for every athlete in the rows. Weeks that do not count for points still count here. */
+export function seasonTiebreaks(rows: readonly SeasonScoreInput[]): Map<string, SeasonTiebreak> {
+  const wins = new Map<string, Set<string>>();
+  const best = new Map<string, number>();
+  const weeks = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const week = rankingWeekKey(row);
+    const seen = weeks.get(row.athleteId) ?? new Set<string>();
+    seen.add(week);
+    weeks.set(row.athleteId, seen);
+    if (row.weeklyPlace === 1) {
+      const won = wins.get(row.athleteId) ?? new Set<string>();
+      won.add(week);
+      wins.set(row.athleteId, won);
+    }
+    if (row.weeklyPlace != null && row.weeklyPlace > 0) {
+      const current = best.get(row.athleteId);
+      if (current == null || row.weeklyPlace < current) best.set(row.athleteId, row.weeklyPlace);
+    }
+  }
+  const totals = new Map<string, SeasonTiebreak>();
+  for (const [athleteId, seen] of weeks) {
+    totals.set(athleteId, {
+      weeklyWins: wins.get(athleteId)?.size ?? 0,
+      bestResultant: best.get(athleteId) ?? null,
+      activeWeeks: seen.size,
+    });
+  }
+  return totals;
+}
 
 export { weekKey };
 
