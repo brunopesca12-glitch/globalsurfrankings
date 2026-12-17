@@ -1,28 +1,73 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { redirectToSignIn } from "@/lib/sign-in-redirect";
+import { JudgeDesk } from "@/components/desktop/JudgeDesk";
+import { JudgeDoor } from "@/components/desktop/JudgeDoor";
+import { OAuthButtons } from "@/components/OAuthButtons";
 import { auth } from "@/lib/auth";
+import { countryOptions } from "@/lib/countries";
 import { eligibilityFor } from "@/lib/eligibility";
 import { loadJudgeContext } from "@/lib/judge-context";
+import { readPostAuthJudgeState } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
-import { judgeHomeRedirect } from "@/lib/judge-home-redirect";
 import { getLocale } from "@/lib/locale";
+import { keepPtPath } from "@/lib/locale-path";
+import { readMinimumAge } from "@/lib/min-age";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: copy(await getLocale()).judge };
 }
 
-export default async function JudgeHomePage() {
+export default async function JudgeHomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ placed?: string; undo?: string; earned?: string; intent?: string }>;
+}) {
   const session = await auth();
   const locale = await getLocale();
-  if (!session?.user) return redirectToSignIn(locale);
+  const query = (await searchParams) ?? {};
+  const intent = query.intent === "submit";
+  if (!session?.user) {
+    const callback = `${locale === "pt" ? "/pt/judge" : "/judge"}${intent ? "?intent=submit" : ""}`;
+    return (
+      <>
+        <JudgeDoor locale={locale} minAge={readMinimumAge()} countries={countryOptions(locale)} intent={intent} />
+        <div className="mx-auto w-full max-w-lg px-4 pb-12">
+          <OAuthButtons
+            locale={locale}
+            callbackUrl={callback}
+            labels={{
+              google: locale === "pt" ? "Continuar com Google" : "Continue with Google",
+              apple: locale === "pt" ? "Continuar com Apple" : "Continue with Apple",
+            }}
+          />
+        </div>
+      </>
+    );
+  }
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: { seats: true, athlete: { select: { id: true } } },
   });
-  if (!user) return redirectToSignIn(locale);
+  if (!user) {
+    const callback = `${locale === "pt" ? "/pt/judge" : "/judge"}${intent ? "?intent=submit" : ""}`;
+    return (
+      <>
+        <JudgeDoor locale={locale} minAge={readMinimumAge()} countries={countryOptions(locale)} intent={intent} />
+        <div className="mx-auto w-full max-w-lg px-4 pb-12">
+          <OAuthButtons
+            locale={locale}
+            callbackUrl={callback}
+            labels={{
+              google: locale === "pt" ? "Continuar com Google" : "Continue with Google",
+              apple: locale === "pt" ? "Continuar com Apple" : "Continue with Apple",
+            }}
+          />
+        </div>
+      </>
+    );
+  }
   const t = copy(locale);
   if (user.bannedAt) {
     return (
@@ -41,6 +86,12 @@ export default async function JudgeHomePage() {
         </Link>
       </div>
     );
+  }
+
+  const gate = await readPostAuthJudgeState(user.id).catch(() => ({ hasEligibleWave: false, onboarded: true }));
+  if (!gate.onboarded) {
+    const practice = locale === "pt" ? "/pt/practice" : "/practice";
+    redirect(practice + (intent ? "?intent=submit" : ""));
   }
 
   const ctx = await loadJudgeContext();
@@ -62,12 +113,22 @@ export default async function JudgeHomePage() {
         <p className="mt-4 text-lg leading-relaxed text-ink/80">
           {user.role === "ADMIN" ? t.adminJudge : t.notJudgingBody}
         </p>
-        <Link href="/ranking" className="mt-6 inline-block text-ocean">
+        <Link href={keepPtPath("/ranking", locale)} className="mt-6 inline-block text-ocean">
           {t.rankings}
         </Link>
       </div>
     );
   }
 
-  redirect(judgeHomeRedirect(locale));
+  const placed = Number(query.placed);
+  return (
+    <JudgeDesk
+      userId={user.id}
+      locale={locale}
+      placed={Number.isInteger(placed) && placed > 0 ? placed : null}
+      undo={query.undo ?? ""}
+      earned={query.earned === "1"}
+      intent={intent}
+    />
+  );
 }

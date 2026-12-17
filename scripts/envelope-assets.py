@@ -31,7 +31,7 @@ def outro(path):
     s = min(W, H) / 1080; img = E.ocean_bg(W, H); d = ImageDraw.Draw(img); cx = W / 2
     E.wordmark(d, cx, int(170 * s), s, 72, 13)
     mid = H * 0.5
-    closing = "globalsurfrankings.com"
+    closing = "gsr.surf"
     f, _ = E.fit(d, closing, "serif_it", int(120 * s), 500, W * 0.88)
     E.draw_text(d, (cx, mid), closing, f, E.PAPER, anchor="ms")
     d.line([(cx - 60 * s, mid + 50 * s), (cx + 60 * s, mid + 50 * s)], fill=E.SAND, width=max(2, int(2 * s)))

@@ -61,18 +61,16 @@ describe("GD-86 items 2-4: footer menu (Bruno 13/12 11:00)", () => {
     expect(footer).not.toContain(">Surfers<");
     expect(footer).not.toContain(">Judges<");
     expect(FOOTER_LINKS.map((l) => l.href)).toEqual([
-      "/waves",
-      "/calendar",
+      "/how-it-works",
+      "/rules",
+      "/constitution",
       "/audit",
       "/sponsors",
       "/faq",
       "/about",
-      "/rules",
-      "/terms",
-      "/privacy",
     ]);
-    // Item 3: Sub-rankings stays in the top menu.
-    expect(HEADER_LINKS.map((l) => l.href)).toContain("/hashboards");
+    expect(HEADER_LINKS.map((l) => l.href)).toContain("/league");
+    expect(HEADER_LINKS.map((l) => l.href)).not.toContain("/hashboards");
   });
 
   it("PT footer has /audit labelled Log público and no Sub-rankings, Surfistas or Juízes", async () => {

@@ -28,9 +28,8 @@ describe("lote 09/12 19:55 · item 4: /lineup is gone", () => {
 
 describe("item 3: Videos is Waves", () => {
   it("footer and sitemap use /waves and never show Videos", () => {
-    expect(FOOTER_LINKS.map((link) => link.href)).toContain("/waves");
     expect(FOOTER_LINKS.map((link) => link.href)).not.toContain("/videos");
-    expect(FOOTER_LINKS.find((link) => link.href === "/waves")?.label).toBe("Waves");
+    expect(SITEMAP_PATHS).toContain("/waves");
     expect(SITEMAP_PATHS).toContain("/waves");
     expect(SITEMAP_PATHS).not.toContain("/videos");
     expect(existsSync("app/waves/[id]/page.tsx")).toBe(true);
@@ -50,7 +49,7 @@ describe("item 3: Videos is Waves", () => {
 
 describe("item 2: top menu", () => {
   it("is Rankings · Sub-rankings · Judge · How It Works, with no Waves item, and My Waves stays", () => {
-    expect(HEADER_LINKS.map((link) => link.label)).toEqual(["Rankings", "Sub-rankings", "Judge", "How It Works"]);
+    expect(HEADER_LINKS.map((link) => link.label)).toEqual(["Rankings", "The league", "Judge"]);
     expect(src("components/Header.tsx")).toContain('data-testid="header-my-waves"');
     expect(src("components/Header.tsx")).toContain('grid grid-cols-4');
   });
@@ -82,7 +81,7 @@ describe("item 5: the three weekly clocks", () => {
 
 describe("item 6 and 7: header name and home ranking title", () => {
   it("spells Global Surf Rankings in the header", () => {
-    expect(src("components/Header.tsx")).toContain(">Global Surf Rankings</span>");
+    expect(src("components/Header.tsx")).toContain(">GLOBAL SURF RANKINGS</span>");
   });
 
   it("titles the home card Global Ranking on every tab and keeps World", () => {

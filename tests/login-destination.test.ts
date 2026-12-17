@@ -39,14 +39,18 @@ describe("login lands straight on the ballot", () => {
 describe("after login or sign-up, land on judging when a wave is waiting", () => {
   const base = { accountStatus: "ACTIVE", requested: "/judge" };
 
-  it("sends a judge with an eligible wave straight to the ballot, onboarded or not (Kai 05/12 21:14)", () => {
-    expect(postAuthPath({ ...base, hasEligibleWave: true })).toBe("/judge/ballot");
-    expect(postAuthPath({ ...base, requested: "/judge?x=1", hasEligibleWave: true })).toBe("/judge/ballot");
-    expect(postAuthPath({ ...base, requested: "/pt/judge", hasEligibleWave: true })).toBe("/judge/ballot");
+  it("sends a first visit to practice and a returning judge to /judge", () => {
+    expect(postAuthPath({ ...base, hasEligibleWave: true, firstVisit: true })).toBe("/practice");
+    expect(postAuthPath({ ...base, hasEligibleWave: true, firstVisit: false })).toBe("/judge");
+    expect(postAuthPath({ ...base, requested: "/pt/judge", hasEligibleWave: true, firstVisit: false })).toBe("/judge");
+    expect(postAuthPath({ ...base, requested: "/judge?intent=submit", hasEligibleWave: false, firstVisit: true })).toBe(
+      "/practice?intent=submit",
+    );
+    expect(landingPath("/judge", "pt")).toBe("/pt/judge");
+    expect(landingPath("/practice?intent=submit", "pt")).toBe("/pt/practice?intent=submit");
   });
 
-  it("sends /enter with the no-waves notice only when there is no explicit callback", () => {
-    expect(postAuthPath({ ...base, hasEligibleWave: false })).toBe(ENTER_NO_WAVES_PATH);
+  it("keeps the no-waves notice path for an explicit enter link", () => {
     expect(landingPath(ENTER_NO_WAVES_PATH, "en")).toBe(ENTER_NO_WAVES_PATH);
     expect(landingPath(ENTER_NO_WAVES_PATH, "pt")).toBe(`/pt/enter?notice=${ENTER_NO_WAVES_NOTICE}`);
   });
