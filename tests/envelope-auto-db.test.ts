@@ -83,7 +83,7 @@ function syntheticClip(seconds: number): Uint8Array {
 
 async function renderMyWaves(): Promise<string> {
   const { default: Page } = await import("@/app/my-waves/page");
-  const stream = await renderToReadableStream(await Page());
+  const stream = await renderToReadableStream(await Page({}));
   await stream.allReady;
   return new Response(stream).text();
 }

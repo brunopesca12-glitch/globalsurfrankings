@@ -31,7 +31,7 @@ export default async function MyEntriesPage(props: {
   searchParams?: Promise<{ welcome?: string | string[] }>;
 }) {
   const locale = await getLocale();
-  const query = props?.searchParams ? await props.searchParams : {};
+  const query = props.searchParams ? await props.searchParams : {};
   const welcomeFlag = Array.isArray(query.welcome) ? query.welcome[0] : query.welcome;
   const welcome = welcomeFlag === SIGNUP_WELCOME ? signupWelcome(locale) : null;
   const session = await auth();

@@ -46,7 +46,7 @@ const password = hashSync("my-waves-test-only", 4);
 async function renderMyWaves(): Promise<string> {
   const { default: Page } = await import("@/app/my-waves/page");
   // The page nests an async server component (WavesPanel), so stream-render it.
-  const stream = await renderToReadableStream(await Page());
+  const stream = await renderToReadableStream(await Page({}));
   await stream.allReady;
   return new Response(stream).text();
 }
