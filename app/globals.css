@@ -126,3 +126,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .gsr-check-bar { animation: none; width: 100%; }
 }
+
+/* Desktop judging (1440×900): the site footer sits outside the four screens. */
+@media (min-width: 1200px) {
+  body.gsr-judge-home footer { display: none; }
+}

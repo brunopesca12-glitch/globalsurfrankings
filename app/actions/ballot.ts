@@ -11,6 +11,7 @@ import { LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
 import { parseRankOrder } from "@/lib/comparison";
 import { placeOutcomeState, type PlaceState } from "@/lib/place-confirm";
 import { waveLeftJudging, applyBallotComparison, placeOnStack, placeOnStackResult, saveRankingOrder, sealFinishedBallot, undoBallotComparison, undoStackPlacement } from "@/lib/judge-queue";
+import { parsePairField } from "@/lib/pair-answers";
 
 /**
  * Where a refused save goes. When the wave left judging (its ballot is gone, or its minor surfer
@@ -97,7 +98,13 @@ export async function placeWaveState(_previous: PlaceState, formData: FormData):
     }
     const jar = await cookies();
     clearLegacyWatch(jar);
-    const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll());
+    const pairField = formData.get("pairs");
+    let pairs: unknown = undefined;
+    if (pairField != null && String(pairField) !== "") {
+      pairs = parsePairField(String(pairField));
+      if (pairs == null) return { status: "error", code: "notSaved" };
+    }
+    const result = await placeOnStackResult(session.user.id, ballotId, place, jar.getAll(), Date.now(), pairs);
     if (result.outcome === "rejected" && (await waveLeftJudging(session.user.id, ballotId))) {
       // Not "Try again": the wave is no longer in this judge's queue. The screen moves on.
       return { status: "error", code: "left" };

@@ -11,6 +11,9 @@ import { canonicalize } from "@/lib/public-log/jcs";
  *
  * The canonical ballot is RFC 8785 text built from the judge's SEALED Ballot rows of that round, in place
  * order: {"items":[{"college":"…","entry":"…","place":n},…],"round":{"contest":{"category":…,"sex":…,"theme":…},"isoWeek":n,"isoYear":n}}.
+ * A desktop placement that compared neighbors adds `"pairs"` on that item only
+ * ({"answer","neighbor","slot"}, slot order). A ballot with no BallotPairAnswer rows keeps the historical
+ * item, so a commitment written before those answers existed still matches.
  * It is built in SQL so the whole write (ballot version + log event) is ONE statement in the caller's
  * transaction: one database round trip, no read before it (tests/public-log-ballot-db.test.ts).
  * Ids are cuids and enum values ([a-z0-9_]), so the SQL text equals the RFC 8785 text; the test checks it
@@ -40,15 +43,32 @@ export async function logBallotVersion(
   const roundJson = roundCanonical(round);
   const salt = randomBytes(32);
   await tx.$executeRaw`
-    WITH items AS (
-      SELECT b."entryId" AS entry, b."place" AS place, b."college"::text AS college
-      FROM "Ballot" b JOIN "Entry" e ON e."id" = b."entryId"
+    WITH pairrows AS (
+      SELECT "ballotId" AS bid,
+             '[' || string_agg(
+               '{"answer":"' || "answer" || '","neighbor":"' || "neighborEntryId" || '","slot":"' || "slot" || '"}',
+               ',' ORDER BY "slot", "neighborEntryId"
+             ) || ']' AS pairjson
+      FROM "BallotPairAnswer"
+      WHERE "answer" IN ('neighbor', 'incoming')
+        AND "slot" IN ('above', 'below')
+        AND "neighborEntryId" ~ '^[A-Za-z0-9_-]+$'
+      GROUP BY "ballotId"
+    ),
+    items AS (
+      SELECT b."place" AS place, b."entryId" AS entry,
+             '{"college":"' || b."college"::text || '","entry":"' || b."entryId" || '"'
+             || CASE WHEN pr.pairjson IS NOT NULL THEN ',"pairs":' || pr.pairjson ELSE '' END
+             || ',"place":' || b."place"::text || '}' AS item
+      FROM "Ballot" b
+      JOIN "Entry" e ON e."id" = b."entryId"
+      LEFT JOIN pairrows pr ON pr.bid = b."id"
       WHERE b."userId" = ${input.userId} AND b."status" = 'SEALED' AND b."place" IS NOT NULL
         AND b."isoYear" = ${round.isoYear} AND b."isoWeek" = ${round.isoWeek}
         AND e."themeId" = ${round.themeId} AND e."category"::text = ${round.category} AND e."sex"::text = ${round.sex}
     ),
     ballot AS (
-      SELECT '{"items":[' || coalesce(string_agg('{"college":"' || college || '","entry":"' || entry || '","place":' || place::text || '}', ',' ORDER BY place, entry), '')
+      SELECT '{"items":[' || coalesce(string_agg(item, ',' ORDER BY place, entry), '')
              || '],"round":' || ${roundJson}::text || '}' AS text,
              count(*)::int AS n
       FROM items

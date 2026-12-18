@@ -86,11 +86,124 @@ export function deskPhase(
 
 export function compareSlotLabel(place: number, stackLength: number, locale: Locale): string {
   if (stackLength === 0) return locale === "pt" ? "Colocar como nº 1" : "Place as #1";
-  if (place <= 1) return locale === "pt" ? "Comparar e confirmar · no topo" : "Compare and confirm · at the top";
-  if (place > stackLength) return locale === "pt" ? "Comparar e confirmar · no fim" : "Compare and confirm · at the bottom";
+  if (place <= 1) return locale === "pt" ? "Comparar com a #1 →" : "Compare with #1 →";
+  if (place > stackLength) {
+    return locale === "pt" ? `Comparar com a #${stackLength} →` : `Compare with #${stackLength} →`;
+  }
   return locale === "pt"
-    ? `Comparar e confirmar · entre #${place - 1} e #${place}`
-    : `Compare and confirm · between #${place - 1} and #${place}`;
+    ? `Comparar com a #${place - 1} e a #${place} →`
+    : `Compare with #${place - 1} and #${place} →`;
+}
+
+export function pickPlaceLabel(locale: Locale): string {
+  return locale === "pt" ? "Escolha um lugar na sua lista" : "Pick a place in your list";
+}
+
+export function goesHereLabel(place: number, locale: Locale): string {
+  return locale === "pt" ? `A ONDA NOVA VAI AQUI · vira #${place}` : `NEW WAVE GOES HERE · becomes #${place}`;
+}
+
+export function placeHereHover(locale: Locale): string {
+  return locale === "pt" ? "+ colocar aqui" : "+ place here";
+}
+
+/** How long the "Placed Nth · Undo" notice stays on screen 1. */
+export const PLACED_TOAST_MS = 5000;
+
+export function placedToast(place: number, locale: Locale): string {
+  return locale === "pt" ? `Colocada em ${placeOrdinal(place, "pt")}` : `Placed ${placeOrdinal(place, "en")}`;
+}
+
+export type ContextChip = { label: string; tone: "dim" | "lit" | "new" };
+
+/** Up to two ranks above the slot, NEW, and up to two ranks below. The pair on screen is lit. */
+export function contextChips(stackLength: number, place: number, litRank: number | null, locale: Locale): ContextChip[] {
+  const chips: ContextChip[] = [];
+  if (place - 2 >= 1) chips.push({ label: `#${place - 2}`, tone: place - 2 === litRank ? "lit" : "dim" });
+  if (place - 1 >= 1) chips.push({ label: `#${place - 1}`, tone: place - 1 === litRank ? "lit" : "dim" });
+  chips.push({ label: locale === "pt" ? "NOVA" : "NEW", tone: "new" });
+  if (place <= stackLength) chips.push({ label: `#${place}`, tone: place === litRank ? "lit" : "dim" });
+  if (place + 1 <= stackLength) chips.push({ label: `#${place + 1}`, tone: place + 1 === litRank ? "lit" : "dim" });
+  return chips;
+}
+
+export function confirmTitle(place: number, locale: Locale): string {
+  return locale === "pt" ? `A onda nova vai para o ${placeOrdinal(place, "pt")}` : `The new wave goes ${placeOrdinal(place, "en")}`;
+}
+
+export function confirmSummary(place: number, stackLength: number, locale: Locale): string {
+  const hasAbove = place > 1;
+  const hasBelow = place <= stackLength;
+  if (locale === "pt") {
+    if (hasAbove && hasBelow) return `Pior que a #${place - 1}, melhor que a #${place} — suas respostas batem com a sua escolha.`;
+    if (hasAbove) return `Pior que a #${place - 1} — suas respostas batem com a sua escolha.`;
+    return `Melhor que a #${place} — suas respostas batem com a sua escolha.`;
+  }
+  if (hasAbove && hasBelow) return `Worse than #${place - 1}, better than #${place} — your answers match your pick.`;
+  if (hasAbove) return `Worse than #${place - 1} — your answers match your pick.`;
+  return `Better than #${place} — your answers match your pick.`;
+}
+
+export function frameCaption(kind: "above" | "new" | "below", place: number, locale: Locale): string {
+  if (kind === "new") {
+    return locale === "pt" ? `Onda nova · ${placeOrdinal(place, "pt")}` : `New wave · ${placeOrdinal(place, "en")}`;
+  }
+  if (kind === "above") {
+    const rank = place - 1;
+    return locale === "pt" ? `#${rank} · continua em ${placeOrdinal(rank, "pt")}` : `#${rank} · stays ${placeOrdinal(rank, "en")}`;
+  }
+  return locale === "pt" ? `#${place} · vira ${placeOrdinal(place + 1, "pt")}` : `#${place} · becomes ${placeOrdinal(place + 1, "en")}`;
+}
+
+export function watchMark(done: boolean, locale: Locale): string {
+  if (done) return locale === "pt" ? "✓ assistida" : "✓ watched";
+  return locale === "pt" ? "assistindo…" : "watching…";
+}
+
+export function answerLabel(side: "neighbor" | "incoming", rank: number, ready: boolean, locale: Locale): string {
+  if (!ready) return locale === "pt" ? "Assista às duas para responder" : "Watch both to answer";
+  if (side === "neighbor") return locale === "pt" ? `#${rank} é melhor` : `#${rank} is better`;
+  return locale === "pt" ? "A onda nova é melhor" : "The new wave is better";
+}
+
+export function compareHeading(slot: "above" | "below" | "new", rank: number, locale: Locale): string {
+  if (slot === "new") return locale === "pt" ? "Onda nova" : "New wave";
+  if (slot === "above") return locale === "pt" ? `#${rank} · a onda de cima` : `#${rank} · the wave above`;
+  return locale === "pt" ? `#${rank} · a onda de baixo` : `#${rank} · the wave below`;
+}
+
+export function compareStep(pair: number, total: number, category: string, locale: Locale): string {
+  return locale === "pt" ? `Comparar ${pair} de ${total} · ${category}` : `Compare ${pair} of ${total} · ${category}`;
+}
+
+export function confirmStep(category: string, locale: Locale): string {
+  return locale === "pt" ? `Sua escolha · ${category}` : `Your pick · ${category}`;
+}
+
+export function listCountLabel(count: number, locale: Locale): string {
+  if (locale === "pt") return count === 1 ? "1 onda · role" : `${count} ondas · role`;
+  return count === 1 ? "1 wave · scroll" : `${count} waves · scroll`;
+}
+
+export function dutyLine(toward: number, locale: Locale): string {
+  const n = Math.max(0, Math.min(3, Math.floor(toward)));
+  return locale === "pt" ? `${n} de 3 para o próximo envio` : `${n} of 3 for your next entry`;
+}
+
+/**
+ * ← prefers the neighbor, → prefers the new wave, and only once both clips of this pair
+ * have played to the end. Escape leaves fullscreen and does not answer.
+ */
+export function compareKeyAction(
+  key: string,
+  ready: boolean,
+  fullscreen: boolean,
+): "neighbor" | "incoming" | "exit" | null {
+  if (key === "Escape" && fullscreen) return "exit";
+  if (!ready) return null;
+  if (key === "ArrowLeft") return "neighbor";
+  if (key === "ArrowRight") return "incoming";
+  return null;
 }
 
 export function disagreeCopy(

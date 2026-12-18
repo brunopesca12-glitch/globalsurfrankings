@@ -1,25 +1,34 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { placeWaveState } from "@/app/actions/ballot";
 import { skipConflict, undoDesktop } from "@/app/actions/desktop";
+import { JudgeClip } from "@/components/desktop/JudgeClip";
+import { WaveClip } from "@/components/WaveClip";
 import {
   CREDIT_MODAL_EN,
   CREDIT_MODAL_PT,
   EMPTY_QUEUE_EN,
   EMPTY_QUEUE_PT,
+  PLACED_TOAST_MS,
   SUBMIT_UNLOCK_EN,
   SUBMIT_UNLOCK_PT,
   compareSlotLabel,
-  placeOrdinal,
+  dutyLine,
+  goesHereLabel,
+  listCountLabel,
+  pickPlaceLabel,
+  placeHereHover,
+  placedToast,
   type Locale,
 } from "@/lib/desktop-ux";
 import { PLACE_IDLE, type PlaceState } from "@/lib/place-confirm";
+import { clock } from "@/lib/clip-play";
 import { keepPtPath } from "@/lib/locale-path";
-import { WaveClip } from "@/components/WaveClip";
+import "./judge-v3.css";
 
-export type QueueTile = { rank: number; entryId: string; src: string };
+export type QueueTile = { rank: number; entryId: string; src: string; poster?: string };
 
 export function JudgeQueue({
   locale,
@@ -27,6 +36,7 @@ export function JudgeQueue({
   category = "",
   ballotId = "",
   incomingSrc = "",
+  incomingPoster,
   tiles = [],
   toward = 0,
   credits = 0,
@@ -34,12 +44,15 @@ export function JudgeQueue({
   undoId = "",
   earned = false,
   intent = false,
+  initialSlot = null,
+  initialWatched = false,
 }: {
   locale: Locale;
   mode: "list" | "empty";
   category?: string;
   ballotId?: string;
   incomingSrc?: string;
+  incomingPoster?: string;
   tiles?: QueueTile[];
   toward?: number;
   credits?: number;
@@ -47,82 +60,84 @@ export function JudgeQueue({
   undoId?: string;
   earned?: boolean;
   intent?: boolean;
+  /** Tests and screenshots. The live desk starts with no place picked. */
+  initialSlot?: number | null;
+  initialWatched?: boolean;
 }) {
   const empty = locale === "pt" ? EMPTY_QUEUE_PT : EMPTY_QUEUE_EN;
   const modal = locale === "pt" ? CREDIT_MODAL_PT : CREDIT_MODAL_EN;
-  const [slot, setSlot] = useState<number | null>(tiles.length === 0 ? 1 : null);
-  const [watchedOnce, setWatchedOnce] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
   const emptyList = tiles.length === 0;
+  const [slot, setSlot] = useState<number | null>(initialSlot ?? (emptyList ? 1 : null));
+  const [watchedOnce, setWatchedOnce] = useState(initialWatched);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [heroDur, setHeroDur] = useState(0);
+  const [toastOn, setToastOn] = useState(justPlaced != null);
   const href = keepPtPath(`/judge/confirm?ballot=${encodeURIComponent(ballotId)}&place=${slot ?? ""}`, locale);
+  const filled = Math.max(0, Math.min(3, toward));
+
+  useEffect(() => {
+    if (justPlaced == null) return;
+    const id = window.setTimeout(() => setToastOn(false), PLACED_TOAST_MS);
+    return () => window.clearTimeout(id);
+  }, [justPlaced]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6" data-testid="judge-queue">
-      {intent ? (
-        <p className="mb-4 border border-[#d9dde0] bg-[#f7f8f4] px-4 py-3 text-sm" data-testid="submit-intent">
-          {locale === "pt" ? SUBMIT_UNLOCK_PT : SUBMIT_UNLOCK_EN}
-        </p>
-      ) : null}
-      {justPlaced != null ? (
-        <p className="mb-4 flex items-center justify-between gap-3 bg-[#0b0d0e] px-4 py-3 text-white" data-testid="placed-toast" role="status">
-          <span>✓ {locale === "pt" ? `Colocada em ${placeOrdinal(justPlaced, "pt")}` : `Placed ${placeOrdinal(justPlaced, "en")}`}</span>
-          {undoId ? (
-            <form action={undoDesktop}>
-              <input type="hidden" name="ballotId" value={undoId} />
-              <button type="submit" className="underline">
-                {locale === "pt" ? "Desfazer" : "Undo"}
-              </button>
-            </form>
-          ) : null}
-        </p>
-      ) : null}
+    <div className="j3-desk" data-testid="judge-queue" data-screen="1">
       {earned ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" data-testid="credit-modal">
-          <div className="w-full max-w-md bg-white p-6">
-            <h2 className="font-serif text-4xl">{modal.title}</h2>
+        <div className="j3-modal" data-testid="credit-modal">
+          <div className="card">
+            <h2>{modal.title}</h2>
             <p className="mt-4 text-lg">{modal.body}</p>
             <p className="mt-2 text-sm text-[#59636a]">
               {locale === "pt" ? `Enviar sua onda · ${credits} ${credits === 1 ? "envio" : "envios"}` : `Submit your wave · ${credits} ${credits === 1 ? "entry" : "entries"}`}
             </p>
-            <Link href={keepPtPath("/enter", locale)} className="mt-6 flex min-h-12 items-center justify-center bg-[#c8ff3d] font-bold">
+            <Link href={keepPtPath("/enter", locale)} className="j3-lime">
               {modal.primary}
             </Link>
-            <Link href={keepPtPath("/judge", locale)} className="mt-3 flex min-h-12 items-center justify-center border">
+            <Link href={keepPtPath("/judge", locale)} style={{ border: "1px solid #cdd2d5" }}>
               {modal.secondary}
             </Link>
           </div>
         </div>
       ) : null}
       {mode === "empty" ? (
-        <div className="mx-auto max-w-xl py-16" data-testid="judge-empty">
-          <h1 className="font-serif text-5xl">{empty.title}</h1>
-          <p className="mt-4 text-lg text-[#59636a]">{empty.body}</p>
-          <Link href={keepPtPath("/enter", locale)} className="mt-8 inline-flex min-h-12 items-center bg-[#c8ff3d] px-5 font-bold">
+        <div className="j3-empty" data-testid="judge-empty">
+          <h1>{empty.title}</h1>
+          <p>{empty.body}</p>
+          <Link href={keepPtPath("/enter", locale)} className="j3-btn j3-lime j3-go">
             {empty.primary}
           </Link>
-          <p className="mt-4">
-            <Link href={keepPtPath("/ranking", locale)} className="underline">
-              {empty.rankings}
-            </Link>
+          <p>
+            <Link href={keepPtPath("/ranking", locale)}>{empty.rankings}</Link>
           </p>
         </div>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-wide text-[#59636a]" data-testid="judge-info">
-            <span>{category}</span>
-            <span>
-              {toward} {locale === "pt" ? "de 3 para o próximo envio" : "of 3 for your next entry"}
+          <div className="j3-sub" data-testid="judge-info">
+            <span className="j3-chip">{category}</span>
+            <span className="j3-seg">
+              <i className={filled >= 1 ? "on" : ""} />
+              <i className={filled >= 2 ? "on" : ""} />
+              <i className={filled >= 3 ? "on" : ""} />
+              &nbsp; {dutyLine(toward, locale)}
             </span>
-            <span>{locale === "pt" ? "Julgar até dom 23:59 (UTC−03)" : "Judge by Sun 23:59 (UTC−03)"}</span>
-            <button type="button" className="underline" onClick={() => setReportOpen((open) => !open)} data-testid="judge-report">
+            <span className="j3-sp" />
+            <span className="j3-muted">{locale === "pt" ? "Julgar até dom 23:59 (UTC−03)" : "Judge by Sun 23:59 (UTC−03)"}</span>
+            <button type="button" className="j3-flag" onClick={() => setReportOpen((open) => !open)} data-testid="judge-report">
               {locale === "pt" ? "⚑ Denunciar esta onda" : "⚑ Report this wave"}
             </button>
           </div>
+          {intent ? (
+            <p className="j3-intent" data-testid="submit-intent">
+              {locale === "pt" ? SUBMIT_UNLOCK_PT : SUBMIT_UNLOCK_EN}
+            </p>
+          ) : null}
           {reportOpen ? (
-            <div className="mb-4 max-w-md border border-[#d9dde0] bg-white p-4 text-sm" data-testid="judge-report-menu">
+            <div className="j3-report" data-testid="judge-report-menu">
               <form action={skipConflict}>
                 <input type="hidden" name="ballotId" value={ballotId} />
-                <button type="submit" className="min-h-11 text-left underline" data-testid="judge-conflict">
+                <button type="submit" data-testid="judge-conflict">
                   {locale === "pt" ? "Conheço esse surfista / conflito de interesse" : "I know this surfer / conflict of interest"}
                 </button>
               </form>
@@ -131,66 +146,169 @@ export function JudgeQueue({
               </p>
             </div>
           ) : null}
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="j3-grid">
             <div>
-              <WaveClip
+              <div className="j3-vidhead">
+                <span className="j3-lbl">
+                  {emptyList
+                    ? locale === "pt"
+                      ? "Onda nova"
+                      : "New wave"
+                    : locale === "pt"
+                      ? "Onda nova · toca em loop"
+                      : "New wave · plays on loop"}
+                </span>
+                <span className="j3-muted">{clock(heroDur)}</span>
+              </div>
+              <JudgeClip
                 key={incomingSrc}
                 src={incomingSrc}
                 autoPlay
-                muted
                 loop={!emptyList}
-                playsInline
-                className="aspect-video w-full bg-black object-contain"
-                data-testid="judge-incoming"
-                onEnded={() => {
+                className="j3-hero"
+                testId="judge-incoming"
+                poster={incomingPoster}
+                onDuration={setHeroDur}
+                onWatched={() => {
                   if (emptyList) setWatchedOnce(true);
                 }}
               />
-              {emptyList ? (
-                <PlaceFirst locale={locale} ballotId={ballotId} ready={watchedOnce} earned={toward === 2} />
-              ) : slot != null ? (
-                <Link href={href} className="mt-4 flex min-h-12 items-center justify-center bg-[#c8ff3d] px-4 font-bold" data-testid="compare-confirm">
-                  {compareSlotLabel(slot, tiles.length, locale)}
-                </Link>
-              ) : (
-                <p className="mt-4 text-sm text-[#59636a]">{locale === "pt" ? "Escolha um lugar na lista." : "Choose a place in the list."}</p>
-              )}
-            </div>
-            {emptyList ? null : (
-            <ol className="space-y-2" data-testid="judge-list">
-              <SlotButton locale={locale} place={1} active={slot === 1} onPick={() => setSlot(1)} />
-              {tiles.map((tile) => (
-                <li key={tile.entryId}>
-                  <div
-                    className={`flex items-center gap-3 border p-2 ${justPlaced === tile.rank ? "border-[#c8ff3d] bg-[#f3ffd4]" : "border-[#d9dde0]"}`}
-                    data-just-placed={justPlaced === tile.rank ? "true" : undefined}
-                  >
-                    <WaveClip src={tile.src} muted playsInline manual className="h-16 w-28 object-cover" />
-                    <span className="text-sm font-semibold">#{tile.rank}</span>
-                    {justPlaced === tile.rank ? <span className="text-xs uppercase">{locale === "pt" ? "acabou de colocar" : "just placed"}</span> : null}
+              <div className="j3-pickrow">
+                <div style={{ flex: 1 }}>
+                  <div className="j3-ask">{locale === "pt" ? "Onde ela entra?" : "Where does it go?"}</div>
+                  <div className="j3-asksub">
+                    {emptyList
+                      ? watchedOnce
+                        ? locale === "pt"
+                          ? "Esta onda entra como nº 1."
+                          : "This wave becomes #1."
+                        : locale === "pt"
+                          ? "Assista à primeira onda inteira uma vez."
+                          : "Watch the first wave in full once."
+                      : locale === "pt"
+                        ? "Ondas melhores em cima. Escolha um lugar na sua lista →"
+                        : "Better waves on top. Pick a place in your list →"}
                   </div>
-                  <SlotButton locale={locale} place={tile.rank + 1} active={slot === tile.rank + 1} onPick={() => setSlot(tile.rank + 1)} />
-                </li>
-              ))}
-            </ol>
-            )}
+                </div>
+                {emptyList ? (
+                  <PlaceFirst locale={locale} ballotId={ballotId} ready={watchedOnce} earned={toward === 2} />
+                ) : slot != null ? (
+                  <Link href={href} className="j3-btn j3-lime j3-go" data-testid="compare-confirm">
+                    {compareSlotLabel(slot, tiles.length, locale)}
+                  </Link>
+                ) : (
+                  <button type="button" className="j3-btn j3-go" disabled data-testid="compare-confirm">
+                    {pickPlaceLabel(locale)}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="j3-panel">
+              <div className="j3-panelhead">
+                <b>{locale === "pt" ? "Sua lista" : "Your list"}</b>
+                <span className="j3-muted">{listCountLabel(tiles.length, locale)}</span>
+              </div>
+              <div className="j3-better">{locale === "pt" ? "▲ MELHOR" : "▲ BETTER"}</div>
+              <div className="j3-scroll" data-testid="judge-list">
+                {emptyList ? null : (
+                  <>
+                    <Gap locale={locale} place={1} active={slot === 1} onPick={() => setSlot(1)} />
+                    {tiles.map((tile) => (
+                      <div key={tile.entryId}>
+                        <Row
+                          tile={tile}
+                          locale={locale}
+                          playing={playing === tile.entryId}
+                          onToggle={() => setPlaying((current) => (current === tile.entryId ? null : tile.entryId))}
+                        />
+                        <Gap locale={locale} place={tile.rank + 1} active={slot === tile.rank + 1} onPick={() => setSlot(tile.rank + 1)} />
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+              <div className="j3-fade" />
+            </div>
           </div>
+          {toastOn && justPlaced != null ? (
+            <p className="j3-toast" data-testid="placed-toast" role="status">
+              <span>{placedToast(justPlaced, locale)}</span>
+              <span aria-hidden="true">·</span>
+              {undoId ? (
+                <form action={undoDesktop}>
+                  <input type="hidden" name="ballotId" value={undoId} />
+                  <button type="submit">{locale === "pt" ? "Desfazer" : "Undo"}</button>
+                </form>
+              ) : null}
+            </p>
+          ) : null}
         </>
       )}
     </div>
   );
 }
 
-function SlotButton({ locale, place, active, onPick }: { locale: Locale; place: number; active: boolean; onPick: () => void }) {
+function Gap({ locale, place, active, onPick }: { locale: Locale; place: number; active: boolean; onPick: () => void }) {
+  if (active) {
+    return (
+      <div className="j3-inswrap" data-testid="list-insert" data-place={place}>
+        <div className="j3-ins">{goesHereLabel(place, locale)}</div>
+      </div>
+    );
+  }
   return (
     <button
       type="button"
-      onClick={onPick}
+      className="j3-gap"
       data-testid={`place-slot-${place}`}
-      className={`my-1 min-h-10 w-full text-sm ${active ? "bg-[#c8ff3d] font-bold" : "bg-[#f4f5f2]"}`}
+      aria-label={locale === "pt" ? `Colocar a onda nova aqui, vira #${place}` : `Place the new wave here, becomes #${place}`}
+      onClick={onPick}
     >
-      {locale === "pt" ? `+ Colocar aqui · #${place}` : `+ Place here · #${place}`}
+      <span>{placeHereHover(locale)}</span>
     </button>
+  );
+}
+
+function Row({
+  tile,
+  locale,
+  playing,
+  onToggle,
+}: {
+  tile: QueueTile;
+  locale: Locale;
+  playing: boolean;
+  onToggle: () => void;
+}) {
+  const [dur, setDur] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const node = videoRef.current;
+    if (!node) return;
+    if (playing) node.play()?.catch(() => undefined);
+    else node.pause();
+  }, [playing]);
+  return (
+    <div className="j3-row">
+      <span className="j3-n">#{tile.rank}</span>
+      <button type="button" className="j3-th" onClick={onToggle} aria-label={locale === "pt" ? `Tocar a #${tile.rank}` : `Play #${tile.rank}`}>
+        <WaveClip
+          videoRef={videoRef}
+          src={tile.src}
+          manual
+          loop
+          playsInline
+          preload="metadata"
+          poster={tile.poster}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ transform: "none" }}
+          onLoadedMetadata={(event) => setDur(event.currentTarget.duration)}
+        />
+        <span className="j3-badge">▶</span>
+      </button>
+      <span className="j3-dur">{clock(dur)}</span>
+      <span className="j3-pl">{locale === "pt" ? "▶ ver" : "▶ preview"}</span>
+    </div>
   );
 }
 
@@ -203,17 +321,14 @@ function PlaceFirst({ locale, ballotId, ready, earned }: { locale: Locale; ballo
     if (state.status === "sealed" || state.status === "signin") window.location.assign(state.href);
   }, [state]);
   return (
-    <form action={action} className="mt-4">
+    <form action={action}>
       <input type="hidden" name="ballotId" value={ballotId} />
       <input type="hidden" name="place" value="1" />
       <input type="hidden" name="desk" value="desktop" />
       {earned ? <input type="hidden" name="earned" value="1" /> : null}
-      <button type="submit" className="min-h-12 w-full bg-[#c8ff3d] font-bold disabled:opacity-40" disabled={!ready || pending} data-testid="place-first">
+      <button type="submit" className={`j3-btn j3-go ${ready ? "j3-lime" : ""}`} disabled={!ready || pending} data-testid="place-first">
         {locale === "pt" ? "Colocar como nº 1" : "Place as #1"}
       </button>
-      {!ready ? (
-        <p className="mt-2 text-sm text-[#59636a]">{locale === "pt" ? "Assista à primeira onda inteira uma vez." : "Watch the first wave in full once."}</p>
-      ) : null}
     </form>
   );
 }

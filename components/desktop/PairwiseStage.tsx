@@ -1,23 +1,35 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { placeWaveState } from "@/app/actions/ballot";
+import { JudgeClip } from "@/components/desktop/JudgeClip";
+import { WaveClip } from "@/components/WaveClip";
 import {
+  answerLabel,
+  compareHeading,
+  compareKeyAction,
+  compareStep,
   confirmPlaceLabel,
+  confirmStep,
+  confirmSummary,
+  confirmTitle,
+  contextChips,
   deskPhase,
   disagreeCopy,
-  placeOrdinal,
+  frameCaption,
+  watchMark,
   type Answer,
   type Locale,
 } from "@/lib/desktop-ux";
 import { PLACE_IDLE, type PlaceState } from "@/lib/place-confirm";
-import { WaveClip } from "@/components/WaveClip";
+import { pairsField } from "@/lib/pair-answers";
+import "./judge-v3.css";
 
-type Clip = { id: string; src: string };
+type Clip = { id: string; src: string; poster?: string };
 
 /**
- * Full-screen pair comparison. Both waves of a pair play to the end before a choice.
- * Pair 2 watches the new wave again. Answers already given are reused. No round cap.
+ * Screens 2–4. Both clips of a pair play together. Each one, including the new wave,
+ * has to reach the end inside this pair before the answers light up. No round cap.
  * Videos are never mirrored.
  */
 export function PairwiseStage({
@@ -31,6 +43,8 @@ export function PairwiseStage({
   backHref,
   onBack,
   onPracticeDone,
+  initialAnswers,
+  initialWatched,
 }: {
   locale: Locale;
   category: string;
@@ -42,43 +56,47 @@ export function PairwiseStage({
   backHref?: string;
   onBack?: () => void;
   onPracticeDone?: (place: number) => void;
+  initialAnswers?: Record<string, Answer>;
+  initialWatched?: { neighbor: boolean; incoming: boolean };
 }) {
   const goBack = onBack ?? (() => {
     if (backHref) window.location.assign(backHref);
   });
   const [place, setPlace] = useState(initialPlace);
-  const [answers, setAnswers] = useState<Record<string, Answer>>({});
-  const [showing, setShowing] = useState<"neighbor" | "incoming">("neighbor");
-  const [watched, setWatched] = useState({ neighbor: false, incoming: false });
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [answers, setAnswers] = useState<Record<string, Answer>>(initialAnswers ?? {});
+  const [watched, setWatched] = useState(initialWatched ?? { neighbor: false, incoming: false });
   const phase = deskPhase(stack, place, answers);
   const pairKey = phase?.kind === "watch" ? `${phase.neighborId}:${phase.pair}` : "";
+  const ready = watched.neighbor && watched.incoming;
 
   useEffect(() => {
     setWatched({ neighbor: false, incoming: false });
-    setShowing("neighbor");
   }, [pairKey]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "ArrowLeft") setShowing("neighbor");
-      if (event.key === "ArrowRight") setShowing("incoming");
-      if (event.key === " ") {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const fullscreen = typeof document !== "undefined" && document.fullscreenElement != null;
+      const action = compareKeyAction(event.key, ready, fullscreen);
+      if (action === "exit") {
+        document.exitFullscreen()?.catch(() => undefined);
+        return;
+      }
+      if (!phase || phase.kind !== "watch") return;
+      if (action === "neighbor" || action === "incoming") {
         event.preventDefault();
-        const node = videoRef.current;
-        if (!node) return;
-        node.currentTime = 0;
-        node.play()?.catch(() => undefined);
+        setAnswers((current) => ({ ...current, [phase.neighborId]: action }));
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [phase, ready]);
 
   if (!phase) {
     return (
-        <Shell locale={locale} category={category} step="" onBack={goBack}>
-        <p className="text-lg">{locale === "pt" ? "Essa posição não existe." : "That place is not on the list."}</p>
+      <Shell locale={locale} category={category} step="" dots={0} dotTotal={0} onBack={goBack}>
+        <p className="j3-foot">{locale === "pt" ? "Essa posição não existe." : "That place is not on the list."}</p>
       </Shell>
     );
   }
@@ -86,18 +104,14 @@ export function PairwiseStage({
   if (phase.kind === "disagree") {
     const copy = disagreeCopy(phase, locale);
     return (
-        <Shell locale={locale} category={category} step="" onBack={goBack}>
-        <div className="mx-auto max-w-xl px-6 py-16" data-testid="pairwise-disagree">
-          <h1 className="font-serif text-4xl leading-tight">{copy.title}</h1>
-          <p className="mt-6 text-lg text-white/80">{copy.body}</p>
-          <button
-            type="button"
-            className="mt-10 min-h-12 w-full bg-[#c8ff3d] px-5 font-bold text-[#0b0d0e]"
-            onClick={() => setPlace(phase.implied)}
-          >
+      <Shell locale={locale} category={category} step={confirmStep(category, locale)} dots={0} dotTotal={0} onBack={goBack} screen="disagree">
+        <div className="j3-disagree" data-testid="pairwise-disagree">
+          <h1>{copy.title}</h1>
+          <p>{copy.body}</p>
+          <button type="button" className="j3-btn j3-lime j3-go" onClick={() => setPlace(phase.implied)}>
             {copy.move}
           </button>
-          <button type="button" className="mt-4 min-h-12 w-full text-white/80" onClick={goBack}>
+          <button type="button" className="j3-back" onClick={goBack}>
             {copy.back}
           </button>
         </div>
@@ -108,47 +122,33 @@ export function PairwiseStage({
   if (phase.kind === "confirm") {
     const above = place > 1 ? stack[place - 2] : null;
     const below = place <= stack.length ? stack[place - 1] : null;
-    const frames = [
-      above ? { src: above.src, label: `#${place - 1} · ${locale === "pt" ? "melhor" : "better"}`, highlight: false } : null,
-      {
-        src: incoming.src,
-        label: `${locale === "pt" ? "Onda nova" : "New wave"} · ${placeOrdinal(place, locale)}`,
-        highlight: true,
-      },
-      below
-        ? {
-            src: below.src,
-            label: `#${place} · ${locale === "pt" ? "pior" : "worse"} → ${locale === "pt" ? "vira" : "becomes"} #${place + 1}`,
-            highlight: false,
-          }
-        : null,
-    ].filter((frame): frame is { src: string; label: string; highlight: boolean } => frame != null);
     return (
-      <Shell locale={locale} category={category} step={locale === "pt" ? "Pronto" : "Done"} onBack={goBack}>
-        <div className="mx-auto max-w-4xl px-6 py-10" data-testid="pairwise-confirm">
-          <div className="grid gap-4 md:grid-cols-3">
-            {frames.map((frame) => (
-              <figure key={frame.label} className={frame.highlight ? "ring-4 ring-[#c8ff3d]" : ""}>
-                <WaveClip src={frame.src} muted playsInline manual loop={false} className="aspect-video w-full object-cover" />
-                <figcaption className="mt-2 text-sm">{frame.label}</figcaption>
-              </figure>
-            ))}
+      <Shell locale={locale} category={category} step={confirmStep(category, locale)} dots={2} dotTotal={2} doneLabel={locale === "pt" ? "Pronto" : "Done"} onBack={goBack} screen="4">
+        <div className="j3-confirm" data-testid="pairwise-confirm">
+          <div className="j3-title">{confirmTitle(place, locale)}</div>
+          <div className="j3-sum">{confirmSummary(place, stack.length, locale)}</div>
+          <div className="j3-frames">
+            {above ? <Still src={above.src} poster={above.poster} size="side" caption={frameCaption("above", place, locale)} /> : <span />}
+            <Still src={incoming.src} poster={incoming.poster} size="midv" caption={frameCaption("new", place, locale)} />
+            {below ? <Still src={below.src} poster={below.poster} size="side" caption={frameCaption("below", place, locale)} /> : <span />}
           </div>
           {onPracticeDone ? (
-            <button
-              type="button"
-              className="mt-8 min-h-12 bg-[#c8ff3d] px-6 font-bold text-[#0b0d0e]"
-              onClick={() => onPracticeDone(place)}
-            >
+            <button type="button" className="j3-btn j3-lime j3-confirmbtn" onClick={() => onPracticeDone(place)}>
               {confirmPlaceLabel(place, locale)}
             </button>
           ) : (
-            <ConfirmForm locale={locale} ballotId={ballotId ?? ""} place={place} earned={earned === true} label={confirmPlaceLabel(place, locale)} />
+            <ConfirmForm
+              locale={locale}
+              ballotId={ballotId ?? ""}
+              place={place}
+              earned={earned === true}
+              label={confirmPlaceLabel(place, locale)}
+              pairs={pairsField(stack, place, answers)}
+            />
           )}
-          <div className="mt-4 flex gap-6 text-sm">
+          <div className="j3-again">
             <button
               type="button"
-              className="underline"
               onClick={() => {
                 const next = { ...answers };
                 if (above) delete next[above.id];
@@ -158,7 +158,8 @@ export function PairwiseStage({
             >
               {locale === "pt" ? "Comparar de novo" : "Compare again"}
             </button>
-            <button type="button" className="underline" onClick={goBack}>
+            <span> · </span>
+            <button type="button" onClick={goBack}>
               {locale === "pt" ? "Mudar minha escolha" : "Change my pick"}
             </button>
           </div>
@@ -168,95 +169,158 @@ export function PairwiseStage({
   }
 
   const neighbor = stack.find((clip) => clip.id === phase.neighborId);
-  const src = showing === "incoming" ? incoming.src : neighbor?.src ?? incoming.src;
-  const ready = watched.neighbor && watched.incoming;
-  const step = `${phase.pair} / ${phase.total}`;
+  const screen = phase.pair === 1 ? "2" : "3";
+  const chips = contextChips(stack.length, place, phase.neighborRank, locale);
   return (
-    <Shell locale={locale} category={category} step={step} onBack={goBack}>
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6" data-testid="pairwise-watch">
-        <WaveClip
-          key={`${pairKey}:${showing}`}
-          videoRef={videoRef}
-          src={src}
-          autoPlay
-          muted
-          loop={false}
-          playsInline
-          className="max-h-[70vh] w-full bg-black object-contain"
-          data-testid="pairwise-video"
-          onEnded={() => setWatched((current) => ({ ...current, [showing]: true }))}
-        />
-        <div className="flex gap-3">
+    <Shell
+      locale={locale}
+      category={category}
+      step={compareStep(phase.pair, phase.total, category, locale)}
+      dots={phase.pair}
+      dotTotal={phase.total}
+      onBack={goBack}
+      screen={screen}
+      chips={chips}
+    >
+      <div className="j3-pair" data-testid="pairwise-watch" data-pair={phase.pair}>
+        <div>
+          <div className="j3-h">
+            <b>{compareHeading(phase.slot, phase.neighborRank, locale)}</b>
+            <span className={watched.neighbor ? "j3-ok" : "j3-wait"}>{watchMark(watched.neighbor, locale)}</span>
+          </div>
+          <JudgeClip
+            key={`${pairKey}:neighbor`}
+            src={neighbor?.src ?? ""}
+            autoPlay
+            loop
+            fullscreen
+            testId="compare-neighbor"
+            poster={neighbor?.poster}
+            onWatched={() => setWatched((current) => ({ ...current, neighbor: true }))}
+          />
           <button
             type="button"
-            className={`min-h-12 flex-1 border px-3 ${showing === "neighbor" ? "border-[#c8ff3d]" : "border-white/20"}`}
-            onClick={() => setShowing("neighbor")}
+            className={`j3-ans ${ready ? "on" : "off"}`}
+            disabled={!ready}
+            data-testid="pairwise-neighbor-better"
+            onClick={() => setAnswers((current) => ({ ...current, [phase.neighborId]: "neighbor" }))}
           >
-            {watched.neighbor ? "✓ " : ""}
-            {locale === "pt" ? `← #${phase.neighborRank} · a onda ao lado` : `← #${phase.neighborRank} · the wave ${phase.slot === "above" ? "above" : "below"}`}
-          </button>
-          <button
-            type="button"
-            className={`min-h-12 flex-1 border px-3 ${showing === "incoming" ? "border-[#c8ff3d]" : "border-white/20"}`}
-            onClick={() => setShowing("incoming")}
-          >
-            {watched.incoming ? "✓ " : ""}
-            {locale === "pt" ? "Onda nova →" : "New wave →"}
+            {answerLabel("neighbor", phase.neighborRank, ready, locale)}
           </button>
         </div>
-        {ready ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            <button
-              type="button"
-              className="min-h-14 border border-white/30 px-4 font-semibold"
-              data-testid="pairwise-neighbor-better"
-              onClick={() => setAnswers((current) => ({ ...current, [phase.neighborId]: "neighbor" }))}
-            >
-              {`#${phase.neighborRank} ${locale === "pt" ? "é melhor" : "is better"}`}
-            </button>
-            <button
-              type="button"
-              className="min-h-14 bg-[#c8ff3d] px-4 font-bold text-[#0b0d0e]"
-              data-testid="pairwise-incoming-better"
-              onClick={() => setAnswers((current) => ({ ...current, [phase.neighborId]: "incoming" }))}
-            >
-              {locale === "pt" ? "A onda nova é melhor" : "The new wave is better"}
-            </button>
+        <div>
+          <div className="j3-h">
+            <b className="nw">{compareHeading("new", 0, locale)}</b>
+            <span className={watched.incoming ? "j3-ok" : "j3-wait"}>{watchMark(watched.incoming, locale)}</span>
           </div>
+          <JudgeClip
+            key={`${pairKey}:incoming`}
+            src={incoming.src}
+            autoPlay
+            loop
+            fullscreen
+            className="j3-newedge"
+            testId="compare-incoming"
+            poster={incoming.poster}
+            onWatched={() => setWatched((current) => ({ ...current, incoming: true }))}
+          />
+          <button
+            type="button"
+            className={`j3-ans ${ready ? "on nw" : "off"}`}
+            disabled={!ready}
+            data-testid="pairwise-incoming-better"
+            onClick={() => setAnswers((current) => ({ ...current, [phase.neighborId]: "incoming" }))}
+          >
+            {answerLabel("incoming", phase.neighborRank, ready, locale)}
+          </button>
+        </div>
+      </div>
+      <div className="j3-foot">
+        {ready ? (
+          locale === "pt" ? (
+            <>
+              As duas tocam juntas, mudas, em loop · clique num vídeo para ver sozinho, em tela cheia · <span className="j3-kbd">←</span> <span className="j3-kbd">→</span> responde
+            </>
+          ) : (
+            <>
+              Both play together, muted, on loop · click a video to watch it alone, full screen · <span className="j3-kbd">←</span> <span className="j3-kbd">→</span> answer
+            </>
+          )
+        ) : locale === "pt" ? (
+          "As respostas acendem quando as duas ondas tocaram até o fim pelo menos uma vez"
         ) : (
-          <p className="min-h-14 text-center text-lg" data-testid="pairwise-locked">
-            {locale === "pt" ? "Assista às duas para responder" : "Watch both to answer"}
-          </p>
+          "The answers light up when both waves have played to the end at least once"
         )}
       </div>
     </Shell>
   );
 }
 
+function Still({ src, poster, size, caption }: { src: string; poster?: string; size: "side" | "midv"; caption: string }) {
+  return (
+    <figure className={size}>
+      <div className="j3-vid">
+        <WaveClip
+          src={src}
+          poster={poster}
+          manual
+          loop={false}
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ transform: "none" }}
+        />
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
 function Shell({
   locale,
-  category,
   step,
+  dots,
+  dotTotal,
+  doneLabel,
   onBack,
+  screen,
+  chips,
   children,
 }: {
   locale: Locale;
   category: string;
   step: string;
+  dots: number;
+  dotTotal: number;
+  doneLabel?: string;
   onBack: () => void;
+  screen?: string;
+  chips?: { label: string; tone: "dim" | "lit" | "new" }[];
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#0b0d0e] text-white" data-testid="pairwise-stage">
-      <header className="flex items-center justify-between gap-4 px-4 py-4 text-sm">
-        <button type="button" className="min-h-11" onClick={onBack}>
-          {locale === "pt" ? "← Voltar à minha lista" : "← Back to my list"}
+    <div className="j3-dark" data-testid="pairwise-stage" data-screen={screen}>
+      <div className="j3-top">
+        <button type="button" className="j3-back" onClick={onBack}>
+          {locale === "pt" ? "× Voltar à minha lista" : "× Back to my list"}
         </button>
-        <p className="text-center font-semibold tracking-wide">
-          {locale === "pt" ? "CONFIRME SUA ESCOLHA" : "CONFIRM YOUR PICK"} · {category}
-        </p>
-        <p className="min-w-12 text-right">{step}</p>
-      </header>
+        <span className="j3-mid">{step}</span>
+        <span className="j3-dots">
+          {Array.from({ length: dotTotal }, (_, index) => (
+            <i key={index} className={index < dots ? "on" : ""} />
+          ))}
+          {dotTotal > 0 ? <span>&nbsp; {doneLabel ?? `${Math.min(dots, dotTotal)} / ${dotTotal}`}</span> : null}
+        </span>
+      </div>
+      {chips && chips.length > 0 ? (
+        <div className="j3-ctx" data-testid="compare-context">
+          {chips.map((chip) => (
+            <span key={chip.label} className={chip.tone === "new" ? "nw" : chip.tone === "lit" ? "lit" : ""}>
+              {chip.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {children}
     </div>
   );
@@ -268,12 +332,14 @@ function ConfirmForm({
   place,
   earned,
   label,
+  pairs,
 }: {
   locale: Locale;
   ballotId: string;
   place: number;
   earned: boolean;
   label: string;
+  pairs: string;
 }) {
   const [state, action, pending] = useActionState(
     (previous: PlaceState, formData: FormData) => placeWaveState(previous, formData).catch((): PlaceState => ({ status: "error", code: "network" })),
@@ -283,16 +349,17 @@ function ConfirmForm({
     if (state.status === "sealed" || state.status === "signin") window.location.assign(state.href);
   }, [state]);
   return (
-    <form action={action} className="mt-8">
+    <form action={action}>
       <input type="hidden" name="ballotId" value={ballotId} />
       <input type="hidden" name="place" value={place} />
       <input type="hidden" name="desk" value="desktop" />
+      <input type="hidden" name="pairs" value={pairs} data-testid="pairs-field" />
       {earned ? <input type="hidden" name="earned" value="1" /> : null}
-      <button type="submit" className="min-h-12 bg-[#c8ff3d] px-6 font-bold text-[#0b0d0e]" disabled={pending}>
+      <button type="submit" className="j3-btn j3-lime j3-confirmbtn" disabled={pending}>
         {label}
       </button>
       {state.status === "error" ? (
-        <p className="mt-3 text-sm text-[#ffb4a8]" role="alert">
+        <p className="j3-foot" role="alert">
           {locale === "pt" ? "Esse lugar não foi salvo. Assista às duas ondas até o fim e tente de novo." : "That place was not saved. Watch both waves to the end and try again."}
         </p>
       ) : null}
