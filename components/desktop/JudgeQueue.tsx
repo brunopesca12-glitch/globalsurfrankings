@@ -37,6 +37,7 @@ export function JudgeQueue({
   ballotId = "",
   incomingSrc = "",
   incomingPoster,
+  incomingEntryId = "",
   tiles = [],
   toward = 0,
   credits = 0,
@@ -46,6 +47,7 @@ export function JudgeQueue({
   intent = false,
   initialSlot = null,
   initialWatched = false,
+  initialExpanded = null,
 }: {
   locale: Locale;
   mode: "list" | "empty";
@@ -53,6 +55,7 @@ export function JudgeQueue({
   ballotId?: string;
   incomingSrc?: string;
   incomingPoster?: string;
+  incomingEntryId?: string;
   tiles?: QueueTile[];
   toward?: number;
   credits?: number;
@@ -63,14 +66,17 @@ export function JudgeQueue({
   /** Tests and screenshots. The live desk starts with no place picked. */
   initialSlot?: number | null;
   initialWatched?: boolean;
+  /** Tests and screenshots. The live desk starts with every list preview collapsed. */
+  initialExpanded?: string | null;
 }) {
   const empty = locale === "pt" ? EMPTY_QUEUE_PT : EMPTY_QUEUE_EN;
   const modal = locale === "pt" ? CREDIT_MODAL_PT : CREDIT_MODAL_EN;
-  const emptyList = tiles.length === 0;
+  const list = incomingEntryId ? tiles.filter((tile) => tile.entryId !== incomingEntryId) : tiles;
+  const emptyList = list.length === 0;
   const [slot, setSlot] = useState<number | null>(initialSlot ?? (emptyList ? 1 : null));
   const [watchedOnce, setWatchedOnce] = useState(initialWatched);
   const [reportOpen, setReportOpen] = useState(false);
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<string | null>(initialExpanded);
   const [heroDur, setHeroDur] = useState(0);
   const [toastOn, setToastOn] = useState(justPlaced != null);
   const href = keepPtPath(`/judge/confirm?ballot=${encodeURIComponent(ballotId)}&place=${slot ?? ""}`, locale);
@@ -194,7 +200,7 @@ export function JudgeQueue({
                   <PlaceFirst locale={locale} ballotId={ballotId} ready={watchedOnce} earned={toward === 2} />
                 ) : slot != null ? (
                   <Link href={href} className="j3-btn j3-lime j3-go" data-testid="compare-confirm">
-                    {compareSlotLabel(slot, tiles.length, locale)}
+                    {compareSlotLabel(slot, list.length, locale)}
                   </Link>
                 ) : (
                   <button type="button" className="j3-btn j3-go" disabled data-testid="compare-confirm">
@@ -206,14 +212,20 @@ export function JudgeQueue({
             <div className="j3-panel">
               <div className="j3-panelhead">
                 <b>{locale === "pt" ? "Sua lista" : "Your list"}</b>
-                <span className="j3-muted">{listCountLabel(tiles.length, locale)}</span>
+                <span className="j3-muted">{listCountLabel(list.length, locale)}</span>
               </div>
               <div className="j3-better">{locale === "pt" ? "▲ MELHOR" : "▲ BETTER"}</div>
               <div className="j3-scroll" data-testid="judge-list">
                 {emptyList ? null : (
                   <>
-                    <Gap locale={locale} place={1} active={slot === 1} onPick={() => setSlot(1)} />
-                    {tiles.map((tile) => (
+                    <Gap
+                      locale={locale}
+                      place={1}
+                      active={slot === 1}
+                      lit={playing != null && list[0]?.entryId === playing}
+                      onPick={() => setSlot(1)}
+                    />
+                    {list.map((tile, index) => (
                       <div key={tile.entryId}>
                         <Row
                           tile={tile}
@@ -221,7 +233,13 @@ export function JudgeQueue({
                           playing={playing === tile.entryId}
                           onToggle={() => setPlaying((current) => (current === tile.entryId ? null : tile.entryId))}
                         />
-                        <Gap locale={locale} place={tile.rank + 1} active={slot === tile.rank + 1} onPick={() => setSlot(tile.rank + 1)} />
+                        <Gap
+                          locale={locale}
+                          place={tile.rank + 1}
+                          active={slot === tile.rank + 1}
+                          lit={playing === tile.entryId || playing === list[index + 1]?.entryId}
+                          onPick={() => setSlot(tile.rank + 1)}
+                        />
                       </div>
                     ))}
                   </>
@@ -248,7 +266,19 @@ export function JudgeQueue({
   );
 }
 
-function Gap({ locale, place, active, onPick }: { locale: Locale; place: number; active: boolean; onPick: () => void }) {
+function Gap({
+  locale,
+  place,
+  active,
+  lit = false,
+  onPick,
+}: {
+  locale: Locale;
+  place: number;
+  active: boolean;
+  lit?: boolean;
+  onPick: () => void;
+}) {
   if (active) {
     return (
       <div className="j3-inswrap" data-testid="list-insert" data-place={place}>
@@ -259,7 +289,7 @@ function Gap({ locale, place, active, onPick }: { locale: Locale; place: number;
   return (
     <button
       type="button"
-      className="j3-gap"
+      className={`j3-gap${lit ? " show" : ""}`}
       data-testid={`place-slot-${place}`}
       aria-label={locale === "pt" ? `Colocar a onda nova aqui, vira #${place}` : `Place the new wave here, becomes #${place}`}
       onClick={onPick}
@@ -289,25 +319,47 @@ function Row({
     else node.pause();
   }, [playing]);
   return (
-    <div className="j3-row">
+    <div className={`j3-row${playing ? " open" : ""}`} data-expanded={playing ? "1" : "0"}>
       <span className="j3-n">#{tile.rank}</span>
-      <button type="button" className="j3-th" onClick={onToggle} aria-label={locale === "pt" ? `Tocar a #${tile.rank}` : `Play #${tile.rank}`}>
+      <button
+        type="button"
+        className={`j3-th${playing ? " wide" : ""}`}
+        onClick={onToggle}
+        aria-expanded={playing}
+        aria-label={
+          playing
+            ? locale === "pt"
+              ? `Recolher a #${tile.rank}`
+              : `Collapse #${tile.rank}`
+            : locale === "pt"
+              ? `Tocar a #${tile.rank}`
+              : `Play #${tile.rank}`
+        }
+      >
         <WaveClip
           videoRef={videoRef}
           src={tile.src}
-          manual
+          manual={!playing}
           loop
           playsInline
-          preload="metadata"
+          preload={playing ? "auto" : "metadata"}
           poster={tile.poster}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ transform: "none" }}
           onLoadedMetadata={(event) => setDur(event.currentTarget.duration)}
         />
-        <span className="j3-badge">▶</span>
+        {playing ? null : <span className="j3-badge">▶</span>}
       </button>
-      <span className="j3-dur">{clock(dur)}</span>
-      <span className="j3-pl">{locale === "pt" ? "▶ ver" : "▶ preview"}</span>
+      {playing ? (
+        <button type="button" className="j3-collapse" onClick={onToggle} data-testid={`collapse-preview-${tile.rank}`}>
+          {locale === "pt" ? "Recolher" : "Collapse"}
+        </button>
+      ) : (
+        <>
+          <span className="j3-dur">{clock(dur)}</span>
+          <span className="j3-pl">{locale === "pt" ? "▶ ver" : "▶ preview"}</span>
+        </>
+      )}
     </div>
   );
 }

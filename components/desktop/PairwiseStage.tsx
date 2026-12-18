@@ -9,6 +9,7 @@ import {
   compareHeading,
   compareKeyAction,
   compareStep,
+  comparableStack,
   confirmPlaceLabel,
   confirmStep,
   confirmSummary,
@@ -65,7 +66,8 @@ export function PairwiseStage({
   const [place, setPlace] = useState(initialPlace);
   const [answers, setAnswers] = useState<Record<string, Answer>>(initialAnswers ?? {});
   const [watched, setWatched] = useState(initialWatched ?? { neighbor: false, incoming: false });
-  const phase = deskPhase(stack, place, answers);
+  const list = comparableStack(stack, incoming.id);
+  const phase = deskPhase(list, place, answers, incoming.id);
   const pairKey = phase?.kind === "watch" ? `${phase.neighborId}:${phase.pair}` : "";
   const ready = watched.neighbor && watched.incoming;
 
@@ -120,13 +122,20 @@ export function PairwiseStage({
   }
 
   if (phase.kind === "confirm") {
-    const above = place > 1 ? stack[place - 2] : null;
-    const below = place <= stack.length ? stack[place - 1] : null;
+    const above = place > 1 ? list[place - 2] : null;
+    const below = place <= list.length ? list[place - 1] : null;
+    if ((above && above.id === incoming.id) || (below && below.id === incoming.id)) {
+      return (
+        <Shell locale={locale} category={category} step="" dots={0} dotTotal={0} onBack={goBack}>
+          <p className="j3-foot">{locale === "pt" ? "Essa posição não existe." : "That place is not on the list."}</p>
+        </Shell>
+      );
+    }
     return (
       <Shell locale={locale} category={category} step={confirmStep(category, locale)} dots={2} dotTotal={2} doneLabel={locale === "pt" ? "Pronto" : "Done"} onBack={goBack} screen="4">
         <div className="j3-confirm" data-testid="pairwise-confirm">
           <div className="j3-title">{confirmTitle(place, locale)}</div>
-          <div className="j3-sum">{confirmSummary(place, stack.length, locale)}</div>
+          <div className="j3-sum">{confirmSummary(place, list.length, locale)}</div>
           <div className="j3-frames">
             {above ? <Still src={above.src} poster={above.poster} size="side" caption={frameCaption("above", place, locale)} /> : <span />}
             <Still src={incoming.src} poster={incoming.poster} size="midv" caption={frameCaption("new", place, locale)} />
@@ -143,7 +152,7 @@ export function PairwiseStage({
               place={place}
               earned={earned === true}
               label={confirmPlaceLabel(place, locale)}
-              pairs={pairsField(stack, place, answers)}
+              pairs={pairsField(list, place, answers)}
             />
           )}
           <div className="j3-again">
@@ -168,9 +177,16 @@ export function PairwiseStage({
     );
   }
 
-  const neighbor = stack.find((clip) => clip.id === phase.neighborId);
+  const neighbor = list.find((clip) => clip.id === phase.neighborId);
+  if (!neighbor || neighbor.id === incoming.id || phase.neighborId === incoming.id) {
+    return (
+      <Shell locale={locale} category={category} step="" dots={0} dotTotal={0} onBack={goBack}>
+        <p className="j3-foot">{locale === "pt" ? "Essa posição não existe." : "That place is not on the list."}</p>
+      </Shell>
+    );
+  }
   const screen = phase.pair === 1 ? "2" : "3";
-  const chips = contextChips(stack.length, place, phase.neighborRank, locale);
+  const chips = contextChips(list.length, place, phase.neighborRank, locale);
   return (
     <Shell
       locale={locale}

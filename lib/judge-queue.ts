@@ -832,11 +832,16 @@ export async function loadJudgeStack(userId: string, ballotId: string) {
     select: { entryId: true, entry: { select: { athlete: MINOR_CONSENT_SELECT } } },
   });
   // A sealed wave by a minor without an active guardian consent is not shown. Its ballot stays.
+  // The wave on this ballot is never a neighbor of itself, including after a seal that
+  // re-renders /judge/confirm before the browser leaves that page.
   const today = saoPauloToday();
-  const visible = sealedStillInJudging(sealed, today);
+  const visible = sealedStillInJudging(sealed, today).filter((row) => row.entryId !== ballot.entryId);
   return {
     event: eventTitle(ballot.entry.theme.slug, ballot.entry.theme.name),
     edition: editionLine(ballot.entry.category, ballot.entry.sex),
+    entryId: ballot.entryId,
+    status: ballot.status,
+    place: ballot.place,
     tiles: visible.map((row, index) => ({ rank: index + 1, entryId: row.entryId })),
   };
 }

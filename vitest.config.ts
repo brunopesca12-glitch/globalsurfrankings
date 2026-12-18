@@ -24,6 +24,7 @@ const databaseTests = [
   "tests/public-log-append-db.test.ts",
   "tests/public-log-ballot-db.test.ts",
   "tests/julgamento-v3-log-db.test.ts",
+  "tests/gd107-self-compare-db.test.ts",
   "tests/public-log-chain-db.test.ts",
   "tests/public-log-verdict-db.test.ts",
   "tests/public-log-file-hash-db.test.ts",
