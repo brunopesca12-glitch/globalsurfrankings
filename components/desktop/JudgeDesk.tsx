@@ -39,11 +39,14 @@ export async function JudgeDesk({
       category={category}
       ballotId={queue.ballot.id}
       incomingSrc={`/judge/media/${queue.ballot.id}/drawn`}
-      tiles={stack.tiles.map((tile) => ({
-        rank: tile.rank,
-        entryId: tile.entryId,
-        src: `/judge/media/stack/${tile.entryId}`,
-      }))}
+      incomingEntryId={stack.entryId}
+      tiles={stack.tiles
+        .filter((tile) => tile.entryId !== stack.entryId)
+        .map((tile) => ({
+          rank: tile.rank,
+          entryId: tile.entryId,
+          src: `/judge/media/stack/${tile.entryId}`,
+        }))}
       toward={toward}
       credits={credits}
       justPlaced={placed}

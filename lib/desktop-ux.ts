@@ -33,15 +33,26 @@ export function placeOrdinal(place: number, locale: Locale): string {
   return `${place}${suffix}`;
 }
 
+/** The new wave is never a comparable neighbor. Same `id` or `entryId` is dropped. */
+export function comparableStack<T extends { id: string; entryId?: string }>(
+  stack: readonly T[],
+  incomingId: string | undefined,
+): T[] {
+  if (!incomingId) return [...stack];
+  return stack.filter((row) => row.id !== incomingId && row.entryId !== incomingId);
+}
+
 export function neighborsAt(
-  stack: readonly { id: string }[],
+  stack: readonly { id: string; entryId?: string }[],
   place: number,
+  incomingId?: string,
 ): { above: { id: string; rank: number } | null; below: { id: string; rank: number } | null } | null {
-  if (!Number.isInteger(place) || place < 1 || place > stack.length + 1) return null;
-  return {
-    above: place > 1 ? { id: stack[place - 2]!.id, rank: place - 1 } : null,
-    below: place <= stack.length ? { id: stack[place - 1]!.id, rank: place } : null,
-  };
+  const list = comparableStack(stack, incomingId);
+  if (!Number.isInteger(place) || place < 1 || place > list.length + 1) return null;
+  const above = place > 1 ? { id: list[place - 2]!.id, rank: place - 1 } : null;
+  const below = place <= list.length ? { id: list[place - 1]!.id, rank: place } : null;
+  if (incomingId && (above?.id === incomingId || below?.id === incomingId)) return null;
+  return { above, below };
 }
 
 /**
@@ -50,19 +61,23 @@ export function neighborsAt(
  * the walk continues with no round cap.
  */
 export function deskPhase(
-  stack: readonly { id: string }[],
+  stack: readonly { id: string; entryId?: string }[],
   place: number,
   answers: Readonly<Record<string, Answer>>,
+  incomingId?: string,
 ): DeskPhase | null {
-  const ends = neighborsAt(stack, place);
+  const list = comparableStack(stack, incomingId);
+  const ends = neighborsAt(list, place, incomingId);
   if (!ends) return null;
   const pairs: { slot: PairSlot; id: string; rank: number }[] = [];
   if (ends.above) pairs.push({ slot: "above", id: ends.above.id, rank: ends.above.rank });
   if (ends.below) pairs.push({ slot: "below", id: ends.below.id, rank: ends.below.rank });
+  if (pairs.some((pair) => incomingId != null && pair.id === incomingId)) return null;
   if (pairs.length === 0) return { kind: "confirm", place };
 
   for (let index = 0; index < pairs.length; index += 1) {
     const pair = pairs[index]!;
+    if (incomingId != null && pair.id === incomingId) return null;
     const answer = answers[pair.id];
     if (answer == null) {
       return {
@@ -77,7 +92,7 @@ export function deskPhase(
     }
     const agrees = pair.slot === "above" ? answer === "neighbor" : answer === "incoming";
     if (!agrees) {
-      const implied = Math.max(1, Math.min(stack.length + 1, pair.slot === "above" ? pair.rank : pair.rank + 1));
+      const implied = Math.max(1, Math.min(list.length + 1, pair.slot === "above" ? pair.rank : pair.rank + 1));
       return { kind: "disagree", picked: place, implied: implied === place ? (pair.slot === "above" ? place - 1 : place + 1) : implied, reason: pair.slot };
     }
   }

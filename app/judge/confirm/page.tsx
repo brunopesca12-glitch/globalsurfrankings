@@ -26,16 +26,27 @@ export default async function ConfirmPage({
   if (!ballotId || !Number.isInteger(place) || place < 1) redirect(back);
   const stack = await loadJudgeStack(session.user.id, ballotId);
   if (!stack) redirect(back);
+  // A seal re-renders this page. The ballot is no longer OPEN, so leave before a pair can form
+  // against the wave that was just placed.
+  if (stack.status !== "OPEN") {
+    if (stack.status === "SEALED" && stack.place != null && stack.place > 0) {
+      redirect(`${back}?placed=${stack.place}&undo=${encodeURIComponent(ballotId)}`);
+    }
+    redirect(back);
+  }
   const balance = await judgingCreditsForUser(prisma, session.user.id).catch(() => null);
   const category = `${shownEvent(stack.event, locale)} · ${shownEdition(stack.edition, locale)}`.toUpperCase();
+  const incomingId = stack.entryId;
   return (
     <PairwiseStage
       locale={locale}
       category={category}
       ballotId={ballotId}
       initialPlace={place}
-      incoming={{ id: ballotId, src: `/judge/media/${ballotId}/drawn` }}
-      stack={stack.tiles.map((tile) => ({ id: tile.entryId, src: `/judge/media/stack/${tile.entryId}` }))}
+      incoming={{ id: incomingId, src: `/judge/media/${ballotId}/drawn` }}
+      stack={stack.tiles
+        .filter((tile) => tile.entryId !== incomingId)
+        .map((tile) => ({ id: tile.entryId, src: `/judge/media/stack/${tile.entryId}` }))}
       earned={(balance?.sealed ?? 0) % 3 === 2}
       backHref={back}
     />
