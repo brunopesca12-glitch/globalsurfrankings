@@ -17,8 +17,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, className }: { href: string; children: ReactNode; className?: string }) =>
-    createElement("a", { href, className }, children),
+  default: ({ href, children, className, ...props }: { href: string; children: ReactNode; className?: string }) =>
+    createElement("a", { href, className, ...props }, children),
 }));
 
 vi.mock("next-auth/react", () => ({
@@ -73,28 +73,32 @@ describe("submit-your-wave header link", () => {
     state.queueCalls = 0;
   });
 
-  it("stays off the header and the bottom bar for a signed-out visitor", async () => {
+  it("shows an outlined Submit your wave for a signed-out visitor, and keeps /enter off the bar", async () => {
     const html = await markup();
-    expect(html).not.toContain("Submit your wave");
-    expect(html).not.toContain("Enviar sua onda");
+    expect(html).toContain("Submit your wave");
+    expect(html).toContain('data-testid="nav-submit"');
+    expect(html).toContain("border border-[#0b0d0e]");
+    expect(html).toContain('href="/judge?intent=submit"');
     expect(count(html, "/enter")).toBe(0);
     expect(count(html, "/pt/enter")).toBe(0);
-    expect(html).toContain("Rankings");
+    expect(html).toContain("Leaderboard");
     expect(html).not.toContain(">Waves<");
     expect(html).toContain("grid-cols-4");
     expect(html).not.toContain("grid-cols-5");
   });
 
-  it("stays off the Portuguese header for a signed-out visitor", async () => {
+  it("shows the Portuguese outlined submit and Judge for a signed-out visitor", async () => {
     state.locale = "pt";
     state.path = "/pt";
     const html = await markup();
-    expect(html).not.toContain("Enviar sua onda");
+    expect(html).toContain("Enviar sua onda");
     expect(html).not.toContain("Submit your wave");
     expect(html).toContain("A liga");
+    expect(html).toContain(">Julgar<");
+    expect(html).toContain('href="/judge"');
+    expect(html).toContain('href="/judge?intent=submit"');
     expect(html).not.toContain(">Envios<");
     expect(html).not.toContain("Criar conta");
-    expect(html).not.toContain(">Julgar<");
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("grid-cols-4");
   });
@@ -105,10 +109,11 @@ describe("submit-your-wave header link", () => {
     const html = await markup();
     expect(count(html, "/enter")).toBe(2);
     expect(count(html, "/pt/enter")).toBe(0);
-    const links = [...html.matchAll(/<a href="\/enter" class="([^"]*)">([^<]*)<\/a>/g)];
+    const links = [...html.matchAll(/<a\b[^>]*href="\/enter"[^>]*>[^<]*<\/a>/g)].map((match) => match[0]);
     expect(links).toHaveLength(2);
-    expect(links.every((match) => match[2]?.startsWith("Submit your wave"))).toBe(true);
-    expect(links.some((match) => match[1]?.includes("bg-[#c8ff3d]") && match[1]?.includes("min-h-11"))).toBe(true);
+    expect(links.every((tag) => tag.includes("Submit your wave"))).toBe(true);
+    expect(links.some((tag) => tag.includes("border border-[#0b0d0e]"))).toBe(true);
+    expect(html).toContain("bg-[#c8ff3d]");
     expect(html).toContain("My waves");
     expect(html).toContain("Account");
     expect(html).toContain("grid-cols-4");

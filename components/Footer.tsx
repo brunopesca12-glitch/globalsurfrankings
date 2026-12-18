@@ -2,6 +2,7 @@ import { LocaleHref } from "@/components/LocaleSwitch";
 import { HIGHLIGHTER } from "@/lib/highlighter";
 import { copy, seasonRangeLabel } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { readFoundingPresenter } from "@/lib/founding-presenter";
 import { FOOTER_LINKS, operatorName } from "@/lib/public-site";
 import { SEASON_ONE } from "@/lib/seasons";
 
@@ -10,6 +11,7 @@ export async function Footer() {
   const t = copy(locale);
   const seasonRange = seasonRangeLabel(locale);
   const operator = operatorName();
+  const presenter = readFoundingPresenter();
   const label = (href: (typeof FOOTER_LINKS)[number]["href"]): string => {
     if (href === "/constitution") return locale === "pt" ? "Constituição" : "Constitution";
     if (href === "/how-it-works") return locale === "pt" ? "Como funciona" : "How it works";
@@ -21,7 +23,7 @@ export async function Footer() {
   };
   return (
     <footer className="mt-16 border-t border-[#d9dde0]">
-      <div className="mx-auto max-w-[1320px] px-5 pt-8 pb-24 text-sm text-[#59636a] md:pb-8">
+      <div className="mx-auto max-w-[1440px] px-5 pt-8 pb-24 text-sm text-[#59636a] md:px-20 md:pb-8">
         <nav aria-label={locale === "pt" ? "Rodapé" : "Footer"} className="flex flex-wrap gap-x-4 gap-y-2">
           {FOOTER_LINKS.map((link) => (
             <LocaleHref key={link.href} href={link.href} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[#3f6b00]">
@@ -41,6 +43,13 @@ export async function Footer() {
         <p className="mt-2">{t.boards}</p>
         <p className="mt-2">{t.unaffiliated}</p>
         <p className="mt-2">gsr.surf</p>
+        {presenter ? (
+          <p className="mt-2 text-[#0b0d0e]" data-testid="footer-presenter">
+            {locale === "pt"
+              ? `Global Surf Rankings apresentado por ${presenter.name}`
+              : `Global Surf Rankings presented by ${presenter.name}`}
+          </p>
+        ) : null}
         {operator ? <p className="mt-3">{operator}</p> : null}
       </div>
     </footer>

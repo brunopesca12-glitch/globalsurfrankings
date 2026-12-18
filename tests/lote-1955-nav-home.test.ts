@@ -49,7 +49,7 @@ describe("item 3: Videos is Waves", () => {
 
 describe("item 2: top menu", () => {
   it("is Rankings · Sub-rankings · Judge · How It Works, with no Waves item, and My Waves stays", () => {
-    expect(HEADER_LINKS.map((link) => link.label)).toEqual(["Rankings", "The league", "Judge"]);
+    expect(HEADER_LINKS.map((link) => link.label)).toEqual(["Leaderboard", "The league", "Judge"]);
     expect(src("components/Header.tsx")).toContain('data-testid="header-my-waves"');
     expect(src("components/Header.tsx")).toContain('grid grid-cols-4');
   });

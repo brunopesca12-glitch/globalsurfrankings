@@ -45,7 +45,7 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     expect(en).not.toContain("December is a closed test.");
     expect(pt).not.toContain("Dezembro é um teste fechado.");
     for (const page of ["app/page.tsx", "app/pt/page.tsx"]) {
-      expect(readFileSync(page, "utf8")).toContain("<HomeHero");
+      expect(readFileSync(page, "utf8")).toContain("<DesktopLeaderboard");
       expect(readFileSync(page, "utf8")).not.toContain("<InsertDemo");
       expect(readFileSync(page, "utf8")).not.toContain("<HomeShowcase");
     }

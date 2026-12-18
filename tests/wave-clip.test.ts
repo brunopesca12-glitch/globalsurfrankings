@@ -65,7 +65,16 @@ describe("wave clips", () => {
     const videos = [...tsxFiles("app"), ...tsxFiles("components")].filter((file) =>
       readFileSync(file, "utf8").includes("<video"),
     );
-    expect(videos.map((file) => file.split(path.sep).join("/"))).toEqual(["components/WaveClip.tsx"]);
+    expect(videos.map((file) => file.split(path.sep).join("/")).sort()).toEqual([
+      "components/WaveClip.tsx",
+      "components/desktop/EnvelopedVideo.tsx",
+    ]);
+    const envelope = readFileSync("components/desktop/EnvelopedVideo.tsx", "utf8");
+    expect(envelope).toContain("muted");
+    expect(envelope).toContain("loop");
+    expect(envelope).toContain("playsInline");
+    expect(videoTag(envelope)).not.toContain("controls");
+    expect(envelope).not.toMatch(/scaleX|hflip|vflip|\brotate\b/);
 
     const clip = readFileSync("components/WaveClip.tsx", "utf8");
     expect(clip).toContain("node.muted = true");

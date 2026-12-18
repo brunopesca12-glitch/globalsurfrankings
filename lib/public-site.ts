@@ -31,7 +31,7 @@ export const AUDIENCE_LINKS = [
 ] as const;
 
 export const HEADER_LINKS = [
-  { href: "/ranking", label: "Rankings" },
+  { href: "/", label: "Leaderboard" },
   { href: "/league", label: "The league" },
   { href: "/judge", label: "Judge" },
 ] as const;

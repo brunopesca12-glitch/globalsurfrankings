@@ -8,9 +8,9 @@ describe("home bottom block (Bruno 09/12 10:19)", () => {
   it("sits on the green bg-ocean block with white text on both home pages", () => {
     for (const file of ["app/page.tsx", "app/pt/page.tsx"]) {
       const source = readFileSync(file, "utf8");
-      expect(source).toContain("<HomeHero");
+      expect(source).toContain("<DesktopLeaderboard");
     }
-    expect(readFileSync("components/desktop/HomeHero.tsx", "utf8")).toContain('data-testid="home-hero"');
+    expect(readFileSync("components/desktop/DesktopLeaderboard.tsx", "utf8")).toContain('data-testid="desktop-leaderboard"');
   });
 
   it("carries the small text-sand kicker and the dark showcase in English and Portuguese", () => {

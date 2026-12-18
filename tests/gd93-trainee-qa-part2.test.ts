@@ -74,10 +74,12 @@ describe("GD-93 trainee QA part 2", () => {
     expect(receiptHref("wave-1", "en")).toBe("/waves/wave-1/receipt");
 
     const rules = await nextConfig.redirects!();
-    const receiptRule = rules.find((rule) => redirectMatches(rule.source, "/pt/waves/wave-1/receipt"));
+    // Host-gated apex redirects share a wide source and do not run on gsr.surf.
+    const pathRules = rules.filter((rule) => !rule.has);
+    const receiptRule = pathRules.find((rule) => redirectMatches(rule.source, "/pt/waves/wave-1/receipt"));
     expect(receiptRule).toBeUndefined();
-    expect(rules.some((rule) => redirectMatches(rule.source, "/pt/waves/wave-1"))).toBe(true);
-    expect(rules.some((rule) => redirectMatches(rule.source, "/pt/waves/wave-1/share"))).toBe(true);
+    expect(pathRules.some((rule) => redirectMatches(rule.source, "/pt/waves/wave-1"))).toBe(true);
+    expect(pathRules.some((rule) => redirectMatches(rule.source, "/pt/waves/wave-1/share"))).toBe(true);
 
     const panel = read("components/owner/WavesPanel.tsx");
     const wave = read("app/waves/[id]/page.tsx");

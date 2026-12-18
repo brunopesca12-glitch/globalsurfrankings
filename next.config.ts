@@ -52,7 +52,28 @@ const nextConfig: NextConfig = {
       { source: "/pt/videos", destination: "/pt/waves", statusCode: 301 as const },
       { source: "/pt/videos/:path*", destination: "/pt/waves/:path*", statusCode: 301 as const },
     ];
-    return [...videosToWaves, ...ptFallback];
+    // GD-104: the leaderboard lives at /. Old /leaderboard links keep working.
+    const leaderboardToRoot = [
+      { source: "/leaderboard", destination: "/", statusCode: 301 as const },
+      { source: "/pt/leaderboard", destination: "/pt", statusCode: 301 as const },
+    ];
+    // Production apex only. staging.gsr.surf, preview hosts, and localhost do not match these hosts.
+    const apexHosts = ["globalsurfrankings.com", "www.globalsurfrankings.com"];
+    const apexToSurf = apexHosts.flatMap((host) => [
+      {
+        source: "/",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://gsr.surf",
+        statusCode: 301 as const,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://gsr.surf/:path*",
+        statusCode: 301 as const,
+      },
+    ]);
+    return [...videosToWaves, ...leaderboardToRoot, ...apexToSurf, ...ptFallback];
   },
   experimental: {
     globalNotFound: true,
