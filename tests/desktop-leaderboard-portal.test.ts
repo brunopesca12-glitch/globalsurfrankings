@@ -181,7 +181,7 @@ describe("desktop leaderboard and portal", () => {
     expect(quiet).toContain('href="/pt/enter"');
     expect(quiet).toContain("Nada para acreditar");
     expect(quiet).toContain("84%");
-    expect(quiet).toContain("As 43 semanas");
+    expect(quiet).toContain("43 semanas");
   });
 
   it("shows the first-visit banner once, and not after the cookie is set", () => {
@@ -220,23 +220,23 @@ describe("desktop leaderboard and portal", () => {
     }
   });
 
-  it("keeps enveloped wave videos free of HTML overlays and flips", () => {
+  it("keeps the enveloped week video free of HTML overlays and flips", () => {
     const portal = renderToStaticMarkup(createElement(LeaguePortal, { locale: "en", presenter: null, signedIn: false }));
-    for (const id of ["portal-hero-video", "portal-week-video"]) {
-      const start = portal.indexOf(`data-testid="${id}"`);
-      const slice = portal.slice(start, start + 500);
-      expect(slice).toContain('data-enveloped="art32"');
-      expect(slice).toContain("/media/showcase/pool?id=gd93proofwave1");
-      expect(slice).not.toContain("<figcaption");
-      expect(slice).not.toContain("controls");
-      expect(slice).not.toMatch(/scaleX|rotateY|hflip|vflip|transform/);
-      expect(slice).toContain("muted");
-      expect(slice).toContain("loop");
-    }
-    expect(portal).toContain('data-testid="portal-video-how"');
-    expect(portal).toContain('data-testid="portal-video-judging"');
-    expect(portal).toContain('data-testid="portal-video-sponsor"');
-    expect(portal).toContain("md:text-[62px]");
-    expect(portal).toContain("text-[36px]");
+    const start = portal.indexOf('data-testid="portal-week-video"');
+    const slice = portal.slice(start, portal.indexOf("</video>", start));
+    expect(slice).toContain('data-enveloped="art32"');
+    expect(slice).toContain("/media/showcase/pool?id=gd93proofwave1");
+    expect(slice).not.toContain("<figcaption");
+    expect(slice).not.toContain("controls");
+    expect(slice).not.toMatch(/scaleX|rotateY|hflip|vflip|transform/);
+    expect(slice).toContain("muted");
+    expect(slice).toContain("loop");
+    const hero = portal.slice(portal.indexOf('data-testid="portal-hero-video"'), portal.indexOf('data-testid="portal-week-strip"'));
+    expect(hero).toContain("youtube-nocookie.com/embed/usqp0f6_xaw");
+    expect(hero).not.toContain("data-enveloped");
+    expect(hero).not.toContain("<figcaption");
+    expect(portal).not.toContain('data-testid="portal-videos"');
+    expect(portal).toContain("text-[64px]");
+    expect(portal).toContain("text-[44px]");
   });
 });
