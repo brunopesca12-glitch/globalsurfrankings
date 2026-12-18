@@ -19,7 +19,7 @@ export function NavLink({
   children,
 }: {
   href: string;
-  match: "ranking" | "hashboards" | "judge" | "about" | "account";
+  match: "ranking" | "leaderboard" | "hashboards" | "judge" | "about" | "account";
   className: string;
   activeClassName: string;
   idleClassName: string;
@@ -29,12 +29,14 @@ export function NavLink({
   const on =
     match === "ranking"
       ? path === "/ranking" || path.startsWith("/ranking/")
-      : match === "hashboards"
+      : match === "leaderboard"
+        ? path === "/" || path === "/ranking" || path.startsWith("/ranking/")
+        : match === "hashboards"
         ? path === "/hashboards" || path.startsWith("/hashboards/") || path === "/board" || path.startsWith("/board/")
         : match === "judge"
           ? path === "/judge" || path.startsWith("/judge/")
           : match === "about"
-            ? path === "/how-it-works" || path === "/league" || path.startsWith("/league/")
+            ? path === "/league" || path.startsWith("/league/")
             : path === "/profile" ||
               path === "/my-waves" ||
               path.startsWith("/account") ||

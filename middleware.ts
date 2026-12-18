@@ -8,6 +8,7 @@ import {
   localeSetCookie,
   LOCALE_COOKIE,
 } from "@/lib/locale-path";
+import { canonicalSurfRedirect } from "@/lib/canonical-host";
 import { pathFromUrlString, siteGateConfigured, siteGateResponse, skipsVisitorGate, stampGateRobots } from "@/lib/site-gate";
 
 const auth = NextAuth(authConfig).auth as NextMiddleware;
@@ -18,6 +19,13 @@ function finish(response: Response, setCookie: "en" | "pt" | null): Response {
 }
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD") {
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host;
+    const target = canonicalSurfRedirect(host, request.nextUrl.pathname, request.nextUrl.search);
+    if (target) return NextResponse.redirect(target, 301);
+  }
+
   const pathname = request.nextUrl.pathname;
   const rawPath = pathFromUrlString(request.url);
   if (!skipsVisitorGate(pathname, request.headers.get("x-vercel-signature"), request.headers.get("authorization"), rawPath)) {
@@ -35,7 +43,6 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
       })
     : null;
 
-  const method = request.method.toUpperCase();
   if (choice?.redirectTo && (method === "GET" || method === "HEAD")) {
     const response = NextResponse.redirect(new URL(choice.redirectTo, request.url), 307);
     return finish(response, choice.setCookie);

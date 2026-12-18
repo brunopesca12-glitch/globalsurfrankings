@@ -214,8 +214,8 @@ describe("public audience pages", () => {
   });
 
   it("links the pages from the header, the footer, and the sitemap", () => {
-    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/ranking", "/league", "/judge"]);
-    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Rankings", "The league", "Judge"]);
+    expect(HEADER_LINKS.map((item) => item.href)).toEqual(["/", "/league", "/judge"]);
+    expect(HEADER_LINKS.map((item) => item.label)).toEqual(["Leaderboard", "The league", "Judge"]);
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain("t.submitWave");
     expect(header).toContain('href={keepPtPath("/enter", locale)}');
@@ -290,12 +290,12 @@ describe("public audience pages", () => {
     const page = readFileSync("app/page.tsx", "utf8");
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(home.indexOf("GSR is the weekly global surf ranking by video submission.")).toBeLessThan(home.indexOf("Three doors"));
-    expect(page).toContain("<HomeHero");
+    expect(page).toContain("<DesktopLeaderboard");
     expect(page).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(readFileSync("components/HomeBoard.tsx", "utf8")).not.toContain("t.closedTest");
     expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("2.75rem");
     const ptPage = readFileSync("app/pt/page.tsx", "utf8");
-    expect(ptPage).toContain("<HomeHero");
+    expect(ptPage).toContain("<DesktopLeaderboard");
     expect(ptPage).toContain("pb-[calc(2.75rem+env(safe-area-inset-bottom))]");
     expect(page).toContain("WHAT_IS_GSR");
     expect(page).not.toContain("Three doors");

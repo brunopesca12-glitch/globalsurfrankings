@@ -1,10 +1,15 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { LeagueIndex } from "@/components/desktop/LeagueIndex";
-import { HomeHero } from "@/components/desktop/HomeHero";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { href, ...props }, children),
+}));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ refresh: () => undefined }) }));
+import { LeaguePortal } from "@/components/desktop/LeaguePortal";
+import { EnvelopedVideo } from "@/components/desktop/EnvelopedVideo";
 import {
   CREDIT_MODAL_EN,
   CREDIT_MODAL_PT,
@@ -74,10 +79,12 @@ describe("screen copy", () => {
 
   it("keeps the forbidden words off the new screens and names a fictitious surfer", () => {
     const files = [
-      "components/desktop/HomeHero.tsx",
+      "components/desktop/DesktopLeaderboard.tsx",
+      "components/desktop/LeaguePortal.tsx",
+      "components/desktop/EnvelopedVideo.tsx",
+      "components/desktop/FirstVisitBanner.tsx",
       "components/desktop/JudgeQueue.tsx",
       "components/desktop/JudgeDoor.tsx",
-      "components/desktop/LeagueIndex.tsx",
       "components/desktop/PracticeDesk.tsx",
       "components/desktop/PairwiseStage.tsx",
       "app/page.tsx",
@@ -97,39 +104,28 @@ describe("screen copy", () => {
     expect(JUDGING_RULE_PT).not.toMatch(/quórum|câmara|painel|mediana|prêmio/);
   });
 
-  it("renders the league cards and the home hero in both languages", () => {
-    const en = renderToStaticMarkup(createElement(LeagueIndex, { locale: "en" }));
-    const pt = renderToStaticMarkup(createElement(LeagueIndex, { locale: "pt" }));
+  it("renders the portal in both languages with an enveloped video and no caption on it", () => {
+    const en = renderToStaticMarkup(createElement(LeaguePortal, { locale: "en", presenter: null, signedIn: false }));
+    const pt = renderToStaticMarkup(createElement(LeaguePortal, { locale: "pt", presenter: null, signedIn: false }));
     expect(en).toContain("How it works");
     expect(en).toContain(PUBLIC_LOG_CARD_EN);
     expect(en).not.toMatch(/verifiable|auditable|can be checked/i);
     expect(pt).toContain(PUBLIC_LOG_CARD_PT);
     expect(pt).not.toMatch(/verificável|auditável/);
-    const hero = renderToStaticMarkup(createElement(HomeHero, { locale: "en", clip: null, queueOpen: true }));
-    expect(hero).toContain("WAVE BY WAVE, WEEK BY WEEK.");
-    // The athlete name lives inside the enveloped video. The page does not paint a second caption on top.
-    expect(hero).not.toContain("Nereu Valcora");
-    expect(hero).not.toContain("Mateus Silva");
-    expect(hero).not.toContain('data-testid="home-surfer"');
+    expect(en).toContain("Wave by wave, week by week.");
+    expect(en).not.toContain("Nereu Valcora");
+    expect(en).not.toContain("Mateus Silva");
+    expect(en).toContain('data-testid="portal-hero-player"');
+    expect(en).toContain("Submit your wave");
+    expect(en).toContain('href="/judge?intent=submit"');
+    expect(en).toContain("See the leaderboard");
+    const hero = en.slice(en.indexOf('data-testid="portal-hero-video"'), en.indexOf('data-testid="waves-of-the-week"'));
     expect(hero).not.toContain("<figcaption");
-    expect(hero).toContain('href="/judge"');
-    expect(hero).toContain("Watch how it works · 60 s");
-    const playing = renderToStaticMarkup(
-      createElement(HomeHero, {
-        locale: "en",
-        clip: { id: "gd93proofwave1", src: "/media/showcase/pool?id=gd93proofwave1" },
-        queueOpen: true,
-      }),
-    );
-    expect(playing).toContain('data-testid="home-pool-video"');
-    expect(playing).not.toContain('data-testid="home-surfer"');
-    expect(playing).not.toContain("<figcaption");
-    expect(playing).not.toContain("Nereu Valcora");
-    expect(playing).not.toContain("Mateus Silva");
-    expect(playing).not.toContain("GD93");
-    const closed = renderToStaticMarkup(createElement(HomeHero, { locale: "pt", clip: null, queueOpen: false }));
-    expect(closed).toContain("Enviar sua onda");
-    expect(closed).toContain('href="/pt/judge?intent=submit"');
+    expect(hero).not.toContain("controls");
+    expect(hero).not.toMatch(/scaleX\(\s*-1|rotateY\(180/);
+    expect(renderToStaticMarkup(createElement(EnvelopedVideo, { src: "/media/showcase/pool?id=gd93proofwave1", testId: "v" }))).not.toContain("controls");
+    expect(pt).toContain("Enviar sua onda");
+    expect(pt).toContain('href="/pt/judge?intent=submit"');
   });
 });
 
