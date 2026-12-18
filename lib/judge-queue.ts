@@ -19,6 +19,7 @@ import { eligibilityFor } from "@/lib/eligibility";
 import { editionLine, panelName } from "@/lib/panel";
 import { judgingStreak } from "@/lib/season-clock";
 import { insertionWatchPairs } from "@/lib/insert-list";
+import { acceptedPairs, type PairWrite } from "@/lib/pair-answers";
 import { distinctVideos, sameVideoIds, sharesVideo, type VideoIdentity } from "@/lib/video-identity";
 import { stackAfterInsert } from "@/lib/stack";
 import { agreedDutyPending, judgingDutyForUser } from "@/lib/entry-hold";
@@ -850,8 +851,9 @@ export async function placeOnStack(
   place: number,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
+  pairs?: unknown,
 ): Promise<"sealed" | "rejected" | "closed" | "early"> {
-  return (await placeOnStackResult(userId, ballotId, place, cookies, now)).outcome;
+  return (await placeOnStackResult(userId, ballotId, place, cookies, now, pairs)).outcome;
 }
 
 /**
@@ -865,8 +867,9 @@ export async function placeOnStackResult(
   place: number,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
+  pairs?: unknown,
 ): Promise<PlaceOnStackResult> {
-  const result = await placeOnStackOnce(userId, ballotId, place, cookies, now);
+  const result = await placeOnStackOnce(userId, ballotId, place, cookies, now, pairs);
   if (result.outcome !== "rejected") return result;
   return (await sealedAtPlace(userId, ballotId, place)) ? { outcome: "sealed" } : result;
 }
@@ -891,6 +894,7 @@ async function placeOnStackOnce(
   place: number,
   cookies: readonly WatchCookie[] = [],
   now = Date.now(),
+  pairAnswers?: unknown,
 ): Promise<PlaceOnStackResult> {
   const allowed = await ballotStillAllowed(userId, ballotId);
   if (!allowed) return { outcome: "rejected" };
@@ -933,6 +937,13 @@ async function placeOnStackOnce(
         place,
       );
       if (!pairs || !next) return { outcome: "rejected" };
+      const aboveEntry = place > 1 ? (visible[place - 2]?.entryId ?? null) : null;
+      const belowEntry = place <= visible.length ? (visible[place - 1]?.entryId ?? null) : null;
+      let storedPairs: PairWrite[] | null = null;
+      if (pairAnswers !== undefined) {
+        storedPairs = acceptedPairs(pairAnswers, aboveEntry, belowEntry);
+        if (!storedPairs) return { outcome: "rejected" };
+      }
       // Never place a wave among waves that play the same video, itself included.
       const stackIdentities = await videoIdentities(tx, [ballot.entryId, ...visible.map((row) => row.entryId)]);
       const mine = identityOf(stackIdentities, ballot.entryId);
@@ -961,6 +972,19 @@ async function placeOnStackOnce(
           where: { id: hidden[index]!.id },
           data: { place: next.length + index + 1 },
         });
+      }
+      if (storedPairs) {
+        await tx.ballotPairAnswer.deleteMany({ where: { ballotId: ballot.id } });
+        if (storedPairs.length > 0) {
+          await tx.ballotPairAnswer.createMany({
+            data: storedPairs.map((pair) => ({
+              ballotId: ballot.id,
+              neighborEntryId: pair.neighborEntryId,
+              slot: pair.slot,
+              answer: pair.answer,
+            })),
+          });
+        }
       }
       await logBallotVersion(tx, { userId, round: roundOf(ballot), action: "vote" });
       await logShiftedRounds(tx, userId, roundOf(ballot), new Date(now));
@@ -1033,6 +1057,7 @@ export async function undoStackPlacement(
         data: { status: "OPEN", place: null, sealedAt: null, reversalCount: { increment: 1 } },
       });
       if (reopened.count !== 1) return "rejected";
+      await tx.ballotPairAnswer.deleteMany({ where: { ballotId: ballot.id } });
       for (let index = 0; index < rest.length; index += 1) {
         await tx.ballot.update({ where: { id: rest[index]!.id }, data: { place: index + 1 } });
       }

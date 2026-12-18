@@ -437,6 +437,7 @@ model Ballot {
   reversalCount Int                @default(0)
   createdAt     DateTime           @default(now())
   comparisons   BallotComparison[]
+  pairAnswers   BallotPairAnswer[]
 
   @@unique([userId, entryId])
   @@index([entryId, college])
@@ -458,6 +459,21 @@ model BallotComparison {
   createdAt    DateTime         @default(now())
   commit       VoteCommit?
 
+  @@index([ballotId])
+}
+
+/// Desktop v3: which neighbor the judge preferred when they confirmed this placement.
+/// Absent on ballots sealed before this table, and on a placement with no neighbor (an empty list).
+model BallotPairAnswer {
+  id              String   @id @default(cuid())
+  ballotId        String
+  ballot          Ballot   @relation(fields: [ballotId], references: [id], onDelete: Cascade)
+  neighborEntryId String
+  slot            String
+  answer          String
+  createdAt       DateTime @default(now())
+
+  @@unique([ballotId, neighborEntryId])
   @@index([ballotId])
 }
 
