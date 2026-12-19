@@ -176,9 +176,17 @@ export async function Header() {
                     <SignOutButton label={t.signOut} callbackUrl={locale === "pt" ? "/pt" : "/"} className="flex min-h-11 w-full items-center px-2 text-left text-[15px]" />
                   </>
                 ) : (
-                  <Link href={judgeHref} className="flex min-h-11 items-center px-2 text-[15px] font-semibold md:hidden">
-                    {t.judge}
-                  </Link>
+                  <>
+                    <Link href={judgeHref} className="flex min-h-11 items-center px-2 text-[15px] font-semibold md:hidden">
+                      {t.judge}
+                    </Link>
+                    <Link href="/sign-in" className="flex min-h-11 items-center px-2 text-[15px]">
+                      {t.signIn}
+                    </Link>
+                    <Link href="/sign-up" className="flex min-h-11 items-center px-2 text-[15px]">
+                      {t.create}
+                    </Link>
+                  </>
                 )}
               </div>
             </details>
