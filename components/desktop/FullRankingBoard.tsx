@@ -154,10 +154,10 @@ export function FullRankingBoard({
       </div>
 
       <div ref={tableRef} className="mt-6 overflow-x-auto">
-        <table data-testid="full-ranking-table" className="w-full min-w-[720px] border-collapse text-left">
+        <table data-testid="full-ranking-table" className={`w-full border-collapse text-left ${family === "crown" ? "min-w-[960px]" : "min-w-[520px]"}`}>
           <thead>
             <tr className="h-[52px] border-b border-[#d9dde0] text-[13px] uppercase tracking-[0.12em] text-[#59636a]">
-              <th className="pr-3 font-medium">{copy.place}</th>
+              <th className="w-16 pr-3 font-medium">{copy.place}</th>
               <th className="pr-4 font-medium">{copy.athlete}</th>
               {family === "crown"
                 ? NOMENCLATURE.map((item) => (
@@ -166,7 +166,7 @@ export function FullRankingBoard({
                     </th>
                   ))
                 : null}
-              <th className="pl-3 text-right font-medium">{copy.total}</th>
+              <th className="w-28 pl-3 text-right font-medium">{copy.total}</th>
             </tr>
           </thead>
           <tbody>
