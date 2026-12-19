@@ -20,7 +20,7 @@ import { rememberAuthLocale } from "@/lib/locale";
 import { isGenericAuthPath, landingPath, postAuthPath, SIGNUP_WELCOME_PATH } from "@/lib/login-destination";
 import { readPostAuthJudgeState } from "@/lib/judge-queue";
 
-import { slugify } from "@/lib/slug";
+import { allocateHandle } from "@/lib/slug";
 import {
   CHECK_FIELDS,
   COUNTRY_REQUIRED,
@@ -140,10 +140,7 @@ const signup = z.object({
 });
 
 async function uniqueSlug(name: string): Promise<string> {
-  const base = slugify(name);
-  const existing = await prisma.athlete.findUnique({ where: { slug: base } });
-  if (!existing) return base;
-  return `${base}-${Math.random().toString(36).slice(2, 6)}`;
+  return allocateHandle(name, async (handle) => Boolean(await prisma.athlete.findUnique({ where: { slug: handle } })));
 }
 
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {

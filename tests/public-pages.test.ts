@@ -441,9 +441,10 @@ describe("public audience pages", () => {
     const removed = [sponsors, surfers, judges, faq, rulesSummary, terms, privacy, home, footer].join("\n");
     // Art. 8 names the current season in the declaration, so that phrase stays on the public pages.
     expect(removed).not.toMatch(/presentation seat|recortes|faturamento formal|showcase mode|presentation lock-up|ISO week|weekly root|Age division Open|goes higher|places higher|best wave of the year/i);
-    for (const file of ["app/athlete/[slug]/page.tsx", "app/waves/[id]/page.tsx", "app/waves/[id]/receipt/page.tsx", "app/waves/page.tsx"]) {
+    for (const file of ["app/waves/[id]/page.tsx", "app/waves/[id]/receipt/page.tsx", "app/waves/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("publishedWavePoints");
     }
+    expect(readFileSync("app/athlete/[slug]/page.tsx", "utf8")).toContain("getAthleteCard");
     expect(home).toContain(WHAT_IS_GSR.title);
     expect(readFileSync("app/page.tsx", "utf8")).toContain("WHAT_IS_GSR");
     expect(readFileSync("app/regulamento/page.tsx", "utf8")).toContain("notFound()");

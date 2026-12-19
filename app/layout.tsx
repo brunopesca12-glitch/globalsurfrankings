@@ -51,14 +51,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const path = headerList.get("x-gsr-pathname") ?? "";
   const bare = path === "/pt" ? "/" : path.startsWith("/pt/") ? path.slice(3) : path;
   const focus = bare === "/practice" || bare.startsWith("/judge/confirm");
+  const athleteCard = /^\/athlete\/[^/]+$/.test(bare);
   const judgeHome = bare === "/judge";
   return (
     <html lang={lang}>
       <body className={`${inter.variable} ${anton.variable} min-h-screen font-sans antialiased${judgeHome ? " gsr-judge-home" : ""}`}>
         <ActiveLocale locale={pt ? "pt" : "en"}>
           {focus ? null : <Header />}
-          <main className={focus ? "" : "pb-16 md:pb-0"}>{children}</main>
-          {focus ? null : <Footer />}
+          <main className={focus || athleteCard ? "" : "pb-16 md:pb-0"}>{children}</main>
+          {focus || athleteCard ? null : <Footer />}
         </ActiveLocale>
       </body>
     </html>

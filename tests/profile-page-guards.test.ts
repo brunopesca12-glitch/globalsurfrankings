@@ -76,7 +76,7 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("@/lib/data", () => ({
   getAthleteByUser: async () => bag.athlete,
-  getSeasonRankings: async () => [],
+  getSeasonRankings: async () => new Map(),
   pointsForAthlete: () => 0,
 }));
 
@@ -93,7 +93,6 @@ vi.mock("@/lib/entry-hold", async (importOriginal) => ({
 
 import ProfilePage from "@/app/profile/page";
 import { ProfilePanel } from "@/components/owner/ProfilePanel";
-import { getLocale } from "@/lib/locale";
 
 const signedIn = { user: { id: "user-1", role: "ATHLETE" as const } };
 
@@ -105,19 +104,11 @@ const minorBirth = onDate(birthIsoForAge(15, saoPauloToday()));
 const adultBirth = onDate(birthIsoForAge(30, saoPauloToday()));
 
 /**
- * Bruno 09/12 10:25: with an athlete, /profile redirects to /athlete/<slug>, whose owner view renders
- * ProfilePanel. The guard tests check that redirect, then render the same panel the owner sees there.
+ * GD-108: the public athlete page is the card. /profile keeps the owner edit panel.
  */
 async function ownerProfile(): Promise<ReactNode> {
-  try {
-    return await ProfilePage();
-  } catch (error) {
-    if (!(error instanceof Error) || !/^REDIRECT:(\/pt)?\/athlete\//.test(error.message)) throw error;
-    // The redirect keeps the visit's language: /pt/profile lands on /pt/athlete/<slug>.
-    const locale = error.message.startsWith("REDIRECT:/pt/") ? "pt" : await getLocale();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return ProfilePanel({ locale, session: bag.session!, account: bag.account!, athlete: bag.athlete as any });
-  }
+  const locale = bag.headerLocale === "pt" ? "pt" : "en";
+  return ProfilePanel({ locale, session: bag.session!, account: bag.account!, athlete: bag.athlete as never });
 }
 
 async function outcome(run: () => Promise<ReactNode>) {

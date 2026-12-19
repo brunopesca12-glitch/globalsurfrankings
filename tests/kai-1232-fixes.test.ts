@@ -16,7 +16,7 @@ describe("Kai 09/12 12:32", () => {
   it("does not stamp Strongest as a draft on the athlete card", () => {
     const page = readFileSync("app/athlete/[slug]/page.tsx", "utf8");
     expect(page).not.toContain("DraftTag");
-    expect(page).toContain('data-testid={label === "Strongest" || label === "Ponto forte" ? "athlete-strongest" : "athlete-points"}');
+    expect(page).toContain("AthleteProfileView");
   });
 
   it("labels the About repository link just GitHub", () => {

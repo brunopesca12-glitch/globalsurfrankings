@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     // /rules and /pt/rules read the official Constitution file at render time.
     "/rules": ["./content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md"],
     "/pt/rules": ["./content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md"],
+    "/athlete/[slug]/card.png": ["./assets/athlete-card/fonts/**/*"],
+    "/athlete/[slug]/opengraph-image": ["./assets/athlete-card/fonts/**/*"],
   },
   async headers() {
     const guardian = [

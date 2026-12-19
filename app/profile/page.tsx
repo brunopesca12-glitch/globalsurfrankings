@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CompleteProfileForm } from "@/components/Forms";
+import { ProfilePanel } from "@/components/owner/ProfilePanel";
 import { auth } from "@/lib/auth";
 import { getAthleteByUser } from "@/lib/data";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -10,11 +11,10 @@ import { getLocale, localeFromCookieAndLanguage } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { athletePagePath } from "@/lib/athlete-card";
 
 export const metadata: Metadata = { title: "Profile" };
 
-/** Bruno 09/12 10:25: with an athlete profile, /profile opens the owner's view of /athlete/<slug>. */
+/** Owner edit form. The public athlete page is the card only (GD-108). */
 export default async function ProfilePage() {
   const locale = await getLocale();
   if (locale !== "pt" && (await localeFromCookieAndLanguage()) === "pt") redirect(keepPtPath("/profile", "pt"));
@@ -61,5 +61,9 @@ export default async function ProfilePage() {
     );
   }
 
-  redirect(keepPtPath(athletePagePath(athlete.slug), locale));
+  return (
+    <div className="mx-auto max-w-3xl px-5 py-12">
+      <ProfilePanel locale={locale} session={{ user: { id: session.user.id!, role: session.user.role } }} account={account} athlete={athlete} />
+    </div>
+  );
 }

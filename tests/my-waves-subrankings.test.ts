@@ -142,7 +142,8 @@ describe("My Waves: judges keep the original; menu; routes", () => {
     expect(page).toContain("<WavesPanel");
     expect(page).not.toContain("redirect(keepPtPath(athletePagePath(athlete.slug), locale))");
     expect(src("app/athlete/[slug]/page.tsx")).not.toContain("<WavesPanel");
-    expect(src("app/athlete/[slug]/page.tsx")).toContain("<ProfilePanel");
+    expect(src("app/athlete/[slug]/page.tsx")).toContain("<AthleteProfileView");
+    expect(src("app/profile/page.tsx")).toContain("<ProfilePanel");
   });
 
   it("top menu on the right: My Waves → /my-waves, Submit Wave, then Profile → the public athlete page", () => {

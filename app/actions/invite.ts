@@ -16,7 +16,7 @@ import { prisma } from "@/lib/db";
 import { signIn } from "@/lib/auth";
 import { sendGuardianConsentEmail } from "@/app/actions/guardian";
 import { adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
-import { slugify } from "@/lib/slug";
+import { allocateHandle } from "@/lib/slug";
 import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
 
@@ -180,9 +180,9 @@ export async function registerFromInvite(formData: FormData) {
     return;
   }
 
-  const base = slugify(nickname);
-  const slugTaken = await prisma.athlete.findUnique({ where: { slug: base } });
-  const slug = slugTaken ? `${base}-${Math.random().toString(36).slice(2, 6)}` : base;
+  const slug = await allocateHandle(nickname, async (handle) =>
+    Boolean(await prisma.athlete.findUnique({ where: { slug: handle } })),
+  );
   const user = await prisma.user.create({
     data: {
       email,
