@@ -16,6 +16,7 @@ import type { Locale } from "@/lib/locale-path";
 import { modalityButtonLabel, NOMENCLATURE } from "@/lib/nomenclature";
 import { rankingCopy, rankingPagePath } from "@/lib/ranking-slug";
 import { rankingDivisions } from "@/lib/ranking-divisions";
+import { fieldPlaceLabel, weekLabel, wavePagePath } from "@/lib/published-waves";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
 const tabOff = "border-[#d9dde0] bg-white text-[#0b0d0e]";
@@ -167,12 +168,13 @@ export function FullRankingBoard({
                   ))
                 : null}
               <th className="w-28 pl-3 text-right font-medium">{copy.total}</th>
+              <th className="pl-3 font-medium">{copy.watchWave}</th>
             </tr>
           </thead>
           <tbody>
             {visible.length === 0 ? (
               <tr className="h-[52px]">
-                <td colSpan={family === "crown" ? NOMENCLATURE.length + 3 : 3} className="text-[18px] text-[#59636a]">
+                <td colSpan={family === "crown" ? NOMENCLATURE.length + 4 : 4} className="text-[18px] text-[#59636a]">
                   {rows.length === 0 ? copy.empty : copy.noMatch}
                 </td>
               </tr>
@@ -204,6 +206,21 @@ export function FullRankingBoard({
                         ))
                       : null}
                     <td className="pl-3 text-right text-[22px]">{points(row.points)}</td>
+                    <td className="pl-3 text-[14px]">
+                      {row.bestWave ? (
+                        <span data-testid={`ranking-watch-${row.slug}`}>
+                          <Link href={wavePagePath(row.bestWave.entryId)} className="font-semibold text-[#3f6b00] underline">
+                            {copy.watchWave}
+                          </Link>
+                          <span className="mt-0.5 block text-[12px] text-[#59636a]" data-testid={`ranking-wave-meta-${row.slug}`}>
+                            {weekLabel(row.bestWave.week, locale)} · {fieldPlaceLabel(row.bestWave.weeklyPlace, row.bestWave.fieldSize, locale)} ·{" "}
+                            {formatPoints(row.bestWave.points)} pts
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-[#59636a]">–</span>
+                      )}
+                    </td>
                   </tr>
                 );
               })

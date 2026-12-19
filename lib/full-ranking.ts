@@ -2,6 +2,7 @@ import type { RankingRow } from "@/lib/data";
 import { crownTable, type CrownRow } from "@/lib/desktop-leaderboard";
 import { filterByHashtag, sortRanking, worldRanking } from "@/lib/ranking-columns";
 import type { ResolvedRankingSlug } from "@/lib/ranking-slug";
+import type { RankingBestWave } from "@/lib/published-waves";
 
 export const HOME_CROWN_SLICE = 10;
 export const FULL_RANKING_PAGE_SIZE = 50;
@@ -17,6 +18,7 @@ export type FullRankingRow = {
   country: string | null;
   points: number;
   cells?: FullRankingCell[];
+  bestWave?: RankingBestWave | null;
 };
 
 export function filterEditionsByCountry(

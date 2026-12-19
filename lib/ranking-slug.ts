@@ -76,6 +76,7 @@ export function rankingCopy(locale: Locale) {
     empty: pt ? "Ninguém pontuou ainda." : "No points yet.",
     noMatch: pt ? "Nenhum atleta encontrado." : "No matching athletes.",
     backHome: pt ? "Voltar ao leaderboard" : "Back to the leaderboard",
+    watchWave: pt ? "Ver onda" : "Watch wave",
   };
 }
 

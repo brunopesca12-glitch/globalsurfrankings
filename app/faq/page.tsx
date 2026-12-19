@@ -85,6 +85,10 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
         a: "Every Monday at 12:00 UTC. A wave is ranked when the judges for that modality have inserted it into their own lists. A judge counts once. Short of that, it waits until the next Monday.",
       },
       {
+        q: "Where can I watch a ranked wave?",
+        a: "After Monday's ranking, the athlete profile lists that surfer's published waves with the modality, week, weekly place and field size, and points. Each annual ranking row has Watch wave for that surfer's best published wave in the modality and division, labelled with the week, #X of N, and points. The Leaderboard keeps the season table at the top; This week sits at the bottom, with one column per modality. A wave that is still waiting for Monday stays hidden. A surfer under 18 has no public video and no public profile.",
+      },
+      {
         q: "Can I contest a result?",
         a: "You cannot appeal a Monday place because you disagree with where a wave sits in a judge's list. That verdict stands. You can report an integrity issue. Anyone signed in can report a wave that is not from the current season, from the wave's page or from the judge's list. A report is not a finding. If a review is opened, we may suspend the account while it is reviewed. You then have seven days to write a defense at /account/defense, also linked from your profile. A recorded decision follows, with a written reason. A published place is not re-judged. It is only reviewed if fraud in the wave itself is proven. The longer explanation is in the Rules.",
       },
