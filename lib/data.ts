@@ -8,6 +8,7 @@ import type { College } from "@/lib/median";
 import { seasonRankingTotals, seasonTiebreaks, type SeasonScoreInput } from "@/lib/season-rank";
 import { pointsForWave } from "@/lib/weekly-standings";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { isPublicSubrankingTag } from "@/lib/reserved-subranking-tags";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { PRESEASON, SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
 import { showPreseasonRanking } from "@/lib/staging-ranking-view";
@@ -338,7 +339,10 @@ export async function listHashtagCounts(): Promise<{ tag: string; participants: 
       publicOptIn: athlete.user.publicOptIn,
     });
     if (!access.publicProfile) continue;
-    for (const tag of new Set(athlete.hashtags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    for (const tag of new Set(athlete.hashtags)) {
+      if (!isPublicSubrankingTag(tag)) continue;
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
   }
   return [...counts.entries()].map(([tag, participants]) => ({ tag, participants })).sort((a, b) => a.tag.localeCompare(b.tag));
 }

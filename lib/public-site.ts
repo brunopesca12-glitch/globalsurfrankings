@@ -70,20 +70,6 @@ export const SITEMAP_PATHS = [
   "/faq",
   "/league",
   "/constitution",
-  "/pt",
-  "/pt/about",
-  "/pt/how-it-works",
-  "/pt/rules",
-  "/pt/terms",
-  "/pt/privacy",
-  "/pt/sponsors",
-  "/pt/surfers",
-  "/pt/judges",
-  "/pt/faq",
-  "/pt/sign-in",
-  "/pt/sign-up",
-  "/pt/ranking",
-  "/pt/enter",
 ] as const;
 
 export function staticSitemapPaths(boardPaths: readonly string[]): string[] {

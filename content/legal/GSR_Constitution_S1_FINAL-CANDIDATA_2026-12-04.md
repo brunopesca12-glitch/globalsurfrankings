@@ -115,7 +115,7 @@ Judging is done by five colleges. **The five colleges carry equal weight.**
 | Public | Everyone on the platform. | Never paid. |
 | Ranked | Every athlete who has submitted a wave in the current season. | Never paid. |
 | Chamber | The current top 20% of each modality's season table, always recalculated every week; the 20% are counted among the athletes who have at least one wave in that table, rounded up, with a minimum of 1. A champion of a past season who is not in the current top 20% is not in the Chamber. | Never paid. |
-| Professionals | Judges ranked by the World Surf League (WSL), by CBSurf (Brasil), by S League (Japan), or by an equivalent from other countries. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
+| Professionals | Judges ranked by the World Surf League (WSL), by national surfing federations, by S League (Japan), or by an equivalent from other countries. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
 | Legends | World champions — at the start, the nominal list of WSL champions, which the platform imports from the WSL website and invites, with no guarantee that they take part — plus the league's own title champions, of every era, as they are crowned. A lifetime seat, by name. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
 
 There is no weight between colleges: every college counts the same. A college with a higher eligibility criterion has fewer members, so the individual ballot of each of its members weighs more than a ballot in the Public college.
@@ -245,7 +245,7 @@ When a table purse exists, each annual table pays [d]: **85% to the top 10** on 
 
 ### Art. 30 The sub-ranking purse.
 
-The 78% of a sub-ranking's sponsorship accrues to that sub-ranking's own purse, publicly displayed, and pays under the same rules as any purse: weekly, only 1st place wins; annual, by the curve of Art. 29, with a payout floor of R$ 200 — below it, the purse rolls over. A sub-ranking that loses its sponsor keeps its accrued purse (Art. 26).
+The 78% of a sub-ranking's sponsorship accrues to that sub-ranking's own purse, publicly displayed, and pays under the same rules as any purse: weekly, only 1st place wins; annual, by the curve of Art. 29, with a payout floor of USD 50 — below it, the purse rolls over. A sub-ranking that loses its sponsor keeps its accrued purse (Art. 26).
 
 The sub-ranking purse sits in the same segregated escrow account as every other purse (Art. 27). Payouts go directly from the escrow to the winner, subject to the KYC and rules of whoever pays or holds the money.
 

@@ -3,6 +3,7 @@ import { normalizeHashtag } from "@/lib/leaderboard";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COUNTRY_CODES } from "@/lib/countries";
 import { DEFAULT_RANKING_DIVISION } from "@/lib/ranking-divisions";
+import { isReservedSubrankingTag } from "@/lib/reserved-subranking-tags";
 
 /** Canonical slug of The Crown on `/rankings/[slug]`. */
 export const CROWN_RANKING_SLUG = "the-crown";
@@ -133,11 +134,11 @@ export function resolveRankingSlug(raw: string, activeTags: readonly string[] = 
   const tags = new Set(activeTags.map((tag) => normalizeHashtag(tag)).filter(Boolean));
   if (slug.startsWith("sub-")) {
     const tag = normalizeHashtag(slug.slice(4));
-    if (!tag || !tags.has(tag)) return null;
+    if (!tag || isReservedSubrankingTag(tag) || !tags.has(tag)) return null;
     return { kind: "sub", slug: subrankingSlug(tag), tag };
   }
   const tag = normalizeHashtag(slug);
-  if (tag && tags.has(tag) && !reservedRankingSlug(tag)) {
+  if (tag && tags.has(tag) && !reservedRankingSlug(tag) && !isReservedSubrankingTag(tag)) {
     return { kind: "sub", slug: tag, tag };
   }
   return null;

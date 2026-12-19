@@ -3,6 +3,8 @@
  * Matching ignores case and accents (NFD, diacritics stripped).
  */
 
+import { isReservedSubrankingTag } from "@/lib/reserved-subranking-tags";
+
 export const SUBRANKING_PICKS_STORAGE_KEY = "gsr.subranking-picks.v1";
 /** Sanity bound on one stored tag, not a limit on how many picks a user can have. */
 const MAX_TAG_LENGTH = 80;
@@ -83,7 +85,7 @@ export function popularSubRankings(
   limit = POPULAR_SUBRANKINGS_SHOWN,
 ): { tag: string; participants: number }[] {
   return counts
-    .filter((item) => item.participants > 0)
+    .filter((item) => item.participants > 0 && !isReservedSubrankingTag(item.tag))
     .slice()
     .sort((a, b) => b.participants - a.participants || a.tag.localeCompare(b.tag))
     .slice(0, limit);

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { CategoryCode, Sex } from "@prisma/client";
 import { DEMO_THEME_SLUG, themeBySlug } from "@/lib/catalogue";
@@ -13,6 +14,7 @@ import { getAthleteByUser } from "@/lib/data";
 import { sequenceColumns } from "@/lib/ranking-columns";
 import { tagRows } from "@/lib/tag-rows";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { isPublicSubrankingTag, withoutReservedSubrankingTags } from "@/lib/reserved-subranking-tags";
 import { subRankingCopy } from "@/lib/sub-ranking-copy";
 import { rankingDivisions } from "@/lib/ranking-divisions";
 import { SubrankingRemovalPanel } from "@/components/SubrankingRemovalPanel";
@@ -32,12 +34,13 @@ export default async function HashboardPage({
   const { tag: raw } = await params;
   const query = await searchParams;
   const tag = normalizeHashtag(decodeURIComponent(raw));
+  if (!tag || !isPublicSubrankingTag(tag)) notFound();
   const theme = themeBySlug(DEMO_THEME_SLUG)!;
   const category = (query.category as CategoryCode) || "OPEN";
   const sex: Sex = query.sex === "W" ? "W" : "M";
   const allowed = (theme.categories as readonly string[]).includes(category) ? category : "OPEN";
   const board = tag ? await getHashtagBoard(tag, allowed, sex) : null;
-  const tags = await listHashtags();
+  const tags = withoutReservedSubrankingTags(await listHashtags());
   const session = await auth().catch(() => null);
   const viewer = session?.user?.id ? ((await getAthleteByUser(session.user.id).catch(() => null))?.id ?? null) : null;
   const removal = session?.user?.id && tag ? await loadRemovalPanel(session.user.id, session.user.role, tag) : null;
