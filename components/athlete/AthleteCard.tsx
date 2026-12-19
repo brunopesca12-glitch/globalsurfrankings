@@ -1,5 +1,6 @@
 import type { AthleteCardData } from "@/lib/athlete-card";
 import { nameFontSize } from "@/lib/athlete-card-lines";
+import { subrankingRankLabel } from "@/lib/athlete-card-subrankings";
 
 export type AthleteCardFormat = "post" | "story" | "og";
 
@@ -141,11 +142,107 @@ function StatRow({
   );
 }
 
+function visibleSubrankings(data: AthleteCardData) {
+  return (data.subrankings ?? []).filter((item) => subrankingRankLabel(item.rank) && item.title.trim());
+}
+
+function SubrankingBlock({
+  data,
+  rankSize,
+  titleSize,
+  rowHeight,
+  headingSize,
+}: {
+  data: AthleteCardData;
+  rankSize: number;
+  titleSize: number;
+  rowHeight: number;
+  headingSize: number;
+}) {
+  const items = visibleSubrankings(data);
+  if (items.length === 0) return null;
+  const heading = data.locale === "pt" ? "Sub-rankings" : "Sub-rankings";
+  return (
+    <div
+      data-testid="athlete-card-subrankings"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: "100%",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          fontSize: headingSize,
+          fontWeight: 700,
+          letterSpacing: "0.12em",
+          color: MUTED,
+          textTransform: "uppercase",
+          marginBottom: 8,
+        }}
+      >
+        {heading}
+      </div>
+      {items.map((item, index) => {
+        const rank = subrankingRankLabel(item.rank);
+        if (!rank) return null;
+        return (
+          <div
+            key={item.slug}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              height: rowHeight,
+              borderTop: `2px solid ${LINE}`,
+              ...(index === items.length - 1 ? { borderBottom: `2px solid ${LINE}` } : {}),
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                width: rankSize >= 40 ? 140 : 88,
+                flexShrink: 0,
+                fontFamily: "Anton",
+                fontSize: rankSize,
+                fontWeight: 400,
+                lineHeight: 1,
+                color: LIME,
+              }}
+            >
+              {rank}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flex: 1,
+                fontFamily: "Anton",
+                fontSize: titleSize,
+                fontWeight: 400,
+                textTransform: "uppercase",
+                lineHeight: 1.05,
+                color: WHITE,
+              }}
+            >
+              {item.title}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function PostStoryCard({ data, format }: { data: AthleteCardData; format: "post" | "story" }) {
   const story = format === "story";
   const size = SIZES[format];
-  const nameSize = nameFontSize(data.name, 120, 920);
-  const rowHeight = data.rookie ? (story ? 240 : 200) : story ? 196 : 140;
+  const subs = visibleSubrankings(data);
+  const compact = !story && subs.length > 0;
+  const nameSize = nameFontSize(data.name, compact ? 104 : 120, 920);
+  const rowHeight = data.rookie ? (story ? 240 : 200) : story ? 196 : compact ? 108 : 140;
+  const numberSize = compact ? 80 : 96;
+  const titleSize = compact ? 38 : 44;
   return (
     <div
       style={{
@@ -153,7 +250,7 @@ function PostStoryCard({ data, format }: { data: AthleteCardData; format: "post"
         height: size.height,
         background: BG,
         color: WHITE,
-        padding: story ? "150px 80px 72px" : "72px 80px",
+        padding: story ? "150px 80px 72px" : compact ? "56px 80px" : "72px 80px",
         position: "relative",
         overflow: "hidden",
         display: "flex",
@@ -165,7 +262,7 @@ function PostStoryCard({ data, format }: { data: AthleteCardData; format: "post"
       <TopBar weekLabel={data.weekLabel} logoSize={38} weekSize={24} />
       <div
         style={{
-          marginTop: story ? 190 : 96,
+          marginTop: story ? 190 : compact ? 48 : 96,
           display: "flex",
           flexDirection: "column",
         }}
@@ -187,9 +284,9 @@ function PostStoryCard({ data, format }: { data: AthleteCardData; format: "post"
           <div
             style={{
               display: "flex",
-              fontSize: 32,
+              fontSize: compact ? 28 : 32,
               color: MUTED,
-              marginTop: 18,
+              marginTop: compact ? 12 : 18,
             }}
           >
             {data.subtitle}
@@ -198,7 +295,7 @@ function PostStoryCard({ data, format }: { data: AthleteCardData; format: "post"
       </div>
       <div
         style={{
-          marginTop: story ? 120 : 64,
+          marginTop: story ? 120 : compact ? 28 : 64,
           display: "flex",
           flexDirection: "column",
           width: "100%",
@@ -210,27 +307,45 @@ function PostStoryCard({ data, format }: { data: AthleteCardData; format: "post"
             row={row}
             height={rowHeight}
             numberWidth={300}
-            numberSize={96}
-            titleSize={44}
-            subtitleSize={26}
+            numberSize={numberSize}
+            titleSize={titleSize}
+            subtitleSize={compact ? 22 : 26}
             last={data.rookie && index === data.rows.length - 1}
           />
         ))}
       </div>
+      {subs.length > 0 ? (
+        <div
+          style={{
+            marginTop: story ? 48 : 20,
+            display: "flex",
+            flexDirection: "column",
+            width: "100%",
+          }}
+        >
+          <SubrankingBlock
+            data={data}
+            rankSize={story ? 48 : compact ? 36 : 44}
+            titleSize={story ? 36 : compact ? 28 : 32}
+            rowHeight={story ? 72 : compact ? 48 : 56}
+            headingSize={story ? 22 : 18}
+          />
+        </div>
+      ) : null}
       <div
         style={{
           position: "absolute",
           left: 80,
           right: 80,
-          bottom: story ? 120 : 64,
+          bottom: story ? 120 : compact ? 48 : 64,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "baseline",
           borderTop: `2px solid ${LINE}`,
-          paddingTop: 30,
+          paddingTop: compact ? 20 : 30,
         }}
       >
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: WHITE }}>{data.footerLeft}</div>
+        <div style={{ display: "flex", fontSize: compact ? 30 : 34, fontWeight: 700, color: WHITE }}>{data.footerLeft}</div>
         <div style={{ display: "flex", fontSize: 24, color: MUTED }}>{data.footerRight}</div>
       </div>
     </div>
@@ -241,6 +356,7 @@ function OgCard({ data }: { data: AthleteCardData }) {
   const size = SIZES.og;
   const nameSize = nameFontSize(data.name, 92, 400);
   const rows = data.rows.slice(0, data.rookie ? 1 : 2);
+  const subs = visibleSubrankings(data);
   return (
     <div
       style={{
@@ -257,7 +373,7 @@ function OgCard({ data }: { data: AthleteCardData }) {
       }}
     >
       <TopBar weekLabel={data.weekLabel} logoSize={30} weekSize={20} />
-      <div style={{ display: "flex", gap: 30, marginTop: 56, width: "100%" }}>
+      <div style={{ display: "flex", gap: 30, marginTop: 40, width: "100%" }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <div
             style={{
@@ -275,13 +391,18 @@ function OgCard({ data }: { data: AthleteCardData }) {
           {data.subtitle ? (
             <div style={{ display: "flex", fontSize: 26, color: MUTED, marginTop: 16 }}>{data.subtitle}</div>
           ) : null}
+          {subs.length > 0 ? (
+            <div style={{ display: "flex", marginTop: 24, width: "100%" }}>
+              <SubrankingBlock data={data} rankSize={28} titleSize={22} rowHeight={40} headingSize={16} />
+            </div>
+          ) : null}
         </div>
         <div style={{ width: 640, flexShrink: 0, display: "flex", flexDirection: "column" }}>
           {rows.map((row, index) => (
             <StatRow
               key={`${row.title}-${index}`}
               row={row}
-              height={130}
+              height={subs.length > 0 ? 112 : 130}
               numberWidth={200}
               numberSize={84}
               titleSize={34}
