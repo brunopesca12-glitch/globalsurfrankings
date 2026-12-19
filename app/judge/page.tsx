@@ -89,8 +89,31 @@ export default async function JudgeHomePage({
     );
   }
 
+  if (user.role === "ADMIN") {
+    const adminTitle = locale === "pt" ? "Contas admin não podem julgar ondas." : "Admin accounts cannot judge waves.";
+    const adminBody =
+      locale === "pt"
+        ? "Contas de operador gerenciam a plataforma e o veredito de segunda, então elas não colocam ondas. Entre com uma conta de atleta para julgar."
+        : "Operator accounts manage the platform and Monday's verdict, so they do not place waves. Sign in with an athlete account to judge.";
+    const goToAdmin = locale === "pt" ? "Ir para Admin" : "Go to Admin";
+    return (
+      <div className="mx-auto max-w-xl px-5 py-16">
+        <h1 className="font-serif text-5xl">{adminTitle}</h1>
+        <p className="mt-4 text-lg leading-relaxed text-ink/80">{adminBody}</p>
+        <div className="mt-6 flex flex-wrap gap-4">
+          <Link href="/admin/judge" className="inline-block text-ocean">
+            {goToAdmin}
+          </Link>
+          <Link href="/" className="inline-block text-ocean">
+            {t.rankings}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const gate = await readPostAuthJudgeState(user.id).catch(() => ({ hasEligibleWave: false, onboarded: true }));
-  if (!gate.onboarded && user.role !== "ADMIN") {
+  if (!gate.onboarded) {
     const practice = locale === "pt" ? "/pt/practice" : "/practice";
     redirect(practice + (intent ? "?intent=submit" : ""));
   }
@@ -111,9 +134,7 @@ export default async function JudgeHomePage({
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
         <h1 className="font-serif text-5xl">{t.notJudging}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-ink/80">
-          {user.role === "ADMIN" ? t.adminJudge : t.notJudgingBody}
-        </p>
+        <p className="mt-4 text-lg leading-relaxed text-ink/80">{t.notJudgingBody}</p>
         <Link href={keepPtPath("/ranking", locale)} className="mt-6 inline-block text-ocean">
           {t.rankings}
         </Link>

@@ -117,6 +117,31 @@ describe("signed-in header account menu", () => {
     expect(html).toContain("My waves");
     expect(html).toContain("Profile");
   });
+
+  it("hides Judge on desktop and mobile for an admin, and keeps Admin and Review", async () => {
+    state.session = { user: { id: "admin-1", role: "ADMIN" } };
+    state.user = { role: "ADMIN" };
+    const html = await markup();
+    expect(html).not.toContain('data-testid="nav-judge"');
+    expect(html).not.toContain('href="/judge"');
+    expect(html).not.toContain(">Judge<");
+    expect(html).not.toContain("Judge (");
+    expect(html).toContain("Admin");
+    expect(html).toContain("Review");
+    expect(html).toContain('href="/admin/judge"');
+    expect(html).toContain('href="/admin/review"');
+    expect(html).toContain("grid-cols-3");
+  });
+
+  it("still shows Judge for a signed-in athlete on desktop and mobile", async () => {
+    const html = await markup();
+    expect(html).toContain('data-testid="nav-judge"');
+    expect(html).toContain('href="/judge"');
+    expect(html).toContain(">Judge<");
+    expect(html).not.toContain("Admin");
+    expect(html).not.toContain("Review");
+    expect(html).toContain("grid-cols-4");
+  });
 });
 
 describe("permanent auth URL redirects", () => {
