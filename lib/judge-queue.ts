@@ -175,6 +175,18 @@ type DrawCandidate = {
   athlete: MinorConsentFacts;
 };
 
+/**
+ * A ballot stays on the /judge desk while its wave is in the open judging week,
+ * or while it is a carried-over wave from an earlier week (QUORUM / DUTY / REVIEW).
+ * Ordinary closed weeks stay off the desk.
+ */
+export function ballotOnOpenDesk(
+  entry: { isoYear: number; isoWeek: number; holdReason?: string | null },
+  now: Date,
+): boolean {
+  return entryInOpenJudgingWeek(entry, now) || isCarryoverEntry(entry, now);
+}
+
 /** Same filters the weekly draw uses. Shared so the login exists-check cannot drift. */
 export function isEligibleForJudgeDraw(
   entry: DrawCandidate,
@@ -588,7 +600,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     prisma.ballot.findMany({
       where: { userId, isoYear, isoWeek: isoWeekNumber },
       include: {
-        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } }, athlete: MINOR_CONSENT_SELECT } },
+        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, holdReason: true, theme: { select: { name: true, slug: true } }, athlete: MINOR_CONSENT_SELECT } },
         comparisons: { orderBy: { createdAt: "desc" }, select: { anchored: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -601,7 +613,7 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
         NOT: { AND: [{ isoYear }, { isoWeek: isoWeekNumber }] },
       },
       include: {
-        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, theme: { select: { name: true, slug: true } }, athlete: MINOR_CONSENT_SELECT } },
+        entry: { select: { status: true, category: true, sex: true, isoYear: true, isoWeek: true, holdReason: true, theme: { select: { name: true, slug: true } }, athlete: MINOR_CONSENT_SELECT } },
         comparisons: { orderBy: { createdAt: "desc" }, select: { anchored: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -630,12 +642,12 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
   const clock = appNow();
   const today = saoPauloToday();
   // An open ballot on a minor's wave without an active guardian consent is not on the desk.
-  const stillOpen = <T extends { status: string; entry: { isoYear: number; isoWeek: number; athlete: MinorConsentFacts } }>(
+  const stillOpen = <T extends { status: string; entry: { isoYear: number; isoWeek: number; holdReason?: string | null; athlete: MinorConsentFacts } }>(
     rows: T[],
   ) =>
     rows.filter(
       (row) =>
-        entryInOpenJudgingWeek(row.entry, clock) &&
+        ballotOnOpenDesk(row.entry, clock) &&
         !(row.status === "OPEN" && minorWithoutActiveConsent(row.entry.athlete, today)),
     );
   const open = visibleOpenBallots(asView(stillOpen(weekBallots)), asView(stillOpen(earlierOpen))).sort(
@@ -913,7 +925,7 @@ async function placeOnStackOnce(
     return await prisma.$transaction(async (tx) => {
       const ballot = await tx.ballot.findFirst({
         where: { id: ballotId, userId, status: "OPEN" },
-        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, isoYear: true, isoWeek: true } } },
+        include: { entry: { select: { themeId: true, category: true, sex: true, status: true, holdReason: true, isoYear: true, isoWeek: true } } },
       });
       if (!ballot || !canSubmitOpenBallot({ status: ballot.status, entryStatus: ballot.entry.status })) {
         return { outcome: "rejected" };

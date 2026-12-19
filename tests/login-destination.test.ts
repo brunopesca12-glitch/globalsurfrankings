@@ -136,8 +136,13 @@ describe("header counter filter", () => {
       status: "OPEN",
       entry: {
         status: "SUBMITTED",
-        isoYear: week.isoYear,
-        isoWeek: week.isoWeek,
+        OR: [
+          { isoYear: week.isoYear, isoWeek: week.isoWeek },
+          {
+            holdReason: { in: ["QUORUM", "DUTY", "REVIEW"] },
+            OR: [{ isoYear: { lt: week.isoYear } }, { isoYear: week.isoYear, isoWeek: { lt: week.isoWeek } }],
+          },
+        ],
         NOT: { athlete: { user: { guardianConsents: { none: { revokedAt: null } } } } },
       },
     });

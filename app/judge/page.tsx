@@ -9,7 +9,7 @@ import { auth } from "@/lib/auth";
 import { countryOptions } from "@/lib/countries";
 import { eligibilityFor } from "@/lib/eligibility";
 import { loadJudgeContext } from "@/lib/judge-context";
-import { readPostAuthJudgeState } from "@/lib/judge-queue";
+import { readPostAuthJudgeState, sealedAtPlace } from "@/lib/judge-queue";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JudgeHomePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ placed?: string; undo?: string; earned?: string; intent?: string }>;
+  searchParams?: Promise<{ placed?: string; undo?: string; earned?: string; intent?: string; recheck?: string; place?: string }>;
 }) {
   const session = await auth();
   const locale = await getLocale();
@@ -140,6 +140,17 @@ export default async function JudgeHomePage({
         </Link>
       </div>
     );
+  }
+
+  const recheckId = query.recheck ?? "";
+  const recheckPlace = Number(query.place);
+  if (recheckId && Number.isInteger(recheckPlace) && recheckPlace > 0) {
+    const recorded = await sealedAtPlace(user.id, recheckId, recheckPlace);
+    if (recorded) {
+      redirect(
+        keepPtPath(`/judge?placed=${recheckPlace}&undo=${encodeURIComponent(recheckId)}${query.earned === "1" ? "&earned=1" : ""}`, locale),
+      );
+    }
   }
 
   const placed = Number(query.placed);
