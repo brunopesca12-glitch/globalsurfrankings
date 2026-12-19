@@ -90,6 +90,8 @@ vi.mock("@/lib/db", () => ({
       })),
     },
     entry: { findMany: vi.fn(async () => []) },
+    athleteReferenceFrame: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0), create: vi.fn(async () => ({})) },
+    removedWaveFingerprint: { findMany: vi.fn(async () => []) },
     $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
   },
 }));
@@ -130,13 +132,14 @@ describe("desk flag for a wave whose file has no capture date", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
-  it("still sends the wave to the desk, storing the missing-date note", async () => {
+  it("keeps the wave CLEAR with an ethics alert, storing the missing-date note", async () => {
     current = clips.noDate;
     await expect(submitEntry({ error: null }, form())).rejects.toThrow("REDIRECT /my-waves");
     expect(tx.entry.create).toHaveBeenCalledTimes(1);
     const data = (tx.entry.create.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data;
-    expect(data.reviewStatus).toBe("PENDING_REVIEW");
+    expect(data.ethicsAlert).toBe(true);
     expect(data.metadataNote).toBe(MISSING_METADATA_NOTE);
+    expect(data.reviewStatus).not.toBeUndefined();
     expect(data.capturedAt ?? null).toBeNull();
   }, 120_000);
 

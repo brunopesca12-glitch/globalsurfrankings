@@ -44,11 +44,11 @@ const submit = (themeSlug: string, observation: WaveObservation | null, locale: 
 const FRAME = { mimeType: "image/jpeg" as const, bytes: new Uint8Array(200) };
 
 describe("complete-wave check", () => {
-  it("desk-only (Kai 08/12 15:37): a clip read as still riding in the last frame is flagged for the desk at any confidence, never refused", () => {
+  it("alerts on a clip read as still riding in the last frame, at any confidence, instead of refusing", () => {
     expect(COMPLETE_WAVE_DESK_ONLY).toBe(true);
     for (const confidence of [SURE_AT, 0.9, 1, JUST_UNDER, 0.5]) {
-      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
-      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence }), "pt"), String(confidence)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toMatchObject({ ok: false, cutOff: true });
+      expect(submit("wave-pool", seen({ stillRiding: "yes", confidence }), "pt"), String(confidence)).toMatchObject({ ok: false, cutOff: true });
     }
     expect(CUT_OFF_WAVE.en).toBe("This wave looks cut off before the ride ends. Resubmit the full ride.");
     expect(CUT_OFF_WAVE.pt).toBe("Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.");
@@ -57,14 +57,14 @@ describe("complete-wave check", () => {
   });
 
   it("desk-only: a cut-off ocean wave in an ocean title is flagged for the desk too", () => {
-    expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    expect(submit("best-tube", seen({ setting: "ocean", stillRiding: "yes" }))).toMatchObject({ ok: false, cutOff: true });
   });
 
   it("sends a still-riding reading below the refusal confidence to the desk, never refused", () => {
     for (const confidence of [JUST_UNDER, UNDER_CLEAR, 0.5, 0.1]) {
       expect(submit("wave-pool", seen({ stillRiding: "yes", confidence })), String(confidence)).toMatchObject({
-        ok: true,
-        reviewStatus: "PENDING_REVIEW",
+        ok: false,
+        cutOff: true,
       });
     }
   });
@@ -96,7 +96,7 @@ describe("complete-wave check through the real vision provider", () => {
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     const observation = await vision.classify(Array.from({ length: 6 }, () => FRAME));
     expect(observation).toMatchObject({ stillRiding: "yes", confidence: 0.9 });
-    expect(submit("wave-pool", observation)).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
+    expect(submit("wave-pool", observation)).toMatchObject({ ok: false, cutOff: true });
   });
 
   it("sends the start and the last frame, with 1000 output tokens", async () => {

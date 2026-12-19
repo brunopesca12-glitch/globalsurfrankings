@@ -156,8 +156,9 @@ async function lockWeek(tx: Tx, userId: string, isoYear: number, isoWeekNumber: 
 }
 
 
-const SUBMITTED_DRAW_WHERE: Pick<Prisma.EntryWhereInput, "status" | "category" | "theme"> = {
+const SUBMITTED_DRAW_WHERE: Pick<Prisma.EntryWhereInput, "status" | "reviewStatus" | "category" | "theme"> = {
   status: "SUBMITTED",
+  reviewStatus: "CLEAR",
   category: { in: [...CURRENT_CATEGORY_CODES] },
   theme: { slug: { in: [...SEASON_SLUGS] } },
 };
@@ -210,6 +211,7 @@ type ExistingDrawBallot = {
   entryId: string;
   entry: {
     status: string;
+    reviewStatus: string;
     athleteId: string;
     category: CategoryCode;
     sex: Sex;
@@ -231,6 +233,7 @@ function shouldDropOpenBallot(
   if (ballot.status !== "OPEN") return false;
   if (!input.college || ballot.college !== input.college) return true;
   if (ballot.entry.status !== "SUBMITTED") return true;
+  if (ballot.entry.reviewStatus !== "CLEAR") return true;
   // A minor's wave whose guardian consent was revoked after submit leaves the judge's queue.
   if (minorWithoutActiveConsent(ballot.entry.athlete, input.today)) return true;
   if (!isCurrentModality(ballot.entry.theme.slug, ballot.entry.category)) return true;
@@ -288,6 +291,7 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
         select: {
           id: true,
           status: true,
+          reviewStatus: true,
           athleteId: true,
           category: true,
           sex: true,
@@ -490,6 +494,7 @@ export async function readPostAuthJudgeState(userId: string): Promise<{
         select: {
           id: true,
           status: true,
+          reviewStatus: true,
           athleteId: true,
           category: true,
           sex: true,
@@ -815,9 +820,9 @@ function sealedStillInJudging<T extends { entry: { athlete: MinorConsentFacts } 
 export async function loadJudgeStack(userId: string, ballotId: string) {
   const ballot = await prisma.ballot.findFirst({
     where: { id: ballotId, userId },
-    include: { entry: { select: { themeId: true, category: true, sex: true, theme: { select: { name: true, slug: true } } } } },
+    include: { entry: { select: { themeId: true, category: true, sex: true, reviewStatus: true, theme: { select: { name: true, slug: true } } } } },
   });
-  if (!ballot) return null;
+  if (!ballot || ballot.entry.reviewStatus !== "CLEAR") return null;
   const sealed = await prisma.ballot.findMany({
     where: {
       userId,
@@ -826,6 +831,7 @@ export async function loadJudgeStack(userId: string, ballotId: string) {
         themeId: ballot.entry.themeId,
         category: ballot.entry.category,
         sex: ballot.entry.sex,
+        reviewStatus: "CLEAR",
       },
     },
     orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
@@ -922,6 +928,7 @@ async function placeOnStackOnce(
             category: ballot.entry.category,
             sex: ballot.entry.sex,
             status: "SUBMITTED",
+            reviewStatus: "CLEAR",
           },
         },
         orderBy: [{ place: "asc" }, { sealedAt: "asc" }],
@@ -1123,11 +1130,11 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
   const ballot = await prisma.ballot.findFirst({
     where: { id: ballotId, userId, status: "OPEN" },
     include: {
-      entry: { select: { athleteId: true, themeId: true, category: true, sex: true, status: true, athlete: MINOR_CONSENT_SELECT } },
+      entry: { select: { athleteId: true, themeId: true, category: true, sex: true, status: true, reviewStatus: true, athlete: MINOR_CONSENT_SELECT } },
     },
   });
   if (!ballot) return false;
-  if (!isJudgeableEntryStatus(ballot.entry.status)) {
+  if (!isJudgeableEntryStatus(ballot.entry.status) || ballot.entry.reviewStatus !== "CLEAR") {
     await prisma.ballot.delete({ where: { id: ballot.id } }).catch(() => undefined);
     return false;
   }
@@ -1214,6 +1221,7 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
         category: anchor.entry.category,
         sex: anchor.entry.sex,
         status: { in: ["SUBMITTED", "PLACED"] },
+        reviewStatus: "CLEAR",
         isoYear: anchor.entry.isoYear,
         isoWeek: anchor.entry.isoWeek,
       },
@@ -1252,6 +1260,7 @@ export async function loadRankSession(userId: string, ballotId: string): Promise
         category: anchor.entry.category,
         sex: anchor.entry.sex,
         status: { in: ["SUBMITTED", "PLACED"] },
+        reviewStatus: "CLEAR",
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },
       select: {

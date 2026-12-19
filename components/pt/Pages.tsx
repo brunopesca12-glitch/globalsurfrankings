@@ -85,7 +85,7 @@ export function PtTerms() {
         <p>
           Todo envio tem de ser a sua filmagem original. Envie sua melhor onda a cada semana, uma por modalidade. A mesma
           onda não pode ser inscrita duas vezes, nem em uma segunda modalidade, inclusive uma cópia salva de novo,
-          cortada ou recortada. O clipe tem de caber na modalidade que você escolheu. {camera}
+          cortada ou recortada. Reeditar uma onda que já foi inscrita — recortando, cortando ou alterando de qualquer forma — e enviá-la de novo para passar pela detecção de ondas repetidas não é permitido. Se isso for detectado, pela verificação automática ou por revisão manual, a onda e os seus pontos são anulados e a conta é banida por um ano. O clipe tem de caber na modalidade que você escolheu. {camera}
         </p>
         <p>
           Enviar uma onda de fora da temporada corrente, ou uma declaração falsa, é quebra destes termos
@@ -272,10 +272,10 @@ export function PtPrivacy() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Verificação dos vídeos</h2>
         <p>
-          Toda onda é aceita e vai para revisão humana. Uma checagem automática dos quadros do arquivo será ligada
-          depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Não
-          usamos os quadros para treinar um modelo público nosso. Quando essa checagem estiver ligada, o provedor
-          processa os quadros para responder a ela.
+          Toda onda enviada passa por uma checagem técnica automática dos quadros do arquivo, inclusive ondas de
+          surfistas com menos de 18 anos. As mesmas checagens técnicas valem para todos os atletas. Uma onda que
+          precisa de uma pessoa fica fora do julgamento até essa revisão terminar. Não usamos os quadros para treinar um
+          modelo público nosso. O provedor do modelo de visão processa os quadros para responder à checagem.
         </p>
       </section>
 
@@ -338,7 +338,8 @@ export function PtPrivacy() {
               páginas não estão no mapa do site. Pede-se aos mecanismos de busca que não indexem o cartão, o arquivo e
               as páginas do responsável. Cidade, clube, uma nota e hashtags não são guardados para um menor, e o nome
               público é um apelido, não um nome civil completo. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. No 18º aniversário o
-              perfil e os vídeos permanecem privados até o surfista optar.
+              perfil e os vídeos permanecem privados até o surfista optar. Toda onda que o menor inscreve passa pela
+              mesma validação técnica automática que qualquer outro atleta.
             </p>
             <p>
               O menor reconhece o cadastro. O responsável aceita os Termos de uso. Esse aceite é separado do

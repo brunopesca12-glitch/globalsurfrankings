@@ -135,8 +135,8 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Biggest Paddle-In Wave");
     expect(surfers).toContain("Paddle-in only");
     expect(surfers).toContain("18");
-    expect(surfers).toContain("Every wave is accepted and goes to human review.");
-    expect(surfers.split("Every wave is accepted and goes to human review.").length - 1).toBe(1);
+    expect(surfers).toContain("Every uploaded wave goes through an automated technical check of frames from the file");
+    expect(surfers.split("Every uploaded wave goes through an automated technical check of frames from the file").length - 1).toBe(1);
     const minorJudges =
       "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
     const flat = (markup: string) => markup.replace(/&#x27;/g, "'").replace(/\s+/g, " ");

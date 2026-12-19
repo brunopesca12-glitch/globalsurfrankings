@@ -3,13 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
-import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
 import { deleteBlobTargets } from "@/lib/blob-object";
 import { prisma } from "@/lib/db";
 import { footageBlobTargets } from "@/lib/erasure";
 import { scheduleEnvelope } from "@/lib/envelope-job";
 import { appendEvent } from "@/lib/public-log/append";
+import { hashesComplete } from "@/lib/wave-fingerprint";
+import { recomputeEntryHashes } from "@/lib/recompute-hashes";
+import { rememberReferenceFrames } from "@/lib/reference-frames";
+import { judgingHasClosed } from "@/lib/iso-week";
+import { PRIOR_PUBLICATION_ETHICS_NOTE, ethicsEmail } from "@/lib/ethics-alert";
+import { sendPlainEmail } from "@/lib/mailer";
+import { getLocale } from "@/lib/locale";
 
 export type FlagState = { error: string | null; sent: boolean };
 
@@ -39,7 +45,14 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
     if (!ballot) return { error: "That wave is not in your comparisons.", sent: false };
     entryId = ballot.entryId;
   }
-  const entry = await prisma.entry.findUnique({ where: { id: entryId }, select: { id: true } });
+  const entry = await prisma.entry.findUnique({
+    where: { id: entryId },
+    select: {
+      id: true,
+      theme: { select: { name: true } },
+      athlete: { select: { user: { select: { email: true } } } },
+    },
+  });
   if (!entry) return { error: "That wave is not on the site.", sent: false };
   const existing = await prisma.publicationFlag.findUnique({
     where: { entryId_userId: { entryId, userId: user.id } },
@@ -53,7 +66,20 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
   } else {
     await prisma.publicationFlag.create({ data: { entryId, userId: user.id, note } });
   }
+  await prisma.entry.update({
+    where: { id: entryId },
+    data: { ethicsAlert: true, ethicsNote: PRIOR_PUBLICATION_ETHICS_NOTE },
+  });
+  const locale = await getLocale();
+  const mail = ethicsEmail(locale, entry.theme.name);
+  await sendPlainEmail({
+    apiKey: process.env.RESEND_API_KEY,
+    to: entry.athlete.user.email,
+    subject: mail.subject,
+    text: mail.text,
+  }).catch(() => undefined);
   revalidatePath("/admin/review");
+  revalidatePath("/my-waves");
   revalidatePath(`/waves/${entryId}`);
   return { error: null, sent: true };
 }
@@ -62,15 +88,31 @@ export async function clearReview(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());
   const entryId = String(formData.get("entryId") ?? "");
-  const entry = await prisma.entry.findUnique({ where: { id: entryId }, select: { modalityNote: true } });
+  const entry = await prisma.entry.findUnique({
+    where: { id: entryId },
+    select: {
+      modalityNote: true,
+      athleteId: true,
+      isoYear: true,
+      isoWeek: true,
+      contentSha256: true,
+      frameHashes: true,
+    },
+  });
   if (!entry) redirect("/admin/review?error=missing");
+  if (!entry.contentSha256 || !hashesComplete(entry.frameHashes)) {
+    const recomputed = await recomputeEntryHashes(entryId);
+    if (!recomputed.ok) redirect("/admin/review?error=hashes");
+  }
   const note = entry.modalityNote.includes("Cleared.")
     ? entry.modalityNote
     : `${entry.modalityNote} Cleared.`.trim();
+  const closed = judgingHasClosed(entry.isoYear, entry.isoWeek, new Date());
   await prisma.entry.update({
     where: { id: entryId },
-    data: { reviewStatus: "CLEAR", modalityNote: note },
+    data: { reviewStatus: "CLEAR", modalityNote: note, ...(closed ? { holdReason: "REVIEW" } : {}) },
   });
+  await rememberReferenceFrames(entry.athleteId, entryId).catch(() => undefined);
   // The desk cleared a held wave: the platform envelopes it now (lib/envelope-job.ts), after the response.
   scheduleEnvelope(entryId);
   revalidatePath("/admin/review");
@@ -97,6 +139,9 @@ export async function removeEntry(formData: FormData) {
     select: {
       status: true,
       videoUrl: true,
+      contentSha256: true,
+      publicSha256: true,
+      frameHashes: true,
       placement: { select: { id: true } },
       media: { select: { blobPath: true, envelopedPath: true } },
       privateFootage: { select: { blobPath: true } },
@@ -109,6 +154,13 @@ export async function removeEntry(formData: FormData) {
   } catch {
     redirect("/admin/review?error=blob");
   }
+  await prisma.removedWaveFingerprint.create({
+    data: {
+      contentSha256: entry.contentSha256,
+      publicSha256: entry.publicSha256,
+      frameHashes: entry.frameHashes,
+    },
+  });
   await prisma.entry.delete({ where: { id: entryId } });
   revalidatePath("/admin/review");
   revalidatePath("/my-waves");

@@ -31,11 +31,17 @@ import { bigWaveDecision } from "@/lib/big-wave";
 import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
+import { loadKnownWaves } from "@/lib/known-waves";
+import { loadReferenceFrames, rememberReferenceFrames } from "@/lib/reference-frames";
+import { hashesComplete } from "@/lib/wave-fingerprint";
+import { MISSING_DATE_ETHICS_NOTE, ethicsEmail } from "@/lib/ethics-alert";
+import { sendPlainEmail } from "@/lib/mailer";
+import { completedYears } from "@/lib/age";
 import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
 import type { DenseHashes } from "@/lib/wave-match";
 import { clipTooLong, clipTooLongMessage } from "@/lib/clip-length";
 import { OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
-import { externalVisionBlocked, waveVisionFromEnv } from "@/lib/vision";
+import { waveVisionFromEnv } from "@/lib/vision";
 import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
   acceptedUpload,
@@ -49,7 +55,7 @@ import { clientHashDecision } from "@/lib/file-sha256";
 import { isUserCurrentlyBanned } from "@/lib/ban";
 import { appendEvent } from "@/lib/public-log/append";
 
-export type EntryState = { error: string | null; goTo?: string };
+export type EntryState = { error: string | null; goTo?: string; cutOff?: boolean; blobUrl?: string };
 
 function formLocale(formData: FormData): Locale {
   return formData.get("locale") === "pt" ? "pt" : "en";
@@ -352,7 +358,8 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       probeText = sampled.probeText;
       clipDuration = sampled.duration;
     } catch (error) {
-      if (error instanceof FrameSampleError && error.reason === "missing-ffmpeg") {
+      if (error instanceof FrameSampleError) {
+        // ffmpeg missing or unreadable: do not admit without hashes. Hold for the desk and recompute before clearing.
         frameHashes = null;
       } else {
         await discardBlob(intake.blobUrl);
@@ -375,18 +382,27 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     };
   }
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";
+  const ethicsAlert = Boolean(metadataNote);
+  const ethicsNote = ethicsAlert ? MISSING_DATE_ETHICS_NOTE : "";
   const capturedAt = gate.outcome === "inside" ? new Date(`${gate.capturedOn}T00:00:00.000Z`) : null;
+  const submitDespiteCutoff = formData.get("submitDespiteCutoff") === "on" || formData.get("submitDespiteCutoff") === "yes";
 
-  const minorHold = externalVisionBlocked({
-    birthIso: athlete.birthDate.toISOString().slice(0, 10),
-    todayIso: day,
-    signedUpMinor: account?.signedUpMinor ?? false,
-  });
-  const vision = minorHold ? null : waveVisionFromEnv(process.env);
+  const vision = waveVisionFromEnv(process.env);
   let observation: WaveObservation | null = null;
-  console.info(`submitEntry vision configured=${vision != null} minorHold=${minorHold} frames=${jpegs.length}`);
+  const references = await loadReferenceFrames(athlete.id);
+  console.info(`submitEntry vision configured=${vision != null} frames=${jpegs.length} references=${references.length}`);
   if (vision && jpegs.length > 0) {
-    observation = await vision.classify(jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
+    observation = await vision.classify(
+      jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })),
+      {
+        references,
+        profile: {
+          sex: athlete.sex,
+          category: category,
+          ageYears: completedYears(athlete.birthDate.toISOString().slice(0, 10), day),
+        },
+      },
+    );
   }
   console.info(
     `submitEntry vision reading theme=${theme.slug} setting=${observation?.setting ?? "none"} confidence=${observation?.confidence ?? "none"} stillRiding=${observation?.stillRiding ?? "none"} offWater=${observation?.offWater ?? "none"} sceneChange=${observation?.sceneChange ?? "none"}`,
@@ -409,9 +425,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
 
   if (intake.readable) {
-    const known = await prisma.entry.findMany({
-      select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
-    });
+    const known = await loadKnownWaves();
     const early = decideSubmission({
       attested: true,
       themeSlug: theme.slug,
@@ -425,9 +439,13 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       observation,
       visionConfigured: vision != null,
       locale,
-      minorHold,
+      submitDespiteCutoff,
+      hasReferences: references.length > 0,
     });
     if (!early.ok) {
+      if (early.cutOff) {
+        return { error: early.error, cutOff: true, blobUrl: intake.blobUrl ?? undefined };
+      }
       await discardBlob(intake.blobUrl);
       return { error: early.error };
     }
@@ -465,9 +483,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
           where: { athleteId: athlete.id, themeId: theme.id, isoYear: week.isoYear, isoWeek: week.isoWeek },
         });
         if (taken >= WAVES_PER_MODALITY_PER_ISO_WEEK) return quotaMessage(locale === "pt" ? catalogue.namePt : theme.name, locale);
-        const known = await tx.entry.findMany({
-          select: { contentSha256: true, publicSha256: true, frameHashes: true, videoUrl: true },
-        });
+        const known = await loadKnownWaves(tx as unknown as Parameters<typeof loadKnownWaves>[0]);
         const checked = decideSubmission({
           attested: true,
           themeSlug: theme.slug,
@@ -481,13 +497,14 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
           observation,
           visionConfigured: vision != null,
           locale,
-          minorHold,
+          submitDespiteCutoff,
+          hasReferences: references.length > 0,
         });
-        if (!checked.ok) return checked.error;
+        if (!checked.ok) return checked.cutOff ? `CUTOFF:${checked.error}` : checked.error;
         const overlay = observation && "overlay" in observation && observation.overlay === "yes";
-        const reviewStatus =
-          overlay || (metadataNote && checked.reviewStatus === "CLEAR") ? "PENDING_REVIEW" : checked.reviewStatus;
-        const modalityNote = metadataNote && checked.reviewStatus === "CLEAR" ? metadataNote : checked.modalityNote;
+        const missingHashes = intake.readable && !hashesComplete(checked.frameHashes);
+        const reviewStatus = overlay || missingHashes ? "PENDING_REVIEW" : checked.reviewStatus;
+        const modalityNote = checked.modalityNote;
         const created = await tx.entry.create({
           data: {
             athleteId: athlete.id,
@@ -518,6 +535,8 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
             captureLat: null,
             captureLng: null,
             metadataNote,
+            ethicsAlert,
+            ethicsNote,
             ...confirmationRecord({ locale, minor: minorEntrant, at: now }),
           },
         });
@@ -611,6 +630,10 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   }
   if (rejection) {
     report("rejected", intake.readable ? intake.bytes.byteLength : 0);
+    if (rejection.startsWith("CUTOFF:")) {
+      await dropStored();
+      return { error: rejection.slice("CUTOFF:".length), cutOff: true, blobUrl: intake.blobUrl ?? postedBlob ?? undefined };
+    }
     await dropStored();
     await discardBlob(intake.blobUrl);
     return { error: rejection };
@@ -621,7 +644,22 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   }
 
   // Bruno 12/12 16:15: the platform envelopes the cleared wave itself, after the response (no wait on upload).
-  if (clearedEntryId) scheduleEnvelope(clearedEntryId);
+  if (clearedEntryId) {
+    scheduleEnvelope(clearedEntryId);
+    await rememberReferenceFrames(athlete.id, clearedEntryId).catch(() => undefined);
+  }
+  if (ethicsAlert) {
+    const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true } });
+    if (user?.email) {
+      const mail = ethicsEmail(locale, catalogue.name);
+      await sendPlainEmail({
+        apiKey: process.env.RESEND_API_KEY,
+        to: user.email,
+        subject: mail.subject,
+        text: mail.text,
+      }).catch(() => undefined);
+    }
+  }
   revalidatePath("/my-waves");
   revalidatePath("/pt/my-waves");
   revalidatePath(`/board/${theme.slug}`);

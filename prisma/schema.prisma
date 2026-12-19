@@ -56,7 +56,7 @@ enum EntryStatus {
 }
 
 /// CLEAR has passed the automatic checks, or the desk has accepted it.
-/// PENDING_REVIEW is in the contest and waiting for a person.
+/// PENDING_REVIEW is held out of judging, envelope, and Monday publication until the desk clears it.
 enum ReviewStatus {
   CLEAR
   PENDING_REVIEW
@@ -162,6 +162,7 @@ model Athlete {
   subRankingMarksReceived SubRankingMark[] @relation("SubRankingMarksReceived")
   subRankingRemovals      SubRankingRemoval[]
   subRankingMarkingBans   SubRankingMarkingBan[]
+  referenceFrames         AthleteReferenceFrame[]
 }
 
 model Season {
@@ -244,6 +245,10 @@ model Entry {
   captureLng          Float?
   /// Why the footage is in review, or empty when the file date sat inside the season.
   metadataNote        String           @default("")
+  /// Ethics / constitution alert (missing date, prior-publication report). Does not hold the wave out of judging.
+  ethicsAlert         Boolean          @default(false)
+  /// Desk-facing ethics note. Empty when ethicsAlert is false.
+  ethicsNote          String           @default("")
   /// 'I am the surfer in this wave.' An adult's license. Empty for a minor.
   surferLicenseAt       DateTime?
   surferLicenseVersion  String?
@@ -663,6 +668,31 @@ model EntryKeyframe {
   @@unique([entryId, position])
 }
 
+/// Up to two stills from previously cleared waves of this athlete, reused for the same-surfer check.
+/// Copied from EntryKeyframe. No new video is stored.
+model AthleteReferenceFrame {
+  id            String  @id @default(cuid())
+  athleteId     String
+  athlete       Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  position      Int
+  bytes         Bytes
+  sourceEntryId String?
+
+  @@unique([athleteId, position])
+}
+
+/// Fingerprint kept after the desk removes a wave. Video is not stored.
+model RemovedWaveFingerprint {
+  id            String   @id @default(cuid())
+  contentSha256 String?
+  publicSha256  String?
+  frameHashes   String[] @default([])
+  createdAt     DateTime @default(now())
+
+  @@index([contentSha256])
+  @@index([publicSha256])
+}
+
 enum HigherSide {
   LEFT
   RIGHT
@@ -673,6 +703,8 @@ enum HoldReason {
   QUORUM
   /// Left unplaced because the athlete's judging duty was not done. Drawable once that duty is released.
   DUTY
+  /// Held out of judging for desk review. After clearReview, drawable in the following week if judging already closed.
+  REVIEW
 }
 
 enum VoteConfidence {

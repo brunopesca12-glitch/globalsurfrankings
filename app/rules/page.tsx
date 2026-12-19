@@ -56,13 +56,11 @@ export default function RulesPage() {
         <p className="mt-3 leading-relaxed text-ink/80">
           The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. The wave must be filmed from its beginning to its end. A clip that shows only part of the wave cannot be approved. One wave per week in each
           modality, including Pool Ride. The same file cannot be entered in two modalities. A file that matches an
-          earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Each modality has a
+          earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Re-editing a wave that has already been entered — cropping, trimming, or altering it in any way — and submitting it again to get past the duplicate check is not allowed. If it is found, by the automated check or by manual review, the wave and its points are voided and the account is banned for one year. Each modality has a
           shape: a Pool Ride entry belongs in Pool Ride, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
-          wave by surfers who are 18 or older, and a small-wave performance stays small. Every wave is accepted and
-          goes to human review. An automatic check of frames from the file will be turned on later. If that check is
-          not configured, the wave is still accepted and marked pending review. Anyone signed in can report a wave that is not from the current season. Uploads must be original,
+          wave by surfers who are 18 or older, and a small-wave performance stays small. Anyone signed in can report a wave that is not from the current season. Uploads must be original,
           current-season footage. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.en}</p>

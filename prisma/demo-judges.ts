@@ -9,6 +9,7 @@ import { CategoryCode, College, PrismaClient, Sex } from "@prisma/client";
 import { isoWeek } from "../lib/iso-week";
 import { readSeedDemoPassword } from "./demo-password";
 import { assertSeedAllowed } from "./seed-guard";
+import { fixtureFingerprint } from "../lib/wave-fingerprint";
 
 assertSeedAllowed();
 
@@ -218,6 +219,7 @@ async function ensureEntry(input: {
       status: input.status,
       category: input.category,
       sex: input.sex,
+      ...fixtureFingerprint(`demo-judge-${input.athleteId}-${input.themeId}`),
     },
   });
 }
@@ -267,6 +269,7 @@ async function ensureUpperEntry(input: {
       status: "PLACED",
       category: input.category,
       sex: input.sex,
+      ...fixtureFingerprint(`demo-judge-placed-${input.athleteId}-${input.themeId}`),
       placement: { create: { boardId: owned.id, athleteId: input.athleteId, place } },
     },
   });

@@ -192,7 +192,7 @@ describe("Portuguese public pages", () => {
     expect(i18n).toContain('recordHint: "Grave em 1080p, até"');
     expect(forms).toContain("Você precisa ter 13 anos ou mais para criar uma conta.");
     expect(readFileSync("lib/min-age.ts", "utf8")).toContain("You must be 13 or older to create an account.");
-    expect(pages[3].replace(/\s+/g, " ").split("Toda onda é aceita e vai para revisão humana.").length - 1).toBe(1);
+    expect(pages[3].replace(/\s+/g, " ").split("Toda onda enviada passa por uma checagem técnica automática dos quadros do arquivo").length - 1).toBe(1);
     expect(pages[5]).not.toContain("Onda grande");
     expect(copy("pt").keySet).toBe("O gabarito ainda está sendo definido.");
     expect(copy("pt").keySet).not.toContain("A chave ainda");

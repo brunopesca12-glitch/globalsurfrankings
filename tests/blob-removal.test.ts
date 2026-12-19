@@ -27,6 +27,7 @@ const prisma = vi.hoisted(() => ({
   dataRequest: { create: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn() },
   $transaction: vi.fn(),
   $executeRaw: vi.fn(),
+  removedWaveFingerprint: { create: vi.fn(async () => ({})) },
 }));
 
 vi.mock("@/lib/db", () => ({ prisma }));
@@ -81,6 +82,9 @@ describe("removal deletes the private Blob", () => {
     prisma.entry.findUnique.mockResolvedValue({
       status: "SUBMITTED",
       videoUrl: "/media/entries/e1",
+      contentSha256: "abc",
+      publicSha256: "def",
+      frameHashes: ["0123456789abcdef"],
       placement: null,
       media: { blobPath: "entries/play.mp4" },
       privateFootage: { blobPath: "entries/orig.mp4" },

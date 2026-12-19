@@ -22,6 +22,7 @@ import { copy } from "@/lib/i18n";
 import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { keepPtPath, receiptHref, type Locale } from "@/lib/locale-path";
 import { shownSubmissionNote, submissionStatus } from "@/lib/submission-check";
+import { ethicsNotice } from "@/lib/ethics-alert";
 
 export type OwnerAthlete = NonNullable<Awaited<ReturnType<typeof getAthleteByUser>>>;
 export type OwnerSession = { user: { id: string; role?: string } };
@@ -137,6 +138,11 @@ export async function WavesPanel({
               {entry.spot ? ` · ${entry.spot}` : ""}
             </p>
             <WaveCheckLine label={status.label} note={note} />
+            {entry.ethicsAlert ? (
+              <p className="mt-2 border border-gold px-3 py-2 text-sm" data-testid="ethics-alert">
+                <strong>{ethicsNotice(locale).title}.</strong> {ethicsNotice(locale).body}
+              </p>
+            ) : null}
             <p className="mt-1 text-sm">
               {publishedWavePoints(entry) > 0 ? t.placementPublished : t.resultsMonday}{" "}
               <Link className="text-ocean" href={receiptHref(entry.id, locale)}>

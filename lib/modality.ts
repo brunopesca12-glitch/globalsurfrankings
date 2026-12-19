@@ -6,6 +6,7 @@ export type WaveStance = "frontside" | "backside" | "unknown";
 export type WaveAnswer = "yes" | "no" | "unknown";
 export type WaveSize = "small" | "medium" | "large" | "unknown";
 export type WaveDirection = "left" | "right" | "unknown";
+export type WaveStanceFoot = "regular" | "goofy" | "unknown";
 
 /** What the frames show. `confidence` covers the whole read, from 0 to 1. */
 export type WaveObservation = {
@@ -20,6 +21,15 @@ export type WaveObservation = {
   overlay?: WaveAnswer;
   /** yes: in the last still of the clip the surfer is clearly still riding, so the clip looks cut off before the ride ends. */
   stillRiding?: WaveAnswer;
+  /** yes: in the first still the wave is already mid-maneuver (standing/riding, no paddle or takeoff). */
+  startsMidRide?: WaveAnswer;
+  stanceFoot?: WaveStanceFoot;
+  /** yes: stance matches the profile references. no: inverted regular/goofy. unknown: no references or unsure. */
+  referenceStance?: WaveAnswer;
+  /** yes: body build matches the profile references. no: clearly different. */
+  referenceBuild?: WaveAnswer;
+  /** yes: compatible with profile division/gender/age. no: clear incompatibility. */
+  profileFit?: WaveAnswer;
   /** Which way the surfer travels along the wave, from the surfer's own point of view. */
   direction?: WaveDirection;
   /** yes: at least one sampled still shows footage out of the water (sand, walking in, chatting on the shore). */
@@ -30,7 +40,8 @@ export type WaveObservation = {
 
 export type ModalityDecision =
   | { outcome: "fit" | "uncertain" | "unfit"; note: string }
-  | { outcome: "refused"; note: string; notePt: string; goTo?: string };
+  | { outcome: "refused"; note: string; notePt: string; goTo?: string }
+  | { outcome: "cutoff"; note: string; notePt: string };
 
 /** Bruno, 08/12 13:00: a pool wave is never accepted outside Pool Ride. */
 export const POOL_RIDE_SLUG = "wave-pool";
@@ -54,6 +65,30 @@ export const CUT_OFF_WAVE = {
   en: "This wave looks cut off before the ride ends. Resubmit the full ride.",
   pt: "Essa onda parece cortada antes do fim da manobra. Reenvie a onda completa.",
 } as const;
+
+/** Art. 9: the clip may not show the whole wave. Alert, not a hard refusal. */
+export const CUT_OFF_ALERT = {
+  en: "This clip may not show the whole wave, from its beginning to its end. A clip that shows only part of the wave cannot be approved.",
+  pt: "Este clipe pode não mostrar a onda inteira, do início ao fim. Um clipe que mostra só parte da onda não pode ser aprovado.",
+} as const;
+
+export const CUT_OFF_SUBMITTED_NOTE = "surfer submitted despite cut-off alert";
+
+export const NO_TUBE = {
+  en: "No tube shows in this clip. Best Tube takes waves with a tube.",
+  pt: "Não aparece um tubo neste clipe. Melhor Tubo aceita ondas com tubo.",
+} as const;
+export const NO_AERIAL = {
+  en: "No aerial shows in this clip. Best Aerial takes waves with an aerial.",
+  pt: "Não aparece um aéreo neste clipe. Melhor Aéreo aceita ondas com aéreo.",
+} as const;
+export const NOT_PADDLE_IN = {
+  en: "This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in.",
+  pt: "Isto não parece remada. Maior Onda Remada não aceita reboque.",
+} as const;
+
+export const SAME_SURFER_NOTE =
+  "The automatic check found a glaring mismatch with this profile. It is held for desk review.";
 
 /**
  * Thresholds and which checks refuse on their own are desk anti-fraud rules. Their values come from the
@@ -122,6 +157,9 @@ function allRefusals(): Refusal[] {
     { ...POOL_GOES_IN_POOL_RIDE, goTo: POOL_RIDE_SLUG },
     { ...OCEAN_NOT_IN_POOL_RIDE },
     { ...CUT_OFF_WAVE, goTo: SAME_TITLE },
+    { ...NO_TUBE, goTo: SAME_TITLE },
+    { ...NO_AERIAL, goTo: SAME_TITLE },
+    { ...NOT_PADDLE_IN, goTo: SAME_TITLE },
     { ...OFF_WATER, goTo: SAME_TITLE },
     { ...SCENE_CHANGE, goTo: SAME_TITLE },
   ];
@@ -236,23 +274,17 @@ export function judgeTheme(
     }
     return { outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE };
   }
-  if (criteria.completeRide) {
-    // Still clearly riding in the last frame, when sure, means the ride is cut off, unless the check is desk-only.
-    if (rules.completeWaveDeskOnly && observation.stillRiding === "yes") {
-      return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
-    }
-    if (observation.stillRiding === "yes" && sure) {
-      return { outcome: "refused", note: CUT_OFF_WAVE.en, notePt: CUT_OFF_WAVE.pt, goTo: SAME_TITLE };
-    }
-    // Below the refusal confidence a still-riding reading is not trusted to refuse, and is never cleared either: the desk looks.
-    if (observation.stillRiding === "yes") {
-      return { outcome: "uncertain", note: MAYBE_CUT_OFF_NOTE };
-    }
+  if (criteria.completeRide && (observation.stillRiding === "yes" || observation.startsMidRide === "yes")) {
+    return { outcome: "cutoff", note: CUT_OFF_ALERT.en, notePt: CUT_OFF_ALERT.pt };
   }
   // Size, direction and stance are checked only when the title declares them, and refuse only when sure.
   if (sure) {
     const refusal = criterionRefusal(theme, observation);
     if (refusal) return { outcome: "refused", note: refusal.en, notePt: refusal.pt, goTo: refusal.goTo };
+    const specificRefuse = specificClearNo(themeSlug, observation);
+    if (specificRefuse) {
+      return { outcome: "refused", note: specificRefuse.en, notePt: specificRefuse.pt, goTo: SAME_TITLE };
+    }
   }
 
   if (!(observation.confidence >= rules.sureConfidence)) {
@@ -291,6 +323,13 @@ function criterionRefusal(theme: ThemeDefinition, observation: WaveObservation):
   if (stance && observation.stance !== "unknown" && observation.stance !== stance) {
     return stanceRefusal(theme, observation.stance);
   }
+  return null;
+}
+
+function specificClearNo(themeSlug: string, observation: WaveObservation): Refusal | null {
+  if (themeSlug === "best-tube" && observation.tube === "no") return { ...NO_TUBE, goTo: SAME_TITLE };
+  if (themeSlug === "best-aerial" && observation.aerial === "no") return { ...NO_AERIAL, goTo: SAME_TITLE };
+  if (themeSlug === "biggest-paddle-in" && observation.paddleIn === "no") return { ...NOT_PADDLE_IN, goTo: SAME_TITLE };
   return null;
 }
 

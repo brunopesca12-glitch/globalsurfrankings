@@ -26,6 +26,7 @@ export function headerOpenBallotWhere(userId: string, now: Date): Prisma.BallotW
     status: "OPEN",
     entry: {
       status: "SUBMITTED",
+      reviewStatus: "CLEAR",
       isoYear: week.isoYear,
       isoWeek: week.isoWeek,
       category: { in: [...CURRENT_CATEGORY_CODES] },

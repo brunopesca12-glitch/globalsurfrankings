@@ -371,9 +371,8 @@ export function PtSurfers() {
           Depois do aceite, e enquanto tiver menos de 18 anos, as ondas podem ser julgadas. O nome no quadro é o
           apelido, nunca um nome civil. Não há vídeo público nem imagem pública por padrão, nem perfil público. Você
           não pode seguir nem ser seguido. No 18º aniversário o perfil e os vídeos ficam privados até você optar. O
-          responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Toda onda é aceita e vai para
-          revisão humana. Uma checagem automática dos quadros do arquivo será ligada depois. Se essa verificação não
-          estiver configurada, a onda ainda é aceita e marcada para análise.
+          responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Toda onda enviada passa por uma
+          checagem técnica automática dos quadros do arquivo, inclusive ondas de surfistas com menos de 18 anos.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam
@@ -447,12 +446,11 @@ export function PtRules() {
           {camera} A onda tem que estar filmada do início ao fim. Um clipe que mostra só um trecho da onda não pode ser aprovado. Uma onda por
           semana em cada modalidade, inclusive Pool Ride. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
-          recortada. Cada modalidade tem uma forma: um envio de Pool Ride fica em Pool Ride, uma onda de oceano não;
+          recortada. Reeditar uma onda que já foi inscrita — recortando, cortando ou alterando de qualquer forma — e enviá-la de novo para passar pela detecção de ondas repetidas não é permitido. Se isso for detectado, pela verificação automática ou por revisão manual, a onda e os seus pontos são anulados e a conta é banida por um ano. Cada modalidade tem uma forma: um envio de Pool Ride fica em Pool Ride, uma onda de oceano não;
           uma linha de frontside fica em Linhas de Frontside; uma linha de backside fica em Linhas de Backside; um
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
-          pequena. Toda onda é aceita e vai para revisão humana. Uma checagem automática dos quadros do arquivo será
-          ligada depois. Se essa verificação não estiver configurada, a onda ainda é aceita e marcada para análise. Quem está autenticado pode denunciar uma onda que não é da temporada corrente. Os envios têm de ser filmagem original e da temporada corrente.
+          pequena. Quem está autenticado pode denunciar uma onda que não é da temporada corrente. Os envios têm de ser filmagem original e da temporada corrente.
           Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.pt}</p>

@@ -31,6 +31,7 @@ export async function loadEmptyQueueKind(userId: string): Promise<EmptyQueueKind
       where: {
         seasonId: ctx.seasonId,
         status: "SUBMITTED",
+        reviewStatus: "CLEAR",
         category: { in: [...CURRENT_CATEGORY_CODES] },
         theme: { slug: { in: [...SEASON_SLUGS] } },
       },

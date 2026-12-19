@@ -98,8 +98,8 @@ export function SurfersGuide() {
           Paddle-In Wave. The guardian accepts this when accepting the Terms.
         </p>
         <p>
-          Every wave is accepted and goes to human review. An automatic check of frames from the file will be turned
-          on later. If that check is not configured, the wave is still accepted and marked pending review.
+          Every uploaded wave goes through an automated technical check of frames from the file, including waves
+          entered by surfers under 18. A wave held for a person stays out of judging until that review is done.
         </p>
       </GuideSection>
 

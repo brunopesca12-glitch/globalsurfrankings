@@ -1,6 +1,7 @@
 import type { College } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { isoWeek } from "@/lib/iso-week";
+import { fixtureFingerprint } from "@/lib/wave-fingerprint";
 
 const TARGET = 37;
 const DEMO_EMAIL = "chamber.guest@gsr.surf";
@@ -68,6 +69,7 @@ export async function ensureDemoJudgeStack(email = DEMO_EMAIL): Promise<
         status: "SUBMITTED",
         category: board.category,
         sex: board.sex,
+        ...fixtureFingerprint(`demo-stack-incoming-${board.themeId}`),
       },
     });
     const ballot = await prisma.ballot.create({
@@ -102,6 +104,7 @@ export async function ensureDemoJudgeStack(email = DEMO_EMAIL): Promise<
         status: "PLACED",
         category: board.category,
         sex: board.sex,
+        ...fixtureFingerprint(`demo-stack-${rank}-${athleteId}`),
       },
     });
     await prisma.ballot.create({

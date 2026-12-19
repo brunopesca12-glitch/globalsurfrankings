@@ -128,6 +128,7 @@ describe("EntryForm upload wiring", () => {
     expect(note).toContain('role="alert"');
     expect(entry).toContain('data.set("blobUrl", blob.url)');
     expect(entry.indexOf("await upload(")).toBeLessThan(entry.indexOf('data.set("blobUrl", blob.url)'));
-    expect(entry.indexOf('data.set("blobUrl", blob.url)')).toBeLessThan(entry.indexOf("action(data)"));
+    const posted = entry.slice(entry.indexOf('data.set("blobUrl", blob.url)'));
+    expect(posted.indexOf('data.set("blobUrl", blob.url)')).toBeLessThan(posted.indexOf("action(data)"));
   });
 });

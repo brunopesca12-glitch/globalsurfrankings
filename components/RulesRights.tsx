@@ -41,6 +41,11 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
             de outra pessoa, uma onda de temporada anterior, uma onda editada, acelerada, gerada
             ou alterada por qualquer meio, ou enviada sem direito — anula a onda e seus pontos, e o atleta é banido da
             plataforma por um ano.
+            Reeditar de propósito uma onda que já foi inscrita — recortando, cortando, mudando a velocidade, as cores
+            ou o grão, espelhando ou alterando de qualquer outro modo — e enviá-la de novo para passar pela detecção
+            de ondas repetidas é fraude de onda. Se a mesma onda for encontrada de novo, pela verificação automática
+            ou por revisão manual, a onda e os seus pontos são anulados e o atleta é banido da plataforma por um ano,
+            pelo rito do Art. 41.
           </p>
           <p>
             <strong>Várias contas (Art. 40).</strong> Mais de uma conta por pessoa: todas são banidas.
@@ -70,6 +75,11 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
           your own, a wave from a previous season, a wave edited, sped up, generated or
           altered by any means, or submitted without right — voids the wave and its points, and the athlete is banned
           from the platform for one year.
+          Deliberately re-editing a wave that has already been entered — cropping, trimming, changing its speed,
+          colors or grain, mirroring it, or altering it by any other means — and submitting it again to get past the
+          duplicate check is wave fraud. If the same wave is found again, by the automated check or by manual review,
+          the wave and its points are voided and the athlete is banned from the platform for one year, under the due
+          process of Art. 41.
         </p>
         <p>
           <strong>Multiple accounts (Art. 40).</strong> More than one account per person: all of them banned.

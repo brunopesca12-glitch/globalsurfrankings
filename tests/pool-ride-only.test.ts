@@ -104,7 +104,7 @@ describe("Pool Ride only (vision check)", () => {
     expect(submit("best-tube", seen({ setting: "unknown" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     expect(submit("best-tube", seen({ setting: "pool", confidence: 0.4 }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
     expect(submit("wave-pool", seen({ setting: "unknown" }))).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW" });
-    expect(judgeModality("best-tube", seen({ tube: "no" })).outcome).toBe("unfit");
+    expect(judgeModality("best-tube", seen({ tube: "no" })).outcome).toBe("refused");
   });
 });
 
