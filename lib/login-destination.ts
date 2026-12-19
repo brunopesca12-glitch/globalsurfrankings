@@ -21,22 +21,21 @@ export function authPathname(path: string): string {
 }
 
 /**
- * The judging rule applies only when there is no callback, or the callback is
- * the generic /judge screen (including /pt/judge). An explicit path such as
- * /enter, /pt/enter, or /ranking is respected as-is in both locales.
+ * The judging rule applies only when the callback is the generic /judge screen
+ * (including /pt/judge). An empty callback is a plain sign-in and lands on Home.
+ * An explicit path such as /enter, /pt/enter, or /ranking is respected as-is.
  */
 export function isGenericAuthPath(requested: string): boolean {
-  if (!requested.trim()) return true;
+  if (!requested.trim()) return false;
   const path = authPathname(requested);
   return path === "/judge";
 }
 
 /**
- * After sign-in or sign-up, with no explicit callback: if a wave is eligible
- * for this judge, go straight to the ballot (the intro is a line on the ballot,
- * not a screen before it). /enter only when there is nothing to judge, with the no-waves
- * notice. A guardian account still goes to /guardian. An explicit callback
- * is left alone, in English and Portuguese alike. This function does not draw.
+ * After sign-in or sign-up, with no explicit callback: Home.
+ * Practice opens only when a non-admin judge actually enters /judge for the
+ * first time. An ADMIN is never sent to /practice. A guardian account still
+ * goes to /guardian. An explicit callback is left alone. This function does not draw.
  */
 export function postAuthPath(input: {
   accountStatus: string;
@@ -44,11 +43,13 @@ export function postAuthPath(input: {
   hasEligibleWave: boolean;
   /** A judge who has not finished the one practice wave. */
   firstVisit?: boolean;
+  role?: string;
 }): string {
   if (input.accountStatus === "PENDING_GUARDIAN") return "/guardian";
+  if (!input.requested.trim()) return "/";
   if (!isGenericAuthPath(input.requested)) return input.requested;
   const intent = intentSuffix(input.requested);
-  if (input.firstVisit) return `/practice${intent}`;
+  if (input.firstVisit && input.role !== "ADMIN") return `/practice${intent}`;
   return `/judge${intent}`;
 }
 

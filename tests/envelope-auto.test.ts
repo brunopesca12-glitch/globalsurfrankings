@@ -216,7 +216,7 @@ describe("wiring: automatic, after the response, judges untouched", () => {
 
   it("each function that may render ships ffmpeg and the envelope assets (next.config.ts, not vercel.json)", () => {
     const config = src("next.config.ts");
-    for (const route of ["/enter", "/pt/enter", "/my-waves", "/pt/my-waves", "/admin/review"]) {
+    for (const route of ["/enter", "/pt/enter", "/my-waves", "/pt/my-waves", "/admin/review", "/api/admin/re-envelope"]) {
       expect(config).toContain(`"${route}": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"]`);
     }
     expect(src("vercel.json")).not.toMatch(/functions|maxDuration/);

@@ -90,7 +90,17 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
             <Slot n={1} active={slot === 1} locale={locale} onPick={() => setSlot(1)} />
             {references.map((clip, index) => (
               <li key={clip.id}>
-                <WaveClip src={clip.src} muted playsInline manual className="h-20 w-full object-cover" />
+                <div className="block aspect-video w-full">
+                  <WaveClip
+                    src={clip.src.includes("#") ? clip.src : `${clip.src}#t=0.1`}
+                    muted
+                    playsInline
+                    manual
+                    controls
+                    preload="metadata"
+                    className="block aspect-video w-full"
+                  />
+                </div>
                 <Slot n={index + 2} active={slot === index + 2} locale={locale} onPick={() => setSlot(index + 2)} />
               </li>
             ))}

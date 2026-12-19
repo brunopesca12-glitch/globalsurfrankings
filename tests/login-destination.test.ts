@@ -39,7 +39,7 @@ describe("login lands straight on the ballot", () => {
 describe("after login or sign-up, land on judging when a wave is waiting", () => {
   const base = { accountStatus: "ACTIVE", requested: "/judge" };
 
-  it("sends a first visit to practice and a returning judge to /judge", () => {
+  it("sends a first visit on /judge to practice and a returning judge to /judge", () => {
     expect(postAuthPath({ ...base, hasEligibleWave: true, firstVisit: true })).toBe("/practice");
     expect(postAuthPath({ ...base, hasEligibleWave: true, firstVisit: false })).toBe("/judge");
     expect(postAuthPath({ ...base, requested: "/pt/judge", hasEligibleWave: true, firstVisit: false })).toBe("/judge");
@@ -48,6 +48,17 @@ describe("after login or sign-up, land on judging when a wave is waiting", () =>
     );
     expect(landingPath("/judge", "pt")).toBe("/pt/judge");
     expect(landingPath("/practice?intent=submit", "pt")).toBe("/pt/practice?intent=submit");
+  });
+
+  it("lands a plain sign-in with no callback on Home, and never sends ADMIN to practice", () => {
+    expect(postAuthPath({ ...base, requested: "", hasEligibleWave: true, firstVisit: true })).toBe("/");
+    expect(postAuthPath({ ...base, requested: "/", hasEligibleWave: true, firstVisit: true })).toBe("/");
+    expect(postAuthPath({ ...base, requested: "/judge", hasEligibleWave: true, firstVisit: true, role: "ADMIN" })).toBe(
+      "/judge",
+    );
+    expect(postAuthPath({ ...base, requested: "/judge", hasEligibleWave: true, firstVisit: true, role: "ATHLETE" })).toBe(
+      "/practice",
+    );
   });
 
   it("keeps the no-waves notice path for an explicit enter link", () => {
@@ -71,7 +82,8 @@ describe("after login or sign-up, land on judging when a wave is waiting", () =>
     expect(isGenericAuthPath("/judge")).toBe(true);
     expect(isGenericAuthPath("/pt/judge")).toBe(true);
     expect(isGenericAuthPath("/judge?x=1")).toBe(true);
-    expect(isGenericAuthPath("")).toBe(true);
+    expect(isGenericAuthPath("")).toBe(false);
+    expect(isGenericAuthPath("/")).toBe(false);
     expect(isGenericAuthPath("/enter")).toBe(false);
     expect(isGenericAuthPath("/pt/enter")).toBe(false);
     expect(isGenericAuthPath("/judge/welcome")).toBe(false);

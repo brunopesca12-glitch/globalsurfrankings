@@ -68,7 +68,7 @@ export function siteGateConfigured(env: { [key: string]: string | undefined } = 
  * The matcher runs this middleware on every path. The gate is the default.
  * Two callers cannot send the visitor password, and only these may skip:
  *
- * - Four cron routes and the desk hash backfill, and only when the raw path is
+ * - Four cron routes, the desk hash backfill, and the envelope re-render, and only when the raw path is
  *   exactly that route. A `.` or `..` segment, a double slash, or `%2e` / `%2f`
  *   / `%5c` (any case) stays on the gate, because Next normalizes those into
  *   `nextUrl.pathname` and then the router misses them and renders the app 404.
@@ -83,6 +83,7 @@ const CRON_PATHS = new Set([
   "/api/cron/compliance",
   "/api/cron/purge-judge-access",
   "/api/admin/backfill-hashes",
+  "/api/admin/re-envelope",
 ]);
 
 /** Path from a request URL without the WHATWG parser, which deletes `.` and `..`. */

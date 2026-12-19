@@ -20,7 +20,7 @@ export function OAuthButtons({
   const google = googleLoginEnabled();
   const apple = appleLoginEnabled();
   if (!google && !apple) return null;
-  const redirectTo = callbackUrl || (locale === "pt" ? "/pt/judge" : "/judge");
+  const redirectTo = callbackUrl || (locale === "pt" ? "/pt" : "/");
   const label = {
     google: labels?.google ?? (locale === "pt" ? "Entrar com Google" : "Sign in with Google"),
     apple: labels?.apple ?? (locale === "pt" ? "Entrar com Apple" : "Sign in with Apple"),

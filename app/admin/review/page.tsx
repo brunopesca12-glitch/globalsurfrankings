@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
-import { backfillMissingHashes, clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { backfillMissingHashes, clearReview, dismissFlag, reEnvelopeNextBatch, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -11,6 +11,7 @@ import { submissionStatus } from "@/lib/submission-check";
 import { dateMissingFlag, isDateMissingNote } from "@/lib/footage";
 import { waveVisionFromEnv } from "@/lib/vision";
 import { countMissingWaveHashes } from "@/lib/recompute-hashes";
+import { countEnvelopesNeedingRefresh } from "@/lib/re-envelope";
 
 export const metadata: Metadata = { title: "Review waves" };
 
@@ -38,7 +39,7 @@ export default async function ReviewPage({
 
   const query = await searchParams;
   const vision = waveVisionFromEnv(process.env);
-  const [pending, flags, ethics, missingHashes] = await Promise.all([
+  const [pending, flags, ethics, missingHashes, staleEnvelopes] = await Promise.all([
     prisma.entry.findMany({
       where: { reviewStatus: "PENDING_REVIEW" },
       include: {
@@ -62,6 +63,7 @@ export default async function ReviewPage({
       take: 50,
     }),
     countMissingWaveHashes(),
+    countEnvelopesNeedingRefresh().catch(() => 0),
   ]);
 
   return (
@@ -82,6 +84,12 @@ export default async function ReviewPage({
           : "Automatic title check is off. A direct key is used first. Otherwise the Vercel AI Gateway is used when AI_GATEWAY_API_KEY or the Vercel login token is present. Until then, new waves are marked pending review."}
       </p>
       {query.saved === "cleared" ? <p className="mt-4 text-sm text-ocean">Wave marked checked.</p> : null}
+      {query.saved === "envelopes" ? (
+        <p className="mt-4 text-sm text-ocean">
+          Re-rendered {query.updated ?? "0"} envelope{query.updated === "1" ? "" : "s"} from the original wave.{" "}
+          {query.missing === "0" ? "Every stored envelope now uses the current back cover." : `${query.missing ?? "Some"} still waiting.`}
+        </p>
+      ) : null}
       {query.saved === "hashes" ? (
         <p className="mt-4 text-sm text-ocean">
           Recomputed fingerprints for {query.updated ?? "0"} wave{query.updated === "1" ? "" : "s"}.{" "}
@@ -99,6 +107,26 @@ export default async function ReviewPage({
       {query.error === "missing" ? <p className="mt-4 text-sm text-stamp">That wave is not on the site.</p> : null}
       {query.error === "hashes" ? (
         <p className="mt-4 text-sm text-stamp">Hashes could not be recomputed from the stored file. The wave stays in review.</p>
+      ) : null}
+
+      {staleEnvelopes > 0 ? (
+        <section className="mt-10" data-testid="stale-envelopes">
+          <h2 className="font-serif text-3xl">Envelope back covers</h2>
+          <p className="mt-2 text-sm text-ink/70">
+            {staleEnvelopes === 1
+              ? "1 envelope still uses the previous back cover."
+              : `${staleEnvelopes} envelopes still use the previous back cover.`}{" "}
+            Re-render the next five from each wave&apos;s original upload. The picture is never mirrored, and the wave stays whole.
+          </p>
+          <form action={reEnvelopeNextBatch} className="mt-4">
+            <button className={button} type="submit">
+              Re-render next envelopes
+            </button>
+          </form>
+          <p className="mt-2 text-xs text-ink/55">
+            POST /api/admin/re-envelope with an admin session or Authorization Bearer CRON_SECRET, body limit 5.
+          </p>
+        </section>
       ) : null}
 
       {missingHashes > 0 ? (

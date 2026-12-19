@@ -199,9 +199,9 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     expect(await ballotCount()).toBe(0);
   });
 
-  it("no callback and an eligible wave lands on practice the first time, and the login itself creates 0 ballots", async () => {
+  it("no callback lands on Home, and the login itself creates 0 ballots", async () => {
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/");
     expect(await ballotCount()).toBe(0);
     // The draw stays on the judging screens: it still draws 8 there.
     const { ensureWeeklyQueue } = await import("@/lib/judge-queue");
@@ -213,7 +213,7 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
   it("an onboarded judge with an eligible wave lands on /judge/ballot, with 0 ballots", async () => {
     await prisma!.user.update({ where: { id: judgeId }, data: { judgeOnboardedAt: new Date(NOW) } });
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/judge");
+    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/");
     expect(await ballotCount()).toBe(0);
   });
 
@@ -240,9 +240,9 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     const own = await wave((await prisma!.athlete.findFirst({ where: { slug: `${prefix}-judge` } }))!.id);
     expect(own.id).toBeTruthy();
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/");
     req.headers = new Headers({ "next-url": "/pt/sign-in" });
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/pt/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/pt");
     expect(await ballotCount()).toBe(0);
   });
 
