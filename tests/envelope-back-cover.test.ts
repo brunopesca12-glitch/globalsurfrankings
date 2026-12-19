@@ -19,7 +19,7 @@ describe("plain login and the judge gate", () => {
     const oauth = readFileSync("components/OAuthButtons.tsx", "utf8");
     expect(auth).toContain('safeCallback(String(formData.get("callbackUrl") ?? ""), "/")');
     expect(auth).not.toContain('safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge")');
-    expect(judge).toContain('user.role !== "ADMIN"');
+    expect(judge).toContain('user.role === "ADMIN"');
     expect(judge).toContain("/practice");
     expect(oauth).toContain('callbackUrl || (locale === "pt" ? "/pt" : "/")');
   });

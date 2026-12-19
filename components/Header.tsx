@@ -92,10 +92,11 @@ export async function Header() {
   const judgeHref = "/judge";
   const submitHref = viewer.signedIn ? keepPtPath("/enter", locale) : "/judge?intent=submit";
   const leagueHref = locale === "pt" ? "/pt/league" : "/league";
+  const canJudge = !(viewer.signedIn && viewer.role === "ADMIN");
   const desk = [
     { href: locale === "pt" ? "/pt" : "/", label: leaderboard, show: true, match: "leaderboard" as const },
     { href: leagueHref, label: league, show: true, match: "about" as const },
-    { href: "/judge", label: judgeLabel, show: true, match: "judge" as const },
+    { href: "/judge", label: judgeLabel, show: canJudge, match: "judge" as const },
   ].filter((item) => item.show);
   let introSeen = false;
   if (home) {
@@ -129,13 +130,15 @@ export async function Header() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 md:gap-3">
-            <Link
-              href={judgeHref}
-              data-testid="nav-judge"
-              className="hidden h-11 items-center rounded-lg bg-[#c8ff3d] px-4 text-[15px] font-bold text-[#0b0d0e] md:inline-flex"
-            >
-              {judgeLabel}
-            </Link>
+            {canJudge ? (
+              <Link
+                href={judgeHref}
+                data-testid="nav-judge"
+                className="hidden h-11 items-center rounded-lg bg-[#c8ff3d] px-4 text-[15px] font-bold text-[#0b0d0e] md:inline-flex"
+              >
+                {judgeLabel}
+              </Link>
+            ) : null}
             <Link
               href={submitHref}
               data-testid="nav-submit"
@@ -201,7 +204,7 @@ export async function Header() {
         aria-label={primaryLabel}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="grid grid-cols-4">
+        <div className={canJudge ? "grid grid-cols-4" : "grid grid-cols-3"}>
           {desk.slice(0, 3).map((link) => (
             <NavLink
               key={link.href}
