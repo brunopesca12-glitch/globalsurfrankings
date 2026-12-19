@@ -34,6 +34,20 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
     if (gate) return gate;
   }
 
+  if (method === "GET" || method === "HEAD") {
+    const authAlias =
+      pathname === "/signup" || pathname === "/pt/signup"
+        ? "/sign-up"
+        : pathname === "/login" || pathname === "/signin" || pathname === "/pt/login" || pathname === "/pt/signin"
+          ? "/sign-in"
+          : null;
+    if (authAlias) {
+      const url = request.nextUrl.clone();
+      url.pathname = authAlias;
+      return finish(NextResponse.redirect(url, 308), pathname.startsWith("/pt") ? "en" : null);
+    }
+  }
+
   if ((method === "GET" || method === "HEAD") && (pathname === "/pt" || pathname.startsWith("/pt/"))) {
     const dest = pathname === "/pt" ? "/" : pathname.slice(3) || "/";
     const url = request.nextUrl.clone();

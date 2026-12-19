@@ -98,7 +98,10 @@ describe("submit-your-wave header link", () => {
     expect(html).toContain('href="/judge"');
     expect(html).toContain('href="/judge?intent=submit"');
     expect(html).not.toContain(">Envios<");
-    expect(html).not.toContain("Criar conta");
+    expect(html).toContain("Criar conta");
+    expect(html).toContain('href="/sign-up"');
+    expect(html).toContain("Entrar");
+    expect(html).toContain('href="/sign-in"');
     expect(count(html, "/pt/enter")).toBe(0);
     expect(html).toContain("grid-cols-4");
   });

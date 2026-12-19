@@ -30,6 +30,15 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    // Common auth aliases. Listed before /pt/:path* so /pt/signup lands on /sign-up, not /signup.
+    const authAliases = [
+      { source: "/signup", destination: "/sign-up", statusCode: 308 as const },
+      { source: "/login", destination: "/sign-in", statusCode: 308 as const },
+      { source: "/signin", destination: "/sign-in", statusCode: 308 as const },
+      { source: "/pt/signup", destination: "/sign-up", statusCode: 308 as const },
+      { source: "/pt/login", destination: "/sign-in", statusCode: 308 as const },
+      { source: "/pt/signin", destination: "/sign-in", statusCode: 308 as const },
+    ];
     // English-only: every /pt URL permanently opens the matching English path.
     const ptToEnglish = [
       { source: "/pt", destination: "/", statusCode: 308 as const },
@@ -82,7 +91,7 @@ const nextConfig: NextConfig = {
         statusCode: 301 as const,
       },
     ]);
-    return [...ptToEnglish, ...rankingCanonical, ...videosToWaves, ...leaderboardToRoot, ...apexToSurf];
+    return [...authAliases, ...ptToEnglish, ...rankingCanonical, ...videosToWaves, ...leaderboardToRoot, ...apexToSurf];
   },
   experimental: {
     globalNotFound: true,
