@@ -14,6 +14,7 @@ import {
   suggestSubRankings,
 } from "@/lib/subranking-picks";
 import type { SubRankingColumn } from "@/lib/subranking-columns";
+import { withoutReservedSubrankingCounts, withoutReservedSubrankingTags } from "@/lib/reserved-subranking-tags";
 
 type Locale = "en" | "pt";
 
@@ -85,7 +86,10 @@ export function SubrankingsBuilder({
   const t = text(locale);
   const router = useRouter();
   const listId = useId();
-  const [picks, setPicks] = useState<string[]>(() => (signedIn ? cleanPicks(allTags, accountPicks) : []));
+  const publicTags = withoutReservedSubrankingTags(allTags);
+  const publicPopular = withoutReservedSubrankingCounts(popular);
+  const publicOwnTags = withoutReservedSubrankingTags(ownTags);
+  const [picks, setPicks] = useState<string[]>(() => (signedIn ? cleanPicks(publicTags, accountPicks) : []));
   const [ready, setReady] = useState(signedIn);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -99,7 +103,7 @@ export function SubrankingsBuilder({
     let cancelled = false;
     const local = readLocal();
     if (!signedIn) {
-      setPicks(cleanPicks(allTags, local));
+      setPicks(cleanPicks(publicTags, local));
       setReady(true);
       return;
     }
@@ -123,7 +127,7 @@ export function SubrankingsBuilder({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn]);
 
-  const suggestions = useMemo(() => suggestSubRankings(allTags, query, picks), [allTags, query, picks]);
+  const suggestions = useMemo(() => suggestSubRankings(publicTags, query, picks), [publicTags, query, picks]);
 
   function commit(next: string[]) {
     setPicks(next);
@@ -250,7 +254,7 @@ export function SubrankingsBuilder({
 
       <CreateSubranking
         locale={locale}
-        allTags={allTags}
+        allTags={publicTags}
         signedIn={signedIn}
         onDone={(result) => {
           setPicks(result.picks);
@@ -264,11 +268,11 @@ export function SubrankingsBuilder({
         </p>
       ) : null}
 
-      {ready && popular.length > 0 && showPopularSubRankings(ownTags, shown) ? (
+      {ready && publicPopular.length > 0 && showPopularSubRankings(publicOwnTags, shown) ? (
         <section data-testid="subranking-popular" aria-label={t.popularHeading}>
           <h2 className="font-serif text-2xl">{t.popularHeading}</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
-            {popular.map((item, index) => (
+            {publicPopular.map((item, index) => (
               <li key={item.tag} className="gsr-col-in" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
                 <button
                   type="button"

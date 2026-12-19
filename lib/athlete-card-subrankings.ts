@@ -1,6 +1,7 @@
 import type { RankingRow } from "@/lib/data";
 import { deriveLeaderboard, normalizeHashtag } from "@/lib/leaderboard";
 import { sortRanking } from "@/lib/ranking-columns";
+import { isPublicSubrankingTag } from "@/lib/reserved-subranking-tags";
 
 export type AthleteCardSubranking = {
   rank: number;
@@ -35,7 +36,7 @@ export function athleteCardSubrankings(input: {
   const out: AthleteCardSubranking[] = [];
   for (const raw of input.tags) {
     const slug = normalizeHashtag(raw);
-    if (!slug || seen.has(slug)) continue;
+    if (!slug || seen.has(slug) || !isPublicSubrankingTag(slug)) continue;
     seen.add(slug);
     const board = deriveLeaderboard(world, slug);
     const mine = board.find((row) => row.athleteId === input.athleteId);

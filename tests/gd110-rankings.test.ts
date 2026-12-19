@@ -161,7 +161,7 @@ describe("GD-110 ranking slugs", () => {
     expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
     expect(resolveRankingSlug("saopaulo", ["saopaulo"])).toEqual({ kind: "sub", slug: "saopaulo", tag: "saopaulo" });
     expect(resolveRankingSlug("sub-saopaulo", ["saopaulo"])).toEqual({ kind: "sub", slug: "sub-saopaulo", tag: "saopaulo" });
-    expect(resolveRankingSlug("sub-frontside", ["frontside"])).toEqual({ kind: "sub", slug: "sub-frontside", tag: "frontside" });
+    expect(resolveRankingSlug("sub-frontside", ["frontside"])).toBeNull();
     expect(resolveRankingSlug("frontside", ["frontside"])).toEqual({ kind: "title", slug: "frontside", modality: "frontside" });
     expect(resolveRankingSlug("missing-board", ["saopaulo"])).toBeNull();
     expect(resolveRankingSlug("sub-unknown", ["saopaulo"])).toBeNull();

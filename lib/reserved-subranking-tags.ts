@@ -109,3 +109,17 @@ export function isReservedSubrankingTag(raw: string): boolean {
   if (!key) return false;
   return RESERVED.has(key);
 }
+
+/** Public lists and boards show a tag only when it is a real, non-reserved sub-ranking name. */
+export function isPublicSubrankingTag(raw: string): boolean {
+  const key = fold(raw.replace(/#/g, ""));
+  return Boolean(key) && !RESERVED.has(key);
+}
+
+export function withoutReservedSubrankingTags(tags: readonly string[]): string[] {
+  return tags.filter((tag) => isPublicSubrankingTag(tag));
+}
+
+export function withoutReservedSubrankingCounts<T extends { tag: string }>(items: readonly T[]): T[] {
+  return items.filter((item) => isPublicSubrankingTag(item.tag));
+}

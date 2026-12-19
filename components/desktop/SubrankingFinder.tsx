@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CreateSubranking } from "@/components/CreateSubranking";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import type { Locale } from "@/lib/locale-path";
+import { withoutReservedSubrankingCounts } from "@/lib/reserved-subranking-tags";
 
 export function SubrankingFinder({
   locale,
@@ -19,11 +20,12 @@ export function SubrankingFinder({
   const [query, setQuery] = useState("");
   const pt = locale === "pt";
   const needle = normalizeHashtag(query);
+  const publicTags = useMemo(() => withoutReservedSubrankingCounts(tags), [tags]);
   const shown = useMemo(() => {
-    const ranked = [...tags].sort((a, b) => b.participants - a.participants || a.tag.localeCompare(b.tag));
+    const ranked = [...publicTags].sort((a, b) => b.participants - a.participants || a.tag.localeCompare(b.tag));
     if (!needle) return ranked.slice(0, 12);
     return ranked.filter((item) => normalizeHashtag(item.tag).includes(needle)).slice(0, 12);
-  }, [needle, tags]);
+  }, [needle, publicTags]);
   const base = "/hashboards";
 
   return (
@@ -68,7 +70,7 @@ export function SubrankingFinder({
       <div className="mt-6">
         <CreateSubranking
           locale={locale}
-          allTags={tags.map((item) => item.tag)}
+          allTags={publicTags.map((item) => item.tag)}
           signedIn={signedIn}
           onDone={() => router.refresh()}
         />

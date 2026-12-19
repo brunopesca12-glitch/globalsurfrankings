@@ -14,6 +14,7 @@ import { keepPtPath } from "@/lib/locale-path";
 import { subRankingCopy } from "@/lib/sub-ranking-copy";
 import type { SubRankingColumn } from "@/lib/subranking-columns";
 import { cleanPicks, popularSubRankings } from "@/lib/subranking-picks";
+import { withoutReservedSubrankingCounts, withoutReservedSubrankingTags } from "@/lib/reserved-subranking-tags";
 
 export const metadata: Metadata = { title: "Sub-rankings" };
 
@@ -32,13 +33,13 @@ export default async function HashboardsPage() {
   const session = await auth().catch(() => null);
   const userId = session?.user?.id ?? null;
   const athlete = userId ? await getAthleteByUser(userId).catch(() => null) : null;
-  const counts = await listHashtagCounts();
+  const counts = withoutReservedSubrankingCounts(await listHashtagCounts());
   const tags = counts.map((item) => item.tag).sort();
   const category = athlete ? categoryFor(athlete.birthDate, parseDateOnly(SEASON_ONE.ageAsOf)!) : null;
   const world = athlete && category ? worldRanking(await getSeasonRankings().catch(() => new Map()), category, athlete.sex) : [];
   const yours = athlete && category
     ? await Promise.all(
-        athlete.hashtags.map(async (tag) => ({
+        withoutReservedSubrankingTags(athlete.hashtags).map(async (tag) => ({
           tag,
           board: await getHashtagBoard(tag, category, athlete.sex),
         })),
@@ -88,7 +89,7 @@ export default async function HashboardsPage() {
         columns={columns}
         signedIn={Boolean(userId)}
         accountPicks={accountPicks}
-        ownTags={athlete?.hashtags ?? []}
+        ownTags={withoutReservedSubrankingTags(athlete?.hashtags ?? [])}
         popular={popularSubRankings(counts)}
       />
 

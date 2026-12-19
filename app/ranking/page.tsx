@@ -24,6 +24,7 @@ import { getAthleteByUser } from "@/lib/data";
 import { filterByHashtag, sortRanking, topTen, WORLD_BOARD, worldRanking } from "@/lib/ranking-columns";
 import { rankingDivisions, readRankingDivision } from "@/lib/ranking-divisions";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { isPublicSubrankingTag } from "@/lib/reserved-subranking-tags";
 import { weekSchedule } from "@/lib/week-close-copy";
 
 export const metadata: Metadata = { title: "Rankings" };
@@ -277,7 +278,8 @@ async function RankingOverview({
   const divisionName = shownEdition(editionLine(edition.category, edition.sex), locale);
   const base = keepPtPath("/ranking", locale);
   const viewer = await viewerAthleteId();
-  const cleanTag = normalizeHashtag(tag);
+  const requestedTag = normalizeHashtag(tag);
+  const cleanTag = requestedTag && isPublicSubrankingTag(requestedTag) ? requestedTag : "";
   const boards = [
     { slug: WORLD_BOARD, name: worldName, rows: worldRanking(editions, edition.category, edition.sex) },
     ...THEMES.map((theme) => ({
