@@ -25,6 +25,7 @@ import { weekCloseSentence, weekJudgeRank } from "@/lib/week-close-copy";
 import { ENTER_NO_WAVES_NOTICE } from "@/lib/login-destination";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { captureWindowNotice } from "@/lib/footage";
+import { seasonBanReminder } from "@/lib/entry-confirmations";
 import { activeCaptureWindow } from "@/lib/seasons";
 
 export const metadata: Metadata = { title: "Enter a wave" };
@@ -117,6 +118,9 @@ export default async function EnterPage(props: {
       </ul>
       <p className="mt-3 text-sm" data-testid="capture-window">
         {captureWindowNotice(activeCaptureWindow(now), locale)}
+      </p>
+      <p className="mt-2 text-sm text-ink/80" data-testid="enter-season-ban-reminder">
+        {seasonBanReminder(locale)}
       </p>
       <p className="mt-2 text-sm text-ink/75" data-testid="week-schedule">
         {weekJudgeRank(locale)}

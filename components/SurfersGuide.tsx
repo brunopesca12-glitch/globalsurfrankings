@@ -48,7 +48,7 @@ export function SurfersGuide() {
           or cropped.
         </p>
         <p>
-          You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. The wave was ridden during the current season. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban.
+          You are the surfer in the wave, and you confirm that you own the footage or have the right to submit it. The wave was ridden during the current season. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban. If the file has no capture date, the wave still enters judging on that declaration. A file whose capture date falls outside the current season is refused automatically.
         </p>
         <p>
           The clip has to fit the modality.

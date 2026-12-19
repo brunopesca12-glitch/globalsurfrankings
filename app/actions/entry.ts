@@ -381,6 +381,9 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       error: outsideSeasonMessage(captureWindow(seasonDay), locale),
     };
   }
+  // Missing capture date does not hold the wave. WhatsApp, Instagram, and editors often strip EXIF.
+  // The athlete's current-season attestation stands, backed by the one-year ban. A present date
+  // outside the window was already refused above.
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";
   const ethicsAlert = Boolean(metadataNote);
   const ethicsNote = ethicsAlert ? MISSING_DATE_ETHICS_NOTE : "";

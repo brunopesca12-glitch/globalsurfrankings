@@ -12,6 +12,8 @@ import {
   DECLARATION_PT,
   DECLARATION_REQUIRED,
   DECLARATION_REQUIRED_PT,
+  SEASON_BAN_REMINDER_EN,
+  SEASON_BAN_REMINDER_PT,
   DECLARATION_TERMS_EN,
   DECLARATION_TERMS_MINOR_EN,
   DECLARATION_TERMS_MINOR_PT,
@@ -129,11 +131,13 @@ describe("single entry declaration", () => {
     const adultPt = visible(formHtml("pt"));
     const minorPt = visible(formHtml("pt", false, true));
     expect(adultEn).toContain(DECLARATION_EN);
+    expect(adultEn).toContain(SEASON_BAN_REMINDER_EN);
     expect(adultEn).toContain("I accept the Terms and Rules.");
     expect(minorEn).toContain(DECLARATION_MINOR_EN);
     expect(minorEn).toContain("I have read the Terms and Rules.");
     expect(minorEn).not.toContain("I accept the Terms and Rules.");
     expect(adultPt).toContain(DECLARATION_PT);
+    expect(adultPt).toContain(SEASON_BAN_REMINDER_PT);
     expect(adultPt).toContain("Aceito os Termos e as Regras.");
     expect(minorPt).toContain(DECLARATION_MINOR_PT);
     expect(minorPt).toContain("Li os Termos e Regras.");

@@ -206,7 +206,7 @@ export default async function ReviewPage({
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Ethics alerts</h2>
         <p className="mt-2 text-sm text-ink/70">
-          Missing or suspicious capture dates, and reports that a wave was already published. These waves stay in judging. Review them before Monday close.
+          A file with no capture date enters judging with an ethics alert, on the athlete&apos;s current-season attestation. A capture date outside the season window is refused at upload. Reports that a wave was already published also land here. These waves stay in judging.
         </p>
         {ethics.length === 0 ? <p className="mt-3 text-sm text-ink/60">No ethics alerts.</p> : null}
         <ul className="mt-4 space-y-3">
