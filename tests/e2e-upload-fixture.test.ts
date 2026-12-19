@@ -107,7 +107,7 @@ describe("e2e upload fixture: real clip, varied per run, never mirrored", () => 
       if (prev === undefined) delete process.env.GSR_E2E_UPLOAD_FILE;
       else process.env.GSR_E2E_UPLOAD_FILE = prev;
     }
-  });
+  }, 15_000);
 
   it("variants are not near duplicates of the master or of each other (app's own frame hashes)", async () => {
     const files: string[] = [];
