@@ -138,6 +138,8 @@ model Athlete {
   userId             String           @unique
   user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   displayName        String
+  /// When the athlete last changed displayName. Null means they have not used a change yet.
+  displayNameChangedAt DateTime?
   slug               String           @unique
   verification       VerificationTier @default(VERIFIED)
   /// Set only when a real verification check is recorded. The tier alone does not show a badge.

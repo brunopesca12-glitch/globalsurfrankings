@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { redirectToSignIn, redirectKeepingLocale } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
@@ -20,6 +20,14 @@ import { allocateHandle } from "@/lib/slug";
 import { profileCountryUpdate } from "@/lib/profile-asks";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 import { selfRetagBlocked } from "@/lib/subranking-removal-store";
+import { appNow } from "@/lib/qa-clock";
+import {
+  DISPLAY_NAME_MAX,
+  DISPLAY_NAME_MIN,
+  displayNameChangeAllowed,
+  displayNameCooldownMessage,
+  displayNameUnlockAt,
+} from "@/lib/display-name";
 
 export type ProfileState = { error: string | null; saved: boolean };
 
@@ -32,7 +40,7 @@ function say(locale: "en" | "pt", en: string, pt: string): string {
 }
 
 const profileSchema = z.object({
-  displayName: z.string().trim().min(2).max(80),
+  displayName: z.string().trim().min(DISPLAY_NAME_MIN).max(DISPLAY_NAME_MAX),
   city: z.string().trim().max(80),
   club: z.string().trim().max(80),
   bio: z.string().trim().max(280),
@@ -40,6 +48,26 @@ const profileSchema = z.object({
   walletNetwork: z.string().optional(),
   walletAddress: z.string().optional(),
 });
+
+function revalidateAthleteSurfaces(slug: string) {
+  revalidatePath("/profile");
+  revalidatePath("/pt/profile");
+  revalidatePath(`/athlete/${slug}`);
+  revalidatePath(`/pt/athlete/${slug}`);
+  revalidatePath(`/athlete/${slug}/card.png`);
+  revalidatePath(`/athlete/${slug}/opengraph-image`);
+  revalidatePath(`/pt/athlete/${slug}/opengraph-image`);
+  revalidatePath("/ranking");
+  revalidatePath("/pt/ranking");
+  revalidatePath("/");
+  revalidatePath("/pt");
+  revalidatePath("/waves");
+  revalidatePath("/pt/waves");
+  revalidatePath("/my-waves");
+  revalidatePath("/pt/my-waves");
+  revalidateTag("athlete-card");
+  revalidateTag(`athlete-card-${slug}`);
+}
 
 export async function updateProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const locale = formLocale(formData);
@@ -93,6 +121,15 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
       saved: false,
     };
   }
+  const nameChanged = displayName !== athlete.displayName;
+  const now = appNow();
+  const changedAt = athlete.displayNameChangedAt;
+  if (nameChanged && changedAt && !displayNameChangeAllowed(changedAt, now)) {
+    return {
+      error: displayNameCooldownMessage(displayNameUnlockAt(changedAt), locale),
+      saved: false,
+    };
+  }
 
   const saveWallet = access.wallet && walletFieldEnabled();
   const walletText = saveWallet ? (parsed.data.walletAddress?.trim() ?? "") : "";
@@ -130,6 +167,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     where: { id: athlete.id },
     data: {
       displayName,
+      ...(nameChanged ? { displayNameChangedAt: now } : {}),
       city: access.publicProfile ? parsed.data.city || null : null,
       club: access.publicProfile ? parsed.data.club || null : null,
       country,
@@ -151,11 +189,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     },
   });
 
-  revalidatePath("/profile");
-  revalidatePath("/pt/profile");
-  revalidatePath(`/athlete/${athlete.slug}`);
-  revalidatePath(`/pt/athlete/${athlete.slug}`);
-  revalidatePath(`/athlete/${athlete.slug}/card.png`);
+  revalidateAthleteSurfaces(athlete.slug);
   return { error: null, saved: true };
 }
 

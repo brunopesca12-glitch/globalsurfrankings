@@ -27,6 +27,7 @@ const db = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: () => undefined,
+  revalidateTag: () => undefined,
 }));
 
 vi.mock("next/navigation", () => ({
