@@ -286,6 +286,9 @@ export function RegisterForm({ minAge, locale = "en" }: { minAge: MinimumAge; lo
 
 export function ProfileForm({
   displayName,
+  handle = "",
+  displayNameLocked = false,
+  displayNameLockedNotice = null,
   city,
   club,
   country,
@@ -299,6 +302,9 @@ export function ProfileForm({
   askCountry = true,
 }: {
   displayName: string;
+  handle?: string;
+  displayNameLocked?: boolean;
+  displayNameLockedNotice?: string | null;
   city: string;
   club: string;
   country: string;
@@ -319,9 +325,35 @@ export function ProfileForm({
       <ErrorNote message={signupRefusal(state.error, locale)} />
       {state.saved ? <p className="text-sm text-ocean">{t.profileSaved}</p> : null}
       <label className="block text-sm">
-        {t.nickname}
-        <input className={field} name="displayName" defaultValue={displayName} required />
+        {t.displayName}
+        {displayNameLocked ? <input type="hidden" name="displayName" value={displayName} /> : null}
+        <input
+          className={field}
+          name={displayNameLocked ? undefined : "displayName"}
+          defaultValue={displayName}
+          required
+          minLength={2}
+          maxLength={80}
+          autoComplete="nickname"
+          disabled={displayNameLocked}
+          readOnly={displayNameLocked}
+        />
+        <span className="mt-1 block text-xs text-ink/60">{t.displayNameHelp}</span>
+        {displayNameLockedNotice ? (
+          <span className="mt-1 block text-xs text-ink/70" data-testid="display-name-locked">
+            {displayNameLockedNotice}
+          </span>
+        ) : null}
       </label>
+      {handle ? (
+        <p className="text-sm" data-testid="profile-handle">
+          <span className="block">{t.handleLabel}</span>
+          <span className="mt-1 block text-ink/80">@{handle}</span>
+          <span className="mt-1 block text-xs text-ink/60">
+            {t.handleHelp} /athlete/{handle}
+          </span>
+        </p>
+      ) : null}
       {privateProfile ? null : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">

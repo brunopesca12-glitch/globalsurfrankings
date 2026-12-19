@@ -285,7 +285,7 @@ describe("profile duty copy", () => {
     };
     bag.athlete = {
       id: "ath-1",
-      slug: "ath-1",
+      slug: "ada",
       displayName: "Ada",
       sex: "M",
       birthDate: adultBirth,
@@ -328,5 +328,21 @@ describe("profile duty copy", () => {
     bag.headerLocale = "pt";
     const portuguese = await outcome(() => ownerProfile());
     expect(portuguese.html).toContain("3 de 3 — sua onda entrou");
+  });
+
+  it("lets the owner edit display name and keeps the handle fixed", async () => {
+    const english = await outcome(() => ownerProfile());
+    expect(english.html).toContain("Display name");
+    expect(english.html).toContain("once every 30 days");
+    expect(english.html).toContain("@ada");
+    expect(english.html).toContain("/athlete/ada");
+    expect(english.html).toContain('name="displayName"');
+
+    bag.headerLocale = "pt";
+    const portuguese = await outcome(() => ownerProfile());
+    expect(portuguese.html).toContain("Nome de exibição");
+    expect(portuguese.html).toContain("30 dias");
+    expect(portuguese.html).toContain("@ada");
+    expect(portuguese.html).toContain("/athlete/ada");
   });
 });

@@ -10,7 +10,7 @@ import { removalCaseId } from "@/lib/subranking-removal";
  */
 const session = vi.hoisted(() => ({ userId: "", role: "ATHLETE" as "ATHLETE" | "ADMIN" }));
 
-vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT:${url}`);

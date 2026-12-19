@@ -19,6 +19,7 @@ import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { SUBMIT_MY_WAVE, hasEntryThisWeek, judgingCreditsForUser, judgingDutyLine } from "@/lib/entry-hold";
 import { creditLine } from "@/lib/judging-credits";
 import { appNow } from "@/lib/qa-clock";
+import { displayNameChangeAllowed, displayNameLockedNotice, displayNameUnlockAt } from "@/lib/display-name";
 
 export type OwnerAccount = {
   accountStatus: Parameters<typeof athleteAccess>[0]["accountStatus"];
@@ -59,6 +60,12 @@ export async function ProfilePanel({
   const asks = profileAsks({ sex: athlete.sex, country: athlete.country });
   const showCountry = access.publicProfile && !asks.country;
   const hasWave = hasEntryThisWeek(athlete.entries);
+  const now = appNow();
+  const nameLocked = !displayNameChangeAllowed(athlete.displayNameChangedAt, now);
+  const nameLockedNotice =
+    nameLocked && athlete.displayNameChangedAt
+      ? displayNameLockedNotice(displayNameUnlockAt(athlete.displayNameChangedAt), locale === "pt" ? "pt" : "en")
+      : null;
 
   return (
     <section data-testid="owner-profile" className="mt-12 border-t border-line pt-10">
@@ -106,6 +113,9 @@ export async function ProfilePanel({
       <div className="mt-8">
         <ProfileForm
           displayName={athlete.displayName}
+          handle={athlete.slug ?? ""}
+          displayNameLocked={nameLocked}
+          displayNameLockedNotice={nameLockedNotice}
           city={athlete.city ?? ""}
           club={athlete.club ?? ""}
           country={athlete.country}
