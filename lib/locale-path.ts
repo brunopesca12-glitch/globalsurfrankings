@@ -134,6 +134,7 @@ export function hasPortuguesePage(pathname: string): boolean {
   const bare = barePath((pathname.split("?")[0] || "/").split("#")[0] || "/");
   if (isVerdictReceiptPath(bare)) return true;
   if ((LOCALE_PATHS as readonly string[]).includes(bare)) return true;
+  if (bare.startsWith("/athlete/")) return true;
   return bare === "/guardian" || bare.startsWith("/guardian/");
 }
 
@@ -257,7 +258,7 @@ export function pathLocale(pathname: string, cookie: string | undefined, acceptL
   if (englishOnlyBody(pathname)) return "en";
   if (guardianLinkPath(pathname)) return "en";
   if (isVerdictReceiptPath(pathname)) return "en";
-  if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian") return "en";
+  if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian" || pathname.startsWith("/athlete/")) return "en";
   if (cookie === "pt") return "pt";
   if (cookie === "en") return "en";
   return prefersPortuguese(acceptLanguage) ? "pt" : "en";
@@ -407,7 +408,11 @@ export function localeSwitchTarget(current: string, locale: Locale): string {
     const next = locale === "en" ? bare : `/pt${bare}`;
     return `${next}${url.search}`;
   }
-  const moves = (LOCALE_PATHS as readonly string[]).includes(bare) || bare === "/guardian" || bare.startsWith("/guardian/");
+  const moves =
+    (LOCALE_PATHS as readonly string[]).includes(bare) ||
+    bare.startsWith("/athlete/") ||
+    bare === "/guardian" ||
+    bare.startsWith("/guardian/");
   const nextPath = moves
     ? locale === "en"
       ? bare

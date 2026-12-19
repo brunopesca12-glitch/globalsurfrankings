@@ -34,33 +34,32 @@ describe("unified athlete page (Bruno 09/12 10:25)", () => {
     expect(waves.entered).toEqual([{ isoYear: 2026, isoWeek: 50, count: 2 }]);
   });
 
-  it("keeps private profiles away from visitors and gives the owner the panels", () => {
+  it("keeps private profiles away from visitors and shows only the card", () => {
     const page = readFileSync("app/athlete/[slug]/page.tsx", "utf8");
     expect(page).toContain("if (!access.publicProfile && !owner) notFound()");
-    expect(page).toContain("<ProfilePanel");
-    expect(page).not.toContain("<WavesPanel"); // moved back to /my-waves (ordem 12/12 B)
-    expect(page).toContain("access.publicVideo ? waves.placed.filter((entry) => Boolean(entry.videoUrl)) : []");
-    expect(page).toContain("result Monday");
+    expect(page).toContain("<AthleteProfileView");
+    expect(page).not.toContain("<ProfilePanel");
+    expect(page).not.toContain("<WavesPanel");
+    expect(page).toContain('athleteCardPngPath(slug, "og"');
   });
 
-  it("sends /profile to the public athlete page; /my-waves is its own page again (ordem 12/12 B) and stays in the top bar", () => {
+  it("keeps /profile as the owner edit page; /my-waves stays in the top bar", () => {
     expect(readFileSync("app/my-waves/page.tsx", "utf8")).toContain("<WavesPanel");
-    expect(readFileSync("app/profile/page.tsx", "utf8")).toContain("redirect(keepPtPath(athletePagePath(athlete.slug), locale))");
+    expect(readFileSync("app/profile/page.tsx", "utf8")).toContain("<ProfilePanel");
     const header = readFileSync("components/Header.tsx", "utf8");
     expect(header).toContain('data-testid="header-my-waves"');
     expect(header).toContain("athletePagePath(viewer.slug)");
   });
 
-  it("shares with an icon only and copies the link on desktop", () => {
-    const share = readFileSync("components/ShareProfile.tsx", "utf8");
-    expect(share).toContain("navigator.share");
-    expect(share).toContain("navigator.clipboard.writeText");
-    expect(share).toContain('aria-label="Share"');
+  it("copies the short public link from the card page", () => {
+    const view = readFileSync("components/athlete/AthleteProfileView.tsx", "utf8");
+    expect(view).toContain("navigator.clipboard.writeText");
+    expect(view).toContain("https://gsr.surf/");
   });
 
   it("previews a private profile without the name", () => {
     const og = readFileSync("app/athlete/[slug]/opengraph-image.tsx", "utf8");
-    expect(og).toContain(".publicProfile");
+    expect(og).toContain("getAthleteCard");
     expect(og).toContain("The best wave wins.");
   });
 });

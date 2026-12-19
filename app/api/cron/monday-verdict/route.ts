@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { cronAuthorized, isBoardDropOpen, isSaoPauloMonday } from "@/lib/board-drop";
 import { notifyMondayVerdict } from "@/lib/monday";
 import { runMondayVerdict } from "@/lib/verdict";
@@ -19,6 +20,10 @@ export async function GET(request: Request) {
     const diverged = await logCheckBeforePublish();
     if (diverged) return Response.json({ ok: false, reason: "log_check_diverged" }, { status: 500 });
     const result = await runMondayVerdict();
+    revalidateTag("athlete-card");
+    revalidatePath("/athlete/[slug]", "page");
+    revalidatePath("/pt/athlete/[slug]", "page");
+    revalidatePath("/athlete/[slug]/card.png");
     const origin = new URL(request.url).origin;
     const mail = await notifyMondayVerdict(origin);
     // Pacote nº 4 instr. 2: seal the week's events after the results (outside every user request).

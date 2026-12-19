@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
 let diverged: string | null = null;
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("@/lib/board-drop", () => ({ cronAuthorized: () => true, isBoardDropOpen: () => true, isSaoPauloMonday: () => true }));
 vi.mock("@/lib/monday", () => ({ notifyMondayVerdict: async () => (calls.push("mail"), { sent: 0, failed: 0, skipped: "none", from: "" }) }));
 vi.mock("@/lib/verdict", () => ({ runMondayVerdict: async () => (calls.push("verdict"), { placed: 1, held: 0 }) }));

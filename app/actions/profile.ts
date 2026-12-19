@@ -15,7 +15,7 @@ import { readMinimumAge } from "@/lib/min-age";
 import { eraseAccount } from "@/lib/erasure";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { minorNickname, NICKNAME_MESSAGE } from "@/lib/nickname";
-import { slugify } from "@/lib/slug";
+import { allocateHandle } from "@/lib/slug";
 import { profileCountryUpdate } from "@/lib/profile-asks";
 import { parseWallet, walletFieldEnabled } from "@/lib/wallet";
 import { selfRetagBlocked } from "@/lib/subranking-removal-store";
@@ -147,6 +147,8 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   revalidatePath("/profile");
   revalidatePath("/pt/profile");
   revalidatePath(`/athlete/${athlete.slug}`);
+  revalidatePath(`/pt/athlete/${athlete.slug}`);
+  revalidatePath(`/athlete/${athlete.slug}/card.png`);
   return { error: null, saved: true };
 }
 
@@ -221,9 +223,9 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     sex = posted;
   }
 
-  const base = slugify(user.name);
-  const taken = await prisma.athlete.findUnique({ where: { slug: base } });
-  const slug = taken ? `${base}-${Math.random().toString(36).slice(2, 6)}` : base;
+  const slug = await allocateHandle(user.name, async (handle) =>
+    Boolean(await prisma.athlete.findUnique({ where: { slug: handle } })),
+  );
   await prisma.athlete.create({
     data: {
       userId: user.id,
