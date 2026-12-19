@@ -208,10 +208,11 @@ function verifyChain(blocks, events, options = {}) {
 }
 
 // lib/iso-week.ts
-var HOUR_MS = 60 * 60 * 1e3;
-var DAY_MS = 24 * HOUR_MS;
-var UTC_MINUS_3_MS = 3 * HOUR_MS;
-var SUBMISSION_WEEK_SHIFT_MS = 45 * HOUR_MS;
+var DAY_MS = 24 * 60 * 60 * 1e3;
+var SUBMISSION_WEEK_SHIFT_MS = 48 * 60 * 60 * 1e3;
+var SEASON_ONE_WEEK1_START_MS = Date.UTC(2027, 0, 1);
+var SEASON_ONE_WEEK1_SUBMISSION_END_MS = Date.UTC(2027, 0, 8, 23, 59, 59, 999);
+var SEASON_ONE_WEEK1_JUDGING_END_MS = Date.UTC(2027, 0, 10, 23, 59, 59, 999);
 function isoWeekStart(isoYear, week) {
   const jan4 = new Date(Date.UTC(isoYear, 0, 4));
   const jan4Weekday = jan4.getUTCDay() || 7;
@@ -219,7 +220,8 @@ function isoWeekStart(isoYear, week) {
   return new Date(week1Monday + (week - 1) * 7 * DAY_MS);
 }
 function judgingClose(isoYear, week) {
-  return new Date(isoWeekStart(isoYear, week).getTime() + 7 * DAY_MS + UTC_MINUS_3_MS - 1);
+  if (isoYear === 2027 && week === 1) return new Date(SEASON_ONE_WEEK1_JUDGING_END_MS);
+  return new Date(isoWeekStart(isoYear, week).getTime() + 7 * DAY_MS - 1);
 }
 function judgingHasClosed(isoYear, week, now) {
   return now.getTime() > judgingClose(isoYear, week).getTime();

@@ -269,28 +269,28 @@ export const PUBLIC_LOG_CARD_PT = "Cada julgamento selado, datado e aberto à co
 
 export const CREDIT_MODAL_EN = {
   title: "ENTRY EARNED.",
-  body: "You can submit one wave anytime this season. Ranking drops Monday 12:00 (UTC−03).",
+  body: "You can submit one wave anytime this season. Ranking drops Monday 12:00 (UTC).",
   primary: "Submit my wave",
   secondary: "Keep judging",
 } as const;
 
 export const CREDIT_MODAL_PT = {
   title: "ENVIO GANHO.",
-  body: "Você pode enviar uma onda a qualquer momento nesta temporada. O ranking sai na segunda às 12:00 (UTC−03).",
+  body: "Você pode enviar uma onda a qualquer momento nesta temporada. O ranking sai na segunda às 12:00 (UTC).",
   primary: "Enviar minha onda",
   secondary: "Continuar julgando",
 } as const;
 
 export const EMPTY_QUEUE_EN = {
   title: "NOTHING TO JUDGE RIGHT NOW.",
-  body: "New waves arrive all week; most come in before Friday 23:59 (UTC−03). Meanwhile, send yours.",
+  body: "New waves arrive all week; most come in before Friday 23:59 (UTC). Meanwhile, send yours.",
   primary: "Submit your wave",
   rankings: "See the season rankings →",
 } as const;
 
 export const EMPTY_QUEUE_PT = {
   title: "NADA PARA JULGAR AGORA.",
-  body: "Ondas novas chegam a semana toda; a maior parte entra antes de sexta 23:59 (UTC−03). Enquanto isso, envie a sua.",
+  body: "Ondas novas chegam a semana toda; a maior parte entra antes de sexta 23:59 (UTC). Enquanto isso, envie a sua.",
   primary: "Enviar sua onda",
   rankings: "Ver os rankings da temporada →",
 } as const;

@@ -55,7 +55,7 @@ const LINK_NOTE =
 const SAMPLE_NOTE =
   "We could not sample frames from this video, so a person will check that it is original and in the right title. It is in.";
 const NO_VISION_NOTE =
-  "The automatic title check is not set up yet. Your wave is in, and the desk will review it.";
+  "Your wave is in, and the desk will review it.";
 const VISION_FAILED_NOTE = "Pending review. The desk will check that this wave fits the title.";
 
 /**
@@ -247,7 +247,7 @@ const NOTE_PT: Record<string, string> = {
   [SAMPLE_NOTE]:
     "Não conseguimos amostrar quadros deste vídeo, então uma pessoa vai conferir se é original e se cabe no título. Entrou.",
   [NO_VISION_NOTE]:
-    "A conferência automática do título ainda não está configurada. Sua onda entrou, e a mesa vai revisar.",
+    "Sua onda entrou, e a mesa vai revisar.",
   [VISION_FAILED_NOTE]: "Pendente de revisão. A mesa vai conferir se esta onda cabe no título.",
   "This looks like a pool wave. Pool waves belong in Pool Ride. It is in, and the desk will review it.":
     "Isto parece uma onda de piscina. Ondas de piscina ficam em Pool Ride. Entrou, e a mesa vai revisar.",

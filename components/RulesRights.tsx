@@ -146,7 +146,7 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
           <strong>No one judges their own ranking (Art. 15).</strong> An athlete does not judge the ranking they compete
           in — the modality and division in which they have submitted a wave. Everything else they can and should judge:
           the same modality in other divisions, and every other modality. The bar runs for the remainder of the season.
-          The judge judges what is presented on their screen and does not refuse, decline or recuse a comparison.
+          The judge judges what is presented on their screen. If the judge knows the surfer or has a conflict of interest, the judge uses I know this surfer / conflict of interest and skips that wave.
         </p>
         <p>
           <strong>Ties (Art. 15).</strong> The platform blocks only what it can know: a judge never sees their own wave

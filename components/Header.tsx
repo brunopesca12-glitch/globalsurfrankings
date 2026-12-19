@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { FirstVisitBanner } from "@/components/desktop/FirstVisitBanner";
 import { Icon } from "@/components/icons";
-import { LocaleHref, LocaleSwitch } from "@/components/LocaleSwitch";
+import { LocaleHref } from "@/components/LocaleSwitch";
 import { NavLink } from "@/components/NavLink";
 import { SignOutButton } from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
@@ -129,9 +129,6 @@ export async function Header() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 md:gap-3">
-            <div className="hidden md:block">
-              <LocaleSwitch />
-            </div>
             <Link
               href={judgeHref}
               data-testid="nav-judge"
@@ -154,9 +151,6 @@ export async function Header() {
                 <Icon name="user" className="h-5 w-5" />
               </summary>
               <div className="absolute right-0 z-50 mt-2 w-56 rounded-[10px] border border-[#d9dde0] bg-white p-2 shadow-sm">
-                <div className="px-2 py-2 md:hidden">
-                  <LocaleSwitch />
-                </div>
                 {viewer.signedIn ? (
                   <>
                     <Link href={myWavesHref} data-testid="header-my-waves" className="flex min-h-11 items-center px-2 text-[15px]">

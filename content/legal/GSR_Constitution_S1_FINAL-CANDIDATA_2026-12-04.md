@@ -32,11 +32,11 @@ The operation is cooperative; the rules are established in this Constitution.
 
 ### Art. 2 The season.
 
-The season runs, in Season 1, from January 1, 2027 to October 31, 2027 [d]. From Season 2, which opens on November 1, 2027, each season runs from November 1 to October 31 [d].
+The season runs, in Season 1, from January 1, 2027 to October 31, 2027 [d]. Week 1 is January 1–8, and the first ranking publishes on January 11. Week 43 judging closes on October 31, and the final ranking publishes on November 1. From Season 2, which opens on November 1, 2027, each season runs from November 1 to October 31 [d].
 
 ### Art. 3 The competition week.
 
-Each week is a complete championship. The cycle [d]: **submissions close on Friday at 23:59 UTC−03** — a wave submitted after that enters the following week. Judging is open all week on the waves already submitted, and the weekend is the judging window for the complete field: **judging closes on Sunday at 23:59 UTC−03**. **Results come out on Monday.**
+Each week is a complete championship. The cycle [d]: **submissions close on Friday at 23:59 UTC** — a wave submitted after that enters the following week. Judging is open all week on the waves already submitted, and the weekend is the judging window for the complete field: **judging closes on Sunday at 23:59 UTC**. **Results come out on Monday at 12:00 UTC.**
 
 ### Art. 4 The modalities.
 
@@ -104,7 +104,7 @@ On submission, the athlete grants the league a non-exclusive, worldwide, royalty
 
 No judge assigns a number to any wave. Each ballot is a comparison: this wave is better or worse than that one. Each wave's position is the **resultant** of all valid comparisons of the week. It is not opinion: it is a market.
 
-**The placement.** For each ranking they judge, the judge keeps a vertical list of the waves they have already placed, in the order of their own judgment. To judge a new wave, the judge places it in that list — above the waves they consider worse, below the waves they consider better. **Before the placement is confirmed, the judge compares the new wave pairwise against the wave immediately above and, separately, against the wave immediately below the chosen position — watching both waves of each pair in full before answering which is better — and confirms once the answers match the position.** If an answer points above or below the chosen position, the judge moves the wave and continues comparing with the new neighbor until the answers match, with no round cap (reusing any neighbor comparison already answered). When the judge's own list for that week is still empty, the judge watches the first wave in full once and places it as #1. A judge may change any of their placements until judging closes, on Sunday at 23:59 UTC−03 (Art. 3).
+**The placement.** For each ranking they judge, the judge keeps a vertical list of the waves they have already placed, in the order of their own judgment. To judge a new wave, the judge places it in that list — above the waves they consider worse, below the waves they consider better. **Before the placement is confirmed, the judge compares the new wave pairwise against the wave immediately above and, separately, against the wave immediately below the chosen position — watching both waves of each pair in full before answering which is better — and confirms once the answers match the position.** If an answer points above or below the chosen position, the judge moves the wave and continues comparing with the new neighbor until the answers match, with no round cap (reusing any neighbor comparison already answered). When the judge's own list for that week is still empty, the judge watches the first wave in full once and places it as #1. A judge may change any of their placements until judging closes, on Sunday at 23:59 UTC (Art. 3).
 
 ### Art. 14 The five colleges.
 
@@ -132,7 +132,7 @@ The platform seats the colleges at the opening; those seated are eligible withou
 
 An athlete does not judge the ranking they compete in — the modality and division in which they have submitted a wave. **Everything else they can and should judge**: the same modality in other divisions, and every other modality — as much as they want and are able to.
 
-The bar runs for the remainder of the season: one entry in a modality and division is enough. The judge judges what is presented on their screen and does not refuse, decline or recuse a comparison.
+The bar runs for the remainder of the season: one entry in a modality and division is enough. The judge judges what is presented on their screen. If the judge knows the surfer or has a conflict of interest, the judge uses I know this surfer / conflict of interest and skips that wave.
 
 **Ties.** The platform blocks only what it can know: a judge never sees their own wave or the modality and division they have entered. It does not know family, sponsorship or employment ties. The judge declares any such tie — a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie with the athlete — to the platform before judging. Judging the wave of someone with such a tie, without declaring it, means a ban from the platform, under the rite of Art. 41.
 
@@ -179,7 +179,7 @@ Weekly placement in each modality/division ranking converts to points by the tab
 
 ### Art. 20 The annual ranking: your best ten count.
 
-Each athlete's annual standing in each modality/division is the **sum of their 10 best weeks** of the season. No one is punished for winter, injury or work. Tiebreakers, in order: (i) more weekly wins; (ii) best single-wave resultant of the year; (iii) more active weeks.
+Each athlete's annual standing in each modality/division is the **sum of their 10 best weeks** of the season. No one is punished for winter, injury or work. Tiebreakers, in order: (i) more weekly wins; (ii) best single-week placement; (iii) a shared tie, with the same rank number.
 
 ### Art. 21 Titles and the Crown.
 
@@ -261,7 +261,7 @@ Money has two doors: **seats** (the league presentation and the modality titles,
 
 ### Art. 32 The envelope is sacred. ◆
 
-A wave's envelope carries, at most: **the cover**, before the wave: the week's name of the modality — Tube of the Week, Aerial of the Week, Big Wave of the Week, Small-Wave Ride of the Week, Frontside Line of the Week, Backside Line of the Week, Wave Pool Ride of the Week — beginning with the modality sponsor, once that seat is sold. When the name is long it is set on two lines: the first, "[modality sponsor] Wave Pool Ride"; the second, "of the Week", in a slightly smaller size. Below, the week and the season. The cover carries only the GSR watermark, in the top-right corner: no written "Global Surf Rankings", and no founding presenter. **The wave**: only the GSR watermark, in the top-right corner, and the athlete's caption below. No sponsor brand anywhere on the footage. **The back cover**: Global Surf Rankings, with "presented by [founding presenter]" as a discreet subtitle, never larger than Global Surf Rankings; "The best surfer wins."; and gsr.surf. And, only when the wave is shown within a sponsored sub-ranking (its page, its Monday cards and links shared from it), **the sub-ranking card** (≤1.5s, after the back cover: "[Sub-ranking] by [brand]"). On the main rankings the wave carries only the league's layers. **Nothing else, ever** — no advertisement, no third party touches a surfer's footage.
+A wave's envelope carries, at most: **the cover**, before the wave: the week's name of the modality — Tube of the Week, Aerial of the Week, Big Wave of the Week, Small-Wave Ride of the Week, Frontside Line of the Week, Backside Line of the Week, Wave Pool Ride of the Week — beginning with the modality sponsor, once that seat is sold. When the name is long it is set on two lines: the first, "[modality sponsor] Wave Pool Ride"; the second, "of the Week", in a slightly smaller size. Below, the week and the season. The cover carries only the GSR watermark, in the top-right corner: no written "Global Surf Rankings", and no founding presenter. **The wave**: only the GSR watermark, in the top-right corner, and the athlete's caption below. No sponsor brand anywhere on the footage. **The back cover**: Global Surf Rankings, with "presented by [founding presenter]" as a discreet subtitle, never larger than Global Surf Rankings; "The best wave wins."; and gsr.surf. And, only when the wave is shown within a sponsored sub-ranking (its page, its Monday cards and links shared from it), **the sub-ranking card** (≤1.5s, after the back cover: "[Sub-ranking] by [brand]"). On the main rankings the wave carries only the league's layers. **Nothing else, ever** — no advertisement, no third party touches a surfer's footage.
 
 ### Art. 33 Sub-rankings sell self-service.
 

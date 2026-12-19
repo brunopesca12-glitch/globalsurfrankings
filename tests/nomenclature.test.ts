@@ -82,9 +82,9 @@ describe("cover lines", () => {
 
 describe("WEEK n · SEASON yyyy of the wave", () => {
   it("counts the season weeks from the ISO week holding the season start (1–3 Jan 2027 = WEEK 1)", () => {
-    expect(seasonWeekNumber(2026, 53, "2027-01-01")).toBe(1);
-    expect(seasonWeekNumber(2027, 1, "2027-01-01")).toBe(2);
-    expect(seasonWeekNumber(2027, 43, "2027-01-01")).toBe(44);
+    expect(seasonWeekNumber(2027, 1, "2027-01-01")).toBe(1);
+    expect(seasonWeekNumber(2027, 2, "2027-01-01")).toBe(2);
+    expect(seasonWeekNumber(2027, 43, "2027-01-01")).toBe(43);
     expect(weekSeasonLine(1, 2027)).toBe("WEEK 1 · SEASON 2027");
   });
 
@@ -96,6 +96,6 @@ describe("WEEK n · SEASON yyyy of the wave", () => {
       seasonVintage: 2027,
       seasonStartsOn: new Date("2027-01-01T00:00:00.000Z"),
     });
-    expect(spec).toEqual({ cover: { title: "Wave Pool Ride of the Week", week: 2, season: 2027 }, context: "main" });
+    expect(spec).toEqual({ cover: { title: "Wave Pool Ride of the Week", week: 1, season: 2027 }, context: "main" });
   });
 });

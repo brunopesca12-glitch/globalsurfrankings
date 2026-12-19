@@ -6,7 +6,7 @@ import { publicJudgeLabel } from "@/lib/public-log/judge-name";
 import { receiptHmacSecret } from "@/lib/receipt";
 
 /**
- * Pacote nº 4 instr. 4 with ORDEM 12/12 nº 2: when judging closes (Sunday 23:59:59.999 UTC−03), the FINAL
+ * Pacote nº 4 instr. 4 with ORDEM 12/12 nº 2: when judging closes (Sunday 23:59:59.999 UTC), the FINAL
  * version of each judge's ballot for each round is opened in the public log under the judge's public
  * profile identifier (the athlete profile slug), with the canonical ballot (college tag on every item), its
  * salt and its commitment. A judge under 18 is opened under a stable non-identifying code instead of a name

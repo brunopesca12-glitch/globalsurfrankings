@@ -40,7 +40,7 @@ export type DutySeal = {
 
 /**
  * Sealed placements of other athletes' waves whose seal falls in this judging week.
- * Art. 17's week is Monday 00:00 through Sunday 23:59:59.999 UTC−03, the same clock as undo.
+ * Art. 17's week is Monday 00:00 through Sunday 23:59:59.999 UTC, the same clock as undo.
  * Repeated seals of one wave count once. A seal the draw did not assign does not count.
  */
 export function placementsInWeek(

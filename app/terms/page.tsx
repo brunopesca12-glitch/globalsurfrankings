@@ -101,10 +101,10 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Judging</h2>
         <p>
-          Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03. You
-          insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show
+          Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC. You
+          insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented. If you know the surfer or have a conflict of interest, use I know this surfer / conflict of interest to skip that wave. The screen does not show
           the surfer. A wave is ranked when the judges for that modality have inserted it into their own lists. Short of that, the wave is
-          not ranked and waits until the next Monday. Ballots stay sealed during the week; when judging closes, each judge&apos;s final ballot is opened in the public log. A placement can be changed until Sunday 23:59 UTC−03. After that, it is final. Each judged wave has a public receipt: the judges&apos; names once judging has closed, where the wave sat in each judge&apos;s list, and the hashes anyone can recompute.
+          not ranked and waits until the next Monday. Ballots stay sealed during the week; when judging closes, each judge&apos;s final ballot is opened in the public log. A placement can be changed until Sunday 23:59 UTC. After that, it is final. Each judged wave has a public receipt: the judges&apos; names once judging has closed, where the wave sat in each judge&apos;s list, and the hashes anyone can recompute.
         </p>
       </section>
 
@@ -153,8 +153,8 @@ export default function TermsPage() {
         <p>
           We may update these terms. If the change needs a new acceptance, the version number changes and the signup
           and entry forms ask again. Continued use after a posted update is acceptance of the parts that do not
-          require a new tick. These terms are governed by the laws of Brazil. The courts of São Paulo have
-          jurisdiction, without taking away any right a consumer has to sue at home.
+          require a new tick. These terms are governed by the laws that apply to the operator of gsr.surf,
+          without taking away any right a consumer has to sue at home.
         </p>
         <p>Questions: privacy@gsr.surf.</p>
       </section>

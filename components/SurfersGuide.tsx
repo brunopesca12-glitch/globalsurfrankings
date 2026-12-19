@@ -39,7 +39,7 @@ export function SurfersGuide() {
 
       <GuideSection heading="h3" title="The wave">
         <p>
-          One raw wave. Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The cap is{" "}
+          One raw wave. Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. The cap is{" "}
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
@@ -58,7 +58,7 @@ export function SurfersGuide() {
 
       <GuideSection heading="h3" title="What counts">
         <p>
-          Weekly points are that modality&apos;s points for that week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The season ranking is the sum of your best{" "}
+          Weekly points are that modality&apos;s points for that week. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. The season ranking is the sum of your best{" "}
           {SEASON_COUNTING_WEEKS} weekly points in that modality and division. A week from another modality is not
           added in. Points from before Season One are not added in.
         </p>
@@ -119,7 +119,7 @@ export function SurfersGuide() {
 
       <GuideSection heading="h3" title="Verdicts">
         <p>
-          The verdict is published every Monday at 12:00 UTC−03. Each judge inserts one new wave into their own list. Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC−03.
+          The verdict is published every Monday at 12:00 UTC. Each judge inserts one new wave into their own list. Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday&apos;s verdict, finish those placements by Sunday 23:59 UTC.
         </p>
         <p>
           The drop itself is on <Link href="/verdict" className="text-ocean hover:underline">the verdict page</Link>.

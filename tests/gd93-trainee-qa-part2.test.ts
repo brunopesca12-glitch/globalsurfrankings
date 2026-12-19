@@ -59,14 +59,12 @@ describe("GD-93 trainee QA part 2", () => {
     expect(ptEquivalent("/waves/wave-1/receipt")).toBe("/pt/waves/wave-1/receipt");
     expect(englishOnlyBody("/waves/wave-1/receipt")).toBe(false);
     expect(chooseVisitLocale({ pathname: "/pt/waves/wave-1/receipt", cookie: "pt" })).toEqual({
-      locale: "pt",
-      setCookie: null,
-      redirectTo: null,
+      locale: "en",
+      setCookie: "en",
+      redirectTo: "/waves/wave-1/receipt",
     });
-    expect(chooseVisitLocale({ pathname: "/pt/waves/wave-1/receipt", cookie: "en" }).redirectTo).toBeNull();
-    expect(chooseVisitLocale({ pathname: "/waves/wave-1/receipt", cookie: "pt" }).redirectTo).toBe(
-      "/pt/waves/wave-1/receipt",
-    );
+    expect(chooseVisitLocale({ pathname: "/pt/waves/wave-1/receipt", cookie: "en" }).redirectTo).toBe("/waves/wave-1/receipt");
+    expect(chooseVisitLocale({ pathname: "/waves/wave-1/receipt", cookie: "pt" }).redirectTo).toBeNull();
     expect(chooseVisitLocale({ pathname: "/pt/waves/wave-1/share" }).redirectTo).toBe("/waves/wave-1/share");
     expect(localeSwitchTarget("/pt/waves/wave-1/receipt", "en")).toBe("/waves/wave-1/receipt");
     expect(localeSwitchTarget("/waves/wave-1/receipt", "pt")).toBe("/pt/waves/wave-1/receipt");
@@ -77,7 +75,7 @@ describe("GD-93 trainee QA part 2", () => {
     // Host-gated apex redirects share a wide source and do not run on gsr.surf.
     const pathRules = rules.filter((rule) => !rule.has);
     const receiptRule = pathRules.find((rule) => redirectMatches(rule.source, "/pt/waves/wave-1/receipt"));
-    expect(receiptRule).toBeUndefined();
+    expect(receiptRule?.destination).toBe("/:path*");
     expect(pathRules.some((rule) => redirectMatches(rule.source, "/pt/waves/wave-1"))).toBe(true);
     expect(pathRules.some((rule) => redirectMatches(rule.source, "/pt/waves/wave-1/share"))).toBe(true);
 

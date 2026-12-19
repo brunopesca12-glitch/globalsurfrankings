@@ -96,10 +96,15 @@ export function coverLines(title: string): CoverLines {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * "WEEK n" of a season: the competition weeks counted from the ISO week that holds the season's first day
- * (Season One: 1–3 January 2027, inside 2026-W53, is WEEK 1). Never below 1.
+ * "WEEK n" of a season. Season One week 1 is 2027-W01 (1–8 January, ranking 11 January).
+ * Week 43 is 2027-W43 (judging closes 31 October, ranking 1 November). Never below 1.
  */
 export function seasonWeekNumber(isoYear: number, isoWeek: number, seasonStartsOn: string): number {
+  if (seasonStartsOn === "2027-01-01") {
+    const start = isoWeekStart(2027, 1);
+    const week = isoWeekStart(isoYear, isoWeek);
+    return Math.max(1, Math.round((week.getTime() - start.getTime()) / (7 * DAY_MS)) + 1);
+  }
   const start = new Date(`${seasonStartsOn}T00:00:00.000Z`);
   const startWeek = isoWeekStart(isoYearOf(start), isoWeekOf(start));
   const week = isoWeekStart(isoYear, isoWeek);

@@ -7,8 +7,8 @@ import { ensureWeeklyQueue, loadRankSession, saveRankingOrder } from "@/lib/judg
 import { entryInOpenJudgingWeek, sealWeekOpen } from "@/lib/iso-week";
 import { rememberWatch, watchSecret, type WatchJar } from "@/lib/judge-watch";
 
-const SUNDAY = new Date("2026-12-07T02:59:59.999Z");
-const MONDAY = new Date("2026-12-07T03:00:01.000Z");
+const SUNDAY = new Date("2026-12-06T23:59:59.999Z");
+const MONDAY = new Date("2026-12-07T00:00:01.000Z");
 const CLOSED = { isoYear: 2026, isoWeek: 49 };
 const OPEN = { isoYear: 2026, isoWeek: 50 };
 
@@ -36,8 +36,8 @@ describe("open judging week", () => {
   });
 
   it("uses the Sunday close sentence only for a closed-week seal", () => {
-    expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC−03.");
-    expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC−03.");
+    expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC.");
+    expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC.");
     expect(copy("en").notSaved).toBe("That place was not saved. Try again.");
     expect(copy("en").watchFloor).toBe("Watch the whole clip, the longest wave on screen, then confirm this place.");
     expect(copy("pt").watchFloor).toBe("Assista ao clipe inteiro, a onda mais longa na tela, e depois confirme este lugar.");

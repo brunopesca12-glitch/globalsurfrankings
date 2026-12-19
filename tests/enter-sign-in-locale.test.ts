@@ -90,12 +90,12 @@ describe("bare /enter sign-in", () => {
 
   it("follows the pt cookie even though /enter is the English path", async () => {
     bag.cookie = "pt";
-    expect(await landed()).toBe("/pt/sign-in");
+    expect(await landed()).toBe("/sign-in");
   });
 
   it("follows Accept-Language when the cookie is absent", async () => {
     bag.accept = "pt-BR,pt;q=0.9,en;q=0.8";
-    expect(await landed()).toBe("/pt/sign-in");
+    expect(await landed()).toBe("/sign-in");
     bag.accept = "en-US,en;q=0.9,pt;q=0.8";
     expect(await landed()).toBe("/sign-in");
   });
@@ -109,20 +109,20 @@ describe("bare /enter sign-in", () => {
   it("sends a stale session the same way as an unsigned visit", async () => {
     bag.session = { user: { id: "gone" } };
     bag.cookie = "pt";
-    expect(await landed()).toBe("/pt/sign-in");
+    expect(await landed()).toBe("/sign-in");
     bag.cookie = undefined;
     bag.accept = "pt";
-    expect(await landed()).toBe("/pt/sign-in");
+    expect(await landed()).toBe("/sign-in");
     bag.accept = null;
     expect(await landed()).toBe("/sign-in");
   });
 
-  it("sends a surfer with no profile to /pt/profile only from the Portuguese page", async () => {
+  it("sends a surfer with no profile to /profile only from the Portuguese page", async () => {
     bag.session = { user: { id: "minor" } };
     bag.account = { accountStatus: "ACTIVE", signedUpMinor: true, publicOptIn: false };
     expect(await landed()).toBe("/profile");
     bag.headerLocale = "pt";
-    expect(await landed()).toBe("/pt/profile");
+    expect(await landed()).toBe("/profile");
   });
 });
 

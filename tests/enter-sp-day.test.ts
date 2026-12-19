@@ -23,7 +23,7 @@ describe("enter page 18+ gate uses the São Paulo submission day", () => {
   });
 
   it("at 01:30 UTC on 6 Dec 2026, São Paulo is still 5 Dec, so an 18th birthday on 6 Dec is not yet 18", () => {
-    // 2026-12-06T01:30Z = 2026-12-05 22:30 in America/Sao_Paulo (UTC−3).
+    // 2026-12-06T01:30Z = 2026-12-05 22:30 in America/Sao_Paulo (UTC).
     const now = new Date("2026-12-06T01:30:00.000Z");
     expect(utcCalendarDay(now)).toBe("2026-12-06");
     expect(saoPauloToday(now)).toBe("2026-12-05");

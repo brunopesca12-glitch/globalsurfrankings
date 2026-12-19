@@ -1,21 +1,19 @@
 /**
  * ISO-8601 week numbers (Monday-based, week 1 contains the year's first Thursday).
- * Competition weeks use those numbers with two UTC−03 clocks:
- * submissions roll at Friday 23:59:59.999 UTC−03, judging at Sunday 23:59:59.999 UTC−03.
- * Brazil has no daylight saving, so UTC−03 is a fixed three-hour offset.
+ * Competition weeks use those numbers on UTC clocks:
+ * submissions roll at Friday 23:59:59.999 UTC, judging at Sunday 23:59:59.999 UTC.
+ * Season One week 1 is 1–8 January 2027: Friday 1 January through Friday 8 January
+ * share one submission window, judging closes Sunday 10 January, ranking Monday 11 January.
  */
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Fixed offset. UTC−03 wall time is this many milliseconds behind UTC. */
-export const UTC_MINUS_3_MS = 3 * HOUR_MS;
+/** Saturday 00:00:00.000 UTC plus 48 hours is Monday 00:00:00.000 UTC, the next ISO week. */
+export const SUBMISSION_WEEK_SHIFT_MS = 48 * 60 * 60 * 1000;
 
-/**
- * Saturday 00:00:00.000 UTC−03 is Saturday 03:00:00.000 UTC.
- * Adding 45 hours lands that instant on Monday 00:00:00.000 UTC, the next ISO week.
- * Friday 23:59:59.999 UTC−03 plus 45 hours is still Sunday of the current ISO week.
- */
-export const SUBMISSION_WEEK_SHIFT_MS = 45 * HOUR_MS;
+const SEASON_ONE_WEEK1_START_MS = Date.UTC(2027, 0, 1);
+const SEASON_ONE_WEEK1_SUBMISSION_END_MS = Date.UTC(2027, 0, 8, 23, 59, 59, 999);
+const SEASON_ONE_WEEK1_JUDGING_END_MS = Date.UTC(2027, 0, 10, 23, 59, 59, 999);
+const SEASON_ONE_WEEK1 = { isoYear: 2027, isoWeek: 1 };
 
 export function isoWeek(date: Date): { isoYear: number; isoWeek: number } {
   const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -54,12 +52,24 @@ export function isoWeekKey(date: Date): string {
   return weekKey(week.isoYear, week.isoWeek);
 }
 
+function inSeasonOneWeek1Submission(date: Date): boolean {
+  const t = date.getTime();
+  return t >= SEASON_ONE_WEEK1_START_MS && t <= SEASON_ONE_WEEK1_SUBMISSION_END_MS;
+}
+
+function inSeasonOneWeek1Judging(date: Date): boolean {
+  const t = date.getTime();
+  return t >= SEASON_ONE_WEEK1_START_MS && t <= SEASON_ONE_WEEK1_JUDGING_END_MS;
+}
+
 /**
  * Week a submission belongs to.
- * Friday 23:59:59.999 UTC−03 stays in the current week.
- * Saturday 00:00:00.000 UTC−03 enters the following week.
+ * Friday 23:59:59.999 UTC stays in the current week.
+ * Saturday 00:00:00.000 UTC enters the following week.
+ * Season One week 1 holds 1–8 January 2027.
  */
 export function submissionWeek(date: Date): { isoYear: number; isoWeek: number } {
+  if (inSeasonOneWeek1Submission(date)) return { ...SEASON_ONE_WEEK1 };
   return isoWeek(new Date(date.getTime() + SUBMISSION_WEEK_SHIFT_MS));
 }
 
@@ -70,11 +80,13 @@ export function submissionWeekKey(date: Date): string {
 
 /**
  * Week whose judging is still open.
- * Sunday 23:59:59.999 UTC−03 stays in the closing week.
- * Monday 00:00:00.000 UTC−03 opens the next week.
+ * Sunday 23:59:59.999 UTC stays in the closing week.
+ * Monday 00:00:00.000 UTC opens the next week.
+ * Season One week 1 judging stays open through Sunday 10 January 2027.
  */
 export function judgingWeek(date: Date): { isoYear: number; isoWeek: number } {
-  return isoWeek(new Date(date.getTime() - UTC_MINUS_3_MS));
+  if (inSeasonOneWeek1Judging(date)) return { ...SEASON_ONE_WEEK1 };
+  return isoWeek(date);
 }
 
 export function judgingWeekKey(date: Date): string {
@@ -82,14 +94,16 @@ export function judgingWeekKey(date: Date): string {
   return weekKey(week.isoYear, week.isoWeek);
 }
 
-/** Last instant a submission still belongs to that competition week: Friday 23:59:59.999 UTC−03. */
+/** Last instant a submission still belongs to that competition week: Friday 23:59:59.999 UTC. */
 export function submissionClose(isoYear: number, week: number): Date {
-  return new Date(isoWeekStart(isoYear, week).getTime() + 5 * DAY_MS + UTC_MINUS_3_MS - 1);
+  if (isoYear === 2027 && week === 1) return new Date(SEASON_ONE_WEEK1_SUBMISSION_END_MS);
+  return new Date(isoWeekStart(isoYear, week).getTime() + 5 * DAY_MS - 1);
 }
 
-/** Last instant judging is open for that competition week: Sunday 23:59:59.999 UTC−03. */
+/** Last instant judging is open for that competition week: Sunday 23:59:59.999 UTC. */
 export function judgingClose(isoYear: number, week: number): Date {
-  return new Date(isoWeekStart(isoYear, week).getTime() + 7 * DAY_MS + UTC_MINUS_3_MS - 1);
+  if (isoYear === 2027 && week === 1) return new Date(SEASON_ONE_WEEK1_JUDGING_END_MS);
+  return new Date(isoWeekStart(isoYear, week).getTime() + 7 * DAY_MS - 1);
 }
 
 export function judgingHasClosed(isoYear: number, week: number, now: Date): boolean {
@@ -98,7 +112,7 @@ export function judgingHasClosed(isoYear: number, week: number, now: Date): bool
 
 /**
  * A new seal is accepted only while that wave's judging week is still open.
- * Sunday 23:59:59.999 UTC−03 is the last instant. Monday belongs to the next week.
+ * Sunday 23:59:59.999 UTC is the last instant. Monday belongs to the next week.
  */
 export function sealWeekOpen(entry: { isoYear: number; isoWeek: number }, now: Date): boolean {
   return !judgingHasClosed(entry.isoYear, entry.isoWeek, now);
@@ -127,12 +141,13 @@ export function ballotWeekOpen(
   return isCarryoverEntry(entry, now);
 }
 
-/** Monday 00:00:00.000 UTC−03, when this wave's judging week opens. */
+/** Monday 00:00:00.000 UTC, when this wave's judging week opens. */
 export function judgingWeekOpens(isoYear: number, isoWeek: number): Date {
-  return new Date(isoWeekStart(isoYear, isoWeek).getTime() + UTC_MINUS_3_MS);
+  if (isoYear === 2027 && isoWeek === 1) return new Date(SEASON_ONE_WEEK1_START_MS);
+  return isoWeekStart(isoYear, isoWeek);
 }
 
-/** True once Monday 00:00 UTC−03 of the wave's own judging week has arrived. */
+/** True once Monday 00:00 UTC of the wave's own judging week has arrived. */
 export function judgingWeekHasOpened(isoYear: number, isoWeek: number, now: Date): boolean {
   return now.getTime() >= judgingWeekOpens(isoYear, isoWeek).getTime();
 }
@@ -145,17 +160,18 @@ export function entryInOpenJudgingWeek(entry: { isoYear: number; isoWeek: number
 
 /**
  * Inclusive start and exclusive end of the judging window.
- * Monday 00:00:00.000 UTC−03 through the next Monday 00:00:00.000 UTC−03.
+ * Monday 00:00:00.000 UTC through the next Monday 00:00:00.000 UTC.
  */
 export function judgingBounds(date: Date): { start: Date; end: Date } {
   const week = judgingWeek(date);
-  const start = new Date(isoWeekStart(week.isoYear, week.isoWeek).getTime() + UTC_MINUS_3_MS);
-  return { start, end: new Date(start.getTime() + 7 * DAY_MS) };
+  const start = judgingWeekOpens(week.isoYear, week.isoWeek);
+  const end = new Date(judgingClose(week.isoYear, week.isoWeek).getTime() + 1);
+  return { start, end };
 }
 
 /**
  * The Monday results run publishes the week whose judging has already closed.
- * At Monday 12:00 UTC−03 the open judging week is the new one, so this steps back one.
+ * At Monday 12:00 UTC the open judging week is the new one, so this steps back one.
  */
 export function resultsWeek(now: Date): { isoYear: number; isoWeek: number } {
   return previousIsoWeek(judgingWeek(now));

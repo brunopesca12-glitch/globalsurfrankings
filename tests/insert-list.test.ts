@@ -68,7 +68,7 @@ describe("list insertion", () => {
     expect(listDutyCounter(0, false, "pt")).toBe("0 de 3");
   });
 
-  it("explains an empty list in English and Portuguese, always in UTC−03", () => {
+  it("explains an empty list in English and Portuguese, always in UTC", () => {
     const en = emptyQueueCopy("en");
     const pt = emptyQueueCopy("pt");
     expect(en.action).toBe("Submit my wave");
@@ -76,14 +76,14 @@ describe("list insertion", () => {
     expect(en.why.length).toBeGreaterThan(0);
     expect(pt.why.length).toBeGreaterThan(0);
     for (const copy of [en, pt]) {
-      expect(copy.when).toContain("UTC−03");
-      expect(copy.when).not.toContain("UTC-03");
-      expect(copy.when.match(/UTC−03/g)?.length).toBeGreaterThanOrEqual(3);
+      expect(copy.when).toContain("UTC");
+      expect(copy.when).not.toContain("UTC−03");
+      expect(copy.when.match(/UTC/g)?.length).toBeGreaterThanOrEqual(3);
     }
-    expect(en.when).toContain("Monday at 00:00 UTC−03");
-    expect(en.when).toContain("Sunday at 23:59 UTC−03");
-    expect(pt.when).toContain("segunda às 00:00 UTC−03");
-    expect(pt.when).toContain("domingo às 23:59 UTC−03");
+    expect(en.when).toContain("Monday at 00:00 UTC");
+    expect(en.when).toContain("Sunday at 23:59 UTC");
+    expect(pt.when).toContain("segunda às 00:00 UTC");
+    expect(pt.when).toContain("domingo às 23:59 UTC");
     const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
     expect(page).toContain("emptyQueueCopy");
     expect(page).toContain('keepPtPath("/enter", locale)');

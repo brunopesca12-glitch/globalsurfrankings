@@ -129,12 +129,12 @@ describe("portal v2", () => {
     expect(early.weekTotal).toBe(43);
     expect(early.marks).toHaveLength(43);
     expect(early.marks.every((mark) => mark === "ahead")).toBe(true);
-    expect(early.firstRankingIso).toBe("2027-01-04");
-    expect(firstRankingInstant().toISOString()).toBe("2027-01-04T15:00:00.000Z");
+    expect(early.firstRankingIso).toBe("2027-01-11");
+    expect(firstRankingInstant().toISOString()).toBe("2027-01-11T12:00:00.000Z");
 
     const quiet = portal("en", BEFORE, COUNTS);
-    expect(quiet).toContain("First ranking: 4 January 2027, 12:00 (UTC−03)");
-    expect(quiet).toContain("First ranking · 4 January");
+    expect(quiet).toContain("First ranking: 11 January 2027, 12:00 (UTC)");
+    expect(quiet).toContain("First ranking · 11 January");
     expect(quiet).not.toContain("Week 14 of 43");
     expect(quiet.match(/data-state="ahead"/g)).toHaveLength(43);
 
@@ -152,7 +152,7 @@ describe("portal v2", () => {
     expect(live.marks.filter((mark) => mark === "ahead")).toHaveLength(29);
     const board = portal("en", cursor, COUNTS);
     expect(board).toContain("Season One · Week 14 of 43");
-    expect(board).toContain("Next ranking: Monday 12:00 (UTC−03)");
+    expect(board).toContain("Next ranking: Monday 12:00 (UTC)");
     expect(board).toContain(">186<");
     expect(board).toContain("1,204");
     expect(board).toContain(">97<");
@@ -161,7 +161,7 @@ describe("portal v2", () => {
     expect(board.match(/data-state="current"/g)).toHaveLength(1);
 
     const pt = portal("pt", BEFORE, { waves: 0, placements: 1204, judges: 0 });
-    expect(pt).toContain("Primeiro ranking: 4 de janeiro de 2027, 12:00 (UTC−03)");
+    expect(pt).toContain("Primeiro ranking: 11 de janeiro de 2027, 12:00 (UTC)");
     expect(pt).toContain("1.204");
     expect(pt).toContain("Como funciona");
     expect(pt).toContain("Quem julga");

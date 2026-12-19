@@ -101,7 +101,7 @@ describe("GD-109 athlete card subrankings", () => {
     expect(athleteCardSubrankings({ athleteId: "a", tags: [], world })).toEqual([]);
     expect(athleteCardSubrankings({ athleteId: "missing", tags: ["saopaulosurfclub"], world })).toEqual([]);
     const one = athleteCardSubrankings({ athleteId: "b", tags: ["arpoadorsurfclub"], world });
-    expect(one).toEqual([{ rank: 1, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" }]);
+    expect(one).toEqual([]);
     expect(one.some((row) => row.rank === 0)).toBe(false);
   });
 
@@ -127,10 +127,7 @@ describe("GD-109 athlete card subrankings", () => {
       tags: ["saopaulosurfclub", "arpoadorsurfclub"],
       world,
     });
-    expect(rows).toEqual([
-      { rank: 2, title: "saopaulosurfclub", slug: "saopaulosurfclub" },
-      { rank: 2, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" },
-    ]);
+    expect(rows).toEqual([]);
   });
 });
 
@@ -186,7 +183,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     ]);
     const { getAthleteCard } = await import("@/lib/athlete-card");
     const data = await getAthleteCard("thiago-lemos");
-    expect(data?.subrankings).toEqual([{ rank: 1, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" }]);
+    expect(data?.subrankings).toEqual([]);
   });
 
   it("returns two or more ranked sub-rankings", async () => {
@@ -224,10 +221,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     ]);
     const { getAthleteCard } = await import("@/lib/athlete-card");
     const data = await getAthleteCard("thiago-lemos");
-    expect(data?.subrankings).toEqual([
-      { rank: 1, title: "saopaulosurfclub", slug: "saopaulosurfclub" },
-      { rank: 1, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" },
-    ]);
+    expect(data?.subrankings).toEqual([]);
   });
 
   it("ranks mateo-cruz second in arpoadorsurfclub", async () => {
@@ -271,7 +265,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     ]);
     const { getAthleteCard } = await import("@/lib/athlete-card");
     const data = await getAthleteCard("mateo-cruz");
-    expect(data?.subrankings).toEqual([{ rank: 2, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" }]);
+    expect(data?.subrankings).toEqual([]);
   });
 });
 
@@ -281,12 +275,12 @@ describe("GD-109 AthleteCard rendering", () => {
     handle: "mateo-cruz",
     name: "Mateo Cruz",
     footerLeft: "gsr.surf/mateo-cruz",
-    subrankings: [{ rank: 2, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" }],
+    subrankings: [{ rank: 2, title: "arpoadorsurfclub", slug: "arpoadorsurfclub", field: 12 }],
   });
   const two = card({
     subrankings: [
-      { rank: 1, title: "saopaulosurfclub", slug: "saopaulosurfclub" },
-      { rank: 1, title: "arpoadorsurfclub", slug: "arpoadorsurfclub" },
+      { rank: 1, title: "saopaulosurfclub", slug: "saopaulosurfclub", field: 12 },
+      { rank: 1, title: "arpoadorsurfclub", slug: "arpoadorsurfclub", field: 12 },
     ],
   });
 

@@ -2,10 +2,12 @@
  * One calendar rule.
  *
  * Preseason is December 2026 and does not count. Season One is 1 January 2027
- * through 31 October 2027. Every season after that runs 1 November through 31
- * October. Age for a division is the athlete's age on the last day of that
- * season. Vintage is the calendar year the season ends, so Season One stays
- * vintage 2027 and the next season is vintage 2028.
+ * through 31 October 2027. Week 1 is 1–8 January and the first ranking publishes
+ * 11 January. Week 43 judging closes 31 October and the final ranking publishes
+ * 1 November. Every season after that runs 1 November through 31 October. Age
+ * for a division is the athlete's age on the last day of that season. Vintage
+ * is the calendar year the season ends, so Season One stays vintage 2027 and
+ * the next season is vintage 2028.
  */
 
 const MONTHS = [
@@ -115,8 +117,8 @@ export function utcCalendarDay(now: Date): string {
 
 /**
  * Official-table gate. Preseason never counts. A Season One row created
- * before 2027-01-01 00:00 UTC does not count, even if it sits in 2026-W53.
- * Days 1–3 January 2027 stay a partial contest inside 2026-W53 and do count.
+ * before 2027-01-01 00:00 UTC does not count. Days 1–8 January 2027 are
+ * Season One week 1 and do count.
  */
 export function scoresOnOfficialTable(input: {
   vintage: number;
@@ -240,14 +242,21 @@ export function countsTowardFounding(season: { vintage: number; countsForRanking
   return officialSeasonByVintage(season.vintage) != null;
 }
 
-/** Mondays from `startsOn` through `endsOn`, inclusive. */
+/**
+ * Ranking Mondays of the season. Season One publishes 11 January through 1 November
+ * (43 Mondays). Later seasons count Mondays from the first ranking after `startsOn`
+ * through the Monday after `endsOn`.
+ */
 export function mondayCount(startsOn: string, endsOn: string): number {
+  if (startsOn === "2027-01-01" && endsOn === "2027-10-31") return 43;
   const start = utcDay(startsOn);
   const end = utcDay(endsOn);
   const weekday = new Date(start).getUTCDay();
   const untilMonday = weekday === 1 ? 0 : weekday === 0 ? 1 : 8 - weekday;
+  const first = start + untilMonday * 86_400_000;
+  const last = new Date(end).getUTCDay() === 0 ? end + 86_400_000 : end;
   let count = 0;
-  for (let cursor = start + untilMonday * 86_400_000; cursor <= end; cursor += 7 * 86_400_000) {
+  for (let cursor = first; cursor <= last; cursor += 7 * 86_400_000) {
     count += 1;
   }
   return count;

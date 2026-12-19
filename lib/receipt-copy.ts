@@ -15,12 +15,12 @@ export function receiptCopy(locale: Locale) {
       : "The surfer stays unnamed until Monday ranks the wave.",
     notRanked: pt ? "não ranqueada" : "not ranked",
     rankedLead: pt
-      ? "Cada juiz insere uma onda nova na própria lista. O veredito é publicado na segunda às 12:00 UTC−03. As cédulas ficam seladas durante a semana; quando o julgamento fecha, a cédula final de cada juiz é aberta no log público."
-      : "Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03. Ballots stay sealed during the week; when judging closes, each judge's final ballot is opened in the public log.",
+      ? "Cada juiz insere uma onda nova na própria lista. O veredito é publicado na segunda às 12:00 UTC. As cédulas ficam seladas durante a semana; quando o julgamento fecha, a cédula final de cada juiz é aberta no log público."
+      : "Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC. Ballots stay sealed during the week; when judging closes, each judge's final ballot is opened in the public log.",
     judgesHeading: pt ? "Juízes que colocaram esta onda" : "Judges who placed this wave",
     judgesBody: pt
-      ? "Cada juiz insere uma onda nova na própria lista. Um juiz conta uma vez. Abaixo disso, a onda não é ranqueada e passa para a próxima segunda. O veredito é publicado na segunda às 12:00 UTC−03."
-      : "Each judge inserts one new wave into their own list. A judge counts once. Short of that, the wave is not ranked and rolls to the next Monday. The verdict is published on Monday at 12:00 UTC−03.",
+      ? "Cada juiz insere uma onda nova na própria lista. Um juiz conta uma vez. Abaixo disso, a onda não é ranqueada e passa para a próxima segunda. O veredito é publicado na segunda às 12:00 UTC."
+      : "Each judge inserts one new wave into their own list. A judge counts once. Short of that, the wave is not ranked and rolls to the next Monday. The verdict is published on Monday at 12:00 UTC.",
     whoHeading: pt ? "Quem colocou" : "Who placed it",
     whoBody: pt
       ? "As cédulas ficam seladas durante a semana. Quando o julgamento fecha, a cédula final de cada juiz é aberta no log público, com o nome do juiz."

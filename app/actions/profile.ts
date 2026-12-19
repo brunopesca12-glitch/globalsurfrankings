@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
 import { parseHashtagField } from "@/lib/leaderboard";
+import { isReservedSubrankingTag, RESERVED_SUBRANKING_MESSAGE } from "@/lib/reserved-subranking-tags";
 import { saoPauloToday } from "@/lib/age";
 import { planDobCorrection } from "@/lib/dob-correction";
 import { readMinimumAge } from "@/lib/min-age";
@@ -108,6 +109,12 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   }
 
   const hashtags = access.publicProfile ? parseHashtagField(parsed.data.hashtags).slice(0, 8) : [];
+  if (access.publicProfile && hashtags.some((tag) => isReservedSubrankingTag(tag))) {
+    return {
+      error: say(locale, RESERVED_SUBRANKING_MESSAGE, RESERVED_SUBRANKING_MESSAGE),
+      saved: false,
+    };
+  }
   if (access.publicProfile && (await selfRetagBlocked(athlete.id, hashtags)).length > 0) {
     return {
       error: say(

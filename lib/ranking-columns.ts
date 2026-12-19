@@ -1,6 +1,6 @@
 import type { RankingRow } from "@/lib/data";
 import { normalizeHashtag } from "@/lib/leaderboard";
-import { compareSeasonRows } from "@/lib/season-rank";
+import { compareSeasonRows, sharedSeasonPlaces } from "@/lib/season-rank";
 
 /** Board key of the consolidated Season World Ranking (all modalities of one division). */
 export const WORLD_BOARD = "world";
@@ -58,9 +58,9 @@ export function filterByHashtag(rows: readonly RankingRow[], raw: string): Ranki
 
 export type ColumnRow = { place: number; athleteId: string; name: string; slug: string; publicProfile: boolean; points: number; me: boolean };
 
-function toColumnRow(row: RankingRow, index: number, viewer: string | null): ColumnRow {
+function toColumnRow(row: RankingRow, place: number, viewer: string | null): ColumnRow {
   return {
-    place: index + 1,
+    place,
     athleteId: row.athleteId,
     name: row.displayName,
     slug: row.slug,
@@ -79,10 +79,11 @@ export function topTen(
   viewer: string | null,
   size = 10,
 ): { top: ColumnRow[]; mine: ColumnRow | null } {
-  const top = rows.slice(0, size).map((row, index) => toColumnRow(row, index, viewer));
+  const places = sharedSeasonPlaces(rows);
+  const top = rows.slice(0, size).map((row, index) => toColumnRow(row, places[index] ?? index + 1, viewer));
   if (!viewer || top.some((row) => row.me)) return { top, mine: null };
   const index = rows.findIndex((row) => row.athleteId === viewer);
-  return { top, mine: index >= 0 ? toColumnRow(rows[index]!, index, viewer) : null };
+  return { top, mine: index >= 0 ? toColumnRow(rows[index]!, places[index] ?? index + 1, viewer) : null };
 }
 
 /** One long ranking poured into `count` columns in sequence (22:50): 1–N, then the next run. */

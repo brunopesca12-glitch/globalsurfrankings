@@ -9,16 +9,46 @@ export const CROWN_RANKING_SLUG = "the-crown";
 
 const CROWN_ALIASES = new Set(["the-crown", "crown", "world"]);
 
-/** Short modality names that also open the matching Every Title ranking. */
+/** Canonical public ranking slug for each modality. */
+export const TITLE_CANONICAL: Record<string, string> = {
+  "best-tube": "tube",
+  "best-aerial": "aerial",
+  "biggest-paddle-in": "paddle-in",
+  "best-small-wave": "small-wave",
+  frontside: "frontside",
+  backside: "backside",
+  "wave-pool": "pool",
+};
+
+/** Old ranking slugs and short names that resolve to a modality. */
 const TITLE_ALIASES: Record<string, string> = {
   tube: "best-tube",
   aerial: "best-aerial",
   "paddle-in": "biggest-paddle-in",
   "small-wave": "best-small-wave",
   pool: "wave-pool",
+  "best-tube": "best-tube",
+  "best-aerial": "best-aerial",
+  "biggest-paddle-in": "biggest-paddle-in",
+  "best-small-wave": "best-small-wave",
+  "wave-pool": "wave-pool",
+  frontside: "frontside",
+  backside: "backside",
+  "title-best-tube": "best-tube",
+  "title-best-aerial": "best-aerial",
+  "title-biggest-paddle-in": "biggest-paddle-in",
+  "title-best-small-wave": "best-small-wave",
+  "title-frontside": "frontside",
+  "title-backside": "backside",
+  "title-wave-pool": "wave-pool",
+  "title-pool-ride": "wave-pool",
+  "title-pool": "wave-pool",
+  "title-tube": "best-tube",
+  "title-aerial": "best-aerial",
 };
 
 const TITLE_SLUGS = new Set(NOMENCLATURE.map((row) => row.slug));
+const CANONICAL_TITLE_SLUGS = new Set(Object.values(TITLE_CANONICAL));
 
 export type RankingFamily = "crown" | "title" | "sub";
 
@@ -66,7 +96,17 @@ export function rankingPagePath(slug: string, locale: Locale, query?: { division
 }
 
 export function titleRankingSlug(modality: string): string {
-  return modality;
+  return TITLE_CANONICAL[modality] ?? modality;
+}
+
+export function canonicalRankingRedirect(raw: string): string | null {
+  const slug = decodeURIComponent(raw).trim().toLowerCase();
+  if (!slug) return null;
+  if (slug === "crown" || slug === "world") return CROWN_RANKING_SLUG;
+  const modality = TITLE_ALIASES[slug];
+  if (!modality) return null;
+  const canonical = titleRankingSlug(modality);
+  return canonical === slug ? null : canonical;
 }
 
 export function subrankingSlug(tag: string): string {
@@ -74,7 +114,7 @@ export function subrankingSlug(tag: string): string {
 }
 
 function reservedRankingSlug(slug: string): boolean {
-  return CROWN_ALIASES.has(slug) || TITLE_SLUGS.has(slug) || slug in TITLE_ALIASES;
+  return CROWN_ALIASES.has(slug) || TITLE_SLUGS.has(slug) || CANONICAL_TITLE_SLUGS.has(slug) || slug in TITLE_ALIASES;
 }
 
 /**
@@ -86,9 +126,9 @@ export function resolveRankingSlug(raw: string, activeTags: readonly string[] = 
   const slug = decodeURIComponent(raw).trim().toLowerCase();
   if (!slug) return null;
   if (CROWN_ALIASES.has(slug)) return { kind: "crown", slug: CROWN_RANKING_SLUG };
-  if (TITLE_SLUGS.has(slug)) return { kind: "title", slug, modality: slug };
   const aliased = TITLE_ALIASES[slug];
-  if (aliased) return { kind: "title", slug: aliased, modality: aliased };
+  if (aliased) return { kind: "title", slug: titleRankingSlug(aliased), modality: aliased };
+  if (TITLE_SLUGS.has(slug)) return { kind: "title", slug: titleRankingSlug(slug), modality: slug };
 
   const tags = new Set(activeTags.map((tag) => normalizeHashtag(tag)).filter(Boolean));
   if (slug.startsWith("sub-")) {

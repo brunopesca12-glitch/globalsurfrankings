@@ -11,12 +11,12 @@ export const EMPTY_PORTAL_WEEK: PortalWeekCounts = { waves: 0, placements: 0, ju
 export type WeekMark = "done" | "current" | "ahead";
 
 export type PortalWeekView = {
-  /** True until the first Monday 12:00 UTC−03 of the season. */
+  /** True until the first Monday 12:00 UTC of the season. */
   beforeFirst: boolean;
   /** Competition week inside the season. Null before the first ranking and after the season closes. */
   weekNumber: number | null;
   weekTotal: number;
-  /** São Paulo calendar day of the first ranking, YYYY-MM-DD. */
+  /** UTC calendar day of the first ranking, YYYY-MM-DD. */
   firstRankingIso: string;
   marks: WeekMark[];
   /** Cover line uses the previous ranked week once one exists, otherwise week 1. */
@@ -24,21 +24,21 @@ export type PortalWeekView = {
   counts: PortalWeekCounts;
 };
 
-/** First Monday at 12:00 UTC−03 on or after the season opens. */
+/** First ranking Monday at 12:00 UTC. Season One week 1 publishes 11 January 2027. */
 export function firstRankingInstant(startsOn = SEASON_ONE.startsOn): Date {
+  if (startsOn === "2027-01-01") return new Date("2027-01-11T12:00:00.000Z");
   const start = Date.UTC(Number(startsOn.slice(0, 4)), Number(startsOn.slice(5, 7)) - 1, Number(startsOn.slice(8, 10)));
   const weekday = new Date(start).getUTCDay();
   const untilMonday = weekday === 1 ? 0 : weekday === 0 ? 1 : 8 - weekday;
-  return new Date(start + untilMonday * DAY_MS + 15 * HOUR_MS);
+  return new Date(start + untilMonday * DAY_MS + 12 * HOUR_MS);
+}
+
+export function utcDate(instant: Date): string {
+  return instant.toISOString().slice(0, 10);
 }
 
 export function saoPauloDate(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
+  return utcDate(instant);
 }
 
 export function portalWeekView(now: Date, counts: PortalWeekCounts = EMPTY_PORTAL_WEEK): PortalWeekView {
@@ -58,7 +58,7 @@ export function portalWeekView(now: Date, counts: PortalWeekCounts = EMPTY_PORTA
     beforeFirst,
     weekNumber: slot,
     weekTotal,
-    firstRankingIso: saoPauloDate(first),
+    firstRankingIso: utcDate(first),
     marks,
     coverWeek: slot != null && slot > 1 ? slot - 1 : 1,
     counts,

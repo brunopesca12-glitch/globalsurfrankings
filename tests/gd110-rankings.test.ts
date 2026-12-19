@@ -157,8 +157,8 @@ describe("GD-110 ranking slugs", () => {
     expect(resolveRankingSlug("the-crown")).toEqual({ kind: "crown", slug: "the-crown" });
     expect(resolveRankingSlug("crown")).toEqual({ kind: "crown", slug: "the-crown" });
     expect(resolveRankingSlug("frontside")).toEqual({ kind: "title", slug: "frontside", modality: "frontside" });
-    expect(resolveRankingSlug("best-tube")).toEqual({ kind: "title", slug: "best-tube", modality: "best-tube" });
-    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "best-tube", modality: "best-tube" });
+    expect(resolveRankingSlug("best-tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
+    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
     expect(resolveRankingSlug("saopaulo", ["saopaulo"])).toEqual({ kind: "sub", slug: "saopaulo", tag: "saopaulo" });
     expect(resolveRankingSlug("sub-saopaulo", ["saopaulo"])).toEqual({ kind: "sub", slug: "sub-saopaulo", tag: "saopaulo" });
     expect(resolveRankingSlug("sub-frontside", ["frontside"])).toEqual({ kind: "sub", slug: "sub-frontside", tag: "frontside" });

@@ -86,14 +86,14 @@ describe("public audience pages", () => {
     for (const page of [sponsorsChecked, surfers, judges, faq]) expectPublic(page);
   });
 
-  it("states the season and Monday at 12:00 UTC−03", () => {
+  it("states the season and Monday at 12:00 UTC", () => {
     expect(faq).not.toMatch(/Preseason|1 December 2026/);
     expect(faq).toContain("Season One runs from 1 January to 31 October 2027");
-    expect(faq).toContain("12:00 UTC−03");
+    expect(faq).toContain("12:00 UTC");
     expect(faq).toContain("do not count");
     expect(sponsors).toContain(longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, ""));
     expect(sponsors).toContain(longDate(SEASON_ONE.endsOn));
-    expect(sponsors).toContain("12:00 UTC−03");
+    expect(sponsors).toContain("12:00 UTC");
     expect(sponsors).toContain("Season One has no sponsor.");
     expect(sponsors).not.toContain("with no sponsor at launch");
     expect(sponsors).toContain("Global Surf Rankings presented by Founding Presenter");
@@ -146,9 +146,9 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("How a result stands");
     expect(surfers).not.toContain("may be asked to place waves");
     expect(surfers).not.toMatch(/enter \d+ of the \d+ modalities/);
-    expect(surfers).toContain("Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03");
+    expect(surfers).toContain("Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC");
     expect(surfers).not.toContain("Sunday 21:00 to Sunday 20:59");
-    expect(surfers).toContain("Sunday 23:59 UTC−03");
+    expect(surfers).toContain("Sunday 23:59 UTC");
     expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
     expect(faq).not.toContain("Onda Grande entries are 18+");
     expect(faq).toContain("You must be 13 or older on the day you submit the wave (18 or older for Biggest Paddle-In Wave).");
@@ -182,16 +182,16 @@ describe("public audience pages", () => {
     expect(surfers).toContain(
       "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released.",
     );
-    expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
+    expect(judges).toContain("A placement can be changed until Sunday 23:59 UTC. After that, it is final.");
     expect(judges).not.toContain("32 comparisons");
     expect(judges).not.toContain("44–49");
-    expect(faq).toContain("finish those placements by Sunday 23:59 UTC−03. That is 3 judgments for 1 entry, banked across the season.");
+    expect(faq).toContain("finish those placements by Sunday 23:59 UTC. That is 3 judgments for 1 entry, banked across the season.");
     expect(faq).not.toContain("32 comparisons");
     expect(faq).not.toContain("Separately");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented and do not recuse.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. Judging the wave of someone you have such a tie with, without declaring it, means a ban. You judge what is presented and do not recuse.");
-    expect(judges.replace(/&#x27;/g, "'")).toContain("You insert each new wave into your own list, without the surfer's name, and every 3 judgments you seal earn 1 entry, banked across the season. Judging closes on Sunday at 23:59 UTC−03.");
-    expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("Declare ties you know about. Write to privacy@gsr.surf with the subject 'Ties'. The system does not check family or sponsorship ties for you, so declare them before you judge. You judge what is presented. If you know the surfer or have a conflict of interest, use I know this surfer / conflict of interest to skip that wave.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. Judging the wave of someone you have such a tie with, without declaring it, means a ban. You judge what is presented. If you know the surfer or have a conflict of interest, use I know this surfer / conflict of interest to skip that wave.");
+    expect(judges.replace(/&#x27;/g, "'")).toContain("You insert each new wave into your own list, without the surfer's name, and every 3 judgments you seal earn 1 entry, banked across the season. Judging closes on Sunday at 23:59 UTC.");
+    expect(judges).toContain("Boards drop every Monday at 12:00 UTC.");
     expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their list is to Monday's result and from known-answer waves they insert — never from which way one placement went.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
     expect(judges).not.toContain("The operator filters");
@@ -223,9 +223,9 @@ describe("public audience pages", () => {
     expect(header).toContain("md:hidden");
     expect(header).toContain("min-h-11");
     expect(readFileSync("components/Footer.tsx", "utf8")).toContain("pb-24");
-    expect(readFileSync("next.config.ts", "utf8")).toContain('"/lineup"');
+    expect(readFileSync("next.config.ts", "utf8")).toContain('"/pt/:path*"');
     expect(readFileSync("next.config.ts", "utf8")).not.toContain('"/judge"');
-    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
+    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain('headers.set("x-gsr-locale", "en")');
     expect(readFileSync("lib/locale-path.ts", "utf8")).toContain('"/lineup"');
     // GD-86 items 2-4 (Bruno 13/12 11:00): Surfers and Judges left the footer; their texts are sections of /rules.
     for (const link of AUDIENCE_LINKS.filter((item) => item.href !== "/surfers" && item.href !== "/judges")) {
@@ -242,7 +242,7 @@ describe("public audience pages", () => {
     expect(footer).toContain("GSR · Global Surf Rankings");
     expect(footer).toContain("gsr.surf");
     expect(footer).toContain("GSR is not affiliated with, endorsed by, or sponsored by any other surfing circuit, league, or brand.");
-    expect(footer).toContain("12:00 UTC−03");
+    expect(footer).toContain("12:00 UTC");
     expect(footer).not.toContain("GlobalSurfRankings.com");
     expect(footer).not.toContain("{{OPERADOR}}");
     expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
@@ -257,15 +257,15 @@ describe("public audience pages", () => {
     expect(enter).not.toContain("t.recordHint");
     expect(enter).not.toContain("uploadLimitLabel");
     expect(form).toContain("{t.recordHint} {uploadLimitLabel(uploadLimit)}");
-    expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.");
+    expect(enter).toContain("Current week: submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week.");
     expect(enter).toContain("t.oneWaveWeek");
-    const enClose = "Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week.";
+    const enClose = "Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week.";
     expect(weekCloseSentence("en")).toBe(enClose);
     expect(weekCloseSentence("en")).not.toMatch(/\d{4}-W\d{2}/);
     const detailsAt = enter.indexOf("<details");
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeGreaterThan(-1);
     expect(enter.indexOf("weekCloseSentence(locale)")).toBeLessThan(detailsAt);
-    expect(enter.slice(detailsAt)).toContain("Friday at 23:59 UTC−03");
+    expect(enter.slice(detailsAt)).toContain("Friday at 23:59 UTC");
     expect(enter.slice(detailsAt)).toContain("{weekCode}");
     expect(enter).toContain('data-iso-week={fact.icon === "week" ? weekCode : undefined}');
     expect(enter).toContain("dateTime={closeAt}");
@@ -364,22 +364,22 @@ describe("public audience pages", () => {
       "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
     );
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03.",
+      "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC.",
     );
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));
     expect(privacy).toContain("Biggest Paddle-In Wave is open from age 18");
     expect(privacy).not.toContain("Onda Grande entries are 18+");
-    expect(home).toContain("Friday at 23:59 UTC−03");
-    expect(rules).toContain("Friday at 23:59 UTC−03");
+    expect(home).toContain("Friday at 23:59 UTC");
+    expect(rules).toContain("Friday at 23:59 UTC");
     expect(rules.replace(/\s+/g, " ")).toContain("Champions are crowned after 31 October 2027.");
     expect(rules).not.toContain("the season ends 31 October 2027");
     // Bruno/Kai 09/12 10:20: the explanatory page moved from /about to /how-it-works.
     expect(readFileSync("app/how-it-works/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
     expect(readFileSync("app/how-it-works/page.tsx", "utf8")).not.toContain("crowned");
     expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
-    expect(judges).toContain("Sunday 23:59 UTC−03");
-    expect(judges).toContain("Boards drop every Monday at 12:00 UTC−03.");
+    expect(judges).toContain("Sunday 23:59 UTC");
+    expect(judges).toContain("Boards drop every Monday at 12:00 UTC.");
     expect(judges).not.toContain("Brasília");
     expect(judges).not.toContain("São Paulo time");
     for (const page of [sponsors, surfers, judges, faq, rulesSummary, terms, privacy, home, footer]) {
@@ -400,14 +400,14 @@ describe("public audience pages", () => {
     expect(terms).toContain("leads to a one-year ban");
     expect(terms).toContain("A one-year ban is a later recorded decision");
     expect(terms).not.toMatch(/permanent ban|Wave Pool/i);
-    expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
-    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented and do not recuse. The screen does not show the surfer.");
+    expect(rules.replace(/&#x27;/g, "'")).toContain("The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented. If you know the surfer or have a conflict of interest, use I know this surfer / conflict of interest to skip that wave. The screen does not show the surfer.");
+    expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain("You insert each new wave into your own list. The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject 'Ties'. You judge what is presented. If you know the surfer or have a conflict of interest, use I know this surfer / conflict of interest to skip that wave. The screen does not show the surfer.");
     expect(rules).not.toContain("The operator filters");
     expect(terms).not.toContain("The operator filters");
-    expect(rules).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
-    expect(terms).toContain("A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.");
+    expect(rules).toContain("A placement can be changed until Sunday 23:59 UTC. After that, it is final.");
+    expect(terms).toContain("A placement can be changed until Sunday 23:59 UTC. After that, it is final.");
     expect(terms.replace(/&#x27;/g, "'")).not.toContain("The eye score is the judge's score, not a score given to a wave.");
-    expect(rules).toContain("12:00 UTC−03");
+    expect(rules).toContain("12:00 UTC");
     expect(terms).toContain(TERMS_VERSION);
     expect(TERMS_VERSION).toBe("2026-12-05");
     expect(privacy).not.toMatch(/\bDRAFT\b/);

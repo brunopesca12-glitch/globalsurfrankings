@@ -72,7 +72,7 @@ export default async function BoardPage({
       ) : (
         <>
           <p className="mt-8 text-sm text-ink/70">
-            This modality is its own contest. Monday at 12:00 UTC−03 publishes its places on this board. N ={" "}
+            This modality is its own contest. Monday at 12:00 UTC publishes its places on this board. N ={" "}
             {board.placedAthletes} athletes placed · {CATEGORY_LABEL[category]} · {sexLabel(sex)}. Points use S ={" "}
             {board.entrants} waves entered. 1st through 22nd score 1000, 571, 393, 321, 250, 179, 125, 89, 64, 43, 37, 32, 27, 23, 20, 17, 15, 13, 11, 9, 8 and 7.
             From 23rd onward each wave scores 5, until the season

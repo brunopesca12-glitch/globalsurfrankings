@@ -42,8 +42,8 @@ describe("item 3: Videos is Waves", () => {
     const find = (source: string) => rules.find((rule) => rule.source === source) as { destination: string; statusCode?: number } | undefined;
     expect(find("/videos")).toMatchObject({ destination: "/waves", statusCode: 301 });
     expect(find("/videos/:path*")).toMatchObject({ destination: "/waves/:path*", statusCode: 301 });
-    expect(find("/pt/videos")).toMatchObject({ destination: "/pt/waves", statusCode: 301 });
-    expect(find("/pt/videos/:path*")).toMatchObject({ destination: "/pt/waves/:path*", statusCode: 301 });
+    expect(find("/pt/videos")).toMatchObject({ destination: "/waves", statusCode: 301 });
+    expect(find("/pt/videos/:path*")).toMatchObject({ destination: "/waves/:path*", statusCode: 301 });
   });
 });
 
@@ -58,10 +58,10 @@ describe("item 2: top menu", () => {
 describe("item 5: the three weekly clocks", () => {
   it("copy says what the code applies", () => {
     // ISO week 2026-W50: Monday 7 December 2026.
-    expect(submissionClose(2026, 50).toISOString()).toBe("2026-12-12T02:59:59.999Z"); // Fri 11/12 23:59:59.999 UTC−03
-    expect(judgingClose(2026, 50).toISOString()).toBe("2026-12-14T02:59:59.999Z"); // Sun 13/12 23:59:59.999 UTC−03
-    expect(isBoardDropOpen(new Date("2026-12-14T14:59:59Z"))).toBe(false); // Mon 11:59 UTC−03
-    expect(isBoardDropOpen(new Date("2026-12-14T15:00:00Z"))).toBe(true); // Mon 12:00 UTC−03
+    expect(submissionClose(2026, 50).toISOString()).toBe("2026-12-11T23:59:59.999Z"); // Fri 11/12 23:59:59.999 UTC
+    expect(judgingClose(2026, 50).toISOString()).toBe("2026-12-13T23:59:59.999Z"); // Sun 13/12 23:59:59.999 UTC
+    expect(isBoardDropOpen(new Date("2026-12-14T11:59:59Z"))).toBe(false); // Mon 11:59 UTC
+    expect(isBoardDropOpen(new Date("2026-12-14T12:00:00Z"))).toBe(true); // Mon 12:00 UTC
     for (const text of [weekSchedule("en"), WEEK_SCHEDULE_SHORT_EN]) {
       expect(text).toMatch(/Fri(day)?/);
       expect(text).toMatch(/Sun(day)?/);

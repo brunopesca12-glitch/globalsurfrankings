@@ -327,7 +327,7 @@ export async function coverLayer(cover: EnvelopeCover): Promise<Buffer> {
 
 /**
  * Back cover: "GLOBAL SURF RANKINGS" in the site heading face, with "presented by [Founding Presenter]" as a discreet
- * subtitle only when that sponsor exists; "The best surfer wins." in upright sans; gsr.surf; GSR top-right.
+ * subtitle only when that sponsor exists; "The best wave wins." in upright sans; gsr.surf; GSR top-right.
  */
 export async function backCoverLayer(leaderboardSponsor?: string | null): Promise<Buffer> {
   const [bg, mark] = await Promise.all([ocean(), watermark()]);
@@ -387,7 +387,7 @@ export async function backCoverLayer(leaderboardSponsor?: string | null): Promis
           color: CREAM,
         }}
       >
-        The best surfer wins.
+        The best wave wins.
       </div>
       <div
         style={{

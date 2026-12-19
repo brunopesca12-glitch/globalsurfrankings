@@ -225,8 +225,8 @@ describe("confirm result (no silent refusal, no blank screen)", () => {
     expect(pt).toContain("Esta tela não carregou");
     expect(pt).toContain("Tentar de novo");
     expect(pt).toContain('href="/pt/judge/ballot"');
-    expect(errorScreenLocale("/pt/judge/ballot", "en")).toBe("pt");
-    expect(errorScreenLocale("/judge/ballot", "pt-BR")).toBe("pt");
+    expect(errorScreenLocale("/pt/judge/ballot", "en")).toBe("en");
+    expect(errorScreenLocale("/judge/ballot", "pt-BR")).toBe("en");
     expect(errorScreenLocale("/judge/ballot", "en")).toBe("en");
   });
 });
@@ -279,8 +279,8 @@ describe("3 of 3 completion", () => {
   it("says 'Your wave is in' / 'Sua onda entrou' with a next step and the Monday fact", () => {
     expect(COMPLETION_COPY.en.waveTitle).toBe("Your wave is in");
     expect(COMPLETION_COPY.pt.waveTitle).toBe("Sua onda entrou");
-    expect(COMPLETION_COPY.en.waveBody).toContain("every Monday at 12:00 UTC−03");
-    expect(COMPLETION_COPY.pt.waveBody).toContain("toda segunda às 12:00 (UTC−03)");
+    expect(COMPLETION_COPY.en.waveBody).toContain("every Monday at 12:00 UTC");
+    expect(COMPLETION_COPY.pt.waveBody).toContain("toda segunda às 12:00 (UTC)");
     const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
     expect(page).toContain("dutyJustCompleted");
     expect(page).toContain('data-testid="duty-complete"');

@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import { publicOrigin, safeCallback } from "@/lib/auth-redirect";
-import { barePath, LOCALE_COOKIE, pathLocale, portugueseJudgeRewrite, signInHref } from "@/lib/locale-path";
+import { barePath, LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
 
 const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge", "/practice"];
 
@@ -13,20 +13,9 @@ function needsAccount(pathname: string): boolean {
 }
 
 function withLocale(request: { headers: Headers; nextUrl: URL; cookies: { get: (name: string) => { value: string } | undefined } }) {
-  const locale = pathLocale(
-    request.nextUrl.pathname,
-    request.cookies.get(LOCALE_COOKIE)?.value,
-    request.headers.get("accept-language"),
-  );
   const headers = new Headers(request.headers);
-  headers.set("x-gsr-locale", locale);
+  headers.set("x-gsr-locale", "en");
   headers.set("x-gsr-pathname", request.nextUrl.pathname);
-  const judgePath = portugueseJudgeRewrite(request.nextUrl.pathname);
-  if (judgePath) {
-    const url = new URL(request.nextUrl.href);
-    url.pathname = judgePath;
-    return NextResponse.rewrite(url, { request: { headers } });
-  }
   return NextResponse.next({ request: { headers } });
 }
 

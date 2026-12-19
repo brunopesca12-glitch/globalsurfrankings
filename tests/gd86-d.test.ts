@@ -117,7 +117,7 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
       [pt, "/pt/tenders"],
     ] as const) {
       const rule = text(html.slice(html.indexOf('data-testid="subranking-leaderboard-rule"')));
-      expect(rule).toContain("[YOUR BRAND] São Paulo Surf Club Ranking");
+      expect(rule).toContain("[YOUR BRAND] Pacific Line Surf Club Ranking");
       expect(html).toContain('data-testid="sponsors-tenders-link"');
       expect(html).toContain('href="' + href + '"');
     }
@@ -151,7 +151,7 @@ describe("GD-86 part D: /tenders (item 13)", () => {
       const plain = text(html);
       expect(plain).toContain(ART33_PRICE_FLOOR_EN);
       expect(plain).toContain(TITLE6_INTRO_EN);
-      expect(plain).toContain("[YOUR BRAND] São Paulo Surf Club Ranking");
+      expect(plain).toContain("[YOUR BRAND] Pacific Line Surf Club Ranking");
       expect(plain).not.toMatch(/[$€£R]\$\s*\d|\d[\d.,]*\s*(USD|BRL|EUR|dollars|reais|dólares)|\bUS\$|R\$/i);
       // Article and date references carry digits; no price does.
       expect(plain.replace(/Art\. \d+|Title \d+|Título \d+|\d\.\d ?s|\d\.\d+ ?s|15\/12 14:33/g, "")).not.toMatch(/\d/);
