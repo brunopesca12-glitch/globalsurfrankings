@@ -6,7 +6,7 @@
  *  1. Candidates: every entry with status SUBMITTED and no placement, oldest first (verdict.ts:30-34).
  *  2. Ballots: SEALED ballots of those entries with place >= 1 (verdict.ts:44-47). A ballot cast by the
  *     entry's own athlete is ignored (verdict.ts:52-53).
- *  3. Per entry: skipped (not counted) while its judging week has not closed, Sunday 23:59:59.999 UTC−03
+ *  3. Per entry: skipped (not counted) while its judging week has not closed, Sunday 23:59:59.999 UTC
  *     (verdict.ts:78; iso-week.ts:91-97). Held when the athlete's weekly judging duty is not done
  *     (verdict.ts:79-82; entry-hold.ts:396).
  *  4. College seat = ordinal median of that college's places; even count takes the worse of the two

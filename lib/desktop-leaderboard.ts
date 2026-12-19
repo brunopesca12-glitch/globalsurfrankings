@@ -2,6 +2,7 @@ import type { RankingRow } from "@/lib/data";
 import { judgingWeek } from "@/lib/iso-week";
 import { NOMENCLATURE, OVERALL_YEAR_TITLE, seasonWeekNumber } from "@/lib/nomenclature";
 import { sortRanking, worldRanking } from "@/lib/ranking-columns";
+import { sharedSeasonPlaces } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 
 export const CROWN_THEME = "crown";
@@ -24,10 +25,11 @@ export type CrownRow = {
   cells: CrownCell[];
   total: number;
   strongest: string | null;
+  place: number;
 };
 
 export function seasonBoardWeekCount(startsOn = SEASON_ONE.startsOn, endsOn = SEASON_ONE.endsOn): number {
-  const end = judgingWeek(new Date(`${endsOn}T15:00:00.000Z`));
+  const end = judgingWeek(new Date(`${endsOn}T23:59:59.999Z`));
   return seasonWeekNumber(end.isoYear, end.isoWeek, startsOn);
 }
 
@@ -52,7 +54,8 @@ export function crownTable(
   sex: string,
 ): CrownRow[] {
   const world = worldRanking(editions, category, sex);
-  return world.map((athlete) => {
+  const places = sharedSeasonPlaces(world);
+  return world.map((athlete, index) => {
     const cells = NOMENCLATURE.map((modality) => {
       const points = editions.get(`${modality.slug}:${category}:${sex}`)?.get(athlete.athleteId)?.points ?? 0;
       return { slug: modality.slug, points, strongest: false };
@@ -68,6 +71,7 @@ export function crownTable(
       cells: cells.map((cell) => ({ ...cell, strongest: cell.slug === strongest })),
       total: Math.round(cells.reduce((sum, cell) => sum + cell.points, 0) * 100) / 100,
       strongest,
+      place: places[index] ?? index + 1,
     };
   });
 }
@@ -81,6 +85,7 @@ export type ModalityWeekRow = {
   weeks: number[];
   total: number;
   topTen: boolean;
+  place: number;
 };
 
 export function modalityWeekTable(
@@ -99,8 +104,10 @@ export function modalityWeekTable(
     row[point.week - 1] = Math.round((row[point.week - 1]! + point.points) * 100) / 100;
     byAthlete.set(point.athleteId, row);
   }
+  const places = sharedSeasonPlaces(season);
   return season.map((athlete, index) => {
     const weeks = byAthlete.get(athlete.athleteId) ?? Array.from({ length: weekCount }, () => 0);
+    const place = places[index] ?? index + 1;
     return {
       athleteId: athlete.athleteId,
       name: athlete.displayName,
@@ -109,7 +116,8 @@ export function modalityWeekTable(
       country: athlete.country ?? null,
       weeks,
       total: athlete.points,
-      topTen: index < 10,
+      topTen: place <= 10,
+      place,
     };
   });
 }

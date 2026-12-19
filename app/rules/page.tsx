@@ -28,7 +28,7 @@ export default function RulesPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-gold">Protocol</p>
       <h1 className="mt-2 font-serif text-5xl">The rules execute themselves.</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink/80">
-        GSR runs the competition in public. Surfers enter waves. Judges place each wave in a list. Every Monday at 12:00 UTC−03, the places are published. The ranking is season points and ranking status. Entry is free.
+        GSR runs the competition in public. Surfers enter waves. Judges place each wave in a list. Every Monday at 12:00 UTC, the places are published. The ranking is season points and ranking status. Entry is free.
       </p>
 
       <section className="mt-12">
@@ -70,12 +70,12 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Place, then points</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          A wave does not get a score. Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC−03.
-          A placement can be changed until Sunday 23:59 UTC−03. After that, it is final.
+          A wave does not get a score. Each judge inserts one new wave into their own list. The verdict is published on Monday at 12:00 UTC.
+          A placement can be changed until Sunday 23:59 UTC. After that, it is final.
           {JUDGING_RULE_EN}
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented and do not recuse. The screen does not show the surfer.
+          The system never shows you a wave of your own, or a wave from the exact modality-and-division combination you have entered this season — you may judge every other combination. It does not check family or sponsorship ties. Declare a child or ward, a spouse or close relative, or a sponsorship, employment or representation tie to privacy@gsr.surf with the subject &apos;Ties&apos;. You judge what is presented. If you know the surfer or have a conflict of interest, use I know this surfer / conflict of interest to skip that wave. The screen does not show the surfer.
         </p>
       </section>
 
@@ -95,8 +95,8 @@ export default function RulesPage() {
           Event points are 1000 / 571 / 393 / 321 / 250 / 179 / 125 / 89 / 64 / 43 / 37 / 32 / 27 / 23 / 20 / 17 / 15 / 13 / 11 / 9 / 8 / 7 for 1st through 22nd. From 23rd
           onward each wave scores 5. In a field of 400 waves, 11th scores 37, 22nd scores 7, and 23rd through 400th score 5. Weekly points are
           that modality&apos;s points for
-          the week. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Your ten best weekly points in that modality decide its season. Standings update every Monday. Monday&apos;s verdict is
-          computed inside the modality.
+          the week. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. Your ten best weekly points in that modality decide its season. If two athletes have the same season points, the tiebreaker is more weekly wins, then the best single-week placement, then a shared tie with the same rank number. Standings update every Monday. Monday&apos;s verdict is
+          computed inside the modality. Week 1 is January 1–8, and the first ranking publishes on January 11. Week 43 judging closes on October 31, and the final ranking publishes on November 1.
         </p>
       </section>
 

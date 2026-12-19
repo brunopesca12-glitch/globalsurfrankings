@@ -64,9 +64,9 @@ describe("a competition week is held until three placements", () => {
     expect(heldSubmissionIds(waves, 6)).toEqual(new Set());
   });
 
-  it("does not count a previous week's placements after Friday 23:59:59 UTC−03", () => {
-    const friday = new Date("2026-03-07T02:59:59.999Z");
-    const saturday = new Date("2026-03-07T03:00:00.000Z");
+  it("does not count a previous week's placements after Friday 23:59:59 UTC", () => {
+    const friday = new Date("2026-03-06T23:59:59.999Z");
+    const saturday = new Date("2026-03-07T00:00:00.000Z");
     const before = submissionWeek(friday);
     const after = submissionWeek(saturday);
     expect(weekKey(before.isoYear, before.isoWeek)).not.toBe(weekKey(after.isoYear, after.isoWeek));
@@ -95,8 +95,8 @@ describe("a competition week is held until three placements", () => {
 
   it("releases a Friday wave from Saturday and Sunday seals, and not from Monday", () => {
     const saturday = new Date("2026-03-07T13:00:00.000Z");
-    const sunday = new Date("2026-03-09T02:58:00.000Z");
-    const monday = new Date("2026-03-09T03:05:00.000Z");
+    const sunday = new Date("2026-03-08T23:58:00.000Z");
+    const monday = new Date("2026-03-09T00:05:00.000Z");
     expect(weekKey(judgingWeek(saturday).isoYear, judgingWeek(saturday).isoWeek)).toBe("2026-W10");
     expect(weekKey(judgingWeek(sunday).isoYear, judgingWeek(sunday).isoWeek)).toBe("2026-W10");
     expect(weekKey(judgingWeek(monday).isoYear, judgingWeek(monday).isoWeek)).toBe("2026-W11");

@@ -183,9 +183,9 @@ describe("Monday drop", () => {
     expect(cronAuthorized("Bearer secret", "secret")).toBe(true);
     expect(cronAuthorized("Bearer other", "secret")).toBe(false);
     expect(isSaoPauloMonday(new Date("2026-11-23T12:00:00.000Z"))).toBe(true);
-    expect(isBoardDropOpen(new Date("2026-11-23T12:00:00.000Z"))).toBe(false);
-    expect(isBoardDropOpen(new Date("2026-11-23T15:00:00.000Z"))).toBe(true);
-    expect(isSaoPauloMonday(new Date("2026-11-24T15:00:00.000Z"))).toBe(false);
+    expect(isBoardDropOpen(new Date("2026-11-23T11:59:59.000Z"))).toBe(false);
+    expect(isBoardDropOpen(new Date("2026-11-23T12:00:00.000Z"))).toBe(true);
+    expect(isSaoPauloMonday(new Date("2026-11-24T12:00:00.000Z"))).toBe(false);
     expect(skipsVisitorGate("/api/cron/monday-verdict", null)).toBe(false);
     expect(
       skipsVisitorGate("/api/cron/monday-verdict", null, "Bearer secret", "/api/cron/monday-verdict", "secret"),
@@ -196,7 +196,7 @@ describe("Monday drop", () => {
       revealUrl: "https://gsr.surf/verdict",
     });
     expect(letter.subject).toContain("Monday");
-    expect(letter.text).toContain("12:00 UTC−03");
+    expect(letter.text).toContain("12:00 UTC");
     expect(letter.text).toContain("https://gsr.surf/verdict");
     const sent = await sendVerdictEmail({ apiKey: "", to: "a@gsr.surf", letter });
     expect(sent).toEqual({ sent: false, reason: "not_configured" });

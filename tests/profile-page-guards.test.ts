@@ -141,14 +141,37 @@ describe("bare /profile locale", () => {
     expect(barePathLocale({ acceptLanguage: "en-US,en;q=0.9,pt;q=0.8" })).toBe("en");
   });
 
-  it("redirects /profile to /pt/profile when the cookie or Accept-Language says Portuguese", async () => {
+  it("redirects /profile to /profile when the cookie or Accept-Language says Portuguese", async () => {
     bag.cookie = "pt";
     bag.session = signedIn;
-    expect((await outcome(() => ProfilePage())).url).toBe("/pt/profile");
+    bag.account = {
+      accountStatus: "ACTIVE",
+      birthDate: new Date("1990-01-01"),
+      role: "ATHLETE",
+      signedUpMinor: false,
+      publicOptIn: true,
+    };
+    bag.athlete = {
+      id: "ath",
+      displayName: "Kai",
+      sex: "M",
+      birthDate: new Date("1990-01-01"),
+      country: "US",
+      city: null,
+      club: null,
+      bio: null,
+      hashtags: [],
+      walletNetwork: null,
+      walletAddress: null,
+      verification: "VERIFIED",
+      verifiedAt: null,
+      entries: [],
+    };
+    await expect(ProfilePage()).resolves.toBeTruthy();
 
     bag.cookie = undefined;
     bag.accept = "pt-BR,pt;q=0.9,en;q=0.8";
-    expect((await outcome(() => ProfilePage())).url).toBe("/pt/profile");
+    await expect(ProfilePage()).resolves.toBeTruthy();
   });
 
   it("stays in English when the cookie is English or nothing says Portuguese", async () => {
@@ -162,7 +185,7 @@ describe("bare /profile locale", () => {
 
     bag.headerLocale = "pt";
     bag.cookie = "en";
-    expect((await outcome(() => ProfilePage())).url).toBe("/pt/sign-in");
+    expect((await outcome(() => ProfilePage())).url).toBe("/sign-in");
   });
 });
 

@@ -12,7 +12,7 @@ vi.mock("next/link", () => ({
 }));
 
 const PT_WEEK =
-  "As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03).";
+  "As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC).";
 
 describe("FAQ answers", () => {
   it("shows the answers open in English and Portuguese", () => {
@@ -21,7 +21,7 @@ describe("FAQ answers", () => {
     const details = en.match(/<details\b[^>]*>/g) ?? [];
     expect(details.length).toBeGreaterThan(0);
     expect(details.every((tag) => /\bopen(?:=|"|\s|>)/.test(tag))).toBe(true);
-    expect(en).toContain("Submissions close on Friday at 23:59 UTC−03.");
+    expect(en).toContain("Submissions close on Friday at 23:59 UTC.");
     expect(pt).toContain(PT_WEEK);
     expect(pt).not.toContain("A semana corre");
     expect(pt).not.toContain("<details");

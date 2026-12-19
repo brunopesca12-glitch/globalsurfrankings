@@ -5,9 +5,9 @@ import { copy } from "@/lib/i18n";
 import { judgingWeekHasOpened, submissionWeek } from "@/lib/iso-week";
 
 const saturday = new Date("2026-03-07T13:00:00.000Z");
-const sunday = new Date("2026-03-09T02:58:00.000Z");
-const monday = new Date("2026-03-09T03:05:00.000Z");
-const fridayAt = new Date("2026-03-07T02:59:59.999Z");
+const sunday = new Date("2026-03-08T23:58:00.000Z");
+const monday = new Date("2026-03-09T00:05:00.000Z");
+const fridayAt = new Date("2026-03-06T23:59:59.999Z");
 
 function seals(at: Date, count: number) {
   return Array.from({ length: count }, (_, index) => ({
@@ -83,8 +83,8 @@ describe("Saturday wave counter", () => {
     expect(early.counter).toBe("");
     expect(early.label).toBeNull();
     expect(early.countsFromMonday).toBe(true);
-    expect(copy("en").countsFromMonday).toBe("Counts from Monday 00:00 UTC\u221203.");
-    expect(copy("pt").countsFromMonday).toBe("Conta a partir de segunda 00:00 UTC\u221203.");
+    expect(copy("en").countsFromMonday).toBe("Counts from Monday 00:00 UTC.");
+    expect(copy("pt").countsFromMonday).toBe("Conta a partir de segunda 00:00 UTC.");
 
     expect(placementsInWeek(threeOnMonday, saturdayWave.isoYear, saturdayWave.isoWeek)).toBe(3);
     expect(heldSubmissionIds([{ id: "saturday", ...saturdayWave }], 3)).toEqual(new Set());

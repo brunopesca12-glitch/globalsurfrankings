@@ -155,7 +155,7 @@ describe("rules pages keep the summary and show the official constitution below 
       expect(block).toContain("<hr");
       expect(block).toContain("founded with a #tag");
       expect(block).toContain("≤1.5s");
-      expect(block).toContain("UTC−03");
+      expect(block).toContain("UTC");
       expect(block).toContain("◆");
       expect(block).toContain("[d]");
     }

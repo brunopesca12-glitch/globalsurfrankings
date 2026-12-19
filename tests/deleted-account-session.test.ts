@@ -124,9 +124,9 @@ describe("deleted account session", () => {
     expect(waves.url).not.toBe("/profile");
 
     gate.locale = "pt";
-    expect(await outcome(() => ProfilePage())).toEqual({ url: "/pt/sign-in", html: "" });
-    expect((await outcome(() => EnterPage({}))).url).toBe("/pt/sign-in");
-    expect((await outcome(() => MyWavesPage({}))).url).toBe("/pt/sign-in");
+    expect(await outcome(() => ProfilePage())).toEqual({ url: "/sign-in", html: "" });
+    expect((await outcome(() => EnterPage({}))).url).toBe("/sign-in");
+    expect((await outcome(() => MyWavesPage({}))).url).toBe("/sign-in");
   });
 
   it("still shows the operator account when that user row exists", async () => {

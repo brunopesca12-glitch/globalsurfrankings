@@ -129,8 +129,8 @@ export default async function EnterPage(props: {
         <p className="mt-2">
           {t.enterLead}{" "}
           {locale === "pt"
-            ? "Semana atual: as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte."
-            : "Current week: submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week."}{" "}
+            ? "Semana atual: as inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte."
+            : "Current week: submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week."}{" "}
           <time dateTime={weekCode}>{weekCode}</time>.
         </p>
       </details>

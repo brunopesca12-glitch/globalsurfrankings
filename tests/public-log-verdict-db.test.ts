@@ -104,7 +104,7 @@ describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 in
     });
 
     const firstLog = (await db.publicLogEvent.aggregate({ _max: { id: true } }))._max.id ?? BigInt(0);
-    const now = new Date("2044-02-08T15:00:00.000Z"); // Monday noon UTC−03 after week 5 closed
+    const now = new Date("2044-02-08T15:00:00.000Z"); // Monday noon UTC after week 5 closed
     const result = await runMondayVerdict(now);
     const run = await db.verdictRun.findFirstOrThrow({ orderBy: { createdAt: "desc" } });
 

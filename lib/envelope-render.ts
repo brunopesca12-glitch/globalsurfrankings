@@ -21,7 +21,7 @@ import { ffmpegPath, parseDuration, parseFrameRate } from "@/lib/video-frames";
  * Art. 32 as rewritten 15/12 15:00):
  *   cover (column-2 week name, WEEK n · SEASON yyyy, GSR watermark top-right) → the whole wave, uncut, with the GSR
  *   watermark top-right and the athlete caption bottom-left, no sponsor mark → back cover (Global Surf Rankings,
- *   "presented by" subtitle only with a Leaderboard Sponsor, "The best surfer wins.", gsr.surf).
+ *   "presented by" subtitle only with a Leaderboard Sponsor, "The best wave wins.", gsr.surf).
  *   Only in the sub-ranking context, and only with a sub-ranking sponsor: the extra card "[Sub-ranking] by [brand]",
  *   ≤1.5 s, after the back cover (Art. 32).
  * Cover and back cover keep the 1.0 s / 1.5 s of the previous pattern, with 0.3 s cross-fades.

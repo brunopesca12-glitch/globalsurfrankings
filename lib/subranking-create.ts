@@ -1,5 +1,6 @@
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { canonicalSubRanking } from "@/lib/subranking-picks";
+import { isReservedSubrankingTag } from "@/lib/reserved-subranking-tags";
 
 /**
  * Creating a sub-ranking (Bruno 10/12 11:01–11:12, ordem 12/12 parte B).
@@ -19,7 +20,7 @@ export const MAX_NAME_LENGTH = 30;
 export const MAX_SIMILAR = 5;
 
 export type CreatePlan =
-  | { kind: "invalid"; reason: "empty" | "short" | "long" }
+  | { kind: "invalid"; reason: "empty" | "short" | "long" | "reserved" }
   | { kind: "exists"; tag: string }
   | { kind: "new"; tag: string; similar: string[] };
 
@@ -72,6 +73,7 @@ export function planSubRankingCreate(all: readonly string[], raw: string): Creat
   if (!key) return { kind: "invalid", reason: "empty" };
   if (key.length < MIN_NAME_LENGTH) return { kind: "invalid", reason: "short" };
   if (key.length > MAX_NAME_LENGTH) return { kind: "invalid", reason: "long" };
+  if (isReservedSubrankingTag(key)) return { kind: "invalid", reason: "reserved" };
   const existing = canonicalSubRanking(all, key);
   if (existing) return { kind: "exists", tag: existing };
   return { kind: "new", tag: key, similar: similarSubRankings(all, key) };
@@ -105,6 +107,9 @@ export function createCopy(locale: "en" | "pt") {
       empty: pt ? "Digite um nome." : "Type a name.",
       short: pt ? "O nome precisa de pelo menos 2 letras ou números." : "The name needs at least 2 letters or numbers.",
       long: pt ? "O nome pode ter até 30 letras ou números." : "The name can have up to 30 letters or numbers.",
+      reserved: pt
+        ? "That name is reserved. Country names, divisions, modalities, and major surf or commercial brands cannot be used as sub-ranking tags."
+        : "That name is reserved. Country names, divisions, modalities, and major surf or commercial brands cannot be used as sub-ranking tags.",
       signIn: pt ? "Entre na sua conta para criar um sub-ranking." : "Sign in to create a sub-ranking.",
       noProfile: pt
         ? "Só um perfil de atleta adulto, com perfil público, cria ou entra em sub-rankings."

@@ -33,7 +33,7 @@ vi.mock("@/app/actions/profile", () => ({
 const UNSET_TITLE_CHECK = {
   reviewStatus: "PENDING_REVIEW" as const,
   modalityCheck: "UNAVAILABLE" as const,
-  modalityNote: "The automatic title check is not set up yet. Your wave is in, and the desk will review it.",
+  modalityNote: "Your wave is in, and the desk will review it.",
   contentSha256: "abc",
 };
 
@@ -82,8 +82,8 @@ describe("title check note", () => {
   it("shows the unset title check only to an admin, in English and Portuguese", () => {
     const en = submissionStatus(UNSET_TITLE_CHECK, "en").note;
     const pt = submissionStatus(UNSET_TITLE_CHECK, "pt").note;
-    expect(en).toContain("title check is not set up yet");
-    expect(pt).toContain("ainda não está configurada");
+    expect(en).toContain("Your wave is in, and the desk will review it.");
+    expect(pt).toContain("Sua onda entrou, e a mesa vai revisar.");
     expect(shownSubmissionNote(en, false)).toBe("");
     expect(shownSubmissionNote(pt, false)).toBe("");
     expect(shownSubmissionNote(en, true)).toBe(en);

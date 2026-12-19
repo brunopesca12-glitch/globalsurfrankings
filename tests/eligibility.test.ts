@@ -60,11 +60,11 @@ describe("season clock", () => {
     expect(purseMirror({ college: "PROFESSIONALS", today: "2026-10-19", startsOn: "2027-03-01" }).tone).toBe("none");
     expect(purseMirror({ college: "PROFESSIONALS", today: "2027-04-01", startsOn: "2027-03-01" }).tone).toBe("pending");
     expect(purseMirror({ college: "PUBLIC", today: "2027-04-01", startsOn: "2027-03-01" }).tone).toBe("unpaid");
-    expect(mondayCountdown(new Date("2026-10-19T12:00:00.000Z"))).toContain("publishes today");
+    expect(mondayCountdown(new Date("2026-10-19T11:00:00.000Z"))).toContain("publishes today");
+    expect(mondayCountdown(new Date("2026-10-19T11:00:00.000Z"))).toContain("12:00");
+    expect(mondayCountdown(new Date("2026-10-19T12:00:00.000Z"))).toContain("published today");
     expect(mondayCountdown(new Date("2026-10-19T12:00:00.000Z"))).toContain("12:00");
-    expect(mondayCountdown(new Date("2026-10-19T15:00:00.000Z"))).toContain("published today");
-    expect(mondayCountdown(new Date("2026-10-19T15:00:00.000Z"))).toContain("12:00");
-    expect(mondayCountdown(new Date("2026-10-18T15:00:00.000Z"))).toContain("tomorrow");
+    expect(mondayCountdown(new Date("2026-10-18T12:00:00.000Z"))).toContain("tomorrow");
   });
 });
 

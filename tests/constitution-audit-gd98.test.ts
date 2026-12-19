@@ -163,8 +163,8 @@ describe("item 3: Art. 19 weekly points and Art. 20 tiebreakers", () => {
       ranking("dio", 100, { weeklyWins: 0, bestResultant: 2, activeWeeks: 3 }),
       ranking("eo", 80, { weeklyWins: 9, bestResultant: 1, activeWeeks: 9 }),
     ];
-    expect(sortRanking(samePoints).map((row) => row.athleteId)).toEqual(["bea", "cio", "dio", "ada", "eo"]);
-    expect(fiveRows(samePoints).map((row) => row.name)).toEqual(["bea", "cio", "dio", "ada", "eo"]);
+    expect(sortRanking(samePoints).map((row) => row.athleteId)).toEqual(["bea", "cio", "ada", "dio", "eo"]);
+    expect(fiveRows(samePoints).map((row) => row.name)).toEqual(["bea", "cio", "ada", "dio", "eo"]);
     const tied = [
       ranking("zed", 10, { weeklyWins: 0, bestResultant: 3, activeWeeks: 1 }),
       ranking("amy", 10, { weeklyWins: 0, bestResultant: 3, activeWeeks: 1 }),

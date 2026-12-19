@@ -6,8 +6,9 @@ import type { Locale } from "@/lib/locale-path";
 
 /** The page's language from the URL, then the <html lang> the layout wrote. */
 export function errorScreenLocale(pathname: string, htmlLang: string): Locale {
-  if (pathname === "/pt" || pathname.startsWith("/pt/")) return "pt";
-  return htmlLang.toLowerCase().startsWith("pt") ? "pt" : "en";
+  void pathname;
+  void htmlLang;
+  return "en";
 }
 
 /**

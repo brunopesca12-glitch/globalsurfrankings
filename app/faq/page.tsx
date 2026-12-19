@@ -35,7 +35,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is Season One?",
-        a: `Season One runs from ${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}. Points from before Season One do not count. The verdict is published every Monday at 12:00 UTC−03.`,
+        a: `Season One runs from ${longDate(SEASON_ONE.startsOn).replace(/ \d{4}$/, "")} to ${longDate(SEASON_ONE.endsOn)}. Week 1 is January 1–8, and the first ranking publishes on January 11. Week 43 judging closes on October 31, and the final ranking publishes on November 1. Points from before Season One do not count. The verdict is published every Monday at 12:00 UTC.`,
       },
       {
         q: "What does a sponsor get?",
@@ -58,11 +58,11 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How many waves?",
-        a: "Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. You cannot bank a week you skip. The same file cannot be entered in two modalities.",
+        a: "Submit your best wave each week, one per modality. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. You cannot bank a week you skip. The same file cannot be entered in two modalities.",
       },
       {
         q: "Which weeks count?",
-        a: `Your best ${SEASON_COUNTING_WEEKS} weekly points in that modality and division. Points from before Season One do not count. A week from another modality is not added in.`,
+        a: `Your best ${SEASON_COUNTING_WEEKS} weekly points in that modality and division. Points from before Season One do not count. A week from another modality is not added in. If two athletes have the same season points, the tiebreaker is more weekly wins, then the best single-week placement, then a shared tie with the same rank number.`,
       },
       {
         q: "How is my division chosen?",
@@ -82,7 +82,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "When is the verdict?",
-        a: "Every Monday at 12:00 UTC−03. A wave is ranked when the judges for that modality have inserted it into their own lists. A judge counts once. Short of that, it waits until the next Monday.",
+        a: "Every Monday at 12:00 UTC. A wave is ranked when the judges for that modality have inserted it into their own lists. A judge counts once. Short of that, it waits until the next Monday.",
       },
       {
         q: "Can I contest a result?",
@@ -105,7 +105,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I become a judge?",
-        a: "Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC−03. That is 3 judgments for 1 entry, banked across the season.",
+        a: "Judging is part of entering. Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC. That is 3 judgments for 1 entry, banked across the season.",
       },
       {
         q: "What is a known-answer wave?",
@@ -113,7 +113,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Who hosts Monday?",
-        a: "Each judge inserts one new wave into their own list. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not insert waves into a list and does not change a verdict. The verdict is published on Monday at 12:00 UTC−03.",
+        a: "Each judge inserts one new wave into their own list. They do not host the result. If a person introduces the Monday publication, that person is the Monday host. A host does not insert waves into a list and does not change a verdict. The verdict is published on Monday at 12:00 UTC.",
       },
       {
         q: "Are judges anonymous?",

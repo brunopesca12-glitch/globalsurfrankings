@@ -12,11 +12,11 @@ import { compareRankedWaves } from "@/lib/median";
 import { chamberAthleteIds, chamberCutoff, resolveCollege } from "@/lib/tribunal";
 import { bigWaveDecision, BIG_WAVE_SLUG } from "@/lib/big-wave";
 
-describe("competition week in UTC−03", () => {
-  const friday = new Date("2026-03-07T02:59:59.999Z");
-  const saturday = new Date("2026-03-07T03:00:00.000Z");
-  const sunday = new Date("2026-03-09T02:59:59.999Z");
-  const monday = new Date("2026-03-09T03:00:00.000Z");
+describe("competition week in UTC", () => {
+  const friday = new Date("2026-03-06T23:59:59.999Z");
+  const saturday = new Date("2026-03-07T00:00:00.000Z");
+  const sunday = new Date("2026-03-08T23:59:59.999Z");
+  const monday = new Date("2026-03-09T00:00:00.000Z");
 
   it("keeps Friday 23:59:59.999 and moves Saturday 00:00:00 into the next week", () => {
     const closed = submissionWeek(friday);
@@ -32,7 +32,7 @@ describe("competition week in UTC−03", () => {
     expect(weekKey(shut.isoYear, shut.isoWeek)).toBe("2026-W11");
     expect(judgingHasClosed(2026, 10, sunday)).toBe(false);
     expect(judgingHasClosed(2026, 10, monday)).toBe(true);
-    expect(judgingClose(2026, 10).toISOString()).toBe("2026-03-09T02:59:59.999Z");
+    expect(judgingClose(2026, 10).toISOString()).toBe("2026-03-08T23:59:59.999Z");
   });
 });
 

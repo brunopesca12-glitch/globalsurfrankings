@@ -125,7 +125,7 @@ describe("GD-86 items 4 and 7: Rules sections Surfers and Judges", () => {
     }
     expect(en).toContain("banned from the platform for one year");
     expect(en).toContain("More than one account per person: all of them banned.");
-    expect(en).toContain("does not refuse, decline or recuse a comparison");
+    expect(en).toContain("If the judge knows the surfer or has a conflict of interest, the judge uses I know this surfer / conflict of interest and skips that wave.");
     expect(en).toContain("at least 3 waves of other athletes");
     expect(en).toContain("We expect good faith and no favouring of friends.");
   });

@@ -7,7 +7,7 @@ import { getAthleteByUser } from "@/lib/data";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
-import { getLocale, localeFromCookieAndLanguage } from "@/lib/locale";
+import { getLocale } from "@/lib/locale";
 import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
@@ -17,7 +17,6 @@ export const metadata: Metadata = { title: "Profile" };
 /** Owner edit form. The public athlete page is the card only (GD-108). */
 export default async function ProfilePage() {
   const locale = await getLocale();
-  if (locale !== "pt" && (await localeFromCookieAndLanguage()) === "pt") redirect(keepPtPath("/profile", "pt"));
   const session = await auth();
   if (!session?.user) return redirectToSignIn(locale);
   const account = await prisma.user.findUnique({

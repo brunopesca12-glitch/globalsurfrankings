@@ -43,7 +43,7 @@ export function placeOutcomeState(
 const COPY = {
   en: {
     watch: "Watch the whole clip, the longest wave on screen, then confirm this place.",
-    week: "Judging for that week closed on Sunday at 23:59 UTC−03.",
+    week: "Judging for that week closed on Sunday at 23:59 UTC.",
     notSaved: "That place was not saved. Try again.",
     left: "This wave is no longer in judging, so nothing was saved.",
     leftOpening: "Opening your next wave…",
@@ -64,7 +64,7 @@ const COPY = {
   },
   pt: {
     watch: "Assista ao clipe inteiro, a onda mais longa na tela, e depois confirme este lugar.",
-    week: "O julgamento daquela semana fechou no domingo às 23:59 UTC−03.",
+    week: "O julgamento daquela semana fechou no domingo às 23:59 UTC.",
     notSaved: "Esse lugar não foi salvo. Tente de novo.",
     left: "Esta onda saiu do julgamento, então nada foi salvo.",
     leftOpening: "Abrindo a sua próxima onda…",
@@ -249,9 +249,9 @@ export function dutyJustCompleted(input: { sealedThisWeek: number; remaining: nu
 export const COMPLETION_COPY = {
   en: {
     waveTitle: "Your wave is in",
-    waveBody: "You placed 3 of 3. Your wave is eligible for Monday. Places are published every Monday at 12:00 UTC−03.",
+    waveBody: "You placed 3 of 3. Your wave is eligible for Monday. Places are published every Monday at 12:00 UTC.",
     judgeTitle: "3 of 3 placed",
-    judgeBody: "You placed 3 waves this week. Send a wave of your own to compete. Places are published every Monday at 12:00 UTC−03.",
+    judgeBody: "You placed 3 waves this week. Send a wave of your own to compete. Places are published every Monday at 12:00 UTC.",
     keepJudging: "Keep judging (optional)",
     myWaves: "See my waves",
     submit: "Submit my wave",
@@ -259,9 +259,9 @@ export const COMPLETION_COPY = {
   },
   pt: {
     waveTitle: "Sua onda entrou",
-    waveBody: "Você colocou 3 de 3. Sua onda está elegível para a segunda. Os lugares saem toda segunda às 12:00 (UTC−03).",
+    waveBody: "Você colocou 3 de 3. Sua onda está elegível para a segunda. Os lugares saem toda segunda às 12:00 (UTC).",
     judgeTitle: "3 de 3 colocadas",
-    judgeBody: "Você colocou 3 ondas nesta semana. Envie uma onda sua para competir. Os lugares saem toda segunda às 12:00 (UTC−03).",
+    judgeBody: "Você colocou 3 ondas nesta semana. Envie uma onda sua para competir. Os lugares saem toda segunda às 12:00 (UTC).",
     keepJudging: "Continuar julgando (opcional)",
     myWaves: "Ver minhas ondas",
     submit: "Enviar minha onda",

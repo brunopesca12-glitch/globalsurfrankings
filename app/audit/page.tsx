@@ -14,7 +14,7 @@ import { loadOpenedBallots } from "@/lib/public-log/opened-label";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Public log", robots: { index: false, follow: false } };
 
-const SAO_PAULO = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", dateStyle: "medium", timeStyle: "short" });
+const UTC_CLOCK = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" });
 
 /** Pacote nº 4 instr. 7. Staging only until the first real stamp (ORDEM, instr. 10). */
 export default async function AuditPage() {
@@ -54,7 +54,7 @@ export default async function AuditPage() {
           ))}
         </ul>
         <p className="mt-3 text-sm text-ink/80">
-          Last block: {lastBlock ? `nº ${lastBlock.n}, ${SAO_PAULO.format(new Date(lastBlock.ts_utc))} (UTC−03), ${lastBlock.hash}` : "none yet"}
+          Last block: {lastBlock ? `nº ${lastBlock.n}, ${UTC_CLOCK.format(new Date(lastBlock.ts_utc))} UTC, ${lastBlock.hash}` : "none yet"}
         </p>
         <p className="mt-1 text-sm text-ink/80">
           Last stamp:{" "}

@@ -68,7 +68,7 @@ describe("gsr-aggregation/1 (Pacote nº 4 instr. 5)", () => {
     const source = ["lib/public-log/aggregation.ts", "lib/median.ts"].map((file) => readFileSync(path.join(root, file), "utf8")).join("\n");
     expect({ version: AGGREGATION_VERSION, sha256: createHash("sha256").update(source).digest("hex") }).toEqual({
       version: "gsr-aggregation/1",
-      sha256: "aa01541ab7248c05c130f33d20d7aad821a397af6b31472643c9eb0264378059",
+      sha256: "f32d664af89737b1eae1cacfec562b81f6c3d62c205b64d659b9c207cae07912",
     });
   });
 });

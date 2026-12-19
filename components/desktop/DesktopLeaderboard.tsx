@@ -108,7 +108,7 @@ export function DesktopLeaderboard({
           </Link>
         </p>
 
-        <div className="mt-8 flex gap-2 overflow-x-auto" data-testid="leaderboard-tabs" role="tablist">
+        <div className="mt-8 flex flex-wrap gap-2" data-testid="leaderboard-tabs" role="tablist">
           <Link href={boardHref(CROWN_THEME, chosen.id)} role="tab" aria-selected={crown} className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${crown ? tabOn : tabOff}`}>
             {LEADERBOARD_TITLE}
           </Link>
@@ -129,7 +129,7 @@ export function DesktopLeaderboard({
         </div>
 
         <div data-testid="leaderboard-scope" className="mt-4 space-y-3">
-          <div className="flex gap-2 overflow-x-auto" data-testid="leaderboard-divisions">
+          <div className="flex flex-wrap gap-2" data-testid="leaderboard-divisions">
             {divisions.map((item) => {
               const on = item.id === chosen.id;
               return (
@@ -144,7 +144,7 @@ export function DesktopLeaderboard({
               );
             })}
           </div>
-          <div className="flex gap-2 overflow-x-auto" data-testid="leaderboard-countries" aria-label={copy.country}>
+          <div className="flex flex-wrap gap-2" data-testid="leaderboard-countries" aria-label={copy.country}>
             <Link
               href={boardHref(crown ? CROWN_THEME : modality!, chosen.id, "")}
               className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${!chosenCountry ? tabOn : tabOff}`}
@@ -181,6 +181,7 @@ export function DesktopLeaderboard({
             <table data-testid="crown-table" className="w-full min-w-[960px] border-collapse text-left">
               <thead>
                 <tr className="h-[52px] border-b border-[#d9dde0] text-[13px] uppercase tracking-[0.12em] text-[#59636a]">
+                  <th className="pr-3 font-medium">#</th>
                   <th className="pr-4 font-medium">{pt ? "Atleta" : "Athlete"}</th>
                   {NOMENCLATURE.map((item) => (
                     <th key={item.slug} className="px-2 text-right font-medium">
@@ -193,13 +194,16 @@ export function DesktopLeaderboard({
               <tbody>
                 {rows.length === 0 ? (
                   <tr className="h-[52px]">
-                    <td colSpan={NOMENCLATURE.length + 2} className="text-[18px] text-[#59636a]">
+                    <td colSpan={NOMENCLATURE.length + 3} className="text-[18px] text-[#59636a]">
                       {empty}
                     </td>
                   </tr>
                 ) : (
                   rows.map((row) => (
                     <tr key={row.athleteId} className="h-[52px] border-b border-[#d9dde0]" data-strongest={row.strongest ?? ""}>
+                      <td className="pr-3 text-[19px] tabular-nums" data-testid="leaderboard-place">
+                        {row.place}
+                      </td>
                       <td className="pr-4 text-[19px]">
                         <BoardName name={row.name} slug={row.slug} publicProfile={row.publicProfile} locale={locale} />
                       </td>
@@ -222,6 +226,7 @@ export function DesktopLeaderboard({
             <table data-testid="modality-table" className="w-max min-w-full border-collapse text-left">
               <thead>
                 <tr className="h-[52px] border-b border-[#d9dde0] text-[13px] uppercase tracking-[0.08em] text-[#59636a]">
+                  <th className="pr-3 font-medium">#</th>
                   <th className="pr-4 font-medium">{pt ? "Atleta" : "Athlete"}</th>
                   {Array.from({ length: weekCount }, (_, index) => {
                     const week = index + 1;
@@ -243,13 +248,16 @@ export function DesktopLeaderboard({
               <tbody>
                 {weekRows.length === 0 ? (
                   <tr className="h-[52px]">
-                    <td colSpan={weekCount + 2} className="text-[18px] text-[#59636a]">
+                    <td colSpan={weekCount + 3} className="text-[18px] text-[#59636a]">
                       {empty}
                     </td>
                   </tr>
                 ) : (
                   weekRows.map((row) => (
                     <tr key={row.athleteId} className="h-[52px] border-b border-[#d9dde0]" data-top10={row.topTen ? "true" : "false"}>
+                      <td className="pr-3 text-[19px] tabular-nums" data-testid="leaderboard-place">
+                        {row.place}
+                      </td>
                       <td className={`pr-4 text-[19px] ${row.topTen ? "font-bold" : ""}`}>
                         <BoardName name={row.name} slug={row.slug} publicProfile={row.publicProfile} locale={locale} />
                       </td>

@@ -196,13 +196,14 @@ export function chooseVisitLocale(input: {
   const write = (locale: Locale): Locale | null => (prefetch || cookie === locale ? null : locale);
   const pathname = input.pathname.split("?")[0] || "/";
 
-  const stripped = bareAfterPtPrefix(pathname);
-  if (stripped) {
-    return { locale: "pt", setCookie: write("pt"), redirectTo: `${stripped}${search}` };
+  if (isPtPath(pathname)) {
+    const dest = pathname === "/pt" ? "/" : barePath(pathname);
+    return { locale: "en", setCookie: write("en"), redirectTo: `${dest}${search}` };
   }
 
-  if (isPtPath(pathname)) {
-    return { locale: "pt", setCookie: write("pt"), redirectTo: null };
+  const stripped = bareAfterPtPrefix(pathname);
+  if (stripped) {
+    return { locale: "en", setCookie: write("en"), redirectTo: `${stripped}${search}` };
   }
 
   if (guardianLinkPath(pathname)) {
@@ -210,27 +211,10 @@ export function chooseVisitLocale(input: {
   }
 
   if (englishOnlyBody(pathname)) {
-    if (!cookie) {
-      const visit: Locale = prefersPortuguese(input.acceptLanguage) ? "pt" : "en";
-      return { locale: "en", setCookie: write(visit), redirectTo: null };
-    }
-    return { locale: "en", setCookie: null, redirectTo: null };
+    return { locale: "en", setCookie: cookie === "en" || prefetch ? null : "en", redirectTo: null };
   }
 
-  const twin = ptEquivalent(pathname);
-  if (cookie === "pt" && twin) {
-    return { locale: "pt", setCookie: null, redirectTo: `${twin}${search}` };
-  }
-
-  if (!cookie) {
-    const locale: Locale = prefersPortuguese(input.acceptLanguage) ? "pt" : "en";
-    if (locale === "pt" && twin) {
-      return { locale: "pt", setCookie: write("pt"), redirectTo: `${twin}${search}` };
-    }
-    return { locale, setCookie: write(locale), redirectTo: null };
-  }
-
-  return { locale: cookie, setCookie: null, redirectTo: null };
+  return { locale: "en", setCookie: cookie === "en" || prefetch ? null : "en", redirectTo: null };
 }
 
 /**
@@ -256,14 +240,10 @@ export function guardianLinkLocale(pathname: string): Locale {
  * Other screens (/judge, /lineup, /waves) keep the cookie, then Accept-Language.
  */
 export function pathLocale(pathname: string, cookie: string | undefined, acceptLanguage?: string | null): Locale {
-  if (isPtPath(pathname)) return "pt";
-  if (englishOnlyBody(pathname)) return "en";
-  if (guardianLinkPath(pathname)) return "en";
-  if (isVerdictReceiptPath(pathname)) return "en";
-  if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian" || pathname.startsWith("/athlete/") || pathname.startsWith("/rankings/")) return "en";
-  if (cookie === "pt") return "pt";
-  if (cookie === "en") return "en";
-  return prefersPortuguese(acceptLanguage) ? "pt" : "en";
+  void pathname;
+  void cookie;
+  void acceptLanguage;
+  return "en";
 }
 
 export function toLocale(path: string, locale: Locale): string {
@@ -364,15 +344,7 @@ export function signInHref(input: {
   referer?: string | null;
   acceptLanguage?: string | null;
 }): string {
-  if (isPtPath(input.pathname) || input.cookie === "pt") return "/pt/sign-in";
-  if (input.referer) {
-    try {
-      if (isPtPath(new URL(input.referer).pathname)) return "/pt/sign-in";
-    } catch {
-      return "/sign-in";
-    }
-  }
-  if (input.cookie !== "en" && prefersPortuguese(input.acceptLanguage)) return "/pt/sign-in";
+  void input;
   return "/sign-in";
 }
 

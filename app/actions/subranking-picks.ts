@@ -43,7 +43,7 @@ export async function mergeVisitorSubRankingPicks(visitor: unknown): Promise<Pic
 
 export type CreateSubRankingResult =
   | { ok: true; tag: string; created: boolean; picks: string[] }
-  | { ok: false; error: "empty" | "short" | "long" | "signIn" | "noProfile" | "full" | "failed" | "removed" };
+  | { ok: false; error: "empty" | "short" | "long" | "reserved" | "signIn" | "noProfile" | "full" | "failed" | "removed" };
 
 /**
  * Bruno 10/12 11:01–11:12: any user can create a sub-ranking. The name is compared with the existing ones again here

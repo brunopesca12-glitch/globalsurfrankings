@@ -9,6 +9,7 @@ import {
   LOCALE_COOKIE,
 } from "@/lib/locale-path";
 import { canonicalSurfRedirect } from "@/lib/canonical-host";
+import { canonicalRankingRedirect } from "@/lib/ranking-slug";
 import { pathFromUrlString, siteGateConfigured, siteGateResponse, skipsVisitorGate, stampGateRobots } from "@/lib/site-gate";
 
 const auth = NextAuth(authConfig).auth as NextMiddleware;
@@ -31,6 +32,22 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
   if (!skipsVisitorGate(pathname, request.headers.get("x-vercel-signature"), request.headers.get("authorization"), rawPath)) {
     const gate = siteGateResponse(request.headers.get("authorization"));
     if (gate) return gate;
+  }
+
+  if ((method === "GET" || method === "HEAD") && (pathname === "/pt" || pathname.startsWith("/pt/"))) {
+    const dest = pathname === "/pt" ? "/" : pathname.slice(3) || "/";
+    const url = request.nextUrl.clone();
+    url.pathname = dest;
+    return finish(NextResponse.redirect(url, 308), "en");
+  }
+  const rankingMatch = pathname.match(/^\/rankings\/([^/]+)$/);
+  if ((method === "GET" || method === "HEAD") && rankingMatch) {
+    const canonical = canonicalRankingRedirect(rankingMatch[1] ?? "");
+    if (canonical) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/rankings/${canonical}`;
+      return finish(NextResponse.redirect(url, 308), "en");
+    }
   }
 
   const choice = localeDocument(pathname)

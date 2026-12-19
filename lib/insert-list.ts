@@ -128,7 +128,7 @@ function emptyQueueWhy(locale: Locale, kind: EmptyQueueKind): string {
   return NO_OTHER_WAVE[locale];
 }
 
-/** Why the list is empty, and when the next waves open. Times are always UTC−03. */
+/** Why the list is empty, and when the next waves open. Times are always UTC. */
 export function emptyQueueCopy(
   locale: Locale,
   kind: EmptyQueueKind = "none",
@@ -138,14 +138,14 @@ export function emptyQueueCopy(
     return {
       title: "Não há ondas para colocar agora.",
       why,
-      when: "As ondas abrem para julgamento na segunda às 00:00 UTC−03 e ficam abertas até domingo às 23:59 UTC−03. Uma onda enviada depois de sexta às 23:59 UTC−03 espera a próxima segunda às 00:00 UTC−03.",
+      when: "As ondas abrem para julgamento na segunda às 00:00 UTC e ficam abertas até domingo às 23:59 UTC. Uma onda enviada depois de sexta às 23:59 UTC espera a próxima segunda às 00:00 UTC.",
       action: "Enviar minha onda",
     };
   }
   return {
     title: "No waves to place right now.",
     why,
-    when: "Waves open for judging on Monday at 00:00 UTC−03 and stay open until Sunday at 23:59 UTC−03. A wave sent after Friday at 23:59 UTC−03 waits until the next Monday at 00:00 UTC−03.",
+    when: "Waves open for judging on Monday at 00:00 UTC and stay open until Sunday at 23:59 UTC. A wave sent after Friday at 23:59 UTC waits until the next Monday at 00:00 UTC.",
     action: "Submit my wave",
   };
 }

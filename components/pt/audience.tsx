@@ -27,8 +27,8 @@ function longDatePt(iso: string): string {
 }
 
 const seasonRange = `${longDatePt(SEASON_ONE.startsOn).replace(/ de \d{4}$/, "")} a ${longDatePt(SEASON_ONE.endsOn)}`;
-const week = "as inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03)";
-const clock = "12:00 (UTC−03)";
+const week = "as inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC)";
+const clock = "12:00 (UTC)";
 const free = "A inscrição é gratuita.";
 const modality =
   "Uma modalidade é cada campeonato julgado à parte, com o próprio quadro e os próprios pontos. As sete modalidades são Melhor Tubo, Melhor Aéreo, Maior Onda Remada, Melhor Performance em Onda Pequena, Linhas de Frontside, Linhas de Backside e Pool Ride.";
@@ -256,8 +256,8 @@ export function PtJudges() {
         <h3 className="font-serif text-2xl">O que um juiz da GSR faz</h3>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>{ART16_PT}</p>
-          <p>Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC−03).</p>
-          <p>O ranking sai toda segunda às 12:00 (UTC−03).</p>
+          <p>Você coloca cada onda nova na sua lista, sem ver o nome, e cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada. O julgamento fecha no domingo às 23:59 (UTC).</p>
+          <p>O ranking sai toda segunda às 12:00 (UTC).</p>
         </div>
       </section>
       <section className="mt-8 md:mt-12">
@@ -265,9 +265,9 @@ export function PtJudges() {
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>Cada juiz coloca uma onda nova na própria lista, sem ver o nome.</p>
           <p>
-            Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
+            Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se ainda não houver outras ondas que você possa julgar, sua onda é liberada sem esperar. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC).
           </p>
-          <p>Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva.</p>
+          <p>Uma colocação pode ser alterada até domingo às 23:59 (UTC). Depois disso, ela fica definitiva.</p>
         </div>
       </section>
       <section className="mt-12">
@@ -397,7 +397,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h3 className="font-serif text-2xl">Vereditos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          O veredito sai toda segunda às {clock}. Cada juiz coloca uma onda nova na própria lista. Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03).
+          O veredito sai toda segunda às {clock}. Cada juiz coloca uma onda nova na própria lista. Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC).
         </p>
       </section>
       <section className="mt-10">
@@ -459,7 +459,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC−03). Depois disso, ela fica definitiva. {JUDGING_RULE_PT} O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC). Depois disso, ela fica definitiva. {JUDGING_RULE_PT} O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -527,7 +527,7 @@ export function PtFaq() {
         <h2 className="font-serif text-3xl">Surfistas</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
-          piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC−03). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC−03). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
+          piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
           melhores pontos semanais naquela modalidade e divisão entram. Sua divisão segue a sua idade na data da onda, e você escolhe entre as divisões abertas à sua idade. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
           mais para a Maior Onda Remada). Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
@@ -541,7 +541,7 @@ export function PtFaq() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Juízes</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC−03). São 3 julgamentos para 1 envio, acumulados ao longo da temporada. Uma onda de resposta conhecida já tem lugar. O juiz a coloca na própria lista antes de contar para o veredito. Ela não muda o lugar de um surfista. A página inicial deixa você experimentar essa lista sem conta. Esse
+          Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC). São 3 julgamentos para 1 envio, acumulados ao longo da temporada. Uma onda de resposta conhecida já tem lugar. O juiz a coloca na própria lista antes de contar para o veredito. Ela não muda o lugar de um surfista. A página inicial deixa você experimentar essa lista sem conta. Esse
           ensaio não é um lugar publicado. Cada juiz
           coloca uma onda nova na própria lista. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
           pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que

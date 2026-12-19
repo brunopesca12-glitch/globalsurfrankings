@@ -67,10 +67,10 @@ describe("pair walk", () => {
 
 describe("screen copy", () => {
   it("uses the season credit line and the public-log sentence", () => {
-    expect(CREDIT_MODAL_EN.body).toBe("You can submit one wave anytime this season. Ranking drops Monday 12:00 (UTC−03).");
+    expect(CREDIT_MODAL_EN.body).toBe("You can submit one wave anytime this season. Ranking drops Monday 12:00 (UTC).");
     expect(CREDIT_MODAL_EN.body).not.toMatch(/this week/i);
     expect(CREDIT_MODAL_PT.body).toContain("nesta temporada");
-    expect(EMPTY_QUEUE_EN.body).toContain("Friday 23:59 (UTC−03)");
+    expect(EMPTY_QUEUE_EN.body).toContain("Friday 23:59 (UTC)");
     expect(PUBLIC_LOG_CARD_EN).toBe("Every judgment sealed, stamped, and open to inspection.");
     expect(PUBLIC_LOG_CARD_PT).toBe("Cada julgamento selado, datado e aberto à consulta.");
     expect(practiceFeedback(2, "en").title).toBe("YOU PUT IT 2ND.");
@@ -137,9 +137,9 @@ describe("constitution file", () => {
   it("matches the published SHA-256", () => {
     const bytes = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md");
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(
-      "c08dd5f0e069b1e23f75bb7976b25c705240755810975261b782f6d9a6a5a4e2",
+      "16c6e1589df49ff87dd8fc96d82db6e43284124e0b77fdb651c5839557cb250d",
     );
-    expect(bytes.length).toBe(27423);
+    expect(bytes.length).toBe(27673);
     const text = bytes.toString("utf8");
     expect(text).toContain("watching both waves of each pair in full");
     expect(text).toContain("and gsr.surf.");

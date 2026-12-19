@@ -90,14 +90,14 @@ describe("wave caption", () => {
 });
 
 describe("sub-ranking card: only in the sub-ranking context and only with a sub-ranking sponsor (Art. 32)", () => {
-  const sub = { name: "São Paulo Surf Club", sponsor: "HALDEN OPTICS" };
+  const sub = { name: "Pacific Line Surf Club", sponsor: "HALDEN OPTICS" };
   it("never on the main rankings, even with a sub-ranking sponsor", () => {
     expect(subRankingCardFor({ context: "main", sponsors: { subRanking: sub } })).toBeNull();
     expect(subRankingCardFor({ sponsors: { subRanking: sub } })).toBeNull();
   });
   it("not without a sub-ranking sponsor", () => {
     expect(subRankingCardFor({ context: "sub-ranking" })).toBeNull();
-    expect(subRankingCardFor({ context: "sub-ranking", sponsors: { subRanking: { name: "São Paulo Surf Club", sponsor: "" } } })).toBeNull();
+    expect(subRankingCardFor({ context: "sub-ranking", sponsors: { subRanking: { name: "Pacific Line Surf Club", sponsor: "" } } })).toBeNull();
   });
   it("in the sub-ranking context with its sponsor", () => {
     expect(subRankingCardFor({ context: "sub-ranking", sponsors: { subRanking: sub } })).toEqual(sub);
@@ -136,7 +136,7 @@ describe("rendered timeline on a synthetic clip", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "gsr-envelope-standard-"));
     try {
       const wave = synthetic(dir);
-      const sub = { name: "São Paulo Surf Club", sponsor: "HALDEN OPTICS" };
+      const sub = { name: "Pacific Line Surf Club", sponsor: "HALDEN OPTICS" };
       const cover = { title: "Wave Pool Ride of the Week", week: 1, season: 2027 };
       const main = await renderEnvelope(wave, caption, { cover, context: "main", sponsors: { subRanking: sub } }, { preset: "ultrafast" });
       const inSub = await renderEnvelope(wave, caption, { cover, context: "sub-ranking", sponsors: { subRanking: sub } }, { preset: "ultrafast" });

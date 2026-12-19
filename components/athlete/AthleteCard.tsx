@@ -1,6 +1,6 @@
 import type { AthleteCardData } from "@/lib/athlete-card";
 import { nameFontSize } from "@/lib/athlete-card-lines";
-import { subrankingRankLabel } from "@/lib/athlete-card-subrankings";
+import { subrankingCardLine, subrankingRankLabel } from "@/lib/athlete-card-subrankings";
 
 export type AthleteCardFormat = "post" | "story" | "og";
 
@@ -143,7 +143,7 @@ function StatRow({
 }
 
 function visibleSubrankings(data: AthleteCardData) {
-  return (data.subrankings ?? []).filter((item) => subrankingRankLabel(item.rank) && item.title.trim());
+  return (data.subrankings ?? []).filter((item) => subrankingCardLine(item) && item.title.trim());
 }
 
 function SubrankingBlock({
@@ -185,7 +185,7 @@ function SubrankingBlock({
         {heading}
       </div>
       {items.map((item, index) => {
-        const rank = subrankingRankLabel(item.rank);
+        const rank = subrankingRankLabel(item.rank, item.field);
         if (!rank) return null;
         return (
           <div

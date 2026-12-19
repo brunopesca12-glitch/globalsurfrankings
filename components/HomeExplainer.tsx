@@ -53,7 +53,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         <ol className="mt-4 list-decimal space-y-4 pl-5 leading-relaxed text-ink/80">
           <li>
             <span className="font-medium text-ink">You submit a wave.</span> Submit your best wave each week, one per
-            modality. Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. The file is what the camera saw — cut only at the start and end of the ride, with no edits inside the wave, no music,
+            modality. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. The file is what the camera saw — cut only at the start and end of the ride, with no edits inside the wave, no music,
             no on-screen lettering. The same wave cannot be entered in two modalities.
           </li>
           <li>
@@ -61,7 +61,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
             surfer&apos;s name and does not judge their own wave.
           </li>
           <li>
-            <span className="font-medium text-ink">Every Monday at 12:00 UTC−03, the board is published.</span>{" "}
+            <span className="font-medium text-ink">Every Monday at 12:00 UTC, the board is published.</span>{" "}
             That is the week&apos;s verdict, in each modality and each division.
           </li>
           <li>
@@ -73,7 +73,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
       </section>
 
       <p className="mt-12 border border-line bg-foam px-4 py-4 text-lg leading-relaxed">
-        Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03. Boards drop every Monday at 12:00 UTC−03.
+        Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. Boards drop every Monday at 12:00 UTC.
       </p>
 
       <section className="mt-12">

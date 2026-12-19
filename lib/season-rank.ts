@@ -37,9 +37,25 @@ export type SeasonTiebreak = {
 };
 
 /**
- * Art. 20, after points: more weekly wins, then the best single-wave resultant,
- * then more active weeks. Athlete id is only the last, stable, order.
+ * After points: more weekly wins, then the best single-week placement.
+ * A remaining tie is shared (same rank number). Athlete id is only a stable display order.
  */
+export function seasonTiebreakKey(row: {
+  points: number;
+  weeklyWins?: number;
+  bestResultant?: number | null;
+}): string {
+  const best = row.bestResultant != null && row.bestResultant > 0 ? row.bestResultant : Number.POSITIVE_INFINITY;
+  return `${row.points}|${row.weeklyWins ?? 0}|${best}`;
+}
+
+export function sameSeasonRank(
+  a: { points: number; weeklyWins?: number; bestResultant?: number | null },
+  b: { points: number; weeklyWins?: number; bestResultant?: number | null },
+): boolean {
+  return seasonTiebreakKey(a) === seasonTiebreakKey(b);
+}
+
 export function compareSeasonRows(a: {
   points: number;
   athleteId: string;
@@ -59,9 +75,22 @@ export function compareSeasonRows(a: {
   const aBest = a.bestResultant != null && a.bestResultant > 0 ? a.bestResultant : Number.POSITIVE_INFINITY;
   const bBest = b.bestResultant != null && b.bestResultant > 0 ? b.bestResultant : Number.POSITIVE_INFINITY;
   if (aBest !== bBest) return aBest - bBest;
-  const weeks = (b.activeWeeks ?? 0) - (a.activeWeeks ?? 0);
-  if (weeks !== 0) return weeks;
   return a.athleteId < b.athleteId ? -1 : a.athleteId > b.athleteId ? 1 : 0;
+}
+
+/** Competition ranking: tied rows share a place, and the next place skips (1, 2, 2, 4). */
+export function sharedSeasonPlaces<T extends { points: number; weeklyWins?: number; bestResultant?: number | null }>(
+  rows: readonly T[],
+): number[] {
+  const places: number[] = [];
+  for (let index = 0; index < rows.length; index += 1) {
+    if (index === 0) {
+      places.push(1);
+      continue;
+    }
+    places.push(sameSeasonRank(rows[index - 1]!, rows[index]!) ? places[index - 1]! : index + 1);
+  }
+  return places;
 }
 
 /** Tie-break facts for every athlete in the rows. Weeks that do not count for points still count here. */

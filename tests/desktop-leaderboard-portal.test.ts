@@ -205,7 +205,7 @@ describe("desktop leaderboard and portal", () => {
     const rules = await nextConfig.redirects!();
     const find = (source: string) => rules.find((rule) => rule.source === source && !("has" in rule && rule.has));
     expect(find("/leaderboard")).toMatchObject({ destination: "/", statusCode: 301 });
-    expect(find("/pt/leaderboard")).toMatchObject({ destination: "/pt", statusCode: 301 });
+    expect(find("/pt/leaderboard")).toMatchObject({ destination: "/", statusCode: 301 });
     const apex = rules.filter((rule) => "has" in rule && rule.has?.some((item) => item.value === "globalsurfrankings.com"));
     expect(apex.some((rule) => rule.destination === "https://gsr.surf/:path*" && rule.statusCode === 301)).toBe(true);
     expect(apex.some((rule) => rule.destination === "https://gsr.surf" && rule.statusCode === 301)).toBe(true);

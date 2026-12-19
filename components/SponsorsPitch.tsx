@@ -186,7 +186,7 @@ function FoundingFrames({ locale }: { locale: Locale }) {
         <span data-testid="sponsor-brand-founding" className="text-[11px] tracking-[0.18em] opacity-75">
           presented by {SPONSOR_BRANDS.founding}
         </span>
-        <span className="mt-1 text-[12px] opacity-85">The best surfer wins.</span>
+        <span className="mt-1 text-[12px] opacity-85">The best wave wins.</span>
         <span className="text-[11px] opacity-70">gsr.surf</span>
       </FrameBox>
       <FrameBox tone="light" label={f.foundingBoard} testId="sponsor-frame-founding-board">
@@ -230,7 +230,7 @@ function SubrankingFrames({ locale }: { locale: Locale }) {
     <>
       <FrameBox tone="light" label={f.subSurface} testId="sponsor-frame-subranking-surface">
         <span className="text-[11px] uppercase tracking-[0.2em] opacity-60">#saopaulosurfclub</span>
-        <span className="font-serif text-[17px] leading-tight">São Paulo Surf Club Ranking</span>
+        <span className="font-serif text-[17px] leading-tight">Pacific Line Surf Club Ranking</span>
         <span data-testid="sponsor-brand-subranking" className="text-[11px] tracking-[0.18em] text-[#59636a]">
           by {SPONSOR_BRANDS.subranking}
         </span>
@@ -241,7 +241,7 @@ function SubrankingFrames({ locale }: { locale: Locale }) {
         </span>
       </FrameBox>
       <FrameBox tone="dark" label={f.subCard} testId="sponsor-frame-subranking-card">
-        <span className="font-serif text-[20px] leading-tight md:text-[24px]">São Paulo Surf Club</span>
+        <span className="font-serif text-[20px] leading-tight md:text-[24px]">Pacific Line Surf Club</span>
         <span className="text-[12px] tracking-[0.18em] opacity-85">by {SPONSOR_BRANDS.subranking}</span>
       </FrameBox>
     </>
@@ -451,12 +451,12 @@ export function SubrankingLeaderboardRule({ locale }: { locale: Locale }) {
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <figure className="rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-4" data-testid="subranking-leaderboard-alone">
           <p className="font-serif text-[20px] leading-tight">
-            São Paulo Surf Club Ranking <span className="text-[13px] tracking-[0.12em] text-[#59636a]">by {SPONSOR_BRANDS.subranking}</span>
+            Pacific Line Surf Club Ranking <span className="text-[13px] tracking-[0.12em] text-[#59636a]">by {SPONSOR_BRANDS.subranking}</span>
           </p>
           <figcaption className="mt-2 text-[12px] text-[#59636a]">{t.boardAlone}</figcaption>
         </figure>
         <figure className="rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-4" data-testid="subranking-leaderboard-with-league">
-          <p className="font-serif text-[20px] leading-tight">[YOUR BRAND] São Paulo Surf Club Ranking</p>
+          <p className="font-serif text-[20px] leading-tight">[YOUR BRAND] Pacific Line Surf Club Ranking</p>
           <figcaption className="mt-2 text-[12px] text-[#59636a]">{t.boardWith}</figcaption>
         </figure>
       </div>

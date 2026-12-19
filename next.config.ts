@@ -30,35 +30,41 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // /pt/judge stays on that URL and is rewritten to the judge screen in Portuguese.
-    // These paths have no Portuguese page. Middleware sets the pt cookie and redirects;
-    // this list is the same fallback, and it does not include /judge.
-    const bare = ["/lineup", "/waves", "/calendar", "/hashboards"];
-    const ptFallback = bare.flatMap((path) =>
-      path === "/waves"
-        ? [
-            // The verdict receipt is a Portuguese page. Other /pt/waves URLs still open in English.
-            { source: "/pt/waves", destination: "/waves", permanent: false },
-            { source: "/pt/waves/:id", destination: "/waves/:id", permanent: false },
-            { source: "/pt/waves/:id/share", destination: "/waves/:id/share", permanent: false },
-            { source: "/pt/waves/:id/card", destination: "/waves/:id/card", permanent: false },
-          ]
-        : [
-            { source: `/pt${path}`, destination: path, permanent: false },
-            { source: `/pt${path}/:path*`, destination: `${path}/:path*`, permanent: false },
-          ],
-    );
+    // English-only: every /pt URL permanently opens the matching English path.
+    const ptToEnglish = [
+      { source: "/pt", destination: "/", statusCode: 308 as const },
+      { source: "/pt/:path*", destination: "/:path*", statusCode: 308 as const },
+    ];
+    const rankingCanonical = [
+      { source: "/rankings/best-tube", destination: "/rankings/tube", statusCode: 301 as const },
+      { source: "/rankings/best-aerial", destination: "/rankings/aerial", statusCode: 301 as const },
+      { source: "/rankings/biggest-paddle-in", destination: "/rankings/paddle-in", statusCode: 301 as const },
+      { source: "/rankings/best-small-wave", destination: "/rankings/small-wave", statusCode: 301 as const },
+      { source: "/rankings/wave-pool", destination: "/rankings/pool", statusCode: 301 as const },
+      { source: "/rankings/title-best-tube", destination: "/rankings/tube", statusCode: 301 as const },
+      { source: "/rankings/title-best-aerial", destination: "/rankings/aerial", statusCode: 301 as const },
+      { source: "/rankings/title-biggest-paddle-in", destination: "/rankings/paddle-in", statusCode: 301 as const },
+      { source: "/rankings/title-best-small-wave", destination: "/rankings/small-wave", statusCode: 301 as const },
+      { source: "/rankings/title-wave-pool", destination: "/rankings/pool", statusCode: 301 as const },
+      { source: "/rankings/title-pool-ride", destination: "/rankings/pool", statusCode: 301 as const },
+      { source: "/rankings/title-pool", destination: "/rankings/pool", statusCode: 301 as const },
+      { source: "/rankings/title-tube", destination: "/rankings/tube", statusCode: 301 as const },
+      { source: "/rankings/title-aerial", destination: "/rankings/aerial", statusCode: 301 as const },
+      { source: "/rankings/title-frontside", destination: "/rankings/frontside", statusCode: 301 as const },
+      { source: "/rankings/title-backside", destination: "/rankings/backside", statusCode: 301 as const },
+      { source: "/rankings/crown", destination: "/rankings/the-crown", statusCode: 301 as const },
+    ];
     // Bruno 09/12 13:14 (final): the Videos page is now Waves. Old shared links keep working with a 301.
     const videosToWaves = [
       { source: "/videos", destination: "/waves", statusCode: 301 as const },
       { source: "/videos/:path*", destination: "/waves/:path*", statusCode: 301 as const },
-      { source: "/pt/videos", destination: "/pt/waves", statusCode: 301 as const },
-      { source: "/pt/videos/:path*", destination: "/pt/waves/:path*", statusCode: 301 as const },
+      { source: "/pt/videos", destination: "/waves", statusCode: 301 as const },
+      { source: "/pt/videos/:path*", destination: "/waves/:path*", statusCode: 301 as const },
     ];
     // GD-104: the leaderboard lives at /. Old /leaderboard links keep working.
     const leaderboardToRoot = [
       { source: "/leaderboard", destination: "/", statusCode: 301 as const },
-      { source: "/pt/leaderboard", destination: "/pt", statusCode: 301 as const },
+      { source: "/pt/leaderboard", destination: "/", statusCode: 301 as const },
     ];
     // Production apex only. staging.gsr.surf, preview hosts, and localhost do not match these hosts.
     const apexHosts = ["globalsurfrankings.com", "www.globalsurfrankings.com"];
@@ -76,7 +82,7 @@ const nextConfig: NextConfig = {
         statusCode: 301 as const,
       },
     ]);
-    return [...videosToWaves, ...leaderboardToRoot, ...apexToSurf, ...ptFallback];
+    return [...ptToEnglish, ...rankingCanonical, ...videosToWaves, ...leaderboardToRoot, ...apexToSurf];
   },
   experimental: {
     globalNotFound: true,

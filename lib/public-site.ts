@@ -47,9 +47,9 @@ export const FOOTER_LINKS = [
 ] as const;
 
 /** Paths that do not depend on the database. Board paths are added beside these. */
-/** Public week line. Submissions close Friday, judging closes Sunday, both UTC−03. */
+/** Public week line. Submissions close Friday, judging closes Sunday, both UTC. */
 export const WEEK_PUBLIC =
-  "Submissions close on Friday at 23:59 UTC−03. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC−03.";
+  "Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC.";
 
 export const SITEMAP_PATHS = [
   "/",

@@ -81,10 +81,10 @@ describe("logged-out judge door", () => {
   it("renders JudgeDoor on /pt/judge without sending the visitor to sign-in", async () => {
     const html = await door("/pt/judge", "pt");
     expect(html).toContain('data-testid="judge-door"');
-    expect(html).toContain("Informe seu e-mail para continuar");
-    expect(html).toContain("Continuar");
+    expect(html).toContain("Enter your email to continue");
+    expect(html).toContain("Continue");
     expect(html).not.toContain("/sign-in");
-    expect(html).not.toContain("/pt/sign-in");
+    expect(html).not.toContain("/sign-in");
   });
 
   it("still sends a logged-out visitor on a judge subroute to sign-in", async () => {
@@ -92,6 +92,6 @@ describe("logged-out judge door", () => {
     await expect(JudgeLayout({ children: createElement("p", null, "secret") })).rejects.toThrow("REDIRECT:/sign-in");
     state.path = "/pt/judge/history";
     state.locale = "pt";
-    await expect(JudgeLayout({ children: createElement("p", null, "secret") })).rejects.toThrow("REDIRECT:/pt/sign-in");
+    await expect(JudgeLayout({ children: createElement("p", null, "secret") })).rejects.toThrow("REDIRECT:/sign-in");
   });
 });

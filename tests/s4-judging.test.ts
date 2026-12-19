@@ -22,10 +22,10 @@ import {
   weekKey,
 } from "@/lib/iso-week";
 
-const fridayClose = new Date("2026-03-07T02:59:59.999Z");
+const fridayClose = new Date("2026-03-06T23:59:59.999Z");
 const saturday = new Date("2026-03-07T13:00:00.000Z");
-const sunday = new Date("2026-03-09T02:58:00.000Z");
-const monday = new Date("2026-03-09T03:05:00.000Z");
+const sunday = new Date("2026-03-08T23:58:00.000Z");
+const monday = new Date("2026-03-09T00:05:00.000Z");
 const midweek = new Date("2026-03-04T15:00:00.000Z");
 
 describe("F5 closed-week save", () => {
@@ -40,8 +40,8 @@ describe("F5 closed-week save", () => {
     const page = readFileSync("app/judge/ballot/page.tsx", "utf8");
     expect(page).toContain('query.error === "week"');
     expect(page).toContain("t.weekClosed");
-    expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC−03.");
-    expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC−03.");
+    expect(copy("en").weekClosed).toBe("Judging for that week closed on Sunday at 23:59 UTC.");
+    expect(copy("pt").weekClosed).toBe("O julgamento daquela semana fechou no domingo às 23:59 UTC.");
     expect(readFileSync("lib/judge-queue.ts", "utf8")).toContain(
       'if (anchor && !ballotWeekOpen(anchor.entry, new Date(now))) return "closed";',
     );
@@ -269,15 +269,15 @@ describe("H ISO week label at the year boundary", () => {
   const saturdayOpen = new Date("2027-01-02T03:00:00.000Z");
   const mondayOpen = new Date("2027-01-04T03:00:00.000Z");
 
-  it("labels Friday 2027-01-01 as ISO week 2026-W53 for submission and judging", () => {
+  it("labels Friday 2027-01-01 as Season One week 2027-W01 for submission and judging", () => {
     for (const instant of [fridayStart, new Date("2027-01-01T15:00:00.000Z"), fridayEnd]) {
       expect(isoWeek(instant)).toEqual({ isoYear: 2026, isoWeek: 53 });
-      expect(submissionWeekKey(instant)).toBe("2026-W53");
-      expect(judgingWeekKey(instant)).toBe("2026-W53");
-      expect(weekKey(submissionWeek(instant).isoYear, submissionWeek(instant).isoWeek)).toBe("2026-W53");
+      expect(submissionWeekKey(instant)).toBe("2027-W01");
+      expect(judgingWeekKey(instant)).toBe("2027-W01");
+      expect(weekKey(submissionWeek(instant).isoYear, submissionWeek(instant).isoWeek)).toBe("2027-W01");
     }
     expect(submissionWeekKey(saturdayOpen)).toBe("2027-W01");
-    expect(judgingWeekKey(saturdayOpen)).toBe("2026-W53");
+    expect(judgingWeekKey(saturdayOpen)).toBe("2027-W01");
     expect(judgingWeekKey(mondayOpen)).toBe("2027-W01");
     expect(submissionWeekKey(mondayOpen)).toBe("2027-W01");
     expect(entryWeekLabel(2026, 53, fridayStart)).toBe("2026-W53");

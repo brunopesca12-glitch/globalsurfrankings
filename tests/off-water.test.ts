@@ -13,7 +13,7 @@ import { SURE_AT, JUST_UNDER } from "./fixtures/desk-rules.test-values";
 import { DESK_RULES } from "@/lib/desk-rules";
 
 // Bruno, 08/12 t692u; Kai 15:46. Footage out of the water is refused when sure.
-// Other surfers in the frame (paddling, lineup, a rabeada) are never a reason to refuse or flag.
+// Other surfers in the frame (paddling, lineup, a burn) are never a reason to refuse or flag.
 
 function seen(partial: Partial<WaveObservation>): WaveObservation {
   return {
@@ -77,7 +77,7 @@ describe("offWater criterion", () => {
   });
 });
 
-describe("crowded lineup / second surfer (rabeada) must pass", () => {
+describe("crowded lineup / second surfer (burn) must pass", () => {
   beforeEach(() => generateTextMock.mockReset());
 
   it("sends the prompt from the desk rules, which asks for offWater (the wording itself is private: lib/desk-rules.ts)", async () => {
@@ -99,7 +99,7 @@ describe("crowded lineup / second surfer (rabeada) must pass", () => {
     expect(submit(seen({ offWater: "yes", confidence: 0.9 }))).toMatchObject(desk);
   });
 
-  it("a crowded clip read offWater=no (other surfers paddling or a rabeada) passes", async () => {
+  it("a crowded clip read offWater=no (other surfers paddling or a burn) passes", async () => {
     generateTextMock.mockResolvedValueOnce({
       text: '{"setting":"pool","stance":"frontside","tube":"no","aerial":"yes","size":"medium","paddleIn":"yes","overlay":"no","stillRiding":"no","direction":"right","offWater":"no","confidence":0.9}',
     });

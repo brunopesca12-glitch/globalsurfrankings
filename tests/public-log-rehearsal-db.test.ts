@@ -58,10 +58,10 @@ describe.skipIf(!local)("rehearsal of a full week (Pacote nº 4 instr. 11)", () 
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("Friday 23:59 in São Paulo is Saturday 02:59 UTC and still the same entry week; one minute later is the next", async () => {
+  it("Friday 23:59 UTC is still the same entry week; Saturday 00:00 UTC is the next", async () => {
     const { submissionWeek } = await import("@/lib/iso-week");
-    expect(submissionWeek(new Date("2047-02-02T02:59:00.000Z"))).toEqual({ isoYear: 2047, isoWeek: 5 });
-    expect(submissionWeek(new Date("2047-02-02T03:00:00.000Z"))).toEqual({ isoYear: 2047, isoWeek: 6 });
+    expect(submissionWeek(new Date("2047-02-01T23:59:00.000Z"))).toEqual({ isoYear: 2047, isoWeek: 5 });
+    expect(submissionWeek(new Date("2047-02-02T00:00:00.000Z"))).toEqual({ isoYear: 2047, isoWeek: 6 });
   });
 
   it("week, Monday, addendum, seal, stamp, tamper, concurrency and restore", async () => {

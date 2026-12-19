@@ -129,7 +129,7 @@ export function JudgeQueue({
               &nbsp; {dutyLine(toward, locale)}
             </span>
             <span className="j3-sp" />
-            <span className="j3-muted">{locale === "pt" ? "Julgar até dom 23:59 (UTC−03)" : "Judge by Sun 23:59 (UTC−03)"}</span>
+            <span className="j3-muted">{locale === "pt" ? "Julgar até dom 23:59 (UTC)" : "Judge by Sun 23:59 (UTC)"}</span>
             <button type="button" className="j3-flag" onClick={() => setReportOpen((open) => !open)} data-testid="judge-report">
               {locale === "pt" ? "⚑ Denunciar esta onda" : "⚑ Report this wave"}
             </button>

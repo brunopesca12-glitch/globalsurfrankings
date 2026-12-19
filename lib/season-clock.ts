@@ -27,8 +27,8 @@ export function circuitClock(now: Date, season?: SeasonSpan, locale: Locale = "e
       weekKey: key,
       headline: pt ? "Teste fechado" : "Closed test",
       detail: pt
-        ? `Os pontos do teste fechado não contam para ${SEASON_ONE.name}, que começa em ${longDatePt(SEASON_ONE.startsOn)}. Os resultados ainda saem na segunda às 12:00 UTC−03.`
-        : `Points from the closed test do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 UTC−03.`,
+        ? `Os pontos do teste fechado não contam para ${SEASON_ONE.name}, que começa em ${longDatePt(SEASON_ONE.startsOn)}. Os resultados ainda saem na segunda às 12:00 UTC.`
+        : `Points from the closed test do not count toward ${SEASON_ONE.name}, which starts ${formatDate(SEASON_ONE.startsOn)}. Results still publish Monday at 12:00 UTC.`,
     };
   }
   if (window === "before") {
@@ -39,8 +39,8 @@ export function circuitClock(now: Date, season?: SeasonSpan, locale: Locale = "e
         ? `${SEASON_ONE.name} começa em ${longDatePt(SEASON_ONE.startsOn)}`
         : `${SEASON_ONE.name} starts ${formatDate(SEASON_ONE.startsOn)}`,
       detail: pt
-        ? `O teste fechado abre em ${longDatePt(PRESEASON.startsOn)}. Esta semana (${key}) é antes disso, e os pontos do teste fechado não contam para ${SEASON_ONE.name}. Os resultados ainda saem na segunda às 12:00 UTC−03.`
-        : `The closed test opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and points from the closed test will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 UTC−03.`,
+        ? `O teste fechado abre em ${longDatePt(PRESEASON.startsOn)}. Esta semana (${key}) é antes disso, e os pontos do teste fechado não contam para ${SEASON_ONE.name}. Os resultados ainda saem na segunda às 12:00 UTC.`
+        : `The closed test opens ${formatDate(PRESEASON.startsOn)}. This week (${key}) is before that, and points from the closed test will not count toward ${SEASON_ONE.name}. Results still publish Monday at 12:00 UTC.`,
     };
   }
   const active = season ?? seasonOn(today);
@@ -57,7 +57,7 @@ export function circuitClock(now: Date, season?: SeasonSpan, locale: Locale = "e
     phase: "live",
     weekKey: key,
     headline: `This week ${key}`,
-    detail: "Verdicts publish Monday at 12:00 UTC−03.",
+    detail: "Verdicts publish Monday at 12:00 UTC.",
   };
 }
 
@@ -81,10 +81,10 @@ export function daysUntilMonday(now: Date): number {
   return day === 1 ? 0 : (8 - day) % 7;
 }
 
-/** Monday noon America/Sao_Paulo. Vercel cron is a fixed UTC value (`0 15 * * 1`). Brazil has had no DST since 2019 (Decreto 9.772/2019). If DST returns (UTC−2), change the cron to `0 14 * * 1` so the drop stays at noon São Paulo; do not change the UTC week boundary. */
+/** Monday 12:00 UTC. Vercel cron is `0 12 * * 1`. */
 export { isBoardDropOpen } from "@/lib/board-drop";
 
-/** Verdict copy in America/Sao_Paulo. After Monday noon the sentence is past tense. */
+/** Verdict copy in UTC. After Monday 12:00 the sentence is past tense. */
 export function mondayCountdown(now: Date, locale: "en" | "pt" = "en"): string {
   return boardDropCountdown(now, locale);
 }

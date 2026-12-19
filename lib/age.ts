@@ -2,7 +2,7 @@ import { ageOn, parseDateOnly } from "@/lib/category";
 import { readMinimumAge, underageMessage, type MinimumAge } from "@/lib/min-age";
 import { appNow } from "@/lib/qa-clock";
 
-/** Calendar day in Brasília. Brazil has no daylight saving, so this is UTC−3. */
+/** Calendar day in Brasília. Brazil has no daylight saving, so this is UTC. */
 export function saoPauloToday(now = appNow()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",

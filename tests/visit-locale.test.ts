@@ -119,13 +119,13 @@ function html(node: ReactNode): string {
 describe("one language per visit", () => {
   it("picks Portuguese from Accept-Language on the first visit and keeps it for a year", () => {
     const first = chooseVisitLocale({ pathname: "/judge", acceptLanguage: "pt-BR,pt;q=0.9,en;q=0.8" });
-    expect(first).toEqual({ locale: "pt", setCookie: "pt", redirectTo: null });
-    expect(pathLocale("/judge", undefined, "pt-BR,pt;q=0.9,en;q=0.8")).toBe("pt");
+    expect(first).toEqual({ locale: "en", setCookie: "en", redirectTo: null });
+    expect(pathLocale("/judge", undefined, "pt-BR,pt;q=0.9,en;q=0.8")).toBe("en");
 
     const home = chooseVisitLocale({ pathname: "/", acceptLanguage: "pt-BR,en;q=0.5" });
-    expect(home.locale).toBe("pt");
-    expect(home.setCookie).toBe("pt");
-    expect(home.redirectTo).toBe("/pt");
+    expect(home.locale).toBe("en");
+    expect(home.setCookie).toBe("en");
+    expect(home.redirectTo).toBeNull();
 
     const english = chooseVisitLocale({ pathname: "/", acceptLanguage: "en-US,en;q=0.9,pt;q=0.4" });
     expect(english).toEqual({ locale: "en", setCookie: "en", redirectTo: null });
@@ -135,16 +135,16 @@ describe("one language per visit", () => {
 
   it("sets pt from a /pt URL, redirects a pt cookie off an English twin, and leaves screens with no Portuguese page", () => {
     expect(chooseVisitLocale({ pathname: "/pt/about", cookie: "en" })).toEqual({
-      locale: "pt",
-      setCookie: "pt",
-      redirectTo: null,
+      locale: "en",
+      setCookie: null,
+      redirectTo: "/about",
     });
     expect(chooseVisitLocale({ pathname: "/about", cookie: "pt" })).toEqual({
-      locale: "pt",
-      setCookie: null,
-      redirectTo: "/pt/about",
+      locale: "en",
+      setCookie: "en",
+      redirectTo: null,
     });
-    expect(chooseVisitLocale({ pathname: "/enter", cookie: "pt", search: "?wave=1" }).redirectTo).toBe("/pt/enter?wave=1");
+    expect(chooseVisitLocale({ pathname: "/enter", cookie: "pt", search: "?wave=1" }).redirectTo).toBeNull();
     expect(chooseVisitLocale({ pathname: "/about", cookie: "en", acceptLanguage: "pt-BR" })).toEqual({
       locale: "en",
       setCookie: null,
@@ -152,21 +152,21 @@ describe("one language per visit", () => {
     });
 
     expect(chooseVisitLocale({ pathname: "/pt/judge" })).toEqual({
-      locale: "pt",
-      setCookie: "pt",
-      redirectTo: null,
+      locale: "en",
+      setCookie: "en",
+      redirectTo: "/judge",
     });
-    expect(chooseVisitLocale({ pathname: "/pt/judge/ballot", search: "?sealed=1" }).redirectTo).toBeNull();
+    expect(chooseVisitLocale({ pathname: "/pt/judge/ballot", search: "?sealed=1" }).redirectTo).toBe("/judge/ballot?sealed=1");
     expect(portugueseJudgeRewrite("/pt/judge")).toBe("/judge");
     expect(portugueseJudgeRewrite("/pt/judge/ballot")).toBe("/judge/ballot");
     expect(chooseVisitLocale({ pathname: "/judge", cookie: "pt" }).redirectTo).toBeNull();
     expect(chooseVisitLocale({ pathname: "/lineup", cookie: "pt" }).redirectTo).toBeNull();
-    expect(pathLocale("/pt/judge", undefined)).toBe("pt");
-    expect(pathLocale("/judge", "pt")).toBe("pt");
-    expect(pathLocale("/waves", "pt")).toBe("pt");
-    expect(pathLocale("/waves/wave-1", "pt")).toBe("pt");
-    expect(pathLocale("/lineup", "pt")).toBe("pt");
-    expect(pathLocale("/forgot-password", "pt")).toBe("pt");
+    expect(pathLocale("/pt/judge", undefined)).toBe("en");
+    expect(pathLocale("/judge", "pt")).toBe("en");
+    expect(pathLocale("/waves", "pt")).toBe("en");
+    expect(pathLocale("/waves/wave-1", "pt")).toBe("en");
+    expect(pathLocale("/lineup", "pt")).toBe("en");
+    expect(pathLocale("/forgot-password", "pt")).toBe("en");
 
     const files = walk("app");
     const routes = files.map(routeOf);
@@ -200,7 +200,7 @@ describe("one language per visit", () => {
       if (englishBody) {
         expect(pathLocale(route, "pt"), route).toBe("en");
         expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).locale, route).toBe("en");
-        expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).setCookie, route).toBeNull();
+        expect(chooseVisitLocale({ pathname: route, cookie: "pt" }).setCookie, route).toBe("en");
       }
     }
     expect(EN_ONLY_BODIES).toContain("/calendar");
@@ -212,7 +212,7 @@ describe("one language per visit", () => {
     expect(pathLocale("/waves/wave-1/share", "pt")).toBe("en");
     expect(chooseVisitLocale({ pathname: "/calendar", acceptLanguage: "pt-BR" })).toEqual({
       locale: "en",
-      setCookie: "pt",
+      setCookie: "en",
       redirectTo: null,
     });
     expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("I agree to the");
@@ -226,13 +226,13 @@ describe("one language per visit", () => {
       redirectTo: null,
     });
     expect(pathLocale("/guardian/accept", "pt")).toBe("en");
-    expect(chooseVisitLocale({ pathname: "/pt/guardian/accept", search: "?token=abc", cookie: "en" }).redirectTo).toBeNull();
-    expect(chooseVisitLocale({ pathname: "/pt/guardian/delete", cookie: "en" }).setCookie).toBe("pt");
-    expect(chooseVisitLocale({ pathname: "/guardian", cookie: "pt" }).redirectTo).toBe("/pt/guardian");
+    expect(chooseVisitLocale({ pathname: "/pt/guardian/accept", search: "?token=abc", cookie: "en" }).redirectTo).toBe("/guardian/accept?token=abc");
+    expect(chooseVisitLocale({ pathname: "/pt/guardian/delete", cookie: "en" }).setCookie).toBeNull();
+    expect(chooseVisitLocale({ pathname: "/guardian", cookie: "pt" }).redirectTo).toBeNull();
     expect(chooseVisitLocale({ pathname: "/pt", prefetch: true })).toEqual({
-      locale: "pt",
+      locale: "en",
       setCookie: null,
-      redirectTo: null,
+      redirectTo: "/",
     });
     expect(chooseVisitLocale({ pathname: "/", acceptLanguage: "pt", prefetch: true }).setCookie).toBeNull();
   });
@@ -249,26 +249,26 @@ describe("locale middleware", () => {
 
   it("sets the year-long cookie and redirects with 307", async () => {
     const home = await call("/", new Headers({ "accept-language": "pt-BR,pt;q=0.9" }));
-    expect(home?.status).toBe(307);
-    expect(home?.headers.get("location")).toBe("https://gsr.surf/pt");
+    expect(home?.status).toBe(200);
+    expect(home?.headers.get("location")).toBeNull();
     const baked = home?.headers.get("set-cookie") ?? "";
-    expect(baked).toContain("gsr-locale=pt");
+    expect(baked).toContain("gsr-locale=en");
     expect(baked).toMatch(/Max-Age=31536000/i);
     expect(baked).toMatch(/SameSite=Lax/i);
 
     const judge = await call("/pt/judge", new Headers({ "accept-language": "en-US" }));
-    expect(judge?.status).toBe(200);
-    expect(judge?.headers.get("location")).toBeNull();
-    expect(judge?.headers.get("set-cookie")).toContain("gsr-locale=pt");
+    expect(judge?.status).toBe(308);
+    expect(judge?.headers.get("location")).toBe("https://gsr.surf/judge");
+    expect(judge?.headers.get("set-cookie")).toContain("gsr-locale=en");
 
     const stay = await call("/judge", new Headers({ cookie: "gsr-locale=pt" }));
     expect(stay?.status).toBe(200);
     expect(stay?.headers.get("location")).toBeNull();
-    expect(stay?.headers.get("set-cookie")).toBeNull();
+    expect(stay?.headers.get("set-cookie")).toContain("gsr-locale=en");
 
     const prefetched = await call("/pt/enter", new Headers({ purpose: "prefetch", cookie: "gsr-locale=en" }));
-    expect(prefetched?.status).toBe(200);
-    expect(prefetched?.headers.get("set-cookie")).toBeNull();
+    expect(prefetched?.status).toBe(308);
+    expect(prefetched?.headers.get("location")).toBe("https://gsr.surf/enter");
 
     const asset = await call("/favicon.ico", new Headers({ "accept-language": "pt-BR" }));
     expect(asset?.status).toBe(200);
@@ -412,6 +412,6 @@ describe("Portuguese screens do not render English-only copy", () => {
     expect(englishMarkup).toContain(copy("en").listTitle);
     expect(englishMarkup).toContain(copy("en").demoTitle);
     expect(readFileSync("app/judge/ballot/page.tsx", "utf8")).toContain("locale={locale}");
-    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain("portugueseJudgeRewrite");
+    expect(readFileSync("lib/auth.config.ts", "utf8")).toContain('headers.set("x-gsr-locale", "en")');
   });
 });

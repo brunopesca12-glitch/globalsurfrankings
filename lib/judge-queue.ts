@@ -1009,7 +1009,7 @@ async function placeOnStackOnce(
 
 /**
  * A judge may change a placement any number of times until judging closes,
- * Sunday 23:59:59.999 UTC−03 of the week that contains `sealedAt`.
+ * Sunday 23:59:59.999 UTC of the week that contains `sealedAt`.
  */
 export function canReverseSeal(input: {
   reversalCount: number;

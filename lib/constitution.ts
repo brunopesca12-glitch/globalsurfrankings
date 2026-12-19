@@ -192,7 +192,7 @@ export function editionSeasonTableCents(seasonTableCents: number, shareBps: numb
 /**
  * Upload rules stated by Bruno on 08/12/2026 (t692u) and authorised for this file by Kai (15:46).
  * (a) Only action in the water: no footage out of the water (walking in, walking on the sand, chatting).
- * (b) "As long as there is action, bystanders are irrelevant": other surfers paddling, in the lineup, or a second surfer on the wave (a rabeada) are always allowed.
+ * (b) "As long as there is action, bystanders are irrelevant": other surfers paddling, in the lineup, or a second surfer on the wave (a burn) are always allowed.
  */
 export const UPLOAD_RULES = {
   waterOnly: {
@@ -200,7 +200,7 @@ export const UPLOAD_RULES = {
     pt: "Só ação dentro da água: o vídeo não pode ter imagem fora da água, como surfista entrando na água, andando na areia ou conversando.",
   },
   bystanders: {
-    en: "As long as there is action, bystanders are irrelevant: other surfers paddling, in the lineup, or a second surfer on the same wave (a rabeada) are always allowed.",
-    pt: "Desde que haja ação, os coadjuvantes são irrelevantes: outros surfistas remando, no outside ou um segundo surfista na mesma onda (uma rabeada) são sempre permitidos.",
+    en: "As long as there is action, bystanders are irrelevant: other surfers paddling, in the lineup, or a second surfer on the same wave (a burn) are always allowed.",
+    pt: "Desde que haja ação, os coadjuvantes são irrelevantes: outros surfistas remando, no outside ou um segundo surfista na mesma onda (uma burn) são sempre permitidos.",
   },
 } as const;
