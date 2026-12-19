@@ -5,7 +5,7 @@ import { SIGNUP_WELCOME_PATH } from "@/lib/login-destination";
 import { COUNTRY_REQUIRED, GENDER_REQUIRED } from "@/lib/signup-form";
 
 const db = vi.hoisted(() => ({
-  users: new Map<string, { id: string; passwordHash: string; accountStatus: string; birthDate?: Date | null }>(),
+  users: new Map<string, { id: string; passwordHash: string; accountStatus: string; role?: string; birthDate?: Date | null }>(),
   athleteByUser: null as { entries: { id: string }[] } | null,
   athleteUserLookups: 0,
   created: [] as { accountStatus?: string; signedUpMinor?: boolean; athlete?: unknown; guardian?: unknown }[],
@@ -299,19 +299,40 @@ describe("sign-up and sign-in landing", () => {
     expect(db.created).toHaveLength(0);
   });
 
-  it("sends a returning surfer to judging when a wave is waiting, and to /enter with a notice when none is", async () => {
+  it("lands a plain sign-in with no callback on Home, even on a first visit", async () => {
     account("ada@example.com", "ACTIVE");
     useRoute("/sign-in");
     queue.open = 0;
     queue.onboarded = false;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/");
 
     queue.open = 8;
     queue.onboarded = false;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/");
 
     queue.onboarded = true;
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/judge");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/");
+  });
+
+  it("sends a first-visit judge who signed in from /judge to practice", async () => {
+    account("ada@example.com", "ACTIVE");
+    useRoute("/sign-in");
+    queue.onboarded = false;
+    await expect(redirectOf(() => login({ error: null }, loginForm("ada@example.com", "/judge")))).resolves.toBe(
+      "/practice",
+    );
+  });
+
+  it("does not send an ADMIN account to practice after a /judge callback", async () => {
+    db.users.set("desk@example.com", {
+      id: "admin-1",
+      passwordHash: "hash",
+      accountStatus: "ACTIVE",
+      role: "ADMIN",
+    });
+    useRoute("/sign-in");
+    queue.onboarded = false;
+    await expect(redirectOf(() => login({ error: null }, loginForm("desk@example.com", "/judge")))).resolves.toBe("/judge");
   });
 
   it("keeps the Portuguese locale on the direct ballot landing", async () => {
@@ -319,14 +340,14 @@ describe("sign-up and sign-in landing", () => {
     queue.open = 8;
     queue.onboarded = true;
     useRoute("/pt/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/judge");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt");
   });
 
-  it("sends a Portuguese returning surfer with nothing to judge to /pt/enter with the notice", async () => {
+  it("lands a Portuguese plain sign-in on /pt", async () => {
     account("ana@example.com", "ACTIVE");
     queue.open = 0;
     useRoute("/pt/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm("ana@example.com")))).resolves.toBe("/pt");
   });
 
   it("keeps a callback that is not the empty judge screen", async () => {
@@ -382,14 +403,14 @@ describe("sign-up and sign-in landing", () => {
     expect(queue.ballotWrites).toBe(0);
   });
 
-  it("lands on /judge/ballot when there is no callback and a wave is eligible, without drawing", async () => {
+  it("lands on Home when there is no callback, without drawing", async () => {
     account("ada@example.com", "ACTIVE");
     queue.open = 8;
     queue.onboarded = false;
     useRoute("/sign-in");
-    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/practice");
+    await expect(redirectOf(() => login({ error: null }, loginForm()))).resolves.toBe("/");
     expect(queue.ensureCalls).toBe(0);
-    expect(queue.landingCalls).toBe(1);
+    expect(queue.landingCalls).toBe(0);
     expect(queue.ballotWrites).toBe(0);
   });
 
@@ -425,7 +446,7 @@ describe("sign-up and sign-in landing", () => {
     useRoute("/sign-in");
     await expect(
       redirectOf(() => login({ error: null }, loginForm("ada@example.com", "//evil.example"))),
-    ).resolves.toBe("/practice");
+    ).resolves.toBe("/");
     expect(queue.ensureCalls).toBe(0);
     expect(queue.ballotWrites).toBe(0);
   });

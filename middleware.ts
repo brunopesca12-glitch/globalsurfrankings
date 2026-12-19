@@ -92,7 +92,7 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
  * No exclusions. Favicon, `/_next/static`, and `/_next/image` used to skip
  * this file, so a missing icon rendered the app 404 (and its assets) with no
  * password. Basic auth is resent for same-origin assets after the challenge.
- * A cron route or the desk hash backfill skips only when the raw path is
+ * A cron route, the desk hash backfill, or the envelope re-render skips only when the raw path is
  * exactly that route and the request carries a valid CRON_SECRET bearer. The
  * signed Blob callback is the other skip. Both live in `skipsVisitorGate`.
  */

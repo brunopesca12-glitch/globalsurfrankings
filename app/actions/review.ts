@@ -11,6 +11,7 @@ import { scheduleEnvelope } from "@/lib/envelope-job";
 import { appendEvent } from "@/lib/public-log/append";
 import { hashesComplete } from "@/lib/wave-fingerprint";
 import { backfillMissingWaveHashes, recomputeEntryHashes } from "@/lib/recompute-hashes";
+import { reEnvelopeBatch } from "@/lib/re-envelope";
 import { rememberReferenceFrames } from "@/lib/reference-frames";
 import { judgingHasClosed } from "@/lib/iso-week";
 import { PRIOR_PUBLICATION_ETHICS_NOTE, ethicsEmail } from "@/lib/ethics-alert";
@@ -90,6 +91,14 @@ export async function backfillMissingHashes() {
   const result = await backfillMissingWaveHashes({ limit: 25 });
   revalidatePath("/admin/review");
   redirect(`/admin/review?saved=hashes&updated=${result.updated}&missing=${result.afterMissing}`);
+}
+
+export async function reEnvelopeNextBatch() {
+  const admin = await requireAdmin();
+  if (!admin) return redirectToSignIn(await getLocale());
+  const result = await reEnvelopeBatch({ limit: 5 });
+  revalidatePath("/admin/review");
+  redirect(`/admin/review?saved=envelopes&updated=${result.processed.length}&missing=${result.remaining}`);
 }
 
 export async function clearReview(formData: FormData) {

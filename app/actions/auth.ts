@@ -49,18 +49,18 @@ const credentials = z.object({
 });
 
 /**
- * After a successful sign-in or sign-up, land on judging when a wave is
- * eligible for this judge. The check is read-only: it never draws and never
- * writes a ballot. The draw stays on /judge/ballot.
- * /enter only when nothing is eligible. A guardian account still goes to
- * /guardian. An explicit callback is respected as-is, in English and Portuguese.
+ * After a successful sign-in: Home when there is no callback. Practice opens
+ * only when a non-admin judge signs in with the /judge callback and has not
+ * finished the one practice wave. ADMIN accounts stay on /judge. The check is
+ * read-only: it never draws and never writes a ballot.
  */
 async function signedInDestination(
-  user: { id: string; accountStatus: string } | null,
+  user: { id: string; accountStatus: string; role?: string } | null,
   requested: string,
 ): Promise<string> {
-  if (!user) return requested;
+  if (!user) return requested.trim() ? requested : "/";
   if (user.accountStatus === "PENDING_GUARDIAN") return "/guardian";
+  if (!requested.trim()) return "/";
   if (!isGenericAuthPath(requested)) return requested;
   const state = await readPostAuthJudgeState(user.id);
   return postAuthPath({
@@ -68,6 +68,7 @@ async function signedInDestination(
     requested,
     hasEligibleWave: state.hasEligibleWave,
     firstVisit: !state.onboarded,
+    role: user.role,
   });
 }
 
@@ -81,7 +82,7 @@ async function authenticateAccount(
       email,
       password,
       redirect: false,
-      redirectTo: "/judge",
+      redirectTo: "/",
     });
     if (typeof destination !== "string" || /[?&]error=/.test(destination)) {
       return { error: failure };
@@ -108,7 +109,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const email = parsed.data.email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, bannedAt: true, bannedUntil: true, passwordHash: true, accountStatus: true },
+    select: { id: true, bannedAt: true, bannedUntil: true, passwordHash: true, accountStatus: true, role: true },
   });
   if (existing && isUserCurrentlyBanned(existing)) {
     const matches = await compare(parsed.data.password, existing.passwordHash);
@@ -118,7 +119,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const requested =
     existing?.accountStatus === "PENDING_GUARDIAN"
       ? "/guardian"
-      : safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge");
+      : safeCallback(String(formData.get("callbackUrl") ?? ""), "/");
 
   // Destination and the eligibility read run only after the password checks out.
   const failed = await authenticateAccount(email, parsed.data.password);
@@ -213,7 +214,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     if (!samePassword) return keep(formData, EMAIL_TAKEN);
     const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
     if (failed) return { ...failed, values: signupFieldValues(formData) };
-    return finishSignIn(await signedInDestination(taken, "/judge"));
+    return finishSignIn(await signedInDestination(taken, String(formData.get("entry") ?? "") === "judge" ? "/judge" : "/"));
   }
 
   const passwordHash = await hash(parsed.data.password, 10);
@@ -277,7 +278,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
       if (!existing || !samePassword) return keep(formData, EMAIL_TAKEN);
       const failed = await authenticateAccount(email, parsed.data.password, SIGN_IN_FAILED);
       if (failed) return { ...failed, values: signupFieldValues(formData) };
-      return finishSignIn(await signedInDestination(existing, "/judge"));
+      return finishSignIn(await signedInDestination(existing, String(formData.get("entry") ?? "") === "judge" ? "/judge" : "/"));
     }
     throw error;
   }

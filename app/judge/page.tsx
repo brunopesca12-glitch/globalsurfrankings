@@ -90,7 +90,7 @@ export default async function JudgeHomePage({
   }
 
   const gate = await readPostAuthJudgeState(user.id).catch(() => ({ hasEligibleWave: false, onboarded: true }));
-  if (!gate.onboarded) {
+  if (!gate.onboarded && user.role !== "ADMIN") {
     const practice = locale === "pt" ? "/pt/practice" : "/practice";
     redirect(practice + (intent ? "?intent=submit" : ""));
   }
