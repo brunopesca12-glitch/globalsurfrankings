@@ -4,46 +4,26 @@
  * Lists entries whose video was already deleted by retention.
  */
 import { prisma } from "../lib/db";
-import { hashesComplete } from "../lib/wave-fingerprint";
-import { recomputeEntryHashes } from "../lib/recompute-hashes";
-
-async function counts() {
-  const total = await prisma.entry.count();
-  const missingHash = await prisma.entry.count({
-    where: { OR: [{ contentSha256: null }, { frameHashes: { equals: [] } }] },
-  });
-  return { total, missingHash };
-}
+import { backfillMissingWaveHashes, countMissingWaveHashes } from "../lib/recompute-hashes";
 
 async function main() {
-  const before = await counts();
-  console.log(`before: entries=${before.total} missingFingerprint=${before.missingHash}`);
+  const total = await prisma.entry.count();
+  const missingHash = await countMissingWaveHashes();
+  console.log(`before: entries=${total} missingFingerprint=${missingHash}`);
 
-  const rows = await prisma.entry.findMany({
-    where: { OR: [{ contentSha256: null }, { frameHashes: { equals: [] } }] },
-    select: { id: true, contentSha256: true, frameHashes: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const result = await backfillMissingWaveHashes();
 
-  let updated = 0;
-  const deleted: string[] = [];
-  const failed: string[] = [];
-  for (const row of rows) {
-    if (row.contentSha256 && hashesComplete(row.frameHashes)) continue;
-    const result = await recomputeEntryHashes(row.id);
-    if (result.ok) {
-      updated += 1;
-      continue;
-    }
-    if (result.reason === "video-deleted") deleted.push(row.id);
-    else failed.push(`${row.id}:${result.reason ?? "unknown"}`);
-  }
-
-  const after = await counts();
-  console.log(`updated=${updated}`);
-  console.log(`video already deleted (${deleted.length}): ${deleted.join(", ") || "none"}`);
-  console.log(`could not recompute (${failed.length}): ${failed.join(", ") || "none"}`);
-  console.log(`after: entries=${after.total} missingFingerprint=${after.missingHash}`);
+  console.log(`updated=${result.updated}`);
+  console.log(
+    `video already deleted (${result.missingFileIds.length}): ${result.missingFileIds.join(", ") || "none"}`,
+  );
+  console.log(
+    `could not recompute (${result.failed.length}): ${
+      result.failed.map((row) => `${row.id}:${row.reason}`).join(", ") || "none"
+    }`,
+  );
+  const afterTotal = await prisma.entry.count();
+  console.log(`after: entries=${afterTotal} missingFingerprint=${result.afterMissing}`);
 }
 
 main()

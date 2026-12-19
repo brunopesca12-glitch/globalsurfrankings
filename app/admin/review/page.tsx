@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
-import { clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { backfillMissingHashes, clearReview, dismissFlag, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -10,6 +10,7 @@ import { REVIEW_QUEUE_ORDER } from "@/lib/review-queue";
 import { submissionStatus } from "@/lib/submission-check";
 import { dateMissingFlag, isDateMissingNote } from "@/lib/footage";
 import { waveVisionFromEnv } from "@/lib/vision";
+import { countMissingWaveHashes } from "@/lib/recompute-hashes";
 
 export const metadata: Metadata = { title: "Review waves" };
 
@@ -21,7 +22,7 @@ const button = "border border-line px-3 py-2 text-sm";
 export default async function ReviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; updated?: string; missing?: string }>;
 }) {
   const locale = await getLocale();
   const session = await auth();
@@ -37,7 +38,7 @@ export default async function ReviewPage({
 
   const query = await searchParams;
   const vision = waveVisionFromEnv(process.env);
-  const [pending, flags, ethics] = await Promise.all([
+  const [pending, flags, ethics, missingHashes] = await Promise.all([
     prisma.entry.findMany({
       where: { reviewStatus: "PENDING_REVIEW" },
       include: {
@@ -60,6 +61,7 @@ export default async function ReviewPage({
       orderBy: { createdAt: "desc" },
       take: 50,
     }),
+    countMissingWaveHashes(),
   ]);
 
   return (
@@ -80,6 +82,12 @@ export default async function ReviewPage({
           : "Automatic title check is off. A direct key is used first. Otherwise the Vercel AI Gateway is used when AI_GATEWAY_API_KEY or the Vercel login token is present. Until then, new waves are marked pending review."}
       </p>
       {query.saved === "cleared" ? <p className="mt-4 text-sm text-ocean">Wave marked checked.</p> : null}
+      {query.saved === "hashes" ? (
+        <p className="mt-4 text-sm text-ocean">
+          Recomputed fingerprints for {query.updated ?? "0"} wave{query.updated === "1" ? "" : "s"}.{" "}
+          {query.missing === "0" ? "None are missing now." : `${query.missing ?? "Some"} still missing.`}
+        </p>
+      ) : null}
       {query.saved === "flag" ? <p className="mt-4 text-sm text-ocean">Report closed.</p> : null}
       {query.saved === "removed" ? <p className="mt-4 text-sm text-ocean">Wave removed.</p> : null}
       {query.saved === "suspended" ? (
@@ -91,6 +99,23 @@ export default async function ReviewPage({
       {query.error === "missing" ? <p className="mt-4 text-sm text-stamp">That wave is not on the site.</p> : null}
       {query.error === "hashes" ? (
         <p className="mt-4 text-sm text-stamp">Hashes could not be recomputed from the stored file. The wave stays in review.</p>
+      ) : null}
+
+      {missingHashes > 0 ? (
+        <section className="mt-10" data-testid="missing-hashes">
+          <h2 className="font-serif text-3xl">Missing fingerprints</h2>
+          <p className="mt-2 text-sm text-ink/70">
+            {missingHashes === 1
+              ? "1 wave has no stored file fingerprint."
+              : `${missingHashes} waves have no stored file fingerprint.`}{" "}
+            Recompute from the stored file. A wave whose file was already deleted stays on this count.
+          </p>
+          <form action={backfillMissingHashes} className="mt-4">
+            <button className={button} type="submit">
+              Recompute missing fingerprints
+            </button>
+          </form>
+        </section>
       ) : null}
 
       <section className="mt-10">

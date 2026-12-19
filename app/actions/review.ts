@@ -10,7 +10,7 @@ import { footageBlobTargets } from "@/lib/erasure";
 import { scheduleEnvelope } from "@/lib/envelope-job";
 import { appendEvent } from "@/lib/public-log/append";
 import { hashesComplete } from "@/lib/wave-fingerprint";
-import { recomputeEntryHashes } from "@/lib/recompute-hashes";
+import { backfillMissingWaveHashes, recomputeEntryHashes } from "@/lib/recompute-hashes";
 import { rememberReferenceFrames } from "@/lib/reference-frames";
 import { judgingHasClosed } from "@/lib/iso-week";
 import { PRIOR_PUBLICATION_ETHICS_NOTE, ethicsEmail } from "@/lib/ethics-alert";
@@ -82,6 +82,14 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
   revalidatePath("/my-waves");
   revalidatePath(`/waves/${entryId}`);
   return { error: null, sent: true };
+}
+
+export async function backfillMissingHashes() {
+  const admin = await requireAdmin();
+  if (!admin) return redirectToSignIn(await getLocale());
+  const result = await backfillMissingWaveHashes({ limit: 25 });
+  revalidatePath("/admin/review");
+  redirect(`/admin/review?saved=hashes&updated=${result.updated}&missing=${result.afterMissing}`);
 }
 
 export async function clearReview(formData: FormData) {
