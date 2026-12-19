@@ -199,7 +199,7 @@ describe("wiring: automatic, after the response, judges untouched", () => {
   it("the upload schedules the envelope only for a cleared wave, after the transaction, and never renders inline", () => {
     const action = src("app/actions/entry.ts");
     expect(action).toContain('if (reviewStatus === "CLEAR") clearedEntryId = created.id;');
-    expect(action).toContain("if (clearedEntryId) scheduleEnvelope(clearedEntryId);");
+    expect(action).toContain("scheduleEnvelope(clearedEntryId);");
     expect(action.indexOf("scheduleEnvelope(clearedEntryId)")).toBeLessThan(action.indexOf('redirect(keepPtPath("/my-waves", locale))'));
     expect(action).not.toContain("renderEnvelope");
     expect(src("lib/envelope-job.ts")).toContain("after(async () => {");

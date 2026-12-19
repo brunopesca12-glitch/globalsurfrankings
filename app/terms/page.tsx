@@ -79,7 +79,7 @@ export default function TermsPage() {
         <p>
           Every upload must be your original footage. Submit your best wave each week, one per modality. The same wave cannot
           be entered twice, and it cannot be entered in a second modality, including a copy that was saved again,
-          trimmed, or cropped. The clip has to fit the modality you chose.
+          trimmed, or cropped. Re-editing a wave that has already been entered — cropping, trimming, or altering it in any way — and submitting it again to get past the duplicate check is not allowed. If it is found, by the automated check or by manual review, the wave and its points are voided and the account is banned for one year. The clip has to fit the modality you chose.
         </p>
         <p>
           Submitting a wave from outside the current season, or a false declaration, is a breach of these terms and leads

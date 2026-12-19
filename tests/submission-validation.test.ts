@@ -129,7 +129,7 @@ describe("duplicates and attestation", () => {
       themeSlug: "best-tube",
       videoUrl: null,
       contentSha256: "1",
-      frameHashes: [],
+      frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
       readable: true,
       known: [],
       observation: observed({ tube: "yes" }),
@@ -198,25 +198,22 @@ describe("duplicates and attestation", () => {
       themeSlug: "best-aerial",
       videoUrl: null,
       contentSha256: "file",
-      frameHashes: [],
+      frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
       readable: true,
       known: [],
       observation: observed({ aerial: "no" }),
       visionConfigured: true,
     });
     expect(unfit).toMatchObject({
-      ok: true,
-      reviewStatus: "PENDING_REVIEW",
-      modalityCheck: "UNCERTAIN",
-      reviewPriority: "NORMAL",
+      ok: false,
     });
-    if (unfit.ok) expect(unfit.modalityNote).toContain("Best Aerial");
+    if (!unfit.ok) expect(unfit.error).toContain("Best Aerial");
     const minor = decideSubmission({
       attested: true,
       themeSlug: "best-aerial",
       videoUrl: null,
       contentSha256: "file",
-      frameHashes: [],
+      frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
       readable: true,
       known: [],
       observation: observed({ aerial: "yes" }),
@@ -225,7 +222,7 @@ describe("duplicates and attestation", () => {
     });
     expect(minor).toMatchObject({
       ok: true,
-      reviewStatus: "PENDING_REVIEW",
+      reviewStatus: "CLEAR",
       reviewPriority: "NORMAL",
     });
     const gatewayDown = decideSubmission({
@@ -233,7 +230,7 @@ describe("duplicates and attestation", () => {
       themeSlug: "best-aerial",
       videoUrl: null,
       contentSha256: "file",
-      frameHashes: [],
+      frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
       readable: true,
       known: [],
       observation: null,
@@ -262,15 +259,15 @@ describe("title fit", () => {
     expect(THEMES.map((theme) => theme.slug).sort()).toEqual(Object.keys(cases).sort());
     for (const [slug, row] of Object.entries(cases)) {
       expect(judgeModality(slug, observed(row.fit)).outcome, slug).toBe("fit");
-      expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe(["wave-pool", "biggest-paddle-in", "best-small-wave", "frontside", "backside"].includes(slug) ? "refused" : "unfit"); // Kai 08/12 15:12: declared size/stance misses refuse when sure
+      expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe("refused");
       expect(judgeModality(slug, observed({ ...row.fit, confidence: 0.4 })).outcome, slug).toBe("uncertain");
     }
     const miss = judgeModality("best-tube", observed({ tube: "no" }));
+    expect(miss.outcome).toBe("refused");
     expect(miss.note).not.toContain("was not entered");
-    expect(miss.note).toContain("desk will review");
     expect(judgeModality("best-tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("refused");
     expect(judgeModality("biggest-paddle-in", observed({ size: "medium", paddleIn: "yes" })).outcome).toBe("uncertain");
-    expect(judgeModality("biggest-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("unfit");
+    expect(judgeModality("biggest-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("refused");
     expect(judgeModality("best-small-wave", observed({ size: "medium" })).outcome).toBe("uncertain");
     expect(judgeModality("frontside", observed({ stance: "unknown" })).outcome).toBe("uncertain");
   });
@@ -291,9 +288,14 @@ describe("vision provider", () => {
       paddleIn: "yes",
       overlay: "unknown",
       stillRiding: "unknown",
+      startsMidRide: "unknown",
       direction: "unknown",
       offWater: "unknown",
       sceneChange: "unknown",
+      stanceFoot: "unknown",
+      referenceStance: "unknown",
+      referenceBuild: "unknown",
+      profileFit: "unknown",
       confidence: 0.91,
     });
     expect(parseObservation("{")).toBeNull();
@@ -313,15 +315,15 @@ describe("vision provider", () => {
     expect(visionGatewayOptions()).toEqual({
       gateway: { only: ["vertex", "google"], zeroDataRetention: true, disallowPromptTraining: true },
     });
-    expect(externalVisionBlocked({ birthIso: "", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
-    expect(externalVisionBlocked({ birthIso: "not-a-date", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
-    expect(externalVisionBlocked({ birthIso: "2027-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
-    expect(externalVisionBlocked({ birthIso: "2026-11-30", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
+    expect(externalVisionBlocked({ birthIso: "not-a-date", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
+    expect(externalVisionBlocked({ birthIso: "2027-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
+    expect(externalVisionBlocked({ birthIso: "2026-11-30", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
     expect(waveVisionFromEnv({ AI_GATEWAY_API_KEY: "  ", VERCEL_OIDC_TOKEN: "" })).toBeNull();
     expect(waveVisionFromEnv({ VERCEL: "1" })?.name).toBe("Vercel AI Gateway");
     expect(gatewayModelFromEnv({ AI_GATEWAY_MODEL: "openai/gpt-4o-mini" })).toBe("google/gemini-2.5-flash");
-    expect(externalVisionBlocked({ birthIso: "2010-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(true);
-    expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: true })).toBe(true);
+    expect(externalVisionBlocked({ birthIso: "2010-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
+    expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: true })).toBe(false);
     expect(externalVisionBlocked({ birthIso: "2000-01-01", todayIso: "2026-11-30", signedUpMinor: false })).toBe(false);
   });
 });

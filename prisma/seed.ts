@@ -9,6 +9,7 @@ import { seedRoster, skipSeedLine } from "../lib/seed-roster";
 import { readSeedDemoPassword } from "./demo-password";
 import { seedQaMinors } from "./qa-fixtures";
 import { assertSeedAllowed } from "./seed-guard";
+import { fixtureFingerprint } from "../lib/wave-fingerprint";
 
 assertSeedAllowed();
 
@@ -380,6 +381,7 @@ async function main() {
         status: "PLACED",
         category,
         sex: "M",
+        ...fixtureFingerprint(`seed-barrel-${slug}-${index}`),
         placement: {
           create: { boardId: board.id, athleteId: athlete.id, place: index + 1 },
         },
@@ -457,6 +459,7 @@ async function main() {
         status: "SUBMITTED",
         category: extra.category,
         sex: athlete.sex,
+        ...fixtureFingerprint(`seed-extra-${extra.slug}-${extra.theme}`),
       },
     });
   }

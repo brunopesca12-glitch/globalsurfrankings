@@ -9,7 +9,17 @@ import {
 } from "@/lib/duplicates";
 import type { DenseHashes } from "@/lib/wave-match";
 import { DECLARATION_EN, DECLARATION_PT, DECLARATION_REQUIRED, DECLARATION_REQUIRED_PT } from "@/lib/entry-confirmations";
-import { judgeModality, MAYBE_CUT_OFF_NOTE, MAYBE_OFF_WATER_NOTE, MAYBE_SCENE_CHANGE_NOTE, type WaveObservation } from "@/lib/modality";
+import {
+  CUT_OFF_ALERT,
+  CUT_OFF_SUBMITTED_NOTE,
+  judgeModality,
+  MAYBE_CUT_OFF_NOTE,
+  MAYBE_OFF_WATER_NOTE,
+  MAYBE_SCENE_CHANGE_NOTE,
+  SAME_SURFER_NOTE,
+  type WaveObservation,
+} from "@/lib/modality";
+import { hashesComplete } from "@/lib/wave-fingerprint";
 
 /** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
 export const UNPUBLISHED_ATTESTATION = DECLARATION_EN;
@@ -23,7 +33,7 @@ export type ModalityCheckName = "FIT" | "UNCERTAIN" | "UNAVAILABLE";
 export type ReviewPriorityName = "LOW" | "NORMAL";
 
 export type SubmissionDecision =
-  | { ok: false; error: string; goTo?: string }
+  | { ok: false; error: string; goTo?: string; cutOff?: boolean }
   | {
       ok: true;
       reviewStatus: ReviewStatusName;
@@ -66,8 +76,12 @@ export function decideSubmission(input: {
   observation: WaveObservation | null;
   visionConfigured: boolean;
   locale?: "en" | "pt";
-  /** Under 18, or a minor account. Frames were not sent to a vision API. */
+  /** Kept for older callers. Under-18 waves use the same technical checks. */
   minorHold?: boolean;
+  /** Surfer chose Submit anyway after the cut-off alert. */
+  submitDespiteCutoff?: boolean;
+  /** Profile already has reference frames, so a glaring mismatch can be flagged. */
+  hasReferences?: boolean;
 }): SubmissionDecision {
   if (!input.attested) {
     return {
@@ -121,17 +135,6 @@ export function decideSubmission(input: {
     };
   }
 
-  if (input.minorHold) {
-    return {
-      ok: true,
-      reviewStatus: "PENDING_REVIEW",
-      modalityCheck: "UNAVAILABLE",
-      modalityNote: VISION_FAILED_NOTE,
-      ...base,
-      reviewPriority: "NORMAL",
-    };
-  }
-
   if (!input.readable) {
     return {
       ok: true,
@@ -142,7 +145,7 @@ export function decideSubmission(input: {
     };
   }
 
-  if (input.frameHashes == null) {
+  if (input.frameHashes == null || !hashesComplete(input.frameHashes)) {
     return {
       ok: true,
       reviewStatus: "PENDING_REVIEW",
@@ -178,6 +181,36 @@ export function decideSubmission(input: {
       ok: false,
       error: input.locale === "pt" ? modality.notePt : modality.note,
       ...(modality.goTo ? { goTo: modality.goTo } : {}),
+    };
+  }
+  if (modality.outcome === "cutoff") {
+    if (!input.submitDespiteCutoff) {
+      return {
+        ok: false,
+        cutOff: true,
+        error: input.locale === "pt" ? CUT_OFF_ALERT.pt : CUT_OFF_ALERT.en,
+      };
+    }
+    return {
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNCERTAIN",
+      modalityNote: CUT_OFF_SUBMITTED_NOTE,
+      ...base,
+    };
+  }
+  if (
+    input.hasReferences &&
+    (input.observation.referenceStance === "no" ||
+      input.observation.referenceBuild === "no" ||
+      input.observation.profileFit === "no")
+  ) {
+    return {
+      ok: true,
+      reviewStatus: "PENDING_REVIEW",
+      modalityCheck: "UNCERTAIN",
+      modalityNote: SAME_SURFER_NOTE,
+      ...base,
     };
   }
   if (modality.outcome === "unfit") {
@@ -228,6 +261,9 @@ const NOTE_PT: Record<string, string> = {
     "Este clipe pode mudar de cena (uma segunda onda ou um corte). Entrou, e a mesa vai conferir.",
   [MAYBE_CUT_OFF_NOTE]:
     "O último instante deste clipe ainda parece mostrar a onda em andamento. Entrou, e a mesa vai conferir se a onda está completa.",
+  [CUT_OFF_SUBMITTED_NOTE]: "O surfista enviou mesmo assim depois do alerta de corte. A mesa vai revisar.",
+  [SAME_SURFER_NOTE]:
+    "A conferência automática encontrou uma diferença gritante em relação a este perfil. Ficou retida para a mesa revisar.",
   "No tube shows in this clip, so it may not fit Best Tube.":
     "Não aparece um tubo neste clipe, então pode não caber em Melhor Tubo.",
   "No aerial shows in this clip, so it may not fit Best Aerial.":

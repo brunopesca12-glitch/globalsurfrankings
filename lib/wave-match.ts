@@ -5,10 +5,11 @@ import { HASH_BITS, informativeHash } from "@/lib/perceptual-hash";
  * Picture match between an upload and a wave that is already entered.
  *
  * The upload is hashed on every frame, in both orientations, whole and center-cropped
- * (`DenseHashes`). A stored wave keeps the 12 hashes it was entered with: 6 frames spread over
- * the clip, whole, then the same 6 center-cropped. Each stored hash looks for its closest frame
- * anywhere in the upload, so a trim, a re-encode, a resize, a mirror, or a crop that keeps the
- * center all meet the same stored frames. Frame order is not used.
+ * (`DenseHashes`). A stored wave keeps 24 hashes: 12 frames spread over the clip, whole, then
+ * the same 12 center-cropped. Legacy rows keep 12 hashes (6 full + 6 center) and stay comparable.
+ * Each stored hash looks for its closest frame anywhere in the upload, so a trim, a re-encode,
+ * a resize, a mirror, or a crop that keeps the center all meet the same stored frames. Frame
+ * order is not used.
  *
  * Nothing here is stored. No schema change.
  */
@@ -97,12 +98,15 @@ export function packDense(dense: DenseHashes): PackedDense {
 type Pools = { full: Packed; center: Packed; zooms: Packed[] };
 
 function countFound(stored: readonly string[], pools: Pools, distance: number[]): void {
-  // A stored list of 12 is 6 whole frames then 6 center crops. Any other length is compared with both.
-  const layered = stored.length === 12;
+  // 24 hashes: 12 whole then 12 center crops. Legacy 12 hashes: 6 whole then 6 crops. Any other length is compared with both.
+  const layered24 = stored.length === 24;
+  const layered12 = stored.length === 12;
+  const split = layered24 ? 12 : layered12 ? 6 : 0;
   stored.forEach((hash, index) => {
     if (!informativeHash(hash)) return;
-    const whole = !layered || index < 6;
-    const crop = !layered || index >= 6;
+    const layered = layered24 || layered12;
+    const whole = !layered || index < split;
+    const crop = !layered || index >= split;
     let best = HASH_BITS;
     if (whole) best = Math.min(best, closest(hash, pools.full));
     if (crop) {

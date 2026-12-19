@@ -473,6 +473,8 @@ export function EntryForm({
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
   // A refused pool wave offers Pool Ride. The button switches the form and hides that refusal.
   const [movedFrom, setMovedFrom] = useState<EntryState | null>(null);
+  const [keptBlobUrl, setKeptBlobUrl] = useState<string | null>(null);
+  const [submitAnyway, setSubmitAnyway] = useState(false);
   const stayInTitle = state.goTo === SAME_TITLE;
   const fileRef = useRef<HTMLInputElement>(null);
   const goTo =
@@ -482,6 +484,7 @@ export function EntryForm({
         : themes.find((item) => item.slug === state.goTo)
       : undefined;
   const shownError = state === movedFrom ? null : state.error;
+  const cutOffAlert = Boolean(state.cutOff && state !== movedFrom && !localError);
   const [spot, setSpot] = useState("");
   const [, startTransition] = useTransition();
   const busy = pending || uploading || checking;
@@ -556,6 +559,17 @@ export function EntryForm({
       event.preventDefault();
       setLocalError(uploadTooLargeMessage(uploadLimit, locale));
       setRetryable(false);
+      return;
+    }
+    if (submitAnyway && (keptBlobUrl || state.blobUrl)) {
+      event.preventDefault();
+      const data = new FormData(form);
+      data.delete("video");
+      data.set("blobUrl", keptBlobUrl || state.blobUrl || "");
+      data.set("submitDespiteCutoff", "on");
+      startTransition(() => {
+        action(data);
+      });
       return;
     }
     if (!blobUpload || !file || file.size === 0) return;
@@ -662,8 +676,55 @@ export function EntryForm({
 
   return (
     <form action={action} className="space-y-4" onSubmit={handleSubmit}>
-      <ErrorNote message={localError ?? shownError} />
-      {!localError && goTo ? (
+      {cutOffAlert ? (
+        <div className="border border-stamp/40 bg-white px-3 py-3 text-sm" role="alert" data-testid="cut-off-alert">
+          <p>{shownError}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="border border-ink px-3 py-2 text-sm"
+              data-testid="cut-off-swap-video"
+              onClick={() => {
+                if (fileRef.current) fileRef.current.value = "";
+                setKeptBlobUrl(null);
+                setSubmitAnyway(false);
+                setMovedFrom(state);
+              }}
+            >
+              {locale === "pt" ? "Trocar vídeo" : "Swap video"}
+            </button>
+            <button
+              type="button"
+              className="border border-ink px-3 py-2 text-sm"
+              data-testid="cut-off-submit-anyway"
+              onClick={() => {
+                const form = fileRef.current?.form;
+                if (!form) return;
+                const data = new FormData(form);
+                const blob = state.blobUrl ?? keptBlobUrl;
+                if (blob) {
+                  data.delete("video");
+                  data.set("blobUrl", blob);
+                }
+                data.set("submitDespiteCutoff", "on");
+                setKeptBlobUrl(blob);
+                setSubmitAnyway(true);
+                startTransition(() => {
+                  action(data);
+                });
+              }}
+            >
+              {locale === "pt" ? "Enviar mesmo assim" : "Submit anyway"}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <ErrorNote message={localError ?? shownError} />
+      )}
+      <input type="hidden" name="locale" value={locale} />
+      {submitAnyway ? <input type="hidden" name="submitDespiteCutoff" value="on" /> : null}
+      {keptBlobUrl ? <input type="hidden" name="blobUrl" value={keptBlobUrl} /> : null}
+      {!localError && goTo && !cutOffAlert ? (
         <button
           type="button"
           className="border border-ink px-3 py-2 text-sm"
@@ -688,7 +749,6 @@ export function EntryForm({
               : `Resubmit in ${goTo.name}`}
         </button>
       ) : null}
-      <input type="hidden" name="locale" value={locale} />
       {localError || shownError ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">
           {locale === "pt"

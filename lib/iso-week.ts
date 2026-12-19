@@ -115,7 +115,7 @@ export function isCarryoverEntry(
 ): boolean {
   if (entryInOpenJudgingWeek(entry, now)) return false;
   if (!judgingHasClosed(entry.isoYear, entry.isoWeek, now)) return false;
-  return entry.holdReason === "QUORUM" || entry.holdReason === "DUTY";
+  return entry.holdReason === "QUORUM" || entry.holdReason === "DUTY" || entry.holdReason === "REVIEW";
 }
 
 export function ballotWeekOpen(

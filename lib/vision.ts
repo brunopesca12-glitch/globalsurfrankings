@@ -1,15 +1,34 @@
 import { gateway, generateText } from "ai";
-import { ageBand, completedYears } from "@/lib/age";
 import { DESK_RULES } from "@/lib/desk-rules";
 import { pickEvenly } from "@/lib/video-frames";
-import type { WaveAnswer, WaveDirection, WaveObservation, WaveSetting, WaveSize, WaveStance } from "@/lib/modality";
+import type {
+  WaveAnswer,
+  WaveDirection,
+  WaveObservation,
+  WaveSetting,
+  WaveSize,
+  WaveStance,
+  WaveStanceFoot,
+} from "@/lib/modality";
 
 export type VisionFrame = { mimeType: "image/jpeg"; bytes: Uint8Array };
+
+export type VisionProfile = {
+  sex: "M" | "W";
+  category: string;
+  ageYears: number | null;
+};
+
+export type ClassifyInput = {
+  frames: readonly VisionFrame[];
+  references?: readonly VisionFrame[];
+  profile?: VisionProfile;
+};
 
 export interface WaveVision {
   readonly name: string;
   readonly model?: string;
-  classify(frames: readonly VisionFrame[]): Promise<WaveObservation | null>;
+  classify(frames: readonly VisionFrame[], extra?: Omit<ClassifyInput, "frames">): Promise<WaveObservation | null>;
 }
 
 /**
@@ -63,18 +82,16 @@ export const VISION_FRAME_COUNT = 16;
 /** Room for the JSON reply. 300 once came back cut off (Kai 08/12 15:09); raised again when direction was added. */
 export const VISION_MAX_OUTPUT_TOKENS = 1000;
 
-/** A minor account, or any sign the person is under 18, never leaves this server for vision. */
-export function externalVisionBlocked(input: {
+/**
+ * Under-18 surfers get the same technical vision check as every other athlete
+ * (Bruno, 2026-12-19). Kept so older callers compile; always false.
+ */
+export function externalVisionBlocked(_input: {
   birthIso: string;
   todayIso: string;
   signedUpMinor: boolean;
 }): boolean {
-  if (input.signedUpMinor) return true;
-  const band = ageBand(input.birthIso, input.todayIso);
-  const years = completedYears(input.birthIso, input.todayIso);
-  if (band == null || years == null) return true;
-  if (band === "under-13" || band === "13-15" || band === "16-17") return true;
-  return years < 18;
+  return false;
 }
 
 export function gatewayConfigured(env: { [key: string]: string | undefined }): boolean {
@@ -94,6 +111,7 @@ const STANCES = new Set<WaveStance>(["frontside", "backside", "unknown"]);
 const ANSWERS = new Set<WaveAnswer>(["yes", "no", "unknown"]);
 const DIRECTIONS = new Set<WaveDirection>(["left", "right", "unknown"]);
 const SIZES = new Set<WaveSize>(["small", "medium", "large", "unknown"]);
+const FEET = new Set<WaveStanceFoot>(["regular", "goofy", "unknown"]);
 
 function asChoice<T extends string>(value: unknown, allowed: Set<T>, fallback: T): T {
   return typeof value === "string" && allowed.has(value as T) ? (value as T) : fallback;
@@ -122,26 +140,40 @@ export function parseObservation(raw: unknown): WaveObservation | null {
     paddleIn: asChoice(record.paddleIn, ANSWERS, "unknown"),
     overlay: asChoice(record.overlay, ANSWERS, "unknown"),
     stillRiding: asChoice(record.stillRiding, ANSWERS, "unknown"),
+    startsMidRide: asChoice(record.startsMidRide, ANSWERS, "unknown"),
     direction: asChoice(record.direction, DIRECTIONS, "unknown"),
     offWater: asChoice(record.offWater, ANSWERS, "unknown"),
     sceneChange: asChoice(record.sceneChange, ANSWERS, "unknown"),
+    stanceFoot: asChoice(record.stanceFoot, FEET, "unknown"),
+    referenceStance: asChoice(record.referenceStance, ANSWERS, "unknown"),
+    referenceBuild: asChoice(record.referenceBuild, ANSWERS, "unknown"),
+    profileFit: asChoice(record.profileFit, ANSWERS, "unknown"),
     confidence: Math.min(1, Math.max(0, confidence)),
   };
 }
 
+const REQUIRED_PROMPT_FIELDS =
+  '"startsMidRide":"yes"|"no"|"unknown","stanceFoot":"regular"|"goofy"|"unknown","referenceStance":"yes"|"no"|"unknown","referenceBuild":"yes"|"no"|"unknown","profileFit":"yes"|"no"|"unknown"';
+
+/** Private prompts that predate Pacote 3 still receive the new reply fields, without publishing desk criteria. */
+export function visionPrompt(base = PROMPT): string {
+  if (base.includes("startsMidRide")) return base;
+  return `${base}\nAlso include ${REQUIRED_PROMPT_FIELDS}. startsMidRide is yes when the first still already shows the surfer riding. When reference stills labeled "reference: previous waves of this profile" are present, flag only a glaring mismatch.`;
+}
+
 function provider(
   name: string,
-  classify: (frames: readonly VisionFrame[]) => Promise<WaveObservation | null>,
+  classify: (input: ClassifyInput) => Promise<WaveObservation | null>,
   model?: string,
 ): WaveVision {
   return {
     name,
     model,
-    async classify(frames) {
+    async classify(frames, extra) {
       const picked = pickEvenly(frames, VISION_FRAME_COUNT).filter((frame) => frame.bytes.byteLength > 80);
       if (picked.length === 0) return null;
       try {
-        return await classify(picked);
+        return await classify({ frames: picked, references: extra?.references, profile: extra?.profile });
       } catch {
         return null;
       }
@@ -149,8 +181,20 @@ function provider(
   };
 }
 
+function profileLine(profile: VisionProfile | undefined): string | null {
+  if (!profile) return null;
+  const division = profile.sex === "W" ? "women" : "men";
+  const age = profile.ageYears == null ? "unknown age" : `age ${profile.ageYears}`;
+  return `Profile of this surfer: ${division}, division ${profile.category}, ${age}.`;
+}
+
 /** Sends stills through the AI SDK gateway. Throws on auth or request failure; callers treat that as pending review. */
-export async function classifyGateway(frames: readonly VisionFrame[]): Promise<WaveObservation | null> {
+export async function classifyGateway(
+  frames: readonly VisionFrame[],
+  extra?: Omit<ClassifyInput, "frames">,
+): Promise<WaveObservation | null> {
+  const references = (extra?.references ?? []).filter((frame) => frame.bytes.byteLength > 80).slice(0, 2);
+  const profile = profileLine(extra?.profile);
   const result = await generateText({
     model: gateway(VISION_GATEWAY.model),
     providerOptions: visionGatewayOptions(),
@@ -161,7 +205,15 @@ export async function classifyGateway(frames: readonly VisionFrame[]): Promise<W
       {
         role: "user",
         content: [
-          { type: "text", text: PROMPT },
+          { type: "text", text: visionPrompt() },
+          ...(profile ? [{ type: "text" as const, text: profile }] : []),
+          ...references.flatMap((frame, index) => [
+            {
+              type: "text" as const,
+              text: `reference: previous waves of this profile (${index + 1} of ${references.length}):`,
+            },
+            { type: "file" as const, data: frame.bytes, mediaType: frame.mimeType },
+          ]),
           ...frames.flatMap((frame, index) => [
             {
               type: "text" as const,
@@ -183,9 +235,9 @@ export function waveVisionFromEnv(env: { [key: string]: string | undefined }): W
   if (!gatewayConfigured(env)) return null;
   return provider(
     "Vercel AI Gateway",
-    async (frames) => {
+    async (input) => {
       try {
-        return await classifyGateway(frames);
+        return await classifyGateway(input.frames, { references: input.references, profile: input.profile });
       } catch (error) {
         // Why there was no reading: error class, HTTP status and a short message. Never frames, keys or tokens.
         const e = error as { name?: string; statusCode?: number; status?: number; message?: string };

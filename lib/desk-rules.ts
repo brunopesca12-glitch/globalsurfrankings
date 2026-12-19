@@ -36,9 +36,9 @@ export type DeskRules = {
     sceneChangeDeskOnly: boolean;
   };
   duplicates: {
-    /** Twelve-hash check: Hamming distance (of 64 bits) at or under which two frames are the same picture. */
+    /** Sampled-hash check: Hamming distance (of 64 bits) at or under which two frames are the same picture. */
     nearDistance: number;
-    /** Twelve-hash check: frames that must agree before two clips are the same wave. */
+    /** Sampled-hash check: frames that must agree before two clips are the same wave. */
     nearMinMatches: number;
     /** Dense check: a stored frame is found in the upload at or under this distance. */
     matchStrongDistance: number;
@@ -55,8 +55,11 @@ export const NEUTRAL_DESK_RULES: DeskRules = {
   vision: {
     prompt: `You are looking at stills sampled in time order from one surf video. The first still is the start of the clip and the last still is its final moment.
 Reply with JSON only, no markdown, using exactly these fields:
-{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","direction":"left"|"right"|"unknown","offWater":"yes"|"no"|"unknown","sceneChange":"yes"|"no"|"unknown","confidence":0}
-Answer each field from what the stills show. Use unknown whenever you are not sure. confidence is how sure you are of the whole reading, from 0 to 1.`,
+{"setting":"ocean"|"pool"|"unknown","stance":"frontside"|"backside"|"unknown","tube":"yes"|"no"|"unknown","aerial":"yes"|"no"|"unknown","size":"small"|"medium"|"large"|"unknown","paddleIn":"yes"|"no"|"unknown","overlay":"yes"|"no"|"unknown","stillRiding":"yes"|"no"|"unknown","startsMidRide":"yes"|"no"|"unknown","direction":"left"|"right"|"unknown","offWater":"yes"|"no"|"unknown","sceneChange":"yes"|"no"|"unknown","stanceFoot":"regular"|"goofy"|"unknown","referenceStance":"yes"|"no"|"unknown","referenceBuild":"yes"|"no"|"unknown","profileFit":"yes"|"no"|"unknown","confidence":0}
+Answer each field from what the stills show. Use unknown whenever you are not sure. confidence is how sure you are of the whole reading, from 0 to 1.
+startsMidRide is yes when the first still already shows the surfer standing or riding, with no paddle and no takeoff.
+stillRiding is yes when the last still still shows the surfer riding.
+When reference stills labeled "reference: previous waves of this profile" are present, compare only glaring mismatches. If there are no reference stills, set referenceStance, referenceBuild, and profileFit to unknown.`,
   },
   modality: {
     refusalConfidence: 0.95,

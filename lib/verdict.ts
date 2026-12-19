@@ -35,7 +35,7 @@ export async function runMondayVerdict(now = new Date()): Promise<VerdictResult>
   return prisma.$transaction(
     async (tx) => {
       const submitted = await tx.entry.findMany({
-        where: { status: "SUBMITTED", placement: null },
+        where: { status: "SUBMITTED", placement: null, reviewStatus: "CLEAR" },
         include: { athlete: { select: { userId: true } } },
         orderBy: { createdAt: "asc" },
       });

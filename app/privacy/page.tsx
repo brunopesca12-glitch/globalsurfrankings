@@ -108,10 +108,10 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Video checks</h2>
         <p>
-          Every wave is accepted and goes to human review. An automatic check of frames from the file will be turned
-          on later. If that check is not configured, the wave is still accepted and marked pending review. We do not
-          use the frames to train a public model of our own. When that check is on, the provider processes the frames
-          to answer it.
+          Every uploaded wave goes through an automated technical check of frames from the file, including waves
+          entered by surfers under 18. The same technical checks apply to every athlete. A wave that needs a person
+          is held out of judging until that review is done. We do not use the frames to train a public model of our
+          own. The vision-model provider processes the frames to answer the check.
         </p>
       </section>
 

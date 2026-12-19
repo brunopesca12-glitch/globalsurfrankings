@@ -295,6 +295,8 @@ Moderates claims and disputes of their sub-ranking under the public rules, with 
 
 A false declaration under Art. 8 — a wave from a previous season, a wave edited, sped up, generated or altered by any means, or submitted without right: **the wave and its points are voided and the athlete is banned from the platform for one year**. Verification uses metadata, automated analysis and community reporting.
 
+Deliberately re-editing a wave that has already been entered — cropping, trimming, changing its speed, colors or grain, mirroring it, or altering it by any other means — and submitting it again to get past the duplicate check is wave fraud. If the same wave is found again, by the automated check or by manual review, the wave and its points are voided and the athlete is **banned from the platform for one year**, under the due process of Art. 41.
+
 ### Art. 39 Judging collusion.
 
 Coordinated ballot patterns detected statistically void the ballots involved and suspend the judges from judging [d]; repeat offense excludes them from judging permanently. No published resultant is altered retroactively, except for proven fraud in the wave itself [d].

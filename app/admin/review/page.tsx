@@ -37,7 +37,7 @@ export default async function ReviewPage({
 
   const query = await searchParams;
   const vision = waveVisionFromEnv(process.env);
-  const [pending, flags] = await Promise.all([
+  const [pending, flags, ethics] = await Promise.all([
     prisma.entry.findMany({
       where: { reviewStatus: "PENDING_REVIEW" },
       include: {
@@ -51,6 +51,12 @@ export default async function ReviewPage({
     prisma.publicationFlag.findMany({
       where: { resolvedAt: null },
       include: { user: true, entry: { include: { athlete: true, theme: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    }),
+    prisma.entry.findMany({
+      where: { ethicsAlert: true },
+      include: { athlete: true, theme: true },
       orderBy: { createdAt: "desc" },
       take: 50,
     }),
@@ -83,6 +89,9 @@ export default async function ReviewPage({
         <p className="mt-4 text-sm text-stamp">That wave already has a place, so it was left on the board.</p>
       ) : null}
       {query.error === "missing" ? <p className="mt-4 text-sm text-stamp">That wave is not on the site.</p> : null}
+      {query.error === "hashes" ? (
+        <p className="mt-4 text-sm text-stamp">Hashes could not be recomputed from the stored file. The wave stays in review.</p>
+      ) : null}
 
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Waiting for a person</h2>
@@ -138,6 +147,32 @@ export default async function ReviewPage({
               </li>
             );
           })}
+        </ul>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-serif text-3xl">Ethics alerts</h2>
+        <p className="mt-2 text-sm text-ink/70">
+          Missing or suspicious capture dates, and reports that a wave was already published. These waves stay in judging. Review them before Monday close.
+        </p>
+        {ethics.length === 0 ? <p className="mt-3 text-sm text-ink/60">No ethics alerts.</p> : null}
+        <ul className="mt-4 space-y-3">
+          {ethics.map((entry) => (
+            <li key={entry.id} className="border border-line bg-white px-4 py-4">
+              <p>
+                <Link href={`/waves/${entry.id}`} className="text-ocean">
+                  {entry.theme.name}
+                </Link>
+                <span className="text-ink/50"> · {entry.athlete.displayName}</span>
+              </p>
+              {isDateMissingNote(entry.metadataNote) ? (
+                <p className="mt-1 inline-block border border-gold px-2 py-1 text-sm text-ink" data-testid="date-missing-flag">
+                  {dateMissingFlag(locale)}
+                </p>
+              ) : null}
+              {entry.ethicsNote ? <p className="mt-1 text-sm text-ink/70">{entry.ethicsNote}</p> : null}
+            </li>
+          ))}
         </ul>
       </section>
 
