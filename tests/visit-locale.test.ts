@@ -62,7 +62,6 @@ vi.mock("next-auth", () => ({
 import middleware from "../middleware";
 
 const WITHOUT_PT = [
-  "/[handle]",
   "/account/defense",
   "/admin/calibration",
   "/admin/colleges",
@@ -177,7 +176,6 @@ describe("one language per visit", () => {
     const without = routes.filter((route) => route !== "/pt" && !route.startsWith("/pt/") && !portuguese.has(route)).sort();
     expect(without).toEqual(WITHOUT_PT);
     const localizedWithoutTwin = new Set([
-      "/[handle]",
       "/documentos",
       "/forgot-password",
       "/judge",

@@ -62,9 +62,9 @@ describe("GD-108 reserved handles", () => {
 
   it("does not intercept existing routes: reserved handles are not public", () => {
     expect(isPublicHandle("caio-mendes")).toBe(true);
-    expect(readFileSync("app/[handle]/page.tsx", "utf8")).toContain("isPublicHandle");
-    expect(readFileSync("app/[handle]/page.tsx", "utf8")).toContain("notFound()");
-    expect(readFileSync("app/[handle]/page.tsx", "utf8")).toContain("/athlete/");
+    expect(readFileSync("app/[handle]/route.ts", "utf8")).toContain("isPublicHandle");
+    expect(readFileSync("app/[handle]/route.ts", "utf8")).toContain("missedPage");
+    expect(readFileSync("app/[handle]/route.ts", "utf8")).toContain("/athlete/");
     expect(readFileSync("app/page.tsx", "utf8").length).toBeGreaterThan(0);
     expect(readFileSync("app/league/page.tsx", "utf8").length).toBeGreaterThan(0);
   });
@@ -226,7 +226,7 @@ describe("GD-108 page and card routes", () => {
   it("keeps the page, PNG route, and short redirect wired", () => {
     const page = readFileSync("app/athlete/[slug]/page.tsx", "utf8");
     const png = readFileSync("app/athlete/[slug]/card.png/route.tsx", "utf8");
-    const short = readFileSync("app/[handle]/page.tsx", "utf8");
+    const short = readFileSync("app/[handle]/route.ts", "utf8");
     expect(page).toContain("getAthleteCard");
     expect(page).toContain('athleteCardPngPath(slug, "og"');
     expect(png).toContain("ImageResponse");
