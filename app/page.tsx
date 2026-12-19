@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: languageAlternates("/"),
 };
 
-async function leaderboard(locale: Locale, query: { theme?: string; division?: string }) {
+async function leaderboard(locale: Locale, query: { theme?: string; division?: string; country?: string }) {
   const [editions, weekPoints, tags, session] = await Promise.all([
     getSeasonRankings().catch(() => new Map()),
     loadLeaderboardWeekPoints(),
@@ -29,6 +29,7 @@ async function leaderboard(locale: Locale, query: { theme?: string; division?: s
       tags={tags}
       division={query.division}
       theme={query.theme}
+      country={query.country}
       signedIn={Boolean(session?.user)}
       presenter={readFoundingPresenter()}
     />
@@ -38,7 +39,7 @@ async function leaderboard(locale: Locale, query: { theme?: string; division?: s
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; division?: string }>;
+  searchParams: Promise<{ theme?: string; division?: string; country?: string }>;
 }) {
   return <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">{await leaderboard("en", await searchParams)}</div>;
 }

@@ -20,6 +20,7 @@ export type CrownRow = {
   name: string;
   slug: string;
   publicProfile: boolean;
+  country: string | null;
   cells: CrownCell[];
   total: number;
   strongest: string | null;
@@ -63,6 +64,7 @@ export function crownTable(
       name: athlete.displayName,
       slug: athlete.slug,
       publicProfile: athlete.publicProfile,
+      country: athlete.country ?? null,
       cells: cells.map((cell) => ({ ...cell, strongest: cell.slug === strongest })),
       total: Math.round(cells.reduce((sum, cell) => sum + cell.points, 0) * 100) / 100,
       strongest,
@@ -75,6 +77,7 @@ export type ModalityWeekRow = {
   name: string;
   slug: string;
   publicProfile: boolean;
+  country: string | null;
   weeks: number[];
   total: number;
   topTen: boolean;
@@ -103,6 +106,7 @@ export function modalityWeekTable(
       name: athlete.displayName,
       slug: athlete.slug,
       publicProfile: athlete.publicProfile,
+      country: athlete.country ?? null,
       weeks,
       total: athlete.points,
       topTen: index < 10,

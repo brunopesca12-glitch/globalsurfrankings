@@ -82,6 +82,8 @@ export type RankingRow = {
   /** Null until a real verification check is recorded. The tier alone is not a badge. */
   verifiedAt: Date | null;
   city: string | null;
+  /** ISO 3166-1 alpha-2. Used by the Country filter on Home and `/rankings/[slug]`. */
+  country?: string | null;
   hashtags: string[];
   points: number;
   results: number;
@@ -182,6 +184,7 @@ export async function getSeasonRankings() {
         verification: entry.athlete.verification,
         verifiedAt: entry.athlete.verifiedAt,
         city: entry.athlete.city,
+        country: entry.athlete.country,
         hashtags: entry.athlete.hashtags,
         publicProfile: athleteAccess({
           birthDate: entry.athlete.birthDate,

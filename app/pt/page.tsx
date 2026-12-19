@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; division?: string }>;
+  searchParams: Promise<{ theme?: string; division?: string; country?: string }>;
 }) {
   const query = await searchParams;
   const [editions, weekPoints, tags, session] = await Promise.all([
@@ -34,6 +34,7 @@ export default async function Page({
         tags={tags}
         division={query.division}
         theme={query.theme}
+        country={query.country}
         signedIn={Boolean(session?.user)}
         presenter={readFoundingPresenter()}
       />
