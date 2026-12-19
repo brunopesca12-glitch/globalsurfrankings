@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { ImageResponse } from "next/og";
 import { AthleteCard, athleteCardSize, type AthleteCardFormat } from "@/components/athlete/AthleteCard";
-import { getAthleteCard } from "@/lib/athlete-card";
+import { athleteCardCacheKey, getAthleteCard } from "@/lib/athlete-card";
 import { loadAthleteCardFonts } from "@/lib/athlete-card-fonts";
 import { isPublicHandle } from "@/lib/reserved-handles";
 
@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const format = parseFormat(url.searchParams.get("format"));
   const locale = url.searchParams.get("lang") === "pt" ? "pt" : "en";
   const download = url.searchParams.get("download") === "1";
-  const card = await unstable_cache(() => getAthleteCard(slug, locale), ["athlete-card", slug, locale], {
+  const card = await unstable_cache(() => getAthleteCard(slug, locale), athleteCardCacheKey(slug, locale), {
     tags: ["athlete-card", `athlete-card-${slug}`],
   })();
   if (!card) return new Response("Not found", { status: 404 });

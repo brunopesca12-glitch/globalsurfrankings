@@ -35,6 +35,24 @@ import { appNow } from "@/lib/qa-clock";
 export type { AthleteCardRow };
 export type { AthleteCardSubranking };
 
+/** Bump when the rendered card layout or data shape changes so deploys miss stale PNGs. */
+export const ATHLETE_CARD_CACHE_VERSION = "v2";
+
+/**
+ * Next.js data-cache key for `/athlete/[slug]/card.png`.
+ * The deploy SHA busts stale cards after a code change; Monday cron still
+ * invalidates via the `athlete-card` tag.
+ */
+export function athleteCardCacheKey(slug: string, locale: CardLocale): string[] {
+  return [
+    "athlete-card",
+    slug,
+    locale,
+    ATHLETE_CARD_CACHE_VERSION,
+    process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
+  ];
+}
+
 export type AthleteCardData = {
   handle: string;
   name: string;
