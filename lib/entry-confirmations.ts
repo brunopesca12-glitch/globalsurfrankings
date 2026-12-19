@@ -23,6 +23,16 @@ export const CONFIRMATION_VERSION = "2026-12-15";
 export const DECLARATION_REQUIRED = "Tick the declaration before the wave can be entered.";
 export const DECLARATION_REQUIRED_PT = "Marque a declaração antes de inscrever a onda.";
 
+/** Shown next to the entry declaration. The stored Art. 8 sentence stays the checkbox label. */
+export const SEASON_BAN_REMINDER_EN =
+  "Confirm this wave was surfed in the current season. Submitting an old or fraudulent wave voids the wave and its points and leads to a one-year ban.";
+export const SEASON_BAN_REMINDER_PT =
+  "Confirme que esta onda foi surfada na temporada corrente. Enviar uma onda antiga ou fraudulenta anula a onda e os seus pontos e leva a um banimento de um ano.";
+
+export function seasonBanReminder(locale: "en" | "pt"): string {
+  return locale === "pt" ? SEASON_BAN_REMINDER_PT : SEASON_BAN_REMINDER_EN;
+}
+
 export function declarationText(locale: "en" | "pt", minor = false): string {
   if (minor) return locale === "pt" ? DECLARATION_MINOR_PT : DECLARATION_MINOR_EN;
   return locale === "pt" ? DECLARATION_PT : DECLARATION_EN;

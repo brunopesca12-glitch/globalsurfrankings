@@ -278,6 +278,8 @@ const NOTE_PT: Record<string, string> = {
     "Isto parece frontside, então pode não caber em Linhas de Backside.",
   "The public copy could not be stripped of file metadata. The original stays private until a clean file is published.":
     "A cópia pública não pôde ser limpa dos metadados do arquivo. O original fica privado até um arquivo limpo ser publicado.",
+  "No capture date in file metadata — athlete attested current season":
+    "O arquivo não tinha data de captura — o atleta declarou a temporada corrente.",
   "The file had no capture date. The desk will check that it belongs to this season.":
     "O arquivo não tinha data de captura. A mesa vai conferir se pertence a esta temporada.",
 };

@@ -64,7 +64,8 @@ export function parseFootageProbe(text: string): FootageFacts {
 
 /**
  * A file dated outside the season is refused. A file with no date is accepted
- * and flagged for the desk. If any embedded date falls outside, the file is out.
+ * into judging on the athlete's current-season attestation, with an ethics alert.
+ * If any embedded date falls outside, the file is out.
  */
 export function decideFootage(
   facts: Pick<FootageFacts, "dates">,
@@ -93,12 +94,16 @@ export function outsideSeasonMessage(window: { startsOn: string; endsOn: string 
 }
 
 export const MISSING_METADATA_NOTE =
+  "No capture date in file metadata — athlete attested current season";
+
+/** Rows written before missing dates stopped holding the wave for the desk. */
+export const LEGACY_MISSING_METADATA_NOTE =
   "The file had no capture date. The desk will check that it belongs to this season.";
 
-/** Desk flag for a wave whose file had no capture date (Kai 08/12 15:44). Shown in the desk view. */
+/** Desk flag for a wave whose file had no capture date. Shown in the desk view. */
 export const DATE_MISSING_FLAG = {
-  en: "Date missing — check the season",
-  pt: "Data ausente — confira a temporada",
+  en: "Date missing — athlete attested current season",
+  pt: "Data ausente — atleta declarou a temporada corrente",
 } as const;
 
 /**
@@ -106,7 +111,8 @@ export const DATE_MISSING_FLAG = {
  * (MISSING_METADATA_NOTE), including rows written before the flag text changed.
  */
 export function isDateMissingNote(note: string | null | undefined): boolean {
-  return (note ?? "").trim() === MISSING_METADATA_NOTE;
+  const value = (note ?? "").trim();
+  return value === MISSING_METADATA_NOTE || value === LEGACY_MISSING_METADATA_NOTE;
 }
 
 export function dateMissingFlag(locale: "en" | "pt" = "en"): string {

@@ -87,7 +87,7 @@ Password reset uses Resend (`RESEND_API_KEY`, from `GSR <no-reply@gsr.surf>`). I
 
 Monday’s verdict runs from Vercel Cron at 12:00 UTC (`0 12 * * 1`) on `/api/cron/monday-verdict`. Set `CRON_SECRET` in the Vercel project. Vercel sends it as `Authorization: Bearer`. If the secret is missing the route returns 401 and does not publish. If `RESEND_API_KEY` is missing, or `GSR_EMAIL_SCOPE` is not exactly `all`, the verdict still publishes and the results email is skipped. The desk button remains a manual rerun. The reveal page is `/verdict`.
 
-Preseason 2026 is 1 Dec 2026 through 31 Dec 2026. Its points do not count toward Season One, which runs 1 Jan 2027 through 31 Oct 2027. New entries in that window are filed on the preseason. `GSR_PRESEASON_ENABLED` is off unless it is exactly `true`. Missing, blank, or any other value leaves December entry unchanged: anyone who can enter today still can. When it is `true`, only emails listed in `GSR_PRESEASON_INVITES` (comma-separated, spaces ignored, case ignored) can submit a wave in December. An empty list means nobody can submit. Outside December the list is not consulted. Entries ask for the original video file only. A capture date outside the season is refused. A file with no capture date is accepted and marked for review. Keyframes are kept for the desk. A judge can report “Seen this wave before”; the desk can ban that account in one click.
+Preseason 2026 is 1 Dec 2026 through 31 Dec 2026. Its points do not count toward Season One, which runs 1 Jan 2027 through 31 Oct 2027. New entries in that window are filed on the preseason. `GSR_PRESEASON_ENABLED` is off unless it is exactly `true`. Missing, blank, or any other value leaves December entry unchanged: anyone who can enter today still can. When it is `true`, only emails listed in `GSR_PRESEASON_INVITES` (comma-separated, spaces ignored, case ignored) can submit a wave in December. An empty list means nobody can submit. Outside December the list is not consulted. Entries ask for the original video file only. A capture date outside the season is refused. A file with no capture date is accepted into judging with an ethics alert, on the athlete's current-season attestation. Keyframes are kept for the desk. A judge can report “Seen this wave before”; the desk can ban that account in one click.
 
 The calibration key is at `/admin/calibration`. The desk and accounts marked as pros vote. Two agreeing votes lock a pair. About one card in four of the judge deck is one of those pairs.
 
@@ -126,7 +126,7 @@ Constitutional constants live in `lib/constitution.ts`.
 - Hashboards filter a world board by hashtag and renumber. They do not judge or pay.
 - Verification is Verified or Verified Pro. Pro is a checkbox with no credential check. Tiers gate nothing at the door. Age bands are exclusive.
 
-Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A video file whose capture date falls outside the season it is entered in is refused. A file with no capture date is kept and marked for review. Division age is age on 31 October 2027. An account still has to be 18 on the day it is created.
+Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A video file whose capture date falls outside the season it is entered in is refused. A file with no capture date is kept and enters judging with an ethics alert, on the athlete's current-season attestation. Division age is age on 31 October 2027. An account still has to be 18 on the day it is created.
 
 ## Routes
 

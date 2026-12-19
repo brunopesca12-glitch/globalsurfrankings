@@ -26,6 +26,7 @@ import {
 import { SAME_TITLE } from "@/lib/modality";
 import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { declarationPieces } from "@/lib/agreement-label";
+import { seasonBanReminder } from "@/lib/entry-confirmations";
 import { copy } from "@/lib/i18n";
 import { SPOT_MAX_LENGTH, spotCopy } from "@/lib/envelope";
 import type { Locale } from "@/lib/locale-path";
@@ -895,6 +896,9 @@ export function EntryForm({
         <span className="mt-1 block text-xs text-ink/60">{spotCopy(locale).hint}</span>
       </label>
       <p className="font-serif text-lg leading-none">3</p>
+      <p className="text-sm text-ink/80" data-testid="season-ban-reminder">
+        {seasonBanReminder(locale)}
+      </p>
       <DeclarationBox locale={locale} minor={minor} />
       {showChecking ? (
         <div data-testid="video-check" role="status" aria-live="polite">

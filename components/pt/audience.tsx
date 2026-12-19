@@ -335,7 +335,7 @@ export function PtSurfers() {
           salva de novo, cortada ou recortada.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda foi surfada na temporada corrente. Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
+          Você é o surfista na onda e confirma que é dono das imagens ou tem o direito de enviá-las. A onda foi surfada na temporada corrente. Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano. Se o arquivo não tiver data de captura, a onda ainda entra no julgamento com essa declaração. Um arquivo cuja data de captura caia fora da temporada corrente é recusado automaticamente. O clipe tem de caber na modalidade. Pontos de antes da Season One não entram na Season One.
         </p>
       </section>
       <section className="mt-10">
@@ -451,7 +451,7 @@ export function PtRules() {
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
           pequena. Quem está autenticado pode denunciar uma onda que não é da temporada corrente. Os envios têm de ser filmagem original e da temporada corrente.
-          Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano.
+          Um vídeo antigo da mesma onda é evidência de que a onda não é da temporada corrente. Uma declaração falsa anula a onda e os seus pontos e leva a um banimento de um ano. Se o arquivo não tiver data de captura, a onda ainda entra no julgamento com essa declaração. Um arquivo cuja data de captura caia fora da temporada corrente é recusado automaticamente.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.pt}</p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.bystanders.pt}</p>

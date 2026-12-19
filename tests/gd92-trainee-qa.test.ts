@@ -56,6 +56,7 @@ describe("GD-92 trainee QA", () => {
     expect(copy("pt").recordLimit).toBe("1080p, até 512 MB e 25 s");
     const enter = read("app/enter/page.tsx");
     expect(enter).toContain("captureWindowNotice(activeCaptureWindow(now), locale)");
+    expect(enter).toContain("seasonBanReminder(locale)");
     expect(enter).not.toContain("utcCalendarDay");
     expect(enter).toContain("t.recordLimit");
     expect(read("app/pt/enter/page.tsx")).toContain('from "../../enter/page"');

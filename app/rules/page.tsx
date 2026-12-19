@@ -61,7 +61,7 @@ export default function RulesPage() {
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
           needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
           wave by surfers who are 18 or older, and a small-wave performance stays small. Anyone signed in can report a wave that is not from the current season. Uploads must be original,
-          current-season footage. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban.
+          current-season footage. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban. If the file has no capture date, the wave still enters judging on that declaration. A file whose capture date falls outside the current season is refused automatically.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.en}</p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.bystanders.en}</p>

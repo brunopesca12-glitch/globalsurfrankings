@@ -243,7 +243,7 @@ model Entry {
   captureDevice       String?
   captureLat          Float?
   captureLng          Float?
-  /// Why the footage is in review, or empty when the file date sat inside the season.
+  /// Audit note when the file had no capture date, or empty when the file date sat inside the season.
   metadataNote        String           @default("")
   /// Ethics / constitution alert (missing date, prior-publication report). Does not hold the wave out of judging.
   ethicsAlert         Boolean          @default(false)
