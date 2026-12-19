@@ -7,6 +7,8 @@ import { getSeasonRankings, listHashtagCounts } from "@/lib/data";
 import { readFoundingPresenter } from "@/lib/founding-presenter";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import type { Locale } from "@/lib/locale-path";
+import { loadThisWeekBoard } from "@/lib/published-waves";
+import { readRankingDivision } from "@/lib/ranking-divisions";
 
 export const metadata: Metadata = {
   title: { absolute: "Global Surf Rankings — the weekly global surf ranking" },
@@ -14,12 +16,23 @@ export const metadata: Metadata = {
   alternates: languageAlternates("/"),
 };
 
-async function leaderboard(locale: Locale, query: { theme?: string; division?: string; country?: string }) {
-  const [editions, weekPoints, tags, session] = await Promise.all([
+async function leaderboard(
+  locale: Locale,
+  query: { theme?: string; division?: string; country?: string; twWeek?: string; twDivision?: string },
+) {
+  const chosen = readRankingDivision(query.twDivision ?? query.division, locale);
+  const week = query.twWeek ? Number(query.twWeek) : null;
+  const [editions, weekPoints, tags, session, thisWeek] = await Promise.all([
     getSeasonRankings().catch(() => new Map()),
     loadLeaderboardWeekPoints(),
     listHashtagCounts().catch(() => []),
     auth().catch(() => null),
+    loadThisWeekBoard({
+      divisionCategory: chosen.category,
+      divisionSex: chosen.sex,
+      week: Number.isInteger(week) ? week : null,
+      locale,
+    }),
   ]);
   return (
     <DesktopLeaderboard
@@ -32,6 +45,8 @@ async function leaderboard(locale: Locale, query: { theme?: string; division?: s
       country={query.country}
       signedIn={Boolean(session?.user)}
       presenter={readFoundingPresenter()}
+      thisWeek={thisWeek}
+      thisWeekDivision={chosen.id}
     />
   );
 }
@@ -39,7 +54,7 @@ async function leaderboard(locale: Locale, query: { theme?: string; division?: s
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; division?: string; country?: string }>;
+  searchParams: Promise<{ theme?: string; division?: string; country?: string; twWeek?: string; twDivision?: string }>;
 }) {
   return <div className="pb-[calc(2.75rem+env(safe-area-inset-bottom))] md:pb-0">{await leaderboard("en", await searchParams)}</div>;
 }

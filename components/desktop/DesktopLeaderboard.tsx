@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { FoundingPresenterStrip, PresentedBySuffix } from "@/components/desktop/FoundingPresenterMark";
+import { EveryTitleStrip } from "@/components/desktop/EveryTitleStrip";
 import { SubrankingFinder } from "@/components/desktop/SubrankingFinder";
+import { ThisWeekSection } from "@/components/desktop/ThisWeekSection";
 import type { RankingRow } from "@/lib/data";
 import {
   CROWN_THEME,
@@ -25,6 +27,7 @@ import { rankingDivisions, readRankingDivision } from "@/lib/ranking-divisions";
 import { PRESEASON, SEASON_ONE } from "@/lib/seasons";
 import { preseasonStagingLabel, showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { weekSchedule } from "@/lib/week-close-copy";
+import { emptyThisWeekBoard, type ThisWeekBoard } from "@/lib/published-waves";
 import type { Locale } from "@/lib/locale-path";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
@@ -45,6 +48,8 @@ export function DesktopLeaderboard({
   signedIn,
   presenter,
   now = new Date(),
+  thisWeek,
+  thisWeekDivision,
 }: {
   locale: Locale;
   editions: Map<string, Map<string, RankingRow>>;
@@ -56,6 +61,8 @@ export function DesktopLeaderboard({
   signedIn: boolean;
   presenter: FoundingPresenter | null;
   now?: Date;
+  thisWeek?: ThisWeekBoard;
+  thisWeekDivision?: string;
 }) {
   const pt = locale === "pt";
   const chosen = readRankingDivision(division, locale);
@@ -299,7 +306,7 @@ export function DesktopLeaderboard({
 
         <section className="mt-16" data-testid="every-title">
           <h2 className="font-serif text-[36px] leading-none">{pt ? "Cada título" : "Every title"}</h2>
-          <div className="mt-5 flex gap-4 overflow-x-auto pb-2">
+          <EveryTitleStrip locale={locale}>
             {NOMENCLATURE.map((item) => {
               const five = topFive(scoped, item.slug, chosen.category, chosen.sex);
               const titleHref = rankingPagePath(titleRankingSlug(item.slug), locale, fullQuery);
@@ -344,10 +351,19 @@ export function DesktopLeaderboard({
                 </article>
               );
             })}
-          </div>
+          </EveryTitleStrip>
         </section>
 
         <SubrankingFinder locale={locale} tags={tags} signedIn={signedIn} />
+        <ThisWeekSection
+          locale={locale}
+          board={thisWeek ?? emptyThisWeekBoard(thisWeekDivision ?? chosen.id, locale)}
+          division={thisWeekDivision ?? chosen.id}
+          home={home}
+          pageDivision={chosen.id}
+          theme={!crown && modality ? modality : undefined}
+          country={chosenCountry || undefined}
+        />
       </div>
     </div>
   );

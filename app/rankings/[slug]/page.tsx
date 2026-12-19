@@ -10,6 +10,7 @@ import { getLocale } from "@/lib/locale";
 import { annualTitle, overallAnnualTitle } from "@/lib/nomenclature";
 import { readRankingDivision } from "@/lib/ranking-divisions";
 import { readRankingCountry } from "@/lib/ranking-slug";
+import { bestWaveForAthlete, loadPublishedWaves } from "@/lib/published-waves";
 
 type Query = { division?: string; country?: string };
 
@@ -62,7 +63,17 @@ export default async function Page({
   ]);
   const worldRows = rowsForResolvedSlug(resolved, editions, chosen.category, chosen.sex);
   const scoped = filterEditionsByCountry(editions, country);
-  const rows = rowsForResolvedSlug(resolved, scoped, chosen.category, chosen.sex);
+  const published = await loadPublishedWaves();
+  const rows = rowsForResolvedSlug(resolved, scoped, chosen.category, chosen.sex).map((row) => ({
+    ...row,
+    bestWave: row.publicProfile
+      ? bestWaveForAthlete(published, row.athleteId, {
+          modality: resolved.kind === "title" ? resolved.modality : undefined,
+          category: chosen.category,
+          sex: chosen.sex,
+        })
+      : null,
+  }));
   const viewer =
     session?.user?.id ? ((await getAthleteByUser(session.user.id).catch(() => null))?.id ?? null) : null;
   const title =

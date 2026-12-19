@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AthleteCard } from "@/components/athlete/AthleteCard";
+import { AthleteRankedWaves } from "@/components/athlete/AthleteRankedWaves";
 import type { AthleteCardData } from "@/lib/athlete-card";
 import { shareAthleteCard } from "@/lib/athlete-card-share";
+import type { AthleteRankedWave } from "@/lib/published-waves";
 
 export function AthleteProfileView({
   data,
   locale,
+  waves = [],
 }: {
   data: AthleteCardData;
   locale: "en" | "pt";
+  waves?: AthleteRankedWave[];
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -154,6 +158,7 @@ export function AthleteProfileView({
           {copied ? (locale === "pt" ? "Link copiado" : "Link copied") : locale === "pt" ? "Copiar link" : "Copy link"}
         </button>
       </div>
+      <AthleteRankedWaves waves={waves} locale={locale} />
     </div>
   );
 }

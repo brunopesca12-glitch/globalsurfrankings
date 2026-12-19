@@ -5,6 +5,7 @@ import { athleteCardPngPath, getAthleteCard } from "@/lib/athlete-card";
 import { prisma } from "@/lib/db";
 import { athleteAccess, openGraphForPrivate, pageRobots } from "@/lib/minor-privacy";
 import { getLocale, localeFromCookieAndLanguage } from "@/lib/locale";
+import { loadAthleteRankedWaves } from "@/lib/published-waves";
 import { isPublicHandle } from "@/lib/reserved-handles";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -75,5 +76,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
   const locale = (await getLocale()) === "pt" ? "pt" : await localeFromCookieAndLanguage();
   const card = await getAthleteCard(slug, locale === "pt" ? "pt" : "en", { allowPrivate: owner });
   if (!card) notFound();
-  return <AthleteProfileView data={card} locale={locale === "pt" ? "pt" : "en"} />;
+  const athlete = await prisma.athlete.findUnique({ where: { slug }, select: { id: true } });
+  const waves = athlete ? await loadAthleteRankedWaves(athlete.id, { owner }) : [];
+  return <AthleteProfileView data={card} locale={locale === "pt" ? "pt" : "en"} waves={waves} />;
 }
