@@ -195,7 +195,7 @@ export function buildAthleteCardRows(input: CardLineInput): AthleteCardRow[] {
   const best = bestAnnualRanking(input.rankings);
   if (best) {
     pushRow(rows, {
-      number: String(best.place),
+      number: `#${best.place}`,
       title: rankingTitle(best, input.locale),
       subtitle: rankingSubtitle(input.locale),
       lime: true,
@@ -207,7 +207,7 @@ export function buildAthleteCardRows(input: CardLineInput): AthleteCardRow[] {
     const pct = topPercent(input.crownWorld.place, input.crownWorld.field);
     if (pct > 0) {
       pushRow(rows, {
-        number: String(input.crownWorld.place),
+        number: `#${input.crownWorld.place}`,
         title: `${crownLabel(input.locale)} · ${worldLabel(input.locale)}`,
         subtitle: input.locale === "pt" ? `Top ${pct}%` : `Top ${pct}%`,
         lime: false,

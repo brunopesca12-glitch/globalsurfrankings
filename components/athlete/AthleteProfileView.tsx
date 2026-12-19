@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AthleteCard } from "@/components/athlete/AthleteCard";
 import type { AthleteCardData } from "@/lib/athlete-card";
+import { shareAthleteCard } from "@/lib/athlete-card-share";
 
 export function AthleteProfileView({
   data,
@@ -15,6 +16,7 @@ export function AthleteProfileView({
   const [scale, setScale] = useState(0.5);
   const [box, setBox] = useState({ width: 540, height: 675 });
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState<"post" | "story" | null>(null);
 
   useEffect(() => {
     function measure() {
@@ -44,9 +46,22 @@ export function AthleteProfileView({
     }
   }
 
-  const postHref = `/athlete/${encodeURIComponent(data.handle)}/card.png?format=post&download=1${locale === "pt" ? "&lang=pt" : ""}`;
-  const storyHref = `/athlete/${encodeURIComponent(data.handle)}/card.png?format=story&download=1${locale === "pt" ? "&lang=pt" : ""}`;
-  const file = `gsr-${data.handle}-w${data.week}.png`;
+  async function exportCard(format: "post" | "story") {
+    if (busy) return;
+    setBusy(format);
+    try {
+      await shareAthleteCard({
+        handle: data.handle,
+        week: data.week,
+        format,
+        locale,
+      });
+    } catch {
+      // Keep the page usable if the PNG cannot be fetched.
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
     <div data-testid="athlete-card-page" style={{ width: "100%" }}>
@@ -76,10 +91,11 @@ export function AthleteProfileView({
         data-testid="athlete-card-actions"
         style={{ marginTop: 22, display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap" }}
       >
-        <a
-          href={postHref}
-          download={file}
-          data-testid="download-post"
+        <button
+          type="button"
+          onClick={() => exportCard("post")}
+          data-testid="instagram-post"
+          disabled={busy !== null}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -90,15 +106,17 @@ export function AthleteProfileView({
             background: "#C8FF3D",
             color: "#0B0D0E",
             fontWeight: 700,
-            textDecoration: "none",
+            border: "none",
+            cursor: "pointer",
           }}
         >
-          {locale === "pt" ? "Baixar post" : "Download post"}
-        </a>
-        <a
-          href={storyHref}
-          download={file}
-          data-testid="download-story"
+          Instagram Post
+        </button>
+        <button
+          type="button"
+          onClick={() => exportCard("story")}
+          data-testid="instagram-story"
+          disabled={busy !== null}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -110,11 +128,11 @@ export function AthleteProfileView({
             background: "#FFFFFF",
             color: "#0B0D0E",
             fontWeight: 600,
-            textDecoration: "none",
+            cursor: "pointer",
           }}
         >
-          {locale === "pt" ? "Baixar story" : "Download story"}
-        </a>
+          Instagram Story
+        </button>
         <button
           type="button"
           onClick={copyLink}

@@ -25,13 +25,15 @@ import { CROWN_THEME, crownTable } from "@/lib/desktop-leaderboard";
 import { judgingWeek } from "@/lib/iso-week";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { seasonWeekNumber } from "@/lib/nomenclature";
-import { sortRanking } from "@/lib/ranking-columns";
+import { athleteCardSubrankings, type AthleteCardSubranking } from "@/lib/athlete-card-subrankings";
+import { sortRanking, worldRanking } from "@/lib/ranking-columns";
 import { isPublicHandle } from "@/lib/reserved-handles";
 import { PRESEASON, SEASON_ONE, utcCalendarDay } from "@/lib/seasons";
 import { showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { appNow } from "@/lib/qa-clock";
 
 export type { AthleteCardRow };
+export type { AthleteCardSubranking };
 
 export type AthleteCardData = {
   handle: string;
@@ -40,6 +42,7 @@ export type AthleteCardData = {
   week: number;
   weekLabel: string;
   rows: AthleteCardRow[];
+  subrankings: AthleteCardSubranking[];
   rookie: boolean;
   footerLeft: string;
   footerRight: string;
@@ -307,6 +310,13 @@ export async function getAthleteCard(
     seasonPoints,
   });
 
+  const world = worldRanking(editions, category, athlete.sex);
+  const subrankings = athleteCardSubrankings({
+    athleteId: athlete.id,
+    tags: athlete.hashtags,
+    world,
+  });
+
   return {
     handle: athlete.slug,
     name: cardName(athlete.displayName, athlete.slug),
@@ -317,6 +327,7 @@ export async function getAthleteCard(
     week,
     weekLabel: weekLabel(week, locale),
     rows,
+    subrankings,
     rookie,
     footerLeft: `gsr.surf/${athlete.slug}`,
     footerRight: footerRight(locale),

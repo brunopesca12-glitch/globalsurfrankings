@@ -180,7 +180,7 @@ describe("GD-108 card line rules", () => {
       streak: { weeks: 2, since: 4 },
       seasonPoints: 10,
     });
-    expect(inside.map((row) => row.number)).toEqual(["8", "3º", "2", "10"]);
+    expect(inside.map((row) => row.number)).toEqual(["#8", "3º", "2", "10"]);
     expect(inside[1]?.subtitle).toBe("W5");
     expect(inside[2]?.subtitle).toContain("S4");
   });
