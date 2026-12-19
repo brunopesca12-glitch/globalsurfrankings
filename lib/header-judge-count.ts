@@ -13,7 +13,8 @@ import { appNow } from "@/lib/qa-clock";
  * so a page that only shows the header costs one round trip, not ~25.
  *
  * Same rules as the open list in `readJudgeSession`: OPEN ballot, wave still
- * SUBMITTED, wave in the judging week open now, current modality and division,
+ * SUBMITTED, wave in the judging week open now or a carried-over wave from an
+ * earlier week (QUORUM / DUTY / REVIEW), current modality and division,
  * and not the wave of a minor without an active guardian consent
  * (`minorWithoutActiveConsent` in lib/judgeable.ts, written here as a query).
  */
@@ -27,10 +28,15 @@ export function headerOpenBallotWhere(userId: string, now: Date): Prisma.BallotW
     entry: {
       status: "SUBMITTED",
       reviewStatus: "CLEAR",
-      isoYear: week.isoYear,
-      isoWeek: week.isoWeek,
       category: { in: [...CURRENT_CATEGORY_CODES] },
       theme: { slug: { in: [...SEASON_SLUGS] } },
+      OR: [
+        { isoYear: week.isoYear, isoWeek: week.isoWeek },
+        {
+          holdReason: { in: ["QUORUM", "DUTY", "REVIEW"] },
+          OR: [{ isoYear: { lt: week.isoYear } }, { isoYear: week.isoYear, isoWeek: { lt: week.isoWeek } }],
+        },
+      ],
       NOT: {
         athlete: {
           birthDate: { gt: adultBornOnOrBefore },

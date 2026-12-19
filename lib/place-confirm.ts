@@ -121,6 +121,15 @@ export function recheckHref(locale: Locale, ballotId: string, place: number): st
   return `${base}?recheck=${encodeURIComponent(ballotId)}&place=${place}`;
 }
 
+/** Desktop /judge "Check again": read whether this ballot was sealed, without placing it again. */
+export function deskRecheckHref(locale: Locale, ballotId: string, place: number): string {
+  const base = locale === "pt" ? "/pt/judge" : "/judge";
+  return `${base}?recheck=${encodeURIComponent(ballotId)}&place=${place}`;
+}
+
+/** After a seal, if the desk has not left this screen, force the saved URL. */
+export const SEALED_NAV_FALLBACK_MS = 3_000;
+
 /**
  * The save's own clock. It starts when the judge presses Confirm and belongs to nothing else:
  * not the server action's promise, not a render inside the action's transition (React holds

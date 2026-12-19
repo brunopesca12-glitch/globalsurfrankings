@@ -150,11 +150,17 @@ describe("julgamento v3 screens", () => {
     const closedBtn = closed.match(/<button\b[^>]*data-testid="place-first"[^>]*>/)?.[0] ?? "";
     expect(closedBtn).toContain("disabled");
     expect(closed).toContain("Watch the first wave in full once.");
+    expect(closed).toContain("#1 — Your list is empty. This wave becomes #1.");
+    const closedCard = closed.match(/<button\b[^>]*data-testid="place-first-card"[^>]*>/)?.[0] ?? "";
+    expect(closedCard).toContain("disabled");
     const hero = videos(closed)[0] ?? "";
     expect(hero.toLowerCase()).not.toContain("loop");
     expect(open).toContain("Colocar como nº 1");
     const openBtn = open.match(/<button\b[^>]*data-testid="place-first"[^>]*>/)?.[0] ?? "";
     expect(openBtn).not.toContain("disabled");
+    expect(open).toContain("#1 — Sua lista está vazia. Esta onda vira nº 1.");
+    const openCard = open.match(/<button\b[^>]*data-testid="place-first-card"[^>]*>/)?.[0] ?? "";
+    expect(openCard).not.toContain("disabled");
   });
 
   it("screens 2 and 3 play both clips together and keep the answers off until this pair is watched", () => {

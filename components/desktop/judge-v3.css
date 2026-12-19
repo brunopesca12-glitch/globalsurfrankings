@@ -206,6 +206,29 @@
   cursor: default;
 }
 .j3-go { font-size: 17px; padding: 17px 26px; white-space: nowrap; }
+.j3-placefirst { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.j3-placestatus { margin: 0; max-width: 280px; font-size: 14px; color: #8a1c1c; text-align: right; }
+.j3-placestatus .j3-btn { margin-top: 8px; }
+.j3-emptyfirst {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 16px 18px;
+  padding: 18px 16px;
+  border: 1px solid #c8ff3d;
+  border-radius: 10px;
+  background: #f7ffe0;
+  color: #0b0d0e;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.j3-emptyfirst:disabled {
+  background: #e6e9eb;
+  border-color: #e6e9eb;
+  color: #8b949a;
+  cursor: default;
+}
 .j3-confirmbtn { margin-top: 46px; font-size: 20px; padding: 20px 90px; }
 
 .j3-panel {

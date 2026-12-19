@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { placeWaveState } from "@/app/actions/ballot";
 import { skipConflict, undoDesktop } from "@/app/actions/desktop";
@@ -23,7 +23,16 @@ import {
   placedToast,
   type Locale,
 } from "@/lib/desktop-ux";
-import { PLACE_IDLE, type PlaceState } from "@/lib/place-confirm";
+import {
+  PLACE_IDLE,
+  SEALED_NAV_FALLBACK_MS,
+  deskRecheckHref,
+  placeErrorMessage,
+  saveUnconfirmed,
+  startSaveWatch,
+  type PlaceState,
+  type SaveStage,
+} from "@/lib/place-confirm";
 import { clock } from "@/lib/clip-play";
 import { keepPtPath } from "@/lib/locale-path";
 import "./judge-v3.css";
@@ -152,6 +161,7 @@ export function JudgeQueue({
               </p>
             </div>
           ) : null}
+          <PlaceFirstShell locale={locale} ballotId={ballotId} ready={watchedOnce} earned={toward === 2} active={emptyList}>
           <div className="j3-grid">
             <div>
               <div className="j3-vidhead">
@@ -197,7 +207,7 @@ export function JudgeQueue({
                   </div>
                 </div>
                 {emptyList ? (
-                  <PlaceFirst locale={locale} ballotId={ballotId} ready={watchedOnce} earned={toward === 2} />
+                  <PlaceFirstControls />
                 ) : slot != null ? (
                   <Link href={href} className="j3-btn j3-lime j3-go" data-testid="compare-confirm">
                     {compareSlotLabel(slot, list.length, locale)}
@@ -216,7 +226,9 @@ export function JudgeQueue({
               </div>
               <div className="j3-better">{locale === "pt" ? "▲ MELHOR" : "▲ BETTER"}</div>
               <div className="j3-scroll" data-testid="judge-list">
-                {emptyList ? null : (
+                {emptyList ? (
+                  <PlaceFirstCard />
+                ) : (
                   <>
                     <Gap
                       locale={locale}
@@ -248,6 +260,7 @@ export function JudgeQueue({
               <div className="j3-fade" />
             </div>
           </div>
+          </PlaceFirstShell>
           {toastOn && justPlaced != null ? (
             <p className="j3-toast" data-testid="placed-toast" role="status">
               <span>{placedToast(justPlaced, locale)}</span>
@@ -364,23 +377,174 @@ function Row({
   );
 }
 
-function PlaceFirst({ locale, ballotId, ready, earned }: { locale: Locale; ballotId: string; ready: boolean; earned: boolean }) {
+const PLACE_FIRST_FORM = "place-first-form";
+
+type PlaceFirstApi = {
+  locale: Locale;
+  ready: boolean;
+  blocked: boolean;
+  saving: boolean;
+  label: string;
+  cardLabel: string;
+  status: string | null;
+  unconfirmed: boolean;
+  checkAgain: () => void;
+};
+
+const PlaceFirstCtx = createContext<PlaceFirstApi | null>(null);
+
+function placeFirstIdleLabel(locale: Locale): string {
+  return locale === "pt" ? "Colocar como nº 1" : "Place as #1";
+}
+
+function placeFirstSavingLabel(locale: Locale): string {
+  return locale === "pt" ? "Salvando…" : "Saving…";
+}
+
+function placeFirstStillLabel(locale: Locale): string {
+  return locale === "pt" ? "Ainda salvando…" : "Still saving…";
+}
+
+function placeFirstUnconfirmedLabel(locale: Locale): string {
+  return locale === "pt" ? "Não foi possível confirmar o salvamento" : "Could not confirm the save";
+}
+
+function placeFirstCheckAgainLabel(locale: Locale): string {
+  return locale === "pt" ? "Verificar de novo" : "Check again";
+}
+
+export function emptyListCardLabel(locale: Locale): string {
+  return locale === "pt"
+    ? "#1 — Sua lista está vazia. Esta onda vira nº 1."
+    : "#1 — Your list is empty. This wave becomes #1.";
+}
+
+function PlaceFirstShell({
+  locale,
+  ballotId,
+  ready,
+  earned,
+  active,
+  children,
+}: {
+  locale: Locale;
+  ballotId: string;
+  ready: boolean;
+  earned: boolean;
+  active: boolean;
+  children: ReactNode;
+}) {
   const [state, action, pending] = useActionState(
     (previous: PlaceState, formData: FormData) => placeWaveState(previous, formData).catch((): PlaceState => ({ status: "error", code: "network" })),
     PLACE_IDLE,
   );
+  const [saveStage, setSaveStage] = useState<SaveStage>("idle");
   useEffect(() => {
-    if (state.status === "sealed" || state.status === "signin") window.location.assign(state.href);
+    if (!active || !pending) {
+      setSaveStage("idle");
+      return;
+    }
+    return startSaveWatch(setSaveStage);
+  }, [active, pending]);
+  const timedOut = pending && saveStage === "timeout";
+  const stillSaving = pending && saveStage === "still";
+  const navigating = state.status === "sealed" || state.status === "signin";
+  const unconfirmed = !navigating && (timedOut || saveUnconfirmed(state));
+  const saving = (pending && !timedOut) || navigating;
+
+  useEffect(() => {
+    if (state.status !== "sealed" && state.status !== "signin") return;
+    window.location.assign(state.href);
+    if (state.status !== "sealed") return;
+    const timer = window.setTimeout(() => window.location.replace(state.href), SEALED_NAV_FALLBACK_MS);
+    return () => window.clearTimeout(timer);
   }, [state]);
+
+  if (!active) return children;
+
+  const failure = navigating
+    ? null
+    : timedOut || saveUnconfirmed(state)
+      ? placeFirstUnconfirmedLabel(locale)
+      : state.status === "error" && !pending
+        ? placeErrorMessage(state.code, locale)
+        : stillSaving
+          ? placeFirstStillLabel(locale)
+          : saving
+            ? placeFirstSavingLabel(locale)
+            : null;
+  const blocked = !ready || saving || unconfirmed;
+  const api: PlaceFirstApi = {
+    locale,
+    ready,
+    blocked,
+    saving,
+    label: saving ? placeFirstSavingLabel(locale) : placeFirstIdleLabel(locale),
+    cardLabel: emptyListCardLabel(locale),
+    status: failure,
+    unconfirmed,
+    checkAgain: () => window.location.assign(deskRecheckHref(locale, ballotId, 1)),
+  };
+
   return (
-    <form action={action}>
-      <input type="hidden" name="ballotId" value={ballotId} />
-      <input type="hidden" name="place" value="1" />
-      <input type="hidden" name="desk" value="desktop" />
-      {earned ? <input type="hidden" name="earned" value="1" /> : null}
-      <button type="submit" className={`j3-btn j3-go ${ready ? "j3-lime" : ""}`} disabled={!ready || pending} data-testid="place-first">
-        {locale === "pt" ? "Colocar como nº 1" : "Place as #1"}
+    <PlaceFirstCtx.Provider value={api}>
+      <form id={PLACE_FIRST_FORM} action={action}>
+        <input type="hidden" name="ballotId" value={ballotId} />
+        <input type="hidden" name="place" value="1" />
+        <input type="hidden" name="desk" value="desktop" />
+        {earned ? <input type="hidden" name="earned" value="1" /> : null}
+      </form>
+      {children}
+    </PlaceFirstCtx.Provider>
+  );
+}
+
+function PlaceFirstControls() {
+  const api = useContext(PlaceFirstCtx);
+  if (!api) return null;
+  return (
+    <div className="j3-placefirst">
+      <button
+        type="submit"
+        form={PLACE_FIRST_FORM}
+        className={`j3-btn j3-go ${api.ready && !api.blocked ? "j3-lime" : ""}`}
+        disabled={api.blocked}
+        data-testid="place-first"
+      >
+        {api.label}
       </button>
-    </form>
+      <PlaceFirstStatus />
+    </div>
+  );
+}
+
+function PlaceFirstCard() {
+  const api = useContext(PlaceFirstCtx);
+  if (!api) return null;
+  return (
+    <button
+      type="submit"
+      form={PLACE_FIRST_FORM}
+      className="j3-emptyfirst"
+      disabled={api.blocked}
+      data-testid="place-first-card"
+    >
+      {api.saving ? api.label : api.cardLabel}
+    </button>
+  );
+}
+
+function PlaceFirstStatus() {
+  const api = useContext(PlaceFirstCtx);
+  if (!api?.status) return null;
+  return (
+    <p className="j3-placestatus" data-testid="place-first-status" role={api.unconfirmed || api.status !== placeFirstSavingLabel(api.locale) ? "alert" : "status"}>
+      {api.status}
+      {api.unconfirmed ? (
+        <button type="button" className="j3-btn j3-go" data-testid="place-first-check" onClick={api.checkAgain}>
+          {placeFirstCheckAgainLabel(api.locale)}
+        </button>
+      ) : null}
+    </p>
   );
 }
