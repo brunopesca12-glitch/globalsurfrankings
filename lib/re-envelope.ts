@@ -1,4 +1,5 @@
 import { get, put, del } from "@vercel/blob";
+import type { Prisma, ReviewStatus } from "@prisma/client";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
@@ -12,6 +13,48 @@ export const REENVELOPE_MARK = "-bestwave";
 
 export const REENVELOPE_DEFAULT_LIMIT = 5;
 export const REENVELOPE_MAX_LIMIT = 8;
+
+/**
+ * Waves that already have a stored envelope keep it through desk review.
+ * Re-rendering replaces the back cover only; reviewStatus stays as it is.
+ */
+export const REENVELOPE_ELIGIBLE_STATUSES: ReviewStatus[] = ["CLEAR", "PENDING_REVIEW"];
+
+export type ReEnvelopeCandidate = {
+  reviewStatus: string;
+  media: { envelopedPath: string | null; blobPath: string | null; bytes: Uint8Array | null } | null;
+};
+
+/** Original upload lives on blobPath, or on bytes for rows stored before private Blob. */
+export function hasOriginalUpload(media: { blobPath: string | null; bytes: Uint8Array | null } | null | undefined): boolean {
+  if (!media) return false;
+  if (typeof media.blobPath === "string" && media.blobPath.length > 0) return true;
+  return Boolean(media.bytes && media.bytes.byteLength > 0);
+}
+
+/**
+ * Shared eligibility for the worker, remaining count, and /admin/review counter:
+ * CLEAR or PENDING_REVIEW, an existing enveloped/ path, and an original upload.
+ */
+export function isReEnvelopeCandidate(entry: ReEnvelopeCandidate): boolean {
+  if (entry.reviewStatus !== "CLEAR" && entry.reviewStatus !== "PENDING_REVIEW") return false;
+  if (!entry.media || !isEnvelopedPath(entry.media.envelopedPath)) return false;
+  return hasOriginalUpload(entry.media);
+}
+
+/** Prisma where used by reEnvelopeBatch and countEnvelopesNeedingRefresh. */
+export function reEnvelopeEligibilityWhere(entryIds: string[] = []): Prisma.EntryWhereInput {
+  return {
+    reviewStatus: { in: REENVELOPE_ELIGIBLE_STATUSES },
+    media: {
+      is: {
+        envelopedPath: { startsWith: ENVELOPED_PREFIX },
+        OR: [{ blobPath: { not: null } }, { bytes: { not: null } }],
+      },
+    },
+    ...(entryIds.length > 0 ? { id: { in: entryIds } } : {}),
+  };
+}
 
 export type ReEnvelopeInput = {
   limit?: number;
@@ -70,40 +113,46 @@ async function removeBlob(pathname: string): Promise<void> {
 }
 
 function needsRender(path: string | null | undefined, force: boolean): boolean {
-  if (!isEnvelopedPath(path)) return true;
+  if (!isEnvelopedPath(path)) return false;
   if (force) return true;
   return !alreadyReEnveloped(path);
+}
+
+const reEnvelopeSelect = {
+  id: true,
+  reviewStatus: true,
+  category: true,
+  sex: true,
+  spot: true,
+  isoYear: true,
+  isoWeek: true,
+  theme: { select: { slug: true, name: true } },
+  season: { select: { vintage: true, startsOn: true } },
+  athlete: { select: { displayName: true } },
+  media: { select: { envelopedPath: true, blobPath: true, bytes: true } },
+} as const;
+
+async function loadReEnvelopeCandidates(entryIds: string[] = []) {
+  const rows = await prisma.entry.findMany({
+    where: reEnvelopeEligibilityWhere(entryIds),
+    select: reEnvelopeSelect,
+    orderBy: { id: "asc" },
+  });
+  return rows.filter((row) => isReEnvelopeCandidate(row));
 }
 
 /**
  * Re-render envelopes from each wave's original upload. Never mirrors, never
  * trims the wave. Batches so one call stays inside the serverless timeout.
+ * CLEAR and PENDING_REVIEW waves that already have an envelope are included;
+ * reviewStatus is never written.
  */
 export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEnvelopeResult> {
   const limit = parseReEnvelopeLimit(input.limit ?? REENVELOPE_DEFAULT_LIMIT);
   const force = input.force === true;
   const wanted = (input.entryIds ?? []).map((id) => id.trim()).filter(Boolean);
 
-  const rows = await prisma.entry.findMany({
-    where: {
-      reviewStatus: "CLEAR",
-      media: { isNot: null },
-      ...(wanted.length > 0 ? { id: { in: wanted } } : {}),
-    },
-    select: {
-      id: true,
-      category: true,
-      sex: true,
-      spot: true,
-      isoYear: true,
-      isoWeek: true,
-      theme: { select: { slug: true, name: true } },
-      season: { select: { vintage: true, startsOn: true } },
-      athlete: { select: { displayName: true } },
-      media: { select: { envelopedPath: true, blobPath: true, bytes: true } },
-    },
-    orderBy: { id: "asc" },
-  });
+  const rows = await loadReEnvelopeCandidates(wanted);
 
   const pending = rows.filter((row) => row.media && needsRender(row.media.envelopedPath, force));
   const batch = pending.slice(0, limit);
@@ -149,6 +198,7 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
         where: { entryId: entry.id },
         data: { envelopedPath: stored },
       });
+      // reviewStatus is intentionally left untouched: PENDING_REVIEW stays PENDING_REVIEW, CLEAR stays CLEAR.
       if (isEnvelopedPath(previous) && previous !== stored) await removeBlob(previous);
       processed.push(entry.id);
       envelopedPaths[entry.id] = stored;
@@ -157,15 +207,7 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
     }
   }
 
-  const remainingRows = await prisma.entry.findMany({
-    where: {
-      reviewStatus: "CLEAR",
-      media: { isNot: null },
-      ...(wanted.length > 0 ? { id: { in: wanted } } : {}),
-    },
-    select: { id: true, media: { select: { envelopedPath: true } } },
-    orderBy: { id: "asc" },
-  });
+  const remainingRows = await loadReEnvelopeCandidates(wanted);
   const remainingIds = remainingRows
     .filter((row) => needsRender(row.media?.envelopedPath, false))
     .map((row) => row.id);
@@ -180,9 +222,6 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
 }
 
 export async function countEnvelopesNeedingRefresh(): Promise<number> {
-  const rows = await prisma.entryMedia.findMany({
-    where: { envelopedPath: { startsWith: ENVELOPED_PREFIX } },
-    select: { envelopedPath: true },
-  });
-  return rows.filter((row) => isEnvelopedPath(row.envelopedPath) && !alreadyReEnveloped(row.envelopedPath)).length;
+  const rows = await loadReEnvelopeCandidates();
+  return rows.filter((row) => needsRender(row.media?.envelopedPath, false)).length;
 }
