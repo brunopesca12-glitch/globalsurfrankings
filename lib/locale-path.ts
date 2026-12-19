@@ -19,6 +19,7 @@ export const LOCALE_PATHS = [
   "/sign-in",
   "/sign-up",
   "/ranking",
+  "/rankings/[slug]",
   "/enter",
   "/my-waves",
   "/profile",
@@ -135,6 +136,7 @@ export function hasPortuguesePage(pathname: string): boolean {
   if (isVerdictReceiptPath(bare)) return true;
   if ((LOCALE_PATHS as readonly string[]).includes(bare)) return true;
   if (bare.startsWith("/athlete/")) return true;
+  if (bare.startsWith("/rankings/")) return true;
   return bare === "/guardian" || bare.startsWith("/guardian/");
 }
 
@@ -258,7 +260,7 @@ export function pathLocale(pathname: string, cookie: string | undefined, acceptL
   if (englishOnlyBody(pathname)) return "en";
   if (guardianLinkPath(pathname)) return "en";
   if (isVerdictReceiptPath(pathname)) return "en";
-  if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian" || pathname.startsWith("/athlete/")) return "en";
+  if ((LOCALE_PATHS as readonly string[]).includes(pathname) || pathname === "/guardian" || pathname.startsWith("/athlete/") || pathname.startsWith("/rankings/")) return "en";
   if (cookie === "pt") return "pt";
   if (cookie === "en") return "en";
   return prefersPortuguese(acceptLanguage) ? "pt" : "en";
@@ -393,6 +395,7 @@ export function keepPtPath(path: string, locale: Locale): string {
     bare === "/guardian" ||
     bare.startsWith("/guardian/") ||
     bare.startsWith("/athlete/") ||
+    bare.startsWith("/rankings/") ||
     isVerdictReceiptPath(bare) ||
     (LOCALE_PATHS as readonly string[]).includes(bare);
   if (!moves) return path;
@@ -411,6 +414,7 @@ export function localeSwitchTarget(current: string, locale: Locale): string {
   const moves =
     (LOCALE_PATHS as readonly string[]).includes(bare) ||
     bare.startsWith("/athlete/") ||
+    bare.startsWith("/rankings/") ||
     bare === "/guardian" ||
     bare.startsWith("/guardian/");
   const nextPath = moves
@@ -435,6 +439,7 @@ export function localeHref(path: string, currentPath: string, locale: Locale = "
   const hash = hashAt >= 0 ? path.slice(hashAt) : "";
   const bare = barePath(hashAt >= 0 ? path.slice(0, hashAt) : path);
   if (isVerdictReceiptPath(bare)) return `/pt${bare}${hash}`;
+  if (bare.startsWith("/rankings/")) return `/pt${bare}${hash}`;
   if (!(LOCALE_PATHS as readonly string[]).includes(bare)) return path;
   return toLocale(bare, "pt") + hash;
 }
