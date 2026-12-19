@@ -68,12 +68,12 @@ export function siteGateConfigured(env: { [key: string]: string | undefined } = 
  * The matcher runs this middleware on every path. The gate is the default.
  * Two callers cannot send the visitor password, and only these may skip:
  *
- * - Four cron routes, and only when the raw path is exactly that route.
- *   A `.` or `..` segment, a double slash, or `%2e` / `%2f` / `%5c` (any case)
- *   stays on the gate, because Next normalizes those into `nextUrl.pathname`
- *   and then the router misses them and renders the app 404. The request must
- *   also send `Authorization: Bearer <CRON_SECRET>`. A missing secret fails
- *   closed. Each cron route checks the same secret again.
+ * - Four cron routes and the desk hash backfill, and only when the raw path is
+ *   exactly that route. A `.` or `..` segment, a double slash, or `%2e` / `%2f`
+ *   / `%5c` (any case) stays on the gate, because Next normalizes those into
+ *   `nextUrl.pathname` and then the router misses them and renders the app 404.
+ *   The request must also send `Authorization: Bearer <CRON_SECRET>`. A missing
+ *   secret fails closed. Each of those routes checks the same secret again.
  * - `/api/video-upload` with `x-vercel-signature` — the Blob callback does not
  *   carry the visitor password. The upload route verifies the signature.
  */
@@ -82,6 +82,7 @@ const CRON_PATHS = new Set([
   "/api/cron/purge-footage",
   "/api/cron/compliance",
   "/api/cron/purge-judge-access",
+  "/api/admin/backfill-hashes",
 ]);
 
 /** Path from a request URL without the WHATWG parser, which deletes `.` and `..`. */
@@ -119,7 +120,7 @@ function pathIsDirty(path: string): boolean {
   return true;
 }
 
-/** True only for one of the four cron routes, written literally. */
+/** True only for a cron route or the desk hash backfill, written literally. */
 export function literalCronPath(rawPath: string): boolean {
   const path = rawPath.split("?")[0]?.split("#")[0] ?? "";
   if (pathIsDirty(path)) return false;

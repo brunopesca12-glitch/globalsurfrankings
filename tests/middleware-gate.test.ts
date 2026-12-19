@@ -75,7 +75,7 @@ describe("visitor gate middleware", () => {
   it("lets only a literal cron route with the cron bearer past the visitor password", async () => {
     process.env.SITE_GATE_PASSWORD = "preview-secret";
     process.env.CRON_SECRET = "cron-secret";
-    const routes = ["/api/cron/monday-verdict", "/api/cron/purge-footage", "/api/cron/compliance", "/api/cron/purge-judge-access"];
+    const routes = ["/api/cron/monday-verdict", "/api/cron/purge-footage", "/api/cron/compliance", "/api/cron/purge-judge-access", "/api/admin/backfill-hashes"];
     for (const pathname of routes) {
       const missing = await call(pathname);
       expect(missing?.status, pathname).toBe(401);

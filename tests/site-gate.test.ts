@@ -59,7 +59,7 @@ describe("site gate", () => {
 
   it("skips a cron route only for a literal path and a matching bearer", () => {
     const bearer = "Bearer cron-secret";
-    for (const path of ["/api/cron/purge-footage", "/api/cron/monday-verdict", "/api/cron/compliance", "/api/cron/purge-judge-access"]) {
+    for (const path of ["/api/cron/purge-footage", "/api/cron/monday-verdict", "/api/cron/compliance", "/api/cron/purge-judge-access", "/api/admin/backfill-hashes"]) {
       expect(literalCronPath(path), path).toBe(true);
       expect(skipsVisitorGate(path, null, bearer, path, "cron-secret"), path).toBe(true);
       expect(skipsVisitorGate(path, null, null, path, "cron-secret"), path).toBe(false);
