@@ -17,10 +17,13 @@ import {
   compareSlotLabel,
   dutyLine,
   goesHereLabel,
+  leaveForLaterHref,
+  leaveForLaterLabel,
   listCountLabel,
   pickPlaceLabel,
   placeHereHover,
   placedToast,
+  savedJudgmentsLine,
   type Locale,
 } from "@/lib/desktop-ux";
 import {
@@ -90,6 +93,8 @@ export function JudgeQueue({
   const [toastOn, setToastOn] = useState(justPlaced != null);
   const href = keepPtPath(`/judge/confirm?ballot=${encodeURIComponent(ballotId)}&place=${slot ?? ""}`, locale);
   const filled = Math.max(0, Math.min(3, toward));
+  const leaveHref = leaveForLaterHref(locale);
+  const leaveLabel = leaveForLaterLabel(locale);
 
   useEffect(() => {
     if (justPlaced == null) return;
@@ -126,6 +131,11 @@ export function JudgeQueue({
           <p>
             <Link href={keepPtPath("/ranking", locale)}>{empty.rankings}</Link>
           </p>
+          <p>
+            <Link href={leaveHref} className="j3-leave" data-testid="leave-for-later">
+              {leaveLabel}
+            </Link>
+          </p>
         </div>
       ) : (
         <>
@@ -139,6 +149,9 @@ export function JudgeQueue({
             </span>
             <span className="j3-sp" />
             <span className="j3-muted">{locale === "pt" ? "Julgar até dom 23:59 (UTC)" : "Judge by Sun 23:59 (UTC)"}</span>
+            <Link href={leaveHref} className="j3-leave" data-testid="leave-for-later">
+              {leaveLabel}
+            </Link>
             <button type="button" className="j3-flag" onClick={() => setReportOpen((open) => !open)} data-testid="judge-report">
               {locale === "pt" ? "⚑ Denunciar esta onda" : "⚑ Report this wave"}
             </button>
@@ -261,17 +274,23 @@ export function JudgeQueue({
             </div>
           </div>
           </PlaceFirstShell>
-          {toastOn && justPlaced != null ? (
-            <p className="j3-toast" data-testid="placed-toast" role="status">
-              <span>{placedToast(justPlaced, locale)}</span>
-              <span aria-hidden="true">·</span>
-              {undoId ? (
+          {justPlaced != null ? (
+            <div className="j3-placed" data-testid="placed-banner" role="status">
+              <p className="j3-placed-copy" data-testid="placed-toast">
+                <span>{placedToast(justPlaced, locale)}</span>
+                <span aria-hidden="true"> · </span>
+                <span data-testid="judgments-left">{savedJudgmentsLine(toward, locale)}</span>
+              </p>
+              {undoId && toastOn ? (
                 <form action={undoDesktop}>
                   <input type="hidden" name="ballotId" value={undoId} />
                   <button type="submit">{locale === "pt" ? "Desfazer" : "Undo"}</button>
                 </form>
               ) : null}
-            </p>
+              <Link href={leaveHref} className="j3-leave" data-testid="leave-for-later-placed">
+                {leaveLabel}
+              </Link>
+            </div>
           ) : null}
         </>
       )}

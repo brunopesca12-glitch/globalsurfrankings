@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { finishPractice } from "@/app/actions/desktop";
 import { PairwiseStage } from "@/components/desktop/PairwiseStage";
 import { WaveClip } from "@/components/WaveClip";
-import { compareSlotLabel, practiceFeedback, SHOWCASE_SURFER, type Locale } from "@/lib/desktop-ux";
+import { compareSlotLabel, leaveForLaterHref, leaveForLaterLabel, practiceFeedback, SHOWCASE_SURFER, type Locale } from "@/lib/desktop-ux";
 import type { PoolClip } from "@/lib/showcase-pool";
 
 /** One practice wave and two reference waves. Nothing here is a ranking or a credit. */
@@ -28,6 +29,11 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
             {copy.start}
           </button>
         </form>
+        <p className="mt-6">
+          <Link href={leaveForLaterHref(locale)} className="text-[#3f6b00] underline" data-testid="leave-for-later">
+            {leaveForLaterLabel(locale)}
+          </Link>
+        </p>
       </main>
     );
   }
@@ -53,11 +59,16 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
         <p className="text-center text-xs font-semibold tracking-wide">
           {locale === "pt" ? "TREINO · SUA PRIMEIRA ONDA · NÃO CONTA" : "PRACTICE · YOUR FIRST WAVE · DOESN'T COUNT"}
         </p>
-        <form action={finishPractice}>
-          <button type="submit" aria-label={locale === "pt" ? "Sair" : "Exit"} className="min-h-11 px-3 text-xl">
-            ×
-          </button>
-        </form>
+        <div className="flex items-center gap-3">
+          <Link href={leaveForLaterHref(locale)} className="min-h-11 px-2 text-sm font-semibold text-[#3f6b00]" data-testid="leave-for-later">
+            {leaveForLaterLabel(locale)}
+          </Link>
+          <form action={finishPractice}>
+            <button type="submit" aria-label={locale === "pt" ? "Sair" : "Exit"} className="min-h-11 px-3 text-xl">
+              ×
+            </button>
+          </form>
+        </div>
       </header>
       {!ready || !incoming ? (
         <div className="mx-auto max-w-xl px-6 py-16">
@@ -72,6 +83,11 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
               {locale === "pt" ? "Começar a julgar de verdade" : "Start judging for real"}
             </button>
           </form>
+          <p className="mt-6">
+            <Link href={leaveForLaterHref(locale)} className="text-[#3f6b00] underline" data-testid="leave-for-later">
+              {leaveForLaterLabel(locale)}
+            </Link>
+          </p>
         </div>
       ) : (
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-2">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { placeWaveState } from "@/app/actions/ballot";
 import { JudgeClip } from "@/components/desktop/JudgeClip";
 import { WaveClip } from "@/components/WaveClip";
@@ -18,6 +19,8 @@ import {
   deskPhase,
   disagreeCopy,
   frameCaption,
+  leaveForLaterHref,
+  leaveForLaterLabel,
   watchMark,
   type Answer,
   type Locale,
@@ -317,9 +320,14 @@ function Shell({
   return (
     <div className="j3-dark" data-testid="pairwise-stage" data-screen={screen}>
       <div className="j3-top">
-        <button type="button" className="j3-back" onClick={onBack}>
-          {locale === "pt" ? "× Voltar à minha lista" : "× Back to my list"}
-        </button>
+        <div className="j3-exits">
+          <button type="button" className="j3-back" onClick={onBack}>
+            {locale === "pt" ? "× Voltar à minha lista" : "× Back to my list"}
+          </button>
+          <Link href={leaveForLaterHref(locale)} className="j3-leave" data-testid="leave-for-later">
+            {leaveForLaterLabel(locale)}
+          </Link>
+        </div>
         <span className="j3-mid">{step}</span>
         <span className="j3-dots">
           {Array.from({ length: dotTotal }, (_, index) => (

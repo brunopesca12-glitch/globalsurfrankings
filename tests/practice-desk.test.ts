@@ -4,6 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/practice", useRouter: () => ({ refresh: () => undefined }) }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: { href: string; children: unknown }) =>
+    createElement("a", { href, ...props }, children as never),
+}));
 vi.mock("@/app/actions/desktop", () => ({ finishPractice: async () => undefined }));
 vi.mock("@/components/desktop/PairwiseStage", () => ({ PairwiseStage: () => null }));
 
@@ -19,6 +23,9 @@ describe("practice stacked reference clips", () => {
   it("renders each reference clip with controls, manual playback, metadata preload, and a poster seek", () => {
     const html = renderToStaticMarkup(createElement(PracticeDesk, { locale: "en", clips }));
     expect(html).toContain('data-testid="practice-desk"');
+    expect(html).toContain('data-testid="leave-for-later"');
+    expect(html).toContain("Leave for later");
+    expect(html).toContain('href="/"');
     expect(html).toContain("block aspect-video w-full");
     expect(html).toContain('src="/media/showcase/pool?id=a#t=0.1"');
     expect(html).toContain('src="/media/showcase/pool?id=b#t=0.1"');
