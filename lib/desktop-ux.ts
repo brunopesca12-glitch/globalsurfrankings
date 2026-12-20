@@ -205,6 +205,31 @@ export function dutyLine(toward: number, locale: Locale): string {
   return locale === "pt" ? `${n} de 3 para o próximo envio` : `${n} of 3 for your next entry`;
 }
 
+export function leaveForLaterLabel(locale: Locale): string {
+  return locale === "pt" ? "Sair por enquanto" : "Leave for later";
+}
+
+export function leaveForLaterHref(locale: Locale): string {
+  return locale === "pt" ? "/pt" : "/";
+}
+
+/** After a seal, how many of the 3 placements toward the next entry are saved. */
+export function savedJudgmentsLine(toward: number, locale: Locale): string {
+  const saved = Math.max(0, Math.min(3, Math.floor(toward)));
+  const left = 3 - saved;
+  if (saved <= 0) {
+    return locale === "pt" ? "3 julgamentos ficam para quando você quiser" : "3 judgments left whenever you're ready";
+  }
+  if (left <= 0) {
+    return locale === "pt" ? "3 de 3 salvos" : "3 of 3 saved";
+  }
+  if (locale === "pt") {
+    const stay = left === 1 ? "fica" : "ficam";
+    return `${saved} de 3 salvos · ${left} ${stay} para quando você quiser`;
+  }
+  return `${saved} of 3 saved · ${left} left whenever you're ready`;
+}
+
 /**
  * ← prefers the neighbor, → prefers the new wave, and only once both clips of this pair
  * have played to the end. Escape leaves fullscreen and does not answer.

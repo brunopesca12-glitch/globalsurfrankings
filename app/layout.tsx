@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ActiveLocale } from "@/components/LocaleSwitch";
+import { RouteChrome } from "@/components/RouteChrome";
 import { siteGateResponse } from "@/lib/site-gate";
 import "./globals.css";
 
@@ -45,18 +46,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     );
   }
   const lang = "en";
-  const path = headerList.get("x-gsr-pathname") ?? "";
-  const bare = path === "/pt" ? "/" : path.startsWith("/pt/") ? path.slice(3) : path;
-  const focus = bare === "/practice" || bare.startsWith("/judge/confirm");
-  const athleteCard = /^\/athlete\/[^/]+$/.test(bare);
-  const judgeHome = bare === "/judge";
   return (
     <html lang={lang}>
-      <body className={`${inter.variable} ${anton.variable} min-h-screen font-sans antialiased${judgeHome ? " gsr-judge-home" : ""}`}>
+      <body className={`${inter.variable} ${anton.variable} min-h-screen font-sans antialiased`}>
         <ActiveLocale locale="en">
-          {focus ? null : <Header />}
-          <main className={focus || athleteCard ? "" : "pb-16 md:pb-0"}>{children}</main>
-          {focus || athleteCard ? null : <Footer />}
+          <RouteChrome header={<Header />} footer={<Footer />}>
+            {children}
+          </RouteChrome>
         </ActiveLocale>
       </body>
     </html>

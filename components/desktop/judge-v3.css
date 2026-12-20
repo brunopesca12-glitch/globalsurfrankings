@@ -25,14 +25,17 @@
   }
   .j3-dark {
     position: fixed;
-    inset: 0;
-    z-index: 60;
+    top: 76px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
     overflow: hidden;
   }
 }
 
 .j3-sub {
-  height: 58px;
+  min-height: 58px;
   flex: none;
   border-bottom: 1px solid #e3e6e8;
   background: #fff;
@@ -406,6 +409,12 @@
   padding: 0 48px;
   border-bottom: 1px solid #1e2326;
 }
+.j3-exits {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
 .j3-back {
   border: 0;
   background: transparent;
@@ -413,6 +422,33 @@
   font-size: 16px;
   cursor: pointer;
   font-family: inherit;
+}
+.j3-leave {
+  color: #c8ff3d;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.j3-desk .j3-leave { color: #3f6b00; }
+.j3-placed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 10px 80px;
+  border-bottom: 1px solid #e3e6e8;
+  background: #f7f8f4;
+  font-size: 15px;
+}
+.j3-placed-copy { margin: 0; }
+.j3-placed form { display: inline; }
+.j3-placed button {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
 }
 .j3-mid {
   flex: 1;
