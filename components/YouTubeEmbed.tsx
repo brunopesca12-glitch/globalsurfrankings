@@ -4,7 +4,7 @@
  */
 export const HOME_VIDEOS = {
   howItWorks: "usqp0f6_xaw",
-  howJudging: "zHsmimI_Dp0",
+  howJudging: "6Z91uSAVOD0",
   howSponsorship: "L2Li5sLPi8k",
 } as const;
 

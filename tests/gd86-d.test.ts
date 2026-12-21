@@ -33,7 +33,7 @@ describe("GD-86 part D: home videos (12/12 15:16 embeds, item 14 Bruno 15/12 14:
       expect(block).not.toBe("");
       expect(block.match(/data-video-embed="youtube"/g)).toHaveLength(3);
       expect(block).toContain("youtube-nocookie.com/embed/usqp0f6_xaw");
-      expect(block).toContain("youtube-nocookie.com/embed/zHsmimI_Dp0");
+      expect(block).toContain("youtube-nocookie.com/embed/6Z91uSAVOD0");
       expect(block).toContain("youtube-nocookie.com/embed/L2Li5sLPi8k");
       const sponsor = block.slice(block.indexOf('data-testid="home-video-sponsor"'));
       const caption = locale === "pt" ? "Como funciona o patrocínio" : "How Sponsorship Works";
@@ -42,7 +42,7 @@ describe("GD-86 part D: home videos (12/12 15:16 embeds, item 14 Bruno 15/12 14:
       if (locale === "pt") expect(sponsor).not.toContain("How Sponsorship Works");
       expect(sponsor).not.toContain("autoplay");
       expect(sponsor).not.toContain("<video");
-      expect(block.indexOf("zHsmimI_Dp0")).toBeLessThan(block.indexOf('data-testid="home-video-sponsor"'));
+      expect(block.indexOf("6Z91uSAVOD0")).toBeLessThan(block.indexOf('data-testid="home-video-sponsor"'));
     });
   }
 });
