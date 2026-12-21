@@ -10,6 +10,7 @@ const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
 const prisma = local ? new PrismaClient() : null;
 const prefix = `gd107-${Date.now()}`;
 const NOW = "2026-12-18T15:00:00.000Z";
+const NOW_MS = Date.parse(NOW);
 const WEEK = { isoYear: 2026, isoWeek: 51 };
 
 describe.skipIf(!local)("judge stack never lists the wave being placed", () => {
@@ -155,12 +156,13 @@ describe.skipIf(!local)("judge stack never lists the wave being placed", () => {
   async function placeIncoming(judgeId: string, incomingBallotId: string, incomingEntryId: string, neighbors: { ballotId: string; entryId: string }[], place: number) {
     const store = watches();
     const secret = watchSecret();
-    const servedAt = Date.now() - 20_000;
+    // placeOnStack defaults to Date.now(); keep the seal inside the frozen 2026-W51 clock.
+    const servedAt = NOW_MS - 20_000;
     rememberWatch(store, { userId: judgeId, ballotId: incomingBallotId, entryId: incomingEntryId, secret, now: servedAt });
     for (const neighbor of neighbors) {
       rememberWatch(store, { userId: judgeId, ballotId: neighbor.ballotId, entryId: neighbor.entryId, secret, now: servedAt });
     }
-    return placeOnStack(judgeId, incomingBallotId, place, store.getAll(), servedAt + 20_000);
+    return placeOnStack(judgeId, incomingBallotId, place, store.getAll(), NOW_MS);
   }
 
   it("keeps the just-placed wave off its own stack at the top, middle, and bottom, including after undo", async () => {
@@ -210,7 +212,8 @@ describe.skipIf(!local)("judge stack never lists the wave being placed", () => {
       const phase = deskPhase(filtered, Math.min(place, filtered.length + 1), {}, incoming.id);
       if (phase?.kind === "watch") expect(phase.neighborId).not.toBe(incoming.id);
 
-      expect(await undoStackPlacement(judge.id, open.id, new Date(NOW))).toBe("undone");
+      // placeOnStack stamps sealedAt with the wall clock, so undo must use that same judging week.
+      expect(await undoStackPlacement(judge.id, open.id, new Date())).toBe("undone");
       const afterUndo = await loadJudgeStack(judge.id, open.id);
       expect(afterUndo?.status).toBe("OPEN");
       expect(afterUndo?.tiles.map((tile) => tile.entryId)).toEqual(entries.map((row) => row.id));

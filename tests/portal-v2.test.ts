@@ -80,7 +80,7 @@ describe("portal v2", () => {
   it("embeds the three YouTube films in their own sections, lazy and without autoplay", () => {
     const html = portal("en");
     expect(html.split("usqp0f6_xaw").length - 1).toBe(1);
-    expect(html.split("zHsmimI_Dp0").length - 1).toBe(1);
+    expect(html.split("6Z91uSAVOD0").length - 1).toBe(1);
     expect(html.split("L2Li5sLPi8k").length - 1).toBe(1);
     for (const id of [HOME_VIDEOS.howItWorks, HOME_VIDEOS.howJudging, HOME_VIDEOS.howSponsorship]) {
       expect(html).toContain(`https://www.youtube-nocookie.com/embed/${id}?`);

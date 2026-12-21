@@ -56,7 +56,7 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     const srcs = [...html.matchAll(/<iframe[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]!.replace(/&amp;/g, "&"));
     expect(srcs).toHaveLength(3);
     expect(srcs[0]).toContain("https://www.youtube-nocookie.com/embed/usqp0f6_xaw?");
-    expect(srcs[1]).toContain("https://www.youtube-nocookie.com/embed/zHsmimI_Dp0?");
+    expect(srcs[1]).toContain("https://www.youtube-nocookie.com/embed/6Z91uSAVOD0?");
     expect(srcs[2]).toContain("https://www.youtube-nocookie.com/embed/L2Li5sLPi8k?");
     for (const src of srcs) expect(src).not.toMatch(/autoplay/i);
     expect(html.match(/loading="lazy"/g)).toHaveLength(3);
@@ -65,7 +65,7 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     expect(html.match(/aspect-video w-full/g)).toHaveLength(3);
     expect(html).not.toMatch(/<iframe[^>]*\swidth=/);
     // in order: How GSR works first, How judging works second
-    expect(html.indexOf("usqp0f6_xaw")).toBeLessThan(html.indexOf("zHsmimI_Dp0"));
+    expect(html.indexOf("usqp0f6_xaw")).toBeLessThan(html.indexOf("6Z91uSAVOD0"));
     const pt = renderToStaticMarkup(createElement(HomeShowcase, { locale: "pt" }));
     expect(pt).toContain("Como funciona o julgamento");
     expect(pt).toContain("um juiz coloca a onda no ranking dele");
