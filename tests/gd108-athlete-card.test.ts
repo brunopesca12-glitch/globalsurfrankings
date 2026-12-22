@@ -75,9 +75,8 @@ describe("GD-108 reserved handles", () => {
     const handle = await allocateHandle("Leaderboard", async (value) => taken.has(value));
     expect(handle).not.toBe("leaderboard");
     expect(isReservedHandle(handle)).toBe(false);
-    expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("allocateHandle");
+    expect(readFileSync("app/actions/first-access.ts", "utf8")).toContain("allocateHandle");
     expect(readFileSync("app/actions/profile.ts", "utf8")).toContain("allocateHandle");
-    expect(readFileSync("app/actions/invite.ts", "utf8")).toContain("allocateHandle");
   });
 });
 

@@ -2,6 +2,7 @@ import type { CategoryCode, College, Prisma, Sex } from "@prisma/client";
 import { judgingHasClosed } from "@/lib/iso-week";
 import { logBallotVersion, roundCanonical, type BallotRound } from "@/lib/public-log/ballot-events";
 import type { OpenedBallot } from "@/lib/public-log/aggregation";
+import { birthDateFromStored } from "@/lib/dob-crypto";
 import { publicJudgeLabel } from "@/lib/public-log/judge-name";
 import { receiptHmacSecret } from "@/lib/receipt";
 
@@ -80,8 +81,28 @@ type VersionRow = {
   displayName: string;
   userBirth: Date | string | null;
   athleteBirth: Date | string | null;
+  userBirthEnc: string | null;
+  athleteBirthEnc: string | null;
   signedUpMinor: boolean;
 };
+
+/** Real date of birth for the published judge label. Raw SQL does not pass through the Prisma decrypt hook. */
+export function openingJudgeBirthDate(row: {
+  athleteBirthEnc?: string | null;
+  userBirthEnc?: string | null;
+  athleteBirth?: Date | string | null;
+  userBirth?: Date | string | null;
+}): Date | null {
+  const opened = birthDateFromStored({
+    birthDateEnc: row.athleteBirthEnc || row.userBirthEnc || null,
+    birthDate: null,
+  });
+  if (opened) return opened;
+  const clear = row.athleteBirth ?? row.userBirth ?? null;
+  const iso = clear instanceof Date ? clear.toISOString().slice(0, 10) : typeof clear === "string" ? clear.slice(0, 10) : "";
+  if (!iso || iso === "1970-01-01") return null;
+  return clear instanceof Date ? clear : new Date(`${iso}T00:00:00.000Z`);
+}
 
 /**
  * In the Monday transaction: version the pre-log ballots of closed rounds, read the final version of every
@@ -121,7 +142,8 @@ export async function openClosedRounds(
     SELECT DISTINCT ON (v."userId", v."themeId", v."category", v."sex", v."isoYear", v."isoWeek")
       v."userId", v."themeId", v."category"::text AS category, v."sex"::text AS sex, v."isoYear", v."isoWeek",
       v."ballot", v."salt", v."commitment", v."createdAt", a."slug", u."name" AS "displayName",
-      u."birthDate" AS "userBirth", a."birthDate" AS "athleteBirth", u."signedUpMinor"
+      u."birthDate" AS "userBirth", a."birthDate" AS "athleteBirth",
+      u."birthDateEnc" AS "userBirthEnc", a."birthDateEnc" AS "athleteBirthEnc", u."signedUpMinor"
     FROM "BallotVersion" v JOIN "User" u ON u."id" = v."userId" LEFT JOIN "Athlete" a ON a."userId" = v."userId"
     WHERE v."themeId" = ANY(${themes}::text[])
     ORDER BY v."userId", v."themeId", v."category", v."sex", v."isoYear", v."isoWeek", v."id" DESC`;
@@ -151,7 +173,7 @@ export async function openClosedRounds(
       userId: row.userId,
       slug: row.slug,
       name: row.displayName,
-      birthDate: row.athleteBirth ?? row.userBirth,
+      birthDate: openingJudgeBirthDate(row),
       signedUpMinor: row.signedUpMinor,
       on: input.now,
       secret,

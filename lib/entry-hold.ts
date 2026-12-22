@@ -757,7 +757,6 @@ function canBeGivenABallot(
   enteredThisSeason: boolean,
   today: string,
 ): boolean {
-  if (user.accountStatus === "PENDING_GUARDIAN") return false;
   const birth = user.athlete?.birthDate ?? user.birthDate;
   const minor =
     user.signedUpMinor || (birth != null && ageBand(birth.toISOString().slice(0, 10), today) !== "18+");

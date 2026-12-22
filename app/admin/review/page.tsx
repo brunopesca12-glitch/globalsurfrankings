@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/locale";
 import { backfillMissingHashes, clearReview, dismissFlag, reEnvelopeNextBatch, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
+import { adminSignedInWithPasskey } from "@/lib/admin-passkey";
 import { prisma } from "@/lib/db";
 import { REVIEW_QUEUE_ORDER } from "@/lib/review-queue";
 import { submissionStatus } from "@/lib/submission-check";
@@ -28,7 +29,7 @@ export default async function ReviewPage({
   const locale = await getLocale();
   const session = await auth();
   if (!session?.user) return redirectToSignIn(locale);
-  if (session.user.role !== "ADMIN") {
+  if (!adminSignedInWithPasskey(session)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">Desk only</h1>

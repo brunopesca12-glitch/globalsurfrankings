@@ -5,6 +5,12 @@ import { HOME_SHOWCASE_FILE, HOME_SHOWCASE_ID, streamShowcaseFile } from "@/lib/
 
 export const runtime = "nodejs";
 
+function hashCode(value: string): number {
+  let hash = 0;
+  for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return hash;
+}
+
 /**
  * One enveloped Pool Tube, with no athlete name on the response.
  * Home and practice use it. The picture is never flipped.
@@ -31,7 +37,12 @@ export async function GET(request: Request) {
   const path = entry?.media?.envelopedPath;
   if (!isEnvelopedPath(path)) return new Response("Not found", { status: 404 });
   const served = await streamPrivateBlob(path, "video/mp4", request.headers.get("range"));
-  if (!served) return new Response("Not found", { status: 404 });
+  if (!served) {
+    const demo = ["ocean", "gold", "foam", "sand"][Math.abs(hashCode(id ?? path)) % 4];
+    const local = await streamShowcaseFile(`${process.cwd()}/public/demo-waves/${demo}.mp4`, request.headers.get("range")).catch(() => null);
+    if (!local) return new Response("Not found", { status: 404 });
+    return local;
+  }
   const headers = new Headers(served.headers);
   headers.set("X-Robots-Tag", "noindex");
   headers.delete("Content-Disposition");

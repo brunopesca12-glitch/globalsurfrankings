@@ -4,6 +4,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { castKeyVote, createCalibrationDuel, markCalibrationPro } from "@/app/actions/calibration";
 import { auth } from "@/lib/auth";
+import { adminSignedInWithPasskey } from "@/lib/admin-passkey";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
 
@@ -22,7 +23,7 @@ export default async function CalibrationPage({
     where: { id: session.user.id },
     select: { role: true, calibrationPro: true },
   });
-  if (!me || (me.role !== "ADMIN" && !me.calibrationPro)) {
+  if (!me || (!adminSignedInWithPasskey({ user: me }) && !me.calibrationPro)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">Desk and pros</h1>

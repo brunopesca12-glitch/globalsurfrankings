@@ -25,15 +25,14 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Accounts</h2>
         <p>
-          One person, one account. You give a nickname, email, password, and date of birth. The nickname is the name
+          One person, one account. You sign in only with Google, Apple, or a passkey. There is no platform password.
+          On first access you give your date of birth and your spot in a second step. The nickname is the name
           on the boards. A pseudonym is allowed for everyone. We do not ask for a legal name. We do not ask for an
-          identity document to create an account or to enter a wave. You are responsible for keeping the password
-          confidential. From age 18 you may also save a country, city, club, short note, and hashtags.
+          identity document to create an account or to enter a wave. You may also save a country, city, club, short note, and hashtags.
         </p>
         <p>
-          {adultsOnly ? null : "You must be 13 or older. If you are under 13, you cannot create an account. "}
-          We store the date of birth to check your age and to set your division (Open, Masters 40+, 50+, 60+, sub-18 or sub-15, men&apos;s and women&apos;s, by your age on the date of the wave). You cannot change that date. A mistake can
-          be corrected. We do not publish the date.
+          A minor, including under 13, creates an account as an adult does. We store the date of birth, encrypted, to set your division (Open, Masters 40+, 50+, 60+, sub-18 or sub-15, men&apos;s and women&apos;s, by your age on the date of the wave). You cannot change that date. A mistake can
+          be corrected. We do not publish the date. Only the division is public.
         </p>
         <p>
           Big Wave Paddle-In is paddle-in only, with no tow-in, and is judged on size and commitment. It is
@@ -42,29 +41,17 @@ export default function TermsPage() {
         {adultsOnly ? null : (
           <>
             <p>
-              If you are 13 to 17, you give a parent or guardian&apos;s email. It has to be different from
-              yours. We email that guardian one link to accept these terms for you, and one link to delete the account.
-              The accept link expires in 7 days and works once. Until they accept, you can sign in and see a waiting page.
-              You cannot enter a wave, you have no public profile, and you are not on a board. We do not keep edition,
-              country, or city until they accept. The box you tick at signup is an acknowledgement that the guardian
-              will accept these terms. It is not your acceptance. We store the time of that acknowledgement. We do not
-              store a terms acceptance or a terms version on your account at signup.
+              If you are 13 to 17, the account may give a parent or guardian&apos;s email, and that email is stored.
+              The account works at once, as an adult account does.
             </p>
             <p>
-              After they accept, and while you are under 18, your waves can be judged and your nickname can appear on a
-              board. There is no public video and no public profile. Those pages ask search engines not to index them.
-              You cannot follow or be followed, and your judging name stays hidden. On your 18th
-              birthday the age limits can end only after you opt in yourself. Nothing from the minor years is published
-              on its own. The guardian&apos;s deletion link uses the same
-              deletion as any other account. The guardian accepts these terms. That acceptance is stored on the
-              guardian&apos;s consent record — the time, the network address, the browser, the guardian&apos;s email,
-              the guardian&apos;s name, the relationship, and the terms version — even if the account is later deleted.
-              We do not copy that acceptance onto your account.
+              The profile and the video of a minor are public as they are for an adult, and a minor follows and is followed as an adult is.
+              In a published judgment, a judge under 18 appears only by code, never by name.
             </p>
             <p>
-              Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other
-              surfers&apos; waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens,
-              including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.
+              Judging is part of taking part. An account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other
+              surfers&apos; waves with no filter by age, so a judge under 18 may see waves by adults and by other minors,
+              including Big Wave Paddle-In.
             </p>
           </>
         )}
@@ -90,11 +77,7 @@ export default function TermsPage() {
           When you upload, you confirm: you are the surfer riding the wave, you hold the rights to the footage, and the wave was ridden during the current season. Authorship stays with the surfer. If you are 18 or older,
           those ticks grant GSR a non-exclusive license to display, rank, and promote the wave, and we store the time
           and the version of that license on the entry. Your acceptance of these terms is recorded at signup and again
-          at each entry, on your account and on the entry. If you are 13 to 17, you do not accept these terms and you
-          do not grant that license. Your guardian accepted the terms and granted a license limited to judging and
-          ranking, with no public display or promotion. The boxes you tick at entry only declare the facts. We store
-          the time of those acknowledgements on the entry. The license fields stay empty. We do not store a terms
-          acceptance or a terms version on your account.
+          at each entry, on your account and on the entry. A minor accepts these terms and grants the same license as an adult.
         </p>
       </section>
 

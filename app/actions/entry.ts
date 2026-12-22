@@ -8,6 +8,8 @@ import { del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { clientIpFromHeaders, takeRateLimit } from "@/lib/rate-limit";
 import { themeBySlug } from "@/lib/catalogue";
 import { FILE_ONLY_MESSAGE } from "@/lib/file-only";
 import { MISSING_METADATA_NOTE, decideFootage, outsideSeasonMessage, parseFootageProbe } from "@/lib/footage";
@@ -23,14 +25,13 @@ import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { entryFactStamp, entryLegalStamp, termsCoverEntry } from "@/lib/legal";
 import { confirmationRecord, declarationText, entryConfirmationDecision } from "@/lib/entry-confirmations";
-import { MINOR_ORIGINAL_RETENTION_DAYS, originalRetentionDays, retainUntil } from "@/lib/retention";
+import { originalRetainUntil } from "@/lib/season-audit";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { deleteBlobTargets, storePrivateVideo } from "@/lib/blob-object";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
-import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
 import { loadKnownWaves } from "@/lib/known-waves";
@@ -185,6 +186,16 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const locale = formLocale(formData);
   const session = await auth();
   if (!session?.user) return stop(say(locale, "Sign in to enter a wave.", "Entre para inscrever uma onda."));
+  try {
+    const headerList = await headers();
+    const ipLimit = await takeRateLimit("upload", clientIpFromHeaders(headerList));
+    const accountLimit = await takeRateLimit("upload", session.user.id);
+    if (!ipLimit.ok || !accountLimit.ok) {
+      return stop(say(locale, "Too many uploads. Try again later.", "Envios demais. Tente de novo mais tarde."));
+    }
+  } catch {
+    // Unit tests call the action outside a request. A missing header store does not block the upload.
+  }
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -193,15 +204,6 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (account && isUserCurrentlyBanned(account)) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
   if (account?.suspendedAt) {
     return stop(say(locale, "This account is suspended while a report is reviewed.", "Esta conta está suspensa enquanto uma denúncia é analisada."));
-  }
-  if (account?.accountStatus === "PENDING_GUARDIAN") {
-    return stop(
-      say(
-        locale,
-        PENDING_UPLOAD_MESSAGE,
-        "Seu responsável ainda não aceitou. Você pode entrar, e não pode inscrever uma onda até o aceite.",
-      ),
-    );
   }
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
@@ -221,15 +223,6 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   );
   const ageGate = accountAgeGate({ birthIso: athlete.birthDate.toISOString().slice(0, 10), todayIso: day });
   if (!ageGate.ok) return stop(ageGate.error);
-  if (!access.publicProfile && formData.get("clearPicture") !== "on") {
-    return stop(
-      say(
-        locale,
-        "Confirm the video shows no coordinates, address, school, or names.",
-        "Confirme que o vídeo não mostra coordenadas, endereço, escola nem nomes.",
-      ),
-    );
-  }
   const bigWave = bigWaveDecision({
     birthIso: athlete.birthDate.toISOString().slice(0, 10),
     onIso: day,
@@ -257,20 +250,13 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const theme = season.themes.find((item) => item.slug === String(formData.get("theme") ?? ""));
   const catalogue = theme ? themeBySlug(theme.slug) : undefined;
   if (!theme || !catalogue) return stop(say(locale, "Choose an event from the season.", "Escolha um evento da temporada."));
-  const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
+  const minorEntrant = false;
   const confirmed = entryConfirmationDecision({
     declaration: formData.get("declaration"),
     locale,
   });
   if (!confirmed.ok) return stop(confirmed.message);
-  if (minorEntrant) {
-    const consent = await prisma.guardianConsent.findFirst({
-      where: { userId: session.user.id, revokedAt: null },
-      orderBy: { acceptedAt: "desc" },
-      select: { licenseVersion: true },
-    });
-    if (!guardianLicenseCoversEntry(consent?.licenseVersion)) return stop(copy(locale).licenseReaccept);
-  } else if (!termsCoverEntry(account?.termsVersion)) {
+  if (!termsCoverEntry(account?.termsVersion)) {
     return stop(copy(locale).termsReaccept);
   }
   const legal = entryLegalStamp(minorEntrant, now);
@@ -279,7 +265,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const spotRead = readSpot(formData.get("spot"));
   if (!spotRead.ok) return stop(spotCopy(locale).missing);
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
-  const spot = access.publicProfile ? spotRead.spot : "";
+  const spot = spotRead.spot;
   const spotTag = spot ? spotTagFromPlace(spot) : null;
   // Items 9, 9b, 9c (PACOTE_DEV_PENDENTE.md lines 453, 454, 463): the athlete chooses the division;
   // age is the age on the wave date, read here as the submission day in São Paulo. No choice = induced division.
@@ -428,7 +414,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     await discardBlob(intake.blobUrl);
     return { error: say(locale, "That upload link is not valid. Try the file again.", "Esse link de envio não é válido. Tente o arquivo de novo.") };
   }
-  const keepUntil = retainUntil(new Date(), access.publicProfile ? originalRetentionDays() : MINOR_ORIGINAL_RETENTION_DAYS);
+  const keepUntil = originalRetainUntil(new Date());
 
   if (intake.readable) {
     const known = await loadKnownWaves();

@@ -16,6 +16,7 @@ async function requireKeyMaker() {
     select: { id: true, role: true, calibrationPro: true },
   });
   if (!user || (user.role !== "ADMIN" && !user.calibrationPro)) return null;
+  if (user.role === "ADMIN" && session.user.amr !== "passkey") return null;
   return user;
 }
 
@@ -67,7 +68,7 @@ export async function castKeyVote(formData: FormData) {
 
 export async function markCalibrationPro(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
+  if (!session?.user || session.user.role !== "ADMIN" || session.user.amr !== "passkey") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const on = formData.get("on") === "yes";
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });

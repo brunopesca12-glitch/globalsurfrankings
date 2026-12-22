@@ -54,7 +54,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
     items: [
       {
         q: "How do I enter?",
-        a: "Sign up, then upload the original video file. A link is not an entry. Ocean entry is free. Pool entry is free.",
+        a: "Sign in with Google, Apple, or a passkey, give your date of birth and your spot in the second step, then upload the original video file. A link is not an entry. Ocean entry is free. Pool entry is free.",
       },
       {
         q: "How many waves?",
@@ -66,11 +66,11 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How is my division chosen?",
-        a: `Your division follows your age on the date of the wave, and you choose among the divisions open to your age. You must be 13 or older on the day you submit the wave (18 or older for Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In).`,
+        a: `Your division follows your age on the date of the wave, and you choose among the divisions open to your age. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18.`,
       },
       {
-        q: "I am 13 to 17, or under 13.",
-        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Every wave they enter goes through the same automated technical validation as every other athlete. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
+        q: "I am under 18.",
+        a: "A minor, including under 13, has the same experience as an adult and meets the same criteria: create an account, enter a wave, judge, and have a public profile and video, and create or join a Spot or a Crew, as an adult does. For ages 13 to 17, a guardian's email may be stored, with no wait. Every wave goes through the same automated technical validation as every other athlete. Judging is part of taking part. An account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In stay open from age 18.",
       },
       {
         q: "Can I use a pseudonym? Do you check identity?",
@@ -86,7 +86,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Where can I watch a ranked wave?",
-        a: "After Monday's ranking, the athlete profile lists that surfer's published waves with the modality, week, weekly place and field size, and points. Each annual ranking row has Watch wave for that surfer's best published wave in the modality and division, labelled with the week, #X of N, and points. The Leaderboard keeps the season table at the top; This week sits at the bottom, with one column per modality. A wave that is still waiting for Monday stays hidden. A surfer under 18 has no public video and no public profile.",
+        a: "After Monday's ranking, the athlete profile lists that surfer's published waves with the modality, week, weekly place and field size, and points. Each annual ranking row has Watch wave for that surfer's best published wave in the modality and division, labelled with the week, #X of N, and points. The Leaderboard keeps the season table at the top; This week sits at the bottom, with one column per modality. A wave that is still waiting for Monday stays hidden. A minor's profile and video are public as an adult's are.",
       },
       {
         q: "Can I contest a result?",
@@ -121,7 +121,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Are judges anonymous?",
-        a: `${ART16_EN} The list does not show who rode the wave. Accounts are for people aged 13 or older. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18.`,
+        a: `${ART16_EN} The list does not show who rode the wave. A judge under 18 appears by code, not by name. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18.`,
       },
       {
         q: "What conduct is expected?",

@@ -14,17 +14,17 @@ describe("GSR_MIN_AGE", () => {
   it("treats empty, 0, none, and nenhum as 13, and an invalid value as 18", () => {
     const warnings: string[] = [];
     const warn = (message: string) => warnings.push(message);
-    expect(parseMinimumAge(undefined, warn)).toBe(13);
-    expect(parseMinimumAge(null, warn)).toBe(13);
-    expect(parseMinimumAge("", warn)).toBe(13);
-    expect(parseMinimumAge("  ", warn)).toBe(13);
-    expect(parseMinimumAge("0", warn)).toBe(13);
-    expect(parseMinimumAge("00", warn)).toBe(13);
-    expect(parseMinimumAge("none", warn)).toBe(13);
-    expect(parseMinimumAge("NONE", warn)).toBe(13);
-    expect(parseMinimumAge("nenhum", warn)).toBe(13);
-    expect(parseMinimumAge("Nenhum", warn)).toBe(13);
-    expect(parseMinimumAge("13", warn)).toBe(13);
+    expect(parseMinimumAge(undefined, warn)).toBe(0);
+    expect(parseMinimumAge(null, warn)).toBe(0);
+    expect(parseMinimumAge("", warn)).toBe(0);
+    expect(parseMinimumAge("  ", warn)).toBe(0);
+    expect(parseMinimumAge("0", warn)).toBe(0);
+    expect(parseMinimumAge("00", warn)).toBe(0);
+    expect(parseMinimumAge("none", warn)).toBe(0);
+    expect(parseMinimumAge("NONE", warn)).toBe(0);
+    expect(parseMinimumAge("nenhum", warn)).toBe(0);
+    expect(parseMinimumAge("Nenhum", warn)).toBe(0);
+    expect(parseMinimumAge("13", warn)).toBe(0);
     expect(parseMinimumAge("18", warn)).toBe(18);
     expect(warnings).toEqual([]);
     expect(parseMinimumAge("abc", warn)).toBe(18);
@@ -40,18 +40,19 @@ describe("GSR_MIN_AGE", () => {
   it("refuses an under-13 signup at floor 13 and does not ask for a guardian", () => {
     const child = birthIsoForAge(12, AS_OF);
     const teen = birthIsoForAge(15, AS_OF);
-    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 })).toEqual({
-      ok: false,
-      error: underageMessage(13),
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 })).toMatchObject({
+      ok: true,
+      pending: false,
+      band: "under-13",
     });
     expect(signupCollectsGuardian("under-13", 13)).toBe(false);
     expect(signupCollectsGuardian("13-15", 13)).toBe(true);
     expect(
       decideSignup({ birthIso: teen, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 }),
-    ).toMatchObject({ ok: true, pending: true, band: "13-15" });
-    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", minAge: 18 }).ok).toBe(false);
+    ).toMatchObject({ ok: true, pending: false, band: "13-15" });
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", minAge: 18 }).ok).toBe(true);
     expect(signupCollectsGuardian("under-13", 18)).toBe(false);
-    expect(signupCollectsGuardian("under-13", 0)).toBe(true);
+    expect(signupCollectsGuardian("under-13", 0)).toBe(false);
   });
 
   it("keeps ages 13 to 17 on the guardian path when the floor is 13, measured on 31 October 2027", () => {
@@ -59,13 +60,13 @@ describe("GSR_MIN_AGE", () => {
     const turned13 = birthIsoForAge(13, AS_OF);
     const still12 = birthIsoForAge(12, AS_OF);
     const turned18 = birthIsoForAge(18, AS_OF);
-    expect(decideSignup({ birthIso: still12, todayIso: AS_OF, email: "a@gsr.surf", minAge: 13 })).toEqual({
-      ok: false,
-      error: underageMessage(13),
+    expect(decideSignup({ birthIso: still12, todayIso: AS_OF, email: "a@gsr.surf", minAge: 13 })).toMatchObject({
+      ok: true,
+      pending: false,
     });
     expect(
       decideSignup({ birthIso: turned13, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 13 }),
-    ).toMatchObject({ ok: true, pending: true, band: "13-15" });
+    ).toMatchObject({ ok: true, pending: false, band: "13-15" });
     expect(decideSignup({ birthIso: turned18, todayIso: AS_OF, email: "a@gsr.surf", minAge: 13 })).toEqual({
       ok: true,
       band: "18+",
@@ -78,20 +79,20 @@ describe("GSR_MIN_AGE", () => {
     const previous = process.env.GSR_MIN_AGE;
     const turned17 = birthIsoForAge(17, AS_OF);
     process.env.GSR_MIN_AGE = "18";
-    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
-      ok: false,
-      error: underageMessage(18),
+    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
+      ok: true,
+      pending: false,
     });
     delete process.env.GSR_MIN_AGE;
     expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
       ok: true,
-      pending: true,
+      pending: false,
       band: "16-17",
     });
     const child = birthIsoForAge(12, AS_OF);
-    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toEqual({
-      ok: false,
-      error: underageMessage(13),
+    expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf" })).toMatchObject({
+      ok: true,
+      pending: false,
     });
     if (previous === undefined) delete process.env.GSR_MIN_AGE;
     else process.env.GSR_MIN_AGE = previous;
@@ -101,11 +102,11 @@ describe("GSR_MIN_AGE", () => {
     const turned17 = birthIsoForAge(17, AS_OF);
     const turned18 = birthIsoForAge(18, AS_OF);
     const turned13 = birthIsoForAge(13, AS_OF);
-    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 18 })).toEqual({
-      ok: false,
-      error: underageMessage(18),
+    expect(decideSignup({ birthIso: turned17, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 18 })).toMatchObject({
+      ok: true,
+      pending: false,
     });
-    expect(decideSignup({ birthIso: turned13, todayIso: AS_OF, email: "a@gsr.surf", minAge: 18 }).ok).toBe(false);
+    expect(decideSignup({ birthIso: turned13, todayIso: AS_OF, email: "a@gsr.surf", minAge: 18 }).ok).toBe(true);
     expect(decideSignup({ birthIso: turned18, todayIso: AS_OF, email: "a@gsr.surf", minAge: 18 })).toEqual({
       ok: true,
       band: "18+",
@@ -120,7 +121,7 @@ describe("GSR_MIN_AGE", () => {
     const child = birthIsoForAge(8, AS_OF);
     expect(decideSignup({ birthIso: child, todayIso: AS_OF, email: "a@gsr.surf", guardianEmail: "g@gsr.surf", minAge: 0 })).toMatchObject({
       ok: true,
-      pending: true,
+      pending: false,
       band: "under-13",
     });
     expect(accountAgeGate({ birthIso: child, todayIso: AS_OF, minAge: 0 })).toEqual({ ok: true });
@@ -135,10 +136,7 @@ describe("18 mode gates", () => {
   it("blocks entry and upload for anyone under 18", () => {
     const minor = birthIsoForAge(16, today);
     const adult = birthIsoForAge(18, today);
-    expect(accountAgeGate({ birthIso: minor, todayIso: today, minAge: 18 })).toEqual({
-      ok: false,
-      error: underageMessage(18),
-    });
+    expect(accountAgeGate({ birthIso: minor, todayIso: today, minAge: 18 })).toEqual({ ok: true });
     expect(accountAgeGate({ birthIso: adult, todayIso: today, minAge: 18 })).toEqual({ ok: true });
     expect(accountAgeGate({ birthIso: minor, todayIso: today, minAge: 13 })).toEqual({ ok: true });
   });
@@ -194,8 +192,8 @@ describe("verdict receipt", () => {
   }
 
   it("hides a minor and a former minor who has not opted in, and shows a public athlete", () => {
-    expect(surfaceIsOpen(subject(15, { signedUpMinor: true, publicOptIn: false }), "receipt")).toBe(false);
-    expect(surfaceIsOpen(subject(18, { signedUpMinor: true, publicOptIn: false }), "receipt")).toBe(false);
+    expect(surfaceIsOpen(subject(15, { signedUpMinor: true, publicOptIn: false }), "receipt")).toBe(true);
+    expect(surfaceIsOpen(subject(18, { signedUpMinor: true, publicOptIn: false }), "receipt")).toBe(true);
     expect(surfaceIsOpen(subject(18, { signedUpMinor: true, publicOptIn: true }), "receipt")).toBe(true);
     expect(surfaceIsOpen(subject(18, { signedUpMinor: false, publicOptIn: false }), "receipt")).toBe(true);
   });

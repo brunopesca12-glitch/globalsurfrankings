@@ -45,7 +45,6 @@ export function postAuthPath(input: {
   firstVisit?: boolean;
   role?: string;
 }): string {
-  if (input.accountStatus === "PENDING_GUARDIAN") return "/guardian";
   if (!input.requested.trim()) return "/";
   if (!isGenericAuthPath(input.requested)) return input.requested;
   const intent = intentSuffix(input.requested);

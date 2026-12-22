@@ -82,7 +82,8 @@ enum ReviewPriority {
 model User {
   id               String    @id @default(cuid())
   email            String    @unique
-  passwordHash     String
+  /// Always empty. The platform keeps no password. The column stays so a rollback can read old rows.
+  passwordHash     String    @default("")
   name             String
   role             UserRole  @default(ATHLETE)
   createdAt        DateTime  @default(now())
@@ -100,8 +101,10 @@ model User {
   minorAcknowledgedAt DateTime?
   /// PENDING_GUARDIAN until a parent accepts. Existing rows stay ACTIVE.
   accountStatus    AccountStatus @default(ACTIVE)
-  /// Signup date of birth. The athlete cannot change it. The desk can.
+  /// Legacy plaintext date. New writes leave this empty. The encrypted value is birthDateEnc.
   birthDate        DateTime?     @db.Date
+  /// AES-256-GCM date of birth. Never displayed. Only the division is public.
+  birthDateEnc     String?
   /// True when this account was opened under 18, or a desk correction put it there.
   signedUpMinor    Boolean       @default(false)
   /// After 18, a former minor stays private until they opt in.
@@ -120,7 +123,6 @@ model User {
   seats            CollegeSeat[]
   ballots          Ballot[]
   publicationFlags PublicationFlag[]
-  passwordResets   PasswordResetToken[]
   follows          Follow[]
   shakas           Shaka[]
   calibrationVotes CalibrationVote[]
@@ -136,6 +138,9 @@ model User {
   minorVideoAccess JudgeMinorVideoAccess[]
   ballotVersions   BallotVersion[]
   judgePasses      JudgePass[]
+  identities       AuthIdentity[]
+  passkeys         PasskeyCredential[]
+  passkeyTickets   PasskeyLoginTicket[]
 }
 
 model Athlete {
@@ -150,7 +155,11 @@ model Athlete {
   /// Set only when a real verification check is recorded. The tier alone does not show a badge.
   verifiedAt         DateTime?
   sex                Sex
+  /// Placeholder date. The real date of birth is birthDateEnc and is never displayed.
   birthDate          DateTime         @db.Date
+  birthDateEnc       String?
+  /// Home break named on the first-access second step. Not a Spot catalog entry.
+  homeBreak          String           @default("")
   country            String           @default("BR")
   city               String?
   club               String?
@@ -601,19 +610,6 @@ model EmailOutbox {
   lastError String    @default("")
 
   @@index([sentAt])
-}
-
-/** Single-use password reset. The raw token is emailed; only its hash is stored. */
-model PasswordResetToken {
-  id        String    @id @default(cuid())
-  userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash String    @unique
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
-
-  @@index([userId])
 }
 
 model VerdictRun {
@@ -1085,4 +1081,63 @@ model PublicLogAlert {
   detail    String
   sent      Boolean
   createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+/// Google or Apple subject linked to one GSR account. No password is stored.
+model AuthIdentity {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// WebAuthn passkey. The public key is stored; the private key never leaves the device.
+model PasskeyCredential {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String   @unique
+  publicKey    Bytes
+  counter      Int      @default(0)
+  transports   String[] @default([])
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Short-lived IP hit used only for rate limits. Deleted after 30 days. Deleting it does not end a session.
+model IpHit {
+  id        String   @id @default(cuid())
+  ip        String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([ip, action, createdAt])
+}
+
+/// Single-use ticket issued only after a passkey assertion is verified. A raw user id cannot open a session.
+model PasskeyLoginTicket {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Last published Constitution hash recorded for the public amendment log.
+model ConstitutionRevision {
+  id        String   @id @default(cuid())
+  sha256    String   @unique
+  recordedAt DateTime @default(now())
 }

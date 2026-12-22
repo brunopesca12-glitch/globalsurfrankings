@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { auth } from "@/lib/auth";
+import { adminSignedInWithPasskey } from "@/lib/admin-passkey";
 import { ACTIVE_JUDGING_DAYS, getCollegeComposition, MEMBER_LIST_CAP, type InviteRow } from "@/lib/college-composition";
 import { GenerateInvite, InviteRowActions } from "@/components/admin/InviteControls";
 
@@ -21,7 +22,7 @@ const STATE_LABEL: Record<InviteRow["state"], string> = {
 export default async function CollegesPage() {
   const session = await auth();
   if (!session?.user) return redirectToSignIn(await getLocale());
-  if (session.user.role !== "ADMIN") {
+  if (!adminSignedInWithPasskey(session)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">Admin only</h1>

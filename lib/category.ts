@@ -12,7 +12,8 @@ export const CATEGORY_CODES = ["OPEN", "MASTERS_40", "MASTERS_50", "MASTERS_60",
 export type CategoryCode = (typeof CATEGORY_CODES)[number];
 
 /** Account floor (Constitution Art. 7 §1). Sub-15 covers 13-14 and sub-18 covers 13-17 (line 463). */
-export const ACCOUNT_FLOOR_AGE = 13;
+/** No account floor. Sub-15 is for athletes under 15, including under 13. */
+export const ACCOUNT_FLOOR_AGE = 0;
 
 /**
  * Labels for every code the database enum holds. JUNIOR is retired; it stays in the enum

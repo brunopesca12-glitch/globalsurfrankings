@@ -5,11 +5,11 @@ const DECLARATION_FACTS_EN =
 const DECLARATION_FACTS_PT =
   "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente.";
 
-/** An adult accepts the Terms. A minor has read them; the guardian accepts. */
+/** Every entrant, including a minor, accepts the Terms. */
 export const DECLARATION_TERMS_EN = "I accept the Terms and Rules.";
-export const DECLARATION_TERMS_MINOR_EN = "I have read the Terms and Rules.";
+export const DECLARATION_TERMS_MINOR_EN = DECLARATION_TERMS_EN;
 export const DECLARATION_TERMS_PT = "Aceito os Termos e as Regras.";
-export const DECLARATION_TERMS_MINOR_PT = "Li os Termos e Regras.";
+export const DECLARATION_TERMS_MINOR_PT = DECLARATION_TERMS_PT;
 
 /** Constitution Art. 8, plus the Terms sentence. One box, one sentence. */
 export const DECLARATION_EN = `${DECLARATION_FACTS_EN} ${DECLARATION_TERMS_EN}`;
@@ -34,13 +34,13 @@ export function seasonBanReminder(locale: "en" | "pt"): string {
 }
 
 export function declarationText(locale: "en" | "pt", minor = false): string {
-  if (minor) return locale === "pt" ? DECLARATION_MINOR_PT : DECLARATION_MINOR_EN;
+  void minor;
   return locale === "pt" ? DECLARATION_PT : DECLARATION_EN;
 }
 
 /**
  * The line that was shown. One sentence covers all four stored confirmations.
- * A minor's closing sentence says they have read the Terms. An adult accepts them.
+ * Every entrant accepts the Terms, including a minor.
  */
 export function confirmationLabel(input: {
   n: 1 | 2 | 3 | 4;

@@ -6,14 +6,14 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { addOneYear } from "@/lib/ban";
 import { auth } from "@/lib/auth";
+import { requireAdminPasskey } from "@/lib/admin-session";
 import { prisma } from "@/lib/db";
 import { voidPlacedEntry } from "@/lib/fraud-void";
 import { appendEvent } from "@/lib/public-log/append";
 
 async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") return null;
-  return session.user;
+  const session = await requireAdminPasskey();
+  return session?.user ?? null;
 }
 
 export async function submitDefense(_prev: { error: string | null; sent: boolean }, formData: FormData) {

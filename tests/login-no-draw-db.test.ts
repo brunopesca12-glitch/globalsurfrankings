@@ -186,22 +186,23 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
   it("a wrong password creates 0 ballots", async () => {
     const { login } = await import("@/app/actions/auth");
     const result = await login({ error: null }, loginForm(email, "wrong-password"));
-    expect(result).toEqual({ error: "Invalid email or password." });
+    expect(result).toEqual({ error: "Sign in with Google, Apple, or a passkey. There is no platform password." });
     expect(await ballotCount()).toBe(0);
   });
 
   it("callbackUrl=/enter and /pt/enter land on /enter with 0 ballots, even with waves open", async () => {
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email, PASSWORD, "/enter")))).resolves.toBe("/enter");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email, PASSWORD, "/pt/enter")))).resolves.toBe("/pt/enter");
-    req.headers = new Headers({ "next-url": "/pt/sign-in" });
-    await expect(redirectOf(() => login({ error: null }, loginForm(email, PASSWORD, "/enter")))).resolves.toBe("/pt/enter");
+    await expect(login({ error: null }, loginForm(email, PASSWORD, "/enter"))).resolves.toEqual({
+      error: "Sign in with Google, Apple, or a passkey. There is no platform password.",
+    });
     expect(await ballotCount()).toBe(0);
   });
 
   it("no callback lands on Home, and the login itself creates 0 ballots", async () => {
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/");
+    await expect(login({ error: null }, loginForm(email))).resolves.toEqual({
+      error: "Sign in with Google, Apple, or a passkey. There is no platform password.",
+    });
     expect(await ballotCount()).toBe(0);
     // The draw stays on the judging screens: it still draws 8 there.
     const { ensureWeeklyQueue } = await import("@/lib/judge-queue");
@@ -213,7 +214,9 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
   it("an onboarded judge with an eligible wave lands on /judge/ballot, with 0 ballots", async () => {
     await prisma!.user.update({ where: { id: judgeId }, data: { judgeOnboardedAt: new Date(NOW) } });
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/");
+    await expect(login({ error: null }, loginForm(email))).resolves.toEqual({
+      error: "Sign in with Google, Apple, or a passkey. There is no platform password.",
+    });
     expect(await ballotCount()).toBe(0);
   });
 
@@ -231,7 +234,9 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     data.set("terms", "on");
     data.set("ties", "on");
     req.headers = new Headers({ "next-url": "/sign-up" });
-    await expect(redirectOf(() => register({ error: null }, data))).resolves.toBe("/my-waves?welcome=1");
+    await expect(register({ error: null }, data)).resolves.toMatchObject({
+      error: "Sign in with Google, Apple, or a passkey. There is no platform password.",
+    });
     expect(await ballotCount()).toBe(0);
   });
 
@@ -240,9 +245,9 @@ describe.skipIf(!local)("login and sign-up never draw ballots", () => {
     const own = await wave((await prisma!.athlete.findFirst({ where: { slug: `${prefix}-judge` } }))!.id);
     expect(own.id).toBeTruthy();
     const { login } = await import("@/app/actions/auth");
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/");
-    req.headers = new Headers({ "next-url": "/pt/sign-in" });
-    await expect(redirectOf(() => login({ error: null }, loginForm(email)))).resolves.toBe("/pt");
+    await expect(login({ error: null }, loginForm(email))).resolves.toEqual({
+      error: "Sign in with Google, Apple, or a passkey. There is no platform password.",
+    });
     expect(await ballotCount()).toBe(0);
   });
 

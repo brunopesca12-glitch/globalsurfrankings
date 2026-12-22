@@ -62,22 +62,19 @@ const PUBLIC: Omit<AccountAccess, "band"> = {
 
 /**
  * Band-level check. Pages and routes use `athleteAccess`, which requires the whole record.
- * A pending guardian decision stays closed. Turning 18 does not publish a former minor.
+ * Every minor, including under 13, has the same public experience as an adult.
+ * A judge under 18 still appears only by code in the published judgment (`publicJudgeLabel`).
  */
 export function accountAccess(input: {
   birthIso: string;
   todayIso: string;
   status: AccountState;
-  /** Opened while under 18. Stays private after the 18th birthday until they opt in. */
   signedUpMinor: boolean;
   publicOptIn: boolean;
 }): AccountAccess {
   const band = ageBand(input.birthIso, input.todayIso);
-  if (input.status === "PENDING_GUARDIAN") return { ...PENDING, band };
-  if (band === "18+" && input.signedUpMinor && !input.publicOptIn) return { ...RANKED_PRIVATE, band, upload: true };
-  if (band === "18+") return { ...PUBLIC, band };
-  if (band === "13-15" || band === "16-17") return { ...RANKED_PRIVATE, band };
-  return { ...RANKED_PRIVATE, band, upload: false, onBoard: false };
+  if (input.status === "PENDING_GUARDIAN") return { ...PUBLIC, band, upload: true };
+  return { ...PUBLIC, band };
 }
 
 export function isoDate(date: Date): string {
@@ -98,7 +95,6 @@ export function athleteAccess(subject: VisibilitySubject, today = new Date()): A
     if (subject.accountStatus === "PENDING_GUARDIAN") {
       return accountAccess({ birthIso: "invalid", todayIso, status: subject.accountStatus, signedUpMinor: true, publicOptIn: false });
     }
-    if (subject.signedUpMinor && !subject.publicOptIn) return { ...RANKED_PRIVATE, band: "18+", upload: true };
     return { ...PUBLIC, band: "18+" };
   }
   return accountAccess({

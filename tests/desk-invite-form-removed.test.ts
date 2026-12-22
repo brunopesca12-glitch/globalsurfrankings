@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 // Kai 09/12: the invite form on /admin/judge put the token in the redirect URL and on the page.
 // Invites now live only on /admin/colleges, which returns the link only to the admin who clicked.
-vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { id: "admin-1", role: "ADMIN" } }) }));
+vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { id: "admin-1", role: "ADMIN", amr: "passkey" } }) }));
 vi.mock("@/lib/locale", () => ({ getLocale: async () => "en" }));
 vi.mock("@/lib/sign-in-redirect", () => ({ redirectToSignIn: async () => undefined }));
 vi.mock("@/lib/desk", () => ({ getDeskOverview: async () => ({ people: [], waiting: 0, runs: [] }) }));

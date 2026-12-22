@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { auth } from "@/lib/auth";
+import { requireAdminPasskey } from "@/lib/admin-session";
 import { deleteBlobTargets } from "@/lib/blob-object";
 import { prisma } from "@/lib/db";
 import { footageBlobTargets } from "@/lib/erasure";
@@ -27,9 +28,8 @@ async function requireUser() {
 }
 
 async function requireAdmin() {
-  const user = await requireUser();
-  if (!user || user.role !== "ADMIN") return null;
-  return user;
+  const session = await requireAdminPasskey();
+  return session?.user ?? null;
 }
 
 export async function flagPublished(_prev: FlagState, formData: FormData): Promise<FlagState> {

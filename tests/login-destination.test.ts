@@ -98,7 +98,7 @@ describe("after login or sign-up, land on judging when a wave is waiting", () =>
         requested: "/judge",
         hasEligibleWave: true,
       }),
-    ).toBe("/guardian");
+    ).toBe("/judge");
     expect(postAuthPath({ ...base, requested: "/ranking", hasEligibleWave: true })).toBe(
       "/ranking",
     );
@@ -143,7 +143,7 @@ describe("header counter filter", () => {
             OR: [{ isoYear: { lt: week.isoYear } }, { isoYear: week.isoYear, isoWeek: { lt: week.isoWeek } }],
           },
         ],
-        NOT: { athlete: { user: { guardianConsents: { none: { revokedAt: null } } } } },
+        reviewStatus: "CLEAR",
       },
     });
   });

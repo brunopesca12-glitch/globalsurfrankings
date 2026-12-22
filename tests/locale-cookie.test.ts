@@ -91,10 +91,11 @@ describe("sign-in locale", () => {
     expect(signInHref({ pathname: "/enter", acceptLanguage: "en-US,en;q=0.9,pt;q=0.8" })).toBe("/sign-in");
     expect(signInHref({ pathname: "/enter", cookie: "en", acceptLanguage: "pt-BR" })).toBe("/sign-in");
     expect(signInHref({ pathname: "/enter", cookie: "en", referer: "https://gsr.surf/pt" })).toBe("/sign-in");
-    expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("rememberAuthLocale");
+    expect(readFileSync("app/sign-in/page.tsx", "utf8")).toContain("getLocale");
     expect(readFileSync("app/actions/guardian.ts", "utf8")).not.toContain('formData.get("locale")');
-    expect(readFileSync("app/guardian/manage/page.tsx", "utf8")).toContain("guardianDeleteConfirm");
-    expect(readFileSync("app/guardian/accept/page.tsx", "utf8")).not.toContain('name="locale"');
+    expect(readFileSync("app/guardian/manage/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/guardian/accept/page.tsx", "utf8")).toContain("notFound()");
+    expect(readFileSync("app/guardian/delete/page.tsx", "utf8")).toContain("notFound()");
   });
 });
 

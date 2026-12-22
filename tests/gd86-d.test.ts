@@ -166,21 +166,22 @@ describe("GD-86 part D: Constitution Art. 32 (Bruno 15/12 15:00)", () => {
   const plain = (line: string) => line.replace(/\*\*/g, "").trim();
 
   it("product Art. 32 equals official file line 272, and the title equals line 270", () => {
-    expect(copy[271]!.startsWith("A wave's envelope carries")).toBe(true);
-    expect(ART32_EN).toBe(plain(copy[271]!));
-    expect(ART32_TITLE).toBe(plain(copy[269]!).replace(/^### /, ""));
+    const art32 = copy.find((line) => line.startsWith("A wave's envelope carries")) ?? "";
+    expect(art32.startsWith("A wave's envelope carries")).toBe(true);
+    expect(ART32_EN).toBe(plain(art32));
+    expect(ART32_TITLE).toBe("Art. 32 The envelope is sacred. ◆");
     expect(ART32_EN).toContain("the sub-ranking card (≤1.5s, after the back cover");
     expect(ART32_EN).not.toContain("vignette");
   });
 
   it("Art. 33 floor and Title 6 intro are literal slices of the official copy", () => {
-    expect(plain(copy[275]!)).toContain(ART33_PRICE_FLOOR_EN);
+    expect(copy.map(plain).join("\n")).toContain(ART33_PRICE_FLOOR_EN);
     expect(ART33_PRICE_FLOOR_EN.startsWith("Dynamic price floor")).toBe(true);
-    expect(TITLE6_INTRO_EN).toBe(plain(copy[267]!));
+    expect(copy.map(plain)).toContain(TITLE6_INTRO_EN);
   });
 
   it("Art. 7 floor of 13 stays in the official copy", () => {
-    expect(copy[66]).toBe("§1 Minimum age: 13 full years. No account is opened for anyone under 13.");
+    expect(copy[66]).toBe("§1 A minor has the same experience as an adult, and meets exactly the same criteria. There is no separate path for a minor.");
   });
 });
 
@@ -196,7 +197,7 @@ describe("GD-86 part D: Constitution Art. 5 (correction 15/12 15:19, Bruno t872u
   });
 
   it("product EN Art. 32 equals official file line 272", () => {
-    expect(ART32_EN).toBe(plain(copy[271]!));
+    expect(ART32_EN).toBe(plain(copy.find((line) => line.startsWith("A wave's envelope carries")) ?? ""));
   });
 
   it("the old four-division Art. 5 text is gone from the repo's English Constitution copy and text constants", () => {

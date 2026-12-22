@@ -2,7 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth";
+import { requireAdminPasskey } from "@/lib/admin-session";
 import { prisma } from "@/lib/db";
 import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 
@@ -16,8 +16,7 @@ export type InviteActionResult =
   | { ok: false; error: "forbidden" | "invalid" | "not_found" | "not_open" };
 
 async function isAdmin(): Promise<boolean> {
-  const session = await auth();
-  return session?.user?.role === "ADMIN";
+  return Boolean(await requireAdminPasskey());
 }
 
 export async function generateCollegeInvite(college: string, emailInput?: string): Promise<InviteActionResult> {

@@ -3,7 +3,8 @@ import { PrismaClient } from "@prisma/client";
 import { checkOpenings, replayRun, type LogRow } from "@/lib/public-log/from-log";
 import { commitmentOf } from "@/lib/public-log/ballot-events";
 import { contestKeyOf } from "@/lib/public-log/aggregation";
-import { judgePublicName } from "@/lib/public-log/judge-name";
+import { judgePublicName, minorJudgeCode } from "@/lib/public-log/judge-name";
+import { receiptHmacSecret } from "@/lib/receipt";
 import { judgeWithoutProfile, poolRideTheme, surfer } from "./public-log-fixtures";
 
 // The weekly duty (Art. 17) is operator-attested in Season 1 (Pacote nº 4 lines 32-33). Here it is fixed,
@@ -136,9 +137,13 @@ describe.skipIf(!local)("the Monday result comes out of the log (Pacote nº 4 in
     // nº 2), with salt and college tags; it matches its commitment and is the last of its chain.
     const openings = rows.filter((row) => row.type === "ballot_opening").map((row) => JSON.parse(row.content));
     const mine = openings.filter((opening) => opening.run === run.id && opening.round.contest.theme === theme.id);
-    const publicName = (user: { name: string; athlete?: { slug: string } | null }) => judgePublicName({ slug: user.athlete?.slug ?? null, name: user.name });
+    const publicName = (user: { id: string; name: string; athlete?: { slug: string } | null }) =>
+      user.athlete?.slug
+        ? judgePublicName({ slug: user.athlete.slug, name: user.name })
+        : minorJudgeCode(user.id, receiptHmacSecret());
     expect(mine.map((opening) => opening.judge).sort()).toEqual([...judges, e1.owner].map(publicName).sort());
-    expect(mine.map((opening) => opening.judge)).toContain("plain judge");
+    expect(mine.map((opening) => opening.judge)).toContain(minorJudgeCode(plain.id, receiptHmacSecret()));
+    expect(mine.map((opening) => opening.judge)).not.toContain("plain judge");
     for (const opening of mine) expect(typeof opening.judge === "string" && opening.judge.length > 0).toBe(true);
     for (const opening of mine) {
       expect(commitmentOf(opening.ballot, opening.salt)).toBe(opening.commitment);

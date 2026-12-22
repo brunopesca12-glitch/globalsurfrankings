@@ -42,20 +42,20 @@ describe("minor acknowledgement and guardian acceptance", () => {
       licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
     });
     expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
-    expect(TERMS_VERSION).toBe("2026-12-05");
+    expect(TERMS_VERSION).toBe("2026-12-22");
     expect(row.licenseText).not.toMatch(/display, rank, and promote/i);
     expect(row.licenseText.toLowerCase()).toContain("judging and ranking");
     expect(row.licenseText.toLowerCase()).toContain("does not include public display");
   });
 
   it("uses the acknowledgement on both minor signup paths", () => {
-    for (const file of ["app/actions/auth.ts", "app/actions/invite.ts"]) {
-      const source = readFileSync(file, "utf8");
-      expect(source).toContain("decision.pending ? minorAcknowledgement() : adultTermsAcceptance()");
-      expect(source).not.toContain("termsStamp(");
-    }
+    const first = readFileSync("app/actions/first-access.ts", "utf8");
+    expect(first).toContain("adultTermsAcceptance()");
+    expect(first).not.toContain("termsStamp(");
+    expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("There is no platform password.");
     const guardian = readFileSync("app/actions/guardian.ts", "utf8");
-    expect(guardian).toContain("guardianConsentFields(");
+    expect(guardian).toContain("notFound()");
+    expect(guardian).not.toContain("guardianConsent.create");
     expect(guardian).not.toContain("termsAcceptedAt:");
   });
 
@@ -86,8 +86,8 @@ describe("minor acknowledgement and guardian acceptance", () => {
     expect(entry).not.toContain("t.agreeTerms");
     expect(copy("en").declaration).toContain("I accept the Terms and Rules.");
     expect(copy("pt").declaration).toContain("Aceito os Termos e as Regras.");
-    expect(copy("en").declarationMinor).toBe("I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I have read the Terms and Rules.");
-    expect(copy("pt").declarationMinor).toBe("Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Li os Termos e Regras.");
+    expect(copy("en").declarationMinor).toBe("I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I accept the Terms and Rules.");
+    expect(copy("pt").declarationMinor).toBe("Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Aceito os Termos e as Regras.");
     expect(source).toContain("declarationText(locale, minorEntrant)");
     expect(readFileSync("lib/legal.ts", "utf8")).toContain("minorAcknowledgedAt: now");
     expect(copy("en").minorEntryAck).toBe(MINOR_ENTRY_ACK_EN);
@@ -114,7 +114,7 @@ describe("minor acknowledgement and guardian acceptance", () => {
     const source = readFileSync("app/actions/entry.ts", "utf8");
     expect(source).toContain("entryFactStamp(minorEntrant, now)");
     expect(source).not.toContain("surferLicenseAt: now");
-    expect(readFileSync("app/actions/guardian.ts", "utf8")).toContain('"license"');
+    expect(readFileSync("app/actions/guardian.ts", "utf8")).toContain("notFound()");
     expect(copy("en").minorSurferFact).toBe(MINOR_SURFER_FACT_EN);
     expect(copy("en").minorFilmerFact).toBe(MINOR_FILMER_FACT_EN);
     expect(copy("pt").minorSurferFact).toBe(MINOR_SURFER_FACT_PT);
@@ -131,9 +131,9 @@ describe("minor acknowledgement and guardian acceptance", () => {
       },
       new Date("2026-11-29T15:00:00.000Z"),
     );
-    expect(access.publicVideo).toBe(false);
+    expect(access.publicVideo).toBe(true);
     for (const surface of ["video", "media", "lineup", "share", "card", "feed", "receipt"] as const) {
-      expect(surfaceIsOpen(access, surface), surface).toBe(false);
+      expect(surfaceIsOpen(access, surface), surface).toBe(true);
     }
     expect(entryMediaAudience({ publicVideo: false, ownerId: "minor", viewerId: null })).toBe("hidden");
     expect(entryMediaAudience({ publicVideo: false, ownerId: "minor", viewerId: "judge", viewerRole: "ATHLETE" })).toBe("hidden");

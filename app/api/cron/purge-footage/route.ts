@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { purgeExpiredPrivateFootage } from "@/lib/footage-purge";
+import { alignOriginalRetentionToSeasonAudit, purgeExpiredPrivateFootage } from "@/lib/footage-purge";
 import { cronAuthorized } from "@/lib/monday";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   if (!cronAuthorized(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return Response.json({ ok: false, reason: "unauthorized" }, { status: 401 });
   }
+  await alignOriginalRetentionToSeasonAudit(prisma);
   const removed = await purgeExpiredPrivateFootage(prisma);
   return Response.json({ ok: true, removed });
 }

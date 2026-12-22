@@ -79,7 +79,7 @@ describe("guardian consent locale follows the link, not the cookie", () => {
 
   it("records 2026-12-04 on a fresh consent and asks for a reload when the version or hash is old", () => {
     expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
-    expect(TERMS_VERSION).toBe("2026-12-05");
+    expect(TERMS_VERSION).toBe("2026-12-22");
     const recorded = guardianConsentFields({
       guardianEmail: "ada@example.com",
       guardianName: "Ada Lima",
@@ -134,13 +134,13 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(storedEn.ok).toBe(true);
     expect(storedPt.ok).toBe(true);
     expect(en.text).toContain(
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The account accepts this when accepting the Terms.",
     );
     expect(pt.text).toContain(
-      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.",
+      "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. A conta aceita isso ao aceitar os Termos.",
     );
     const previousEn = en.text.replace(
-      "Judges see the video. The public does not, while the surfer is under 18. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
+      "Judges see the video. The public does not, while the surfer is under 18. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The account accepts this when accepting the Terms.",
       "Judges see the video. The public does not, while the surfer is under 18.",
     );
     expect(previousEn).not.toBe(en.text);
@@ -154,7 +154,7 @@ describe("guardian consent locale follows the link, not the cookie", () => {
       }).ok,
     ).toBe(false);
     const previousPt = pt.text.replace(
-      "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.",
+      "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. A conta aceita isso ao aceitar os Termos.",
       "Os juízes veem o vídeo. O público não vê, enquanto o surfista tiver menos de 18 anos.",
     );
     expect(previousPt).not.toBe(pt.text);
@@ -171,31 +171,19 @@ describe("guardian consent locale follows the link, not the cookie", () => {
 
   it("renders and stores from the same bundle", () => {
     const page = readFileSync("app/guardian/accept/page.tsx", "utf8");
-    expect(page).toContain("guardianPageLocale()");
-    expect(page).toContain("guardianConsentBundle(locale)");
-    expect(page).toContain('name="consentText"');
-    expect(page).not.toContain("getLocale()");
+    expect(page).toContain("notFound()");
+    expect(page).not.toContain('name="consentText"');
     const action = readFileSync("app/actions/guardian.ts", "utf8");
-    expect(action).toContain("validateGuardianConsentSubmission");
-    expect(action).toContain("shownText: posted.text");
-    expect(action).toContain("consentLocale: posted.locale");
-    expect(action).not.toContain("error=text-updated");
-    expect(action).toContain("error=consent-text");
-    expect(page).not.toContain("text-updated");
-    expect(page).toContain('query.error === "consent-text"');
-    expect(page).toContain("guardianConsentTextError");
+    expect(action).toContain("export async function acceptGuardianConsent");
+    expect(action).toContain("notFound()");
+    expect(action).not.toContain("guardianConsent.create");
     expect(copy("en").guardianConsentTextError).toBe("The text changed. Reload the page and accept again.");
     expect(copy("pt").guardianConsentTextError).toBe("O texto mudou; recarregue a página e aceite de novo.");
     expect(copy("en").guardianFillError).toBe("Fill your name, your relationship, and every statement.");
     expect(copy("pt").guardianFillError).toBe("Preencha seu nome, o vínculo e todas as declarações.");
     const manage = readFileSync("app/guardian/manage/page.tsx", "utf8");
-    expect(manage).toContain("guardianConsentBundle(locale)");
-    expect(manage).toContain('query.error === "consent-text"');
-    expect(manage).toContain("guardianConsentTextError");
-    expect(manage).not.toContain("text-updated");
-    expect(manage).toContain("guardianManageInvalid");
-    expect(manage).toContain("consentStatements(locale).judges");
-    expect(manage.indexOf("licenseTextFor(locale)")).toBeGreaterThan(manage.indexOf("consentStatements(locale).judges"));
+    expect(manage).toContain("notFound()");
+    expect(manage).not.toContain("guardianConsentBundle(locale)");
     expect(readFileSync("app/actions/auth.ts", "utf8")).not.toContain("validateGuardianConsentSubmission");
     expect(consentStatements("en").judges).toContain("including Big Wave Paddle-In.");
     expect(consentStatements("pt").judges).toContain("inclusive da Maior Onda Remada.");

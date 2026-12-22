@@ -32,6 +32,14 @@ const databaseTests = [
   "tests/public-log-alerts-db.test.ts",
   "tests/public-log-rehearsal-db.test.ts",
   "tests/subranking-removal-db.test.ts",
+  "tests/receipt-encrypted-minor-db.test.ts",
+  "tests/guardian-flow-closed.test.ts",
+  "tests/minor-judge-opening-db.test.ts",
+  "tests/my-waves-db.test.ts",
+  "tests/login-no-draw-db.test.ts",
+  "tests/open-week-queue.test.ts",
+  "tests/encrypted-minor-reads-db.test.ts",
+  "tests/dob-write-db.test.ts",
 ];
 
 export default defineConfig({

@@ -83,7 +83,7 @@ describe("POST /api/admin/backfill-hashes", () => {
   });
 
   it("runs for an admin session and returns the summary without secrets", async () => {
-    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN", amr: "passkey" } });
     const response = await post();
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -103,13 +103,13 @@ describe("POST /api/admin/backfill-hashes", () => {
   });
 
   it("passes a positive ?limit=N through to the helper", async () => {
-    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN", amr: "passkey" } });
     await post("/api/admin/backfill-hashes?limit=3");
     expect(backfillMissingWaveHashes).toHaveBeenCalledWith({ limit: 3 });
   });
 
   it("is idempotent: a second authorized call reports nothing left to update", async () => {
-    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN", amr: "passkey" } });
     backfillMissingWaveHashes
       .mockResolvedValueOnce(summary)
       .mockResolvedValueOnce({

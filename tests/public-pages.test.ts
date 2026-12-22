@@ -129,7 +129,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
     expect(surfers).not.toContain("Under 40 on that day is Open");
     expect(surfers).toContain("Ages 13 to 17");
-    expect(surfers).toContain("Under 13");
+    expect(surfers).toContain("including under 13");
     expect(surfers).toContain("pseudonym");
     expect(surfers).toContain(IDENTITY_WHEN_PAID);
     expect(surfers).toContain("Big Wave Paddle-In");
@@ -138,7 +138,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Every uploaded wave goes through an automated technical check of frames from the file");
     expect(surfers.split("Every uploaded wave goes through an automated technical check of frames from the file").length - 1).toBe(1);
     const minorJudges =
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.";
+      "Judging is part of taking part. An account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict.";
     const flat = (markup: string) => markup.replace(/&#x27;/g, "'").replace(/\s+/g, " ");
     expect(flat(surfers)).toContain(minorJudges);
     expect(flat(faq)).toContain(minorJudges);
@@ -151,7 +151,7 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Sunday 23:59 UTC");
     expect(faq).toContain("Big Wave Paddle-In");
     expect(faq).not.toContain("Onda Grande entries are 18+");
-    expect(faq).toContain("You must be 13 or older on the day you submit the wave (18 or older for Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In).");
+    expect(faq).toContain("Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18.");
     expect(faq).not.toContain("Onda Grande");
     expect(surfers).not.toMatch(/Preseason|1 December 2026/);
     expect(surfers).toContain("receipt");
@@ -195,7 +195,7 @@ describe("public audience pages", () => {
     expect(judges.replace(/&#x27;/g, "'")).toContain("A judge is independent. A judge's score comes from how close their list is to Monday's result and from known-answer waves they insert — never from which way one placement went.");
     expect(judges).not.toContain("Reputation comes from the volume of judgements");
     expect(judges).not.toContain("The operator filters");
-    expect(faq).toContain("The guardian can revoke the acceptance or delete the account from the link in the email.");
+    expect(faq).toContain("A minor, including under 13, has the same experience as an adult");
     expect(judges).not.toMatch(/seat|slice/i);
     // GD-86 item 4: the Judges text now sits inside /rules, so its "Also on GSR" links to /rules are gone.
     expect(judges).toContain("Independence and conflicts of interest");
@@ -361,7 +361,7 @@ describe("public audience pages", () => {
     const rulesSummary = rules.replace(/<section\b[^>]*data-testid="official-constitution"[^>]*>[\s\S]*?<\/section>/, "");
     const terms = html(createElement(TermsPage));
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
+      "Judging is part of taking part. An account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict.",
     );
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
       "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC.",
@@ -410,7 +410,7 @@ describe("public audience pages", () => {
     expect(terms.replace(/&#x27;/g, "'")).not.toContain("The eye score is the judge's score, not a score given to a wave.");
     expect(rules).toContain("12:00 UTC");
     expect(terms).toContain(TERMS_VERSION);
-    expect(TERMS_VERSION).toBe("2026-12-05");
+    expect(TERMS_VERSION).toBe("2026-12-22");
     expect(privacy).not.toMatch(/\bDRAFT\b/);
     const notice = "Draft — under legal review; final version before launch";
     for (const page of [terms, privacy]) {
@@ -468,16 +468,16 @@ describe("public audience pages", () => {
     const en = html(createElement(PrivacyPage));
     const pt = html(createElement(PtPrivacy));
     expect(GUARDIAN_VIDEO_LICENSE_VERSION).toBe("2026-12-04");
-    expect(en).toContain(`the video-license version ${GUARDIAN_VIDEO_LICENSE_VERSION}`);
-    expect(pt).toContain(`a versão ${GUARDIAN_VIDEO_LICENSE_VERSION} dessa licença`);
+    expect(en).toContain("The original stays private until the season audit closes");
+    expect(pt).toContain("O original fica privado até fechar a auditoria da temporada");
     expect(en).not.toContain("video-license version 2026-11-29");
     expect(pt).not.toContain("versão 2026-11-29 dessa licença");
     expect(en).toContain("Version 2026-11-29. This policy describes gsr.surf and globalsurfrankings.com.");
     expect(pt).toContain("Versão 2026-11-29. Esta política descreve gsr.surf e globalsurfrankings.com.");
     const enSrc = readFileSync("app/privacy/page.tsx", "utf8");
     const ptSrc = readFileSync("components/pt/Pages.tsx", "utf8");
-    expect(enSrc).toContain("the video-license version {GUARDIAN_VIDEO_LICENSE_VERSION}");
-    expect(ptSrc).toContain("a versão {GUARDIAN_VIDEO_LICENSE_VERSION} dessa licença");
+    expect(enSrc).toContain("season audit closes");
+    expect(ptSrc).toContain("O original fica privado até fechar a auditoria da temporada");
     expect(enSrc).toContain("Version 2026-11-29. This policy describes gsr.surf and globalsurfrankings.com.");
     expect(ptSrc).toContain("Versão 2026-11-29. Esta política descreve gsr.surf e globalsurfrankings.com.");
   });

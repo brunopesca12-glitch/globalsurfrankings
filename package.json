@@ -24,6 +24,8 @@
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
+    "@simplewebauthn/browser": "^9.0.1",
+    "@simplewebauthn/server": "^9.0.3",
     "@vercel/blob": "^2.9.0",
     "ai": "^7.0.180",
     "bcryptjs": "^2.4.3",

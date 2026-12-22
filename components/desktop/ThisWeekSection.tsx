@@ -12,7 +12,7 @@ import {
   wavePagePath,
   type ThisWeekBoard,
   type ThisWeekRow,
-} from "@/lib/published-waves";
+} from "@/lib/published-wave-view";
 import type { Locale } from "@/lib/locale-path";
 
 type OpenWave = ThisWeekRow & { modality: string; week: number; divisionLabel: string };

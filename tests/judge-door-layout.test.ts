@@ -73,16 +73,16 @@ describe("logged-out judge door", () => {
   it("renders JudgeDoor on /judge without sending the visitor to sign-in", async () => {
     const html = await door("/judge", "en");
     expect(html).toContain('data-testid="judge-door"');
-    expect(html).toContain("Enter your email to continue");
-    expect(html).toContain("Continue");
+    expect(html).toContain("Sign in to continue");
+    expect(html).toContain("Passkey");
     expect(html).not.toContain("/sign-in");
   });
 
   it("renders JudgeDoor on /pt/judge without sending the visitor to sign-in", async () => {
     const html = await door("/pt/judge", "pt");
     expect(html).toContain('data-testid="judge-door"');
-    expect(html).toContain("Enter your email to continue");
-    expect(html).toContain("Continue");
+    expect(html).toContain("Sign in to continue");
+    expect(html).toContain("Passkey");
     expect(html).not.toContain("/sign-in");
     expect(html).not.toContain("/sign-in");
   });

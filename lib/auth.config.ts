@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { publicOrigin, safeCallback } from "@/lib/auth-redirect";
 import { barePath, LOCALE_COOKIE, signInHref } from "@/lib/locale-path";
 
-const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge", "/practice"];
+const PROTECTED = ["/admin", "/profile", "/enter", "/my-waves", "/judge", "/first-access"];
 
 function needsAccount(pathname: string): boolean {
   const path = barePath(pathname);
@@ -57,6 +57,7 @@ export const authConfig = {
       if (session.user) {
         session.user.id = token.sub ?? "";
         session.user.role = token.role === "ADMIN" ? "ADMIN" : "ATHLETE";
+        if (token.amr === "passkey") session.user.amr = "passkey";
       }
       return session;
     },

@@ -41,7 +41,6 @@ export default async function MyEntriesPage(props: {
     select: { accountStatus: true },
   });
   if (!account) return redirectToSignIn(locale);
-  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await getAthleteByUser(session.user.id);
   if (!athlete) redirect(keepPtPath("/profile", locale));
 

@@ -84,6 +84,8 @@ export async function createSubRanking(raw: unknown, kindRaw?: unknown): Promise
     const plan = planSubRankingCreate(await listHashtags(), typeof raw === "string" ? raw : "");
     if (plan.kind === "invalid") return { ok: false, error: plan.reason };
     if ((await selfRetagBlocked(athlete.id, [plan.tag])).length > 0) return { ok: false, error: "removed" };
+    const own = withSubRanking(athlete.hashtags, plan.tag);
+    if (!own) return { ok: false, error: "full" };
     const kind = kindRaw === "SPOT" || kindRaw === "CREW" ? kindRaw : "CREW";
     const existing = await prisma.subRanking.findUnique({ where: { tag: plan.tag } });
     if (!existing && plan.kind === "new") {
@@ -97,8 +99,6 @@ export async function createSubRanking(raw: unknown, kindRaw?: unknown): Promise
         },
       });
     }
-    const own = withSubRanking(athlete.hashtags, plan.tag);
-    if (!own) return { ok: false, error: "full" };
     if (own.length !== athlete.hashtags.length) {
       await prisma.athlete.update({ where: { id: athlete.id }, data: { hashtags: own } });
     }

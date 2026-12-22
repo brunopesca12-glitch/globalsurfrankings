@@ -5,6 +5,7 @@ import { SEASON_ONE } from "@/lib/seasons";
 import { CATEGORY_LABEL, categoryFor, parseDateOnly } from "@/lib/category";
 import { getSeasonRankings, pointsForAthlete } from "@/lib/data";
 import { ProfileForm } from "@/components/Forms";
+import { PasskeyButtons } from "@/components/AccessButtons";
 import { profileAsks } from "@/lib/profile-asks";
 import type { OwnerAthlete, OwnerSession } from "@/components/owner/WavesPanel";
 import { formatPoints, sexLabel, verificationBadge } from "@/lib/format";
@@ -129,6 +130,17 @@ export async function ProfilePanel({
           askCountry={access.publicProfile && asks.country}
         />
       </div>
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl">{locale === "pt" ? "Passkey" : "Passkey"}</h2>
+        <p className="mt-2 text-sm text-ink/70">
+          {locale === "pt"
+            ? "Se você perder o Google ou a Apple, cadastre uma Passkey. Nunca criamos senha."
+            : "If you lose Google or Apple, enroll a passkey. We never create a password."}
+        </p>
+        <div className="mt-4 max-w-sm">
+          <PasskeyButtons locale={locale === "pt" ? "pt" : "en"} mode="register" afterRegister={locale === "pt" ? "/pt/profile" : "/profile"} />
+        </div>
+      </section>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">{t.yourData}</h2>
         <p className="mt-2 text-sm text-ink/70">{t.yourDataBody}</p>

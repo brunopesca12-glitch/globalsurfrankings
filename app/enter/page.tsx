@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { EntryForm } from "@/components/Forms";
 import { TermsReacceptForm } from "@/components/TermsReacceptForm";
 import { auth } from "@/lib/auth";
-import { bandNeedsGuardian, saoPauloToday } from "@/lib/age";
+import { saoPauloToday } from "@/lib/age";
 import { termsCoverEntry } from "@/lib/legal";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { visibleModalities } from "@/lib/big-wave";
@@ -46,7 +46,6 @@ export default async function EnterPage(props: {
     select: { accountStatus: true, signedUpMinor: true, publicOptIn: true, termsVersion: true },
   });
   if (!account) return redirectToSignIn(locale);
-  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });
   if (!athlete) redirect(keepPtPath("/profile", locale));
   const access = athleteAccess({
@@ -80,8 +79,7 @@ export default async function EnterPage(props: {
   const usedSlugs = used.map((entry) => entry.theme.slug);
   const t = copy(locale);
   const blobUpload = Boolean(blobReadWriteToken());
-  const minorEntrant = access.band != null && bandNeedsGuardian(access.band);
-  const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);
+  const needsTermsReaccept = !termsCoverEntry(account.termsVersion);
   const themeOptions = themes.map((theme) => ({
     ...theme,
     name: locale === "pt" ? (THEMES.find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
@@ -153,7 +151,7 @@ export default async function EnterPage(props: {
           blobUpload={blobUpload}
           privateUpload={!access.publicProfile}
           locale={locale}
-          minor={access.band != null && bandNeedsGuardian(access.band)}
+          minor={false}
           spotChoices={spotChoices}
           afterStepOne={
             <p className="flex flex-wrap items-baseline gap-x-3 text-sm">

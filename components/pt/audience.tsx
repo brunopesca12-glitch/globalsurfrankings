@@ -171,10 +171,9 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
         <h2 className="font-serif text-3xl">Os detalhes</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 13 anos, um surfista entra de
-            graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
-            privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
-            surfistas de 18 anos ou mais. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
+            A GSR é o ranking mundial semanal do surfe por envio de vídeo. Um surfista, inclusive menor de 13, entra de
+            graça, com o filme de uma onda, e tem a mesma experiência e os mesmos critérios de um adulto. Nenhuma conta espera o responsável. Dos 13 aos 17 anos, o e-mail do responsável pode ser guardado. Step-Off Tube, Big Wave Paddle-In e Big Wave Tow-In são abertas só para
+            surfistas de 18 anos ou mais. Keeper a partir de 18. As divisões sub-15 e sub-18 continuam. Um juiz menor de 18 nunca aparece pelo nome. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
             modalidade. {modality} A semana corre e {week}. Os rankings saem toda segunda às {clock}.
           </p>
           <p>
@@ -313,12 +312,10 @@ export function PtSurfers() {
         <h3 className="font-serif text-2xl">Como inscrever</h3>
         <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-ink/80">
           <li>
-            <Link href="/pt/sign-up">Crie a conta</Link>. Uma pessoa, uma conta. Você informa apelido, e-mail, senha e
-            data de nascimento.
+            <Link href="/pt/sign-in">Entre</Link> com Google, Apple ou Passkey. Uma pessoa, uma conta. Não há senha da plataforma. No primeiro acesso você informa a data de nascimento e o seu pico.
           </li>
           <li>
-            A partir dos 18 anos você também escolhe masculino ou feminino e um país. De 13 a 17, primeiro informa o
-            e-mail de um pai, mãe ou responsável. Veja as regras de idade abaixo.
+            Você escolhe masculino ou feminino e um país. De 13 a 17, o e-mail de um responsável pode ser guardado. Esse e-mail não segura a conta.
           </li>
           <li>Entre e abra Inscrever uma onda. Envie o arquivo original de vídeo. Um link não é uma inscrição.</li>
         </ol>
@@ -359,25 +356,16 @@ export function PtSurfers() {
       </section>
       <section className="mt-10">
         <h3 className="font-serif text-2xl">Idade e responsável</h3>
-        <p className="mt-3 leading-relaxed text-ink/80">Menores de 13 não criam conta. Nenhuma conta é guardada.</p>
+        <p className="mt-3 leading-relaxed text-ink/80">Um menor, inclusive abaixo de 13, tem a mesma experiência do adulto e atende os mesmos critérios.</p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          De 13 a 17, você informa o e-mail de um pai, mãe ou responsável, diferente do seu. Enviamos um link para o
-          responsável aceitar os termos por você e um link para apagar a conta. O link de aceite expira em {acceptDays}{" "}
-          dias e funciona uma vez. Até o aceite, você pode entrar e ver uma página de espera. Não pode inscrever uma
-          onda, não tem perfil público e não está em um ranking. A caixa que você marca no cadastro é um reconhecimento,
-          não o seu aceite dos termos.
+          De 13 a 17, o e-mail do responsável pode ser guardado. Esse e-mail não segura a conta.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Depois do aceite, e enquanto tiver menos de 18 anos, as ondas podem ser julgadas. O nome no ranking é o
-          apelido, nunca um nome civil. Não há vídeo público nem imagem pública por padrão, nem perfil público. Você
-          não pode seguir nem ser seguido. No 18º aniversário o perfil e os vídeos ficam privados até você optar. O
-          responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Toda onda enviada passa por uma
-          checagem técnica automática dos rankings do arquivo, inclusive ondas de surfistas com menos de 18 anos.
+          O perfil e o vídeo do menor são públicos como os do adulto. O menor segue e é seguido como o adulto.
+          Na publicação do julgamento, o juiz menor de 18 aparece só pelo código.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam
-          ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros
-          menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.
+          Julgar faz parte de participar. Uma conta que envia uma onda também julga. Maior Onda Remada, Step-Off Tube e Big Wave Tow-In continuam só a partir dos 18 anos.
         </p>
       </section>
       <section className="mt-10">
@@ -403,7 +391,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h3 className="font-serif text-2xl">Recibos</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda classificada tem um recibo público. Ele mostra o lugar, o nome de cada juiz depois do fechamento do julgamento, onde a onda ficou na lista de cada juiz e hashes que qualquer pessoa pode recalcular. Durante a semana, as cédulas ficam seladas. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz (
+          Uma onda classificada tem um recibo público. Ele mostra o lugar, o nome de cada juiz depois do fechamento do julgamento; o juiz menor de 18 aparece pelo código, não pelo nome, onde a onda ficou na lista de cada juiz e hashes que qualquer pessoa pode recalcular. Durante a semana, as cédulas ficam seladas. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz (
           <Link href="/audit" className="text-ocean hover:underline">/audit</Link>
           ). Você pode conferir um hash publicado na página de verificação. O nome do surfista
           fica fora do recibo até a onda ser classificada. O vídeo de um menor não é público.
@@ -528,11 +516,10 @@ export function PtFaq() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Cadastre-se e envie o arquivo original de vídeo. Um link não é uma inscrição. A inscrição no oceano e na
           piscina é gratuita. Envie sua melhor onda a cada semana, uma por modalidade. As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Não se acumulam semanas puladas. O mesmo arquivo não entra em duas modalidades. Os dez
-          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão segue a sua idade na data da onda, e você escolhe entre as divisões abertas à sua idade. Você precisa ter 13 anos ou mais no dia em que enviar a onda (18 anos ou
-          mais para a Maior Onda Remada). Menores de 13 não criam conta. De 13 a 17 precisam do e-mail de um responsável. O responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos. Um pseudônimo
+          melhores pontos semanais naquela modalidade e divisão entram. Sua divisão segue a sua idade na data da onda, e você escolhe entre as divisões abertas à sua idade. O menor, inclusive abaixo de 13, tem a mesma experiência do adulto. Dos 13 aos 17 o e-mail do responsável pode ser guardado, sem espera. Step-Off Tube, Big Wave Paddle-In e Big Wave Tow-In continuam só a partir dos 18 anos. Julgar faz parte de participar. Um pseudônimo
           é permitido. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31. Maior Onda Remada é só por remada, sem reboque, só para 18 anos ou mais. Não há uma
-          segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Depois do ranking de segunda, o perfil do atleta lista as ondas publicadas com modalidade, semana, lugar e tamanho do field, e os pontos. Cada linha do ranking anual tem Ver onda para a melhor onda publicada daquele surfista na modalidade e divisão, com a semana, #X de N e os pontos. O Leaderboard mantém a tabela da temporada no topo; Esta semana fica no fim, com uma coluna por modalidade. Uma onda que ainda espera a segunda permanece oculta. Um surfista menor de 18 anos não tem vídeo público nem perfil público. Uma onda classificada tem um recibo
-          público: o lugar, o nome de cada juiz depois do fechamento do julgamento, onde a onda ficou na lista de cada juiz e hashes que você
+          segunda modalidade de Maior Onda Remada. O veredito sai toda segunda às {clock}. Depois do ranking de segunda, o perfil do atleta lista as ondas publicadas com modalidade, semana, lugar e tamanho do field, e os pontos. Cada linha do ranking anual tem Ver onda para a melhor onda publicada daquele surfista na modalidade e divisão, com a semana, #X de N e os pontos. O Leaderboard mantém a tabela da temporada no topo; Esta semana fica no fim, com uma coluna por modalidade. Uma onda que ainda espera a segunda permanece oculta. O perfil e o vídeo do menor são públicos como os do adulto. Uma onda classificada tem um recibo
+          público: o lugar, o nome de cada juiz depois do fechamento do julgamento; o juiz menor de 18 aparece pelo código, não pelo nome, onde a onda ficou na lista de cada juiz e hashes que você
           pode recalcular. Durante a semana, as cédulas ficam seladas. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz (<Link href="/audit">/audit</Link>). Confira um hash publicado na página de verificação. Você não pode recorrer de um lugar de segunda porque discorda de onde uma onda ficou na lista de um juiz. Esse veredito permanece. Você pode suscitar uma questão de integridade. Quem está autenticado pode denunciar uma onda que não é da temporada corrente, na página da onda ou na lista do juiz. Uma denúncia não é uma conclusão. Se um exame for aberto, podemos suspender a conta enquanto ele corre. Você tem então sete dias para escrever uma defesa em /account/defense, também ligada no seu perfil. Em seguida há uma decisão registrada, com uma razão por escrito. Um lugar publicado não é julgado de novo. Ele só é reexaminado se for comprovada fraude na própria onda. A explicação mais longa está nas Regras.
         </p>
         <h3 className="mt-6 font-serif text-2xl">{SUBRANKING_REMOVAL_FAQ_PT_Q}</h3>
@@ -544,7 +531,7 @@ export function PtFaq() {
           Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC). São 3 julgamentos para 1 envio, acumulados ao longo da temporada. Uma onda de resposta conhecida já tem lugar. O juiz a coloca na própria lista antes de contar para o veredito. Ela não muda o lugar de um surfista. A página inicial deixa você experimentar essa lista sem conta. Esse
           ensaio não é um lugar publicado. Cada juiz
           coloca uma onda nova na própria lista. Eles não apresentam o resultado. Se uma pessoa apresenta a publicação de segunda, essa
-          pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
+          pessoa é quem apresenta a segunda. Quem apresenta não coloca ondas na lista e não muda um veredito. Maior Onda Remada é aberta a partir dos 18 anos. Coloque na sua lista as ondas que
           são mostradas. {JUDGING_RULE_PT} Não use a lista para descobrir quem surfou. Não compartilhe uma conta. Uma denúncia de que
           uma onda não é da temporada corrente não é prova. Se um exame for aberto, o surfista tem sete dias para escrever uma defesa em /account/defense. O ranking publicado não é alterado ali. A lista não mostra quem surfou.
         </p>
@@ -579,7 +566,7 @@ export function PtHowItWorks() {
             <Link href="/pt/ranking" className="bg-paper px-5 py-3 text-ocean">
               Ver os rankings
             </Link>
-            <Link href="/pt/sign-up" className="border border-paper/40 px-5 py-3">
+            <Link href="/pt/sign-in" className="border border-paper/40 px-5 py-3">
               Criar uma conta de atleta
             </Link>
           </div>

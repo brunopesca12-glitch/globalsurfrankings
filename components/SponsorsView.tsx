@@ -19,10 +19,9 @@ export function SponsorsView({ samples = [] }: { samples?: SponsorSample[] }) {
         <h2 className="font-serif text-3xl">The details</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
-            film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
-            private by default. Under-13s cannot open an account in Season One. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to
-            surfers 18 or older. Each judge inserts one new wave into their own list. Submit your best wave each week, one per modality. A modality
+            GSR is the weekly global surf ranking by video submission. A surfer, including a minor under 13, enters for free, with a
+            film of a wave, and has the same experience and the same criteria as an adult. No account waits for a guardian. For ages 13 to 17, a guardian&apos;s email may be stored. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to
+            surfers 18 or older. Keeper is from 18. Sub-15 and sub-18 divisions stay. A judge under 18 never appears by name. Each judge inserts one new wave into their own list. Submit your best wave each week, one per modality. A modality
             is each contest judged on its own, with its own board and its own points. The seventeen modalities are Tube,
             Tube of Consequence, Step-Off Tube, Frontside Lines, Big Frontside Lines, Backside Lines, Big Backside Lines,
             Beach Break, Overhead Beach Break, Small Beach Break, Aerial, Big Wave Paddle-In, Big Wave Tow-In, Pool Tube,

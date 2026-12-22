@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { accountAgeGate, saoPauloToday } from "@/lib/age";
 import { bigWaveDecision, modalityFromUpload } from "@/lib/big-wave";
 import { prisma } from "@/lib/db";
-import { isoDate, PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
+import { isoDate } from "@/lib/minor-privacy";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
@@ -30,7 +30,6 @@ export async function POST(request: Request): Promise<NextResponse> {
           where: { id: session.user.id },
           select: { accountStatus: true, birthDate: true, athlete: { select: { id: true, birthDate: true } } },
         });
-        if (account?.accountStatus === "PENDING_GUARDIAN") throw new Error(PENDING_UPLOAD_MESSAGE);
         if (!account?.athlete) throw new Error("Finish your profile before you enter a wave.");
         const birth = account.athlete.birthDate ?? account.birthDate;
         const today = saoPauloToday();

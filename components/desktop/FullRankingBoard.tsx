@@ -16,7 +16,7 @@ import type { Locale } from "@/lib/locale-path";
 import { modalityButtonLabel } from "@/lib/nomenclature";
 import { rankingCopy, rankingPagePath } from "@/lib/ranking-slug";
 import { rankingDivisions } from "@/lib/ranking-divisions";
-import { fieldPlaceLabel, weekLabel, wavePagePath } from "@/lib/published-waves";
+import { fieldPlaceLabel, weekLabel, wavePagePath } from "@/lib/published-wave-view";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
 const tabOff = "border-[#e3e6e8] bg-[#f3f5f6] text-[#0b0d0e]";

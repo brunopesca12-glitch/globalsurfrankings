@@ -169,7 +169,7 @@ function resetAdult(termsVersion: string | null) {
 
 describe("termsCoverEntry and published versions", () => {
   it("treats only the current TERMS_VERSION as covering an adult entry", () => {
-    expect(TERMS_VERSION).toBe("2026-12-05");
+    expect(TERMS_VERSION).toBe("2026-12-22");
     expect(termsCoverEntry(TERMS_VERSION)).toBe(true);
     expect(termsCoverEntry(PREVIOUS_TERMS_VERSION)).toBe(false);
     expect(termsCoverEntry(null)).toBe(false);
@@ -192,12 +192,11 @@ describe("termsCoverEntry and published versions", () => {
     const entry = readFileSync("app/actions/entry.ts", "utf8");
     const enter = readFileSync("app/enter/page.tsx", "utf8");
     const action = readFileSync("app/actions/terms.ts", "utf8");
-    expect(legal).toContain('export const TERMS_VERSION = "2026-12-05"');
+    expect(legal).toContain('export const TERMS_VERSION = "2026-12-22"');
     expect(legal).toContain("surferLicenseVersion: TERMS_VERSION");
-    expect(entry).toContain("if (!guardianLicenseCoversEntry(consent?.licenseVersion)) return stop(copy(locale).licenseReaccept);");
-    expect(entry).toContain("} else if (!termsCoverEntry(account?.termsVersion)) {");
+    expect(entry).toContain("if (!termsCoverEntry(account?.termsVersion)) {");
     expect(entry).toContain("return stop(copy(locale).termsReaccept);");
-    expect(enter).toContain("const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);");
+    expect(enter).toContain("const needsTermsReaccept = !termsCoverEntry(account.termsVersion);");
     expect(enter).toContain("<TermsReacceptForm locale={locale} />");
     expect(action).toContain("data: adultTermsAcceptance()");
     expect(action).toContain('redirect(keepPtPath("/enter", locale))');
@@ -262,7 +261,7 @@ describe("existing adult re-accepts before submit", () => {
     expect(tx.entry.create).toHaveBeenCalled();
   });
 
-  it("does not ask a minor to re-accept on the account; the guardian license stays on GUARDIAN_VIDEO_LICENSE_VERSION", async () => {
+  it("lets a minor re-accept the current Terms on the account, the same way an adult does", async () => {
     account.current = {
       bannedAt: null,
       suspendedAt: null,
@@ -284,15 +283,10 @@ describe("existing adult re-accepts before submit", () => {
       licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
     } as Awaited<ReturnType<typeof prisma.guardianConsent.findFirst>>);
 
-    await expect(acceptCurrentTerms({ error: null }, acceptForm())).resolves.toEqual({
-      error: "Your guardian accepts the Terms for this account.",
+    await expect(acceptCurrentTerms({ error: null }, acceptForm())).rejects.toThrow("REDIRECT /enter");
+    expect(userUpdate).toHaveBeenCalledWith({
+      where: { id: "user1" },
+      data: { termsAcceptedAt: expect.any(Date), termsVersion: TERMS_VERSION },
     });
-    expect(userUpdate).not.toHaveBeenCalled();
-
-    // Submit is not blocked by User.termsVersion. It may still require the
-    // private-upload confirmation, which is outside this terms flow.
-    const result = await submitEntry({ error: null }, form());
-    expect(result.error).not.toBe(copy("en").termsReaccept);
-    expect(result.error).not.toBeUndefined();
   });
 });

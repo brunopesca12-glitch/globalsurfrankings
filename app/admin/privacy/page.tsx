@@ -6,6 +6,7 @@ import { correctBirthDate } from "@/app/actions/profile";
 import { qaOverrideBirthDate } from "@/app/actions/qa-harness";
 import { resolveDataRequest } from "@/app/actions/privacy-request";
 import { auth } from "@/lib/auth";
+import { adminSignedInWithPasskey } from "@/lib/admin-passkey";
 import { prisma } from "@/lib/db";
 import { harnessAllowed } from "@/lib/qa-clock";
 import { PRIVACY_ERASE_FAILED } from "@/lib/notices";
@@ -19,7 +20,7 @@ export default async function PrivacyDeskPage({
 }) {
   const session = await auth();
   if (!session?.user) return redirectToSignIn(await getLocale());
-  if (session.user.role !== "ADMIN") {
+  if (!adminSignedInWithPasskey(session)) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">Desk only</h1>

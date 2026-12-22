@@ -118,12 +118,10 @@ describe("signup field values", () => {
     const source = readFileSync("app/actions/auth.ts", "utf8");
     const body = source.slice(source.indexOf("export async function register"));
     expect(body).toContain("values: signupFieldValues(formData)");
-    expect(body).not.toMatch(/return \{ error:/);
+    expect(body).toContain("NO_PASSWORD");
+    expect(source).toContain("There is no platform password.");
     expect(body).not.toMatch(/values:[^;\n]*password/);
-    expect(source).toContain("return keep(formData, EMAIL_TAKEN)");
-    expect(source).toContain("return keep(formData, GENDER_REQUIRED)");
-    expect(source).toContain("return keep(formData, COUNTRY_REQUIRED)");
-    expect(source).toContain("isSignupCountry(country)");
+    expect(source).not.toContain("passwordHash");
   });
 });
 
@@ -271,7 +269,7 @@ describe("sign-up form", () => {
     };
     const minorPage = form({ minAge: 13, initialState: minorState });
     expect(block(minorPage, "guardianEmail")).toContain('value="parent@example.com"');
-    expect(visible(minorPage)).toContain("I acknowledge that a parent or guardian accepts the Terms of Use and the Privacy Policy for this account.");
+    expect(visible(minorPage)).toContain(copy("en").termsAdult);
     expect(selectInner(minorPage, "sex")).toContain("Men");
     expect(selectInner(minorPage, "country")).toContain("Brazil");
     expect(block(minorPage, "birthDate")).toContain(`value="${minor}"`);
@@ -281,8 +279,7 @@ describe("sign-up form", () => {
       values: { ...kept, birthDate: child, sex: "M", country: "AU", guardianEmail: "" },
     };
     const childPage = form({ minAge: 13, initialState: childState });
-    expect(childPage).toContain(underageMessage(13));
-    expect(childPage).toContain("disabled");
+    expect(childPage).not.toContain(underageMessage(13));
     expect(childPage).not.toContain('name="guardianEmail"');
     expect(selectInner(childPage, "sex")).toContain("Men");
     expect(selectedValue(childPage, "sex")).toBe("M");
@@ -290,7 +287,7 @@ describe("sign-up form", () => {
     expect(childPage).not.toContain(copy("en").tickAgain);
 
     const childPt = form({ minAge: 13, locale: "pt", initialState: childState });
-    expect(childPt).toContain("Você precisa ter 13 anos ou mais para criar uma conta.");
+    expect(childPt).not.toContain("Você precisa ter 13 anos ou mais para criar uma conta.");
     expect(childPt).not.toContain(underageMessage(13));
   });
 

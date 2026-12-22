@@ -35,7 +35,7 @@ const prisma = vi.hoisted(() => ({
   voteCommit: { findMany: vi.fn(), updateMany: vi.fn() },
   entry: { deleteMany: vi.fn(), findMany: vi.fn(async () => [] as { videoUrl: string }[]) },
   entryMedia: { findUnique: vi.fn(), findMany: vi.fn() },
-  privateFootage: { findMany: vi.fn(), deleteMany: vi.fn() },
+  privateFootage: { findMany: vi.fn(), deleteMany: vi.fn(), update: vi.fn() },
 }));
 
 vi.mock("@/lib/db", () => ({ prisma }));
@@ -258,6 +258,7 @@ describe("private blob video", () => {
     prisma.emailOutbox.deleteMany.mockResolvedValue({ count: 0 });
     prisma.user.findMany.mockResolvedValue([]);
     prisma.privateFootage.findMany.mockResolvedValue([]);
+    prisma.privateFootage.deleteMany.mockResolvedValue({ count: 0 });
     list.mockResolvedValue({
       hasMore: false,
       blobs: [
@@ -288,7 +289,11 @@ describe("private blob video", () => {
     prisma.emailOutbox.deleteMany.mockResolvedValue({ count: 0 });
     prisma.user.findMany.mockResolvedValue([]);
     prisma.entryMedia.findMany.mockResolvedValue([{ blobPath: "waves/ranked.mp4" }]);
-    prisma.privateFootage.findMany.mockResolvedValue([{ blobPath: "/waves/footage.mp4" }]);
+    prisma.privateFootage.findMany.mockImplementation(async (args?: { where?: { retainUntil?: unknown } }) => {
+      if (args?.where?.retainUntil) return [];
+      return [{ blobPath: "/waves/footage.mp4" }];
+    });
+    prisma.privateFootage.deleteMany.mockResolvedValue({ count: 0 });
     prisma.entry.findMany.mockResolvedValue([
       { videoUrl: "https://storeid.private.blob.vercel-storage.com/waves/linked.mp4?download=1" },
     ]);
@@ -373,5 +378,24 @@ describe("private blob video", () => {
     expect(prisma.privateFootage.deleteMany).toHaveBeenCalledWith({
       where: { entryId: { in: ["gone", "already", "legacy"] } },
     });
+  });
+
+  it("deletes expired private originals from the daily compliance job", async () => {
+    prisma.guardianConsent.deleteMany.mockResolvedValue({ count: 0 });
+    prisma.emailOutbox.deleteMany.mockResolvedValue({ count: 0 });
+    prisma.user.findMany.mockResolvedValue([]);
+    prisma.entryMedia.findMany.mockResolvedValue([]);
+    prisma.entry.findMany.mockResolvedValue([]);
+    prisma.privateFootage.findMany.mockImplementation(async (args?: { where?: { retainUntil?: unknown } }) => {
+      if (args?.where?.retainUntil) return [{ entryId: "due", blobPath: "entries/expired.mp4" }];
+      return [];
+    });
+    prisma.privateFootage.deleteMany.mockResolvedValue({ count: 1 });
+    list.mockResolvedValue({ hasMore: false, blobs: [] });
+    const response = await compliance(cronRequest("/api/cron/compliance"));
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ ok: true, originals: 1 });
+    expect(del).toHaveBeenCalledWith("entries/expired.mp4", { token: TOKEN });
+    expect(prisma.privateFootage.deleteMany).toHaveBeenCalledWith({ where: { entryId: { in: ["due"] } } });
   });
 });

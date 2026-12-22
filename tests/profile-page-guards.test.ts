@@ -225,31 +225,29 @@ describe("a minor profile hides country, city, club, note, and hashtags", () => 
     const english = await outcome(() => ownerProfile());
     expect(english.url).toBe("");
     expect(english.html).toContain("Lia");
-    expect(english.html).not.toContain("Country Brazil.");
-    expect(english.html).not.toContain("Ubatuba");
-    expect(english.html).not.toContain("Hang Loose");
-    expect(english.html).not.toContain("Secret note about the minor");
-    expect(english.html).not.toContain("secretag");
-    expect(english.html).not.toContain('name="country"');
-    expect(english.html).not.toContain('name="city"');
-    expect(english.html).not.toContain('name="club"');
-    expect(english.html).not.toContain('name="bio"');
-    expect(english.html).not.toContain('name="hashtags"');
+    expect(english.html).toContain("Country Brazil.");
+    expect(english.html).toContain("Ubatuba");
+    expect(english.html).toContain("Hang Loose");
+    expect(english.html).toContain("Secret note about the minor");
+    expect(english.html).toContain("secretag");
+    expect(english.html).toContain('name="city"');
+    expect(english.html).toContain('name="club"');
+    expect(english.html).toContain('name="bio"');
+    expect(english.html).toContain('name="hashtags"');
 
     bag.headerLocale = "pt";
     const portuguese = await outcome(() => ownerProfile());
     expect(portuguese.url).toBe("");
     expect(portuguese.html).toContain("Lia");
-    expect(portuguese.html).not.toContain("País Brasil.");
-    expect(portuguese.html).not.toContain("Ubatuba");
-    expect(portuguese.html).not.toContain("Hang Loose");
-    expect(portuguese.html).not.toContain("Secret note about the minor");
-    expect(portuguese.html).not.toContain("secretag");
-    expect(portuguese.html).not.toContain('name="country"');
-    expect(portuguese.html).not.toContain('name="city"');
-    expect(portuguese.html).not.toContain('name="club"');
-    expect(portuguese.html).not.toContain('name="bio"');
-    expect(portuguese.html).not.toContain('name="hashtags"');
+    expect(portuguese.html).toContain("País Brasil.");
+    expect(portuguese.html).toContain("Ubatuba");
+    expect(portuguese.html).toContain("Hang Loose");
+    expect(portuguese.html).toContain("Secret note about the minor");
+    expect(portuguese.html).toContain("secretag");
+    expect(portuguese.html).toContain('name="city"');
+    expect(portuguese.html).toContain('name="club"');
+    expect(portuguese.html).toContain('name="bio"');
+    expect(portuguese.html).toContain('name="hashtags"');
   });
 
   it("asks only for a gender division after the guardian accepts", async () => {
@@ -257,16 +255,16 @@ describe("a minor profile hides country, city, club, note, and hashtags", () => 
     const english = await outcome(() => ProfilePage());
     expect(english.url).toBe("");
     expect(english.html).toContain('name="sex"');
-    expect(english.html).not.toContain('name="country"');
-    expect(english.html).not.toContain('name="city"');
-    expect(english.html).not.toContain('name="club"');
+    expect(english.html).toContain('name="country"');
+    expect(english.html).toContain('name="city"');
+    expect(english.html).toContain('name="club"');
 
     bag.headerLocale = "pt";
     const portuguese = await outcome(() => ProfilePage());
     expect(portuguese.html).toContain('name="sex"');
-    expect(portuguese.html).not.toContain('name="country"');
-    expect(portuguese.html).not.toContain('name="city"');
-    expect(portuguese.html).not.toContain('name="club"');
+    expect(portuguese.html).toContain('name="country"');
+    expect(portuguese.html).toContain('name="city"');
+    expect(portuguese.html).toContain('name="club"');
   });
 });
 

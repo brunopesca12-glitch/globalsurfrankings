@@ -169,7 +169,7 @@ describe("desktop leaderboard and portal", () => {
     expect(filled).toContain("Aerialist of the Year");
     const tabs = filled.slice(filled.indexOf('data-testid="leaderboard-tabs"'), filled.indexOf('data-testid="leaderboard-scope"'));
     expect(tabs).not.toContain("#112233");
-    expect(tabs).toContain("bg-[#c8ff3d]");
+    expect(tabs).toContain("bg-[#C8FF3D]");
 
     const portal = renderToStaticMarkup(createElement(LeaguePortal, { locale: "en", presenter, signedIn: false }));
     expect(portal).not.toContain('data-testid="founding-presenter-strip"');

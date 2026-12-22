@@ -10,6 +10,9 @@ import type { Locale } from "@/lib/locale-path";
 import { loadThisWeekBoard } from "@/lib/published-waves";
 import { readRankingDivision } from "@/lib/ranking-divisions";
 import { loadSubRankingsHome, type SubRankingsHomeData } from "@/lib/subranking-board";
+import { prisma } from "@/lib/db";
+import { ageOn } from "@/lib/category";
+import { inducedDivision } from "@/lib/category";
 
 export const metadata: Metadata = {
   title: { absolute: "Global Surf Rankings — the weekly global surf ranking" },
@@ -34,7 +37,13 @@ async function leaderboard(
   locale: Locale,
   query: { theme?: string; division?: string; country?: string; twWeek?: string; twDivision?: string },
 ) {
-  const chosen = readRankingDivision(query.twDivision ?? query.division, locale);
+  const sessionEarly = await auth().catch(() => null);
+  const athleteEarly = sessionEarly?.user?.id ? await getAthleteByUser(sessionEarly.user.id).catch(() => null) : null;
+  const defaultDivision =
+    !query.division && athleteEarly
+      ? `${inducedDivision(ageOn(athleteEarly.birthDate, new Date()))}_${athleteEarly.sex}`
+      : query.division;
+  const chosen = readRankingDivision(query.twDivision ?? defaultDivision, locale);
   const week = query.twWeek ? Number(query.twWeek) : null;
   const [editions, weekPoints, tags, session, thisWeek] = await Promise.all([
     getSeasonRankings().catch(() => new Map()),
@@ -48,7 +57,9 @@ async function leaderboard(
       locale,
     }),
   ]);
-  const athlete = session?.user?.id ? await getAthleteByUser(session.user.id).catch(() => null) : null;
+  const athlete = athleteEarly;
+  const countryGroups = await prisma.athlete.groupBy({ by: ["country"], _count: { _all: true } }).catch(() => []);
+  const countryCounts = Object.fromEntries(countryGroups.map((row) => [row.country, row._count._all]));
   const subrankings = await loadSubRankingsHome({
     signedIn: Boolean(session?.user),
     viewerId: athlete?.id ?? null,
@@ -63,7 +74,8 @@ async function leaderboard(
       editions={editions}
       weekPoints={weekPoints}
       tags={tags}
-      division={query.division}
+      division={defaultDivision}
+      countryCounts={countryCounts}
       theme={query.theme}
       country={query.country}
       signedIn={Boolean(session?.user)}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { CompleteProfileForm } from "@/components/Forms";
+import { PasskeyButtons } from "@/components/AccessButtons";
 import { ProfilePanel } from "@/components/owner/ProfilePanel";
 import { auth } from "@/lib/auth";
 import { getAthleteByUser } from "@/lib/data";
@@ -8,7 +8,6 @@ import { athleteAccess } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 
@@ -24,7 +23,6 @@ export default async function ProfilePage() {
     select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
   });
   if (!account) return redirectToSignIn(locale);
-  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const t = copy(locale);
   const athlete = await getAthleteByUser(session.user.id);
 
@@ -56,6 +54,9 @@ export default async function ProfilePage() {
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">{t.houseTitle}</h1>
         <p className="mt-4 text-ink/75">{t.houseBody}</p>
+        <div className="mt-8 max-w-sm">
+          <PasskeyButtons locale={locale === "pt" ? "pt" : "en"} mode="register" afterRegister={locale === "pt" ? "/pt/profile" : "/profile"} />
+        </div>
       </div>
     );
   }

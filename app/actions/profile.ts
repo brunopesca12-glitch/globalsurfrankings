@@ -12,6 +12,7 @@ import { parseHashtagField } from "@/lib/leaderboard";
 import { isReservedSubrankingTag, RESERVED_SUBRANKING_MESSAGE } from "@/lib/reserved-subranking-tags";
 import { saoPauloToday } from "@/lib/age";
 import { planDobCorrection } from "@/lib/dob-correction";
+import { encryptBirthDate, isoFromBirthDate } from "@/lib/dob-crypto";
 import { readMinimumAge } from "@/lib/min-age";
 import { eraseAccount } from "@/lib/erasure";
 import { athleteAccess } from "@/lib/minor-privacy";
@@ -97,9 +98,6 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     signedUpMinor: account?.signedUpMinor ?? false,
     publicOptIn: account?.publicOptIn ?? false,
   });
-  if (account?.accountStatus === "PENDING_GUARDIAN") {
-    return { error: say(locale, "Your guardian has not accepted yet.", "Seu responsável ainda não aceitou."), saved: false };
-  }
   // The adult form shows nickname, city, club, hashtags, and a note. Country is not on that
   // form once signup stored one, and sex is never on it. A private profile shows none of
   // country, city, club, note, or hashtags. Posted copies of those are ignored.
@@ -210,9 +208,6 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
     select: { id: true, name: true, accountStatus: true, birthDate: true, signedUpMinor: true, publicOptIn: true, athlete: { select: { id: true } } },
   });
   if (!user) return { error: say(locale, "Sign in to edit your profile.", "Entre para editar seu perfil."), saved: false };
-  if (user.accountStatus === "PENDING_GUARDIAN") {
-    return { error: say(locale, "Your guardian has not accepted yet.", "Seu responsável ainda não aceitou."), saved: false };
-  }
   if (user.athlete) return { error: say(locale, "Your profile is already open.", "Seu perfil já está aberto."), saved: false };
   if (!user.birthDate) return { error: say(locale, "Date of birth is missing.", "Falta a data de nascimento."), saved: false };
   const access = athleteAccess({
@@ -298,7 +293,7 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
 /** Desk correction of a date of birth. The athlete's own form cannot do this. */
 export async function correctBirthDate(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
+  if (!session?.user || session.user.role !== "ADMIN" || session.user.amr !== "passkey") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const proposed = String(formData.get("birthDate") ?? "");
   const reason = String(formData.get("reason") ?? "");
@@ -314,7 +309,7 @@ export async function correctBirthDate(formData: FormData) {
     },
   });
   if (!user) redirect("/admin/privacy?saved=birth");
-  const current = (user.athlete?.birthDate ?? user.birthDate)?.toISOString().slice(0, 10) ?? proposed;
+  const current = isoFromBirthDate(user.athlete?.birthDate ?? user.birthDate) ?? proposed;
   const plan = planDobCorrection({
     previousIso: current,
     nextIso: proposed,
@@ -327,8 +322,8 @@ export async function correctBirthDate(formData: FormData) {
     data: {
       userId: user.id,
       actorId: session.user.id,
-      previousBirth: current,
-      nextBirth: proposed,
+      previousBirth: encryptBirthDate(current),
+      nextBirth: encryptBirthDate(proposed),
       reason: reason.trim(),
       outcome: plan.outcome,
     },
@@ -339,17 +334,10 @@ export async function correctBirthDate(formData: FormData) {
     redirect("/admin/privacy?saved=erased");
   }
   const birthDate = new Date(`${proposed}T00:00:00.000Z`);
-  if (plan.outcome === "pending") {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { birthDate, accountStatus: "PENDING_GUARDIAN", signedUpMinor: true, publicOptIn: false },
-    });
-  } else {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { birthDate, signedUpMinor: plan.signedUpMinor },
-    });
-  }
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { birthDate, signedUpMinor: plan.signedUpMinor, accountStatus: "ACTIVE" },
+  });
   if (user.athlete) {
     await prisma.athlete.update({ where: { id: user.athlete.id }, data: { birthDate } });
   }

@@ -21,7 +21,7 @@ vi.mock("@/lib/erasure", () => ({ eraseAccount }));
 vi.mock("@/lib/mailer", () => ({ sendPlainEmail }));
 
 vi.mock("@/lib/auth", () => ({
-  auth: vi.fn(async () => ({ user: { id: "admin", role: "ADMIN" } })),
+  auth: vi.fn(async () => ({ user: { id: "admin", role: "ADMIN", amr: "passkey" } })),
 }));
 
 const dataRequestUpdate = vi.hoisted(() => vi.fn());

@@ -78,7 +78,7 @@ describe("removal deletes the private Blob", () => {
   });
 
   it("deletes the Blob when the desk removes a wave", async () => {
-    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN", amr: "passkey" } });
     prisma.entry.findUnique.mockResolvedValue({
       status: "SUBMITTED",
       videoUrl: "/media/entries/e1",
@@ -99,7 +99,7 @@ describe("removal deletes the private Blob", () => {
   });
 
   it("keeps the desk row when the Blob delete fails", async () => {
-    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN", amr: "passkey" } });
     prisma.entry.findUnique.mockResolvedValue({
       status: "SUBMITTED",
       videoUrl: "/media/entries/e1",
@@ -117,7 +117,7 @@ describe("removal deletes the private Blob", () => {
     errorLog.mockRestore();
   });
 
-  it("deletes the Blob when a guardian revokes consent", async () => {
+  it("does not delete waves or hold the account when an old guardian link tries to revoke", async () => {
     const issued = issueGuardianToken({ userId: "minor", purpose: "MANAGE", secret: TOKEN_SECRET });
     prisma.guardianToken.findUnique.mockResolvedValue({
       tokenHash: issued.tokenHash,
@@ -139,9 +139,10 @@ describe("removal deletes the private Blob", () => {
     prisma.entry.deleteMany.mockResolvedValue({ count: 1 });
     const form = new FormData();
     form.set("token", issued.token);
-    await expect(revokeGuardianConsent(form)).rejects.toThrow("REDIRECT /guardian/manage?token=");
-    expect(del).toHaveBeenCalledWith("entries/minor.mp4", { token: process.env.BLOB_READ_WRITE_TOKEN });
-    expect(prisma.entry.deleteMany).toHaveBeenCalled();
+    await expect(revokeGuardianConsent(form)).rejects.toThrow("NOT_FOUND");
+    expect(del).not.toHaveBeenCalled();
+    expect(prisma.entry.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.user.update).not.toHaveBeenCalled();
   });
 
   it("does not drop a minor's waves when the Blob delete fails", async () => {
@@ -164,7 +165,7 @@ describe("removal deletes the private Blob", () => {
     del.mockRejectedValue(new Error("store suspended"));
     const form = new FormData();
     form.set("token", issued.token);
-    await expect(revokeGuardianConsent(form)).rejects.toThrow("error=blob");
+    await expect(revokeGuardianConsent(form)).rejects.toThrow("NOT_FOUND");
     expect(prisma.entry.deleteMany).not.toHaveBeenCalled();
     expect(prisma.guardianConsent.updateMany).not.toHaveBeenCalled();
   });

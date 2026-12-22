@@ -7,9 +7,10 @@ import { PairwiseStage } from "@/components/desktop/PairwiseStage";
 import { WaveClip } from "@/components/WaveClip";
 import { compareSlotLabel, leaveForLaterHref, leaveForLaterLabel, practiceFeedback, SHOWCASE_SURFER, type Locale } from "@/lib/desktop-ux";
 import type { PoolClip } from "@/lib/showcase-pool";
+import { SignInPaths } from "@/components/SignInPaths";
 
 /** One practice wave and two reference waves. Nothing here is a ranking or a credit. */
-export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolClip[] }) {
+export function PracticeDesk({ locale, clips, signedIn = true }: { locale: Locale; clips: PoolClip[]; signedIn?: boolean }) {
   const [slot, setSlot] = useState<number | null>(null);
   const [comparing, setComparing] = useState(false);
   const [donePlace, setDonePlace] = useState<number | null>(null);
@@ -24,11 +25,20 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
         <p className="font-serif text-4xl">{copy.title}</p>
         <p className="mt-4 text-xl">{copy.reference}</p>
         <p className="mt-4 text-lg text-[#59636a]">{copy.rest}</p>
-        <form action={finishPractice} className="mt-8">
-          <button type="submit" className="min-h-12 bg-[#c8ff3d] px-5 font-bold">
-            {copy.start}
-          </button>
-        </form>
+        {signedIn ? (
+          <form action={finishPractice} className="mt-8">
+            <button type="submit" className="min-h-12 bg-[#c8ff3d] px-5 font-bold">
+              {copy.start}
+            </button>
+          </form>
+        ) : (
+          <div className="mt-8" data-testid="practice-signin">
+            <p className="text-xl font-semibold">
+              {locale === "pt" ? "Isso foi treino. Entre para julgar de verdade." : "That was practice. Sign in to judge for real"}
+            </p>
+            <SignInPaths locale={locale} callbackUrl="/judge" />
+          </div>
+        )}
         <p className="mt-6">
           <Link href={leaveForLaterHref(locale)} className="text-[#3f6b00] underline" data-testid="leave-for-later">
             {leaveForLaterLabel(locale)}
@@ -63,11 +73,17 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
           <Link href={leaveForLaterHref(locale)} className="min-h-11 px-2 text-sm font-semibold text-[#3f6b00]" data-testid="leave-for-later">
             {leaveForLaterLabel(locale)}
           </Link>
-          <form action={finishPractice}>
-            <button type="submit" aria-label={locale === "pt" ? "Sair" : "Exit"} className="min-h-11 px-3 text-xl">
+          {signedIn ? (
+            <form action={finishPractice}>
+              <button type="submit" aria-label={locale === "pt" ? "Sair" : "Exit"} className="min-h-11 px-3 text-xl">
+                ×
+              </button>
+            </form>
+          ) : (
+            <Link href={locale === "pt" ? "/pt" : "/"} aria-label={locale === "pt" ? "Sair" : "Exit"} className="min-h-11 px-3 text-xl">
               ×
-            </button>
-          </form>
+            </Link>
+          )}
         </div>
       </header>
       {!ready || !incoming ? (
@@ -78,11 +94,20 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
               ? "Quando houver três Pool Tube no servidor, o treino usa essas ondas, sem espelhar."
               : "When this server has three Pool Tube clips, practice uses them, never mirrored."}
           </p>
-          <form action={finishPractice} className="mt-8">
-            <button type="submit" className="min-h-12 bg-[#c8ff3d] px-5 font-bold">
-              {locale === "pt" ? "Começar a julgar de verdade" : "Start judging for real"}
-            </button>
-          </form>
+          {signedIn ? (
+            <form action={finishPractice} className="mt-8">
+              <button type="submit" className="min-h-12 bg-[#c8ff3d] px-5 font-bold">
+                {locale === "pt" ? "Começar a julgar de verdade" : "Start judging for real"}
+              </button>
+            </form>
+          ) : (
+            <div className="mt-8" data-testid="practice-signin">
+              <p className="text-xl font-semibold">
+                {locale === "pt" ? "Isso foi treino. Entre para julgar de verdade." : "That was practice. Sign in to judge for real"}
+              </p>
+              <SignInPaths locale={locale} callbackUrl="/judge" />
+            </div>
+          )}
           <p className="mt-6">
             <Link href={leaveForLaterHref(locale)} className="text-[#3f6b00] underline" data-testid="leave-for-later">
               {leaveForLaterLabel(locale)}

@@ -60,9 +60,9 @@ describe("profile asks only for what signup did not already store", () => {
 
   it("still asks a minor, because edition and country are not kept until the guardian accepts", () => {
     const terms = readFileSync("app/terms/page.tsx", "utf8");
-    expect(terms).toContain("We do not keep edition,");
-    expect(terms).toContain("country, or city until they accept. The box you tick at signup is an acknowledgement that the guardian");
-    expect(MINOR_SIGNUP_FIELDS).toEqual(["email", "password", "birthDate", "nickname", "guardianEmail"]);
+    expect(terms).toContain("A minor, including under 13, creates an account as an adult does.");
+    expect(terms).toContain("The account works at once, as an adult account does.");
+    expect(MINOR_SIGNUP_FIELDS).toEqual(["birthDate", "nickname", "guardianEmail", "homeBreak"]);
     expect(profileAsks({ sex: null, country: null })).toEqual({ sex: true, country: true });
 
     const asked = html(
@@ -91,12 +91,11 @@ describe("profile asks only for what signup did not already store", () => {
       guardian.indexOf("export async function deleteMinorByGuardian"),
       guardian.indexOf("export async function resendGuardianLink"),
     );
-    expect(refuse).toContain("await eraseAccount(user.id)");
+    expect(refuse).toContain("notFound()");
+    expect(refuse).not.toContain("eraseAccount");
     const cron = readFileSync("app/api/cron/compliance/route.ts", "utf8");
-    expect(cron).toContain('accountStatus: "PENDING_GUARDIAN"');
-    expect(cron).toContain("await eraseAccount(user.id)");
-    expect(readFileSync("app/actions/auth.ts", "utf8")).toContain(
-      "Terms: edition, country, and city are not kept until the guardian accepts.",
-    );
+    expect(cron).toContain("Pending guardian accounts are no longer deleted");
+    expect(cron).not.toContain("await eraseAccount(user.id)");
+    expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("There is no platform password.");
   });
 });

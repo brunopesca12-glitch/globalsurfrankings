@@ -145,7 +145,7 @@ describe("guardian link state", () => {
     expect(await guardianManageLicense(token)).toBe("renew");
   });
 
-  it("closes a used or expired accept link before the form, and opens a live one", async () => {
+  it("keeps every accept link closed, including a live one", async () => {
     expect(await guardianAcceptLinkOpen("")).toBe(false);
     expect(await guardianAcceptLinkOpen("not-a-token")).toBe(false);
 
@@ -167,7 +167,7 @@ describe("guardian link state", () => {
     expect(await guardianAcceptLinkOpen(expired)).toBe(false);
 
     const open = storeToken({ userId: "minor", purpose: "ACCEPT" });
-    expect(await guardianAcceptLinkOpen(open)).toBe(true);
+    expect(await guardianAcceptLinkOpen(open)).toBe(false);
 
     db.users.set("minor", {
       id: "minor",

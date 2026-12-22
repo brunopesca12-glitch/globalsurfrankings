@@ -3,6 +3,7 @@ import { appendEvent } from "@/lib/public-log/append";
 import { prisma } from "@/lib/db";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { athleteAccess } from "@/lib/minor-privacy";
+import { ageBand, saoPauloToday } from "@/lib/age";
 import {
   blockedRetag,
   marksDropTheTag,
@@ -211,8 +212,14 @@ export async function decideRemovalAppeal(input: {
 export async function appointSubRankingKeeper(tagRaw: string, keeperUserId: string): Promise<{ ok: true } | { ok: false; error: "missing" }> {
   const tag = normalizeHashtag(tagRaw);
   if (!tag || !keeperUserId) return { ok: false, error: "missing" };
-  const user = await prisma.user.findUnique({ where: { id: keeperUserId }, select: { id: true } });
+  const user = await prisma.user.findUnique({
+    where: { id: keeperUserId },
+    select: { id: true, birthDate: true, athlete: { select: { birthDate: true } } },
+  });
   if (!user) return { ok: false, error: "missing" };
+  const birth = user.athlete?.birthDate ?? user.birthDate;
+  const birthIso = birth ? birth.toISOString().slice(0, 10) : "";
+  if (!birthIso || ageBand(birthIso, saoPauloToday()) !== "18+") return { ok: false, error: "missing" };
   await prisma.subRankingKeeper.upsert({
     where: { tag },
     create: { tag, userId: keeperUserId },
