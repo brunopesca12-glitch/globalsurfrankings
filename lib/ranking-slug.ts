@@ -3,7 +3,8 @@ import { normalizeHashtag } from "@/lib/leaderboard";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
 import { COUNTRY_CODES } from "@/lib/countries";
 import { DEFAULT_RANKING_DIVISION } from "@/lib/ranking-divisions";
-import { isReservedSubrankingTag } from "@/lib/reserved-subranking-tags";
+import { isPublicSubrankingTag } from "@/lib/reserved-subranking-tags";
+import { isFamousSpotTag } from "@/lib/subranking-kinds";
 
 /** Canonical slug of Global Surfer of the Year on `/rankings/[slug]`. */
 export const GLOBAL_RANKING_SLUG = "global";
@@ -129,10 +130,18 @@ function reservedRankingSlug(slug: string): boolean {
   return GLOBAL_ALIASES.has(slug) || TITLE_SLUGS.has(slug) || CANONICAL_TITLE_SLUGS.has(slug) || slug in TITLE_ALIASES;
 }
 
+/** League Spots stay public to view even though nobody else may create them. */
+function canResolveSubrankingTag(tag: string, tags: ReadonlySet<string>): boolean {
+  if (!tag || !isPublicSubrankingTag(tag)) return false;
+  return isFamousSpotTag(tag) || tags.has(tag);
+}
+
 /**
  * Resolve `/rankings/[slug]` to Global Surfer of the Year, a modality, or an active sub-ranking.
  * `sub-[tag]` always means a sub-ranking. A bare tag is a sub-ranking only when it does not
  * collide with Global Surfer of the Year or a modality slug. Unknown slugs return null (404).
+ * The six famous league Spots resolve at `/rankings/sub-<spot>` even though those names stay
+ * reserved against user-created sub-rankings. Country names and other non-spot reserved tags stay 404.
  */
 export function resolveRankingSlug(raw: string, activeTags: readonly string[] = []): ResolvedRankingSlug | null {
   const slug = decodeURIComponent(raw).trim().toLowerCase();
@@ -147,11 +156,11 @@ export function resolveRankingSlug(raw: string, activeTags: readonly string[] = 
   const tags = new Set(activeTags.map((tag) => normalizeHashtag(tag)).filter(Boolean));
   if (slug.startsWith("sub-")) {
     const tag = normalizeHashtag(slug.slice(4));
-    if (!tag || isReservedSubrankingTag(tag) || !tags.has(tag)) return null;
+    if (!canResolveSubrankingTag(tag, tags)) return null;
     return { kind: "sub", slug: subrankingSlug(tag), tag };
   }
   const tag = normalizeHashtag(slug);
-  if (tag && tags.has(tag) && !reservedRankingSlug(tag) && !isReservedSubrankingTag(tag)) {
+  if (canResolveSubrankingTag(tag, tags) && !reservedRankingSlug(tag)) {
     return { kind: "sub", slug: tag, tag };
   }
   return null;
