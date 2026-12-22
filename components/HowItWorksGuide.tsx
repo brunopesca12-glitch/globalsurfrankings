@@ -34,7 +34,8 @@ function weightClass(weight: ThemeDefinition["weight"]): string {
 }
 
 function oneLiner(theme: ThemeDefinition): string {
-  return theme.oneLiner.replace(/\s*18\+\.\s*$/, "");
+  // The mockup keeps the 18+ badge beside the name and drops the inline "18+." from the sentence.
+  return theme.oneLiner.replace(/\s*18\+\./g, "").replace(/\s+/g, " ").trim();
 }
 
 function Shot({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) {

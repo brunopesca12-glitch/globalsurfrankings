@@ -67,6 +67,30 @@ describe("/how-it-works (approved mockup 22/12)", () => {
     expect(html).not.toMatch(/scaleX|rotateY|hflip|vflip/);
   });
 
+  it("keeps the 18+ badge and drops the inline 18+. from the paddle-in and tow-in cards", () => {
+    const card = (name: string) => {
+      const start = html.indexOf(`>${name}`);
+      expect(start, name).toBeGreaterThan(-1);
+      const end = html.indexOf("</article>", start);
+      return html.slice(start, end);
+    };
+    const paddle = card("Big Wave Paddle-In");
+    const tow = card("Big Wave Tow-In");
+    const step = card("Step-Off Tube");
+    expect(paddle).toContain("18+");
+    expect(tow).toContain("18+");
+    expect(step).toContain("18+");
+    expect(paddle).toContain("The biggest wave caught by paddling. No tow-in. Judged on size and commitment.");
+    expect(tow).toContain("The biggest wave caught on a tow. Judged on size and commitment.");
+    expect(step).toContain("A tube entered from a tow rope or a ski step-off. Judged on depth, time inside, the exit and the risk.");
+    expect(paddle).not.toContain("No tow-in. 18+.");
+    expect(tow).not.toContain("on a tow. 18+.");
+    expect(paddle.replace(/18\+/g, "")).not.toContain("18+");
+    expect(tow).not.toMatch(/tow\. 18\+/);
+    expect(readFileSync("lib/catalogue.ts", "utf8")).toContain("No tow-in. 18+. Judged on size and commitment.");
+    expect(readFileSync("lib/catalogue.ts", "utf8")).toContain("The biggest wave caught on a tow. 18+. Judged on size and commitment.");
+  });
+
   it("does not add a Portuguese how-it-works page in this package", () => {
     expect(readFileSync("app/pt/how-it-works/page.tsx", "utf8")).toContain("PtHowItWorks");
     expect(readFileSync("components/pt/audience.tsx", "utf8")).not.toContain("Sete títulos");
