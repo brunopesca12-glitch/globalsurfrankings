@@ -53,7 +53,7 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
         ageAsOf: new Date("2027-10-31"),
         themes: {
           create: {
-            slug: "best-tube",
+            slug: "tube",
             name: "Best Tube",
             namePt: "Melhor Tubo",
             finaleOn: new Date("2027-10-31"),
@@ -296,7 +296,7 @@ describe.skipIf(!useDatabase)("judge access log in Postgres", () => {
         ageAsOf: new Date("2027-10-31"),
         themes: {
           create: {
-            slug: "wave-pool",
+            slug: "pool-tube",
             name: "Pool Ride",
             namePt: "Pool Ride",
             finaleOn: new Date("2027-10-31"),

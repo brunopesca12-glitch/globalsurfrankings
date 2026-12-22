@@ -75,8 +75,8 @@ export function PracticeDesk({ locale, clips }: { locale: Locale; clips: PoolCli
           <h1 className="font-serif text-4xl">{locale === "pt" ? "O treino ainda não tem três ondas." : "Practice does not have three waves yet."}</h1>
           <p className="mt-4 text-[#59636a]">
             {locale === "pt"
-              ? "Quando houver três Pool Ride no servidor, o treino usa essas ondas, sem espelhar."
-              : "When this server has three Pool Ride clips, practice uses them, never mirrored."}
+              ? "Quando houver três Pool Tube no servidor, o treino usa essas ondas, sem espelhar."
+              : "When this server has three Pool Tube clips, practice uses them, never mirrored."}
           </p>
           <form action={finishPractice} className="mt-8">
             <button type="submit" className="min-h-12 bg-[#c8ff3d] px-5 font-bold">

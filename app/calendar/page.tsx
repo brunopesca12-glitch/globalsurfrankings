@@ -18,7 +18,7 @@ export default function CalendarPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
       <p className="text-xs uppercase tracking-[0.22em] text-gold">{SEASON_ONE.name}</p>
-      <h1 className="mt-2 font-serif text-5xl">Seven modalities</h1>
+      <h1 className="mt-2 font-serif text-5xl">Seventeen modalities</h1>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
         Season One runs from {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}:{" "}
         {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships per modality, verdicts every Monday

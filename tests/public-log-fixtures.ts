@@ -1,7 +1,7 @@
 import { hashSync } from "bcryptjs";
 import type { PrismaClient } from "@prisma/client";
 
-/** Test data only in Pool Ride · Men's Open (Bruno 08/12): theme "wave-pool", POOL, OPEN, M. */
+/** Test data only in Pool Ride · Men's Open (Bruno 08/12): theme "pool-tube", POOL, OPEN, M. */
 export async function poolRideTheme(prisma: PrismaClient, vintage: number) {
   const season = await prisma.season.upsert({
     where: { vintage },
@@ -15,11 +15,11 @@ export async function poolRideTheme(prisma: PrismaClient, vintage: number) {
     },
   });
   const theme = await prisma.theme.upsert({
-    where: { seasonId_slug: { seasonId: season.id, slug: "wave-pool" } },
+    where: { seasonId_slug: { seasonId: season.id, slug: "pool-tube" } },
     update: {},
     create: {
       seasonId: season.id,
-      slug: "wave-pool",
+      slug: "pool-tube",
       name: "Pool Ride",
       namePt: "Pool Ride",
       finaleOn: new Date(`${vintage}-10-31`),

@@ -31,11 +31,11 @@ npm test
 
 | Account | Who |
 | --- | --- |
-| joao.vasques@gsr.surf | Open athlete, 4th on the Best Barrel board, hashtags `ipanema` and `brazil` |
+| joao.vasques@gsr.surf | Open athlete, 4th on the Tube board, hashtags `ipanema` and `pipeline` |
 | pedro.lima@gsr.surf | Same board. A new entry is refused until this week's judging queue is sealed |
 | desk@gsr.surf | Admin desk. The house has no athlete profile and does not compete |
 
-Open http://localhost:3000. Landing, the video gallery (`/waves`), the calendar, the Best Barrel world board (`/board/best-barrel`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
+Open http://localhost:3000. Landing, the video gallery (`/waves`), the calendar, the Tube world board (`/board/tube`), and hashboards (`/hashboards`) are public. Sign in to open a profile and submit a wave.
 
 The home hero draws a gradient and a wave until a real clip is added. Put the file at `public/hero/hero.mp4` and a still at `public/hero/hero.jpg`, then rebuild. The video plays muted, inline, and on a loop. `prefers-reduced-motion` shows only the still.
 
@@ -103,15 +103,15 @@ A direct key is used first: `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GOOGLE_GENER
 
 ## What the seed contains
 
-Season vintage 2027, Season One, 1 Jan 2027 → 31 Oct 2027, champions crowned after 31 October 2027. From 1 Nov 2027 every season runs 1 November through 31 October. Seven modalities: Best Tube, Best Aerial, Biggest Paddle-In Wave (big wave), Best Small-Wave Performance, Frontside, Backside, Wave Pool. Four divisions per modality: Open and Masters 40+, men's and women's (28 weekly champions). Junior and Masters 50+ are retired; the enum values stay in the database so older rows still read. A season ranking is the sum of an athlete's best ten weekly scores in that modality and division. A weekly score does not add results from another modality.
+Season vintage 2027, Season One, 1 Jan 2027 → 31 Oct 2027, champions named after 31 October 2027. From 1 Nov 2027 every season runs 1 November through 31 October. Seventeen modalities: 13 Ocean and 4 Pool. Global Surfer of the Year is the sum of every modality's season points, each multiplied by its weight (×1, ×1.25 or ×0.75). Sub-rankings are Spot (waves at one place) or Crew (members ranked by Global Surfer of the Year). Featured on the home page updates every Monday at 12:00 UTC from the last closed week: famous Spots with at least 5 waves that week come first, remaining Spot slots go to the Spots with the most waves, and the two Crews with the most waves follow. A sub-ranking with 0 waves that week is never Featured. A season ranking is the sum of an athlete's best ten weekly scores in that modality and division. A weekly score does not add results from another modality.
 
-One filled board: Best Tube (the barrel board), Open, Men, places 1–8. A few other entries sit unplaced. Those rows are board fixtures. They have no judges, and `verifiedAt` stays empty, so the site does not call them a final verdict or a verified athlete. Entry is free. `GSR_POOL_FEE_CENTS` stays off. Do not enable it. Constitution Art. 8.
+One filled board: Tube, Open, Men, places 1–8. A few other entries sit unplaced. Those rows are board fixtures. They have no judges, and `verifiedAt` stays empty, so the site does not call them a final verdict or a verified athlete. Entry is free. `GSR_POOL_FEE_CENTS` stays off. Do not enable it. Constitution Art. 8.
 
 ## Rules encoded here
 
 Constitutional constants live in `lib/constitution.ts`.
 
-- Entry is free. One wave per week in each modality, no banking. Wave Pool is a modality and uses the same cap. The competition week is UTC (`weekKey` in `lib/iso-week.ts`). The board drop is Monday 12:00 UTC.
+- Entry is free. One wave per week in each modality, no banking. Each Pool modality uses the same cap. The competition week is UTC (`weekKey` in `lib/iso-week.ts`). The board drop is Monday 12:00 UTC.
 - `GSR_POOL_FEE_CENTS` stays off. Do not enable it. COMPLIANCE: must not be enabled in production without prior written OK from GSR Compliance (conflicts with Constitution Art. 8, free entry; changes legal classification).
 - `GSR_PRIZE_MONEY` defaults off. Unset or off keeps every prize-money figure blank. Turning it on does not publish payment orders. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
 - `GSR_PAYOUTS_ENABLED` defaults off. Payment orders are not built or published unless it is on. `GSR_PRIZE_MONEY=on` does not open them. The order builder still divides a later file by Season One's 43 Mondays. COMPLIANCE: Must only be enabled in production with prior written Compliance approval. Prerequisites: a Brazilian LTDA with CNPJ, a contracted escrow or payment split, and final Terms published.
@@ -137,7 +137,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 - `/calendar` the seven Season One titles
 - `/board/best-tube` demo world board; other event slugs work the same way
 - `/escrow` no published payment orders in Season One. `/api/payment-orders` returns an empty unpublished body while `GSR_PAYOUTS_ENABLED` is off.
-- `/ranking` 28 rankings: four divisions in each of the seven modalities
+- `/ranking` rankings for every division in each of the seventeen modalities
 - `/purse` is not linked and asks not to be indexed.
 - `/hashboards` an athlete's hashtag rankings; `/hashboards/[tag]` is one tag. `/t/[tag]` redirects there
 - `/sign-up`, `/sign-in`, `/profile`, `/enter`, `/my-waves`
@@ -154,7 +154,7 @@ Season One is 1 Jan 2027 → 31 Oct 2027. Themes close on their finale date. A v
 
 ## Tests
 
-`npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the seven-modality catalogue, one wave per modality per ISO week (including Wave Pool), the content-hash block, and the judging-duty gate.
+`npm test` covers the ticket split, purse rails, founding-book totals, points curve, payout shares at every depth through 200 places, payment-order hashes, binary insertion, college median, hashtag renumbering, category bands, the seventeen-modality catalogue, one wave per modality per ISO week, the content-hash block, and the judging-duty gate.
 
 ## License
 

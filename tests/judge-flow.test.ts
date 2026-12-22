@@ -27,11 +27,11 @@ async function ensureSeason() {
     },
   });
   await prisma.theme.upsert({
-    where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+    where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
     update: {},
     create: {
       seasonId: season.id,
-      slug: "best-tube",
+      slug: "tube",
       name: "Best Tube",
       namePt: "Best Tube",
       finaleOn: new Date("2027-10-31"),
@@ -63,7 +63,7 @@ describe.skipIf(!local)("judge assignment on a local database", () => {
   it("assigns placed waves, shows the ballot, and saves the ranking", async () => {
     if (!prisma) return;
     const season = await ensureSeason();
-    const theme = await prisma.theme.findFirst({ where: { seasonId: season!.id, slug: "best-tube" } });
+    const theme = await prisma.theme.findFirst({ where: { seasonId: season!.id, slug: "tube" } });
     expect(theme).toBeTruthy();
 
     async function surfer(name: string, sex: "M" | "W") {

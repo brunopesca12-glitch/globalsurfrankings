@@ -8,6 +8,7 @@ import { countriesInRows, resolveRankingSlug } from "@/lib/ranking-slug";
 import { filterEditionsByCountry, rowsForResolvedSlug } from "@/lib/full-ranking";
 import { getLocale } from "@/lib/locale";
 import { annualTitle, overallAnnualTitle } from "@/lib/nomenclature";
+import { themeBySlug, weightLabel } from "@/lib/catalogue";
 import { readRankingDivision } from "@/lib/ranking-divisions";
 import { readRankingCountry } from "@/lib/ranking-slug";
 import { bestWaveForAthlete, loadPublishedWaves } from "@/lib/published-waves";
@@ -30,7 +31,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const resolved = resolveRankingSlug(slug, await loadTags());
   const title =
-    resolved?.kind === "crown"
+    resolved?.kind === "global"
       ? overallAnnualTitle()
       : resolved?.kind === "title"
         ? annualTitle(resolved.modality) || resolved.modality
@@ -77,7 +78,7 @@ export default async function Page({
   const viewer =
     session?.user?.id ? ((await getAthleteByUser(session.user.id).catch(() => null))?.id ?? null) : null;
   const title =
-    resolved.kind === "crown"
+    resolved.kind === "global"
       ? overallAnnualTitle()
       : resolved.kind === "title"
         ? annualTitle(resolved.modality) || resolved.modality
@@ -95,6 +96,8 @@ export default async function Page({
         country={country}
         countries={countriesInRows(worldRows)}
         viewerAthleteId={viewer}
+        oneLiner={resolved.kind === "title" ? (locale === "pt" ? themeBySlug(resolved.modality)?.oneLinerPt : themeBySlug(resolved.modality)?.oneLiner) : undefined}
+        weightLabel={resolved.kind === "title" ? weightLabel(themeBySlug(resolved.modality)?.weight ?? 1) : undefined}
       />
     </div>
   );

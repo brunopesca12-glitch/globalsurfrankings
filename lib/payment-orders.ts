@@ -326,8 +326,8 @@ export function buildDemoSample(): DemoFile {
           entryId: "demo-entry",
           athleteId: "demo-athlete",
           displayName: "Demo Athlete",
-          themeSlug: "best-tube",
-          themeName: "Best Tube",
+          themeSlug: "tube",
+          themeName: "Tube",
           category: "OPEN",
           sex: "M",
           place: 1,
@@ -337,7 +337,7 @@ export function buildDemoSample(): DemoFile {
           walletAddress: DEMO_ETH,
         },
       ],
-      fields: [{ themeSlug: "best-tube", category: "OPEN", sex: "M", entrants: 1 }],
+      fields: [{ themeSlug: "tube", category: "OPEN", sex: "M", entrants: 1 }],
       ballots: [
         {
           userId: "demo-judge",

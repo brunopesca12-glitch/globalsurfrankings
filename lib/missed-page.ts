@@ -6,7 +6,7 @@ import { siteGateResponse } from "@/lib/site-gate";
  */
 export function missedPage(request: Request): Response {
   const pt = request.headers.get("x-gsr-locale") === "pt";
-  const title = pt ? "Fora do quadro" : "Off the board";
+  const title = pt ? "Fora do ranking" : "Off the board";
   const sentence = pt ? "Essa página não está no circuito." : "That page is not on the circuit.";
   const home = pt ? "/pt" : "/";
   const back = pt ? "Voltar" : "Back";

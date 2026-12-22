@@ -116,7 +116,7 @@ export function JudgeRights({ locale }: { locale: "en" | "pt" }) {
           </p>
           <p>
             <strong>Vínculos (Art. 15).</strong> A plataforma bloqueia apenas o que pode saber: um juiz nunca vê a
-            própria onda nem a modalidade e a divisão em que se inscreveu. Ela não conhece vínculos de família, de
+            própria onda nem a modalidade e a divisão em que se inscreveu. Ela não conhece vínculos de parentesco, de
             patrocínio ou de emprego. O juiz declara qualquer vínculo desse tipo — filho ou tutelado, cônjuge ou parente
             próximo, ou vínculo de patrocínio, emprego ou representação com o atleta — à plataforma antes de julgar.
             Julgar a onda de alguém com quem se tem esse vínculo, sem declará-lo, significa banimento da plataforma,

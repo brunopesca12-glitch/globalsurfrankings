@@ -44,6 +44,7 @@ vi.mock("@/lib/locale", () => ({ getLocale: async () => "en" }));
 vi.mock("@/lib/subranking-removal-store", () => ({ loadRemovalPanel: async () => null }));
 vi.mock("@/app/actions/subranking-picks", () => ({
   createSubRanking: async () => ({ ok: false, error: "signIn" }),
+  joinCrew: async () => ({ ok: false, error: "signIn" }),
 }));
 
 import sitemap from "@/app/sitemap";
@@ -54,12 +55,12 @@ import { DesktopLeaderboard } from "@/components/desktop/DesktopLeaderboard";
 const PUBLIC_ROOTS = ["app", "components", "content", "lib"];
 const PUBLIC_EXT = /\.(ts|tsx|md|json)$/;
 const OLD_RANKING_SLUGS = [
-  "best-tube",
-  "best-aerial",
-  "biggest-paddle-in",
-  "best-small-wave",
-  "wave-pool",
-  "title-best-tube",
+  "tube",
+  "aerial",
+  "big-wave-paddle-in",
+  "small-beach-break",
+  "pool-tube",
+  "title-tube",
   "title-pool-ride",
 ];
 
@@ -92,7 +93,7 @@ function rankingRow(partial: Partial<RankingRow> & Pick<RankingRow, "athleteId" 
 describe("sitemap lists English canonical URLs only", () => {
   it("keeps every /pt path out of the static sitemap and of sitemap()", async () => {
     expect(SITEMAP_PATHS.some((path) => String(path) === "/pt" || String(path).startsWith("/pt/"))).toBe(false);
-    expect(staticSitemapPaths(["/board/best-tube"]).some((path) => path === "/pt" || path.startsWith("/pt/"))).toBe(false);
+    expect(staticSitemapPaths(["/board/tube"]).some((path) => path === "/pt" || path.startsWith("/pt/"))).toBe(false);
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
     expect(urls.length).toBeGreaterThan(0);
@@ -101,8 +102,8 @@ describe("sitemap lists English canonical URLs only", () => {
     for (const url of rankingUrls) {
       const slug = url.split("/rankings/")[1]?.replace(/\/$/, "") ?? "";
       expect(OLD_RANKING_SLUGS, url).not.toContain(slug);
-      if (slug && slug !== "the-crown" && !slug.startsWith("sub-")) {
-        expect(Object.values(TITLE_CANONICAL).includes(slug) || ["frontside", "backside"].includes(slug), url).toBe(true);
+      if (slug && slug !== "global" && !slug.startsWith("sub-")) {
+        expect(Object.values(TITLE_CANONICAL).includes(slug) || ["frontside-lines", "backside-lines"].includes(slug), url).toBe(true);
       }
     }
   });
@@ -177,7 +178,7 @@ describe("reserved subranking tags stay hidden and 404", () => {
         presenter: null,
       }),
     );
-    expect(html).toContain("#northshore");
+    expect(html).toContain("SUB-RANKINGS");
     expect(html).not.toContain("#brazil");
     expect(html).not.toContain("/hashboards/brazil");
 

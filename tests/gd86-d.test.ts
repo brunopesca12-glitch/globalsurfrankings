@@ -86,15 +86,15 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
 
   it("makes the three-column nomenclature clear", () => {
     const table = text(en.slice(en.indexOf('data-testid="sponsors-nomenclature"'), en.indexOf('data-testid="subranking-leaderboard-rule"')));
-    for (const name of ["Tube", "Aerial", "Paddle-In", "Small-Wave", "Frontside", "Backside", "Pool"]) expect(table).toContain(name);
+    for (const name of ["Tube", "Aerial", "Pool Tube", "Pool Aerial"]) expect(table).toContain(name);
     for (const name of [
       "Tube of the Week",
       "Aerial of the Week",
-      "Big Wave of the Week",
+      "Big Paddle-In Wave of the Week",
       "Small-Wave Ride of the Week",
       "Frontside Line of the Week",
       "Backside Line of the Week",
-      "Wave Pool Ride of the Week",
+      "Pool Tube of the Week",
     ])
       expect(table).toContain(name);
     for (const name of [
@@ -104,7 +104,7 @@ describe("GD-86 part D: Sponsors (items 10a, 10b, 13)", () => {
       "Small-Wave Surfer of the Year",
       "Frontside Surfer of the Year",
       "Backside Surfer of the Year",
-      "Pool Rider of the Year",
+      "Pool Tube Rider of the Year",
       "Global Surfer of the Year presented by [Leaderboard Sponsor]",
     ])
       expect(table).toContain(name);
@@ -165,22 +165,22 @@ describe("GD-86 part D: Constitution Art. 32 (Bruno 15/12 15:00)", () => {
   const copy = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md", "utf8").split("\n");
   const plain = (line: string) => line.replace(/\*\*/g, "").trim();
 
-  it("product Art. 32 equals official file line 264, and the title equals line 262", () => {
-    expect(copy[263]!.startsWith("A wave's envelope carries")).toBe(true);
-    expect(ART32_EN).toBe(plain(copy[263]!));
-    expect(ART32_TITLE).toBe(plain(copy[261]!).replace(/^### /, ""));
+  it("product Art. 32 equals official file line 270, and the title equals line 268", () => {
+    expect(copy[269]!.startsWith("A wave's envelope carries")).toBe(true);
+    expect(ART32_EN).toBe(plain(copy[269]!));
+    expect(ART32_TITLE).toBe(plain(copy[267]!).replace(/^### /, ""));
     expect(ART32_EN).toContain("the sub-ranking card (≤1.5s, after the back cover");
     expect(ART32_EN).not.toContain("vignette");
   });
 
   it("Art. 33 floor and Title 6 intro are literal slices of the official copy", () => {
-    expect(plain(copy[267]!)).toContain(ART33_PRICE_FLOOR_EN);
+    expect(plain(copy[273]!)).toContain(ART33_PRICE_FLOOR_EN);
     expect(ART33_PRICE_FLOOR_EN.startsWith("Dynamic price floor")).toBe(true);
-    expect(TITLE6_INTRO_EN).toBe(plain(copy[259]!));
+    expect(TITLE6_INTRO_EN).toBe(plain(copy[265]!));
   });
 
   it("Art. 7 floor of 13 stays in the official copy", () => {
-    expect(copy[60]).toBe("§1 Minimum age: 13 full years. No account is opened for anyone under 13.");
+    expect(copy[66]).toBe("§1 Minimum age: 13 full years. No account is opened for anyone under 13.");
   });
 });
 
@@ -188,15 +188,15 @@ describe("GD-86 part D: Constitution Art. 5 (correction 15/12 15:19, Bruno t872u
   const copy = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md", "utf8").split("\n");
   const plain = (line: string) => line.replace(/\*\*/g, "").trim();
 
-  it("product EN Art. 5 equals official file line 47, and the title equals line 45", () => {
-    expect(copy[46]!.startsWith("For Season 1 there are, per modality, these divisions")).toBe(true);
-    expect(ART5_EN).toBe(plain(copy[46]!));
-    expect(ART5_TITLE).toBe(plain(copy[44]!).replace(/^### /, ""));
+  it("product EN Art. 5 equals official file line 53, and the title equals line 51", () => {
+    expect(copy[52]!.startsWith("For Season 1 there are, per modality, these divisions")).toBe(true);
+    expect(ART5_EN).toBe(plain(copy[52]!));
+    expect(ART5_TITLE).toBe(plain(copy[50]!).replace(/^### /, ""));
     expect(ART5_EN).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
   });
 
-  it("product EN Art. 32 equals official file line 264", () => {
-    expect(ART32_EN).toBe(plain(copy[263]!));
+  it("product EN Art. 32 equals official file line 270", () => {
+    expect(ART32_EN).toBe(plain(copy[269]!));
   });
 
   it("the old four-division Art. 5 text is gone from the repo's English Constitution copy and text constants", () => {

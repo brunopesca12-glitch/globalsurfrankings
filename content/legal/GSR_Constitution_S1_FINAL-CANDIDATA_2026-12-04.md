@@ -40,7 +40,13 @@ Each week is a complete championship. The cycle [d]: **submissions close on Frid
 
 ### Art. 4 The modalities.
 
-Seven modalities, each a world championship of its own, with its ranking, annual table and title: **tube, aerial, big wave, small wave, frontside, backside and pool ride**. Creating new modalities is decided by the platform.
+Seventeen modalities, each a world championship of its own, with its ranking, annual table and title. Creating new modalities is decided by the platform.
+
+Ocean: **Tube** (Any tube in the ocean: point, reef or beach break. Judged on depth, time inside and the exit. Weight ×1). **Tube of Consequence** (A tube over shallow reef or rock, where a fall means injury. Judged on depth, time inside, the exit and the risk. Weight ×1.25). **Step-Off Tube** (A tube entered from a tow rope or a ski step-off. Judged on depth, time inside, the exit and the risk. 18+. Weight ×1.25). **Frontside Lines** (Point or reef break, surfer facing the wave. Judged on the line from start to end: speed, power, flow. Weight ×1). **Big Frontside Lines** (Point or reef break, overhead or bigger, surfer facing the wave. Judged on the line and the commitment at that size. Weight ×1.25). **Backside Lines** (Point or reef break, surfer with the back to the wave. Judged on the line from start to end: speed, power, flow. Weight ×1). **Big Backside Lines** (Point or reef break, overhead or bigger, surfer with the back to the wave. Judged on the line and the commitment at that size. Weight ×1.25). **Beach Break** (Any beach-break wave, any size. Judged on the whole wave. Weight ×1). **Overhead Beach Break** (Beach break, wave face above the surfer's head. Judged on the whole wave at that size. Weight ×1.25). **Small Beach Break** (Beach break, wave face no higher than the surfer's waist. Judged on what the surfer gets out of a small wave. Weight ×1). **Aerial** (Ocean only. Judged on the air: height, rotation and landing. Weight ×1). **Big Wave Paddle-In** (The biggest wave caught by paddling. No tow-in. 18+. Judged on size and commitment. Weight ×1.25). **Big Wave Tow-In** (The biggest wave caught on a tow. 18+. Judged on size and commitment. Weight ×1.25).
+
+Pool: **Pool Tube** (A tube in a wave pool. Judged on depth, time inside and the exit. Weight ×0.75). **Pool Frontside Lines** (Wave pool, surfer facing the wave. Judged on the line: speed, power, flow. Weight ×0.75). **Pool Backside Lines** (Wave pool, surfer with the back to the wave. Judged on the line: speed, power, flow. Weight ×0.75). **Pool Aerial** (Wave pool. Judged on the air: height, rotation and landing. Weight ×0.75).
+
+One wave enters one modality only. The surfer chooses which. Tube and Beach Break take any wave of that type, of any size. A surfer who wants to race Tube and Tube of Consequence in the same week sends two different waves.
 
 ### Art. 5 The divisions.
 
@@ -48,7 +54,7 @@ For Season 1 there are, per modality, these divisions, each for men and for wome
 
 ### Art. 6 The integral and the sub-rankings.
 
-There is **one ranking** — the integral, formed by all valid comparisons. Any other ranking is a **sub-ranking**: a filtered view of the integral, founded with a #tag — by place (the spot), by group (friends, a crew), by house (a company's clients or employees). A sub-ranking shows the same waves and the same results: it is a lens, never a parallel league. A sub-ranking exists from the moment it is founded, **with no minimum of waves or of activity**: a group of friends who submit a wave every few weeks still has its champion at the end of the year.
+There is **one ranking** — the integral, formed by all valid comparisons. Any other ranking is a **sub-ranking**, founded with a #tag. A sub-ranking is either a **Spot** or a **Crew**. A Spot is one place (a break, a pool): it counts only the waves surfed there, of every modality, in one list, each with its weight. A Crew is a group of people (friends, a company, a class): it orders its members by each member's Global Surfer of the Year score. On submission the surfer names the place; the wave enters that Spot automatically. A sub-ranking exists from the moment it is founded, **with no minimum of waves or of activity**: a group of friends who submit a wave every few weeks still has its champion at the end of the year. Nobody founds a sub-ranking under a country name, or under the six famous Spots created by the league: #pipeline (Pipeline and Backdoor), #mavericks, #jbay, #teahupoo, #nazare, #arpoador.
 
 
 ## TITLE 2 — THE ATHLETE AND ENTRY
@@ -62,7 +68,7 @@ One account per person.
 
 §2 Athletes aged 13 to 17 take part only through the guardian flow, with the consent of a parent or legal guardian, under the Terms of Use and the Privacy Policy.
 
-§3 The big wave modality (Art. 4) is open only to athletes 18 or older.
+§3 Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In (Art. 4) are open only to athletes 18 or older. Those three modalities have no sub-18 and no sub-15 division.
 
 §4 The Keeper (Art. 37) is open only from 18.
 
@@ -82,7 +88,7 @@ A false declaration, whenever verified — including by automated analysis, for 
 
 ### Art. 9 One wave per week, per modality.
 
-Each athlete may submit one wave per week in each modality: the raw file — no cuts, no editing, no music, no overlays; the wave as the camera saw it. The wave must be filmed from its beginning to its end. A clip that shows only part of the wave cannot be approved. The wave must have been ridden during the current season (Art. 8).
+Each athlete may submit one wave per week in each modality. One wave enters one modality only, chosen by the surfer: the raw file — no cuts, no editing, no music, no overlays; the wave as the camera saw it. The wave must be filmed from its beginning to its end. A clip that shows only part of the wave cannot be approved. The wave must have been ridden during the current season (Art. 8). A judge may mark "Doesn't fit this modality" inside "Report this wave". Human review then takes the wave out of that modality. If the week is still open, the surfer may submit again in the right modality.
 
 ### Art. 10 Every submitted wave is ranked. ◆
 
@@ -181,13 +187,13 @@ Weekly placement in each modality/division ranking converts to points by the tab
 
 Each athlete's annual standing in each modality/division is the **sum of their 10 best weeks** of the season. No one is punished for winter, injury or work. Tiebreakers, in order: (i) more weekly wins; (ii) best single-week placement; (iii) a shared tie, with the same rank number.
 
-### Art. 21 Titles and the Crown.
+### Art. 21 Titles and Global Surfer of the Year.
 
-First on each modality/division annual table is the **title champion**. The **Crown** — the world's best surfer of the season — goes to the athlete with the highest consolidated annual point total across all modalities they competed in, per division [d]. Champions are crowned at the turn of the season.
+First on each modality/division annual table is the **title champion**. **Global Surfer of the Year** is the sum of the season points of every modality, each multiplied by its weight (×1.25, ×1 or ×0.75), per division [d]. Each modality still counts its ten best weeks. Champions are named at the turn of the season.
 
 ### Art. 22 Joining and founding a sub-ranking.
 
-Any athlete may join a sub-ranking that already exists, or found a new one. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one.
+Any athlete may join a sub-ranking that already exists, or found a new one, choosing Spot or Crew. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one. A country name cannot be a sub-ranking. The six famous Spots #pipeline, #mavericks, #jbay, #teahupoo, #nazare and #arpoador are created by the league and cannot be founded by an athlete. Country remains only a filter of Global Surfer of the Year, taken from the country on the athlete's account.
 
 §1 Removal by the members. Joining stays free and needs no invitation. Any member with a wave in a sub-ranking may mark another member as "does not belong to this group". When 3 different members have marked the same athlete, that athlete's #tag in the sub-ranking falls; in a sub-ranking with fewer than 5 members, a majority of its members is enough.
 
@@ -225,7 +231,7 @@ Every seat or sub-ranking sold adds prize money. No future sale, renewal or rest
 
 ### Art. 27 The league purse split.
 
-Once a league seat is sold, its purse (the 78%) distributes across the season [d]: **36% in weekly prizes** (paid every Monday), **53% in the annual tables** (paid at season close) and **11% in the champions' fund** (title bonuses and the Crown). The weekly prize splits across division rankings **in proportion to each division's participation that week**: if Masters 40+ draws more waves than Open, Masters 40+ pays more than Open.
+Once a league seat is sold, its purse (the 78%) distributes across the season [d]: **36% in weekly prizes** (paid every Monday), **53% in the annual tables** (paid at season close) and **11% in the champions' fund** (title bonuses and Global Surfer of the Year). The weekly prize splits across division rankings **in proportion to each division's participation that week**: if Masters 40+ draws more waves than Open, Masters 40+ pays more than Open.
 
 All purses — the league's, the sponsors', each sub-ranking's and the judging fund — sit in the same segregated escrow account, held by a regulated provider; GSR may be the registered account holder but cannot withdraw the funds; payouts go directly from the escrow to the winner, subject to the KYC and rules of whoever pays or holds the money. GSR is a ranking platform: it charges its fee and does not hold the money.
 
@@ -261,7 +267,7 @@ Money has two doors: **seats** (the league presentation and the modality titles,
 
 ### Art. 32 The envelope is sacred. ◆
 
-A wave's envelope carries, at most: **the cover**, before the wave: the week's name of the modality — Tube of the Week, Aerial of the Week, Big Wave of the Week, Small-Wave Ride of the Week, Frontside Line of the Week, Backside Line of the Week, Wave Pool Ride of the Week — beginning with the modality sponsor, once that seat is sold. When the name is long it is set on two lines: the first, "[modality sponsor] Wave Pool Ride"; the second, "of the Week", in a slightly smaller size. Below, the week and the season. The cover carries only the GSR watermark, in the top-right corner: no written "Global Surf Rankings", and no founding presenter. **The wave**: only the GSR watermark, in the top-right corner, and the athlete's caption below. No sponsor brand anywhere on the footage. **The back cover**: Global Surf Rankings, with "presented by [founding presenter]" as a discreet subtitle, never larger than Global Surf Rankings; "The best wave wins."; and gsr.surf. And, only when the wave is shown within a sponsored sub-ranking (its page, its Monday cards and links shared from it), **the sub-ranking card** (≤1.5s, after the back cover: "[Sub-ranking] by [brand]"). On the main rankings the wave carries only the league's layers. **Nothing else, ever** — no advertisement, no third party touches a surfer's footage.
+A wave's envelope carries, at most: **the cover**, before the wave: the week's name of the modality — Tube of the Week, Consequence Tube of the Week, Step-Off Tube of the Week, Frontside Line of the Week, Big Frontside Line of the Week, Backside Line of the Week, Big Backside Line of the Week, Beach Break Wave of the Week, Overhead Wave of the Week, Small-Wave Ride of the Week, Aerial of the Week, Big Paddle-In Wave of the Week, Big Tow-In Wave of the Week, Pool Tube of the Week, Pool Frontside Line of the Week, Pool Backside Line of the Week, Pool Aerial of the Week — beginning with the modality sponsor, once that seat is sold. When the name is long it is set on two lines: the first, "[modality sponsor] Pool Frontside Line"; the second, "of the Week", in a slightly smaller size. Below, the week and the season. The cover carries only the GSR watermark, in the top-right corner: no written "Global Surf Rankings", and no founding presenter. **The wave**: only the GSR watermark, in the top-right corner, and the athlete's caption below. No sponsor brand anywhere on the footage. **The back cover**: Global Surf Rankings, with "presented by [founding presenter]" as a discreet subtitle, never larger than Global Surf Rankings; "The best wave wins."; and gsr.surf. And, only when the wave is shown within a sponsored sub-ranking (its page, its Monday cards and links shared from it), **the sub-ranking card** (≤1.5s, after the back cover: "[Sub-ranking] by [brand]"). On the main rankings the wave carries only the league's layers. **Nothing else, ever** — no advertisement, no third party touches a surfer's footage.
 
 ### Art. 33 Sub-rankings sell self-service.
 
@@ -322,10 +328,15 @@ Immutable, beyond the reach of any amendment: free entry with one declaration (A
 
 ### Art. 43 Season 1.
 
-The ranking opens on **January 1**, 2027, and Season 1 closes on October 31, 2027 (Art. 2): worldwide, free, with every rule in this document in force. Season 1 opens with no league purse — and **sponsorship is open throughout the season**: a brand may take a seat or a sub-ranking at any time, including months after the opening, and its money follows the One Law (Art. 24) from the day it enters. Season 1 points, tables, titles and the Crown count in full and enter the perpetual record. Those who enter now, found.
+The ranking opens on **January 1**, 2027, and Season 1 closes on October 31, 2027 (Art. 2): worldwide, free, with every rule in this document in force. Season 1 opens with no league purse — and **sponsorship is open throughout the season**: a brand may take a seat or a sub-ranking at any time, including months after the opening, and its money follows the One Law (Art. 24) from the day it enters. Season 1 points, tables, titles and Global Surfer of the Year count in full and enter the perpetual record. Those who enter now, found.
 
 ---
 
 *GSR — Global Surf Rankings · the world circuit of participation surfing*  
 *Constitution v1 · public document · companion documents: Terms of Use and Athlete Terms, Privacy Policy, Judge Terms, Sponsor Terms — at /documents*  
 *◆ immutable core · [d] = adjustable parameter*  
+
+
+## Public amendment log
+
+- **22 December 2026.** Arts. 4, 6, 7 §3, 9, 21, 22 and 32 amended: seventeen modalities with one-liners and weights; one wave, one modality, chosen by the surfer, with the judging option "Doesn't fit this modality"; Global Surfer of the Year as the weighted sum; sub-rankings as Spot and Crew; reserved country names and the six league Spots (#pipeline, #mavericks, #jbay, #teahupoo, #nazare, #arpoador). No minimum of entrants or waves was added for a modality to award weekly points. The three-judge quorum of Art. 17 stays.

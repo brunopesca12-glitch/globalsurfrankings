@@ -71,11 +71,11 @@ describe.skipIf(!local)("My Waves and sub-rankings on Postgres", () => {
       },
     });
     const theme = await db.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "wave-pool" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "pool-tube" } },
       update: {},
       create: {
         seasonId: season.id,
-        slug: "wave-pool",
+        slug: "pool-tube",
         name: "Pool Ride",
         namePt: "Pool Ride",
         finaleOn: new Date("2027-10-31"),

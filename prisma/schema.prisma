@@ -50,6 +50,11 @@ enum Environment {
   POOL
 }
 
+enum SubRankingKind {
+  SPOT
+  CREW
+}
+
 enum EntryStatus {
   SUBMITTED
   PLACED
@@ -214,6 +219,8 @@ model Entry {
   environment Environment
   videoUrl    String
   spot        String?
+  /// Normalized Spot tag this wave counts in. Null when the wave is not linked to a Spot.
+  spotTag     String?
   isoYear     Int
   isoWeek     Int
   tollCents   Int
@@ -299,6 +306,7 @@ model Entry {
   @@index([athleteId, isoYear, isoWeek, environment])
   @@index([themeId, category, sex])
   @@index([reviewStatus])
+  @@index([spotTag])
   @@unique([contentSha256])
   @@unique([publicSha256])
   @@unique([athleteId, themeId, isoYear, isoWeek])
@@ -887,6 +895,18 @@ model WeekRoot {
   chainTx     String?
 
   @@unique([isoYear, isoWeek])
+}
+
+/// Spot or Crew. Famous Spots are created by the league. Existing staging tags become Crew unless they are country names.
+model SubRanking {
+  tag         String         @id
+  kind        SubRankingKind
+  placeName   String         @default("")
+  famous      Boolean        @default(false)
+  createdById String?
+  createdAt   DateTime       @default(now())
+
+  @@index([kind])
 }
 
 /// Subrankings page (Kai 09/12 13:15): the sub-rankings a signed-in user picked, in the order added

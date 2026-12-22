@@ -5,11 +5,10 @@ import { drawComparable } from "@/lib/tribunal";
 
 describe("current divisions", () => {
   it("keeps the seven titles and drops retired categories", () => {
-    expect(isCurrentModality("best-tube", "OPEN")).toBe(true);
-    expect(isCurrentModality("best-tube", "MASTERS_40")).toBe(true);
-    expect(isCurrentModality("best-tube", "JUNIOR")).toBe(false);
-    // Item 9 (14/12 20:10): 50+ is a Season One division again.
-    expect(isCurrentModality("best-tube", "MASTERS_50")).toBe(true);
+    expect(isCurrentModality("tube", "OPEN")).toBe(true);
+    expect(isCurrentModality("tube", "MASTERS_40")).toBe(true);
+    expect(isCurrentModality("tube", "JUNIOR")).toBe(false);
+    expect(isCurrentModality("tube", "MASTERS_50")).toBe(true);
     expect(isCurrentModality("best-barrel", "OPEN")).toBe(false);
   });
 });

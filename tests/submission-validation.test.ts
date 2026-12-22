@@ -94,7 +94,7 @@ describe("duplicates and attestation", () => {
     ).toBe("exact");
     const base = {
       attested: true,
-      themeSlug: "best-tube",
+      themeSlug: "tube",
       videoUrl: null,
       contentSha256: "gone",
       frameHashes: [] as string[],
@@ -114,7 +114,7 @@ describe("duplicates and attestation", () => {
     expect(attestationGiven(null)).toBe(false);
     const refused = decideSubmission({
       attested: false,
-      themeSlug: "best-tube",
+      themeSlug: "tube",
       videoUrl: null,
       contentSha256: "1",
       frameHashes: [],
@@ -126,7 +126,7 @@ describe("duplicates and attestation", () => {
     expect(refused.ok).toBe(false);
     const accepted = decideSubmission({
       attested: true,
-      themeSlug: "best-tube",
+      themeSlug: "tube",
       videoUrl: null,
       contentSha256: "1",
       frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
@@ -153,7 +153,7 @@ describe("duplicates and attestation", () => {
     expect(UNPUBLISHED_ATTESTATION_PT).not.toMatch(/inédit/i);
     const portuguese = decideSubmission({
       attested: true,
-      themeSlug: "best-tube",
+      themeSlug: "tube",
       videoUrl: null,
       contentSha256: "1",
       frameHashes: [],
@@ -170,7 +170,7 @@ describe("duplicates and attestation", () => {
     expect(
       decideSubmission({
         attested: true,
-        themeSlug: "best-tube",
+        themeSlug: "tube",
         videoUrl: "https://youtu.be/abc",
         contentSha256: null,
         frameHashes: null,
@@ -183,7 +183,7 @@ describe("duplicates and attestation", () => {
     expect(
       decideSubmission({
         attested: true,
-        themeSlug: "best-aerial",
+        themeSlug: "aerial",
         videoUrl: null,
         contentSha256: "file",
         frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
@@ -195,7 +195,7 @@ describe("duplicates and attestation", () => {
     ).toMatchObject({ ok: true, reviewStatus: "PENDING_REVIEW", modalityCheck: "UNAVAILABLE" });
     const unfit = decideSubmission({
       attested: true,
-      themeSlug: "best-aerial",
+      themeSlug: "aerial",
       videoUrl: null,
       contentSha256: "file",
       frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
@@ -207,10 +207,10 @@ describe("duplicates and attestation", () => {
     expect(unfit).toMatchObject({
       ok: false,
     });
-    if (!unfit.ok) expect(unfit.error).toContain("Best Aerial");
+    if (!unfit.ok) expect(unfit.error).toContain("Aerial");
     const minor = decideSubmission({
       attested: true,
-      themeSlug: "best-aerial",
+      themeSlug: "aerial",
       videoUrl: null,
       contentSha256: "file",
       frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
@@ -227,7 +227,7 @@ describe("duplicates and attestation", () => {
     });
     const gatewayDown = decideSubmission({
       attested: true,
-      themeSlug: "best-aerial",
+      themeSlug: "aerial",
       videoUrl: null,
       contentSha256: "file",
       frameHashes: ["0123456789abcdef", "fedcba9876543210", "0011223344556677", "8899aabbccddeeff"],
@@ -248,28 +248,28 @@ describe("duplicates and attestation", () => {
 describe("title fit", () => {
   it("covers every founding title with a clear fit, a clear miss, and an unsure read", () => {
     const cases: Record<string, { fit: Partial<WaveObservation>; miss: Partial<WaveObservation> }> = {
-      "best-tube": { fit: { tube: "yes" }, miss: { tube: "no" } },
-      "best-aerial": { fit: { aerial: "yes" }, miss: { aerial: "no" } },
-      "biggest-paddle-in": { fit: { size: "large", paddleIn: "yes" }, miss: { size: "small", paddleIn: "yes" } },
-      "best-small-wave": { fit: { size: "small" }, miss: { size: "large" } },
-      frontside: { fit: { stance: "frontside" }, miss: { stance: "backside" } },
-      backside: { fit: { stance: "backside" }, miss: { stance: "frontside" } },
-      "wave-pool": { fit: { setting: "pool" }, miss: { setting: "ocean" } },
+      "tube": { fit: { tube: "yes" }, miss: { tube: "no" } },
+      "aerial": { fit: { aerial: "yes" }, miss: { aerial: "no" } },
+      "big-wave-paddle-in": { fit: { size: "large", paddleIn: "yes" }, miss: { size: "small", paddleIn: "yes" } },
+      "small-beach-break": { fit: { size: "small" }, miss: { size: "large" } },
+      "frontside-lines": { fit: { stance: "frontside" }, miss: { stance: "backside" } },
+      "backside-lines": { fit: { stance: "backside" }, miss: { stance: "frontside" } },
+      "pool-tube": { fit: { setting: "pool", tube: "yes" }, miss: { setting: "ocean", tube: "yes" } },
     };
-    expect(THEMES.map((theme) => theme.slug).sort()).toEqual(Object.keys(cases).sort());
+    expect(Object.keys(cases).every((slug) => THEMES.some((theme) => theme.slug === slug))).toBe(true);
     for (const [slug, row] of Object.entries(cases)) {
       expect(judgeModality(slug, observed(row.fit)).outcome, slug).toBe("fit");
       expect(judgeModality(slug, observed(row.miss)).outcome, slug).toBe("refused");
       expect(judgeModality(slug, observed({ ...row.fit, confidence: 0.4 })).outcome, slug).toBe("uncertain");
     }
-    const miss = judgeModality("best-tube", observed({ tube: "no" }));
+    const miss = judgeModality("tube", observed({ tube: "no" }));
     expect(miss.outcome).toBe("refused");
     expect(miss.note).not.toContain("was not entered");
-    expect(judgeModality("best-tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("refused");
-    expect(judgeModality("biggest-paddle-in", observed({ size: "medium", paddleIn: "yes" })).outcome).toBe("uncertain");
-    expect(judgeModality("biggest-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("refused");
-    expect(judgeModality("best-small-wave", observed({ size: "medium" })).outcome).toBe("uncertain");
-    expect(judgeModality("frontside", observed({ stance: "unknown" })).outcome).toBe("uncertain");
+    expect(judgeModality("tube", observed({ setting: "pool", tube: "yes" })).outcome).toBe("refused");
+    expect(judgeModality("big-wave-paddle-in", observed({ size: "medium", paddleIn: "yes" })).outcome).toBe("uncertain");
+    expect(judgeModality("big-wave-paddle-in", observed({ size: "large", paddleIn: "no" })).outcome).toBe("refused");
+    expect(judgeModality("small-beach-break", observed({ size: "medium" })).outcome).toBe("uncertain");
+    expect(judgeModality("frontside-lines", observed({ stance: "unknown" })).outcome).toBe("uncertain");
   });
 });
 

@@ -27,6 +27,7 @@ import { blobReadWriteToken } from "@/lib/blob-token";
 import { captureWindowNotice } from "@/lib/footage";
 import { seasonBanReminder } from "@/lib/entry-confirmations";
 import { activeCaptureWindow } from "@/lib/seasons";
+import { listSpotChoices } from "@/lib/subranking-board";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 300;
@@ -84,11 +85,13 @@ export default async function EnterPage(props: {
   const themeOptions = themes.map((theme) => ({
     ...theme,
     name: locale === "pt" ? (THEMES.find((item) => item.slug === theme.slug)?.namePt ?? theme.name) : theme.name,
+    oneLiner: locale === "pt" ? (THEMES.find((item) => item.slug === theme.slug)?.oneLinerPt ?? "") : (THEMES.find((item) => item.slug === theme.slug)?.oneLiner ?? ""),
     divisions: eligibleDivisions(ageOnWave, theme.slug).map((code) => ({ code, label: categoryLabel(code, locale) })),
     induced: inducedDivision(ageOnWave, theme.slug),
   }));
 
   const weekCode = weekKey(week.isoYear, week.isoWeek);
+  const spotChoices = await listSpotChoices().catch(() => []);
   const closeAt = submissionClose(week.isoYear, week.isoWeek).toISOString();
   const facts = [
     { icon: "wave", text: t.oneWaveWeek },
@@ -151,6 +154,7 @@ export default async function EnterPage(props: {
           privateUpload={!access.publicProfile}
           locale={locale}
           minor={access.band != null && bandNeedsGuardian(access.band)}
+          spotChoices={spotChoices}
           afterStepOne={
             <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
               <span className="font-serif text-lg">{t.judge}</span>

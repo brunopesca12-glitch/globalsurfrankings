@@ -137,9 +137,9 @@ describe("constitution file", () => {
   it("matches the published SHA-256", () => {
     const bytes = readFileSync("content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md");
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(
-      "42c1d1a1cc76adbc5e2ac94b052558bf72b991f74647fc4ccfe3fb1ef9c4ad4f",
+      "26d8129a95aba3a6de8730504c30ad4116fe7c4e647d4c836662fe48ac1e571c",
     );
-    expect(bytes.length).toBe(27686);
+    expect(bytes.length).toBe(31946);
     const text = bytes.toString("utf8");
     expect(text).toContain("watching both waves of each pair in full");
     expect(text).toContain("and gsr.surf.");

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { shownEdition, shownEvent } from "@/lib/edition-label";
 import { ensureWeeklyQueue, loadJudgeStack } from "@/lib/judge-queue";
 import type { Locale } from "@/lib/locale-path";
+import { THEMES } from "@/lib/catalogue";
 
 export async function JudgeDesk({
   userId,
@@ -32,11 +33,14 @@ export async function JudgeDesk({
     return <JudgeQueue locale={locale} mode="empty" credits={credits} intent={intent} />;
   }
   const category = `${shownEvent(stack.event, locale)} · ${shownEdition(stack.edition, locale)}`.toUpperCase();
+  const theme = THEMES.find((item) => item.name === stack.event || item.namePt === stack.event);
+  const oneLiner = (locale === "pt" ? theme?.oneLinerPt : theme?.oneLiner) ?? "";
   return (
     <JudgeQueue
       locale={locale}
       mode="list"
       category={category}
+      oneLiner={oneLiner}
       ballotId={queue.ballot.id}
       incomingSrc={`/judge/media/${queue.ballot.id}/drawn`}
       incomingEntryId={stack.entryId}

@@ -5,7 +5,7 @@ import {
   bestAnnualRanking,
   buildAthleteCardRows,
   cardName,
-  crownLabel,
+  globalLabel,
   footerRight,
   identitySubtitle,
   modalityName,
@@ -21,7 +21,7 @@ import { categoryFor, divisionLabel, parseDateOnly } from "@/lib/category";
 import { SEASON_SLUGS } from "@/lib/catalogue";
 import { countryName } from "@/lib/countries";
 import { prisma } from "@/lib/db";
-import { CROWN_THEME, crownTable } from "@/lib/desktop-leaderboard";
+import { GLOBAL_THEME, globalTable } from "@/lib/desktop-leaderboard";
 import { judgingWeek } from "@/lib/iso-week";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { seasonWeekNumber } from "@/lib/nomenclature";
@@ -215,7 +215,7 @@ export async function getAthleteCard(
   const division = divisionLabel(category, athlete.sex, locale);
 
   const rankings: RankingCandidate[] = [];
-  const crownWorldRows = crownTable(editions, category, athlete.sex).map((row) => ({
+  const globalWorldRows = globalTable(editions, category, athlete.sex).map((row) => ({
     athleteId: row.athleteId,
     displayName: row.name,
     slug: row.slug,
@@ -228,24 +228,24 @@ export async function getAthleteCard(
     publicProfile: row.publicProfile,
     clipEntryId: null,
   }));
-  const crownWorldPlace = placeOf(crownWorldRows, athlete.id);
-  if (crownWorldPlace) {
+  const globalWorldPlace = placeOf(globalWorldRows, athlete.id);
+  if (globalWorldPlace) {
     rankings.push({
-      ...crownWorldPlace,
+      ...globalWorldPlace,
       world: true,
-      crown: true,
-      modality: CROWN_THEME,
+      global: true,
+      modality: GLOBAL_THEME,
       scopeLabel: worldLabel(locale),
     });
   }
-  const crownCountryRows = countryBoard(crownWorldRows, countryById, country);
-  const crownCountryPlace = placeOf(crownCountryRows, athlete.id);
-  if (crownCountryPlace && countryLabel) {
+  const globalCountryRows = countryBoard(globalWorldRows, countryById, country);
+  const globalCountryPlace = placeOf(globalCountryRows, athlete.id);
+  if (globalCountryPlace && countryLabel) {
     rankings.push({
-      ...crownCountryPlace,
+      ...globalCountryPlace,
       world: false,
-      crown: true,
-      modality: CROWN_THEME,
+      global: true,
+      modality: GLOBAL_THEME,
       scopeLabel: countryLabel,
     });
   }
@@ -257,7 +257,7 @@ export async function getAthleteCard(
       rankings.push({
         ...worldPlace,
         world: true,
-        crown: false,
+        global: false,
         modality: slug,
         scopeLabel: worldLabel(locale),
       });
@@ -268,7 +268,7 @@ export async function getAthleteCard(
       rankings.push({
         ...countryPlace,
         world: false,
-        crown: false,
+        global: false,
         modality: slug,
         scopeLabel: countryLabel,
       });
@@ -277,15 +277,15 @@ export async function getAthleteCard(
 
   const titles: TitleWin[] = [];
   if (seasonHasEnded(now)) {
-    const bestCrown = rankings.find((row) => row.crown && row.world && row.place === 1);
-    if (bestCrown) {
+    const bestGlobal = rankings.find((row) => row.global && row.world && row.place === 1);
+    if (bestGlobal) {
       titles.push({
         title: annualTitleName(null, locale),
         scopeLabel: `${worldLabel(locale)} · ${division}`,
       });
     }
     for (const slug of SEASON_SLUGS) {
-      const won = rankings.find((row) => !row.crown && row.world && row.modality === slug && row.place === 1);
+      const won = rankings.find((row) => !row.global && row.world && row.modality === slug && row.place === 1);
       if (won) {
         titles.push({
           title: annualTitleName(slug, locale),
@@ -322,7 +322,7 @@ export async function getAthleteCard(
     judgingWave,
     titles,
     rankings,
-    crownWorld: crownWorldPlace,
+    globalWorld: globalWorldPlace,
     weekly,
     streak,
     seasonPoints,
@@ -353,4 +353,4 @@ export async function getAthleteCard(
   };
 }
 
-export { bestAnnualRanking, crownLabel, modalityName };
+export { bestAnnualRanking, globalLabel, modalityName };

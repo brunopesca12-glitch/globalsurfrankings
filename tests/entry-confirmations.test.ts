@@ -48,7 +48,7 @@ vi.mock("@/app/actions/profile", () => ({
 }));
 
 const on = "on";
-const theme = { slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false };
+const theme = { slug: "tube", name: "Best Tube", poolOnly: false, oceanOnly: false };
 
 function formHtml(locale: "en" | "pt", privateUpload = false, minor = false): string {
   return renderToStaticMarkup(

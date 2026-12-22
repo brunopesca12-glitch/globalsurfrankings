@@ -46,7 +46,7 @@ describe("desk rules loading", () => {
   it("neutral defaults never let an anti-fraud check refuse on its own", () => {
     const { modality } = NEUTRAL_DESK_RULES;
     expect(modality.offWaterDeskOnly && modality.sceneChangeDeskOnly && modality.completeWaveDeskOnly).toBe(true);
-    const theme = themeBySlug("wave-pool")!;
+    const theme = themeBySlug("pool-tube")!;
     const reading = {
       setting: "pool",
       stance: "frontside",
@@ -64,7 +64,7 @@ describe("desk rules loading", () => {
   });
 
   it("the same scene-change reading is refused or sent to the desk by the rules, not by the code", () => {
-    const theme = themeBySlug("wave-pool")!;
+    const theme = themeBySlug("pool-tube")!;
     const reading = {
       setting: "pool",
       stance: "frontside",

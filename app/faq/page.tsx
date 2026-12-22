@@ -66,19 +66,19 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "How is my division chosen?",
-        a: `Your division follows your age on the date of the wave, and you choose among the divisions open to your age. You must be 13 or older on the day you submit the wave (18 or older for Biggest Paddle-In Wave).`,
+        a: `Your division follows your age on the date of the wave, and you choose among the divisions open to your age. You must be 13 or older on the day you submit the wave (18 or older for Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In).`,
       },
       {
         q: "I am 13 to 17, or under 13.",
-        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Every wave they enter goes through the same automated technical validation as every other athlete. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+        a: "Under 13 cannot create an account. Ages 13 to 17 need a parent or guardian's email, different from theirs. Until the guardian accepts, they can sign in and cannot enter a wave. After acceptance, the nickname can appear on a board. There is no public video and no public profile until they turn 18 and opt in. The guardian can revoke the acceptance or delete the account from the link in the email. Every wave they enter goes through the same automated technical validation as every other athlete. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
       },
       {
         q: "Can I use a pseudonym? Do you check identity?",
         a: "A pseudonym is allowed. The nickname is the name on the boards. We do not ask for a legal name or an identity document. No identity check to enter. If a prize is paid, identity is verified only then, under Art. 31.",
       },
       {
-        q: "What is Biggest Paddle-In Wave?",
-        a: "It is paddle-in only, with no tow-in, judged on the biggest paddled wave. It is open from age 18. There is no second big-wave modality.",
+        q: "What are the 18+ modalities?",
+        a: "Big Wave Paddle-In is paddle-in only, with no tow-in, judged on size and commitment. Big Wave Tow-In is the biggest wave caught on a tow. Both are open from age 18, as is Step-Off Tube.",
       },
       {
         q: "When is the verdict?",
@@ -121,7 +121,7 @@ const GROUPS: { id: string; title: string; more: string; items: { q: string; a: 
       },
       {
         q: "Are judges anonymous?",
-        a: `${ART16_EN} The list does not show who rode the wave. Accounts are for people aged 13 or older. Biggest Paddle-In Wave is open from age 18.`,
+        a: `${ART16_EN} The list does not show who rode the wave. Accounts are for people aged 13 or older. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18.`,
       },
       {
         q: "What conduct is expected?",

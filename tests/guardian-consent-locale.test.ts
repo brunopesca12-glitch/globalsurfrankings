@@ -134,13 +134,13 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(storedEn.ok).toBe(true);
     expect(storedPt.ok).toBe(true);
     expect(en.text).toContain(
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
     );
     expect(pt.text).toContain(
       "Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os Termos.",
     );
     const previousEn = en.text.replace(
-      "Judges see the video. The public does not, while the surfer is under 18. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+      "Judges see the video. The public does not, while the surfer is under 18. Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
       "Judges see the video. The public does not, while the surfer is under 18.",
     );
     expect(previousEn).not.toBe(en.text);
@@ -197,7 +197,7 @@ describe("guardian consent locale follows the link, not the cookie", () => {
     expect(manage).toContain("consentStatements(locale).judges");
     expect(manage.indexOf("licenseTextFor(locale)")).toBeGreaterThan(manage.indexOf("consentStatements(locale).judges"));
     expect(readFileSync("app/actions/auth.ts", "utf8")).not.toContain("validateGuardianConsentSubmission");
-    expect(consentStatements("en").judges).toContain("including Biggest Paddle-In Wave.");
+    expect(consentStatements("en").judges).toContain("including Big Wave Paddle-In.");
     expect(consentStatements("pt").judges).toContain("inclusive da Maior Onda Remada.");
     const letter = guardianConsentLetter({
       nickname: "Reef",

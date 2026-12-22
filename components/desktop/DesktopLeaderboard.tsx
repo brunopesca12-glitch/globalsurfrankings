@@ -2,13 +2,13 @@ import Link from "next/link";
 import { BoardName } from "@/components/BoardName";
 import { FoundingPresenterStrip, PresentedBySuffix } from "@/components/desktop/FoundingPresenterMark";
 import { EveryTitleStrip } from "@/components/desktop/EveryTitleStrip";
-import { SubrankingFinder } from "@/components/desktop/SubrankingFinder";
+import { SubrankingsSection } from "@/components/desktop/SubrankingsSection";
 import { ThisWeekSection } from "@/components/desktop/ThisWeekSection";
 import type { RankingRow } from "@/lib/data";
 import {
-  CROWN_THEME,
-  crownTable,
-  isCrownTheme,
+  GLOBAL_THEME,
+  globalTable,
+  isGlobalTheme,
   LEADERBOARD_TITLE,
   modalityWeekTable,
   readModalityTheme,
@@ -17,8 +17,8 @@ import {
   weekInProgress,
   type WeekPoint,
 } from "@/lib/desktop-leaderboard";
-import { countriesInRows, CROWN_RANKING_SLUG, rankingCopy, rankingPagePath, readRankingCountry, titleRankingSlug } from "@/lib/ranking-slug";
-import { filterEditionsByCountry, HOME_CROWN_SLICE } from "@/lib/full-ranking";
+import { countriesInRows, GLOBAL_RANKING_SLUG, rankingCopy, rankingPagePath, readRankingCountry, titleRankingSlug } from "@/lib/ranking-slug";
+import { filterEditionsByCountry, HOME_GLOBAL_SLICE } from "@/lib/full-ranking";
 import { countryName } from "@/lib/countries";
 import { formatPoints } from "@/lib/format";
 import type { FoundingPresenter } from "@/lib/founding-presenter";
@@ -29,32 +29,53 @@ import { preseasonStagingLabel, showPreseasonRanking } from "@/lib/staging-ranki
 import { weekSchedule } from "@/lib/week-close-copy";
 import { emptyThisWeekBoard, type ThisWeekBoard } from "@/lib/published-waves";
 import type { Locale } from "@/lib/locale-path";
+import { OCEAN_THEMES, POOL_THEMES, themeBySlug, weightLabel } from "@/lib/catalogue";
+import type { SubRankingsHomeData } from "@/lib/subranking-board";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
-const tabOff = "border-[#d9dde0] bg-white text-[#0b0d0e]";
+const modalityOff = "border-[#d4ef9a] bg-[#f3ffd6] text-[#0b0d0e]";
+const divisionOff = "border-[#e3e6e8] bg-[#f3f5f6] text-[#0b0d0e]";
 
 function points(value: number): string {
   return value > 0 ? formatPoints(value) : "–";
+}
+
+function breakdownTitle(cells: { slug: string; points: number; weight: number; weighted: number }[]): string {
+  return cells
+    .filter((cell) => cell.points > 0)
+    .map((cell) => `${modalityButtonLabel(cell.slug)} ${formatPoints(cell.points)} ${weightLabel(cell.weight)} = ${formatPoints(cell.weighted)}`)
+    .join(" · ");
 }
 
 export function DesktopLeaderboard({
   locale,
   editions,
   weekPoints,
-  tags,
   division,
   theme,
   country,
-  signedIn,
+  signedIn: _signedIn,
   presenter,
   now = new Date(),
   thisWeek,
   thisWeekDivision,
+  subrankings = {
+    featuredSpots: [],
+    featuredCrews: [],
+    yoursSpots: [],
+    yoursCrews: [],
+    signedIn: false,
+    hasMembership: false,
+    panels: {},
+    defaultTag: null,
+    viewerDivision: "OPEN_M",
+    searchItems: [],
+  },
 }: {
   locale: Locale;
   editions: Map<string, Map<string, RankingRow>>;
   weekPoints: WeekPoint[];
-  tags: { tag: string; participants: number }[];
+  tags?: { tag: string; participants: number }[];
   division?: string;
   theme?: string;
   country?: string;
@@ -63,39 +84,46 @@ export function DesktopLeaderboard({
   now?: Date;
   thisWeek?: ThisWeekBoard;
   thisWeekDivision?: string;
+  subrankings?: SubRankingsHomeData;
 }) {
   const pt = locale === "pt";
   const chosen = readRankingDivision(division, locale);
   const chosenCountry = readRankingCountry(country);
-  const divisions = rankingDivisions(locale);
+  const divisions = rankingDivisions(locale).filter((item) => {
+    const modality = readModalityTheme(theme);
+    if (!modality) return true;
+    const def = themeBySlug(modality);
+    return def ? (def.categories as readonly string[]).includes(item.category) : true;
+  });
   const scoped = filterEditionsByCountry(editions, chosenCountry);
   const modality = readModalityTheme(theme);
-  const crown = isCrownTheme(theme) || !modality;
+  const global = isGlobalTheme(theme) || !modality;
   const preseason = showPreseasonRanking();
   const startsOn = preseason ? PRESEASON.startsOn : SEASON_ONE.startsOn;
   const endsOn = preseason ? PRESEASON.endsOn : SEASON_ONE.endsOn;
   const weekCount = seasonBoardWeekCount(startsOn, endsOn);
   const currentWeek = weekInProgress(now, startsOn, endsOn);
-  const allRows = crown ? crownTable(scoped, chosen.category, chosen.sex) : [];
-  const rows = allRows.slice(0, HOME_CROWN_SLICE);
+  const allRows = global ? globalTable(scoped, chosen.category, chosen.sex) : [];
+  const rows = allRows.slice(0, HOME_GLOBAL_SLICE);
   const weekRows = modality ? modalityWeekTable(scoped, modality, chosen.category, chosen.sex, weekPoints, weekCount) : [];
-  const title = crown ? LEADERBOARD_TITLE : annualTitle(modality!) || modality!;
+  const title = global ? LEADERBOARD_TITLE : annualTitle(modality!) || modality!;
   const home = pt ? "/pt" : "/";
   const league = pt ? "/pt/league" : "/league";
   const copy = rankingCopy(locale);
   const empty = copy.empty;
   const countryChoices = countriesInRows(
-    crown
-      ? crownTable(editions, chosen.category, chosen.sex)
+    global
+      ? globalTable(editions, chosen.category, chosen.sex)
       : modalityWeekTable(editions, modality!, chosen.category, chosen.sex, weekPoints, weekCount),
   );
   const fullQuery = { division: chosen.id, country: chosenCountry || undefined };
-  const crownFullHref = rankingPagePath(CROWN_RANKING_SLUG, locale, fullQuery);
+  const globalFullHref = rankingPagePath(GLOBAL_RANKING_SLUG, locale, fullQuery);
+  const themeDef = modality ? themeBySlug(modality) : null;
 
   function boardHref(nextTheme: string, nextDivision: string, nextCountry = chosenCountry) {
     const params = new URLSearchParams();
     if (nextDivision !== "OPEN_M") params.set("division", nextDivision);
-    if (nextTheme !== CROWN_THEME) params.set("theme", nextTheme);
+    if (nextTheme !== GLOBAL_THEME) params.set("theme", nextTheme);
     if (nextCountry) params.set("country", nextCountry);
     const query = params.toString();
     return query ? `${home}?${query}` : home;
@@ -109,17 +137,25 @@ export function DesktopLeaderboard({
           {title}
         </h1>
         <PresentedBySuffix presenter={presenter} locale={locale} />
+        {themeDef ? (
+          <p className="mt-3 max-w-3xl text-[16px] text-[#59636a]" data-testid="modality-oneliner">
+            {locale === "pt" ? themeDef.oneLinerPt : themeDef.oneLiner}{" "}
+            <span className="font-semibold text-[#0b0d0e]">
+              Weight in Global Surfer of the Year: {weightLabel(themeDef.weight)}
+            </span>
+          </p>
+        ) : null}
         <p className="mt-3">
           <Link href={league} data-testid="what-is-gsr" className="text-[18px] font-semibold text-[#3f6b00]">
             {pt ? "O que é a GSR? →" : "What is GSR? →"}
           </Link>
         </p>
 
-        <div className="mt-8 flex flex-wrap gap-2" data-testid="leaderboard-tabs" role="tablist">
-          <Link href={boardHref(CROWN_THEME, chosen.id)} role="tab" aria-selected={crown} className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${crown ? tabOn : tabOff}`}>
+        <div className="mt-8 flex flex-wrap items-center gap-2" data-testid="leaderboard-tabs" role="tablist">
+          <Link href={boardHref(GLOBAL_THEME, chosen.id)} role="tab" aria-selected={global} className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${global ? tabOn : modalityOff}`}>
             {LEADERBOARD_TITLE}
           </Link>
-          {NOMENCLATURE.map((item) => {
+          {OCEAN_THEMES.map((item) => {
             const on = item.slug === modality;
             return (
               <Link
@@ -127,7 +163,22 @@ export function DesktopLeaderboard({
                 href={boardHref(item.slug, chosen.id)}
                 role="tab"
                 aria-selected={on}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${on ? tabOn : tabOff}`}
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${on ? tabOn : modalityOff}`}
+              >
+                {modalityButtonLabel(item.slug)}
+              </Link>
+            );
+          })}
+          <span data-testid="modality-ocean-pool-split" className="mx-1 hidden h-8 w-px bg-[#0b0d0e] sm:inline-block" aria-hidden="true" />
+          {POOL_THEMES.map((item) => {
+            const on = item.slug === modality;
+            return (
+              <Link
+                key={item.slug}
+                href={boardHref(item.slug, chosen.id)}
+                role="tab"
+                aria-selected={on}
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${on ? tabOn : modalityOff}`}
               >
                 {modalityButtonLabel(item.slug)}
               </Link>
@@ -142,8 +193,8 @@ export function DesktopLeaderboard({
               return (
                 <Link
                   key={item.id}
-                  href={boardHref(crown ? CROWN_THEME : modality!, item.id)}
-                  className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${on ? tabOn : tabOff}`}
+                  href={boardHref(global ? GLOBAL_THEME : modality!, item.id)}
+                  className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${on ? tabOn : divisionOff}`}
                   aria-current={on ? "true" : undefined}
                 >
                   {item.label}
@@ -153,8 +204,8 @@ export function DesktopLeaderboard({
           </div>
           <div className="flex flex-wrap gap-2" data-testid="leaderboard-countries" aria-label={copy.country}>
             <Link
-              href={boardHref(crown ? CROWN_THEME : modality!, chosen.id, "")}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${!chosenCountry ? tabOn : tabOff}`}
+              href={boardHref(global ? GLOBAL_THEME : modality!, chosen.id, "")}
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${!chosenCountry ? tabOn : divisionOff}`}
               aria-current={!chosenCountry ? "true" : undefined}
             >
               {copy.world}
@@ -164,8 +215,8 @@ export function DesktopLeaderboard({
               return (
                 <Link
                   key={code}
-                  href={boardHref(crown ? CROWN_THEME : modality!, chosen.id, code)}
-                  className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${on ? tabOn : tabOff}`}
+                  href={boardHref(global ? GLOBAL_THEME : modality!, chosen.id, code)}
+                  className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${on ? tabOn : divisionOff}`}
                   aria-current={on ? "true" : undefined}
                 >
                   {countryName(code, locale)}
@@ -184,24 +235,19 @@ export function DesktopLeaderboard({
         </div>
 
         <div className="mt-6 overflow-x-auto">
-          {crown ? (
-            <table data-testid="crown-table" className="w-full min-w-[960px] border-collapse text-left">
+          {global ? (
+            <table data-testid="global-table" className="w-full min-w-[520px] border-collapse text-left">
               <thead>
                 <tr className="h-[52px] border-b border-[#d9dde0] text-[13px] uppercase tracking-[0.12em] text-[#59636a]">
                   <th className="pr-3 font-medium">#</th>
                   <th className="pr-4 font-medium">{pt ? "Atleta" : "Athlete"}</th>
-                  {NOMENCLATURE.map((item) => (
-                    <th key={item.slug} className="px-2 text-right font-medium">
-                      {modalityButtonLabel(item.slug)}
-                    </th>
-                  ))}
                   <th className="pl-3 text-right font-medium">{pt ? "Total" : "Total"}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 ? (
                   <tr className="h-[52px]">
-                    <td colSpan={NOMENCLATURE.length + 3} className="text-[18px] text-[#59636a]">
+                    <td colSpan={3} className="text-[18px] text-[#59636a]">
                       {empty}
                     </td>
                   </tr>
@@ -214,16 +260,9 @@ export function DesktopLeaderboard({
                       <td className="pr-4 text-[19px]">
                         <BoardName name={row.name} slug={row.slug} publicProfile={row.publicProfile} locale={locale} />
                       </td>
-                      {row.cells.map((cell) => (
-                        <td
-                          key={cell.slug}
-                          data-strongest={cell.strongest ? "true" : "false"}
-                          className={`px-2 text-right text-[16px] ${cell.strongest ? "bg-[#c8ff3d] font-semibold text-[#0b0d0e]" : ""}`}
-                        >
-                          {points(cell.points)}
-                        </td>
-                      ))}
-                      <td className="pl-3 text-right text-[22px]">{points(row.total)}</td>
+                      <td className="pl-3 text-right text-[22px]" title={breakdownTitle(row.cells)} data-testid="global-total">
+                        {points(row.total)}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -282,11 +321,11 @@ export function DesktopLeaderboard({
           )}
         </div>
 
-        {crown ? (
+        {global ? (
           <p className="mt-5">
             <Link
-              href={crownFullHref}
-              data-testid="crown-full-ranking"
+              href={globalFullHref}
+              data-testid="global-full-ranking"
               className="inline-flex min-h-11 items-center rounded-md border border-[#0b0d0e] bg-[#c8ff3d] px-4 text-[16px] font-semibold text-[#0b0d0e]"
             >
               {copy.viewFullCount(allRows.length)}
@@ -303,6 +342,8 @@ export function DesktopLeaderboard({
             </Link>
           </p>
         )}
+
+        <SubrankingsSection locale={locale} data={subrankings} />
 
         <section className="mt-16" data-testid="every-title">
           <h2 className="font-serif text-[36px] leading-none">{pt ? "Cada título" : "Every title"}</h2>
@@ -354,14 +395,13 @@ export function DesktopLeaderboard({
           </EveryTitleStrip>
         </section>
 
-        <SubrankingFinder locale={locale} tags={tags} signedIn={signedIn} />
         <ThisWeekSection
           locale={locale}
           board={thisWeek ?? emptyThisWeekBoard(thisWeekDivision ?? chosen.id, locale)}
           division={thisWeekDivision ?? chosen.id}
           home={home}
           pageDivision={chosen.id}
-          theme={!crown && modality ? modality : undefined}
+          theme={!global && modality ? modality : undefined}
           country={chosenCountry || undefined}
         />
       </div>

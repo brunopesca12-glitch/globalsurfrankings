@@ -1,6 +1,8 @@
 "use server";
 
 import { readSpot, spotCopy } from "@/lib/envelope";
+import { spotTagFromPlace } from "@/lib/spot-tag";
+import { isFamousSpotTag } from "@/lib/subranking-kinds";
 import { Prisma } from "@prisma/client";
 import { del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
@@ -278,6 +280,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (!spotRead.ok) return stop(spotCopy(locale).missing);
   const environment = formData.get("environment") === "POOL" ? "POOL" : "OCEAN";
   const spot = access.publicProfile ? spotRead.spot : "";
+  const spotTag = spot ? spotTagFromPlace(spot) : null;
   // Items 9, 9b, 9c (PACOTE_DEV_PENDENTE.md lines 453, 454, 463): the athlete chooses the division;
   // age is the age on the wave date, read here as the submission day in São Paulo. No choice = induced division.
   const ageOnWave = ageOn(athlete.birthDate, parseDateOnly(day)!);
@@ -508,6 +511,26 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
         const missingHashes = intake.readable && !hashesComplete(checked.frameHashes);
         const reviewStatus = overlay || missingHashes ? "PENDING_REVIEW" : checked.reviewStatus;
         const modalityNote = checked.modalityNote;
+        if (spotTag && tx.subRanking) {
+          await tx.subRanking.upsert({
+            where: { tag: spotTag },
+            create: {
+              tag: spotTag,
+              kind: "SPOT",
+              placeName: spot,
+              famous: isFamousSpotTag(spotTag),
+              createdById: session.user.id,
+            },
+            update: {},
+          });
+          const tags = athlete.hashtags ?? [];
+          if (access.publicProfile && !tags.includes(spotTag)) {
+            await tx.athlete.update({
+              where: { id: athlete.id },
+              data: { hashtags: [...tags, spotTag] },
+            });
+          }
+        }
         const created = await tx.entry.create({
           data: {
             athleteId: athlete.id,
@@ -516,6 +539,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
             environment,
             videoUrl: PLACEHOLDER_URL,
             spot: spot || null,
+            spotTag,
             isoYear: week.isoYear,
             isoWeek: week.isoWeek,
             tollCents: decision.tollCents,

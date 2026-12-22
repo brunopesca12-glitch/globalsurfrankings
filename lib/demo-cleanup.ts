@@ -34,7 +34,7 @@ export type CleanupDecision = {
   deleteUsers: { id: string; email: string; reason: string }[];
 };
 
-const KEPT_SLUGS = new Set(["best-tube", "best-barrel", "biggest-paddle-in", "big-surf", "big-wave"]);
+const KEPT_SLUGS = new Set(["tube", "best-barrel", "big-wave-paddle-in", "big-surf", "big-wave"]);
 
 export function titleIsKept(theme: { slug: string; name: string }): boolean {
   const slug = theme.slug.trim().toLowerCase();

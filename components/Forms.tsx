@@ -420,6 +420,7 @@ export type ThemeOption = {
   name: string;
   poolOnly: boolean;
   oceanOnly: boolean;
+  oneLiner?: string;
   /** Divisions this athlete may choose for this modality (items 9, 9b, 9c). */
   divisions?: { code: string; label: string }[];
   /** Pre-selected division: the easiest one the athlete reaches (induction). */
@@ -468,6 +469,7 @@ export function EntryForm({
   minor = false,
   afterStepOne = null,
   divisionChoice = false,
+  spotChoices = [],
 }: {
   themes: ThemeOption[];
   usedSlugs: readonly string[];
@@ -481,6 +483,7 @@ export function EntryForm({
   afterStepOne?: ReactNode;
   /** Show the division choice (items 9, 9b, 9c). */
   divisionChoice?: boolean;
+  spotChoices?: { tag: string; placeName: string }[];
 }) {
   const [state, action, pending] = useActionState(submitEntry, { error: null } satisfies EntryState);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -504,7 +507,7 @@ export function EntryForm({
   const divisionOptions = selected?.divisions ?? [];
   const modalityUsed = usedSlugs.includes(theme);
   const [environment, setEnvironment] = useState<"OCEAN" | "POOL">("OCEAN");
-  // A refused pool wave offers Pool Ride. The button switches the form and hides that refusal.
+  // A refused pool wave offers a Pool modality. The button switches the form and hides that refusal.
   const [movedFrom, setMovedFrom] = useState<EntryState | null>(null);
   const [keptBlobUrl, setKeptBlobUrl] = useState<string | null>(null);
   const [submitAnyway, setSubmitAnyway] = useState(false);
@@ -802,6 +805,11 @@ export function EntryForm({
             </option>
           ))}
         </select>
+        {selected?.oneLiner ? (
+          <span className="mt-1 block text-xs text-ink/60" data-testid="entry-modality-oneliner">
+            {selected.oneLiner}
+          </span>
+        ) : null}
         {divisionChoice ? null : (
           <span className="mt-1 block text-xs text-ink/60">
             {locale === "pt" ? "Sua divisão é definida pela sua idade." : "Your division is set by your age."}
@@ -924,7 +932,15 @@ export function EntryForm({
           onInvalid={(event) => event.currentTarget.setCustomValidity(spotCopy(locale).missing)}
           onInput={(event) => event.currentTarget.setCustomValidity("")}
           data-testid="entry-spot"
+          list="entry-spot-choices"
         />
+        <datalist id="entry-spot-choices">
+          {spotChoices.map((choice) => (
+            <option key={choice.tag} value={choice.placeName}>
+              #{choice.tag}
+            </option>
+          ))}
+        </datalist>
         <span className="mt-1 block text-xs text-ink/60">{spotCopy(locale).hint}</span>
       </label>
       <p className="font-serif text-lg leading-none">3</p>

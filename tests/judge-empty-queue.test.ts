@@ -32,8 +32,8 @@ async function ensureSeason() {
     },
   });
   for (const [slug, name, sortOrder] of [
-    ["best-tube", "Best Tube", 1],
-    ["best-aerial", "Best Aerial", 2],
+    ["tube", "Best Tube", 1],
+    ["aerial", "Best Aerial", 2],
   ] as const) {
     await prisma.theme.upsert({
       where: { seasonId_slug: { seasonId: season.id, slug } },
@@ -49,7 +49,7 @@ async function ensureSeason() {
         junior: false,
         masters40: true,
         masters50: false,
-        oceanOnly: slug !== "best-tube",
+        oceanOnly: slug !== "tube",
         poolOnly: false,
       },
     });
@@ -69,8 +69,8 @@ describe.skipIf(!local)("empty judging queue", () => {
     await prisma?.user.deleteMany({ where: { email: { startsWith: "empty-queue-" } } });
     seasonId = season?.id ?? "";
     if (!prisma || !seasonId) return;
-    tubeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "best-tube" } }))!.id;
-    aerialId = (await prisma.theme.findFirst({ where: { seasonId, slug: "best-aerial" } }))!.id;
+    tubeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "tube" } }))!.id;
+    aerialId = (await prisma.theme.findFirst({ where: { seasonId, slug: "aerial" } }))!.id;
   });
 
   afterAll(async () => {

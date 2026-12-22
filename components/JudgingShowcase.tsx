@@ -19,7 +19,7 @@ export function JudgingShowcase({ locale, tone = "light" }: { locale: Locale; to
     <figure data-testid="judging-showcase" className="mx-auto w-full max-w-[560px]">
       <div className="relative aspect-square w-full overflow-hidden rounded-[14px] border border-[#d9dde0] bg-white text-[#0b0d0e] shadow-[0_1px_2px_rgba(0,0,0,.04)] md:aspect-[5/4]">
         <div className="absolute inset-x-0 top-0 flex items-center justify-between border-b border-[#d9dde0] px-3 py-2 text-[11px] text-[#59636a]">
-          <span className="font-semibold text-[#0b0d0e]">{pt ? "Julgar · Pool Ride · Open masculino" : "Judge · Pool Ride · Men's Open"}</span>
+          <span className="font-semibold text-[#0b0d0e]">{pt ? "Julgar · Pool Tube · Open masculino" : "Judge · Pool Tube · Men's Open"}</span>
           <span className="flex items-center gap-2">
             <span>{pt ? "Exemplo" : "Example"}</span>
           </span>

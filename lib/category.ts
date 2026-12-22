@@ -1,5 +1,5 @@
-// Same slug as BIG_WAVE_SLUG in lib/big-wave.ts (not imported: big-wave -> age -> category would be a cycle).
-const BIG_WAVE_SLUG = "biggest-paddle-in";
+// 18+ modalities (not imported from catalogue: catalogue -> category would be a cycle).
+const ADULT_ONLY_SLUGS = new Set(["step-off-tube", "big-wave-paddle-in", "big-wave-tow-in"]);
 
 /**
  * Season One divisions per modality, men and women (items 9, 9b and 9c).
@@ -83,8 +83,8 @@ export function divisionAllowsAge(category: string, age: number): boolean {
 
 /** Sub-18 and sub-15 do not exist for the big wave modality, which is 18+ only (Art. 7 §3, line 463). */
 export function divisionsForModality(themeSlug: string | null | undefined): CategoryCode[] {
-  const bigWave = (themeSlug ?? "").trim().toLowerCase() === BIG_WAVE_SLUG;
-  return CATEGORY_CODES.filter((code) => !(bigWave && (code === "U18" || code === "U15")));
+  const adultOnly = ADULT_ONLY_SLUGS.has((themeSlug ?? "").trim().toLowerCase());
+  return CATEGORY_CODES.filter((code) => !(adultOnly && (code === "U18" || code === "U15")));
 }
 
 /** Every division this athlete may choose for this modality, in list order. Open is always there. */

@@ -48,9 +48,9 @@ describe("constitution public copy", () => {
       const lines = readFileSync(file, "utf8").split("\n");
       lines.forEach((line, index) => {
         for (const phrase of RETIRED) {
-          // "Wave Pool Ride of the Week" is the official column-2 name approved by Bruno on 15/12 14:08 and written in
+          // "Wave Pool Tube of the Week" is the official column-2 name approved by Bruno on 15/12 14:08 and written in
           // the new Art. 32 (15/12 15:00); only that phrase is allowed, a bare "Wave Pool" stays retired.
-          const checked = phrase === "Wave Pool" ? line.replaceAll("Wave Pool Ride", "") : line;
+          const checked = phrase === "Wave Pool" ? line.replaceAll("Wave Pool Tube", "") : line;
           if (checked.includes(phrase)) hits.push(`${file}:${index + 1} ${phrase}`);
         }
       });
@@ -92,13 +92,13 @@ describe("constitution public copy", () => {
     expect(hits).toEqual([]);
   });
 
-  it("names the seventh modality Pool Ride in both languages", () => {
-    const pool = THEMES.find((theme) => theme.slug === "wave-pool");
-    expect(pool?.name).toBe("Pool Ride");
-    expect(pool?.namePt).toBe("Pool Ride");
-    expect(pool?.note).toBe("Pool rides only.");
-    expect(copy("en").enterLead).toContain("Pool Ride counts as its own modality.");
-    expect(copy("pt").enterLead).toContain("Pool Ride conta como a própria modalidade.");
+  it("names the seventh modality Pool Tube in both languages", () => {
+    const pool = THEMES.find((theme) => theme.slug === "pool-tube");
+    expect(pool?.name).toBe("Pool Tube");
+    expect(pool?.namePt).toBe("Tubo de Piscina");
+    expect(pool?.note).toContain("wave pool");
+    expect(copy("en").enterLead).toContain("Pool Tube counts as its own modality.");
+    expect(copy("pt").enterLead).toContain("Pool Tube conta como a própria modalidade.");
     expect(copy("en").hashboards).toBe("Sub-rankings");
     expect(copy("pt").hashboards).toBe("Sub-rankings");
   });

@@ -50,11 +50,11 @@ async function seasonBoard() {
     },
   });
   const theme = await db.theme.upsert({
-    where: { seasonId_slug: { seasonId: season.id, slug: "wave-pool" } },
+    where: { seasonId_slug: { seasonId: season.id, slug: "pool-tube" } },
     update: {},
     create: {
       seasonId: season.id,
-      slug: "wave-pool",
+      slug: "pool-tube",
       name: "Pool Ride",
       namePt: "Pool Ride",
       finaleOn: new Date("2027-10-31"),
@@ -176,7 +176,7 @@ describe.skipIf(!local)("Art. 22 sub-ranking removal on Postgres", () => {
     expect(placement?.place).toBe(target!.place);
     expect((await prisma!.entry.findUnique({ where: { id: target!.entryId } }))?.status).toBe("PLACED");
 
-    const board = await getEditionBoard("wave-pool", "OPEN", "M");
+    const board = await getEditionBoard("pool-tube", "OPEN", "M");
     const placed = board?.placed.find((row) => row.athlete.id === target!.athleteId);
     expect(placed?.place).toBe(target!.place);
     const sub = deriveLeaderboard(
@@ -184,7 +184,7 @@ describe.skipIf(!local)("Art. 22 sub-ranking removal on Postgres", () => {
       tag,
     );
     expect(sub.map((row) => row.athleteId)).not.toContain(target!.athleteId);
-    const integral = (await getSeasonRankings()).get("wave-pool:OPEN:M");
+    const integral = (await getSeasonRankings()).get("pool-tube:OPEN:M");
     expect(integral?.get(target!.athleteId)?.points).toBeGreaterThan(0);
     expect(integral?.get(target!.athleteId)?.hashtags).not.toContain(tag);
   });

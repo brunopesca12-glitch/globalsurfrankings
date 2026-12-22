@@ -81,7 +81,7 @@ export function EveryTitleStrip({
         ) : null}
       </div>
       <p data-testid="every-title-hint" className="mt-2 text-[13px] text-[#59636a]">
-        {pt ? "Use as setas ou deslize para ver os 7 títulos." : "Use the arrows or swipe to see all 7 titles."}
+        {pt ? "Use as setas ou deslize para ver os 17 títulos." : "Use the arrows or swipe to see all 17 titles."}
       </p>
     </div>
   );

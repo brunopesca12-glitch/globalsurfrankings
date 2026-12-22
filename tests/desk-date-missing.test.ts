@@ -61,7 +61,7 @@ vi.mock("@/lib/vision", () => ({
     classify: async () => ({
       setting: "pool",
       stance: "unknown",
-      tube: "unknown",
+      tube: "yes",
       aerial: "unknown",
       size: "unknown",
       paddleIn: "unknown",
@@ -119,7 +119,7 @@ vi.mock("@/lib/db", () => ({
         id: "season1",
         vintage: 2026,
         ageAsOf: new Date("2026-12-31T00:00:00.000Z"),
-        themes: [{ id: "theme1", slug: "wave-pool", name: "Pool Ride" }],
+        themes: [{ id: "theme1", slug: "pool-tube", name: "Pool Ride" }],
       })),
     },
     entry: { findMany: vi.fn(async () => []) },
@@ -133,7 +133,7 @@ import { submitEntry } from "@/app/actions/entry";
 
 function form(): FormData {
   const data = new FormData();
-  data.set("theme", "wave-pool");
+  data.set("theme", "pool-tube");
   data.set("environment", "POOL");
   data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);

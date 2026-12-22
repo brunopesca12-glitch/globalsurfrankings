@@ -165,7 +165,7 @@ function wave(partial: Partial<StoredWave> & Pick<StoredWave, "id" | "reviewStat
     spot: "Pool",
     isoYear: 2026,
     isoWeek: 51,
-    theme: { slug: "wave-pool", name: "Pool Ride" },
+    theme: { slug: "pool-tube", name: "Pool Ride" },
     season: { vintage: 2026, startsOn: new Date("2026-01-05T00:00:00.000Z") },
     athlete: { displayName: "Test Surfer" },
     media: {

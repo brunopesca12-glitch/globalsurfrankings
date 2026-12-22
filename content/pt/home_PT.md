@@ -48,39 +48,47 @@ Três portas, no mesmo bloco, com o mesmo peso visual. Cada uma leva à página 
 Bloco curto, em quatro passos. Sem fórmula de pontos e sem jargão interno (ballot, desk, college, hashboard).
 
 1. **Você envia uma onda.** Uma por semana, em cada modalidade. O filme é o que a câmera viu — sem corte, sem trilha, sem letreiro. A mesma onda não entra em duas modalidades, e a onda precisa ter sido surfada naquela semana. As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC).
-2. **Juízes comparam as ondas, à cega.** A onda não recebe nota: recebe um lugar. Quem julga não vê o nome do surfista e não julga a própria onda. Quem envia uma onda na semana também compara outras ondas daquela semana. A inscrição entra no quadro quando essa fila da semana está completa.
-3. **Toda segunda, ao 12:00 (UTC), sai o quadro.** É o veredito da semana, em cada modalidade e em cada divisão.
+2. **Juízes comparam as ondas, à cega.** A onda não recebe nota: recebe um lugar. Quem julga não vê o nome do surfista e não julga a própria onda. Quem envia uma onda na semana também compara outras ondas daquela semana. A inscrição entra no ranking quando essa fila da semana está completa.
+3. **Toda segunda, ao 12:00 (UTC), sai o ranking.** É o veredito da semana, em cada modalidade e em cada divisão.
 4. **Os seus dez melhores resultados da temporada montam o ranking.** Ninguém é punido por uma semana ruim. No fechamento, em 31 de outubro de 2027, saem os títulos da Season One.
 
 ## Linha da segunda ao meio-dia
 
 Destaque, visível também fora do passo 3 — no hero menor, num selo ou numa faixa, à escolha do layout. O texto é este:
 
-As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Os quadros saem toda segunda-feira às 12:00 (UTC).
+As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Os rankings saem toda segunda-feira às 12:00 (UTC).
 
 ## Modalidades e divisões
 
-**Título do bloco:** Sete modalidades, quatro divisões
+**Título do bloco:** Dezessete modalidades, seis divisões
 
-A Season One tem sete modalidades. Cada uma é um campeonato próprio, toda semana:
+A Season One tem dezessete modalidades. Cada uma é um campeonato próprio, toda semana:
 
-- Tubo
-- Aéreo
-- Maior Onda Remada — *Biggest Paddle-In Wave*: uma só categoria (a maior onda remada), apenas por remada, sem reboque; disputada nas quatro divisões, só para maiores de 18 anos.
-- Onda pequena
-- Frontside
-- Backside
-- Piscina
+- Tube
+- Tube of Consequence
+- Step-Off Tube
+- Frontside Lines
+- Big Frontside Lines
+- Backside Lines
+- Big Backside Lines
+- Beach Break
+- Overhead Beach Break
+- Small Beach Break
+- Aerial
+- Big Wave Paddle-In: a maior onda pega de remada, sem reboque, só para maiores de 18 anos.
+- Big Wave Tow-In: a maior onda pega de reboque, só para maiores de 18 anos.
+- Pool Tube
+- Pool Frontside Lines
+- Pool Backside Lines
+- Pool Aerial
 
-Há quatro divisões em cada modalidade, inclusive Maior Onda Remada: Open masculino, Open feminino, Masters 40+ masculino e Masters 40+ feminino. Open é aberto a partir de 13 anos — a idade mínima é de acesso, não uma divisão — salvo Maior Onda Remada, só 18+. Masters 40+ é a única divisão por idade.
-
-**Nota ao Dev:** use exatamente *Biggest Paddle-In Wave* como nome público da modalidade de Maior Onda Remada (não “Best Big-Wave Surfer”). Não explique a regra por oposição a outro circuito ou marca.
+Há seis divisões em cada modalidade, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15. Open é aberto a partir de 13 anos. Step-Off Tube, Big Wave Paddle-In e Big Wave Tow-In são só 18+, sem sub-18 nem sub-15.
 
 ## Founding Season e menores
 
 **Founding Season:** Quem cria perfil na Season One recebe o selo Founding Season. O selo é da temporada de fundação: não se transfere e não se emite depois que a temporada fecha.
 
-**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. Maior Onda Remada (*Biggest Paddle-In Wave*) é só para maiores de 18.
+**Idade:** A idade mínima na plataforma é 13 anos. De 13 a 17, a entrada é só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. Step-Off Tube, Big Wave Paddle-In e Big Wave Tow-In são só para maiores de 18.
 
 ## [POSICAO_DA_LISTA]
 
@@ -94,7 +102,7 @@ Uma onda nova na sua lista, acima das piores e abaixo das melhores. Você pode e
 
 **Linha de marca:** GSR · Global Surf Rankings · Season One · 1º de janeiro a 31 de outubro de 2027
 
-**Linha de rito:** Os quadros saem toda segunda-feira às 12:00 (UTC).
+**Linha de rito:** Os rankings saem toda segunda-feira às 12:00 (UTC).
 
 **Não afiliação:** A GSR não é afiliada, endossada nem patrocinada por nenhum outro circuito, liga ou marca de surfe.
 

@@ -21,11 +21,12 @@ export function SponsorsView({ samples = [] }: { samples?: SponsorSample[] }) {
           <p>
             GSR is the weekly global surf ranking by video submission. From age 13, a surfer enters for free, with a
             film of a wave. From 13 to 17, only with a guardian&apos;s acceptance, and the profile is protected and
-            private by default. Under-13s cannot open an account in Season One. Biggest Paddle-In Wave is open only to
+            private by default. Under-13s cannot open an account in Season One. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to
             surfers 18 or older. Each judge inserts one new wave into their own list. Submit your best wave each week, one per modality. A modality
-            is each contest judged on its own, with its own board and its own points. The seven modalities are Best
-            Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and
-            Pool Ride. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. Boards drop
+            is each contest judged on its own, with its own board and its own points. The seventeen modalities are Tube,
+            Tube of Consequence, Step-Off Tube, Frontside Lines, Big Frontside Lines, Backside Lines, Big Backside Lines,
+            Beach Break, Overhead Beach Break, Small Beach Break, Aerial, Big Wave Paddle-In, Big Wave Tow-In, Pool Tube,
+            Pool Frontside Lines, Pool Backside Lines and Pool Aerial. Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC. Boards drop
             every Monday at 12:00 UTC.
           </p>
           <p>
@@ -56,7 +57,7 @@ export function SponsorsView({ samples = [] }: { samples?: SponsorSample[] }) {
           </p>
           <p>
             <span className="font-medium text-ink">The visibility.</span> That signature travels with the league across
-            the seven modalities, <Link href="/rules" className="text-ocean hover:underline">the divisions</Link>, the World&apos;s Best Surfer crown, the Monday board, and the
+            the seventeen modalities, <Link href="/rules" className="text-ocean hover:underline">the divisions</Link>, Global Surfer of the Year, the Monday board, and the
             site&apos;s presentation.
             </p>
           <p>

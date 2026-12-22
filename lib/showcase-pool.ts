@@ -47,7 +47,7 @@ export function pickPracticeClips<T extends PracticePoolRow>(rows: readonly T[],
 }
 
 /**
- * Real Pool Ride envelopes already on this server. Never mirrored.
+ * Real Pool Tube envelopes already on this server. Never mirrored.
  * The three practice waves always come from one division.
  * An empty database returns an empty list; callers show a still fallback.
  */
@@ -55,7 +55,7 @@ export async function listPoolClips(limit: number): Promise<PoolClip[]> {
   try {
     const rows = await prisma.entry.findMany({
       where: {
-        theme: { slug: "wave-pool" },
+        theme: { slug: "pool-tube" },
         media: { is: { envelopedPath: { startsWith: "enveloped/" } } },
       },
       select: {

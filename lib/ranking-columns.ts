@@ -1,4 +1,5 @@
 import type { RankingRow } from "@/lib/data";
+import { modalityWeight } from "@/lib/catalogue";
 import { normalizeHashtag } from "@/lib/leaderboard";
 import { compareSeasonRows, sharedSeasonPlaces } from "@/lib/season-rank";
 
@@ -9,10 +10,13 @@ export function sortRanking(rows: Iterable<RankingRow> | undefined): RankingRow[
   return [...(rows ?? [])].sort(compareSeasonRows);
 }
 
+function editionModality(key: string): string {
+  return key.split(":")[0] ?? "";
+}
+
 /**
- * Season World Ranking for one division (Bruno 09/12 10:02): every modality's season points
- * added up per athlete, the same sum lib/data.ts pointsForAthlete uses. No video: the best wave
- * belongs to a modality, not to the world table.
+ * Global Surfer of the Year for one division: every modality's season points,
+ * each multiplied by that modality's weight (×1, ×1.25 or ×0.75).
  */
 export function worldRanking(
   editions: Map<string, Map<string, RankingRow>>,
@@ -23,20 +27,22 @@ export function worldRanking(
   const totals = new Map<string, RankingRow>();
   for (const [key, bucket] of editions) {
     if (!key.endsWith(suffix)) continue;
+    const weight = modalityWeight(editionModality(key));
     for (const row of bucket.values()) {
+      const weighted = Math.round(row.points * weight * 100) / 100;
       const seen = totals.get(row.athleteId);
       totals.set(
         row.athleteId,
         seen
           ? {
               ...seen,
-              points: Math.round((seen.points + row.points) * 100) / 100,
+              points: Math.round((seen.points + weighted) * 100) / 100,
               results: seen.results + row.results,
               weeklyWins: (seen.weeklyWins ?? 0) + (row.weeklyWins ?? 0),
               bestResultant: betterResultant(seen.bestResultant, row.bestResultant),
               activeWeeks: (seen.activeWeeks ?? 0) + (row.activeWeeks ?? 0),
             }
-          : { ...row, clipEntryId: null },
+          : { ...row, points: weighted, clipEntryId: null },
       );
     }
   }

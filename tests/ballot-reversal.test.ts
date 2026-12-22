@@ -69,11 +69,11 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       },
     });
     const theme = await prisma.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
       update: {},
       create: {
         seasonId: season.id,
-        slug: "best-tube",
+        slug: "tube",
         name: "Best Tube",
         namePt: "Best Tube",
         finaleOn: new Date("2027-10-31"),
@@ -164,11 +164,11 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       },
     });
     const theme = await prisma.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
       update: {},
       create: {
         seasonId: season.id,
-        slug: "best-tube",
+        slug: "tube",
         name: "Best Tube",
         namePt: "Best Tube",
         finaleOn: new Date("2026-12-31"),
@@ -283,11 +283,11 @@ describe.skipIf(!local)("one reversal against postgres", () => {
       },
     });
     const theme = await prisma.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
       update: {},
       create: {
         seasonId: season.id,
-        slug: "best-tube",
+        slug: "tube",
         name: "Best Tube",
         namePt: "Best Tube",
         finaleOn: new Date("2026-12-31"),

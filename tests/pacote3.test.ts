@@ -27,7 +27,7 @@ describe("Pacote 3 validation", () => {
   it("alerts on a cut-off start or end instead of refusing", () => {
     const start = decideSubmission({
       attested: true,
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       videoUrl: null,
       contentSha256: "p3",
       frameHashes: hashes,
@@ -39,7 +39,7 @@ describe("Pacote 3 validation", () => {
     expect(start).toMatchObject({ ok: false, cutOff: true, error: CUT_OFF_ALERT.en });
     const end = decideSubmission({
       attested: true,
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       videoUrl: null,
       contentSha256: "p3",
       frameHashes: hashes,
@@ -55,7 +55,7 @@ describe("Pacote 3 validation", () => {
   it("holds a cut-off wave the surfer submitted anyway, out of the queue", () => {
     const decision = decideSubmission({
       attested: true,
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       videoUrl: null,
       contentSha256: "p3",
       frameHashes: hashes,
@@ -75,7 +75,7 @@ describe("Pacote 3 validation", () => {
   it("holds a glaring same-surfer mismatch and never auto-rejects", () => {
     const decision = decideSubmission({
       attested: true,
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       videoUrl: null,
       contentSha256: "p3",
       frameHashes: hashes,
@@ -91,7 +91,7 @@ describe("Pacote 3 validation", () => {
   it("skips the same-surfer check on a first wave", () => {
     const decision = decideSubmission({
       attested: true,
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       videoUrl: null,
       contentSha256: "p3",
       frameHashes: hashes,
@@ -107,7 +107,7 @@ describe("Pacote 3 validation", () => {
   it("holds an upload that has no frame hashes", () => {
     const decision = decideSubmission({
       attested: true,
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       videoUrl: null,
       contentSha256: "p3",
       frameHashes: [],

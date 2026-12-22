@@ -156,7 +156,7 @@ function judgeCollege(user: {
 
 async function defaultBoard(seasonId: string) {
   const theme = await prisma.theme.findFirst({
-    where: { seasonId, slug: "best-tube" },
+    where: { seasonId, slug: "tube" },
   });
   if (!theme) return null;
   return { themeId: theme.id, themeName: theme.name, category: "OPEN" as const, sex: "M" as const };

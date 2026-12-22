@@ -337,7 +337,7 @@ describe("Portuguese screens do not render English-only copy", () => {
       html(
         createElement(EntryForm, {
           locale: "pt",
-          themes: [{ slug: "best-tube", name: "Melhor Tubo", poolOnly: false, oceanOnly: false }],
+          themes: [{ slug: "tube", name: "Melhor Tubo", poolOnly: false, oceanOnly: false }],
           usedSlugs: [],
           poolChoiceLabel: "Piscina de ondas",
         }),
@@ -392,7 +392,7 @@ describe("Portuguese screens do not render English-only copy", () => {
       html(
         createElement(EntryForm, {
           locale: "en",
-          themes: [{ slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
+          themes: [{ slug: "tube", name: "Best Tube", poolOnly: false, oceanOnly: false }],
           usedSlugs: [],
           poolChoiceLabel: "Pool",
         }),
@@ -407,7 +407,7 @@ describe("Portuguese screens do not render English-only copy", () => {
     }
     expect(englishMarkup).toContain("No waves to judge right now.");
     expect(englishMarkup).toContain("Forgot password");
-    expect(englishMarkup).toContain("Seven modalities");
+    expect(englishMarkup).toContain("Seventeen modalities");
     expect(englishMarkup).toContain(copy("en").sendReset);
     expect(englishMarkup).toContain(copy("en").listTitle);
     expect(englishMarkup).toContain(copy("en").demoTitle);

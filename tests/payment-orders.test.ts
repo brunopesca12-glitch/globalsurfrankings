@@ -27,7 +27,7 @@ function placed(overrides: Partial<OrderPlacement> = {}): OrderPlacement {
     entryId: "entry-1",
     athleteId: "athlete-a",
     displayName: "Ada",
-    themeSlug: "best-tube",
+    themeSlug: "tube",
     themeName: "Best Tube",
     category: "OPEN",
     sex: "M",
@@ -83,7 +83,7 @@ describe("payment orders", () => {
   it("keeps a stable hash, and the hash covers the orders rather than a timestamp", () => {
     const input = {
       placements: [placed()],
-      fields: [{ themeSlug: "best-tube", category: "OPEN" as const, sex: "M" as const, entrants: 1 }],
+      fields: [{ themeSlug: "tube", category: "OPEN" as const, sex: "M" as const, entrants: 1 }],
       ballots: [],
     };
     const once = buildPublication(input);
@@ -114,7 +114,7 @@ describe("payment orders", () => {
     });
     const publication = buildPublication({
       placements: rows,
-      fields: [{ themeSlug: "best-tube", category: "OPEN", sex: "M", entrants: 30 }],
+      fields: [{ themeSlug: "tube", category: "OPEN", sex: "M", entrants: 30 }],
       ballots: [],
     });
     const week = publication.files.find((file) => file.period === first.period)!;
@@ -137,7 +137,7 @@ describe("payment orders", () => {
         }),
       ],
       fields: [
-        { themeSlug: "best-tube", category: "OPEN", sex: "M", entrants: 1 },
+        { themeSlug: "tube", category: "OPEN", sex: "M", entrants: 1 },
         { themeSlug: "frontside", category: "OPEN", sex: "M", entrants: 1 },
       ],
       ballots: [],
@@ -150,7 +150,7 @@ describe("payment orders", () => {
   });
 
   it("publishes a missing or invalid wallet as waiting, and keeps the order id", () => {
-    const fields = [{ themeSlug: "best-tube", category: "OPEN" as const, sex: "M" as const, entrants: 1 }];
+    const fields = [{ themeSlug: "tube", category: "OPEN" as const, sex: "M" as const, entrants: 1 }];
     const ready = buildPublication({ placements: [placed()], fields, ballots: [] });
     const waiting = buildPublication({
       placements: [placed({ walletNetwork: null, walletAddress: null })],

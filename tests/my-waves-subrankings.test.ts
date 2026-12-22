@@ -180,7 +180,7 @@ describe("Sub-rankings: creating one", () => {
   });
 
   it("a name with nothing like it has no suggestions", () => {
-    expect(planSubRankingCreate(ALL, "Pipeline")).toEqual({ kind: "new", tag: "pipeline", similar: [] });
+    expect(planSubRankingCreate(ALL, "NorthShoreLocal")).toEqual({ kind: "new", tag: "northshorelocal", similar: [] });
     expect(similarSubRankings(ALL, "xyzzy")).toEqual([]);
   });
 

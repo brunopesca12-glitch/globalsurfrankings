@@ -36,8 +36,8 @@ export default function TermsPage() {
           be corrected. We do not publish the date.
         </p>
         <p>
-          Biggest Paddle-In Wave is paddle-in only, with no tow-in, and is judged on the biggest paddled wave. It is
-          open from age 18. A younger account cannot choose it or enter a wave in it.
+          Big Wave Paddle-In is paddle-in only, with no tow-in, and is judged on size and commitment. It is
+          open from age 18, as are Step-Off Tube and Big Wave Tow-In. A younger account cannot choose them or enter a wave in them.
         </p>
         {adultsOnly ? null : (
           <>
@@ -64,7 +64,7 @@ export default function TermsPage() {
             <p>
               Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other
               surfers&apos; waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens,
-              including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.
+              including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.
             </p>
           </>
         )}
@@ -73,7 +73,7 @@ export default function TermsPage() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Entries</h2>
         <p>
-          Entry is free. One wave per week in each modality. Pool Ride is a modality and uses the same cap. There is
+          Entry is free. One wave per week in each modality. Pool Tube is a modality and uses the same cap. There is
           no banking of unused weeks.
         </p>
         <p>

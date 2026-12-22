@@ -43,12 +43,12 @@ export type ModalityDecision =
   | { outcome: "refused"; note: string; notePt: string; goTo?: string }
   | { outcome: "cutoff"; note: string; notePt: string };
 
-/** Bruno, 08/12 13:00: a pool wave is never accepted outside Pool Ride. */
-export const POOL_RIDE_SLUG = "wave-pool";
-export const POOL_GOES_IN_POOL_RIDE = { en: "Pool waves go in Pool Ride.", pt: "Ondas de piscina vão em Pool Ride." } as const;
+/** A pool wave is never accepted outside a Pool modality. */
+export const POOL_RIDE_SLUG = "pool-tube";
+export const POOL_GOES_IN_POOL_RIDE = { en: "Pool waves go in a Pool modality.", pt: "Ondas de piscina vão em uma modalidade de piscina." } as const;
 export const OCEAN_NOT_IN_POOL_RIDE = {
-  en: "Ocean waves do not go in Pool Ride.",
-  pt: "Ondas de oceano não vão em Pool Ride.",
+  en: "Ocean waves do not go in a Pool modality.",
+  pt: "Ondas de oceano não vão em uma modalidade de piscina.",
 } as const;
 
 /** Bruno, 08/12 t692u (Kai 15:46): footage out of the water is refused, asking the surfer to edit to the ride only. */
@@ -75,16 +75,16 @@ export const CUT_OFF_ALERT = {
 export const CUT_OFF_SUBMITTED_NOTE = "surfer submitted despite cut-off alert";
 
 export const NO_TUBE = {
-  en: "No tube shows in this clip. Best Tube takes waves with a tube.",
-  pt: "Não aparece um tubo neste clipe. Melhor Tubo aceita ondas com tubo.",
+  en: "No tube shows in this clip. Tube takes waves with a tube.",
+  pt: "Não aparece um tubo neste clipe. Tubo aceita ondas com tubo.",
 } as const;
 export const NO_AERIAL = {
-  en: "No aerial shows in this clip. Best Aerial takes waves with an aerial.",
-  pt: "Não aparece um aéreo neste clipe. Melhor Aéreo aceita ondas com aéreo.",
+  en: "No aerial shows in this clip. Aerial takes waves with an aerial.",
+  pt: "Não aparece um aéreo neste clipe. Aéreo aceita ondas com aéreo.",
 } as const;
 export const NOT_PADDLE_IN = {
-  en: "This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in.",
-  pt: "Isto não parece remada. Maior Onda Remada não aceita reboque.",
+  en: "This does not look paddle-in. Big Wave Paddle-In does not take a tow-in.",
+  pt: "Isto não parece remada. Onda Grande Remada não aceita reboque.",
 } as const;
 
 export const SAME_SURFER_NOTE =
@@ -106,11 +106,11 @@ const SIZE_WORD = {
   large: { en: "big", pt: "grande" },
 } as const;
 const STANCE_PT = { frontside: "frontside", backside: "backside" } as const;
-const SMALL_WAVE_SLUG = "best-small-wave";
+const SMALL_WAVE_SLUG = "small-beach-break";
 
 type Refusal = { en: string; pt: string; goTo?: string };
 
-/** Reason a wave smaller than the title's minimum is refused. A small wave is offered Best Small-Wave Performance. */
+/** Reason a wave smaller than the title's minimum is refused. A small wave is offered Small Beach Break. */
 export function tooSmallRefusal(theme: ThemeDefinition): Refusal {
   const small = themeBySlug(SMALL_WAVE_SLUG);
   return {
@@ -143,7 +143,14 @@ export function directionRefusal(theme: ThemeDefinition, reading: "left" | "righ
 
 /** Reason a ride of the other stance is refused. The ride is offered the title of its own stance when there is one. */
 export function stanceRefusal(theme: ThemeDefinition, reading: "frontside" | "backside"): Refusal {
-  const own = themeBySlug(reading);
+  const ownSlug = theme.poolOnly
+    ? reading === "frontside"
+      ? "pool-frontside-lines"
+      : "pool-backside-lines"
+    : reading === "frontside"
+      ? "frontside-lines"
+      : "backside-lines";
+  const own = themeBySlug(ownSlug);
   return {
     en: `This looks like a ${reading} ride, and ${theme.name} takes ${theme.criteria.stance} rides only.${own ? ` ${reading === "frontside" ? "Frontside" : "Backside"} rides go in ${own.name}.` : ""}`,
     pt: `Parece uma linha de ${STANCE_PT[reading]}, e ${theme.namePt} só aceita linhas de ${theme.criteria.stance}.${own ? ` Linhas de ${STANCE_PT[reading]} vão em ${own.namePt}.` : ""}`,
@@ -293,7 +300,7 @@ export function judgeTheme(
 
   // A pool reading in an ocean theme below the refusal confidence waits for the desk; it is never cleared.
   if (observation.setting === "pool" && criteria.setting === "ocean") {
-    return held("This looks like a pool wave. Pool waves belong in Pool Ride.");
+    return held("This looks like a pool wave. Pool waves belong in a Pool modality.");
   }
 
   if (observation.setting === "ocean" && criteria.setting === "pool") {
@@ -327,56 +334,75 @@ function criterionRefusal(theme: ThemeDefinition, observation: WaveObservation):
 }
 
 function specificClearNo(themeSlug: string, observation: WaveObservation): Refusal | null {
-  if (themeSlug === "best-tube" && observation.tube === "no") return { ...NO_TUBE, goTo: SAME_TITLE };
-  if (themeSlug === "best-aerial" && observation.aerial === "no") return { ...NO_AERIAL, goTo: SAME_TITLE };
-  if (themeSlug === "biggest-paddle-in" && observation.paddleIn === "no") return { ...NOT_PADDLE_IN, goTo: SAME_TITLE };
+  if ((themeSlug === "tube" || themeSlug === "tube-of-consequence" || themeSlug === "step-off-tube" || themeSlug === "pool-tube") && observation.tube === "no") {
+    return { ...NO_TUBE, goTo: SAME_TITLE };
+  }
+  if ((themeSlug === "aerial" || themeSlug === "pool-aerial") && observation.aerial === "no") return { ...NO_AERIAL, goTo: SAME_TITLE };
+  if (themeSlug === "big-wave-paddle-in" && observation.paddleIn === "no") return { ...NOT_PADDLE_IN, goTo: SAME_TITLE };
   return null;
 }
 
 function specificRule(themeSlug: string, observation: WaveObservation): ModalityDecision | null {
   switch (themeSlug) {
-    case "best-tube":
+    case "tube":
+    case "tube-of-consequence":
+    case "step-off-tube":
+    case "pool-tube":
       if (observation.tube === "no") {
-        return held("No tube shows in this clip, so it may not fit Best Tube.");
+        return held("No tube shows in this clip, so it may not fit this modality.");
       }
       if (observation.tube !== "yes") return unsure(themeSlug, "We could not see a tube.");
       return null;
-    case "best-aerial":
+    case "aerial":
+    case "pool-aerial":
       if (observation.aerial === "no") {
-        return held("No aerial shows in this clip, so it may not fit Best Aerial.");
+        return held("No aerial shows in this clip, so it may not fit this modality.");
       }
       if (observation.aerial !== "yes") return unsure(themeSlug, "We could not see an aerial.");
       return null;
-    case "biggest-paddle-in":
+    case "big-wave-paddle-in":
       if (observation.size === "small") {
-        return held("This wave is small for Biggest Paddle-In Wave.");
+        return held("This wave is small for Big Wave Paddle-In.");
       }
       if (observation.paddleIn === "no") {
-        return held("This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in.");
+        return held("This does not look paddle-in. Big Wave Paddle-In does not take a tow-in.");
       }
       if (observation.size !== "large") return unsure(themeSlug, "This does not clearly look like a big wave.");
       if (observation.paddleIn !== "yes") return unsure(themeSlug, "We could not see a paddle-in takeoff.");
       return null;
-    case "best-small-wave":
+    case "big-wave-tow-in":
+      if (observation.size === "small") {
+        return held("This wave is small for Big Wave Tow-In.");
+      }
+      if (observation.paddleIn === "yes") {
+        return held("This looks paddle-in. Big Wave Tow-In takes a tow.");
+      }
+      if (observation.size !== "large") return unsure(themeSlug, "This does not clearly look like a big wave.");
+      return null;
+    case "small-beach-break":
       if (observation.size === "large") {
-        return held("This wave is large for Best Small-Wave Performance.");
+        return held("This wave is large for Small Beach Break.");
       }
       if (observation.size !== "small") return unsure(themeSlug, "This may be above waist-high.");
       return null;
-    case "frontside":
+    case "frontside-lines":
+    case "big-frontside-lines":
+    case "pool-frontside-lines":
       if (observation.stance === "backside") {
-        return held("This looks backside, so it may not fit Frontside Lines.");
+        return held("This looks backside, so it may not fit this modality.");
       }
       if (observation.stance !== "frontside") return unsure(themeSlug, "We could not tell frontside from backside.");
       return null;
-    case "backside":
+    case "backside-lines":
+    case "big-backside-lines":
+    case "pool-backside-lines":
       if (observation.stance === "frontside") {
-        return held("This looks frontside, so it may not fit Backside Lines.");
+        return held("This looks frontside, so it may not fit this modality.");
       }
       if (observation.stance !== "backside") return unsure(themeSlug, "We could not tell frontside from backside.");
       return null;
-    case "wave-pool":
-      if (observation.setting !== "pool") return unsure(themeSlug, "We could not see a pool wave.");
+    case "beach-break":
+    case "overhead-beach-break":
       return null;
     default:
       return unsure(themeSlug, "This title could not be checked.");

@@ -7,6 +7,7 @@ import { publicPlayback } from "@/lib/envelope";
 import { HIGHLIGHTER } from "@/lib/highlighter";
 import type { Locale } from "@/lib/locale-path";
 import type { SponsorSample } from "@/lib/sponsor-samples";
+import { NOMENCLATURE as NAME_ROWS } from "@/lib/nomenclature";
 
 /**
  * Sponsors commercial copy (Bruno 14/12 20:55 item 10, 15/12 06:06 item 10a, 15/12 14:33 item 10b,
@@ -24,21 +25,13 @@ export const SPONSOR_BRANDS = {
 } as const;
 
 /** Item 11: the three columns of the nomenclature. Names are the official English names in both locales. */
-export const NOMENCLATURE = [
-  { col1: "Tube", col2: "Tube of the Week", col3: "Tube Rider of the Year" },
-  { col1: "Aerial", col2: "Aerial of the Week", col3: "Aerialist of the Year" },
-  { col1: "Paddle-In", col2: "Big Wave of the Week", col3: "Paddle-In Champion of the Year" },
-  { col1: "Small-Wave", col2: "Small-Wave Ride of the Week", col3: "Small-Wave Surfer of the Year" },
-  { col1: "Frontside", col2: "Frontside Line of the Week", col3: "Frontside Surfer of the Year" },
-  { col1: "Backside", col2: "Backside Line of the Week", col3: "Backside Surfer of the Year" },
-  { col1: "Pool", col2: "Wave Pool Ride of the Week", col3: "Pool Rider of the Year" },
-] as const;
+export const NOMENCLATURE = NAME_ROWS.map((row) => ({ col1: row.modality, col2: row.week, col3: row.year }));
 
 export const SPONSORS_PITCH = {
   en: {
     whatTitle: "What GSR is",
     what:
-      "GSR is the weekly global surf ranking by video submission. Surfers everywhere film their best wave, submit it and judge each other's waves, and every Monday the boards drop: seven modalities, six divisions, men's and women's, and one Season World Ranking that crowns the world champion.",
+      "GSR is the weekly global surf ranking by video submission. Surfers everywhere film their best wave, submit it and judge each other's waves, and every Monday the boards drop: seventeen modalities, six divisions, men's and women's, and Global Surfer of the Year.",
     deliveryStrong: "Your media delivery happens on Instagram, not here.",
     delivery:
       "GSR.surf is the clearance and custody house — the ledger that validates every wave, judgment and ranking. After a wave is ranked, the athlete can download the enveloped wave and post it on Instagram, carrying your brand with it.",
@@ -57,7 +50,7 @@ export const SPONSORS_PITCH = {
         title: "Modality Presenter",
         where: "Modality seat · cover of that modality",
         body:
-          "Each of the seven modalities is a season-long tour with its own board. A Modality Presenter begins the week's name of one modality on the cover, before the wave: for example, [YOUR BRAND] Wave Pool Ride of the Week.",
+          "Each of the seventeen modalities is a season-long tour with its own board. A Modality Presenter begins the week's name of one modality on the cover, before the wave: for example, [YOUR BRAND] Pool Frontside Line of the Week.",
       },
       subranking: {
         title: "Sub-ranking Sponsor",
@@ -74,7 +67,7 @@ export const SPONSORS_PITCH = {
       subSurface: "Sub-ranking surface · its leaderboard",
       subCard: "Extra card · up to 1.5 s, after the back cover",
     },
-    namesTitle: "The names: three columns",
+    namesTitle: "THE NAMES",
     namesLead:
       "Column 1 is the raw modality, on the platform buttons. Column 2 is the week's name, on the content covers, beginning with the Modality Sponsor when there is one. Column 3 is the annual title, with the suffix “presented by [Leaderboard Sponsor]”.",
     namesHead: ["1 · Modality (platform buttons)", "2 · Week (content covers)", "3 · Annual title"],
@@ -94,7 +87,7 @@ export const SPONSORS_PITCH = {
   pt: {
     whatTitle: "O que é a GSR",
     what:
-      "A GSR é o ranking mundial semanal do surfe por envio de vídeo. Surfistas do mundo inteiro filmam a melhor onda, enviam e julgam as ondas uns dos outros, e toda segunda os quadros saem: sete modalidades, seis divisões, masculinas e femininas, e um Ranking Mundial da Temporada que coroa o campeão mundial.",
+      "A GSR é o ranking mundial semanal do surfe por envio de vídeo. Surfistas do mundo inteiro filmam a melhor onda, enviam e julgam as ondas uns dos outros, e toda segunda o ranking sai: dezessete modalidades, seis divisões, masculinas e femininas, e o Global Surfer of the Year.",
     deliveryStrong: "A entrega de mídia da sua marca acontece no Instagram, não aqui.",
     delivery:
       "O GSR.surf é o centro de compensação e de custódia da liga, o registro que valida cada onda, cada julgamento e cada ranking. Depois que a onda é ranqueada, o atleta pode baixar a onda envelopada e postá-la no Instagram, levando a sua marca junto.",
@@ -113,20 +106,20 @@ export const SPONSORS_PITCH = {
         title: "Apresentador da modalidade",
         where: "Cadeira da modalidade · capa daquela modalidade",
         body:
-          "Cada uma das sete modalidades é um circuito da temporada inteira, com quadro próprio. O Apresentador da modalidade começa o nome da semana de uma modalidade na capa, antes da onda: por exemplo, [YOUR BRAND] Wave Pool Ride of the Week.",
+          "Cada uma das dezessete modalidades é um circuito da temporada inteira, com ranking próprio. O apresentador da modalidade começa o nome da semana de uma modalidade na capa, antes da onda: por exemplo, [YOUR BRAND] Pool Frontside Line of the Week.",
       },
       subranking: {
         title: "Patrocinador de sub-ranking",
         where: "Cadeira do sub-ranking · superfície do sub-ranking e cartão extra",
         body:
-          "Sub-rankings são os quadros de uma turma, de um pico ou de uma empresa, cada um na sua própria página. O que se compra é a superfície do sub-ranking (página, widget, cartões de segunda) e o cartão do sub-ranking de até 1,5 s, depois da contracapa, só quando a onda aparece dentro daquele sub-ranking patrocinado.",
+          "Sub-rankings são os rankings de uma turma, de um pico ou de uma empresa, cada um na sua própria página. O que se compra é a superfície do sub-ranking (página, widget, cartões de segunda) e o cartão do sub-ranking de até 1,5 s, depois da contracapa, só quando a onda aparece dentro daquele sub-ranking patrocinado.",
       },
     },
     frames: {
       foundingBack: "Contracapa · subtítulo discreto",
       foundingBoard: "Leaderboard da liga",
       modalityCover: "Capa · antes da onda",
-      modalityBoard: "Quadro da modalidade",
+      modalityBoard: "Ranking da modalidade",
       subSurface: "Superfície do sub-ranking · o leaderboard dele",
       subCard: "Cartão extra · até 1,5 s, depois da contracapa",
     },
@@ -208,7 +201,7 @@ function ModalityFrames({ locale }: { locale: Locale }) {
           <span data-testid="sponsor-brand-modality" className="italic">
             {SPONSOR_BRANDS.modality}
           </span>{" "}
-          Wave Pool Ride
+          Pool Frontside Line
         </span>
         <span className="font-serif text-[16px] leading-tight opacity-90 md:text-[19px]">of the Week</span>
         <span className="mt-2 text-[11px] uppercase tracking-[0.2em] opacity-70">Week 1 · Season 2027</span>
@@ -216,7 +209,7 @@ function ModalityFrames({ locale }: { locale: Locale }) {
       <FrameBox tone="light" label={f.modalityBoard} testId="sponsor-frame-modality-board">
         <span className="font-serif text-[18px] leading-tight">Pool</span>
         <span className="text-[12px] text-[#59636a]">
-          <span className="italic">{SPONSOR_BRANDS.modality}</span> Wave Pool Ride of the Week
+          <span className="italic">{SPONSOR_BRANDS.modality}</span> Pool Frontside Line of the Week
         </span>
       </FrameBox>
     </>

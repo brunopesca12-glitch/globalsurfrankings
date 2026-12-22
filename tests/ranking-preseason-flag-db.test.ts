@@ -25,7 +25,7 @@ const NAME = "Henrique Barros Preseason";
 
 async function render(): Promise<string> {
   const { default: RankingPage } = await import("@/app/ranking/page");
-  const tree = await RankingPage({ searchParams: Promise.resolve({ theme: "best-tube", division: "OPEN_M" }) });
+  const tree = await RankingPage({ searchParams: Promise.resolve({ theme: "tube", division: "OPEN_M" }) });
   return renderToStaticMarkup(tree);
 }
 
@@ -56,11 +56,11 @@ describe.skipIf(!local)("/ranking and preseason placements", () => {
       },
     });
     const theme = await db.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
       update: {},
       create: {
         seasonId: season.id,
-        slug: "best-tube",
+        slug: "tube",
         name: "Best Tube",
         namePt: "Melhor Tubo",
         finaleOn: new Date("2027-10-31"),

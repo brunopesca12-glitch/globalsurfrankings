@@ -1,5 +1,6 @@
 import { CATEGORY_CODES, divisionLabel } from "@/lib/category";
 import { THEMES } from "@/lib/catalogue";
+import { modalityButtonLabel } from "@/lib/nomenclature";
 
 /**
  * Division filter of the Rankings section (item 8, PACOTE_DEV_PENDENTE.md line 452):
@@ -28,20 +29,10 @@ export function readRankingDivision(raw: string | undefined, locale: "en" | "pt"
 
 /**
  * Modality buttons use column 1, the raw modality (item 11, PACOTE_DEV_PENDENTE.md line 471):
- * "Botões da plataforma usam a coluna 1, modalidade crua: Tube, Aerial, Paddle-In, Small-Wave, Frontside, Backside, Pool."
+ * Platform buttons use column 1, the raw modality name.
  */
-export const MODALITY_BUTTON: Record<string, string> = {
-  "best-tube": "Tube",
-  "best-aerial": "Aerial",
-  "biggest-paddle-in": "Paddle-In",
-  "best-small-wave": "Small-Wave",
-  frontside: "Frontside",
-  backside: "Backside",
-  "wave-pool": "Pool",
-};
-
 export function modalityButtonName(slug: string, fallback: string): string {
-  return MODALITY_BUTTON[slug] ?? fallback;
+  return modalityButtonLabel(slug, fallback);
 }
 
 /** Every Season One modality, in catalogue order, for the Rankings section (shown even when empty). */
