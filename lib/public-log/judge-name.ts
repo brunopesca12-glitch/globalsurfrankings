@@ -15,7 +15,7 @@ export function judgePublicName(input: { slug: string | null; name: string }): s
 
 /**
  * Under 18 on `on` (São Paulo calendar), using the same age bands as the rest of the site.
- * When the birth date is missing or not a real past date, a signup that was opened as a minor stays hidden.
+ * An unknown birth date, or one that does not decrypt, is never opened under a name.
  * An adult birth date is shown by name even if the account was opened under 18.
  */
 export function judgeIsUnder18(input: { birthDate: Date | string | null; signedUpMinor: boolean; on?: Date }): boolean {
@@ -28,7 +28,7 @@ export function judgeIsUnder18(input: { birthDate: Date | string | null; signedU
       if (band != null) return band !== "18+";
     }
   }
-  return input.signedUpMinor;
+  return true;
 }
 
 /**

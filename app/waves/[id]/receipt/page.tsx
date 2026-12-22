@@ -20,6 +20,7 @@ import {
 } from "@/lib/receipt";
 import { canonicalFromCommit } from "@/lib/vote-commit";
 import { publicJudgeLabel } from "@/lib/public-log/judge-name";
+import { openingJudgeBirthDate } from "@/lib/public-log/openings";
 import { openedJudgeByUser } from "@/lib/public-log/opened-label";
 import { appNow } from "@/lib/qa-clock";
 import { getLocale } from "@/lib/locale";
@@ -77,7 +78,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           name: true,
           signedUpMinor: true,
           birthDate: true,
-          athlete: { select: { slug: true, birthDate: true } },
+          birthDateEnc: true,
+          athlete: { select: { slug: true, birthDate: true, birthDateEnc: true } },
         },
       }),
       openedJudgeByUser(commitUserIds),
@@ -92,7 +94,12 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             userId: user.id,
             slug: user.athlete?.slug ?? null,
             name: user.name,
-            birthDate: user.athlete?.birthDate ?? user.birthDate,
+            birthDate: openingJudgeBirthDate({
+              athleteBirthEnc: user.athlete?.birthDateEnc,
+              userBirthEnc: user.birthDateEnc,
+              athleteBirth: user.athlete?.birthDate,
+              userBirth: user.birthDate,
+            }),
             signedUpMinor: user.signedUpMinor,
             on: now,
             secret,

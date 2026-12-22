@@ -81,11 +81,13 @@ describe("a judge under 18 is opened under a stable code", () => {
     expect(publicJudgeLabel(adult)).toBe("adult-slug");
   });
 
-  it("uses age when the birth date is known, and the minor flag only when it is not", () => {
+  it("uses age when the birth date is known, and hides the name when it is not", () => {
     expect(judgeIsUnder18({ birthDate: minor.birthDate, signedUpMinor: false, on: minor.on })).toBe(true);
     expect(judgeIsUnder18({ birthDate: adult.birthDate, signedUpMinor: true, on: minor.on })).toBe(false);
     expect(judgeIsUnder18({ birthDate: null, signedUpMinor: true, on: minor.on })).toBe(true);
+    expect(judgeIsUnder18({ birthDate: null, signedUpMinor: false, on: minor.on })).toBe(true);
     expect(publicJudgeLabel({ ...adult, signedUpMinor: true })).toBe("adult-slug");
     expect(publicJudgeLabel({ ...minor, birthDate: null })).toBe(minorJudgeCode(minor.userId, secret));
+    expect(publicJudgeLabel({ ...adult, birthDate: null, signedUpMinor: false })).toBe(minorJudgeCode(adult.userId, secret));
   });
 });

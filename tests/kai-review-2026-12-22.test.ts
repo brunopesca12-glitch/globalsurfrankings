@@ -80,6 +80,7 @@ describe("Kai review 22 December 2026", () => {
   it("allows wave videos from the public Blob host", () => {
     const csp = SECURITY_HEADERS.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
     expect(csp).toContain("media-src 'self' blob: https://*.public.blob.vercel-storage.com");
+    expect(csp).toContain("frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com");
     expect(csp).toContain("form-action 'self'");
   });
 

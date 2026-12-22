@@ -302,14 +302,7 @@ export async function revokeGuardianConsent(formData: FormData) {
 }
 
 export async function deleteByGuardianManage(formData: FormData) {
-  requireGuardianFlow();
-  const locale = await guardianPageLocale();
-  const go = (path: string) => keepPtPath(path, locale);
-  const token = String(formData.get("token") ?? "");
-  const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
-  if (formData.get("confirm") !== "yes") redirect(`${back}&error=confirm`);
-  const user = await manageUser(token);
-  if (!user) redirect(`${back}&error=invalid`);
-  await eraseAccount(user.id);
-  redirect(go("/guardian/delete?done=1"));
+  // Guardian waiting is over. An old manage link cannot delete the account.
+  void formData;
+  notFound();
 }
