@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { HOME_VIDEOS, YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { OCEAN_THEMES, POOL_THEMES, weightLabel, type ThemeDefinition } from "@/lib/catalogue";
-import { LEADERBOARD_TITLE } from "@/lib/desktop-leaderboard";
 import { rankingDivisions } from "@/lib/ranking-divisions";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 
@@ -142,31 +141,17 @@ export function HowItWorksGuide({ signedIn }: { signedIn: boolean }) {
             <div className="rounded-lg bg-[#eef1f2] px-2 py-1.5">Judge</div>
             <div className="whitespace-nowrap rounded-lg bg-[#c8ff3d] px-2 py-1.5">Next MON · Ranking 12:00 UTC</div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-5 text-[14.5px] text-[#3a444a]">
-            <span>
-              <i className="mr-1.5 inline-block h-3 w-3 rounded-sm border border-black/10 bg-[#f3fbe2] align-[-1px]" />
-              Submit
-            </span>
-            <span>
-              <i className="mr-1.5 inline-block h-3 w-3 rounded-sm border border-black/10 bg-[#eef1f2] align-[-1px]" />
-              Judge
-            </span>
-            <span>
-              <i className="mr-1.5 inline-block h-3 w-3 rounded-sm border border-black/10 bg-[#c8ff3d] align-[-1px]" />
-              Ranking
-            </span>
-          </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <div className="rounded-[14px] border border-line border-t-[5px] border-t-[#c8ff3d] bg-white p-5">
-              <b className="block font-serif text-[26px]">Friday · 23:59 UTC</b>
+              <b className="block text-[26px] font-bold normal-case">Friday · 23:59 UTC</b>
               <span className="text-[#3a444a]">Submissions close. A wave sent after that enters the following week.</span>
             </div>
             <div className="rounded-[14px] border border-line border-t-[5px] border-t-[#c8ff3d] bg-white p-5">
-              <b className="block font-serif text-[26px]">Sunday · 23:59 UTC</b>
+              <b className="block text-[26px] font-bold normal-case">Sunday · 23:59 UTC</b>
               <span className="text-[#3a444a]">Judging closes. A placement can be changed until then; after that it is final.</span>
             </div>
             <div className="rounded-[14px] border border-line border-t-[5px] border-t-[#c8ff3d] bg-white p-5">
-              <b className="block font-serif text-[26px]">Monday · 12:00 UTC</b>
+              <b className="block text-[26px] font-bold normal-case">Monday · 12:00 UTC</b>
               <span className="text-[#3a444a]">The ranking comes out: weekly results, season tables and Global Surfer of the Year.</span>
             </div>
           </div>
@@ -285,34 +270,15 @@ export function HowItWorksGuide({ signedIn }: { signedIn: boolean }) {
             leaderboard starts with Global Surfer of the Year, then the 13 Ocean modalities, then the 4 Pool modalities.
           </p>
           <figure className="mt-7">
-            <div className={`${SHOT} p-4`}>
-              <div className="flex flex-wrap items-center gap-2" data-testid="how-leaderboard-menu">
-                <span className="inline-flex min-h-11 items-center rounded-md border border-ink bg-[#c8ff3d] px-4 text-[16px] font-semibold">
-                  {LEADERBOARD_TITLE}
-                </span>
-                {OCEAN_THEMES.map((theme) => (
-                  <span key={theme.slug} className="inline-flex min-h-11 items-center rounded-md border border-[#d4ef9a] bg-[#f3ffd6] px-4 text-[16px]">
-                    {theme.name}
-                  </span>
-                ))}
-                <span className="mx-1 hidden h-8 w-px bg-ink sm:inline-block" aria-hidden="true" />
-                {POOL_THEMES.map((theme) => (
-                  <span key={theme.slug} className="inline-flex min-h-11 items-center rounded-md border border-[#d4ef9a] bg-[#f3ffd6] px-4 text-[16px]">
-                    {theme.name}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {divisions.map((division) => (
-                  <span key={division.id} className="inline-flex min-h-11 items-center rounded-md border border-[#e3e6e8] bg-[#f3f5f6] px-3 text-[15px]">
-                    {division.label}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <Shot
+              src="/how-it-works/home-modalities-menu.png"
+              alt="Leaderboard menu with Global Surfer of the Year and the 17 modalities"
+              width={2880}
+              height={1160}
+            />
             <figcaption className={CAP}>
-              The leaderboard: Global Surfer of the Year, the 13 Ocean modalities and the 4 Pool modalities; below, the
-              divisions.
+              The leaderboard on staging: Global Surfer of the Year, the 13 Ocean modalities and the 4 Pool modalities;
+              below, the divisions and the country filter.
             </figcaption>
           </figure>
 
@@ -550,6 +516,7 @@ export function HowItWorksGuide({ signedIn }: { signedIn: boolean }) {
               testId="how-it-works-judging"
               id={HOME_VIDEOS.howJudging}
               title="How Judging Works"
+              caption="How Judging Works · youtube.com/6Z91uSAVOD0"
               captionClass="text-[#59636a]"
             />
           </div>
@@ -608,36 +575,17 @@ export function HowItWorksGuide({ signedIn }: { signedIn: boolean }) {
           </div>
           <div className="mt-7 grid gap-7 md:grid-cols-2">
             <figure>
-              <div className={`${SHOT} p-5`}>
-                <p className="text-[12px] font-extrabold tracking-[0.12em] text-[#1D5FD6]">SPOT</p>
-                <h3 className="mt-2 font-serif text-[36px]">#PIPELINE</h3>
-                <p className="mt-2 text-[15px] text-[#3a444a]">
-                  Counts only waves surfed at Pipeline and Backdoor, all modalities, each with its weight.
-                </p>
-                <p className="mt-3">
-                  <Link href="/rankings/sub-pipeline" className="font-semibold text-ocean">
-                    Open the #pipeline Spot →
-                  </Link>
-                </p>
-              </div>
+              <Shot src="/how-it-works/spot-pipeline-crop.png" alt="Spot page #pipeline" width={2320} height={880} />
               <figcaption className={CAP}>
-                A Spot page: “Counts only waves surfed at Pipeline and Backdoor, all modalities, each with its weight.”
+                A Spot page on staging: “Counts only waves surfed at Pipeline and Backdoor, all modalities, each with its
+                weight.”
               </figcaption>
             </figure>
             <figure>
-              <div className={`${SHOT} p-5`}>
-                <p className="text-[12px] font-extrabold tracking-[0.12em] text-[#D9590B]">CREW</p>
-                <h3 className="mt-2 font-serif text-[36px]">#CARIOCA</h3>
-                <p className="mt-2 text-[15px] text-[#3a444a]">Ranked by Global Surfer of the Year.</p>
-                <p className="mt-3">
-                  <Link href="/rankings/sub-carioca" className="font-semibold text-ocean">
-                    Open the #carioca Crew →
-                  </Link>
-                </p>
-              </div>
+              <Shot src="/how-it-works/crew-carioca-crop.png" alt="Crew page #carioca" width={2320} height={880} />
               <figcaption className={CAP}>
-                A Crew page: “Ranked by Global Surfer of the Year.” A signed-in surfer who is not a member sees the Join
-                button here.
+                A Crew page on staging: “Ranked by Global Surfer of the Year.” A signed-in surfer who is not a member sees
+                the Join button here.
               </figcaption>
             </figure>
           </div>
@@ -677,6 +625,7 @@ export function HowItWorksGuide({ signedIn }: { signedIn: boolean }) {
               testId="how-it-works-60"
               id={HOME_VIDEOS.howItWorks}
               title="Watch how it works · 60 s"
+              caption="The current “Watch how it works · 60 s” video, kept as is."
               captionClass="text-[#59636a]"
             />
             <div>

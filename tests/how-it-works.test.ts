@@ -38,16 +38,29 @@ describe("/how-it-works (approved mockup 22/12)", () => {
   });
 
   it("keeps each official video exactly once and uses the real judging and sub-ranking captures", () => {
-    expect(count(html, "usqp0f6_xaw")).toBe(1);
-    expect(count(html, "6Z91uSAVOD0")).toBe(1);
+    expect(count(html, "youtube-nocookie.com/embed/usqp0f6_xaw")).toBe(1);
+    expect(count(html, "youtube-nocookie.com/embed/6Z91uSAVOD0")).toBe(1);
     expect(html).toContain("live-judge-1-place-pool-tube.png");
     expect(html).toContain("live-judge-2-picked-place-pool-tube.png");
     expect(html).toContain("GSR_Subrankings_Publico.png");
     expect(html).toContain("GSR_Subrankings_Logado.png");
+    expect(html).toContain("home-modalities-menu.png");
+    expect(html).toContain("spot-pipeline-crop.png");
+    expect(html).toContain("crew-carioca-crop.png");
+    expect(html).toContain("The leaderboard on staging: Global Surfer of the Year, the 13 Ocean modalities and the 4 Pool modalities; below, the divisions and the country filter.");
+    expect(html).toContain("A Spot page on staging:");
+    expect(html).toContain("A Crew page on staging:");
+    expect(html).toContain("The current “Watch how it works · 60 s” video, kept as is.");
+    expect(html).toContain("How Judging Works · youtube.com/6Z91uSAVOD0");
+    expect(html).not.toContain("Open the #pipeline Spot");
+    expect(html).not.toContain("Open the #carioca Crew");
     expect(guide).toContain("/how-it-works/live-judge-1-place-pool-tube.png");
     expect(guide).toContain("/how-it-works/live-judge-2-picked-place-pool-tube.png");
     expect(guide).toContain("/how-it-works/GSR_Subrankings_Publico.png");
     expect(guide).toContain("/how-it-works/GSR_Subrankings_Logado.png");
+    expect(guide).toContain("/how-it-works/home-modalities-menu.png");
+    expect(guide).toContain("/how-it-works/spot-pipeline-crop.png");
+    expect(guide).toContain("/how-it-works/crew-carioca-crop.png");
     expect(html).toContain("Compare with the neighbours.");
     expect(html).toContain("Confirm the place.");
     expect(guide).not.toMatch(/scaleX|rotateY|hflip|vflip/);
