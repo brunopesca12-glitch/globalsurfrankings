@@ -91,7 +91,7 @@ describe("POST /api/admin/re-envelope", () => {
   });
 
   it("runs for an admin session", async () => {
-    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "desk-1", role: "ADMIN", amr: "passkey" } });
     const response = await post("/api/admin/re-envelope", undefined, { limit: 5 });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ ok: true, remaining: 31, processed: ["wave-a"] });

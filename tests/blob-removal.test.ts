@@ -78,7 +78,7 @@ describe("removal deletes the private Blob", () => {
   });
 
   it("deletes the Blob when the desk removes a wave", async () => {
-    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN", amr: "passkey" } });
     prisma.entry.findUnique.mockResolvedValue({
       status: "SUBMITTED",
       videoUrl: "/media/entries/e1",
@@ -99,7 +99,7 @@ describe("removal deletes the private Blob", () => {
   });
 
   it("keeps the desk row when the Blob delete fails", async () => {
-    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN" } });
+    auth.mockResolvedValue({ user: { id: "admin", role: "ADMIN", amr: "passkey" } });
     prisma.entry.findUnique.mockResolvedValue({
       status: "SUBMITTED",
       videoUrl: "/media/entries/e1",

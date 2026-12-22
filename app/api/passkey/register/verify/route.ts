@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import { auth, signIn } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { bytesToBase64Url, passkeyOrigin, passkeyRpId, verifyRegistration } from "@/lib/passkey";
+import { issuePasskeyLoginTicket } from "@/lib/passkey-ticket";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as { response?: Parameters<typeof verifyRegistration>[0]["response"] };
@@ -51,7 +52,8 @@ export async function POST(request: Request) {
   jar.delete("gsr-passkey-challenge");
   jar.delete("gsr-passkey-pending");
   if (!session?.user) {
-    await signIn("passkey", { userId, redirect: false });
+    const ticket = await issuePasskeyLoginTicket(userId);
+    await signIn("passkey", { ticket, redirect: false });
   }
   return Response.json({ ok: true, userId });
 }

@@ -19,7 +19,8 @@ function parseLimit(request: Request): number | undefined {
 
 async function authorize(request: Request): Promise<"ok" | "unauthenticated" | "forbidden"> {
   const session = await auth();
-  if (session?.user?.role === "ADMIN") return "ok";
+  if (session?.user?.role === "ADMIN" && session.user.amr === "passkey") return "ok";
+  if (session?.user?.role === "ADMIN") return "forbidden";
   if (cronAuthorized(request.headers.get("authorization"), process.env.CRON_SECRET)) return "ok";
   if (session?.user) return "forbidden";
   return "unauthenticated";

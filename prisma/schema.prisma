@@ -140,6 +140,7 @@ model User {
   judgePasses      JudgePass[]
   identities       AuthIdentity[]
   passkeys         PasskeyCredential[]
+  passkeyTickets   PasskeyLoginTicket[]
 }
 
 model Athlete {
@@ -1118,6 +1119,20 @@ model IpHit {
 
   @@index([createdAt])
   @@index([ip, action, createdAt])
+}
+
+/// Single-use ticket issued only after a passkey assertion is verified. A raw user id cannot open a session.
+model PasskeyLoginTicket {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 /// Last published Constitution hash recorded for the public amendment log.

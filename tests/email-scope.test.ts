@@ -43,7 +43,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 vi.mock("@/lib/auth", () => ({
-  auth: vi.fn(async () => ({ user: { id: "u1", role: "ADMIN" } })),
+  auth: vi.fn(async () => ({ user: { id: "u1", role: "ADMIN", amr: "passkey" } })),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));

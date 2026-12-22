@@ -6,6 +6,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
+import { requireAdminPasskey } from "@/lib/admin-session";
 import { prisma } from "@/lib/db";
 import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
@@ -15,9 +16,7 @@ function isCollege(value: string): value is College {
 }
 
 async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") return null;
-  return session;
+  return requireAdminPasskey();
 }
 
 export async function createInvite(formData: FormData) {

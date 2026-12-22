@@ -21,7 +21,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
 }));
 vi.mock("@/lib/auth", () => ({
-  auth: async () => (session.userId ? { user: { id: session.userId, role: session.role } } : null),
+  auth: async () => (session.userId ? { user: { id: session.userId, role: session.role, amr: session.role === "ADMIN" ? "passkey" : undefined } } : null),
 }));
 
 const databaseUrl = process.env.DATABASE_URL ?? "";

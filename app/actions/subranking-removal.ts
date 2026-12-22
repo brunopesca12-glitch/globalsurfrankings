@@ -78,7 +78,7 @@ export async function decideSubRankingAppealForm(formData: FormData): Promise<vo
 export async function appointSubRankingKeeperAction(tag: string, keeperUserId?: string): Promise<{ ok: true } | { ok: false; error: "sign-in" | "forbidden" | "missing" }> {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) return { ok: false, error: "sign-in" };
-  if (session.user.role !== "ADMIN") return { ok: false, error: "forbidden" };
+  if (session.user.role !== "ADMIN" || session.user.amr !== "passkey") return { ok: false, error: "forbidden" };
   const result = await appointSubRankingKeeper(tag, keeperUserId || session.user.id);
   if (result.ok) refresh(tag);
   return result;

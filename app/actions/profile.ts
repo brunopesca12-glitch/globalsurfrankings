@@ -298,7 +298,7 @@ export async function completeAthleteProfile(_prev: ProfileState, formData: Form
 /** Desk correction of a date of birth. The athlete's own form cannot do this. */
 export async function correctBirthDate(formData: FormData) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") return redirectToSignIn(await getLocale());
+  if (!session?.user || session.user.role !== "ADMIN" || session.user.amr !== "passkey") return redirectToSignIn(await getLocale());
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const proposed = String(formData.get("birthDate") ?? "");
   const reason = String(formData.get("reason") ?? "");

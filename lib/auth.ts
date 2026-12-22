@@ -6,8 +6,8 @@ import { prisma } from "@/lib/db";
 import { rejectDeletedUserToken } from "@/lib/session-user";
 import { localeFromCookieAndLanguage } from "@/lib/locale";
 import { APPLE_FORM_POST_COOKIES, appleLoginEnabled, isOAuthProvider, oauthProviders } from "@/lib/oauth-providers";
-import { isUserCurrentlyBanned } from "@/lib/ban";
 import { decideOAuthSignIn, verifiedOAuthEmail } from "@/lib/oauth-signin";
+import { consumePasskeyLoginTicket } from "@/lib/passkey-ticket";
 
 const userStillExists = cache(async (userId: string) => {
   const row = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
@@ -121,22 +121,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       id: "passkey",
       name: "Passkey",
       credentials: {
-        userId: { label: "User", type: "text" },
+        ticket: { label: "Ticket", type: "text" },
       },
       authorize: async (credentials) => {
-        const userId = String(credentials?.userId ?? "");
-        if (!userId) return null;
-        const user = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { id: true, email: true, name: true, role: true, bannedAt: true, bannedUntil: true },
-        });
-        if (!user || isUserCurrentlyBanned(user)) return null;
+        const user = await consumePasskeyLoginTicket(credentials);
+        if (!user) return null;
         return {
           id: user.id,
           email: user.email,
           name: user.name,
           role: user.role,
-          gsrPasskeyUser: { id: user.id, role: user.role === "ADMIN" ? "ADMIN" : "ATHLETE" },
+          gsrPasskeyUser: { id: user.id, role: user.role },
         };
       },
     }),
