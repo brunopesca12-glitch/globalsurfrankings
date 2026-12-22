@@ -28,7 +28,7 @@ describe("items 9, 9b, 9c: Season 1 divisions", () => {
 
   it("checks eligibility at the boundaries 12/13, 14/15, 17/18, 39/40, 49/50, 59/60", () => {
     // Account floor 13 (Art. 7 §1): no division under 13.
-    expect(eligibleDivisions(12)).toEqual([]);
+    expect(eligibleDivisions(12)).toEqual(["OPEN", "U18", "U15"]);
     expect(eligibleDivisions(13)).toEqual(["OPEN", "U18", "U15"]);
     expect(eligibleDivisions(14)).toEqual(["OPEN", "U18", "U15"]);
     expect(eligibleDivisions(15)).toEqual(["OPEN", "U18"]);

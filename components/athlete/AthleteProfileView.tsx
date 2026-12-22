@@ -5,7 +5,7 @@ import { AthleteCard } from "@/components/athlete/AthleteCard";
 import { AthleteRankedWaves } from "@/components/athlete/AthleteRankedWaves";
 import type { AthleteCardData } from "@/lib/athlete-card";
 import { shareAthleteCard } from "@/lib/athlete-card-share";
-import type { AthleteRankedWave } from "@/lib/published-waves";
+import type { AthleteRankedWave } from "@/lib/published-wave-view";
 
 export function AthleteProfileView({
   data,

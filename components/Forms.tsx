@@ -845,16 +845,7 @@ export function EntryForm({
         {theme === BIG_WAVE_SLUG ? (
           <span className="mt-1 block text-xs text-ink/60">{locale === "pt" ? BIG_WAVE_NOTE_PT : BIG_WAVE_NOTE}</span>
         ) : null}
-        {privateUpload ? (
-          <label className="mt-3 flex items-start gap-2 text-sm">
-            <input className="mt-1" type="checkbox" name="clearPicture" value="on" required />
-            <span>
-              {locale === "pt"
-                ? "Este vídeo não mostra coordenadas, endereço, escola nem nomes."
-                : "This video shows no coordinates, address, school, or names."}
-            </span>
-          </label>
-        ) : null}
+        {null}
       </div>
       <fieldset className="text-sm">
         <legend className="mb-2">{t.environment}</legend>

@@ -23,12 +23,11 @@ export function SurfersGuide() {
       <GuideSection heading="h3" title="How to enter">
         <ol className="list-decimal space-y-2 pl-5">
           <li>
-            <Link href="/sign-up" className="text-ocean hover:underline">Sign up</Link>. One person, one account. You
-            give a nickname, email, password, and date of birth.
+            <Link href="/sign-in" className="text-ocean hover:underline">Sign in</Link> with Google, Apple, or a passkey. One person, one account. There is no platform password. On first access you give your date of birth and your spot.
           </li>
           <li>
-            From age 18 you also choose men&apos;s or women&apos;s and a country. Ages 13 to 17 give a parent or
-            guardian&apos;s email first. See the age rules below.
+            You choose men&apos;s or women&apos;s and a country. Ages 13 to 17 may give a parent or
+            guardian&apos;s email. That email does not hold the account.
           </li>
           <li>
             Sign in and open Enter a wave. Upload the original video file. A link is not an entry.
@@ -79,23 +78,17 @@ export function SurfersGuide() {
       </GuideSection>
 
       <GuideSection heading="h3" title="Age and a guardian">
-        <p>Under 13: you cannot create an account. No account is stored.</p>
+        <p>A minor, including under 13, has the same experience as an adult and meets the same criteria.</p>
         <p>
-          Ages 13 to 17: you give a parent or guardian&apos;s email. It has to be different from yours. We email that
-          guardian a link to accept the terms for you, and a link to delete the account. The accept link expires in{" "}
-          {acceptDays} days and works once. Until they accept, you can sign in and see a waiting page. You cannot enter a wave, you
-          have no public profile, and you are not on a board.
+          Ages 13 to 17 may give a parent or guardian&apos;s email. That email is stored and does not hold the account.
         </p>
         <p>
-          After they accept, and while you are under 18, your waves can be judged. The name on a board is the nickname,
-          never a legal name. There is no public video and no public image by default, and no public profile. You
-          cannot follow or be followed. On your 18th birthday the profile and videos stay private until you opt in
-          yourself. The guardian can revoke the acceptance or delete the account from the link in the email.
+          The profile and the video of a minor are public as they are for an adult. A minor follows and is followed as an adult is.
+          In a published judgment, a judge under 18 appears only by code.
         </p>
         <p>
-          Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
-          waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big
-          Wave Paddle-In. The guardian accepts this when accepting the Terms.
+          Judging is part of taking part. An account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
+          waves with no filter by age. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In stay open from age 18.
         </p>
         <p>
           Every uploaded wave goes through an automated technical check of frames from the file, including waves

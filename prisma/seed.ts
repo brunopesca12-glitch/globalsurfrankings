@@ -1,4 +1,3 @@
-import { hashSync } from "bcryptjs";
 import { CategoryCode, Environment, PrismaClient, Sex, VerificationTier } from "@prisma/client";
 import { THEMES } from "../lib/catalogue";
 import { PRESEASON, SEASON_ONE } from "../lib/seasons";
@@ -199,7 +198,8 @@ function dateOnly(iso: string): Date {
 }
 
 async function main() {
-  const passwordHash = hashSync(readSeedDemoPassword(), 10);
+  readSeedDemoPassword();
+  const passwordHash = "";
   await prisma.dataRequest.deleteMany();
   await prisma.conductCase.deleteMany();
   await prisma.privateFootage.deleteMany();
@@ -229,7 +229,6 @@ async function main() {
   await prisma.guardian.deleteMany();
   await prisma.dobAudit.deleteMany();
   await prisma.emailOutbox.deleteMany();
-  await prisma.passwordResetToken.deleteMany();
   await prisma.user.deleteMany();
 
   const staged = seedStagingTarget(new Date());
@@ -318,9 +317,7 @@ async function main() {
 
   const bySlug = new Map<string, { id: string; sex: Sex }>();
   for (const athlete of roster.kept) {
-    // A seeded athlete under 18 is a minor waiting for a guardian, the same state the
-    // desk sets when it finds a minor (app/actions/profile.ts:290-293). No consent is
-    // invented here: an accepted consent comes only from the guardian link.
+    // A seeded athlete under 18 uses the platform like an adult. The account is not held.
     const band = ageBand(athlete.birthDate, todayIso);
     const minor = band != null && bandNeedsGuardian(band);
     const user = await prisma.user.create({
@@ -332,9 +329,9 @@ async function main() {
         ...(minor
           ? {
               birthDate: dateOnly(athlete.birthDate),
-              accountStatus: "PENDING_GUARDIAN" as const,
+              accountStatus: "ACTIVE" as const,
               signedUpMinor: true,
-              publicOptIn: false,
+              publicOptIn: true,
             }
           : {}),
         athlete: {
@@ -585,11 +582,13 @@ async function main() {
   }
 
   await seedQaMinors(prisma, passwordHash);
+  const { encryptStoredBirthDates } = await import("../lib/dob-backfill");
+  await encryptStoredBirthDates();
 
   const qaNote =
     minAge === 18
       ? "Under-18 accounts, waves, judge duties, and guardian rows were skipped."
-      : "QA ages: qa.pending@gsr.surf (15, waiting) and qa.accepted@gsr.surf (17, accepted). No under-13 account.";
+      : "QA ages: qa.pending@gsr.surf (15) and qa.accepted@gsr.surf (17). Both accounts are active.";
   console.log(
     `Seeded Season ${SEASON_ONE.vintage}. Demo credentials are provided privately; never commit passwords. ${qaNote}`,
   );

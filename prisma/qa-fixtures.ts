@@ -53,7 +53,7 @@ export async function seedQaMinors(prisma: PrismaClient, passwordHash: string): 
       name: "Reef",
       passwordHash,
       role: "ATHLETE",
-      accountStatus: "PENDING_GUARDIAN",
+      accountStatus: "ACTIVE",
       birthDate: new Date(`${birth15}T00:00:00.000Z`),
       signedUpMinor: true,
       judgeNamePublic: false,
@@ -78,7 +78,7 @@ export async function seedQaMinors(prisma: PrismaClient, passwordHash: string): 
       accountStatus: "ACTIVE",
       birthDate: new Date(`${birth17}T00:00:00.000Z`),
       signedUpMinor: true,
-      publicOptIn: false,
+      publicOptIn: true,
       judgeNamePublic: false,
       minorAcknowledgedAt: now,
       guardian: {

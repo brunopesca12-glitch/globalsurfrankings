@@ -1,7 +1,6 @@
 import { cache } from "react";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { compare } from "bcryptjs";
 import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/db";
 import { rejectDeletedUserToken } from "@/lib/session-user";
@@ -15,15 +14,38 @@ const userStillExists = cache(async (userId: string) => {
   return row !== null;
 });
 
-/** Set by the signIn callback for a Google/Apple sign-in that matched an existing account; read by the jwt callback. */
-type OAuthCarrier = { gsrOAuthUser?: { id: string; role: "ADMIN" | "ATHLETE" } };
+type OAuthCarrier = {
+  gsrOAuthUser?: { id: string; role: "ADMIN" | "ATHLETE" };
+  gsrPasskeyUser?: { id: string; role: "ADMIN" | "ATHLETE" };
+};
+
+async function createOAuthAccount(input: {
+  email: string;
+  name: string;
+  provider: string;
+  providerAccountId: string;
+}) {
+  const created = await prisma.user.create({
+    data: {
+      email: input.email,
+      name: input.name || input.email.split("@")[0] || "Surfer",
+      passwordHash: "",
+      role: "ATHLETE",
+      accountStatus: "ACTIVE",
+      identities: {
+        create: { provider: input.provider, providerAccountId: input.providerAccountId },
+      },
+    },
+    select: { id: true, role: true },
+  });
+  return created;
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   ...(appleLoginEnabled() ? { cookies: APPLE_FORM_POST_COOKIES } : {}),
   callbacks: {
     ...authConfig.callbacks,
-    // GD-86 items 5-6: Google/Apple only sign in an existing account, matched by verified e-mail in signIn below.
     async signIn({ user, account, profile }) {
       if (!isOAuthProvider(account?.provider)) return true;
       const email = verifiedOAuthEmail(
@@ -43,44 +65,78 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         account: found,
         locale: await localeFromCookieAndLanguage(),
       });
-      if (decision.kind !== "signin") return decision.redirectTo;
+      if (decision.kind === "deny") return decision.redirectTo;
+      if (decision.kind === "create") {
+        const created = await createOAuthAccount({
+          email: decision.email,
+          name: String(user.name ?? ""),
+          provider: account.provider,
+          providerAccountId: String(account.providerAccountId ?? decision.email),
+        });
+        (user as OAuthCarrier).gsrOAuthUser = { id: created.id, role: "ATHLETE" };
+        return true;
+      }
+      if (account.providerAccountId) {
+        await prisma.authIdentity.upsert({
+          where: {
+            provider_providerAccountId: {
+              provider: account.provider,
+              providerAccountId: String(account.providerAccountId),
+            },
+          },
+          create: {
+            userId: decision.userId,
+            provider: account.provider,
+            providerAccountId: String(account.providerAccountId),
+          },
+          update: {},
+        });
+      }
       (user as OAuthCarrier).gsrOAuthUser = { id: decision.userId, role: decision.role };
       return true;
     },
     async jwt(params) {
       const token = await authConfig.callbacks.jwt(params);
-      const mapped = (params.user as OAuthCarrier | undefined)?.gsrOAuthUser;
-      if (mapped && isOAuthProvider(params.account?.provider)) {
-        // The provider's own subject is not a GSR user id: use the matched account.
+      const mapped =
+        (params.user as OAuthCarrier | undefined)?.gsrOAuthUser ??
+        (params.user as OAuthCarrier | undefined)?.gsrPasskeyUser;
+      if (mapped) {
         token.sub = mapped.id;
         token.role = mapped.role;
+        if ((params.user as OAuthCarrier | undefined)?.gsrPasskeyUser) token.amr = "passkey";
         return token;
       }
       return rejectDeletedUserToken(token, params.trigger, userStillExists);
     },
+    async session(params) {
+      const session = await authConfig.callbacks.session(params);
+      if (session.user && params.token.amr === "passkey") {
+        (session.user as { amr?: string }).amr = "passkey";
+      }
+      return session;
+    },
   },
   providers: [
     Credentials({
-      name: "E-mail",
+      id: "passkey",
+      name: "Passkey",
       credentials: {
-        email: { label: "E-mail", type: "email" },
-        password: { label: "Senha", type: "password" },
+        userId: { label: "User", type: "text" },
       },
       authorize: async (credentials) => {
-        const email = String(credentials?.email ?? "")
-          .trim()
-          .toLowerCase();
-        const password = String(credentials?.password ?? "");
-        if (!email || !password) return null;
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) return null;
-        const ok = await compare(password, user.passwordHash);
-        if (!ok || isUserCurrentlyBanned(user)) return null;
+        const userId = String(credentials?.userId ?? "");
+        if (!userId) return null;
+        const user = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true, email: true, name: true, role: true, bannedAt: true, bannedUntil: true },
+        });
+        if (!user || isUserCurrentlyBanned(user)) return null;
         return {
           id: user.id,
           email: user.email,
           name: user.name,
           role: user.role,
+          gsrPasskeyUser: { id: user.id, role: user.role === "ADMIN" ? "ADMIN" : "ATHLETE" },
         };
       },
     }),

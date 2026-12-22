@@ -50,7 +50,7 @@ One wave enters one modality only. The surfer chooses which. Tube and Beach Brea
 
 ### Art. 5 The divisions.
 
-For Season 1 there are, per modality, these divisions, each for men and for women: **Open, Masters 40+, 50+, 60+, sub-18 and sub-15**. **Open** is for everyone. **Masters 40+**, **50+** and **60+** are by minimum age, with no upper limit: 40+ is open to any athlete aged 40 or older, 50+ to any athlete aged 50 or older, and 60+ to any athlete aged 60 or older. An athlete may enter any of these divisions whose minimum age they have reached, and chooses. On submission, the platform offers first the easiest of them: the division with the highest minimum age the athlete has reached. **Sub-18** is for athletes under 18, and **sub-15** for athletes under 15. No account is opened for anyone under 13 (Art. 7), so sub-15 is for athletes aged 13 and 14, and sub-18 for athletes aged 13 to 17. Open remains open to them. **Sub-12** is promised for year two and is not a Season 1 division. The athlete's age on the date of the wave governs.
+For Season 1 there are, per modality, these divisions, each for men and for women: **Open, Masters 40+, 50+, 60+, sub-18 and sub-15**. **Open** is for everyone. **Masters 40+**, **50+** and **60+** are by minimum age, with no upper limit: 40+ is open to any athlete aged 40 or older, 50+ to any athlete aged 50 or older, and 60+ to any athlete aged 60 or older. An athlete may enter any of these divisions whose minimum age they have reached, and chooses. On submission, the platform offers first the easiest of them: the division with the highest minimum age the athlete has reached. **Sub-18** is for athletes under 18, and **sub-15** for athletes under 15. Open remains open to them. **Sub-12** is promised for year two and is not a Season 1 division. The athlete's age on the date of the wave governs.
 
 ### Art. 6 The integral and the sub-rankings.
 
@@ -64,9 +64,11 @@ There is **one ranking** — the integral, formed by all valid comparisons. Any 
 
 One account per person.
 
-§1 Minimum age: 13 full years. No account is opened for anyone under 13.
+§1 A minor has the same experience as an adult, and meets exactly the same criteria. There is no separate path for a minor.
 
-§2 Athletes aged 13 to 17 take part only through the guardian flow, with the consent of a parent or legal guardian, under the Terms of Use and the Privacy Policy.
+§2 A minor creates an account, submits a wave and judges on the same terms as an adult. The account is not held for a guardian. The profile, the video, the name on the boards, and the place named on submission are treated as they are for an adult: the wave enters the Spot of that place automatically. A minor may join and found Spots and Crews as an adult may. An adult who signed up as a minor and whose profile stayed private becomes public, like any adult.
+
+For a person aged 13 to 17, the platform may store a parent or legal guardian's email. Storing that email does not hold the account, does not require the guardian's acceptance, and does not change the minor's experience.
 
 §3 Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In (Art. 4) are open only to athletes 18 or older. Those three modalities have no sub-18 and no sub-15 division.
 
@@ -75,6 +77,16 @@ One account per person.
 A minor who sits in a paid college (Professionals or Legends, Art. 14) is paid like any other member, by whoever pays or holds the money (Art. 31).
 
 §5 Prizes make no distinction between adult and minor athletes: whoever wins a prize is entitled to it. To receive it, the athlete meets the KYC and the rules of whoever pays or holds it (Art. 31).
+
+§6 Access is only by signing in with Google, Apple or a passkey. The platform keeps no password of its own. On first access, the person completes a second step and gives their date of birth and their home break.
+
+§7 Before signing in, a visitor may compare two waves as practice. The practice is not a vote and is not stored. At the end, the visitor is invited to sign in to judge for real, with Google, Apple or a passkey. Real judging requires signing in.
+
+§8 The platform stores only the minimum data it needs: the identifier from Google, Apple or the passkey; the email, including the hidden relay email of Apple; the handle; the country; the gender division; the date of birth, encrypted and never displayed, with only the division shown in public; for ages 13 to 17, the guardian's email; and, if the person chooses, a real name, a photo and Instagram. It does not store a password, a phone number, an address, an identity document or payment data.
+
+§9 Records of IP addresses are deleted after 30 days.
+
+§10 The original video is kept private until the audit of the season closes, and is then deleted.
 
 ### Art. 8 No fees, no documents — one declaration. ◆
 
@@ -343,3 +355,7 @@ The ranking opens on **January 1**, 2027, and Season 1 closes on October 31, 202
 
 - **22 December 2026.** Arts. 4, 6, 7 §3, 9, 21, 22 and 32 amended: seventeen modalities with one-liners and weights; one wave, one modality, chosen by the surfer, with the judging option "Doesn't fit this modality"; Global Surfer of the Year as the weighted sum; sub-rankings as Spot and Crew; reserved country names and the six league Spots (#pipeline, #mavericks, #jbay, #teahupoo, #nazare, #arpoador). No minimum of entrants or waves was added for a modality to award weekly points. The three-judge quorum of Art. 17 stays.
 - **22 December 2026.** Art. 14 amended: the Public college is every surf fan. Nobody judges in two colleges at the same time, so the Public college is only for people who do not compete. Arts. 6 and 22 amended: a Spot is a surf-break name or a pool, and there cannot be two Spots of the same break; a break name cannot be founded as a Crew; a surfer who is already ranked may still join a Crew later, or link the Spot of a wave already submitted.
+- **22 December 2026.** Art. 7 §§1 and 2 amended: a minor has the same experience as an adult and meets exactly the same criteria. The minimum age of 13 and the guardian flow for taking part are removed. Art. 5 aligned: the sentence that no account is opened under 13 is removed. Art. 7 §3 (Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In, 18+) and §4 (Keeper from 18) are unchanged. The sentence in Art. 16 ◆ that a judge under 18 never appears by name is unchanged.
+- **22 December 2026.** Art. 7 §6 added: access is only by signing in with Google, Apple or a passkey, with no password of the platform. On first access, a second step asks for the date of birth and the home break.
+- **22 December 2026.** Art. 7 §2 amended: the platform may store a parent or legal guardian's email for a person aged 13 to 17, without holding the account and without changing the minor's experience. An adult who signed up as a minor and whose profile stayed private becomes public, like any adult.
+- **22 December 2026.** Art. 7 §§7 to 10 added: practice comparing two waves before signing in, which is not a vote and is not stored; the minimum data stored, with the date of birth encrypted and never displayed; IP address records deleted after 30 days; the original video kept private until the audit of the season closes and then deleted. Art. 16 ◆ is unchanged: a judge under 18 never appears by name in the published judgment and is shown under a judge code.

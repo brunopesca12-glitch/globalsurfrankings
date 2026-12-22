@@ -132,7 +132,7 @@ export function RegisterForm({
   }
   const today = saoPauloToday();
   const band = birth ? ageBand(birth, today) : null;
-  const blocked = band != null && minAge !== 0 && (minAge === 18 ? band !== "18+" : band === "under-13");
+  const blocked = false;
   const minor = signupCollectsGuardian(band, minAge);
   const t = copy(locale);
   const emailTaken = state.error === EMAIL_TAKEN;

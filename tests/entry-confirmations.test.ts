@@ -201,8 +201,7 @@ describe("single entry declaration", () => {
     expect(pt).toContain(">Regras</a>");
 
     const privateUpload = formHtml("en", true);
-    expect(privateUpload.match(/type="checkbox"/g)).toHaveLength(2);
-    expect(privateUpload).toContain('name="clearPicture"');
+    expect(privateUpload).not.toContain('name="clearPicture"');
     expect(privateUpload).toContain('name="declaration"');
   });
 

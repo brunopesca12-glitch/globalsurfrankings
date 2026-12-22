@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { WavePlayer } from "@/components/WavePlayer";
-import { fieldPlaceLabel, thisWeekModalityLabel, weekLabel, wavePagePath, type AthleteRankedWave } from "@/lib/published-waves";
+import { fieldPlaceLabel, thisWeekModalityLabel, weekLabel, wavePagePath, type AthleteRankedWave } from "@/lib/published-wave-view";
 import { formatPoints } from "@/lib/format";
 import type { Locale } from "@/lib/locale-path";
 

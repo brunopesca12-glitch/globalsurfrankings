@@ -27,10 +27,13 @@ import { rankingDivisions, readRankingDivision } from "@/lib/ranking-divisions";
 import { PRESEASON, SEASON_ONE } from "@/lib/seasons";
 import { preseasonStagingLabel, showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { weekSchedule } from "@/lib/week-close-copy";
-import { emptyThisWeekBoard, type ThisWeekBoard } from "@/lib/published-waves";
+import { emptyThisWeekBoard, type ThisWeekBoard } from "@/lib/published-wave-view";
 import type { Locale } from "@/lib/locale-path";
 import { OCEAN_THEMES, POOL_THEMES, themeBySlug, weightLabel } from "@/lib/catalogue";
 import type { SubRankingsHomeData } from "@/lib/subranking-board";
+import { LeaderboardMenu } from "@/components/desktop/LeaderboardMenu";
+import { CATEGORY_CODES, categoryLabel } from "@/lib/category";
+import { countryOptions } from "@/lib/countries";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
 const modalityOff = "border-[#d4ef9a] bg-[#f3ffd6] text-[#0b0d0e]";
@@ -59,6 +62,7 @@ export function DesktopLeaderboard({
   now = new Date(),
   thisWeek,
   thisWeekDivision,
+  countryCounts = {},
   subrankings = {
     featuredSpots: [],
     featuredCrews: [],
@@ -85,6 +89,7 @@ export function DesktopLeaderboard({
   thisWeek?: ThisWeekBoard;
   thisWeekDivision?: string;
   subrankings?: SubRankingsHomeData;
+  countryCounts?: Record<string, number>;
 }) {
   const pt = locale === "pt";
   const chosen = readRankingDivision(division, locale);
@@ -151,79 +156,33 @@ export function DesktopLeaderboard({
           </Link>
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2" data-testid="leaderboard-tabs" role="tablist">
-          <Link href={boardHref(GLOBAL_THEME, chosen.id)} role="tab" aria-selected={global} className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${global ? tabOn : modalityOff}`}>
-            {LEADERBOARD_TITLE}
-          </Link>
-          {OCEAN_THEMES.map((item) => {
-            const on = item.slug === modality;
-            return (
-              <Link
-                key={item.slug}
-                href={boardHref(item.slug, chosen.id)}
-                role="tab"
-                aria-selected={on}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${on ? tabOn : modalityOff}`}
-              >
-                {modalityButtonLabel(item.slug)}
-              </Link>
-            );
-          })}
-          <span data-testid="modality-ocean-pool-split" className="mx-1 hidden h-8 w-px bg-[#0b0d0e] sm:inline-block" aria-hidden="true" />
-          {POOL_THEMES.map((item) => {
-            const on = item.slug === modality;
-            return (
-              <Link
-                key={item.slug}
-                href={boardHref(item.slug, chosen.id)}
-                role="tab"
-                aria-selected={on}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 text-[16px] ${on ? tabOn : modalityOff}`}
-              >
-                {modalityButtonLabel(item.slug)}
-              </Link>
-            );
-          })}
-        </div>
+        <LeaderboardMenu
+          locale={locale === "pt" ? "pt" : "en"}
+          home={home}
+          theme={global ? GLOBAL_THEME : modality!}
+          sex={chosen.sex}
+          division={chosen.id}
+          country={chosenCountry}
+          divisions={CATEGORY_CODES.filter((code) => divisions.some((item) => item.category === code)).map((code) => ({
+            id: code,
+            label: categoryLabel(code, locale === "pt" ? "pt" : "en"),
+          }))}
+          countries={countryOptions(locale === "pt" ? "pt" : "en").map((item) => ({
+            code: item.code,
+            name: item.name,
+            count: countryCounts[item.code] ?? 0,
+          }))}
+          topCountries={countryOptions(locale === "pt" ? "pt" : "en")
+            .map((item) => ({ code: item.code, name: item.name, count: countryCounts[item.code] ?? 0 }))
+            .filter((item) => item.count > 0)
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+            .slice(0, 6)}
+          ocean={OCEAN_THEMES.map((item) => ({ slug: item.slug, label: modalityButtonLabel(item.slug) }))}
+          pool={POOL_THEMES.map((item) => ({ slug: item.slug, label: modalityButtonLabel(item.slug) }))}
+          globalLabel={LEADERBOARD_TITLE}
+        />
 
         <div data-testid="leaderboard-scope" className="mt-4 space-y-3">
-          <div className="flex flex-wrap gap-2" data-testid="leaderboard-divisions">
-            {divisions.map((item) => {
-              const on = item.id === chosen.id;
-              return (
-                <Link
-                  key={item.id}
-                  href={boardHref(global ? GLOBAL_THEME : modality!, item.id)}
-                  className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${on ? tabOn : divisionOff}`}
-                  aria-current={on ? "true" : undefined}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap gap-2" data-testid="leaderboard-countries" aria-label={copy.country}>
-            <Link
-              href={boardHref(global ? GLOBAL_THEME : modality!, chosen.id, "")}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${!chosenCountry ? tabOn : divisionOff}`}
-              aria-current={!chosenCountry ? "true" : undefined}
-            >
-              {copy.world}
-            </Link>
-            {countryChoices.map((code) => {
-              const on = code === chosenCountry;
-              return (
-                <Link
-                  key={code}
-                  href={boardHref(global ? GLOBAL_THEME : modality!, chosen.id, code)}
-                  className={`inline-flex min-h-11 shrink-0 items-center rounded-md border px-3 text-[15px] ${on ? tabOn : divisionOff}`}
-                  aria-current={on ? "true" : undefined}
-                >
-                  {countryName(code, locale)}
-                </Link>
-              );
-            })}
-          </div>
           <p className="text-[16px] text-[#59636a]" data-testid="week-schedule">
             {weekSchedule(locale)}
           </p>

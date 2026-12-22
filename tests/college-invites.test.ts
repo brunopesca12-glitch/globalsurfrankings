@@ -103,7 +103,7 @@ import { getCollegeComposition, inviteState } from "@/lib/college-composition";
 
 const NOW = new Date("2026-12-09T15:00:00Z");
 const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
-const admin = { user: { id: "admin-1", role: "ADMIN" } };
+const admin = { user: { id: "admin-1", role: "ADMIN", amr: "passkey" } };
 const mk = (over: Partial<Invite> & { id: string; token: string }): Invite => ({
   college: "LEGENDS",
   email: null,

@@ -98,7 +98,7 @@ describe("GD-92 trainee QA", () => {
 
   it("sends a new surfer to /my-waves and explains the 3-for-1 cycle", () => {
     expect(SIGNUP_WELCOME_PATH).toBe("/my-waves?welcome=1");
-    expect(read("app/actions/auth.ts")).toContain("SIGNUP_WELCOME_PATH");
+    expect(read("app/actions/first-access.ts")).toContain('redirect((await getLocale()) === "pt" ? "/pt" : "/")');
     expect(read("app/actions/auth.ts")).not.toContain('signedInDestination(createdUser, "/judge")');
     const en = signupWelcome("en");
     const pt = signupWelcome("pt");

@@ -13,6 +13,10 @@ import {
 } from "@/lib/blob-object";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { monitorLogDaily } from "@/lib/public-log/run";
+import { purgeExpiredIpHits } from "@/lib/rate-limit";
+import { recordConstitutionHash } from "@/lib/constitution-hash";
+import { encryptStoredBirthDates } from "@/lib/dob-backfill";
+import { alertIfSpendHigh } from "@/lib/spend-alert";
 
 export const dynamic = "force-dynamic";
 
@@ -26,24 +30,10 @@ export async function GET(request: Request) {
   const outboxCutoff = new Date(now.getTime() - OUTBOX_TTL_MS);
   const outbox = await prisma.emailOutbox.deleteMany({ where: { createdAt: { lte: outboxCutoff } } });
 
-  const pending = await prisma.user.findMany({
-    where: { accountStatus: "PENDING_GUARDIAN" },
-    select: {
-      id: true,
-      guardianTokens: { where: { purpose: "ACCEPT", usedAt: null }, select: { expiresAt: true } },
-    },
-  });
-  let accounts = 0;
-  for (const user of pending) {
-    const open = user.guardianTokens.some((token) => token.expiresAt > now);
-    if (open) continue;
-    try {
-      await eraseAccount(user.id);
-      accounts += 1;
-    } catch (error) {
-      if (!(error instanceof BlobDeleteError)) throw error;
-    }
-  }
+  // Pending guardian accounts are no longer deleted. The waiting flow is gone.
+  const accounts = 0;
+  void eraseAccount;
+  void BlobDeleteError;
 
   let blobs = 0;
   if (blobReadWriteToken()) {
@@ -71,6 +61,10 @@ export async function GET(request: Request) {
   }
 
   // Pacote nº 4 instr. 5 and 9: daily recompute of the public log and its four alerts (never throws).
+  const ips = await purgeExpiredIpHits(now);
+  const constitution = await recordConstitutionHash();
+  const sealed = await encryptStoredBirthDates().catch(() => 0);
+  const spend = await alertIfSpendHigh(now).catch(() => ({ uploads: 0, passkeys: 0, alerted: false }));
   const log = await monitorLogDaily();
-  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, log });
+  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, ips, constitution, sealed, spend, log });
 }

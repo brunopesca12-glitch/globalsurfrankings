@@ -215,8 +215,8 @@ describe("one language per visit", () => {
       setCookie: "en",
       redirectTo: null,
     });
-    expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("I agree to the");
-    expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("Terms of Use");
+    expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("Sign in with Google, Apple, or a passkey");
+    expect(readFileSync("app/invite/[token]/page.tsx", "utf8")).toContain("There is no platform password");
   });
 
   it("does not move a guardian token link, and does not let a prefetch write the cookie", () => {

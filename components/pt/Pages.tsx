@@ -30,14 +30,13 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Contas</h2>
         <p>
-          Uma pessoa, uma conta. Você informa um apelido, e-mail, senha e data de nascimento. O apelido é o nome nos
+          Uma pessoa, uma conta. Você entra só com Google, Apple ou Passkey. Não há senha da plataforma. No primeiro acesso, a pessoa informa a data de nascimento e o pico numa segunda etapa. O apelido é o nome nos
           rankings. Um pseudônimo é permitido para todos. Não pedimos nome civil. Não pedimos documento de identidade
-          para criar a conta ou para inscrever uma onda. Você é responsável por manter a senha em sigilo. A partir dos
-          18 anos você também pode guardar país, cidade, clube, uma nota curta e hashtags.
+          para criar a conta ou para inscrever uma onda. Você também pode guardar país, cidade, clube, uma nota curta e hashtags.
         </p>
         <p>
-          {adultsOnly ? null : "Você precisa ter 13 anos ou mais. Se tiver menos de 13, não pode criar uma conta. "}
-          Guardamos a data de nascimento para verificar a idade e definir a divisão (Open, Masters 40+, 50+, 60+, sub-18 ou sub-15, masculina e feminina, pela sua idade na data da onda). Você não pode alterar essa data. Um erro pode ser
+          {adultsOnly ? null : "Um menor, inclusive abaixo de 13, cria conta como um adulto. "}
+          Guardamos a data de nascimento, criptografada, para definir a divisão (Open, Masters 40+, 50+, 60+, sub-18 ou sub-15, masculina e feminina, pela sua idade na data da onda). Você não pode alterar essa data. Um erro pode ser
           corrigido. Não publicamos a data.
         </p>
         <p>
@@ -47,30 +46,15 @@ export function PtTerms() {
         {adultsOnly ? null : (
           <>
             <p>
-              Se você tem de 13 a 17, informa o e-mail de um pai, mãe ou responsável. Tem de ser diferente
-              do seu. Enviamos a esse responsável um link para aceitar estes termos por você, e um link para apagar a
-              conta. O link de aceite expira em 7 dias e funciona uma vez. Até o aceite, você pode entrar e ver uma
-              página de espera. Não pode inscrever uma onda, não tem perfil público e não está em um ranking. Não
-              guardamos divisão, país nem cidade até o aceite. A caixa que você marca no cadastro é um reconhecimento
-              de que o responsável vai aceitar estes termos. Não é o seu aceite. Guardamos a hora desse reconhecimento.
-              Não guardamos um aceite dos termos nem uma versão dos termos na sua conta no cadastro.
+              Se você tem de 13 a 17, o e-mail do responsável pode ser guardado. A conta funciona na hora, como a de um adulto.
             </p>
             <p>
-              Depois do aceite, e enquanto você tiver menos de 18 anos, suas ondas podem ser julgadas e seu apelido
-              pode aparecer em um ranking. Não há vídeo público nem perfil público. Essas páginas pedem aos mecanismos
-              de busca que não as indexem. Você não pode seguir nem ser seguido, e seu nome de julgamento permanece
-              oculto. No seu 18º aniversário os limites de idade só podem terminar depois que você mesmo optar. Nada
-              dos anos de menor é publicado por si. O link de exclusão do responsável usa a mesma exclusão de qualquer
-              outra conta. O responsável aceita estes termos. Esse aceite fica no registro de consentimento do
-              responsável — a hora, o endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o
-              vínculo e a versão dos termos — mesmo se a conta for apagada depois. Não copiamos esse aceite para a sua
-              conta.
+              O perfil e o vídeo do menor são públicos como os do adulto, e o menor segue e é seguido como o adulto.
+              Na publicação do julgamento, o juiz menor de 18 aparece só pelo código, nunca pelo nome.
             </p>
             <p>
-              Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os
-              julgamentos usam ondas de outros surfistas, sem filtro por idade; quem tem 13 a 17 anos pode ver ondas de
-              adultos e de outros menores, inclusive da Maior Onda Remada. O responsável aceita isso ao aceitar os
-              Termos.
+              Julgar faz parte de participar. Uma conta que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os
+              julgamentos usam ondas de outros surfistas, sem filtro por idade.
             </p>
           </>
         )}
@@ -96,11 +80,7 @@ export function PtTerms() {
           Ao enviar, você confirma: você é o surfista que surfa a onda, tem os direitos sobre as imagens e a onda foi surfada na temporada corrente. A autoria permanece com o surfista. Se você tem 18 anos ou mais, essas
           marcas concedem à GSR uma licença não exclusiva para exibir, classificar e promover a onda, e guardamos a
           hora e a versão dessa licença no envio. O seu aceite destes termos é registrado no cadastro e de novo em cada
-          envio, na sua conta e no envio. Se você tem de 13 a 17, você não aceita estes termos e não concede essa
-          licença. O responsável aceitou os termos e concedeu uma licença limitada ao julgamento e ao ranking, sem
-          exibição pública nem promoção. As caixas que você marca no envio só declaram os fatos. Guardamos a hora
-          desses reconhecimentos no envio. Os campos de licença ficam vazios. Não guardamos um aceite dos termos nem
-          uma versão dos termos na sua conta.
+          envio, na sua conta e no envio. O menor aceita estes termos e concede a mesma licença do adulto.
         </p>
       </section>
 
@@ -214,33 +194,19 @@ export function PtPrivacy() {
         <h2 className="font-serif text-3xl text-ink">O que coletamos</h2>
         <p>Quando você cria uma conta ou inscreve uma onda, coletamos:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Um apelido, e-mail e uma senha com hash. Não guardamos a senha em si, e não pedimos nome civil.</li>
-          <li>Data de nascimento, para verificar as faixas de idade e colocar você em uma divisão. Você não pode alterá-la. Um erro pode ser corrigido.</li>
+          <li>O identificador do Google, da Apple ou da Passkey; o e-mail, aceitando o e-mail oculto da Apple; o apelido; o país; o gênero da divisão; a data de nascimento criptografada e nunca exibida (em público só a divisão); o e-mail do responsável dos 13 aos 17; e, se a pessoa quiser, nome real, foto e Instagram. Não guardamos senha, telefone, endereço, documento de identidade nem dado de pagamento.</li>
+          <li>Data de nascimento, informada na segunda etapa do primeiro acesso, guardada criptografada e nunca exibida; serve para a divisão. Você não pode alterá-la. Um erro pode ser corrigido.</li>
           {adultsOnly ? null : (
             <li>
-              Para idades de 13 a 17, o e-mail de um responsável e a hora em que você reconheceu que o responsável vai
-              aceitar os termos. Essa marcação é um reconhecimento, não o seu aceite. Não guardamos um aceite dos
-              termos nem uma versão dos termos na sua conta no cadastro. Quando o responsável aceita, o registro de
-              consentimento guarda a hora, o endereço de rede, o navegador, o e-mail do responsável, o nome do
-              responsável, o vínculo e a versão dos termos. Esse registro permanece se a conta for apagada.
+              Dos 13 aos 17, guardamos o e-mail do responsável. Guardar esse e-mail não segura a conta.
             </li>
           )}
           <li>
-            Divisão de gênero e país, quando um registro de atleta é aberto. Para idades de 13 a 17 esse registro só é
-            aberto depois que um responsável aceita. Cidade, clube, uma nota curta e hashtags são guardados só para um
-            usuário de 18 anos ou mais cujo perfil público esteja aberto. Um cadastro de 13 a 17 não guarda cidade,
-            clube, nota nem hashtags.
+            Divisão de gênero e país, quando um registro de atleta é aberto. Esse registro abre na hora, em qualquer idade. Cidade, clube, uma nota curta e hashtags seguem a mesma regra do adulto, em qualquer idade.
           </li>
           <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de rankings amostrados.</li>
           <li>
-            A declaração de envio que você marca: que você é o surfista, que tem os direitos sobre as imagens e que a onda foi surfada na temporada corrente. Se você tem 18 anos ou mais, a versão dos termos e a
-            hora do seu aceite, na conta e no envio, no cadastro e em cada envio, e a hora e a versão da licença que as
-            duas marcas do vídeo concedem. Se você tem de 13 a 17, o aceite e a licença do vídeo pertencem ao
-            responsável. Essa licença cobre só o julgamento e o ranking, não a exibição pública nem a promoção. O
-            registro de consentimento do responsável guarda o texto da licença e a versão. Suas marcas no envio só
-            declaram que você é o surfista na onda e que é dono das imagens ou tem o direito de enviá-las. Guardamos a hora desses
-            reconhecimentos no envio. Não guardamos uma licença, um aceite dos termos nem uma versão dos termos na sua
-            conta.
+            A declaração de envio que você marca: que você é o surfista, que tem os direitos sobre as imagens e que a onda foi surfada na temporada corrente. O menor aceita os termos e concede a mesma licença do adulto.
           </li>
           <li>Cédulas de julgamento: quais ondas você colocou na lista e a ordem que guardou. {ART16_PT}</li>
           <li>Denúncias de que uma onda não é da temporada corrente, e notas dessa análise.</li>
@@ -248,7 +214,7 @@ export function PtPrivacy() {
         </ul>
         <p>
           O servidor também recebe dados técnicos usuais: endereço IP, tipo de navegador e a hora do pedido, nos
-          registros do hospedeiro. O acesso usa um cookie de sessão.
+          registros do hospedeiro. Os registros de IP são apagados depois de 30 dias. O acesso usa um cookie de sessão.
         </p>
       </section>
 
@@ -265,7 +231,7 @@ export function PtPrivacy() {
           A data de nascimento é usada para a verificação de idade e para a divisão. Ela não aparece em página pública.{" "}
           {adultsOnly
             ? "O perfil público mostra a divisão, o apelido e os campos que você escolhe exibir."
-            : "A partir dos 18 anos o perfil público mostra a divisão, o apelido e os campos que você escolhe exibir. Abaixo de 18, depois que um responsável aceita, os rankings mostram só o apelido."}
+            : "A partir dos 18 anos o perfil público mostra a divisão, o apelido e os campos que você escolhe exibir. O perfil público mostra a divisão, o apelido e os campos que a pessoa escolhe exibir, em qualquer idade."}
         </p>
       </section>
 
@@ -286,8 +252,7 @@ export function PtPrivacy() {
           <li>O hospedeiro da aplicação e, quando configurado, o armazenamento de arquivos.</li>
           <li>O hospedeiro do banco de dados.</li>
           <li>
-            O serviço que envia e-mail de redefinição de senha
-            {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf. Se não for enviado,
+            O serviço que envia e-mail da conta a partir de no-reply@gsr.surf. Se não for enviado,
             guardamos a mensagem para enviar depois.
           </li>
           <li>Um provedor de modelo de visão, só para a checagem automática dos rankings descrita acima, quando essa checagem estiver ligada.</li>
@@ -303,7 +268,7 @@ export function PtPrivacy() {
         <h2 className="font-serif text-3xl text-ink">Por quanto tempo</h2>
         <p>
           Os dados da conta e os envios permanecem pela temporada e enquanto os rankings que dependem deles estiverem
-          publicados. Os tokens de redefinição de senha expiram depois de 60 minutos e são de uso único. Os registros
+          publicados. Os registros de IP são apagados depois de 30 dias. Os registros
           do hospedeiro são guardados por segurança por um período limitado. Você pode pedir que apaguemos uma conta.
           Podemos reter um registro de banimento, e os hashes necessários para impedir que uma onda banida seja
           inscrita de novo. O registro de acesso do juiz é guardado por cinco anos e depois apagado.
@@ -327,31 +292,15 @@ export function PtPrivacy() {
         {adultsOnly ? null : (
           <>
             <p>
-              Você precisa ter 13 anos ou mais. Não abrimos conta para quem tem menos de 13. Idades de 13 a 17
-              precisam do aceite de um responsável antes que a conta possa inscrever uma onda. Até esse aceite, a
-              conta pode entrar e não pode julgar, inscrever uma onda nem aparecer em um ranking. Uma conta pendente
-              cujo link de aceite expirou é apagada por uma tarefa diária. O surfista pode pedir que enviemos um novo
-              link enquanto a conta ainda estiver pendente.
+              Um menor, inclusive abaixo de 13, tem a mesma experiência do adulto. Nenhuma conta espera o responsável. Dos 13 aos 17, o e-mail do responsável pode ser guardado.
             </p>
             <p>
-              Depois do aceite, a conta é classificada sob um apelido. Não há vídeo público nem perfil público. Essas
-              páginas não estão no mapa do site. Pede-se aos mecanismos de busca que não indexem o cartão, o arquivo e
-              as páginas do responsável. Cidade, clube, uma nota e hashtags não são guardados para um menor, e o nome
-              público é um apelido, não um nome civil completo. Contas são para pessoas a partir de 13 anos. Maior Onda Remada é aberta a partir dos 18 anos. No 18º aniversário o
-              perfil e os vídeos permanecem privados até o surfista optar. Toda onda que o menor inscreve passa pela
-              mesma validação técnica automática que qualquer outro atleta.
+              O perfil e o vídeo do menor são públicos como os do adulto. Maior Onda Remada é aberta a partir dos 18 anos.
             </p>
             <p>
-              O menor reconhece o cadastro. O responsável aceita os Termos de uso. Esse aceite é separado do
-              reconhecimento do menor. Ele diz que os juízes veem o vídeo, que o perfil público permanece fechado, e
-              que o registro de consentimento é guardado por cinco anos e depois apagado. O registro contém a hora, o
-              endereço de rede, o navegador, o e-mail do responsável, o nome do responsável, o vínculo, a versão dos
-              termos, o texto da licença do vídeo, a versão {GUARDIAN_VIDEO_LICENSE_VERSION} dessa licença e um hash com chave do e-mail do
-              surfista. Quando um juiz abre o vídeo de um menor, o registro guarda a conta do juiz, o envio e a hora.
-              A finalidade é auditar o acesso à imagem do menor e proteger o menor, com base no art. 7º, VI e IX, e no
-              art. 14 da LGPD. Se a conta do menor ou o envio for apagado primeiro, o vínculo com o menor é removido. O que resta é um identificador pseudônimo do envio, o juiz e a hora. Se a conta do juiz for apagada, o juiz permanece só como um identificador pseudônimo. Nos dois casos o registro é apagado depois de 5 anos. O responsável pode revogar esse aceite
-              ou apagar a conta pelo link no e-mail, inclusive depois que o link de exclusão de um ano tiver expirado.
-              A revogação remove os vídeos e devolve a conta à espera.
+              Quando um juiz abre o vídeo de um menor, o registro guarda a conta do juiz, o envio e a hora.
+              A finalidade é registrar o acesso à imagem do menor e proteger o menor, com base no art. 7º, VI e IX, e no
+              art. 14 da LGPD. Se a conta do menor ou o envio for apagado primeiro, o vínculo com o menor é removido. O que resta é um identificador pseudônimo do envio, o juiz e a hora. Se a conta do juiz for apagada, o juiz permanece só como um identificador pseudônimo. Nos dois casos o registro é apagado depois de 5 anos.
             </p>
           </>
         )}
@@ -365,11 +314,11 @@ export function PtPrivacy() {
           guardamos coordenadas no envio.{" "}
           {adultsOnly
             ? "Coordenadas desenhadas na imagem não são removidas, e uma sobreposição visível é enviada para análise."
-            : "Coordenadas desenhadas na imagem não são removidas; um menor precisa confirmar que a imagem não as tem, e uma sobreposição visível é enviada para análise."}{" "}
+            : "Coordenadas desenhadas na imagem não são removidas, e uma sobreposição visível é enviada para análise."}{" "}
           Se o remux não puder ser feito, o original permanece em armazenamento privado, sem URL pública.{" "}
           {adultsOnly
-            ? "Um original privado é guardado por 90 dias."
-            : "O original privado de um menor é guardado por 30 dias. O dos demais é guardado por 90 dias."}
+            ? "O original fica privado até fechar a auditoria da temporada e depois é apagado."
+            : "O original fica privado até fechar a auditoria da temporada e depois é apagado."}
         </p>
       </section>
 

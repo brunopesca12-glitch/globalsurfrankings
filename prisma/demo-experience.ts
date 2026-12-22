@@ -2,7 +2,6 @@
  * Insert-only accounts for the judge experience. Never deletes and never
  * rewrites an existing user. Do not use `npm run db:seed`.
  */
-import { hashSync } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { readSeedDemoPassword } from "./demo-password";
 import { assertSeedAllowed } from "./seed-guard";
@@ -27,7 +26,7 @@ async function ensureAthlete(input: {
     data: {
       email: input.email,
       name: input.displayName,
-      passwordHash: hashSync(readSeedDemoPassword(), 10),
+      passwordHash: "",
       role: "ATHLETE",
       collegeOverride: input.college,
       athlete: {

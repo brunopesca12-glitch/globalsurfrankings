@@ -193,11 +193,9 @@ describe("a minor profile does not save country, city, club, note, or hashtags",
     expect(result).toEqual({ error: null, saved: true });
     expect(db.athleteUpdate?.data).toMatchObject({
       displayName: "Lia",
-      city: null,
-      club: null,
-      country: "BR",
-      bio: null,
-      hashtags: [],
+      city: "Ubatuba",
+      club: "Hang Loose",
+      bio: "Secret note",
     });
     expect(db.athleteUpdate?.data).not.toHaveProperty("sex");
     expect(db.athlete?.sex).toBe("W");
@@ -223,12 +221,8 @@ describe("a minor profile does not save country, city, club, note, or hashtags",
     expect(db.created?.data).toMatchObject({
       displayName: "Lia",
       sex: "W",
-      country: "",
-      city: null,
-      club: null,
-      hashtags: [],
+      city: "Ubatuba",
+      club: "Hang Loose",
     });
-    expect(db.created?.data).not.toHaveProperty("bio");
-    expect(db.created?.data.country).not.toBe("US");
   });
 });

@@ -43,9 +43,8 @@ describe("public copy no longer contradicts the current rules", () => {
   });
 
   it("keeps the minor judging-name sentence in the terms", () => {
-    expect(readFileSync("app/terms/page.tsx", "utf8")).toContain("your judging name stays hidden");
-    expect(readFileSync("components/pt/Pages.tsx", "utf8")).toContain("seu nome de julgamento permanece");
-    expect(readFileSync("components/pt/Pages.tsx", "utf8")).toContain("oculto");
+    expect(readFileSync("app/terms/page.tsx", "utf8")).toContain("a judge under 18 appears only by code");
+    expect(readFileSync("components/pt/Pages.tsx", "utf8")).toContain("pelo código");
   });
 });
 

@@ -1,44 +1,39 @@
-import { SEASON_SLUGS, THEMES } from "@/lib/catalogue";
+import { SEASON_SLUGS } from "@/lib/catalogue";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { prisma } from "@/lib/db";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { isEnvelopedPath, publicPlayback } from "@/lib/envelope";
 import { judgingHasClosed } from "@/lib/iso-week";
 import { athleteAccess } from "@/lib/minor-privacy";
-import { modalityButtonLabel, seasonWeekNumber } from "@/lib/nomenclature";
+import { seasonWeekNumber } from "@/lib/nomenclature";
 import { pointsForWave } from "@/lib/weekly-standings";
 import { PRESEASON, SEASON_ONE, SEASON_ONE_OPENS_AT } from "@/lib/seasons";
 import { showPreseasonRanking } from "@/lib/staging-ranking-view";
 import { appNow } from "@/lib/qa-clock";
 import type { Locale } from "@/lib/locale-path";
-import { keepPtPath } from "@/lib/locale-path";
 
 /** This week strip: one column per Season One modality, in catalogue order. */
-export const THIS_WEEK_MODALITIES: readonly { slug: string; label: string; labelPt: string }[] = THEMES.map((theme) => ({
-  slug: theme.slug,
-  label: theme.name,
-  labelPt: theme.namePt,
-}));
-
-export type PublishedWave = {
-  entryId: string;
-  athleteId: string;
-  slug: string;
-  displayName: string;
-  publicProfile: boolean;
-  publicVideo: boolean;
-  modality: string;
-  category: string;
-  sex: string;
-  isoYear: number;
-  isoWeek: number;
-  week: number;
-  weeklyPlace: number;
-  fieldSize: number;
-  points: number;
-  videoUrl: string;
-  enveloped: boolean;
-};
+export {
+  THIS_WEEK_MODALITIES,
+  fieldPlaceLabel,
+  weekLabel,
+  thisWeekModalityLabel,
+  wavePagePath,
+  athleteProfilePath,
+  emptyThisWeekBoard,
+  type PublishedWave,
+  type AthleteRankedWave,
+  type ThisWeekRow,
+  type ThisWeekColumn,
+  type ThisWeekBoard,
+} from "@/lib/published-wave-view";
+import {
+  THIS_WEEK_MODALITIES,
+  thisWeekModalityLabel,
+  type AthleteRankedWave,
+  type PublishedWave,
+  type ThisWeekBoard,
+} from "@/lib/published-wave-view";
 
 export type RankingBestWave = {
   entryId: string;
@@ -48,55 +43,6 @@ export type RankingBestWave = {
   points: number;
   modality: string;
 };
-
-export type AthleteRankedWave = PublishedWave & {
-  playbackSrc: string | null;
-  posterFrame: string | null;
-  showVideo: boolean;
-};
-
-export type ThisWeekRow = {
-  entryId: string;
-  athleteId: string;
-  slug: string;
-  displayName: string;
-  publicProfile: boolean;
-  publicVideo: boolean;
-  weeklyPlace: number;
-  fieldSize: number;
-  points: number;
-  playbackSrc: string | null;
-  posterFrame: string | null;
-  thumbSrc: string | null;
-};
-
-export type ThisWeekColumn = {
-  slug: string;
-  label: string;
-  rows: ThisWeekRow[];
-};
-
-export type ThisWeekBoard = {
-  weeks: number[];
-  week: number | null;
-  division: string;
-  columns: ThisWeekColumn[];
-  empty: boolean;
-};
-
-export function fieldPlaceLabel(place: number, field: number, locale: Locale = "en"): string {
-  return locale === "pt" ? `#${place} de ${field}` : `#${place} of ${field}`;
-}
-
-export function weekLabel(week: number, locale: Locale = "en"): string {
-  return locale === "pt" ? `Semana ${week}` : `Week ${week}`;
-}
-
-export function thisWeekModalityLabel(slug: string, locale: Locale = "en"): string {
-  const row = THIS_WEEK_MODALITIES.find((item) => item.slug === slug);
-  if (!row) return modalityButtonLabel(slug);
-  return locale === "pt" ? row.labelPt : row.label;
-}
 
 export function isPublishedRankedWave(
   entry: {
@@ -123,20 +69,12 @@ export function athleteMayWatchWave(input: { publicVideo: boolean; owner: boolea
   return input.publicVideo || input.owner;
 }
 
-export function wavePagePath(entryId: string): string {
-  return `/waves/${encodeURIComponent(entryId)}`;
-}
-
 /** Same stand-in as WavePlayer: seed hosts that cannot play become a local demo clip. */
 export function playableMediaSrc(url: string): string {
   if (!url) return url;
   const [base, hash] = url.split("#");
   const playable = isUnplayableHost(base ?? url) ? `/demo-waves/${demoClipFor(base ?? url)}` : (base ?? url);
   return hash ? `${playable}#${hash}` : playable;
-}
-
-export function athleteProfilePath(slug: string, locale: Locale): string {
-  return keepPtPath(`/athlete/${encodeURIComponent(slug)}`, locale);
 }
 
 function seasonScope() {
@@ -408,16 +346,3 @@ export async function loadThisWeekBoard(input: {
   return buildThisWeekBoard(waves, input);
 }
 
-export function emptyThisWeekBoard(division: string, locale: Locale = "en"): ThisWeekBoard {
-  return {
-    weeks: [],
-    week: null,
-    division,
-    columns: THIS_WEEK_MODALITIES.map((modality) => ({
-      slug: modality.slug,
-      label: thisWeekModalityLabel(modality.slug, locale),
-      rows: [],
-    })),
-    empty: true,
-  };
-}

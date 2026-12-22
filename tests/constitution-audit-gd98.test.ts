@@ -298,7 +298,7 @@ describe("item 6: one-year ban, fraud void, and the public record", () => {
     expect(page).not.toContain("A published ranking is not reopened.");
     expect(page).toContain("proven fraud");
     expect(page).toContain("Void for proven fraud");
-    for (const file of ["lib/auth.ts", "app/actions/auth.ts", "lib/oauth-signin.ts", "app/actions/entry.ts", "app/judge/ballot/page.tsx"]) {
+    for (const file of ["lib/auth.ts", "lib/oauth-signin.ts", "app/actions/entry.ts", "app/judge/ballot/page.tsx"]) {
       expect(readFileSync(file, "utf8"), file).toContain("isUserCurrentlyBanned");
     }
   });

@@ -213,13 +213,12 @@ describe.skipIf(!local)("My Waves and sub-rankings on Postgres", () => {
     expect(result).toMatchObject({ ok: true, tag: similar, created: true });
   });
 
-  it("createSubRanking: signed out, no athlete profile, a minor's private profile, and a full profile are refused", async () => {
+  it("createSubRanking: signed out is refused, and a minor creates a sub-ranking like an adult", async () => {
     const { createSubRanking } = await import("@/app/actions/subranking-picks");
     session.userId = "";
     expect(await createSubRanking("anything")).toEqual({ ok: false, error: "signIn" });
     session.userId = ids.teen;
-    expect(await createSubRanking("anything")).toEqual({ ok: false, error: "noProfile" });
-    expect((await prisma!.athlete.findUnique({ where: { userId: ids.teen } }))?.hashtags).toEqual([]);
+    expect(await createSubRanking(`${tagPrefix}teenwave`)).toMatchObject({ ok: true, created: true });
     session.userId = ids.surfer;
     expect(await createSubRanking("a")).toEqual({ ok: false, error: "short" });
     await prisma!.athlete.update({ where: { id: ids.athlete }, data: { hashtags: Array.from({ length: 8 }, (_, i) => `${tagPrefix}f${i}`) } });

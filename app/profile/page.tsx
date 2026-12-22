@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CompleteProfileForm } from "@/components/Forms";
+import { PasskeyButtons } from "@/components/AccessButtons";
 import { ProfilePanel } from "@/components/owner/ProfilePanel";
 import { auth } from "@/lib/auth";
 import { getAthleteByUser } from "@/lib/data";
@@ -56,6 +57,9 @@ export default async function ProfilePage() {
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="font-serif text-5xl">{t.houseTitle}</h1>
         <p className="mt-4 text-ink/75">{t.houseBody}</p>
+        <div className="mt-8 max-w-sm">
+          <PasskeyButtons locale={locale === "pt" ? "pt" : "en"} mode="register" afterRegister={locale === "pt" ? "/pt/profile" : "/profile"} />
+        </div>
       </div>
     );
   }

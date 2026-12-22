@@ -5,6 +5,7 @@ declare module "next-auth" {
     user: {
       id: string;
       role: "ATHLETE" | "ADMIN";
+      amr?: string;
     } & DefaultSession["user"];
   }
 
@@ -16,5 +17,6 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     role?: "ATHLETE" | "ADMIN";
+    amr?: string;
   }
 }

@@ -29,7 +29,7 @@ describe("staging queue size and Ana Luz", () => {
       publicOptIn: false,
     });
     expect(access.band).toBe("13-15");
-    expect(access.publicProfile).toBe(false);
+    expect(access.publicProfile).toBe(true);
     expect(readFileSync("app/athlete/[slug]/page.tsx", "utf8")).toContain("if (!access.publicProfile && !owner) notFound()");
   });
 

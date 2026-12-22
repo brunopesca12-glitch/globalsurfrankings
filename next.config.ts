@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SECURITY_HEADERS } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -26,6 +27,7 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "no-referrer" },
     ];
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/guardian/:path*", headers: guardian },
       { source: "/pt/guardian/:path*", headers: guardian },
     ];

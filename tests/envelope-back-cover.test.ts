@@ -17,10 +17,10 @@ describe("plain login and the judge gate", () => {
     const auth = readFileSync("app/actions/auth.ts", "utf8");
     const judge = readFileSync("app/judge/page.tsx", "utf8");
     const oauth = readFileSync("components/OAuthButtons.tsx", "utf8");
-    expect(auth).toContain('safeCallback(String(formData.get("callbackUrl") ?? ""), "/")');
-    expect(auth).not.toContain('safeCallback(String(formData.get("callbackUrl") ?? ""), "/judge")');
+    expect(auth).toContain('if (!requested.trim()) return "/";');
+    expect(auth).toContain("There is no platform password.");
     expect(judge).toContain('user.role === "ADMIN"');
     expect(judge).toContain("/practice");
-    expect(oauth).toContain('callbackUrl || (locale === "pt" ? "/pt" : "/")');
+    expect(oauth).toContain("PasskeyButtons");
   });
 });

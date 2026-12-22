@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { acceptInvite, registerFromInvite } from "@/app/actions/invite";
-import { BirthDateField } from "@/components/Forms";
+import { acceptInvite } from "@/app/actions/invite";
 import { readMinimumAge, underageMessage } from "@/lib/min-age";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Judge invite" };
-
-const field = "mt-1 w-full border border-line bg-white px-3 py-3 outline-none focus:border-ocean";
 
 export default async function InvitePage({
   params,
@@ -70,60 +67,14 @@ export default async function InvitePage({
           </button>
         </form>
       ) : (
-        <form action={registerFromInvite} className="mt-8 space-y-4">
-          <input type="hidden" name="token" value={token} />
-          <label className="block text-sm">
-            Nickname
-            <input className={field} name="displayName" required minLength={2} autoComplete="nickname" />
-            <span className="mt-1 block text-xs text-ink/60">This is the public name. A pseudonym is allowed.</span>
-          </label>
-          <label className="block text-sm">
-            Email
-            <input className={field} name="email" type="email" required defaultValue={invite.email ?? ""} readOnly={Boolean(invite.email)} />
-          </label>
-          <label className="block text-sm">
-            Password
-            <input className={field} name="password" type="password" required minLength={8} autoComplete="new-password" />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm">
-              Gender division
-              <select className={field} name="sex" defaultValue="M">
-                <option value="M">Men</option>
-                <option value="W">Women</option>
-              </select>
-            </label>
-            <BirthDateField minAge={minAge} />
-          </div>
-          {minAge === 13 ? (
-            <label className="block text-sm">
-              Guardian&apos;s email
-              <input className={field} name="guardianEmail" type="email" autoComplete="off" />
-              <span className="mt-1 block text-xs text-ink/60">
-                Required if you are 13 to 17. It must be different from your email. Gender division is chosen after they accept.
-              </span>
-            </label>
-          ) : null}
-          <label className="flex items-start gap-2 text-sm">
-            <input className="mt-1" type="checkbox" name="terms" required />
-            <span>
-              I agree to the{" "}
-              <Link href="/terms" className="text-ocean">
-                Terms of Use
-              </Link>
-              .
-            </span>
-          </label>
-          <button className="min-h-12 w-full bg-ocean px-4 py-3 text-paper" type="submit">
-            Create account and join
-          </button>
-          <p className="text-sm">
-            Already have an account?{" "}
-            <Link href={`/sign-in?callbackUrl=/invite/${token}`} className="text-ocean">
-              Sign in
-            </Link>
+        <div className="mt-8 space-y-4">
+          <p className="leading-relaxed text-ink/80">
+            Sign in with Google, Apple, or a passkey, then open this invite again. There is no platform password.
           </p>
-        </form>
+          <Link href={`/sign-in?callbackUrl=/invite/${token}`} className="inline-flex min-h-12 w-full items-center justify-center bg-ocean px-4 py-3 text-paper">
+            Sign in to accept
+          </Link>
+        </div>
       )}
     </div>
   );

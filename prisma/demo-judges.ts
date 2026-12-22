@@ -4,7 +4,6 @@
  *
  * Do not use `npm run db:seed` for this. Seed wipes the season.
  */
-import { hashSync } from "bcryptjs";
 import { CategoryCode, College, PrismaClient, Sex } from "@prisma/client";
 import { isoWeek } from "../lib/iso-week";
 import { readSeedDemoPassword } from "./demo-password";
@@ -104,7 +103,7 @@ async function ensureAthlete(input: DemoAthlete): Promise<{ id: string; userId: 
     data: {
       email: input.email,
       name: input.displayName,
-      passwordHash: hashSync(readSeedDemoPassword(), 10),
+      passwordHash: "",
       role: "ATHLETE",
       athlete: {
         create: {

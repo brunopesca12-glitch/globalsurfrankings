@@ -19,7 +19,8 @@ export function parseMinimumAge(
 ): MinimumAge {
   const text = (raw ?? "").trim();
   const key = text.toLowerCase();
-  if (key === "" || key === "0" || key === "00" || key === "none" || key === "nenhum" || text === "13") return 13;
+  // Package of 22 December 2026: no account floor. Under 13 is not refused.
+  if (key === "" || key === "0" || key === "00" || key === "none" || key === "nenhum" || text === "13") return 0;
   if (text === "18") return 18;
   warn(`GSR_MIN_AGE must be 0, 13, 18, none, or nenhum. "${text}" is not allowed, so the minimum age is 18.`);
   return 18;

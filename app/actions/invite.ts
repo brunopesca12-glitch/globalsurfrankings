@@ -1,22 +1,12 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { hash } from "bcryptjs";
 import { redirect } from "next/navigation";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
-import { cookies } from "next/headers";
-import { decideSignup, saoPauloToday, ageBand } from "@/lib/age";
-import { readMinimumAge, underageMessage } from "@/lib/min-age";
-import { minorNickname } from "@/lib/nickname";
-import { parseDateOnly } from "@/lib/category";
 import { prisma } from "@/lib/db";
-import { signIn } from "@/lib/auth";
-import { sendGuardianConsentEmail } from "@/app/actions/guardian";
-import { adultTermsAcceptance, minorAcknowledgement, termsBoxChecked } from "@/lib/legal";
-import { allocateHandle } from "@/lib/slug";
 import { COLLEGE_SEAT_LABEL, isManualCollege } from "@/lib/tribunal";
 import type { College } from "@/lib/median";
 
@@ -105,109 +95,10 @@ export async function acceptInvite(formData: FormData) {
   redirect("/judge/welcome");
 }
 
+/** Invite signup no longer creates a password. The guest signs in, then accepts. */
 export async function registerFromInvite(formData: FormData) {
   const token = String(formData.get("token") ?? "");
-  const invite = await prisma.judgeInvite.findUnique({ where: { token } });
-  if (!invite || invite.acceptedAt) redirect(`/invite/${token}?error=1`);
-  const displayName = String(formData.get("displayName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const sex = String(formData.get("sex") ?? "");
-  const birthDate = String(formData.get("birthDate") ?? "");
-  const today = saoPauloToday();
-  const minAge = readMinimumAge();
-  const jar = await cookies();
-  if (jar.get("gsr-underage")?.value === "1") redirect(`/invite/${token}?error=age`);
-  if (displayName.length < 2 || !email.includes("@") || password.length < 8) {
-    redirect(`/invite/${token}?error=1`);
-  }
-  if (invite.email && invite.email !== email) redirect(`/invite/${token}?error=1`);
-  if (!parseDateOnly(birthDate)) redirect(`/invite/${token}?error=1`);
-  const decision = decideSignup({
-    birthIso: birthDate,
-    todayIso: today,
-    email,
-    guardianEmail: String(formData.get("guardianEmail") ?? ""),
-    minAge,
-  });
-  if (!decision.ok) {
-    if (decision.error === underageMessage(minAge)) {
-      jar.set("gsr-underage", "1", { httpOnly: true, sameSite: "lax", maxAge: 60 * 60, path: "/" });
-      redirect(`/invite/${token}?error=age`);
-    }
-    redirect(`/invite/${token}?error=guardian`);
-  }
-  const nickname = decision.pending ? minorNickname(displayName) : displayName;
-  if (!nickname) redirect(`/invite/${token}?error=name`);
-  if (decision.pending) {
-    const guardianUser = await prisma.user.findUnique({
-      where: { email: decision.guardianEmail },
-      select: { birthDate: true },
-    });
-    const guardianBand = guardianUser?.birthDate ? ageBand(guardianUser.birthDate.toISOString().slice(0, 10), today) : null;
-    if (guardianBand && guardianBand !== "18+") redirect(`/invite/${token}?error=guardian`);
-  }
-  if (!decision.pending && sex !== "M" && sex !== "W") redirect(`/invite/${token}?error=1`);
-  if (!termsBoxChecked(formData.get("terms"))) redirect(`/invite/${token}?error=terms`);
-  const record = decision.pending ? minorAcknowledgement() : adultTermsAcceptance();
-  const taken = await prisma.user.findUnique({ where: { email } });
-  if (taken) redirect(`/invite/${token}?error=exists`);
-
-  const passwordHash = await hash(password, 10);
-  const born = parseDateOnly(birthDate)!;
-  if (decision.pending) {
-    const user = await prisma.user.create({
-      data: {
-        email,
-        name: nickname,
-        passwordHash,
-        role: "ATHLETE",
-        accountStatus: "PENDING_GUARDIAN",
-        birthDate: born,
-        signedUpMinor: true,
-        judgeNamePublic: false,
-        ...record,
-        guardian: { create: { email: decision.guardianEmail, signupBand: decision.band } },
-      },
-    });
-    await sendGuardianConsentEmail({
-      userId: user.id,
-        nickname,
-      guardianEmail: decision.guardianEmail,
-      band: decision.band,
-    });
-    await signIn("credentials", { email, password, redirectTo: "/guardian" });
-    return;
-  }
-
-  const slug = await allocateHandle(nickname, async (handle) =>
-    Boolean(await prisma.athlete.findUnique({ where: { slug: handle } })),
-  );
-  const user = await prisma.user.create({
-    data: {
-      email,
-      name: nickname,
-      passwordHash,
-      role: "ATHLETE",
-      accountStatus: "ACTIVE",
-      birthDate: born,
-      signedUpMinor: false,
-      ...record,
-      athlete: {
-        create: {
-          displayName: nickname,
-          slug,
-          sex: sex === "W" ? "W" : "M",
-          birthDate: born,
-          country: "BR",
-          verification: "VERIFIED",
-          hashtags: [],
-          judgingDutyCurrent: true,
-        },
-      },
-    },
-  });
-  const ok = await acceptInviteFor(user.id, token);
-  if (!ok) redirect(`/invite/${token}?error=1`);
-  await signIn("credentials", { email, password, redirectTo: "/judge/welcome" });
+  const locale = await getLocale();
+  const signIn = locale === "pt" ? "/pt/sign-in" : "/sign-in";
+  redirect(`${signIn}?callbackUrl=/invite/${encodeURIComponent(token)}`);
 }

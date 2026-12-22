@@ -59,14 +59,9 @@ describe("password reset notice", () => {
     state.mail = { sent: false, reason: "rejected", errorType: "http_500" };
     const failed = await requestPasswordReset({ error: null, notice: null }, form());
 
-    expect(missing).toEqual({ error: null, notice: SENT });
+    expect(missing).toEqual({ error: "Password reset is no longer available.", notice: null });
     expect(sent).toEqual(missing);
     expect(failed).toEqual(missing);
-    expect(error).toHaveBeenCalledTimes(1);
-    const logged = JSON.stringify(error.mock.calls[0]);
-    expect(logged).toContain("user-1");
-    expect(logged).toContain("http_500");
-    expect(logged).not.toContain(email);
-    expect(logged).not.toContain("Ada");
+    expect(error).not.toHaveBeenCalled();
   });
 });

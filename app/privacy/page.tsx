@@ -53,31 +53,19 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">What we collect</h2>
         <p>When you create an account or enter a wave, we collect:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>A nickname, email, and a hashed password. We do not store the password itself, and we do not ask for a legal name.</li>
-          <li>Date of birth, so we can check the age bands and place you in a division. You cannot change it. A mistake can be corrected.</li>
+          <li>The identifier from Google, Apple, or the passkey; the email, including the hidden relay email of Apple; the handle; the country; the gender division; the date of birth, encrypted and never displayed, with only the division shown in public; for ages 13 to 17, the guardian&apos;s email; and, if you choose, a real name, a photo, and Instagram. We do not store a password, a phone number, an address, an identity document, or payment data.</li>
+          <li>Date of birth, given in the second step of first access, stored encrypted and never displayed. It is used for the division. You cannot change it. A mistake can be corrected.</li>
           {adultsOnly ? null : (
             <li>
-              For ages 13 to 17, a guardian&apos;s email, and the time you acknowledged that the guardian will accept
-              the terms. That tick is an acknowledgement, not your acceptance. We do not store a terms acceptance or a
-              terms version on your account at signup. When the guardian accepts, the consent record stores the time,
-              the network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship,
-              and the terms version. That record stays if the account is deleted.
+              For ages 13 to 17, a guardian&apos;s email. Storing that email does not hold the account.
             </li>
           )}
           <li>
-            Gender division and country, when an athlete record is opened. For ages 13 to 17 that record is opened only
-            after a guardian accepts. City, club, a short note, and hashtags are stored only for a user aged 18 or over
-            whose public profile is open. A 13-to-17 signup does not store city, club, a note, or hashtags.
+            Gender division and country, when an athlete record is opened. That record opens at once for every age. City, club, a short note, and hashtags follow the same rule as for an adult, at every age.
           </li>
           <li>Video files or links you upload, a cryptographic hash of the file, and perceptual hashes of sampled frames.</li>
           <li>
-            The submission declaration you tick: that you are the surfer, that you hold the rights to the footage, and that the wave was ridden during the current season. If you are 18 or older, the terms version and the time of your
-            acceptance, on the account and on the entry, at signup and at each entry, and the time and version of the
-            license your two video ticks grant. If you are 13 to 17, acceptance and the video license belong to the
-            guardian. That license covers judging and ranking only, not public display or promotion. The guardian
-            consent record stores the license text and its version. Your entry ticks only declare that you are the
-            surfer in the wave, and that you own the footage or have the right to submit it. We store the time of those acknowledgements on the
-            entry. We do not store a license, a terms acceptance, or a terms version on your account.
+            The submission declaration you tick: that you are the             surfer, that you hold the rights to the footage, and that the wave was ridden during the current season. A minor accepts the terms and grants the same license as an adult.
           </li>
           <li>Judging ballots: which waves you inserted into your list and the order you saved. {ART16_EN}</li>
           <li>Reports that a wave is not from the current season, and notes on that review.</li>
@@ -85,7 +73,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           The server also receives standard technical data: IP address, browser type, and the time of the request, in
-          host logs. Sign-in uses a session cookie.
+          host logs. IP address records are deleted after 30 days. Sign-in uses a session cookie.
         </p>
       </section>
 
@@ -101,7 +89,7 @@ export default function PrivacyPage() {
           Date of birth is used for the age check and the division. It is not shown on a public page.{" "}
           {adultsOnly
             ? "The public profile shows the division, nickname, and the fields you choose to display."
-            : "From age 18 the public profile shows the division, nickname, and the fields you choose to display. Under 18, after a guardian accepts, the boards show the nickname only."}
+            : "The public profile shows the division, nickname, and the fields you choose to display, at every age."}
         </p>
       </section>
 
@@ -122,8 +110,7 @@ export default function PrivacyPage() {
           <li>The host of the application and, when configured, file storage.</li>
           <li>The host of the database.</li>
           <li>
-            The service that sends password-reset email
-            {adultsOnly ? "" : " and guardian email"} from no-reply@gsr.surf. If it is
+            The service that sends account email from no-reply@gsr.surf. If it is
             not sent, we keep the message to send later.
           </li>
           <li>A vision-model provider, only for the automatic check of frames described above, when that check is on.</li>
@@ -138,7 +125,7 @@ export default function PrivacyPage() {
         <h2 className="font-serif text-3xl text-ink">How long</h2>
         <p>
           Account data and entries stay for the season and for as long as the rankings that depend on them are
-          published. Password-reset tokens expire after 60 minutes and are single-use. Host logs are kept for
+          published. IP address records are deleted after 30 days. Host logs are kept for
           security for a limited period. You can ask us to delete an account. We may retain a record of a ban, and
           the hashes needed to keep a banned wave from being entered again. The judge-access log is kept for five years and then deleted.
         </p>
@@ -161,29 +148,15 @@ export default function PrivacyPage() {
         {adultsOnly ? null : (
           <>
             <p>
-              You must be 13 or older. We do not open an account for anyone under 13. Ages 13 to 17 need
-              a guardian&apos;s acceptance before the account can enter a wave. Until that acceptance, the account can sign
-              in and cannot judge, enter a wave, or appear on a board. A pending account whose accept link has expired is
-              deleted by a daily job. The surfer can ask us to send a new link while the account is still pending.
+              A minor, including under 13, has the same experience as an adult. No account waits for a guardian. For ages 13 to 17, a guardian&apos;s email may be stored.
             </p>
             <p>
-              After acceptance, the account is ranked under a nickname. There is no public video and no public profile.
-              Those pages are not in the sitemap. Search engines are asked not to index the card, the file, and the
-              guardian pages. City, club, a note, and hashtags are not kept for a minor, and the public name is a nickname,
-              not a full legal name. Accounts are for people aged 13 or older. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18. On the 18th birthday the profile
-              and videos stay private until the surfer opts in.
+              The profile and the video of a minor are public as they are for an adult. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18.
             </p>
             <p>
-              The minor acknowledges the signup. The guardian accepts the Terms of Use. That acceptance is separate from
-              the minor&apos;s acknowledgement. It says that judges see the video, that the public profile stays closed,
-              and that the consent record is kept for five years and then deleted. The record holds the time, the
-              network address, the browser, the guardian&apos;s email, the guardian&apos;s name, the relationship, the
-              terms version, the video-license text, the video-license version {GUARDIAN_VIDEO_LICENSE_VERSION}, and a keyed hash of the
-              surfer&apos;s email. When a judge opens a minor&apos;s video, the log keeps the judge&apos;s account, the
-              entry, and the time. The purpose is to audit access to a minor&apos;s image and to protect the minor,
-              under LGPD art. 7, VI and IX, and art. 14. If the minor&apos;s account or the entry is deleted first, the link to the minor is removed. What remains is a pseudonymous identifier of the entry, the judge and the time. If the judge&apos;s account is deleted, the judge remains only as a pseudonymous identifier. In both cases the record is deleted after 5 years. The guardian can revoke that acceptance or delete the account from the link in the email,
-              including after the one-year delete link has expired. Revocation removes the videos and returns the account
-              to waiting.
+              When a judge opens a minor&apos;s video, the log keeps the judge&apos;s account, the
+              entry, and the time. The purpose is to record access to a minor&apos;s image and to protect the minor,
+              under LGPD art. 7, VI and IX, and art. 14. If the minor&apos;s account or the entry is deleted first, the link to the minor is removed. What remains is a pseudonymous identifier of the entry, the judge and the time. If the judge&apos;s account is deleted, the judge remains only as a pseudonymous identifier. In both cases the record is deleted after 5 years.
             </p>
           </>
         )}
@@ -197,11 +170,11 @@ export default function PrivacyPage() {
           coordinates on the entry.{" "}
           {adultsOnly
             ? "Coordinates drawn on the picture are not removed, and a visible overlay is sent to review."
-            : "Coordinates drawn on the picture are not removed; a minor must confirm the picture has none, and a visible overlay is sent to review."}{" "}
+            : "Coordinates drawn on the picture are not removed, and a visible overlay is sent to review."}{" "}
           If the remux cannot be made, the original stays in private storage with no public URL.{" "}
           {adultsOnly
-            ? "A private original is kept for 90 days."
-            : "A minor's private original is kept for 30 days. Everyone else's is kept for 90 days."}
+            ? "The original stays private until the season audit closes, and is then deleted."
+            : "The original stays private until the season audit closes, and is then deleted."}
         </p>
       </section>
 

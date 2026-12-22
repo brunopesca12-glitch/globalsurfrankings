@@ -202,7 +202,7 @@ describe("GD-86 items 5-6: Google and Apple providers behind flags", () => {
     delete process.env.AUTH_APPLE_SECRET;
     delete process.env.AUTH_APPLE_LOGIN_ENABLED;
     try {
-      expect(OAuthButtons({})).toBeNull();
+      expect(renderToStaticMarkup(OAuthButtons({}))).toContain("Passkey");
     } finally {
       process.env = saved;
     }
@@ -214,12 +214,12 @@ describe("GD-86 item 5: a first Google sign-in does not skip registration", () =
 
   it("sends an unknown e-mail to sign-up, in the visit language", () => {
     expect(decideOAuthSignIn({ provider: "google", email: "new@example.com", account: null, locale: "en" })).toEqual({
-      kind: "register",
-      redirectTo: "/sign-up?oauth=google",
+      kind: "create",
+      email: "new@example.com",
     });
     expect(decideOAuthSignIn({ provider: "google", email: "new@example.com", account: null, locale: "pt" })).toEqual({
-      kind: "register",
-      redirectTo: "/pt/sign-up?oauth=google",
+      kind: "create",
+      email: "new@example.com",
     });
   });
 
@@ -266,7 +266,7 @@ describe("GD-86 items 5-6: buttons and refused OAuth sign-ins on the sign-in pag
     try {
       locale.value = "en";
       const out = await page();
-      expect(out).not.toContain('data-testid="oauth-buttons"');
+      expect(out).toContain('data-testid="passkey-signin"');
       expect(out).not.toContain('data-testid="oauth-error"');
     } finally {
       process.env = saved;
