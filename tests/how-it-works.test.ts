@@ -2,60 +2,61 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { HowItWorksLayers, HowItWorksDemo } from "@/components/HowItWorksLayers";
-import { PtHowItWorks } from "@/components/pt/Pages";
+import { HowItWorksGuide } from "@/components/HowItWorksGuide";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/how-it-works" }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { ...props, href }, children),
 }));
-vi.mock("next/image", () => ({ default: (props: { src: string }) => createElement("img", { src: props.src, alt: "" }) }));
 
 const count = (text: string, needle: string) => text.split(needle).length - 1;
 
-describe("/how-it-works (Bruno 09/12 10:20–10:22)", () => {
+describe("/how-it-works (approved mockup 22/12)", () => {
   const src = readFileSync("app/how-it-works/page.tsx", "utf8");
-  const layers = renderToStaticMarkup(createElement(HowItWorksLayers, { locale: "en" }));
+  const guide = readFileSync("components/HowItWorksGuide.tsx", "utf8");
+  const html = renderToStaticMarkup(createElement(HowItWorksGuide, { signedIn: false }));
 
-  it("cuts the repetitions: one judge-insert line, one ten-best-weeks rule, one See the rankings", () => {
-    expect(count(src, "Each judge inserts one new wave into their own list.")).toBe(1);
-    expect(count(src, "ten best weekly points")).toBe(1);
-    expect(count(src, "See the rankings")).toBe(1);
+  it("rebuilds the didactic page from the approved mockup, without the review banner", () => {
+    expect(src).toContain("HowItWorksGuide");
+    expect(html).toContain("The best wave wins.");
+    expect(html).toContain("Every week is a full contest.");
+    expect(html).toContain("A wave receives a place, not a score.");
+    expect(html).toContain("Seventeen modalities: 13 Ocean + 4 Pool.");
+    expect(html).toContain("One wave enters one modality.");
+    expect(html).toContain("Global Surfer of the Year.");
+    expect(html).toContain("Six divisions, men");
+    expect(html).toContain("Surfers judge surfers.");
+    expect(html).toContain("Every surf fan.");
+    expect(html).toContain("One judge, one college");
+    expect(html).toContain("Spots &amp; Crews.");
+    expect(html).toContain("Watch how it works · 60 s");
+    expect(html).not.toContain("REVIEW MOCKUP");
+    expect(html).not.toContain("not live");
+    expect(html).not.toContain("Season World Ranking");
+    expect(html).not.toContain("Pool Ride");
+    expect(html).not.toMatch(/crown/i);
   });
 
-  it("puts the explanation on top and the demo at the very bottom", () => {
-    expect(src.indexOf("<HowItWorksLayers")).toBeLessThan(src.indexOf("<HowItWorksDemo"));
-    expect(src.lastIndexOf("<HowItWorksDemo")).toBeGreaterThan(src.lastIndexOf("</section>"));
-    const demo = renderToStaticMarkup(createElement(HowItWorksDemo, { locale: "en" }));
-    expect(demo).toContain('data-testid="judging-showcase"');
+  it("keeps each official video exactly once and uses the real judging and sub-ranking captures", () => {
+    expect(count(html, "usqp0f6_xaw")).toBe(1);
+    expect(count(html, "6Z91uSAVOD0")).toBe(1);
+    expect(html).toContain("live-judge-1-place-pool-tube.png");
+    expect(html).toContain("live-judge-2-picked-place-pool-tube.png");
+    expect(html).toContain("GSR_Subrankings_Publico.png");
+    expect(html).toContain("GSR_Subrankings_Logado.png");
+    expect(guide).toContain("/how-it-works/live-judge-1-place-pool-tube.png");
+    expect(guide).toContain("/how-it-works/live-judge-2-picked-place-pool-tube.png");
+    expect(guide).toContain("/how-it-works/GSR_Subrankings_Publico.png");
+    expect(guide).toContain("/how-it-works/GSR_Subrankings_Logado.png");
+    expect(html).toContain("Compare with the neighbours.");
+    expect(html).toContain("Confirm the place.");
+    expect(guide).not.toMatch(/scaleX|rotateY|hflip|vflip/);
+    expect(html).not.toMatch(/scaleX|rotateY|hflip|vflip/);
   });
 
-  it("highlights the world champion and the Season World Ranking, then the friends", () => {
-    expect(layers.indexOf("how-world-champion")).toBeLessThan(layers.indexOf("how-friends"));
-    expect(layers).toContain("Season World Ranking");
-    expect(layers).toContain("world champion");
-    expect(layers.replace(/&#x27;/g, "'")).toContain("it doesn't matter if you're number 4,317 on the planet");
-  });
-
-  it("shows the 3, 3, 3 as three parallel lists of three, without a row-by-row claim", () => {
-    const columns = layers.split('data-testid="how-matrix-column"').slice(1);
-    expect(columns).toHaveLength(3);
-    for (const column of columns) expect(column.match(/<li /g)?.length).toBeGreaterThanOrEqual(3);
-    expect(columns.map((c) => c.match(/>([^<]+)<\/h3>/)?.[1])).toEqual(["Rankings", "Sponsorship", "Prize"]);
-    expect(layers).toContain("36% weekly race");
-    expect(layers).toContain("53% season tables");
-    expect(layers).toContain("11% world champions");
-    expect(layers).toContain("not a match line by line");
-    expect(layers).not.toContain("<table");
-    expect(layers).not.toContain('data-testid="draft-tag"');
-    expect(layers).not.toContain("Rascunho");
-  });
-
-  it("has a Portuguese twin with the same structure", () => {
-    const pt = renderToStaticMarkup(createElement(PtHowItWorks));
-    expect(pt).toContain("Ranking Mundial da Temporada");
-    expect(pt).toContain('data-testid="judging-showcase"');
-    expect(count(pt, "Cada juiz coloca uma onda nova na própria lista.")).toBe(1);
-    expect(count(pt, "Ver os rankings")).toBe(1);
+  it("does not add a Portuguese how-it-works page in this package", () => {
+    expect(readFileSync("app/pt/how-it-works/page.tsx", "utf8")).toContain("PtHowItWorks");
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).not.toContain("Sete títulos");
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain("Dezessete modalidades");
   });
 });

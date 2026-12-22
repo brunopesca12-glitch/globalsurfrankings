@@ -54,7 +54,7 @@ export function HomeRanking({
         })}
       </div>
       <p className="mt-2.5 text-[13px] text-[#59636a]" data-testid="home-ranking-board">
-        {board.slug === "world" ? (locale === "pt" ? "Ranking Mundial da Temporada · " : "Season World Ranking · ") : ""}
+        {board.slug === "world" ? (locale === "pt" ? "Global Surfer of the Year · " : "Global Surfer of the Year · ") : ""}
         {division}
       </p>
       <ol className="mt-3 space-y-2">

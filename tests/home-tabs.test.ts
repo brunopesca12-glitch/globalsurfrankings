@@ -108,7 +108,7 @@ describe("home ranking tabs", () => {
     expect(page).toContain("Pool Tube");
     expect(page).toContain("Kai Tube");
     expect(page).toContain("Kai Pool");
-    expect(page).toContain("Season World Ranking");
+    expect(page).toContain("Global Surfer of the Year");
     expect(page).toMatch(/aria-selected="true"[^>]*>World</);
     expect(page).toContain("Season One opens on January 1, 2027.");
   });

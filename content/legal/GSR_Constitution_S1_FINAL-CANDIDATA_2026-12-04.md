@@ -54,7 +54,7 @@ For Season 1 there are, per modality, these divisions, each for men and for wome
 
 ### Art. 6 The integral and the sub-rankings.
 
-There is **one ranking** — the integral, formed by all valid comparisons. Any other ranking is a **sub-ranking**, founded with a #tag. A sub-ranking is either a **Spot** or a **Crew**. A Spot is one place (a break, a pool): it counts only the waves surfed there, of every modality, in one list, each with its weight. A Crew is a group of people (friends, a company, a class): it orders its members by each member's Global Surfer of the Year score. On submission the surfer names the place; the wave enters that Spot automatically. A sub-ranking exists from the moment it is founded, **with no minimum of waves or of activity**: a group of friends who submit a wave every few weeks still has its champion at the end of the year. Nobody founds a sub-ranking under a country name, or under the six famous Spots created by the league: #pipeline (Pipeline and Backdoor), #mavericks, #jbay, #teahupoo, #nazare, #arpoador.
+There is **one ranking** — the integral, formed by all valid comparisons. Any other ranking is a **sub-ranking**, founded with a #tag. A sub-ranking is either a **Spot** or a **Crew**. A Spot is one place (a break, a pool): it counts only the waves surfed there, of every modality, in one list, each with its weight. A Crew is a group of people (friends, a company, a class): it orders its members by each member's Global Surfer of the Year score. On submission the surfer names the place; the wave enters that Spot automatically. A Spot is a surf-break name, or a pool. There cannot be two Spots of the same break: a spelling variation of a break is that same Spot, not a new one. A name that is a surf break cannot be founded as a Crew. If that Spot is not listed yet, the athlete may inaugurate the Spot. A sub-ranking exists from the moment it is founded, **with no minimum of waves or of activity**: a group of friends who submit a wave every few weeks still has its champion at the end of the year. Nobody founds a sub-ranking under a country name, or under the six famous Spots created by the league: #pipeline (Pipeline and Backdoor), #mavericks, #jbay, #teahupoo, #nazare, #arpoador.
 
 
 ## TITLE 2 — THE ATHLETE AND ENTRY
@@ -118,13 +118,15 @@ Judging is done by five colleges. **The five colleges carry equal weight.**
 
 | College | Composition | Paid from the 6% judging share (Art. 28) |
 |---|---|---|
-| Public | Everyone on the platform. | Never paid. |
+| Public | Every surf fan. | Never paid. |
 | Ranked | Every athlete who has submitted a wave in the current season. | Never paid. |
 | Chamber | The current top 20% of each modality's season table, always recalculated every week; the 20% are counted among the athletes who have at least one wave in that table, rounded up, with a minimum of 1. A champion of a past season who is not in the current top 20% is not in the Chamber. | Never paid. |
 | Professionals | Judges ranked by the World Surf League (WSL), by national surfing federations, by S League (Japan), or by an equivalent from other countries. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
 | Legends | World champions — at the start, the nominal list of WSL champions, which the platform imports from the WSL website and invites, with no guarantee that they take part — plus the league's own title champions, of every era, as they are crowned. A lifetime seat, by name. | 3%, pro-rata by valid ballot; paid only once a purse exists (Art. 28). |
 
 There is no weight between colleges: every college counts the same. A college with a higher eligibility criterion has fewer members, so the individual ballot of each of its members weighs more than a ballot in the Public college.
+
+Nobody judges in two colleges at the same time. Each judge sits in one college only. The Public college is therefore only for people who do not compete: an athlete who competes judges in Ranked, Chamber, Professionals or Legends, not in Public.
 
 No member of any college judges their own ranking (Art. 15). A college may have no judge in a given wave; the verdict needs at least 3 different individuals across the colleges together (Art. 17).
 
@@ -193,7 +195,7 @@ First on each modality/division annual table is the **title champion**. **Global
 
 ### Art. 22 Joining and founding a sub-ranking.
 
-Any athlete may join a sub-ranking that already exists, or found a new one, choosing Spot or Crew. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one. A country name cannot be a sub-ranking. The six famous Spots #pipeline, #mavericks, #jbay, #teahupoo, #nazare and #arpoador are created by the league and cannot be founded by an athlete. Country remains only a filter of Global Surfer of the Year, taken from the country on the athlete's account.
+Any athlete may join a sub-ranking that already exists, or found a new one, choosing Spot or Crew. A surfer who is already ranked may still join later: a Crew, from the Crew's page or from the sub-rankings panel, and a Spot, by linking or changing the Spot of a wave already submitted, in My Waves. A new sub-ranking is not created under a name that already exists: the athlete joins the existing one. A country name cannot be a sub-ranking. The six famous Spots #pipeline, #mavericks, #jbay, #teahupoo, #nazare and #arpoador are created by the league and cannot be founded by an athlete. Country remains only a filter of Global Surfer of the Year, taken from the country on the athlete's account.
 
 §1 Removal by the members. Joining stays free and needs no invitation. Any member with a wave in a sub-ranking may mark another member as "does not belong to this group". When 3 different members have marked the same athlete, that athlete's #tag in the sub-ranking falls; in a sub-ranking with fewer than 5 members, a majority of its members is enough.
 
@@ -340,3 +342,4 @@ The ranking opens on **January 1**, 2027, and Season 1 closes on October 31, 202
 ## Public amendment log
 
 - **22 December 2026.** Arts. 4, 6, 7 §3, 9, 21, 22 and 32 amended: seventeen modalities with one-liners and weights; one wave, one modality, chosen by the surfer, with the judging option "Doesn't fit this modality"; Global Surfer of the Year as the weighted sum; sub-rankings as Spot and Crew; reserved country names and the six league Spots (#pipeline, #mavericks, #jbay, #teahupoo, #nazare, #arpoador). No minimum of entrants or waves was added for a modality to award weekly points. The three-judge quorum of Art. 17 stays.
+- **22 December 2026.** Art. 14 amended: the Public college is every surf fan. Nobody judges in two colleges at the same time, so the Public college is only for people who do not compete. Arts. 6 and 22 amended: a Spot is a surf-break name or a pool, and there cannot be two Spots of the same break; a break name cannot be founded as a Crew; a surfer who is already ranked may still join a Crew later, or link the Spot of a wave already submitted.

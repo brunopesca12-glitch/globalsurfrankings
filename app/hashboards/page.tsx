@@ -115,7 +115,7 @@ export default async function HashboardsPage() {
               return (
                 <RankingColumn
                   testId="subranking-column-world"
-                  title={locale === "pt" ? "Ranking Mundial da Temporada" : "Season World Ranking"}
+                  title="Global Surfer of the Year"
                   subtitle={CATEGORY_LABEL[category]}
                   rows={top}
                   mine={mine}

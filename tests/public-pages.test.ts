@@ -375,8 +375,9 @@ describe("public audience pages", () => {
     expect(rules.replace(/\s+/g, " ")).toContain("Champions are named after");
     expect(rules).not.toContain("the season ends 31 October 2027");
     // Bruno/Kai 09/12 10:20: the explanatory page moved from /about to /how-it-works.
-    expect(readFileSync("app/how-it-works/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
+    expect(readFileSync("components/HowItWorksGuide.tsx", "utf8")).toContain("1 January – 31 October 2027");
     expect(readFileSync("app/how-it-works/page.tsx", "utf8")).not.toContain("crowned");
+    expect(readFileSync("components/HowItWorksGuide.tsx", "utf8")).not.toContain("crowned");
     expect(readFileSync("app/calendar/page.tsx", "utf8")).not.toContain("crowned");
     expect(judges).toContain("Sunday 23:59 UTC");
     expect(judges).toContain("Boards drop every Monday at 12:00 UTC.");
@@ -500,9 +501,9 @@ describe("public audience pages", () => {
     for (const page of [sponsors, surfers, judges, faq]) {
       expect(withoutPaidIdentity(page)).not.toMatch(PRIZE_WORD);
     }
-    const about = readFileSync("app/how-it-works/page.tsx", "utf8");
+    const about = readFileSync("components/HowItWorksGuide.tsx", "utf8");
     const rules = readFileSync("app/rules/page.tsx", "utf8");
-    expect(about).toContain("Season points open on ${longDate(SEASON_ONE.startsOn)}");
+    expect(about).toContain("Every Monday at 12:00 UTC the ranking comes out. Entry is free.");
     expect(about).not.toContain("what a surfer can see today");
     expect(rules).toContain("The ranking is season points and ranking status.");
   });
