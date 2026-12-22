@@ -5,6 +5,7 @@ import { publicJudgeLabel } from "@/lib/public-log/judge-name";
 import { seasonAuditClosesOn } from "@/lib/season-audit";
 import { PRESEASON } from "@/lib/seasons";
 import { purgeExpiredPrivateFootage } from "@/lib/footage-purge";
+import { SECURITY_HEADERS } from "@/lib/security-headers";
 
 vi.mock("@/lib/blob-object", () => ({
   deletePrivateBlob: vi.fn(async () => "deleted"),
@@ -74,6 +75,12 @@ describe("Kai review 22 December 2026", () => {
     const removed = await purgeExpiredPrivateFootage(db as never, new Date("2027-11-01T00:00:00.000Z"));
     expect(removed).toBe(1);
     expect(deleted).toEqual(["due"]);
+  });
+
+  it("allows wave videos from the public Blob host", () => {
+    const csp = SECURITY_HEADERS.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
+    expect(csp).toContain("media-src 'self' blob: https://*.public.blob.vercel-storage.com");
+    expect(csp).toContain("form-action 'self'");
   });
 
   it("fails closed when the birth-date encryption secret is missing", () => {
