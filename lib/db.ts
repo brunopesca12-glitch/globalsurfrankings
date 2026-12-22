@@ -1,15 +1,21 @@
 import { PrismaClient } from "@prisma/client";
 import { openBirthDatesInResult, sealBirthDatesInArgs } from "@/lib/dob-prisma";
+import { retryInconsistentRead } from "@/lib/inconsistent-read";
+
+const RELATION_READS = new Set(["findMany", "findUnique", "findFirst", "findUniqueOrThrow", "findFirstOrThrow"]);
 
 function makeClient() {
   const base = new PrismaClient();
   return base.$extends({
     query: {
       $allModels: {
-        async $allOperations({ args, query }) {
+        async $allOperations({ args, query, operation }) {
           sealBirthDatesInArgs(args);
-          const result = await query(args);
-          return openBirthDatesInResult(result);
+          const run = async () => openBirthDatesInResult(await query(args));
+          // A concurrent delete can make a required relation read come back null.
+          // The next read no longer includes that row.
+          if (RELATION_READS.has(operation)) return retryInconsistentRead(run);
+          return run();
         },
       },
     },

@@ -35,6 +35,9 @@ const databaseTests = [
   "tests/receipt-encrypted-minor-db.test.ts",
   "tests/guardian-flow-closed.test.ts",
   "tests/minor-judge-opening-db.test.ts",
+  "tests/my-waves-db.test.ts",
+  "tests/login-no-draw-db.test.ts",
+  "tests/open-week-queue.test.ts",
 ];
 
 export default defineConfig({
