@@ -6,8 +6,7 @@ import { guardiansOpen, readMinimumAge } from "@/lib/min-age";
 import { auth } from "@/lib/auth";
 import { publicOrigin } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/db";
-import { deleteBlobTargets } from "@/lib/blob-object";
-import { eraseAccount, footageBlobTargets } from "@/lib/erasure";
+import { eraseAccount } from "@/lib/erasure";
 import {
   consentStatements,
   guardianManageNotice,
@@ -22,7 +21,6 @@ import {
   guardianConsentLetter,
   guardianSecret,
   hashGuardianToken,
-  issueGuardianToken,
   requestClientIp,
   subjectEmailHash,
   verifyGuardianToken,
@@ -298,35 +296,9 @@ export async function renewGuardianVideoLicense(formData: FormData) {
 }
 
 export async function revokeGuardianConsent(formData: FormData) {
-  requireGuardianFlow();
-  const locale = await guardianPageLocale();
-  const go = (path: string) => keepPtPath(path, locale);
-  const token = String(formData.get("token") ?? "");
-  const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
-  const user = await manageUser(token);
-  if (!user) redirect(`${back}&error=invalid`);
-  if (user.athlete) {
-    const rows = await prisma.entry.findMany({
-      where: { athleteId: user.athlete.id },
-      select: {
-        videoUrl: true,
-        media: { select: { blobPath: true, envelopedPath: true } },
-        privateFootage: { select: { blobPath: true } },
-      },
-    });
-    try {
-      await deleteBlobTargets(footageBlobTargets(rows));
-    } catch {
-      redirect(`${back}&error=blob`);
-    }
-  }
-  await prisma.guardianConsent.updateMany({
-    where: { userId: user.id, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
-  await prisma.user.update({ where: { id: user.id }, data: { accountStatus: "PENDING_GUARDIAN" } });
-  if (user.athlete) await prisma.entry.deleteMany({ where: { athleteId: user.athlete.id } });
-  redirect(`${back}&done=revoked`);
+  // Guardian waiting is closed. An old manage link cannot revoke acceptance, delete waves, or hold the account.
+  void formData;
+  notFound();
 }
 
 export async function deleteByGuardianManage(formData: FormData) {

@@ -35,7 +35,7 @@ const prisma = vi.hoisted(() => ({
   voteCommit: { findMany: vi.fn(), updateMany: vi.fn() },
   entry: { deleteMany: vi.fn(), findMany: vi.fn(async () => [] as { videoUrl: string }[]) },
   entryMedia: { findUnique: vi.fn(), findMany: vi.fn() },
-  privateFootage: { findMany: vi.fn(), deleteMany: vi.fn() },
+  privateFootage: { findMany: vi.fn(), deleteMany: vi.fn(), update: vi.fn() },
 }));
 
 vi.mock("@/lib/db", () => ({ prisma }));

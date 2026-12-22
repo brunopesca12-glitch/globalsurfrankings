@@ -63,7 +63,7 @@ async function acceptInviteFor(userId: string, token: string) {
     where: { id: userId },
     select: { accountStatus: true },
   });
-  if (!seated || seated.accountStatus === "PENDING_GUARDIAN") return false;
+  if (!seated) return false;
   await prisma.$transaction(async (tx) => {
     await tx.judgeInvite.update({
       where: { id: invite.id },

@@ -1,10 +1,9 @@
-import { ageBand, bandNeedsGuardian, meetsMinimumAge } from "@/lib/age";
+import { ageBand, meetsMinimumAge } from "@/lib/age";
 import { readMinimumAge, type MinimumAge } from "@/lib/min-age";
 
 export type DobPlan =
   | { outcome: "reject"; error: string }
   | { outcome: "erase" }
-  | { outcome: "pending" }
   | { outcome: "keep"; signedUpMinor: boolean };
 
 /**
@@ -27,9 +26,7 @@ export function planDobCorrection(input: {
   if (!meetsMinimumAge(input.nextIso, input.todayIso, minAge)) return { outcome: "erase" };
   const previous = ageBand(input.previousIso, input.todayIso);
   const wasMinor = previous != null && previous !== "18+";
-  if (bandNeedsGuardian(next)) {
-    if (!input.hasGuardianConsent) return { outcome: "pending" };
-    return { outcome: "keep", signedUpMinor: true };
-  }
+  // A corrected minor date does not put the account back into guardian waiting.
+  if (next !== "18+") return { outcome: "keep", signedUpMinor: true };
   return { outcome: "keep", signedUpMinor: wasMinor };
 }

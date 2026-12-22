@@ -171,10 +171,9 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
         <h2 className="font-serif text-3xl">Os detalhes</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir dos 13 anos, um surfista entra de
-            graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
-            privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
-            surfistas de 18 anos ou mais. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
+            A GSR é o ranking mundial semanal do surfe por envio de vídeo. Um surfista, inclusive menor de 13, entra de
+            graça, com o filme de uma onda, e tem a mesma experiência e os mesmos critérios de um adulto. Nenhuma conta espera o responsável. Dos 13 aos 17 anos, o e-mail do responsável pode ser guardado. Step-Off Tube, Big Wave Paddle-In e Big Wave Tow-In são abertas só para
+            surfistas de 18 anos ou mais. Keeper a partir de 18. As divisões sub-15 e sub-18 continuam. Um juiz menor de 18 nunca aparece pelo nome. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
             modalidade. {modality} A semana corre e {week}. Os rankings saem toda segunda às {clock}.
           </p>
           <p>

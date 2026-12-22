@@ -1,5 +1,25 @@
 import type { PrismaClient } from "@prisma/client";
 import { deletePrivateBlob, recordBlobDeleteFailure } from "./blob-object";
+import { auditCloseAfterSeasonEnd } from "./season-audit";
+
+/**
+ * Move every stored original onto the audit close of the season that wave belongs to.
+ * Older rows still carry the previous 30-day or 90-day clock.
+ */
+export async function alignOriginalRetentionToSeasonAudit(db: PrismaClient): Promise<number> {
+  const rows = await db.privateFootage.findMany({
+    select: { entryId: true, retainUntil: true, entry: { select: { season: { select: { endsOn: true } } } } },
+  });
+  let updated = 0;
+  for (const row of rows) {
+    if (!row.entry?.season?.endsOn || !row.retainUntil) continue;
+    const next = auditCloseAfterSeasonEnd(row.entry.season.endsOn);
+    if (row.retainUntil.getTime() === next.getTime()) continue;
+    await db.privateFootage.update({ where: { entryId: row.entryId }, data: { retainUntil: next } });
+    updated += 1;
+  }
+  return updated;
+}
 
 /**
  * Deletes private originals whose retention date has passed, including the Blob object.

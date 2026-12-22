@@ -33,7 +33,10 @@ describe("sponsors page (Bruno 09/12 10:09–10:13)", () => {
   it("keeps 13–17 and guardians out of the opening and in the footer details", () => {
     const pitch = en.slice(0, en.indexOf('data-testid="sponsors-details"'));
     expect(pitch).not.toMatch(/13 to 17|guardian/i);
-    expect(en.slice(en.indexOf('data-testid="sponsors-details"'))).toMatch(/From 13 to 17[\s\S]*guardian/);
+    expect(en.slice(en.indexOf('data-testid="sponsors-details"'))).toContain("same experience and the same criteria as an adult");
+    expect(en).not.toContain("Under-13s cannot open an account");
+    expect(pt).toContain("mesma experiência e os mesmos critérios de um adulto");
+    expect(pt).not.toContain("Menores de 13 não abrem conta");
   });
 
   it("shows the three seats in order, each with the enveloped wave, the download button and the literal placeholders", () => {

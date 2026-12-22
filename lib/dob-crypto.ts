@@ -2,8 +2,9 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 
 const PREFIX = "enc:v1:";
 
-function keyBytes(secret = process.env.AUTH_SECRET ?? process.env.GSR_DOB_SECRET ?? ""): Buffer {
-  const material = secret.trim() || "gsr-dev-dob-key";
+function keyBytes(secret?: string): Buffer {
+  const material = (secret ?? process.env.GSR_DOB_SECRET ?? process.env.AUTH_SECRET ?? "").trim();
+  if (!material) throw new Error("Date of birth encryption secret is missing.");
   return createHash("sha256").update(`gsr-dob\n${material}`).digest();
 }
 

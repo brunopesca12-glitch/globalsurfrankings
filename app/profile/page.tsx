@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { CompleteProfileForm } from "@/components/Forms";
 import { PasskeyButtons } from "@/components/AccessButtons";
 import { ProfilePanel } from "@/components/owner/ProfilePanel";
@@ -9,7 +8,6 @@ import { athleteAccess } from "@/lib/minor-privacy";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
 import { profileAsks } from "@/lib/profile-asks";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 
@@ -25,7 +23,6 @@ export default async function ProfilePage() {
     select: { accountStatus: true, birthDate: true, role: true, signedUpMinor: true, publicOptIn: true },
   });
   if (!account) return redirectToSignIn(locale);
-  if (account.accountStatus === "PENDING_GUARDIAN") redirect(keepPtPath("/guardian", locale));
   const t = copy(locale);
   const athlete = await getAthleteByUser(session.user.id);
 

@@ -448,7 +448,7 @@ describe("compliance follow-up", () => {
     expect(readFileSync("app/actions/profile.ts", "utf8")).toContain("minAge: readMinimumAge()");
     expect(planDobCorrection({ ...underFloor, minAge: 13 }).outcome).toBe("erase");
     expect(planDobCorrection({ ...underFloor, minAge: 18 }).outcome).toBe("erase");
-    expect(planDobCorrection({ ...underFloor, minAge: 0, hasGuardianConsent: false }).outcome).toBe("pending");
+    expect(planDobCorrection({ ...underFloor, minAge: 0, hasGuardianConsent: false })).toEqual({ outcome: "keep", signedUpMinor: true });
     expect(planDobCorrection({ ...underFloor, minAge: 0 })).toEqual({ outcome: "keep", signedUpMinor: true });
     expect(
       planDobCorrection({
@@ -467,8 +467,8 @@ describe("compliance follow-up", () => {
         todayIso: TODAY,
         hasGuardianConsent: false,
         reason: "desk correction",
-      }).outcome,
-    ).toBe("pending");
+      }),
+    ).toEqual({ outcome: "keep", signedUpMinor: true });
     expect(
       planDobCorrection({
         previousIso: "2010-11-28",

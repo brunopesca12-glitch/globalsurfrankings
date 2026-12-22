@@ -21,8 +21,12 @@ export function judgePublicName(input: { slug: string | null; name: string }): s
 export function judgeIsUnder18(input: { birthDate: Date | string | null; signedUpMinor: boolean; on?: Date }): boolean {
   const birth = input.birthDate instanceof Date ? input.birthDate : input.birthDate ? new Date(input.birthDate) : null;
   if (birth && !Number.isNaN(birth.getTime())) {
-    const band = ageBand(birth.toISOString().slice(0, 10), saoPauloToday(input.on));
-    if (band != null) return band !== "18+";
+    const iso = birth.toISOString().slice(0, 10);
+    // 1970-01-01 is the stored placeholder after a date of birth is encrypted. It is not an adult birth date.
+    if (iso !== "1970-01-01") {
+      const band = ageBand(iso, saoPauloToday(input.on));
+      if (band != null) return band !== "18+";
+    }
   }
   return input.signedUpMinor;
 }

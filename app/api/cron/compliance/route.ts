@@ -17,7 +17,7 @@ import { purgeExpiredIpHits } from "@/lib/rate-limit";
 import { recordConstitutionHash } from "@/lib/constitution-hash";
 import { encryptStoredBirthDates } from "@/lib/dob-backfill";
 import { alertIfSpendHigh } from "@/lib/spend-alert";
-import { purgeExpiredPrivateFootage } from "@/lib/footage-purge";
+import { alignOriginalRetentionToSeasonAudit, purgeExpiredPrivateFootage } from "@/lib/footage-purge";
 
 export const dynamic = "force-dynamic";
 
@@ -63,10 +63,11 @@ export async function GET(request: Request) {
 
   // Pacote nº 4 instr. 5 and 9: daily recompute of the public log and its four alerts (never throws).
   const ips = await purgeExpiredIpHits(now);
+  const aligned = await alignOriginalRetentionToSeasonAudit(prisma);
   const originals = await purgeExpiredPrivateFootage(prisma, now);
   const constitution = await recordConstitutionHash();
   const sealed = await encryptStoredBirthDates().catch(() => 0);
   const spend = await alertIfSpendHigh(now).catch(() => ({ uploads: 0, passkeys: 0, alerted: false }));
   const log = await monitorLogDaily();
-  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, ips, originals, constitution, sealed, spend, log });
+  return Response.json({ ok: true, consents: consents.count, outbox: outbox.count, accounts, blobs, ips, aligned, originals, constitution, sealed, spend, log });
 }

@@ -47,14 +47,6 @@ export async function acceptCurrentTerms(
   if (!account) {
     return { error: locale === "pt" ? "Entre para aceitar os Termos." : "Sign in to accept the Terms." };
   }
-  if (account.accountStatus === "PENDING_GUARDIAN") {
-    return {
-      error:
-        locale === "pt"
-          ? "Seu responsável aceita os Termos desta conta."
-          : "Your guardian accepts the Terms for this account.",
-    };
-  }
   const birthDate = account.athlete?.birthDate ?? account.birthDate;
   if (birthDate) {
     const access = athleteAccess({

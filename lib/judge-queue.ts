@@ -267,9 +267,6 @@ export const ensureWeeklyQueue = cache(async (userId: string): Promise<JudgeSess
     include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
   if (!user) return EMPTY;
-  if (user.accountStatus === "PENDING_GUARDIAN") {
-    return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
-  }
   const openedBirth = user.athlete?.birthDate ?? user.birthDate;
   const minor =
     user.signedUpMinor ||
@@ -477,8 +474,8 @@ export async function readPostAuthJudgeState(userId: string): Promise<{
     where: { id: userId },
     include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
-  if (!user || user.accountStatus === "PENDING_GUARDIAN") {
-    return { hasEligibleWave: false, onboarded: Boolean(user?.judgeOnboardedAt) };
+  if (!user) {
+    return { hasEligibleWave: false, onboarded: false };
   }
   const openedBirth = user.athlete?.birthDate ?? user.birthDate;
   const minor =
@@ -567,9 +564,6 @@ async function readJudgeSession(userId: string, isoYear: number, isoWeekNumber: 
     include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
   if (!user) return EMPTY;
-  if (user.accountStatus === "PENDING_GUARDIAN") {
-    return { ...EMPTY, why: "Waiting for your guardian. Judging stays closed." };
-  }
   const birth = user.athlete?.birthDate ?? user.birthDate;
   const minor =
     user.signedUpMinor ||
@@ -1159,7 +1153,7 @@ async function ballotStillAllowed(userId: string, ballotId: string): Promise<boo
     where: { id: userId },
     include: { seats: true, athlete: { select: { id: true, birthDate: true } } },
   });
-  if (!user || user.accountStatus === "PENDING_GUARDIAN") return false;
+  if (!user) return false;
   const seatBirth = user.athlete?.birthDate ?? user.birthDate;
   const minorSeat =
     user.signedUpMinor ||

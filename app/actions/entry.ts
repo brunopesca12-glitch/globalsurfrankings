@@ -32,7 +32,6 @@ import { athleteAccess } from "@/lib/minor-privacy";
 import { deleteBlobTargets, storePrivateVideo } from "@/lib/blob-object";
 import { fetchPrivateOriginal } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
-import { PENDING_UPLOAD_MESSAGE } from "@/lib/minor-privacy";
 import { stripContainerMetadata } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
 import { loadKnownWaves } from "@/lib/known-waves";
@@ -205,15 +204,6 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (account && isUserCurrentlyBanned(account)) return stop(say(locale, "This account is closed.", "Esta conta está encerrada."));
   if (account?.suspendedAt) {
     return stop(say(locale, "This account is suspended while a report is reviewed.", "Esta conta está suspensa enquanto uma denúncia é analisada."));
-  }
-  if (account?.accountStatus === "PENDING_GUARDIAN") {
-    return stop(
-      say(
-        locale,
-        PENDING_UPLOAD_MESSAGE,
-        "Seu responsável ainda não aceitou. Você pode entrar, e não pode inscrever uma onda até o aceite.",
-      ),
-    );
   }
 
   const athlete = await prisma.athlete.findUnique({ where: { userId: session.user.id } });

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { isoFromBirthDate } from "@/lib/dob-crypto";
+import { encryptBirthDate, isEncryptedBirthDate, isoFromBirthDate } from "@/lib/dob-crypto";
 
 const PLACEHOLDER = "1970-01-01";
 
@@ -24,6 +24,16 @@ export async function encryptStoredBirthDates(): Promise<number> {
     const iso = isoFromBirthDate(athlete.birthDate);
     if (!iso || iso === PLACEHOLDER || athlete.birthDateEnc) continue;
     await prisma.athlete.update({ where: { id: athlete.id }, data: { birthDate: athlete.birthDate } });
+    sealed += 1;
+  }
+  const audits = await prisma.dobAudit.findMany({ select: { id: true, previousBirth: true, nextBirth: true } });
+  for (const audit of audits) {
+    const previousIso = audit.previousBirth.slice(0, 10);
+    const nextIso = audit.nextBirth.slice(0, 10);
+    const previousBirth = isEncryptedBirthDate(audit.previousBirth) ? audit.previousBirth : encryptBirthDate(previousIso);
+    const nextBirth = isEncryptedBirthDate(audit.nextBirth) ? audit.nextBirth : encryptBirthDate(nextIso);
+    if (previousBirth === audit.previousBirth && nextBirth === audit.nextBirth) continue;
+    await prisma.dobAudit.update({ where: { id: audit.id }, data: { previousBirth, nextBirth } });
     sealed += 1;
   }
   return sealed;
