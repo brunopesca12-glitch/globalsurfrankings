@@ -82,32 +82,28 @@ describe("single entry declaration", () => {
     expect(entryConfirmationDecision({ declaration: "" }).ok).toBe(false);
   });
 
-  it("shows Kai's sentence once, and a minor reads the Terms instead of accepting them", () => {
+  it("shows Kai's sentence once, and a minor accepts the Terms the same way an adult does", () => {
     expect(DECLARATION_EN).toBe(
       "I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I accept the Terms and Rules.",
     );
     expect(DECLARATION_PT).toBe(
       "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Aceito os Termos e as Regras.",
     );
-    expect(DECLARATION_MINOR_EN).toBe(
-      "I declare that I am the surfer riding this wave, I hold the rights to this footage, and the wave was ridden during the current season. I have read the Terms and Rules.",
-    );
-    expect(DECLARATION_MINOR_PT).toBe(
-      "Declaro que sou o surfista nesta onda, tenho os direitos sobre estas imagens e a onda foi surfada na temporada corrente. Li os Termos e Regras.",
-    );
+    expect(DECLARATION_MINOR_EN).toBe(DECLARATION_EN);
+    expect(DECLARATION_MINOR_PT).toBe(DECLARATION_PT);
     expect(DECLARATION_TERMS_EN).toBe("I accept the Terms and Rules.");
-    expect(DECLARATION_TERMS_MINOR_EN).toBe("I have read the Terms and Rules.");
+    expect(DECLARATION_TERMS_MINOR_EN).toBe("I accept the Terms and Rules.");
     expect(DECLARATION_TERMS_PT).toBe("Aceito os Termos e as Regras.");
-    expect(DECLARATION_TERMS_MINOR_PT).toBe("Li os Termos e Regras.");
+    expect(DECLARATION_TERMS_MINOR_PT).toBe("Aceito os Termos e as Regras.");
     expect(DECLARATION_EN).not.toMatch(/preseason/i);
     expect(DECLARATION_PT).not.toMatch(/pré-temporada/i);
     expect(DECLARATION_MINOR_EN).not.toMatch(/preseason/i);
     expect(DECLARATION_MINOR_PT).not.toMatch(/pré-temporada/i);
     for (const n of [1, 2, 3, 4] as const) {
       expect(confirmationLabel({ n, locale: "en", minor: false })).toBe(DECLARATION_EN);
-      expect(confirmationLabel({ n, locale: "en", minor: true })).toBe(DECLARATION_MINOR_EN);
+      expect(confirmationLabel({ n, locale: "en", minor: true })).toBe(DECLARATION_EN);
       expect(confirmationLabel({ n, locale: "pt", minor: false })).toBe(DECLARATION_PT);
-      expect(confirmationLabel({ n, locale: "pt", minor: true })).toBe(DECLARATION_MINOR_PT);
+      expect(confirmationLabel({ n, locale: "pt", minor: true })).toBe(DECLARATION_PT);
     }
     const form = readFileSync("components/Forms.tsx", "utf8");
     const entry = form.slice(form.indexOf("function DeclarationBox"), form.indexOf("export function ForgotPasswordForm"));
@@ -125,7 +121,7 @@ describe("single entry declaration", () => {
     expect(readFileSync("prisma/schema.prisma", "utf8")).not.toMatch(/filmerName/);
   });
 
-  it("uses accept for an adult and have-read for a minor, in English and Portuguese", () => {
+  it("uses accept for an adult and for a minor, in English and Portuguese", () => {
     const adultEn = visible(formHtml("en"));
     const minorEn = visible(formHtml("en", false, true));
     const adultPt = visible(formHtml("pt"));
@@ -133,15 +129,15 @@ describe("single entry declaration", () => {
     expect(adultEn).toContain(DECLARATION_EN);
     expect(adultEn).toContain(SEASON_BAN_REMINDER_EN);
     expect(adultEn).toContain("I accept the Terms and Rules.");
-    expect(minorEn).toContain(DECLARATION_MINOR_EN);
-    expect(minorEn).toContain("I have read the Terms and Rules.");
-    expect(minorEn).not.toContain("I accept the Terms and Rules.");
+    expect(minorEn).toContain(DECLARATION_EN);
+    expect(minorEn).toContain("I accept the Terms and Rules.");
+    expect(minorEn).not.toContain("I have read the Terms and Rules.");
     expect(adultPt).toContain(DECLARATION_PT);
     expect(adultPt).toContain(SEASON_BAN_REMINDER_PT);
     expect(adultPt).toContain("Aceito os Termos e as Regras.");
-    expect(minorPt).toContain(DECLARATION_MINOR_PT);
-    expect(minorPt).toContain("Li os Termos e Regras.");
-    expect(minorPt).not.toContain("Aceito os Termos e as Regras.");
+    expect(minorPt).toContain(DECLARATION_PT);
+    expect(minorPt).toContain("Aceito os Termos e as Regras.");
+    expect(minorPt).not.toContain("Li os Termos e Regras.");
     const minorEnHtml = formHtml("en", false, true);
     const minorPtHtml = formHtml("pt", false, true);
     expect(minorEnHtml).toContain('href="/terms"');

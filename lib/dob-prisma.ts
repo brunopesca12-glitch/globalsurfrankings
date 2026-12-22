@@ -9,18 +9,25 @@ function sealRecord(record: Record<string, unknown>, athlete: boolean) {
   record.birthDate = athlete ? PLACEHOLDER : null;
 }
 
-function walkSeal(value: unknown) {
+type BirthModel = "User" | "Athlete" | null;
+
+function relationModel(key: string, current: BirthModel): BirthModel {
+  if (key === "athlete") return "Athlete";
+  if (key === "user") return "User";
+  return current;
+}
+
+function walkSeal(value: unknown, model: BirthModel) {
   if (!value || typeof value !== "object") return;
   if (Array.isArray(value)) {
-    value.forEach(walkSeal);
+    value.forEach((item) => walkSeal(item, model));
     return;
   }
   const record = value as Record<string, unknown>;
-  if ("birthDate" in record || "birthDateEnc" in record) {
-    const athlete = "slug" in record || "displayName" in record || "sex" in record;
-    sealRecord(record, athlete);
+  if (("birthDate" in record || "birthDateEnc" in record) && model) {
+    sealRecord(record, model === "Athlete");
   }
-  for (const child of Object.values(record)) walkSeal(child);
+  for (const [key, child] of Object.entries(record)) walkSeal(child, relationModel(key, model));
 }
 
 function walkOpen(value: unknown) {
@@ -31,7 +38,7 @@ function walkOpen(value: unknown) {
     return;
   }
   const record = value as Record<string, unknown>;
-  if ("birthDateEnc" in record || "birthDate" in record) {
+  if ("birthDate" in record) {
     const opened = birthDateFromStored({
       birthDate: record.birthDate as Date | string | null,
       birthDateEnc: typeof record.birthDateEnc === "string" ? record.birthDateEnc : null,
@@ -41,12 +48,13 @@ function walkOpen(value: unknown) {
   for (const child of Object.values(record)) walkOpen(child);
 }
 
-export function sealBirthDatesInArgs(args: unknown) {
+export function sealBirthDatesInArgs(args: unknown, model?: string) {
   if (!args || typeof args !== "object") return;
+  const kind: BirthModel = model === "Athlete" || model === "User" ? model : null;
   const record = args as Record<string, unknown>;
-  if (record.data) walkSeal(record.data);
-  if (record.create) walkSeal(record.create);
-  if (record.update) walkSeal(record.update);
+  if (record.data) walkSeal(record.data, kind);
+  if (record.create) walkSeal(record.create, kind);
+  if (record.update) walkSeal(record.update, kind);
 }
 
 type EncMark = { added?: true; kids: Record<string, EncMark> };

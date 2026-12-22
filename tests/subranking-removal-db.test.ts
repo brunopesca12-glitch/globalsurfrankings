@@ -262,6 +262,16 @@ describe.skipIf(!local)("Art. 22 sub-ranking removal on Postgres", () => {
     session.userId = keeper.id;
     session.role = "ADMIN";
     expect(await appointSubRankingKeeperAction(tag, keeper.id)).toEqual({ ok: true });
+    const minorKeeper = await prisma!.user.create({
+      data: {
+        email: `${prefix}-minor-keeper-${tag}@example.com`,
+        name: "Minor keeper",
+        passwordHash: password,
+        role: "ADMIN",
+        birthDate: new Date("2012-01-01"),
+      },
+    });
+    expect(await appointSubRankingKeeperAction(tag, minorKeeper.id)).toEqual({ ok: false, error: "missing" });
     expect(
       await decideSubRankingAppeal({
         tag,

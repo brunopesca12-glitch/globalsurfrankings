@@ -39,6 +39,7 @@ const databaseTests = [
   "tests/login-no-draw-db.test.ts",
   "tests/open-week-queue.test.ts",
   "tests/encrypted-minor-reads-db.test.ts",
+  "tests/dob-write-db.test.ts",
 ];
 
 export default defineConfig({

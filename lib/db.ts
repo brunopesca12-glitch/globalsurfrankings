@@ -9,8 +9,8 @@ function makeClient() {
   return base.$extends({
     query: {
       $allModels: {
-        async $allOperations({ args, query, operation }) {
-          sealBirthDatesInArgs(args);
+        async $allOperations({ args, query, operation, model }) {
+          sealBirthDatesInArgs(args, model);
           const encMarks = includeBirthDateEncInArgs(args);
           const run = async () => openBirthDatesInResult(await query(args), encMarks);
           // A concurrent delete can make a required relation read come back null.

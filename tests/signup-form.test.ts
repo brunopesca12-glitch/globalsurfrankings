@@ -269,7 +269,7 @@ describe("sign-up form", () => {
     };
     const minorPage = form({ minAge: 13, initialState: minorState });
     expect(block(minorPage, "guardianEmail")).toContain('value="parent@example.com"');
-    expect(visible(minorPage)).toContain("I acknowledge that a parent or guardian accepts the Terms of Use and the Privacy Policy for this account.");
+    expect(visible(minorPage)).toContain(copy("en").termsAdult);
     expect(selectInner(minorPage, "sex")).toContain("Men");
     expect(selectInner(minorPage, "country")).toContain("Brazil");
     expect(block(minorPage, "birthDate")).toContain(`value="${minor}"`);

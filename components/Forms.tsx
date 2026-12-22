@@ -478,7 +478,7 @@ export function EntryForm({
   blobUpload?: boolean;
   privateUpload?: boolean;
   locale?: Locale;
-  /** Under 18. The Terms sentence is "I have read", and the guardian accepts. */
+  /** Kept for callers. Every entrant accepts the Terms. */
   minor?: boolean;
   afterStepOne?: ReactNode;
   /** Show the division choice (items 9, 9b, 9c). */

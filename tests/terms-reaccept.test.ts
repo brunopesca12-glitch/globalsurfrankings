@@ -196,7 +196,7 @@ describe("termsCoverEntry and published versions", () => {
     expect(legal).toContain("surferLicenseVersion: TERMS_VERSION");
     expect(entry).toContain("if (!termsCoverEntry(account?.termsVersion)) {");
     expect(entry).toContain("return stop(copy(locale).termsReaccept);");
-    expect(enter).toContain("const needsTermsReaccept = !minorEntrant && !termsCoverEntry(account.termsVersion);");
+    expect(enter).toContain("const needsTermsReaccept = !termsCoverEntry(account.termsVersion);");
     expect(enter).toContain("<TermsReacceptForm locale={locale} />");
     expect(action).toContain("data: adultTermsAcceptance()");
     expect(action).toContain('redirect(keepPtPath("/enter", locale))');
