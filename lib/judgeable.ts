@@ -1,5 +1,3 @@
-import { ageBand, bandNeedsGuardian } from "@/lib/age";
-
 /** A wave can be judged only before Monday publishes its place. A verdict is not reopened. */
 export const JUDGEABLE_ENTRY_STATUSES = ["SUBMITTED"] as const;
 
@@ -49,13 +47,12 @@ export type MinorConsentFacts = {
 } | null;
 
 /**
- * A wave by a surfer who is under 18 today (São Paulo) and has no active guardian consent is
- * not offered to a judge. "Minor" is the same test the entry form uses (app/actions/entry.ts:240):
- * the age band needs a guardian. An adult, including a former minor, is never filtered here.
+ * Guardian waiting is over. A minor's wave stays in the judging queue and on
+ * judge media with the same rules as an adult wave. Age is still read for the
+ * published judge code and for the 18+ modalities; it does not hide the wave.
  */
 export function minorWithoutActiveConsent(athlete: MinorConsentFacts, todayIso: string): boolean {
-  if (!athlete) return false;
-  const band = ageBand(athlete.birthDate.toISOString().slice(0, 10), todayIso);
-  if (band == null || !bandNeedsGuardian(band)) return false;
-  return (athlete.user?.guardianConsents.length ?? 0) === 0;
+  void athlete;
+  void todayIso;
+  return false;
 }

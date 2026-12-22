@@ -261,7 +261,7 @@ describe("existing adult re-accepts before submit", () => {
     expect(tx.entry.create).toHaveBeenCalled();
   });
 
-  it("does not ask a minor to re-accept on the account; the guardian license stays on GUARDIAN_VIDEO_LICENSE_VERSION", async () => {
+  it("lets a minor re-accept the current Terms on the account, the same way an adult does", async () => {
     account.current = {
       bannedAt: null,
       suspendedAt: null,
@@ -283,15 +283,10 @@ describe("existing adult re-accepts before submit", () => {
       licenseVersion: GUARDIAN_VIDEO_LICENSE_VERSION,
     } as Awaited<ReturnType<typeof prisma.guardianConsent.findFirst>>);
 
-    await expect(acceptCurrentTerms({ error: null }, acceptForm())).resolves.toEqual({
-      error: "Your guardian accepts the Terms for this account.",
+    await expect(acceptCurrentTerms({ error: null }, acceptForm())).rejects.toThrow("REDIRECT /enter");
+    expect(userUpdate).toHaveBeenCalledWith({
+      where: { id: "user1" },
+      data: { termsAcceptedAt: expect.any(Date), termsVersion: TERMS_VERSION },
     });
-    expect(userUpdate).not.toHaveBeenCalled();
-
-    // Submit is not blocked by User.termsVersion. It may still require the
-    // private-upload confirmation, which is outside this terms flow.
-    const result = await submitEntry({ error: null }, form());
-    expect(result.error).toBe(copy("en").termsReaccept);
-    expect(result.error).not.toBeUndefined();
   });
 });

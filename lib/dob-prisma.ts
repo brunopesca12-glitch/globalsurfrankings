@@ -49,7 +49,74 @@ export function sealBirthDatesInArgs(args: unknown) {
   if (record.update) walkSeal(record.update);
 }
 
-export function openBirthDatesInResult(result: unknown) {
+type EncMark = { added?: true; kids: Record<string, EncMark> };
+
+function childMark(marks: EncMark, key: string): EncMark {
+  const existing = marks.kids[key];
+  if (existing) return existing;
+  const created: EncMark = { kids: {} };
+  marks.kids[key] = created;
+  return created;
+}
+
+function markSelect(select: Record<string, unknown>, marks: EncMark) {
+  if (select.birthDate === true && select.birthDateEnc !== true) {
+    select.birthDateEnc = true;
+    marks.added = true;
+  }
+  for (const [key, value] of Object.entries(select)) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    markNode(value as Record<string, unknown>, childMark(marks, key));
+  }
+}
+
+function markNode(node: Record<string, unknown>, marks: EncMark) {
+  if (node.select && typeof node.select === "object" && !Array.isArray(node.select)) {
+    markSelect(node.select as Record<string, unknown>, marks);
+  }
+  if (node.include && typeof node.include === "object" && !Array.isArray(node.include)) {
+    for (const [key, value] of Object.entries(node.include as Record<string, unknown>)) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      markNode(value as Record<string, unknown>, childMark(marks, key));
+    }
+  }
+  if (node.omit && typeof node.omit === "object" && !Array.isArray(node.omit)) {
+    const omit = node.omit as Record<string, unknown>;
+    if (omit.birthDate !== true && omit.birthDateEnc === true) {
+      delete omit.birthDateEnc;
+      marks.added = true;
+    }
+  }
+}
+
+/**
+ * A select of birthDate without birthDateEnc returns the stored placeholder
+ * (1970-01-01 on an athlete, null on a user). Add the ciphertext so the read
+ * can decrypt, and remember where it was added so the caller still sees only
+ * the fields it asked for.
+ */
+export function includeBirthDateEncInArgs(args: unknown): EncMark {
+  const marks: EncMark = { kids: {} };
+  if (!args || typeof args !== "object") return marks;
+  markNode(args as Record<string, unknown>, marks);
+  return marks;
+}
+
+function stripAddedEnc(value: unknown, marks: EncMark) {
+  if (!value || typeof value !== "object" || value instanceof Date) return;
+  if (Array.isArray(value)) {
+    value.forEach((item) => stripAddedEnc(item, marks));
+    return;
+  }
+  const record = value as Record<string, unknown>;
+  if (marks.added) delete record.birthDateEnc;
+  for (const [key, child] of Object.entries(marks.kids)) {
+    if (key in record) stripAddedEnc(record[key], child);
+  }
+}
+
+export function openBirthDatesInResult(result: unknown, marks?: EncMark) {
   walkOpen(result);
+  if (marks) stripAddedEnc(result, marks);
   return result;
 }

@@ -3,11 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { bandNeedsGuardian } from "@/lib/age";
 import { prisma } from "@/lib/db";
 import { copy } from "@/lib/i18n";
 import { keepPtPath, type Locale } from "@/lib/locale-path";
-import { athleteAccess } from "@/lib/minor-privacy";
 import { adultTermsAcceptance, termsBoxChecked, termsCoverEntry } from "@/lib/legal";
 
 export type TermsAcceptState = { error: string | null };
@@ -17,9 +15,9 @@ function formLocale(formData: FormData): Locale {
 }
 
 /**
- * An existing adult whose stored termsVersion is behind TERMS_VERSION
+ * An existing account whose stored termsVersion is behind TERMS_VERSION
  * accepts the current Terms, then can submit a wave.
- * Minors do not accept on the account; the guardian does.
+ * A minor accepts on the account, the same way an adult does.
  */
 export async function acceptCurrentTerms(
   _prev: TermsAcceptState,
@@ -35,34 +33,10 @@ export async function acceptCurrentTerms(
 
   const account = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: {
-      accountStatus: true,
-      signedUpMinor: true,
-      publicOptIn: true,
-      birthDate: true,
-      termsVersion: true,
-      athlete: { select: { birthDate: true } },
-    },
+    select: { termsVersion: true },
   });
   if (!account) {
     return { error: locale === "pt" ? "Entre para aceitar os Termos." : "Sign in to accept the Terms." };
-  }
-  const birthDate = account.athlete?.birthDate ?? account.birthDate;
-  if (birthDate) {
-    const access = athleteAccess({
-      birthDate,
-      accountStatus: account.accountStatus,
-      signedUpMinor: account.signedUpMinor,
-      publicOptIn: account.publicOptIn,
-    });
-    if (access.band != null && bandNeedsGuardian(access.band)) {
-      return {
-        error:
-          locale === "pt"
-            ? "Seu responsável aceita os Termos desta conta."
-            : "Your guardian accepts the Terms for this account.",
-      };
-    }
   }
 
   if (!termsCoverEntry(account.termsVersion)) {

@@ -143,7 +143,7 @@ describe("header counter filter", () => {
             OR: [{ isoYear: { lt: week.isoYear } }, { isoYear: week.isoYear, isoWeek: { lt: week.isoWeek } }],
           },
         ],
-        NOT: { athlete: { user: { guardianConsents: { none: { revokedAt: null } } } } },
+        reviewStatus: "CLEAR",
       },
     });
   });

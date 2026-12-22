@@ -73,14 +73,14 @@ describe("judge media for a minor's wave without an active guardian consent", ()
     fixture.served = 0;
   });
 
-  it("answers 404 and serves nothing on /judge/media/watch, /drawn and /stack, SEALED ballot included", async () => {
+  it("serves the minor's wave on /judge/media/watch, /drawn and /stack, SEALED ballot included", async () => {
     for (const response of [await watch(req, watchParams), await drawn(req, drawnParams), await stack(req, watchParams)]) {
-      expect(response.status).toBe(404);
+      expect(response.status).toBe(200);
     }
-    expect(fixture.served).toBe(0);
+    expect(fixture.served).toBe(3);
   });
 
-  it("the same routes serve an adult's wave, so the 404 above is the consent rule", async () => {
+  it("serves an adult's wave on the same routes", async () => {
     fixture.birthDate = new Date("1990-04-04");
     for (const response of [await watch(req, watchParams), await drawn(req, drawnParams), await stack(req, watchParams)]) {
       expect(response.status).toBe(200);

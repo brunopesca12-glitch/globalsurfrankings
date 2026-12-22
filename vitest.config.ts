@@ -38,6 +38,7 @@ const databaseTests = [
   "tests/my-waves-db.test.ts",
   "tests/login-no-draw-db.test.ts",
   "tests/open-week-queue.test.ts",
+  "tests/encrypted-minor-reads-db.test.ts",
 ];
 
 export default defineConfig({
