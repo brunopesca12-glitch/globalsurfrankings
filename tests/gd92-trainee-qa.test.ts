@@ -87,6 +87,7 @@ describe("GD-92 trainee QA", () => {
       "app/sign-up/page.tsx",
       "app/sign-in/page.tsx",
       "app/how-it-works/page.tsx",
+      "components/HowItWorksGuide.tsx",
       "app/rules/page.tsx",
       "components/pt/audience.tsx",
     ]) {

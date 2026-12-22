@@ -96,7 +96,7 @@ const COPY = {
     ],
     judgingVideo: "How Judging Works",
     colleges: [
-      ["Public", "Everyone on the platform.", "Never paid", false],
+      ["Public", "Every surf fan.", "Never paid", false],
       ["Ranked", "Every athlete who submitted a wave this season.", "Never paid", false],
       ["Chamber", "The current top 20% of each modality's season table.", "Never paid", false],
       ["Professionals", "Surfers ranked by the WSL, national surfing federations, S League or an equivalent.", "3% of the purse", true],
@@ -179,7 +179,7 @@ const COPY = {
     ],
     judgingVideo: "Como funciona o julgamento",
     colleges: [
-      ["Público", "Todo mundo na plataforma.", "Nunca pago", false],
+      ["Público", "Todo fã de surfe.", "Nunca pago", false],
       ["Ranqueados", "Todo atleta que enviou uma onda nesta temporada.", "Nunca pago", false],
       ["Chamber", "Os 20% do topo da tabela de cada modalidade.", "Nunca pago", false],
       ["Profissionais", "Surfistas ranqueados pela WSL, por federações nacionais de surf, pela S League ou por um equivalente.", "3% do fundo", true],

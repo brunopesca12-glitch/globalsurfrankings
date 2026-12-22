@@ -24,7 +24,7 @@ Nenhum assento foi vendido. Esta página descreve o que o assento é, em modo vi
 
 **O selo.** A assinatura da apresentação: *Global Surf Rankings presented by [Founding Presenter]*.
 
-**A visibilidade.** Essa assinatura acompanha a liga nos sete títulos, nas quatro divisões, na coroa de World's Best Surfer, no ranking de segunda-feira e na apresentação do site. Se houver gala de fim de temporada — só se ela puder ser financiada e confirmada — o apresentador também aparece nessa noite.
+**A visibilidade.** Essa assinatura acompanha a liga nas dezessete modalidades, nas seis divisões, no Global Surfer of the Year, no ranking de segunda-feira e na apresentação do site. Se houver gala de fim de temporada — só se ela puder ser financiada e confirmada — o apresentador também aparece nessa noite.
 
 O assento não inclui dados de cadastro nem de atletas. Esses dados não são benefício comercial de nenhum patrocinador. A filmagem da onda continua sendo do atleta e de quem filmou; a liga não cede a imagem do atleta para uso publicitário autônomo.
 

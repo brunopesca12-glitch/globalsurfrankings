@@ -44,8 +44,8 @@ const CLAIM_COPY: Record<College, { yes: string; no: string }> = {
     no: "Submit a wave this season and you join Ranked.",
   },
   PUBLIC: {
-    yes: "Everyone on the platform may judge. Each ballot is scored for accuracy against Monday's verdict.",
-    no: "An account on the platform sits in Public.",
+    yes: "Every surf fan who does not compete may judge. Each ballot is scored for accuracy against Monday's verdict.",
+    no: "A surf fan who does not compete sits in Public.",
   },
 };
 
@@ -96,7 +96,7 @@ export function eligibilityFor(input: EligibilityInput): Eligibility {
     const qualify =
       input.role === "ADMIN"
         ? "The desk does not judge. An invitation to Legends or Professionals is how this account sits."
-        : "Everyone on the platform sits in Public. A wave this season opens Ranked.";
+        : "Every surf fan who does not compete sits in Public. A wave this season opens Ranked.";
     return {
       college: null,
       label: null,

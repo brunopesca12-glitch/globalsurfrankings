@@ -572,7 +572,7 @@ export function PtHowItWorks() {
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92]">A melhor onda vence.</h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-paper/85">
-            Um circuito independente e assíncrono de surfe. Sete títulos, seis divisões, masculinas e femininas, campeões semanais, um
+            Um circuito independente e assíncrono de surfe. Dezessete modalidades, seis divisões, masculinas e femininas, campeões semanais, um
             veredito toda segunda às {clock}. Você filma a onda, inscreve, e ela recebe um lugar. {free}{" "}
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -616,7 +616,7 @@ export function PtHowItWorks() {
       <section className="bg-foam">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="font-serif text-4xl">
-            Sete títulos. Seis divisões, masculinas e femininas.
+            Dezessete modalidades. Seis divisões, masculinas e femininas.
             </h2>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2">
             {THEMES.map((theme) => (

@@ -12,7 +12,7 @@ export const HOW_IT_WORKS_COPY = {
   en: {
     worldTitle: "One world champion",
     world:
-      "Above the ranking of every modality sits the Season World Ranking. It adds up the season points of every modality and crowns the world champion of the season. It is the ranking that opens by default on the home page.",
+      "Above the ranking of every modality sits Global Surfer of the Year. It adds up the season points of every modality. It is the ranking that opens by default on the home page.",
     friendsTitle: "And then, your friends",
     friends:
       "You don't have to beat the world. Start a sub-ranking with your crew — it doesn't matter if you're number 4,317 on the planet; what matters is where you stand among your friends.",
@@ -21,14 +21,14 @@ export const HOW_IT_WORKS_COPY = {
     layers: [
       "Every week is a full contest: it opens Monday and closes the next Monday.",
       "Every modality is a season-long tour.",
-      "And above them all, one Season World Ranking crowns the world champion.",
+      "And above them all, one Global Surfer of the Year ranking.",
       "Prize money follows the same three layers.",
       "Then make it personal: sub-rankings for your crew, your friends, or the locals of your break.",
     ],
     matrixTitle: "The 3, 3, 3",
     matrixNote: "Three parallel lists. Each list stands on its own; the rows are not a match line by line.",
     columns: [
-      { title: "Rankings", items: ["Weekly contest", "Modality season", "Season World Ranking"] },
+      { title: "Rankings", items: ["Weekly contest", "Modality season", "Global Surfer of the Year"] },
       { title: "Sponsorship", items: ["Founding Presenter", "Modality Presenter", "Sub-ranking owner"] },
       {
         title: "Prize",
@@ -45,7 +45,7 @@ export const HOW_IT_WORKS_COPY = {
   pt: {
     worldTitle: "Um campeão mundial",
     world:
-      "Acima do ranking de cada modalidade existe o Ranking Mundial da Temporada. Ele soma os pontos da temporada de todas as modalidades e define o campeão mundial da temporada. É o ranking que abre por padrão na home.",
+      "Acima do ranking de cada modalidade existe o Global Surfer of the Year. Ele soma os pontos da temporada de todas as modalidades. É o ranking que abre por padrão na home.",
     friendsTitle: "E depois, os seus amigos",
     friends:
       "Você não precisa vencer o mundo. Abra um sub-ranking com a sua turma — não importa se você é o número 4.317 do planeta; o que importa é onde você está entre os seus amigos.",
@@ -54,14 +54,14 @@ export const HOW_IT_WORKS_COPY = {
     layers: [
       "Cada semana é um campeonato completo: abre na segunda e fecha na segunda seguinte.",
       "Cada modalidade é um circuito da temporada inteira.",
-      "E acima de todos, um Ranking Mundial da Temporada define o campeão mundial.",
+      "E acima de todos, um Global Surfer of the Year.",
       "A premiação segue as mesmas três camadas.",
       "E aí fica pessoal: sub-rankings da sua turma, dos seus amigos ou dos locais do seu pico.",
     ],
     matrixTitle: "O 3, 3, 3",
     matrixNote: "Três listas paralelas. Cada lista vale por si; as linhas não se correspondem uma a uma.",
     columns: [
-      { title: "Rankings", items: ["Campeonato semanal", "Temporada da modalidade", "Ranking Mundial da Temporada"] },
+      { title: "Rankings", items: ["Campeonato semanal", "Temporada da modalidade", "Global Surfer of the Year"] },
       { title: "Patrocínio", items: ["Apresentador fundador", "Apresentador da modalidade", "Dono de sub-ranking"] },
       {
         title: "Prêmio",

@@ -22,11 +22,13 @@ export function YouTubeEmbed({
   id,
   title,
   testId,
+  caption,
   captionClass = "text-paper/85",
 }: {
   id: string;
   title: string;
   testId: string;
+  caption?: string;
   captionClass?: string;
 }) {
   return (
@@ -42,7 +44,7 @@ export function YouTubeEmbed({
           allowFullScreen
         />
       </div>
-      <figcaption className={`mt-2 text-[13px] ${captionClass}`}>{title}</figcaption>
+      <figcaption className={`mt-2 text-[13px] ${captionClass}`}>{caption ?? title}</figcaption>
     </figure>
   );
 }

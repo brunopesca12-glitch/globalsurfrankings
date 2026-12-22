@@ -78,6 +78,10 @@ describe("seventeen modalities, Spot and Crew package", () => {
     expect(constitution).toContain("22 December 2026");
     expect(constitution).toContain("Seventeen modalities");
     expect(constitution).toContain("Global Surfer of the Year");
+    expect(constitution).toContain("Every surf fan.");
+    expect(constitution).toContain("Nobody judges in two colleges at the same time.");
+    expect(constitution).toContain("Art. 14 amended: the Public college is every surf fan.");
     expect(constitution).not.toMatch(/The Crown/);
+    expect(constitution).not.toContain("Everyone on the platform.");
   });
 });
