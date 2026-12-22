@@ -197,7 +197,7 @@ describe("blocked routes", () => {
     await expect(
       sendGuardianConsentEmail({ userId: "u1", nickname: "Ana", guardianEmail: "g@gsr.surf", band: "13-15" }),
     ).resolves.toBe("outbox");
-    expect(db.emailOutboxCreate).toHaveBeenCalledOnce();
+    expect(db.emailOutboxCreate).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
 
     db.userFindUnique.mockResolvedValue({
@@ -206,7 +206,7 @@ describe("blocked routes", () => {
       accountStatus: "PENDING_GUARDIAN",
       guardian: { email: "g@gsr.surf", signupBand: "13-15" },
     });
-    await expect(resendGuardianLink()).rejects.toThrow("REDIRECT /guardian?held=1");
+    await expect(resendGuardianLink()).rejects.toThrow("NOT_FOUND");
     expect(copy("en").guardianWaitingBody).not.toMatch(/sent|emailed/i);
     expect(copy("en").guardianWaitingHeld).toBe("The link was not emailed.");
     expect(copy("pt").guardianWaitingBody).not.toMatch(/Enviamos/);

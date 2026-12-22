@@ -33,6 +33,7 @@ const databaseTests = [
   "tests/public-log-rehearsal-db.test.ts",
   "tests/subranking-removal-db.test.ts",
   "tests/receipt-encrypted-minor-db.test.ts",
+  "tests/guardian-flow-closed.test.ts",
   "tests/minor-judge-opening-db.test.ts",
 ];
 

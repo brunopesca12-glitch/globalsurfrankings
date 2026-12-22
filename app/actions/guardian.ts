@@ -1,88 +1,15 @@
 "use server";
 
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { guardiansOpen, readMinimumAge } from "@/lib/min-age";
-import { auth } from "@/lib/auth";
-import { publicOrigin } from "@/lib/auth-redirect";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { eraseAccount } from "@/lib/erasure";
 import {
-  consentStatements,
-  guardianManageNotice,
-  licenseTextFor,
-  renewalConsentFields,
-  type ConsentLocale,
   assessStoredGuardianToken,
-  guardianLicenseCoversEntry,
-  validateGuardianConsentSubmission,
-  consentPurgeAfter,
-  guardianConsentFields,
-  guardianConsentLetter,
+  guardianManageNotice,
   guardianSecret,
   hashGuardianToken,
-  requestClientIp,
-  subjectEmailHash,
   verifyGuardianToken,
   type GuardianPurpose,
 } from "@/lib/guardian";
-import { TERMS_VERSION, termsBoxChecked } from "@/lib/legal";
-import { guardianPageLocale } from "@/lib/locale";
-import { keepPtPath } from "@/lib/locale-path";
-import { sendPlainEmail } from "@/lib/mailer";
-import { emailDeliveryPlan } from "@/lib/outbox";
-import { issueGuardianLinks } from "@/lib/guardian-links";
-
-async function siteOrigin(): Promise<string> {
-  const headerList = await headers();
-  return publicOrigin({
-    forwardedHost: headerList.get("x-forwarded-host"),
-    forwardedProto: headerList.get("x-forwarded-proto"),
-    host: headerList.get("host"),
-    fallbackOrigin: process.env.AUTH_URL || "https://gsr.surf",
-  });
-}
-
-function requireGuardianFlow() {
-  if (!guardiansOpen(readMinimumAge())) notFound();
-}
-
-/** One email, two single-use links. A missed send is kept in the outbox. */
-export async function sendGuardianConsentEmail(input: {
-  userId: string;
-  nickname: string;
-  guardianEmail: string;
-  band: "under-13" | "13-15" | "16-17";
-}): Promise<"sent" | "outbox"> {
-  if (!guardiansOpen(readMinimumAge())) return "outbox";
-  const origin = await siteOrigin();
-  const links = await issueGuardianLinks(input.userId, origin);
-  const letter = guardianConsentLetter({
-    nickname: input.nickname,
-    band: input.band,
-    termsVersion: TERMS_VERSION,
-    ...links,
-  });
-  const mailed = await sendPlainEmail({
-    apiKey: process.env.RESEND_API_KEY,
-    to: input.guardianEmail,
-    subject: letter.subject,
-    text: letter.text,
-  });
-  const plan = emailDeliveryPlan(mailed.sent ? { sent: true } : { sent: false, reason: mailed.reason });
-  if (plan === "outbox") {
-    await prisma.emailOutbox.create({
-      data: {
-        toEmail: input.guardianEmail,
-        subject: letter.subject,
-        body: letter.text.replace(/token=[^\s]+/g, "token=redacted"),
-        kind: "guardian-consent",
-        lastError: mailed.sent ? "" : mailed.reason,
-      },
-    });
-  }
-  return plan;
-}
 
 async function consumeGuardianToken(token: string, purpose: GuardianPurpose) {
   const verdict = verifyGuardianToken(token, guardianSecret());
@@ -91,132 +18,6 @@ async function consumeGuardianToken(token: string, purpose: GuardianPurpose) {
   const status = assessStoredGuardianToken(row, verdict.payload, new Date());
   if (status !== "ok" || !row) return null;
   return { row, payload: verdict.payload };
-}
-
-export async function acceptGuardianConsent(formData: FormData) {
-  requireGuardianFlow();
-  const locale = await guardianPageLocale();
-  const go = (path: string) => keepPtPath(path, locale);
-  const token = String(formData.get("token") ?? "");
-  const back = go(`/guardian/accept?token=${encodeURIComponent(token)}`);
-  const headerList = await headers();
-  const posted = validateGuardianConsentSubmission({
-    pathname: headerList.get("x-gsr-pathname") || headerList.get("next-url") || headerList.get("referer") || "",
-    locale: String(formData.get("consentLocale") ?? ""),
-    version: String(formData.get("consentVersion") ?? ""),
-    text: String(formData.get("consentText") ?? ""),
-    hash: String(formData.get("consentHash") ?? ""),
-  });
-  if (!posted.ok) redirect(`${back}&error=consent-text`);
-  if (!termsBoxChecked(formData.get("terms"))) redirect(`${back}&error=terms`);
-  const guardianName = String(formData.get("guardianName") ?? "").trim();
-  const relationship = String(formData.get("relationship") ?? "");
-  const statements = ["account", "judges", "license", "closed", "record"] as const;
-  if (guardianName.length < 2 || (relationship !== "parent" && relationship !== "guardian")) {
-    redirect(`${back}&error=guardian`);
-  }
-  if (formData.get("adult") !== "on" || statements.some((key) => formData.get(key) !== "on")) {
-    redirect(`${back}&error=consent`);
-  }
-  const consumed = await consumeGuardianToken(token, "ACCEPT");
-  if (!consumed) redirect(`${back}&error=invalid`);
-
-  const user = await prisma.user.findUnique({
-    where: { id: consumed.row.userId },
-    include: { guardian: true },
-  });
-  if (!user?.guardian || user.accountStatus !== "PENDING_GUARDIAN") redirect(`${back}&error=invalid`);
-  const guardianId = user.guardian.id;
-
-  if (posted.locale !== locale) redirect(`${back}&error=consent-text`);
-  const ipAddress = requestClientIp(headerList.get("x-forwarded-for"));
-  const userAgent = (headerList.get("user-agent") ?? "unknown").slice(0, 300);
-  const acceptedAt = new Date();
-  const shown = consentStatements(posted.locale);
-  const choices = statements.map((key) => shown[key]).join("\n");
-  const acceptance = guardianConsentFields({
-    guardianEmail: user.guardian.email,
-    guardianName,
-    relationship,
-    termsVersion: TERMS_VERSION,
-    acceptedAt,
-    ipAddress,
-    userAgent,
-  });
-  const proof = {
-    userId: user.id,
-    guardianId: user.guardian.id,
-    ...acceptance,
-    subjectEmailHash: subjectEmailHash(user.email),
-    signupBand: user.guardian.signupBand,
-    consentTextHash: posted.hash,
-    choices,
-    licenseText: licenseTextFor(posted.locale),
-    consentLocale: posted.locale,
-    shownText: posted.text,
-    purgeAfter: consentPurgeAfter(acceptedAt),
-  };
-
-  try {
-    await prisma.$transaction(async (tx) => {
-      const updated = await tx.guardianToken.updateMany({
-        where: { id: consumed.row.id, usedAt: null, expiresAt: { gt: new Date() } },
-        data: { usedAt: new Date() },
-      });
-      if (updated.count !== 1) throw new Error("USED");
-      await tx.guardianConsent.create({ data: proof });
-      await tx.guardian.update({
-        where: { id: guardianId },
-        data: { legalName: guardianName, relationship },
-      });
-      await tx.user.update({ where: { id: user.id }, data: { accountStatus: "ACTIVE", signedUpMinor: true } });
-    });
-  } catch {
-    redirect(`${back}&error=invalid`);
-  }
-  redirect(go("/guardian/accept?done=1"));
-}
-
-export async function deleteMinorByGuardian(formData: FormData) {
-  requireGuardianFlow();
-  const locale = await guardianPageLocale();
-  const go = (path: string) => keepPtPath(path, locale);
-  const token = String(formData.get("token") ?? "");
-  const back = go(`/guardian/delete?token=${encodeURIComponent(token)}`);
-  if (formData.get("confirm") !== "yes") redirect(`${back}&error=confirm`);
-  const consumed = await consumeGuardianToken(token, "DELETE");
-  if (!consumed) redirect(`${back}&error=invalid`);
-  const user = await prisma.user.findUnique({ where: { id: consumed.row.userId }, select: { id: true } });
-  if (!user) redirect(`${back}&error=invalid`);
-
-  const updated = await prisma.guardianToken.updateMany({
-    where: { id: consumed.row.id, usedAt: null, expiresAt: { gt: new Date() } },
-    data: { usedAt: new Date() },
-  });
-  if (updated.count !== 1) redirect(`${back}&error=invalid`);
-  await eraseAccount(user.id);
-  redirect(go("/guardian/delete?done=1"));
-}
-
-export async function resendGuardianLink(): Promise<void> {
-  requireGuardianFlow();
-  const locale = await guardianPageLocale();
-  const go = (path: string) => keepPtPath(path, locale);
-  const session = await auth();
-  if (!session?.user) redirect(go("/sign-in?callbackUrl=/guardian"));
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true, name: true, accountStatus: true, guardian: { select: { email: true, signupBand: true } } },
-  });
-  if (!user || user.accountStatus !== "PENDING_GUARDIAN" || !user.guardian) redirect(go("/guardian"));
-  const band = user.guardian.signupBand === "13-15" ? "13-15" : "16-17";
-  const delivery = await sendGuardianConsentEmail({
-    userId: user.id,
-    nickname: user.name,
-    guardianEmail: user.guardian.email,
-    band,
-  });
-  redirect(go(delivery === "sent" ? "/guardian?sent=1" : "/guardian?held=1"));
 }
 
 async function manageUser(token: string) {
@@ -228,15 +29,10 @@ async function manageUser(token: string) {
   });
 }
 
-/** Used and expired accept links are closed before the form is shown. */
+/** Guardian waiting is closed. These reads stay only so old callers do not reopen the flow. */
 export async function guardianAcceptLinkOpen(token: string): Promise<boolean> {
-  const consumed = await consumeGuardianToken(token, "ACCEPT");
-  if (!consumed) return false;
-  const user = await prisma.user.findUnique({
-    where: { id: consumed.row.userId },
-    select: { accountStatus: true, guardian: { select: { id: true } } },
-  });
-  return Boolean(user?.guardian && user.accountStatus === "PENDING_GUARDIAN");
+  void token;
+  return false;
 }
 
 export async function guardianManageLicense(token: string): Promise<"current" | "renew" | "revoked" | "invalid"> {
@@ -250,59 +46,41 @@ export async function guardianManageLicense(token: string): Promise<"current" | 
   return guardianManageNotice(latest);
 }
 
+export async function sendGuardianConsentEmail(input: {
+  userId: string;
+  nickname: string;
+  guardianEmail: string;
+  band: "under-13" | "13-15" | "16-17";
+}): Promise<"sent" | "outbox"> {
+  void input;
+  return "outbox";
+}
+
+export async function acceptGuardianConsent(formData: FormData) {
+  void formData;
+  notFound();
+}
+
+export async function deleteMinorByGuardian(formData: FormData) {
+  void formData;
+  notFound();
+}
+
+export async function resendGuardianLink(): Promise<void> {
+  notFound();
+}
+
 export async function renewGuardianVideoLicense(formData: FormData) {
-  requireGuardianFlow();
-  const locale: ConsentLocale = await guardianPageLocale();
-  const go = (path: string) => keepPtPath(path, locale);
-  const token = String(formData.get("token") ?? "");
-  const back = go(`/guardian/manage?token=${encodeURIComponent(token)}`);
-  const headerList = await headers();
-  const posted = validateGuardianConsentSubmission({
-    pathname: headerList.get("x-gsr-pathname") || headerList.get("next-url") || headerList.get("referer") || "",
-    locale: String(formData.get("consentLocale") ?? ""),
-    version: String(formData.get("consentVersion") ?? ""),
-    text: String(formData.get("consentText") ?? ""),
-    hash: String(formData.get("consentHash") ?? ""),
-  });
-  if (!posted.ok || posted.locale !== locale) redirect(`${back}&error=consent-text`);
-  if (formData.get("license") !== "on") redirect(`${back}&error=license`);
-  const user = await manageUser(token);
-  if (!user) redirect(`${back}&error=invalid`);
-  const previous = await prisma.guardianConsent.findFirst({
-    where: { userId: user.id, revokedAt: null },
-    orderBy: { acceptedAt: "desc" },
-  });
-  if (!previous) redirect(`${back}&error=invalid`);
-  if (guardianLicenseCoversEntry(previous.licenseVersion)) redirect(`${back}&done=licensed`);
-  const renewed = renewalConsentFields(locale);
-  await prisma.guardianConsent.create({
-    data: {
-      userId: user.id,
-      guardianId: previous.guardianId,
-      guardianEmail: previous.guardianEmail,
-      termsVersion: previous.termsVersion,
-      acceptedAt: new Date(),
-      ipAddress: requestClientIp(headerList.get("x-forwarded-for")),
-      userAgent: (headerList.get("user-agent") ?? "unknown").slice(0, 300),
-      subjectEmailHash: previous.subjectEmailHash,
-      signupBand: previous.signupBand,
-      guardianName: previous.guardianName,
-      relationship: previous.relationship,
-      ...renewed,
-      purgeAfter: consentPurgeAfter(new Date()),
-    },
-  });
-  redirect(`${back}&done=licensed`);
+  void formData;
+  notFound();
 }
 
 export async function revokeGuardianConsent(formData: FormData) {
-  // Guardian waiting is closed. An old manage link cannot revoke acceptance, delete waves, or hold the account.
   void formData;
   notFound();
 }
 
 export async function deleteByGuardianManage(formData: FormData) {
-  // Guardian waiting is over. An old manage link cannot delete the account.
   void formData;
   notFound();
 }

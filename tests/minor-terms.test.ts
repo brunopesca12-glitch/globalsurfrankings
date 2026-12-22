@@ -54,7 +54,8 @@ describe("minor acknowledgement and guardian acceptance", () => {
     expect(first).not.toContain("termsStamp(");
     expect(readFileSync("app/actions/auth.ts", "utf8")).toContain("There is no platform password.");
     const guardian = readFileSync("app/actions/guardian.ts", "utf8");
-    expect(guardian).toContain("guardianConsentFields(");
+    expect(guardian).toContain("notFound()");
+    expect(guardian).not.toContain("guardianConsent.create");
     expect(guardian).not.toContain("termsAcceptedAt:");
   });
 
@@ -113,7 +114,7 @@ describe("minor acknowledgement and guardian acceptance", () => {
     const source = readFileSync("app/actions/entry.ts", "utf8");
     expect(source).toContain("entryFactStamp(minorEntrant, now)");
     expect(source).not.toContain("surferLicenseAt: now");
-    expect(readFileSync("app/actions/guardian.ts", "utf8")).toContain('"license"');
+    expect(readFileSync("app/actions/guardian.ts", "utf8")).toContain("notFound()");
     expect(copy("en").minorSurferFact).toBe(MINOR_SURFER_FACT_EN);
     expect(copy("en").minorFilmerFact).toBe(MINOR_FILMER_FACT_EN);
     expect(copy("pt").minorSurferFact).toBe(MINOR_SURFER_FACT_PT);

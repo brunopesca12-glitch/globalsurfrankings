@@ -171,31 +171,19 @@ describe("guardian consent locale follows the link, not the cookie", () => {
 
   it("renders and stores from the same bundle", () => {
     const page = readFileSync("app/guardian/accept/page.tsx", "utf8");
-    expect(page).toContain("guardianPageLocale()");
-    expect(page).toContain("guardianConsentBundle(locale)");
-    expect(page).toContain('name="consentText"');
-    expect(page).not.toContain("getLocale()");
+    expect(page).toContain("notFound()");
+    expect(page).not.toContain('name="consentText"');
     const action = readFileSync("app/actions/guardian.ts", "utf8");
-    expect(action).toContain("validateGuardianConsentSubmission");
-    expect(action).toContain("shownText: posted.text");
-    expect(action).toContain("consentLocale: posted.locale");
-    expect(action).not.toContain("error=text-updated");
-    expect(action).toContain("error=consent-text");
-    expect(page).not.toContain("text-updated");
-    expect(page).toContain('query.error === "consent-text"');
-    expect(page).toContain("guardianConsentTextError");
+    expect(action).toContain("export async function acceptGuardianConsent");
+    expect(action).toContain("notFound()");
+    expect(action).not.toContain("guardianConsent.create");
     expect(copy("en").guardianConsentTextError).toBe("The text changed. Reload the page and accept again.");
     expect(copy("pt").guardianConsentTextError).toBe("O texto mudou; recarregue a página e aceite de novo.");
     expect(copy("en").guardianFillError).toBe("Fill your name, your relationship, and every statement.");
     expect(copy("pt").guardianFillError).toBe("Preencha seu nome, o vínculo e todas as declarações.");
     const manage = readFileSync("app/guardian/manage/page.tsx", "utf8");
-    expect(manage).toContain("guardianConsentBundle(locale)");
-    expect(manage).toContain('query.error === "consent-text"');
-    expect(manage).toContain("guardianConsentTextError");
-    expect(manage).not.toContain("text-updated");
-    expect(manage).toContain("guardianManageInvalid");
-    expect(manage).toContain("consentStatements(locale).judges");
-    expect(manage.indexOf("licenseTextFor(locale)")).toBeGreaterThan(manage.indexOf("consentStatements(locale).judges"));
+    expect(manage).toContain("notFound()");
+    expect(manage).not.toContain("guardianConsentBundle(locale)");
     expect(readFileSync("app/actions/auth.ts", "utf8")).not.toContain("validateGuardianConsentSubmission");
     expect(consentStatements("en").judges).toContain("including Big Wave Paddle-In.");
     expect(consentStatements("pt").judges).toContain("inclusive da Maior Onda Remada.");

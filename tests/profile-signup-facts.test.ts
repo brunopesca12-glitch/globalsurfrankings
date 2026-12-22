@@ -91,7 +91,8 @@ describe("profile asks only for what signup did not already store", () => {
       guardian.indexOf("export async function deleteMinorByGuardian"),
       guardian.indexOf("export async function resendGuardianLink"),
     );
-    expect(refuse).toContain("await eraseAccount(user.id)");
+    expect(refuse).toContain("notFound()");
+    expect(refuse).not.toContain("eraseAccount");
     const cron = readFileSync("app/api/cron/compliance/route.ts", "utf8");
     expect(cron).toContain("Pending guardian accounts are no longer deleted");
     expect(cron).not.toContain("await eraseAccount(user.id)");
