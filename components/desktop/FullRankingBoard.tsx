@@ -13,13 +13,13 @@ import {
 } from "@/lib/full-ranking";
 import { formatPoints } from "@/lib/format";
 import type { Locale } from "@/lib/locale-path";
-import { modalityButtonLabel, NOMENCLATURE } from "@/lib/nomenclature";
+import { modalityButtonLabel } from "@/lib/nomenclature";
 import { rankingCopy, rankingPagePath } from "@/lib/ranking-slug";
 import { rankingDivisions } from "@/lib/ranking-divisions";
 import { fieldPlaceLabel, weekLabel, wavePagePath } from "@/lib/published-waves";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
-const tabOff = "border-[#d9dde0] bg-white text-[#0b0d0e]";
+const tabOff = "border-[#e3e6e8] bg-[#f3f5f6] text-[#0b0d0e]";
 
 function points(value: number): string {
   return value > 0 ? formatPoints(value) : "–";
@@ -35,16 +35,20 @@ export function FullRankingBoard({
   country,
   countries,
   viewerAthleteId,
+  oneLiner,
+  weightLabel,
 }: {
   locale: Locale;
   slug: string;
   title: string;
-  family: "crown" | "title" | "sub";
+  family: "global" | "title" | "sub";
   rows: FullRankingRow[];
   division: string;
   country: string;
   countries: string[];
   viewerAthleteId: string | null;
+  oneLiner?: string;
+  weightLabel?: string;
 }) {
   const copy = rankingCopy(locale);
   const divisions = rankingDivisions(locale);
@@ -86,6 +90,12 @@ export function FullRankingBoard({
       <h1 data-testid="full-ranking-title" className="mt-3 font-serif text-[40px] leading-none md:text-[64px]">
         {title}
       </h1>
+      {oneLiner ? (
+        <p className="mt-3 max-w-3xl text-[16px] text-[#59636a]" data-testid="ranking-modality-oneliner">
+          {oneLiner}
+          {weightLabel ? <span className="font-semibold text-[#0b0d0e]"> Weight in Global Surfer of the Year: {weightLabel}.</span> : null}
+        </p>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <label className="sr-only" htmlFor="full-ranking-search">
@@ -155,18 +165,11 @@ export function FullRankingBoard({
       </div>
 
       <div ref={tableRef} className="mt-6 overflow-x-auto">
-        <table data-testid="full-ranking-table" className={`w-full border-collapse text-left ${family === "crown" ? "min-w-[960px]" : "min-w-[520px]"}`}>
+        <table data-testid="full-ranking-table" className={`w-full border-collapse text-left ${family === "global" ? "min-w-[520px]" : "min-w-[520px]"}`}>
           <thead>
             <tr className="h-[52px] border-b border-[#d9dde0] text-[13px] uppercase tracking-[0.12em] text-[#59636a]">
               <th className="w-16 pr-3 font-medium">{copy.place}</th>
               <th className="pr-4 font-medium">{copy.athlete}</th>
-              {family === "crown"
-                ? NOMENCLATURE.map((item) => (
-                    <th key={item.slug} className="px-2 text-right font-medium">
-                      {modalityButtonLabel(item.slug)}
-                    </th>
-                  ))
-                : null}
               <th className="w-28 pl-3 text-right font-medium">{copy.total}</th>
               <th className="pl-3 font-medium">{copy.watchWave}</th>
             </tr>
@@ -174,7 +177,7 @@ export function FullRankingBoard({
           <tbody>
             {visible.length === 0 ? (
               <tr className="h-[52px]">
-                <td colSpan={family === "crown" ? NOMENCLATURE.length + 4 : 4} className="text-[18px] text-[#59636a]">
+                <td colSpan={4} className="text-[18px] text-[#59636a]">
                   {rows.length === 0 ? copy.empty : copy.noMatch}
                 </td>
               </tr>
@@ -194,18 +197,19 @@ export function FullRankingBoard({
                     <td className="pr-4 text-[19px]">
                       <BoardName name={row.name} slug={row.slug} publicProfile={row.publicProfile} locale={locale} />
                     </td>
-                    {family === "crown"
-                      ? (row.cells ?? []).map((cell) => (
-                          <td
-                            key={cell.slug}
-                            data-strongest={cell.strongest ? "true" : "false"}
-                            className={`px-2 text-right text-[16px] ${cell.strongest ? "bg-[#c8ff3d] font-semibold text-[#0b0d0e]" : ""}`}
-                          >
-                            {points(cell.points)}
-                          </td>
-                        ))
-                      : null}
-                    <td className="pl-3 text-right text-[22px]">{points(row.points)}</td>
+                    <td
+                      className="pl-3 text-right text-[22px]"
+                      title={
+                        family === "global" && row.cells
+                          ? row.cells
+                              .filter((cell) => cell.points > 0)
+                              .map((cell) => `${modalityButtonLabel(cell.slug)} ${cell.points} ×${"weight" in cell ? cell.weight : 1} = ${"weighted" in cell ? cell.weighted : cell.points}`)
+                              .join(" · ")
+                          : undefined
+                      }
+                    >
+                      {points(row.points)}
+                    </td>
                     <td className="pl-3 text-[14px]">
                       {row.bestWave ? (
                         <span data-testid={`ranking-watch-${row.slug}`}>

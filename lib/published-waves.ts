@@ -1,4 +1,4 @@
-import { SEASON_SLUGS } from "@/lib/catalogue";
+import { SEASON_SLUGS, THEMES } from "@/lib/catalogue";
 import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { prisma } from "@/lib/db";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
@@ -13,16 +13,12 @@ import { appNow } from "@/lib/qa-clock";
 import type { Locale } from "@/lib/locale-path";
 import { keepPtPath } from "@/lib/locale-path";
 
-/** Proposal D column titles. Pool is named Pool Ride on the weekly strip. */
-export const THIS_WEEK_MODALITIES: readonly { slug: string; label: string; labelPt: string }[] = [
-  { slug: "best-tube", label: "Tube", labelPt: "Tube" },
-  { slug: "best-aerial", label: "Aerial", labelPt: "Aerial" },
-  { slug: "biggest-paddle-in", label: "Paddle-In", labelPt: "Paddle-In" },
-  { slug: "best-small-wave", label: "Small Wave", labelPt: "Small Wave" },
-  { slug: "frontside", label: "Frontside", labelPt: "Frontside" },
-  { slug: "backside", label: "Backside", labelPt: "Backside" },
-  { slug: "wave-pool", label: "Pool Ride", labelPt: "Pool Ride" },
-];
+/** This week strip: one column per Season One modality, in catalogue order. */
+export const THIS_WEEK_MODALITIES: readonly { slug: string; label: string; labelPt: string }[] = THEMES.map((theme) => ({
+  slug: theme.slug,
+  label: theme.name,
+  labelPt: theme.namePt,
+}));
 
 export type PublishedWave = {
   entryId: string;

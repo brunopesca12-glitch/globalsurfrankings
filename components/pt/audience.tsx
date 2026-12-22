@@ -31,7 +31,7 @@ const week = "as inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada 
 const clock = "12:00 (UTC)";
 const free = "A inscrição é gratuita.";
 const modality =
-  "Uma modalidade é cada campeonato julgado à parte, com o próprio quadro e os próprios pontos. As sete modalidades são Melhor Tubo, Melhor Aéreo, Maior Onda Remada, Melhor Performance em Onda Pequena, Linhas de Frontside, Linhas de Backside e Pool Ride.";
+  "Uma modalidade é cada campeonato julgado à parte, com o próprio ranking e os próprios pontos. As dezessete modalidades são Tube, Tube of Consequence, Step-Off Tube, Frontside Lines, Big Frontside Lines, Backside Lines, Big Backside Lines, Beach Break, Overhead Beach Break, Small Beach Break, Aerial, Big Wave Paddle-In, Big Wave Tow-In, Pool Tube, Pool Frontside Lines, Pool Backside Lines e Pool Aerial.";
 const camera = "Exigimos o arquivo original da câmera, cortado só no início e no fim da onda, sem nenhuma edição dentro da onda.";
 
 function Nav() {
@@ -96,7 +96,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
             não julga a própria onda.
           </li>
           <li>
-            <span className="font-medium text-ink">Toda segunda às {clock}, o quadro é publicado.</span> Esse é o
+            <span className="font-medium text-ink">Toda segunda às {clock}, o ranking é publicado.</span> Esse é o
             veredito da semana, em cada modalidade e em cada divisão.
           </li>
           <li>
@@ -107,7 +107,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
         </ol>
       </section>
       <p className="mt-12 border border-line bg-foam px-4 py-4 text-lg leading-relaxed">
-        A semana corre {week}. Os quadros saem toda segunda às {clock}.
+        A semana corre {week}. Os rankings saem toda segunda às {clock}.
       </p>
       <section className="mt-12">
         <h2 className="font-serif text-3xl">
@@ -122,7 +122,7 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
               <Link href={`/board/${theme.slug}`} className="text-ocean hover:underline">
                 {theme.namePt}
               </Link>
-              {theme.slug === "biggest-paddle-in" ? (
+              {theme.slug === "big-wave-paddle-in" ? (
                 <span>
                   : a maior onda remada, só por remada, sem reboque, em todas as suas divisões, só para surfistas de 18 anos
                   ou mais.
@@ -175,7 +175,7 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
             graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil é protegido e
             privado por padrão. Menores de 13 não abrem conta na Season One. Maior Onda Remada é aberta só para
             surfistas de 18 anos ou mais. Cada juiz coloca uma onda nova na própria lista. Envie sua melhor onda a cada semana, uma por
-            modalidade. {modality} A semana corre e {week}. Os quadros saem toda segunda às {clock}.
+            modalidade. {modality} A semana corre e {week}. Os rankings saem toda segunda às {clock}.
           </p>
           <p>
             A Season One vai de {seasonRange}. É a primeira temporada da liga: mundial, gratuita.
@@ -202,7 +202,7 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
           </p>
           <p>
             <span className="font-medium text-ink">A visibilidade.</span> Essa assinatura acompanha a liga nas sete
-            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas divisões</Link>, na coroa de World&apos;s Best Surfer, no quadro de segunda e na
+            modalidades, <Link href="/pt/rules" className="text-ocean hover:underline">nas divisões</Link>, na coroa de World&apos;s Best Surfer, no ranking de segunda e na
             apresentação do site.
             </p>
           <p>
@@ -216,7 +216,7 @@ export function PtSponsors({ samples = [] }: { samples?: SponsorSample[] }) {
         <h2 className="font-serif text-3xl">O público</h2>
         <div className="mt-3 space-y-3 leading-relaxed text-ink/80">
           <p>
-            O público da GSR são as pessoas que surfam, as pessoas que julgam e as pessoas que acompanham o quadro de
+            O público da GSR são as pessoas que surfam, as pessoas que julgam e as pessoas que acompanham o ranking de
             segunda. A Season One é a primeira temporada: ainda não há números de inscritos, visitas ou alcance para
             publicar, e esta página não mostra nenhum.
           </p>
@@ -278,7 +278,7 @@ export function PtJudges() {
           <li>Julgue de forma independente. O lugar da onda vem do que está no filme, não de quem surfa.</li>
           <li>O veredito é publicado na segunda às {clock}.</li>
           <li>
-            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. O sistema não confere vínculos de família ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.
+            Declare os vínculos que você conhece. Escreva para privacy@gsr.surf com o assunto &apos;Ties&apos;. O sistema não confere vínculos de parentesco ou de patrocínio por você, então declare-os antes de julgar. Você julga o que lhe é apresentado e não se recusa.
           </li>
         </ul>
       </section>
@@ -288,7 +288,7 @@ export function PtJudges() {
           <p>
             Um juiz é independente. A nota do juiz vem de quão perto a lista dele fica do resultado de segunda e das ondas de resposta conhecida que ele coloca na lista — nunca do sentido de uma só colocação.
           </p>
-          <p>O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Julgar a onda de alguém com quem você tem esse vínculo, sem declarar, significa banimento. Você julga o que lhe é apresentado e não se recusa.</p>
+          <p>O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de parentesco ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Julgar a onda de alguém com quem você tem esse vínculo, sem declarar, significa banimento. Você julga o que lhe é apresentado e não se recusa.</p>
         </div>
       </section>
       <Nav />
@@ -364,15 +364,15 @@ export function PtSurfers() {
           De 13 a 17, você informa o e-mail de um pai, mãe ou responsável, diferente do seu. Enviamos um link para o
           responsável aceitar os termos por você e um link para apagar a conta. O link de aceite expira em {acceptDays}{" "}
           dias e funciona uma vez. Até o aceite, você pode entrar e ver uma página de espera. Não pode inscrever uma
-          onda, não tem perfil público e não está em um quadro. A caixa que você marca no cadastro é um reconhecimento,
+          onda, não tem perfil público e não está em um ranking. A caixa que você marca no cadastro é um reconhecimento,
           não o seu aceite dos termos.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Depois do aceite, e enquanto tiver menos de 18 anos, as ondas podem ser julgadas. O nome no quadro é o
+          Depois do aceite, e enquanto tiver menos de 18 anos, as ondas podem ser julgadas. O nome no ranking é o
           apelido, nunca um nome civil. Não há vídeo público nem imagem pública por padrão, nem perfil público. Você
           não pode seguir nem ser seguido. No 18º aniversário o perfil e os vídeos ficam privados até você optar. O
           responsável pode revogar o aceite ou apagar a conta pelo link no e-mail. Toda onda enviada passa por uma
-          checagem técnica automática dos quadros do arquivo, inclusive ondas de surfistas com menos de 18 anos.
+          checagem técnica automática dos rankings do arquivo, inclusive ondas de surfistas com menos de 18 anos.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           Julgar faz parte de participar. Uma conta de 13 a 17 anos que envia uma onda também julga: cada 3 julgamentos selados valem 1 envio, acumulados ao longo da temporada, e uma onda enviada sem crédito fica retida e não entra no veredito semanal. Os julgamentos usam
@@ -390,7 +390,7 @@ export function PtSurfers() {
       <section className="mt-10">
         <h3 className="font-serif text-2xl">Nome e identidade</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
-          O apelido é o nome nos quadros. Um pseudônimo é permitido. Não pedimos nome civil. Não pedimos documento de
+          O apelido é o nome nos rankings. Um pseudônimo é permitido. Não pedimos nome civil. Não pedimos documento de
           identidade para criar a conta ou para inscrever uma onda. Não há checagem de identidade para entrar. Se houver prêmio, a identidade é verificada só então, nos termos do Art. 31.
         </p>
       </section>
@@ -427,7 +427,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Sete modalidades, cada uma com seis
+          {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Dezessete modalidades, cada uma com seis
           divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.{" "}
           {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
@@ -444,9 +444,9 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Ondas originais</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           {camera} A onda tem que estar filmada do início ao fim. Um clipe que mostra só um trecho da onda não pode ser aprovado. Uma onda por
-          semana em cada modalidade, inclusive Pool Ride. O mesmo arquivo não pode entrar em duas modalidades. Um
+          semana em cada modalidade, inclusive as de piscina. O mesmo arquivo não pode entrar em duas modalidades. Um
           arquivo que coincida com um envio anterior é recusado, inclusive uma cópia salva de novo, cortada ou
-          recortada. Reeditar uma onda que já foi inscrita — recortando, cortando ou alterando de qualquer forma — e enviá-la de novo para passar pela detecção de ondas repetidas não é permitido. Se isso for detectado, pela verificação automática ou por revisão manual, a onda e os seus pontos são anulados e a conta é banida por um ano. Cada modalidade tem uma forma: um envio de Pool Ride fica em Pool Ride, uma onda de oceano não;
+          recortada. Reeditar uma onda que já foi inscrita — recortando, cortando ou alterando de qualquer forma — e enviá-la de novo para passar pela detecção de ondas repetidas não é permitido. Se isso for detectado, pela verificação automática ou por revisão manual, a onda e os seus pontos são anulados e a conta é banida por um ano. Cada modalidade tem uma forma: um envio de piscina fica em uma modalidade de piscina, uma onda de oceano não;
           uma linha de frontside fica em Linhas de Frontside; uma linha de backside fica em Linhas de Backside; um
           aéreo precisa de um aéreo; um tubo precisa de um tubo; Maior Onda Remada é só por remada, sem reboque, e é
           julgada pela maior onda remada por surfistas de 18 anos ou mais; uma performance de onda pequena permanece
@@ -459,7 +459,7 @@ export function PtRules() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Lugar, depois pontos</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC). Depois disso, ela fica definitiva. {JUDGING_RULE_PT} O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
+          Uma onda não recebe uma nota. Cada juiz coloca uma onda nova na própria lista. O veredito é publicado na segunda às {clock}. Uma colocação pode ser alterada até domingo às 23:59 (UTC). Depois disso, ela fica definitiva. {JUDGING_RULE_PT} O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de parentesco ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não mostra o surfista.
         </p>
       </section>
       <section className="mt-12">
@@ -604,7 +604,7 @@ export function PtHowItWorks() {
       <section className="mx-auto max-w-6xl px-5 py-16">
         <h2 className="font-serif text-4xl">Uma modalidade é o próprio torneio.</h2>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Na GSR, uma modalidade é um torneio: uma dimensão do surfe, com o próprio quadro e os próprios pontos, aberta
+          Na GSR, uma modalidade é um torneio: uma dimensão do surfe, com o próprio ranking e os próprios pontos, aberta
           toda semana de {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Uma onda por semana em
           cada modalidade. Envie sua melhor onda a cada semana, uma por modalidade. Os dez melhores pontos semanais
           nessa modalidade decidem a temporada. A onda pode ter sido surfada em qualquer lugar. {modality} Cada juiz coloca uma onda nova na própria lista.

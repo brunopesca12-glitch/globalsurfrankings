@@ -14,7 +14,7 @@ Na GSR, uma onda não recebe nota: recebe um lugar. O juiz compara ondas da mesm
 
 O julgamento é cego: a tela não mostra o nome do surfista. O juiz nunca julga a própria onda, nem a de alguém com quem tenha vínculo. Art. 16 O voto é aberto e sujeito à prestação de contas. ◆ Durante a semana, as cédulas ficam seladas: o log público mostra apenas que uma cédula foi registrada, nunca o seu conteúdo, e o juiz pode reordenar a sua lista até o encerramento do julgamento. Quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público sob o nome desse juiz, para que qualquer pessoa possa auditar quem colocou cada onda em cada posição e recalcular o ranking. A plataforma não promove cédulas individuais nas suas páginas; elas ficam abertas a quem auditar o log.
 
-As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Os quadros saem toda segunda-feira às 12:00 (UTC), a partir dessas comparações.
+As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Os rankings saem toda segunda-feira às 12:00 (UTC), a partir dessas comparações.
 
 ## O painel
 
@@ -40,7 +40,7 @@ Há conflito quando a onda for:
 - de alguém de quem você é responsável, cônjuge, companheiro ou parente próximo;
 - de alguém com quem você tem relação de patrocínio, emprego ou representação comercial.
 
-O sistema não conhece vínculos de família, patrocínio ou emprego. Declare-os a privacy@gsr.surf, com o assunto 'Ties', antes de julgar. Você julga o que lhe é apresentado e não se recusa. Julgar sabendo do vínculo, sem declarar, significa banimento.
+O sistema não conhece vínculos de parentesco, patrocínio ou emprego. Declare-os a privacy@gsr.surf, com o assunto 'Ties', antes de julgar. Você julga o que lhe é apresentado e não se recusa. Julgar sabendo do vínculo, sem declarar, significa banimento.
 
 ## Como se candidatar
 
@@ -53,7 +53,7 @@ A porta não é só para quem compete. Menores de 13 anos não abrem conta na Se
 ## Rodapé desta página
 
 GSR · Global Surf Rankings · Season One · gsr.surf
-Os quadros saem toda segunda-feira às 12:00 (UTC).
+Os rankings saem toda segunda-feira às 12:00 (UTC).
 A GSR não é afiliada, endossada nem patrocinada por nenhum outro circuito, liga ou marca de surfe.
 
 **Operador (placeholder):** {{OPERADOR}}

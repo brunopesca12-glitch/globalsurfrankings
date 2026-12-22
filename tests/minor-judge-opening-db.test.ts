@@ -120,7 +120,7 @@ describe.skipIf(!local)("a closed week opens an adult by name and a minor by cod
           eyeLevel: "Lineup",
           qualified: true,
           calibrated: true,
-          themeSlug: "wave-pool",
+          themeSlug: "pool-tube",
           isoYear: 2045,
           isoWeek: 5,
         },

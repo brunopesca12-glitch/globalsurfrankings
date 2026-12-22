@@ -60,6 +60,7 @@ export function JudgeQueue({
   initialSlot = null,
   initialWatched = false,
   initialExpanded = null,
+  oneLiner = "",
 }: {
   locale: Locale;
   mode: "list" | "empty";
@@ -80,6 +81,7 @@ export function JudgeQueue({
   initialWatched?: boolean;
   /** Tests and screenshots. The live desk starts with every list preview collapsed. */
   initialExpanded?: string | null;
+  oneLiner?: string;
 }) {
   const empty = locale === "pt" ? EMPTY_QUEUE_PT : EMPTY_QUEUE_EN;
   const modal = locale === "pt" ? CREDIT_MODAL_PT : CREDIT_MODAL_EN;
@@ -141,6 +143,11 @@ export function JudgeQueue({
         <>
           <div className="j3-sub" data-testid="judge-info">
             <span className="j3-chip">{category}</span>
+            {oneLiner ? (
+              <span className="j3-muted" data-testid="judge-modality-oneliner">
+                {oneLiner}
+              </span>
+            ) : null}
             <span className="j3-seg">
               <i className={filled >= 1 ? "on" : ""} />
               <i className={filled >= 2 ? "on" : ""} />
@@ -171,6 +178,18 @@ export function JudgeQueue({
               </form>
               <p className="mt-2 text-[#59636a]">
                 {locale === "pt" ? "Pula esta onda para você e traz a próxima. Sem punição." : "Skips this wave for you and brings the next one. No penalty."}
+              </p>
+              <form action={skipConflict} className="mt-3">
+                <input type="hidden" name="ballotId" value={ballotId} />
+                <input type="hidden" name="reason" value="does-not-fit" />
+                <button type="submit" data-testid="judge-does-not-fit">
+                  {locale === "pt" ? "Não cabe nesta modalidade" : "Doesn't fit this modality"}
+                </button>
+              </form>
+              <p className="mt-2 text-[#59636a]">
+                {locale === "pt"
+                  ? "A revisão humana tira a onda da modalidade. Se a semana ainda estiver aberta, o surfista pode enviar de novo na modalidade certa."
+                  : "Human review takes the wave out of the modality. If the week is still open, the surfer can submit again in the right modality."}
               </p>
             </div>
           ) : null}

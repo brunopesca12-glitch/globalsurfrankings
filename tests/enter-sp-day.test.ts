@@ -10,7 +10,7 @@ import {
 import { utcCalendarDay } from "@/lib/seasons";
 
 const themes = [
-  { slug: "best-tube" },
+  { slug: "tube" },
   { slug: BIG_WAVE_SLUG },
 ] as const;
 
@@ -37,7 +37,7 @@ describe("enter page 18+ gate uses the São Paulo submission day", () => {
       error: BIG_WAVE_UNDERAGE_MESSAGE,
     });
     expect(visibleModalities(themes, birthIso, saoPauloToday(now)).map((theme) => theme.slug)).toEqual([
-      "best-tube",
+      "tube",
     ]);
   });
 
@@ -49,7 +49,7 @@ describe("enter page 18+ gate uses the São Paulo submission day", () => {
       bigWaveDecision({ birthIso: "2008-12-06", onIso: saoPauloToday(birthdayMorning), modality: BIG_WAVE_SLUG }),
     ).toEqual({ ok: true });
     expect(visibleModalities(themes, "2008-12-06", saoPauloToday(birthdayMorning)).map((theme) => theme.slug)).toEqual([
-      "best-tube",
+      "tube",
       BIG_WAVE_SLUG,
     ]);
   });

@@ -1,5 +1,5 @@
 import type { CategoryCode, Sex, VerificationTier } from "@prisma/client";
-import { DEMO_THEME_SLUG, SEASON_SLUGS } from "@/lib/catalogue";
+import { DEMO_THEME_SLUG, SEASON_SLUGS, modalityWeight } from "@/lib/catalogue";
 import { CURRENT_CATEGORY_CODES, placedAthleteCount } from "@/lib/comparison";
 import { prisma } from "@/lib/db";
 import { submissionWeek } from "@/lib/iso-week";
@@ -105,9 +105,11 @@ export function pointsForAthlete(
   athleteId: string,
 ): number {
   let total = 0;
-  for (const bucket of editions.values()) {
+  for (const [key, bucket] of editions) {
     const row = bucket.get(athleteId);
-    if (row) total += row.points;
+    if (!row) continue;
+    const slug = key.split(":")[0] ?? "";
+    total += row.points * modalityWeight(slug);
   }
   return Math.round(total * 100) / 100;
 }

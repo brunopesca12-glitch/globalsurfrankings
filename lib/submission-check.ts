@@ -245,16 +245,16 @@ const NOTE_PT: Record<string, string> = {
   [LINK_NOTE]:
     "Este link não pôde ser aberto como arquivo de vídeo, então não foi conferido automaticamente. Entrou, e a mesa vai revisar.",
   [SAMPLE_NOTE]:
-    "Não conseguimos amostrar quadros deste vídeo, então uma pessoa vai conferir se é original e se cabe no título. Entrou.",
+    "Não conseguimos amostrar rankings deste vídeo, então uma pessoa vai conferir se é original e se cabe no título. Entrou.",
   [NO_VISION_NOTE]:
     "Sua onda entrou, e a mesa vai revisar.",
   [VISION_FAILED_NOTE]: "Pendente de revisão. A mesa vai conferir se esta onda cabe no título.",
-  "This looks like a pool wave. Pool waves belong in Pool Ride. It is in, and the desk will review it.":
-    "Isto parece uma onda de piscina. Ondas de piscina ficam em Pool Ride. Entrou, e a mesa vai revisar.",
-  "This looks like an ocean wave. Pool Ride takes waves ridden in a pool. It is in, and the desk will review it.":
-    "Isto parece uma onda de oceano. Pool Ride recebe ondas surfadas numa piscina. Entrou, e a mesa vai revisar.",
-  "We could not see a pool wave. It is in Pool Ride, and the desk will review it.":
-    "Não deu para ver uma onda de piscina. Entrou em Pool Ride, e a mesa vai revisar.",
+  "This looks like a pool wave. Pool waves belong in a Pool modality. It is in, and the desk will review it.":
+    "Isto parece uma onda de piscina. Ondas de piscina ficam em uma modalidade de piscina. Entrou, e a mesa vai revisar.",
+  "This looks like an ocean wave. A Pool modality takes waves ridden in a pool. It is in, and the desk will review it.":
+    "Isto parece uma onda de oceano. Uma modalidade de piscina recebe ondas surfadas numa piscina. Entrou, e a mesa vai revisar.",
+  "We could not see a pool wave. It is in a Pool modality, and the desk will review it.":
+    "Não deu para ver uma onda de piscina. Entrou em uma modalidade de piscina, e a mesa vai revisar.",
   [MAYBE_OFF_WATER_NOTE]:
     "Este clipe pode ter cenas fora da água. Entrou, e a mesa vai conferir.",
   [MAYBE_SCENE_CHANGE_NOTE]:
@@ -264,14 +264,14 @@ const NOTE_PT: Record<string, string> = {
   [CUT_OFF_SUBMITTED_NOTE]: "O surfista enviou mesmo assim depois do alerta de corte. A mesa vai revisar.",
   [SAME_SURFER_NOTE]:
     "A conferência automática encontrou uma diferença gritante em relação a este perfil. Ficou retida para a mesa revisar.",
-  "No tube shows in this clip, so it may not fit Best Tube.":
-    "Não aparece um tubo neste clipe, então pode não caber em Melhor Tubo.",
-  "No aerial shows in this clip, so it may not fit Best Aerial.":
-    "Não aparece um aéreo neste clipe, então pode não caber em Melhor Aéreo.",
-  "This wave is small for Biggest Paddle-In Wave.": "Esta onda é pequena para Maior Onda Remada.",
-  "This does not look paddle-in. Biggest Paddle-In Wave does not take a tow-in.":
-    "Isto não parece remada. Maior Onda Remada não aceita reboque.",
-  "This wave is large for Best Small-Wave Performance.": "Esta onda é grande para Melhor Performance em Onda Pequena.",
+  "No tube shows in this clip, so it may not fit this modality.":
+    "Não aparece um tubo neste clipe, então pode não caber nesta modalidade.",
+  "No aerial shows in this clip, so it may not fit this modality.":
+    "Não aparece um aéreo neste clipe, então pode não caber nesta modalidade.",
+  "This wave is small for Big Wave Paddle-In.": "Esta onda é pequena para Onda Grande Remada.",
+  "This does not look paddle-in. Big Wave Paddle-In does not take a tow-in.":
+    "Isto não parece remada. Onda Grande Remada não aceita reboque.",
+  "This wave is large for Small Beach Break.": "Esta onda é grande para Beach Break Pequeno.",
   "This looks backside, so it may not fit Frontside Lines.":
     "Isto parece backside, então pode não caber em Linhas de Frontside.",
   "This looks frontside, so it may not fit Backside Lines.":

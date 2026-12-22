@@ -8,6 +8,12 @@ import { athleteAccess } from "@/lib/minor-privacy";
 import { planSubRankingCreate, withSubRanking } from "@/lib/subranking-create";
 import { cleanPicks, mergePicks } from "@/lib/subranking-picks";
 import { selfRetagBlocked } from "@/lib/subranking-removal-store";
+import { getAthleteByUser } from "@/lib/data";
+import { readRankingDivision } from "@/lib/ranking-divisions";
+import { loadSubRankingPanel, type SubRankingPanel } from "@/lib/subranking-board";
+import { isPublicSubrankingTag } from "@/lib/reserved-subranking-tags";
+import { normalizeHashtag } from "@/lib/leaderboard";
+import { famousSpotPlaceName } from "@/lib/subranking-kinds";
 
 export type PicksResult = { ok: true; picks: string[] } | { ok: false; picks: null };
 
@@ -52,7 +58,7 @@ export type CreateSubRankingResult =
  * is added to the creator's Sub-rankings page. Only an adult athlete with a public profile carries tags
  * (the profile form clears hashtags for everyone else), so nobody else can create one.
  */
-export async function createSubRanking(raw: unknown): Promise<CreateSubRankingResult> {
+export async function createSubRanking(raw: unknown, kindRaw?: unknown): Promise<CreateSubRankingResult> {
   const session = await auth().catch(() => null);
   const userId = session?.user?.id;
   if (!userId) return { ok: false, error: "signIn" };
@@ -78,6 +84,19 @@ export async function createSubRanking(raw: unknown): Promise<CreateSubRankingRe
     const plan = planSubRankingCreate(await listHashtags(), typeof raw === "string" ? raw : "");
     if (plan.kind === "invalid") return { ok: false, error: plan.reason };
     if ((await selfRetagBlocked(athlete.id, [plan.tag])).length > 0) return { ok: false, error: "removed" };
+    const kind = kindRaw === "SPOT" || kindRaw === "CREW" ? kindRaw : "CREW";
+    const existing = await prisma.subRanking.findUnique({ where: { tag: plan.tag } });
+    if (!existing && plan.kind === "new") {
+      await prisma.subRanking.create({
+        data: {
+          tag: plan.tag,
+          kind,
+          placeName: kind === "SPOT" ? plan.tag : "",
+          famous: false,
+          createdById: userId,
+        },
+      });
+    }
     const own = withSubRanking(athlete.hashtags, plan.tag);
     if (!own) return { ok: false, error: "full" };
     if (own.length !== athlete.hashtags.length) {
@@ -86,6 +105,7 @@ export async function createSubRanking(raw: unknown): Promise<CreateSubRankingRe
     const row = await prisma.subRankingPick.findUnique({ where: { userId } });
     const picks = cleanPicks([...(await listHashtags()), plan.tag], [...(row?.tags ?? []), plan.tag]);
     await prisma.subRankingPick.upsert({ where: { userId }, create: { userId, tags: picks }, update: { tags: picks } });
+    revalidatePath("/");
     revalidatePath("/hashboards");
     revalidatePath("/pt/hashboards");
     revalidatePath(`/hashboards/${plan.tag}`);
@@ -93,4 +113,29 @@ export async function createSubRanking(raw: unknown): Promise<CreateSubRankingRe
   } catch {
     return { ok: false, error: "failed" };
   }
+}
+
+/** Direct Join on a Crew page or the home Sub-rankings panel. */
+export async function joinCrew(raw: unknown): Promise<CreateSubRankingResult> {
+  return createSubRanking(raw, "CREW");
+}
+
+/** Reload one home panel when the division selector changes. */
+export async function loadHomeSubRankingPanel(tagRaw: unknown, divisionRaw: unknown): Promise<SubRankingPanel | null> {
+  const tag = normalizeHashtag(typeof tagRaw === "string" ? tagRaw : "");
+  if (!tag || !isPublicSubrankingTag(tag)) return null;
+  const stored = await prisma.subRanking.findUnique({ where: { tag } }).catch(() => null);
+  const kind = stored?.kind ?? (famousSpotPlaceName(tag) ? "SPOT" : "CREW");
+  const division = readRankingDivision(typeof divisionRaw === "string" ? divisionRaw : undefined);
+  const session = await auth().catch(() => null);
+  const athlete = session?.user?.id ? await getAthleteByUser(session.user.id).catch(() => null) : null;
+  const member = Boolean(athlete?.hashtags.some((item) => normalizeHashtag(item) === tag));
+  return loadSubRankingPanel({
+    tag,
+    kind,
+    category: division.category,
+    sex: division.sex,
+    viewerId: athlete?.id ?? null,
+    member,
+  });
 }

@@ -3,17 +3,31 @@ import { DesktopLeaderboard } from "@/components/desktop/DesktopLeaderboard";
 import { auth } from "@/lib/auth";
 import { languageAlternates } from "@/lib/alternates";
 import { loadLeaderboardWeekPoints } from "@/lib/desktop-leaderboard-data";
-import { getSeasonRankings, listHashtagCounts } from "@/lib/data";
+import { getAthleteByUser, getSeasonRankings, listHashtagCounts } from "@/lib/data";
 import { readFoundingPresenter } from "@/lib/founding-presenter";
 import { WHAT_IS_GSR } from "@/lib/home-copy";
 import type { Locale } from "@/lib/locale-path";
 import { loadThisWeekBoard } from "@/lib/published-waves";
 import { readRankingDivision } from "@/lib/ranking-divisions";
+import { loadSubRankingsHome, type SubRankingsHomeData } from "@/lib/subranking-board";
 
 export const metadata: Metadata = {
   title: { absolute: "Global Surf Rankings — the weekly global surf ranking" },
   description: WHAT_IS_GSR.title,
   alternates: languageAlternates("/"),
+};
+
+const EMPTY_SUBRANKINGS: SubRankingsHomeData = {
+  featuredSpots: [],
+  featuredCrews: [],
+  yoursSpots: [],
+  yoursCrews: [],
+  signedIn: false,
+  hasMembership: false,
+  panels: {},
+  defaultTag: null,
+  viewerDivision: "OPEN_M",
+  searchItems: [],
 };
 
 async function leaderboard(
@@ -34,6 +48,15 @@ async function leaderboard(
       locale,
     }),
   ]);
+  const athlete = session?.user?.id ? await getAthleteByUser(session.user.id).catch(() => null) : null;
+  const subrankings = await loadSubRankingsHome({
+    signedIn: Boolean(session?.user),
+    viewerId: athlete?.id ?? null,
+    viewerHashtags: athlete?.hashtags ?? [],
+    viewerDivision: chosen.id,
+    category: chosen.category,
+    sex: chosen.sex,
+  }).catch(() => ({ ...EMPTY_SUBRANKINGS, signedIn: Boolean(session?.user), viewerDivision: chosen.id }));
   return (
     <DesktopLeaderboard
       locale={locale}
@@ -47,6 +70,7 @@ async function leaderboard(
       presenter={readFoundingPresenter()}
       thisWeek={thisWeek}
       thisWeekDivision={chosen.id}
+      subrankings={subrankings}
     />
   );
 }

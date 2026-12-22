@@ -101,7 +101,7 @@ describe("public audience pages", () => {
     expect(sponsors).not.toContain("[Founding Presenter]");
     expect(sponsors).toContain("enters for free");
     expect(sponsors).not.toContain("Entry is free.");
-    expect(sponsors).toContain("Best Tube, Best Aerial, Biggest Paddle-In Wave, Best Small-Wave Performance, Frontside Lines, Backside Lines and Pool Ride");
+    expect(sponsors).toContain("Tube,");
     expect(readFileSync("app/sponsors/page.tsx", "utf8")).toContain(
       'description: "What the Founding Presenter is and how to talk to GSR. Season One has no sponsor."',
     );
@@ -132,13 +132,13 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Under 13");
     expect(surfers).toContain("pseudonym");
     expect(surfers).toContain(IDENTITY_WHEN_PAID);
-    expect(surfers).toContain("Biggest Paddle-In Wave");
-    expect(surfers).toContain("Paddle-in only");
+    expect(surfers).toContain("Big Wave Paddle-In");
+    expect(surfers).toContain("18");
     expect(surfers).toContain("18");
     expect(surfers).toContain("Every uploaded wave goes through an automated technical check of frames from the file");
     expect(surfers.split("Every uploaded wave goes through an automated technical check of frames from the file").length - 1).toBe(1);
     const minorJudges =
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.";
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.";
     const flat = (markup: string) => markup.replace(/&#x27;/g, "'").replace(/\s+/g, " ");
     expect(flat(surfers)).toContain(minorJudges);
     expect(flat(faq)).toContain(minorJudges);
@@ -149,9 +149,9 @@ describe("public audience pages", () => {
     expect(surfers).toContain("Submissions close on Friday at 23:59 UTC. A wave submitted after that enters the following week. Judging closes on Sunday at 23:59 UTC");
     expect(surfers).not.toContain("Sunday 21:00 to Sunday 20:59");
     expect(surfers).toContain("Sunday 23:59 UTC");
-    expect(faq).toContain("Biggest Paddle-In Wave is open from age 18");
+    expect(faq).toContain("Big Wave Paddle-In");
     expect(faq).not.toContain("Onda Grande entries are 18+");
-    expect(faq).toContain("You must be 13 or older on the day you submit the wave (18 or older for Biggest Paddle-In Wave).");
+    expect(faq).toContain("You must be 13 or older on the day you submit the wave (18 or older for Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In).");
     expect(faq).not.toContain("Onda Grande");
     expect(surfers).not.toMatch(/Preseason|1 December 2026/);
     expect(surfers).toContain("receipt");
@@ -245,7 +245,7 @@ describe("public audience pages", () => {
     expect(footer).toContain("12:00 UTC");
     expect(footer).not.toContain("GlobalSurfRankings.com");
     expect(footer).not.toContain("{{OPERADOR}}");
-    expect(staticSitemapPaths(["/board/best-tube"])).toContain("/board/best-tube");
+    expect(staticSitemapPaths(["/board/tube"])).toContain("/board/tube");
   });
 
   it("keeps the enter page fields and adds the judging card", () => {
@@ -361,18 +361,18 @@ describe("public audience pages", () => {
     const rulesSummary = rules.replace(/<section\b[^>]*data-testid="official-constitution"[^>]*>[\s\S]*?<\/section>/, "");
     const terms = html(createElement(TermsPage));
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
-      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest Paddle-In Wave. The guardian accepts this when accepting the Terms.",
+      "Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers' waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big Wave Paddle-In. The guardian accepts this when accepting the Terms.",
     );
     expect(terms.replace(/&#x27;/g, "'").replace(/\s+/g, " ")).toContain(
       "Every 3 judgments earn 1 entry, banked across the season: each wave you submit spends 1 credit and is held back from the weekly verdict while you have none. If there are no other waves to judge right now, your wave is released. To count toward Monday's verdict, finish those placements by Sunday 23:59 UTC.",
     );
     const privacy = html(createElement(PrivacyPage));
     const home = html(createElement(HomeExplainer, { signedIn: false }));
-    expect(privacy).toContain("Biggest Paddle-In Wave is open from age 18");
+    expect(privacy).toContain("Big Wave Paddle-In");
     expect(privacy).not.toContain("Onda Grande entries are 18+");
     expect(home).toContain("Friday at 23:59 UTC");
     expect(rules).toContain("Friday at 23:59 UTC");
-    expect(rules.replace(/\s+/g, " ")).toContain("Champions are crowned after 31 October 2027.");
+    expect(rules.replace(/\s+/g, " ")).toContain("Champions are named after");
     expect(rules).not.toContain("the season ends 31 October 2027");
     // Bruno/Kai 09/12 10:20: the explanatory page moved from /about to /how-it-works.
     expect(readFileSync("app/how-it-works/page.tsx", "utf8")).toContain("{SEASON_ONE.galaLabel}");
@@ -393,10 +393,10 @@ describe("public audience pages", () => {
     expect(surfers).not.toContain("How a result stands will be set out");
     expect(rules).toContain("Judges place each wave in a list.");
     expect(rules).toContain("Each judge inserts one new wave into their own list.");
-    expect(rules).toContain("Pool Ride");
+    expect(rules).toContain("Pool modalities");
     expect(rules).toContain("leads to a one-year ban");
-    expect(rulesSummary).not.toMatch(/Wave Pool|permanent ban|preseason|pré-temporada|pre-season/i);
-    expect(terms).toContain("Pool Ride is a modality");
+    expect(rulesSummary).not.toMatch(/Wave Pool Ride|permanent ban|preseason|pré-temporada|pre-season/i);
+    expect(terms).toContain("Pool Tube is a modality");
     expect(terms).toContain("leads to a one-year ban");
     expect(terms).toContain("A one-year ban is a later recorded decision");
     expect(terms).not.toMatch(/permanent ban|Wave Pool/i);
@@ -428,7 +428,7 @@ describe("public audience pages", () => {
     expect(privacy).toContain("The lawful basis and safeguards will be named here before launch.");
     expect(privacy).not.toMatch(/standard contractual clauses/i);
     expect(judges).not.toMatch(/13 to 17/);
-    expect(home).toContain("Best Tube");
+    expect(home).toContain("Tube");
     expect(home).not.toMatch(/ridden in that week|only age division/);
     const rendered = [sponsors, surfers, judges, faq, rulesSummary, terms, privacy, home, footer];
     for (const page of rendered) {

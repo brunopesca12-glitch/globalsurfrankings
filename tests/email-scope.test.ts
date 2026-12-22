@@ -159,7 +159,7 @@ describe("blocked routes", () => {
           entryId: "e1",
           entry: {
             placement: { place: 1 },
-            theme: { name: "Best Tube", slug: "best-tube" },
+            theme: { name: "Best Tube", slug: "tube" },
             athlete: {
               birthDate: new Date("1990-01-01T00:00:00.000Z"),
               user: { email: "a@gsr.surf", name: "Ana", guardianConsents: [] },

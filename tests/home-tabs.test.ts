@@ -73,23 +73,23 @@ describe("home ranking tabs", () => {
       createElement(HomeBoard, {
         locale: "en",
         signedIn: false,
-        editions: editions({ "best-tube": "Kai Tube" }),
+        editions: editions({ "tube": "Kai Tube" }),
       }),
     );
     const pt = html(
       createElement(HomeBoard, {
         locale: "pt",
         signedIn: false,
-        editions: editions({ "best-tube": "Kai Tubo" }),
+        editions: editions({ "tube": "Kai Tubo" }),
       }),
     );
     expect(tabs(en)).toBe(THEMES.length + 1);
-    expect(en).toContain("Best Tube");
+    expect(en).toContain("Tube");
     expect(en).toContain("Kai Tube");
     expect(en).not.toContain("Example layout. No real data yet.");
     expect(en).toContain("Season One opens on January 1, 2027.");
     expect(en).toContain("Be the first.");
-    expect(pt).toContain("Melhor Tubo");
+    expect(pt).toContain("Tubo");
     expect(pt).toContain("Kai Tubo");
     expect(pt).not.toContain("Exemplo de layout. Ainda sem dados reais.");
     expect(en).not.toContain("Kai Tubo");
@@ -100,12 +100,12 @@ describe("home ranking tabs", () => {
       createElement(HomeBoard, {
         locale: "en",
         signedIn: false,
-        editions: editions({ "best-tube": "Kai Tube", "wave-pool": "Kai Pool" }),
+        editions: editions({ "tube": "Kai Tube", "pool-tube": "Kai Pool" }),
       }),
     );
     expect(tabs(page)).toBe(THEMES.length + 1);
-    expect(page).toContain("Best Tube");
-    expect(page).toContain("Pool Ride");
+    expect(page).toContain("Tube");
+    expect(page).toContain("Pool Tube");
     expect(page).toContain("Kai Tube");
     expect(page).toContain("Kai Pool");
     expect(page).toContain("Season World Ranking");

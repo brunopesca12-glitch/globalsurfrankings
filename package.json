@@ -15,6 +15,7 @@
     "db:demo-experience": "tsx prisma/demo-experience.ts",
     "db:reset": "tsx scripts/reset-database.ts",
     "db:remove-demo": "tsx scripts/remove-demo-records.ts",
+    "db:staging-spot-crew": "tsx scripts/staging-spot-crew-cleanup.ts",
     "postinstall": "prisma generate",
     "test:e2e:staging": "playwright test -c tests/e2e-staging/playwright.config.ts"
   },

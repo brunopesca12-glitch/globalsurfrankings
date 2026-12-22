@@ -34,7 +34,7 @@ describe("Season World Ranking (09/12 10:02)", () => {
   it("adds every modality of the division per athlete and drops clips", () => {
     const world = worldRanking(
       editions({
-        "best-tube:OPEN:M": [row("Ana", 10), row("Bia", 30)],
+        "tube:OPEN:M": [row("Ana", 10), row("Bia", 30)],
         "pool-ride:OPEN:M": [row("Ana", 25)],
         "pool-ride:OPEN:W": [row("Cris", 99)],
       }),

@@ -24,7 +24,7 @@ export function subRankingCopy(locale: Locale) {
     tagTitle: "Sub-ranking",
     kicker: pt ? "Suas tags" : "Your tags",
     lead: pt
-      ? `Uma hashtag que você coloca no perfil abre o próprio sub-ranking. A tag filtra o quadro mundial e renumera os atletas nele. Nada é julgado de novo. ${joining} ${seal}`
+      ? `Uma hashtag que você coloca no perfil abre o próprio sub-ranking. A tag filtra o ranking mundial e renumera os atletas nele. Nada é julgado de novo. ${joining} ${seal}`
       : `A hashtag you put on your profile opens its own sub-ranking. The tag filters the world board and renumbers the athletes on it. Nothing is judged again. ${joining} ${seal}`,
     yoursHeading: pt ? "Seus sub-rankings" : "Your sub-rankings",
     emptyBefore: pt ? "Ainda não há hashtags no seu perfil. " : "No hashtags on your profile yet. ",

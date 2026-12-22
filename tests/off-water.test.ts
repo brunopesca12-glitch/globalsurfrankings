@@ -31,7 +31,7 @@ function seen(partial: Partial<WaveObservation>): WaveObservation {
   };
 }
 
-const submit = (observation: WaveObservation | null, locale: "en" | "pt" = "en", themeSlug = "wave-pool") =>
+const submit = (observation: WaveObservation | null, locale: "en" | "pt" = "en", themeSlug = "pool-tube") =>
   decideSubmission({
     attested: true,
     themeSlug,
@@ -101,7 +101,7 @@ describe("crowded lineup / second surfer (burn) must pass", () => {
 
   it("a crowded clip read offWater=no (other surfers paddling or a burn) passes", async () => {
     generateTextMock.mockResolvedValueOnce({
-      text: '{"setting":"pool","stance":"frontside","tube":"no","aerial":"yes","size":"medium","paddleIn":"yes","overlay":"no","stillRiding":"no","direction":"right","offWater":"no","confidence":0.9}',
+      text: '{"setting":"pool","stance":"frontside","tube":"yes","aerial":"yes","size":"medium","paddleIn":"yes","overlay":"no","stillRiding":"no","direction":"right","offWater":"no","confidence":0.9}',
     });
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     const observation = await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]);

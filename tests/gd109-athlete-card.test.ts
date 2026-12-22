@@ -51,7 +51,7 @@ function card(partial: Partial<AthleteCardData> = {}): AthleteCardData {
     week: 3,
     weekLabel: "SEASON ONE · W3",
     rows: [
-      { number: "#1", title: "The Crown · World", subtitle: "annual ranking", lime: true },
+      { number: "#1", title: "Global Surfer of the Year · World", subtitle: "annual ranking", lime: true },
       { number: "2nd", title: "Tube", subtitle: "W2", lime: false },
     ],
     subrankings: [],
@@ -85,7 +85,7 @@ function athleteRecord(hashtags: string[]) {
         weeklyPlace: 2,
         category: "OPEN",
         sex: "M",
-        theme: { slug: "best-tube" },
+        theme: { slug: "tube" },
         placement: { place: 2 },
       },
     ],
@@ -137,7 +137,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     bag.peers = [{ id: "ath-thiago", country: "BR" }];
     bag.editions = new Map([
       [
-        "best-tube:OPEN:M",
+        "tube:OPEN:M",
         new Map([
           [
             "ath-thiago",
@@ -166,7 +166,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     bag.athlete = athleteRecord(["arpoadorsurfclub"]);
     bag.editions = new Map([
       [
-        "best-tube:OPEN:M",
+        "tube:OPEN:M",
         new Map([
           [
             "ath-thiago",
@@ -194,7 +194,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     ];
     bag.editions = new Map([
       [
-        "best-tube:OPEN:M",
+        "tube:OPEN:M",
         new Map([
           [
             "ath-thiago",
@@ -238,7 +238,7 @@ describe("GD-109 getAthleteCard subrankings", () => {
     ];
     bag.editions = new Map([
       [
-        "best-tube:OPEN:M",
+        "tube:OPEN:M",
         new Map([
           [
             "ath-thiago",

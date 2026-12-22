@@ -11,7 +11,7 @@ import { decideSubmission } from "@/lib/submission-check";
 import { sha256Hex } from "@/lib/video-bytes";
 
 const tube = THEMES[0]!;
-const pool = THEMES.find((theme) => theme.slug === "wave-pool")!;
+const pool = THEMES.find((theme) => theme.slug === "pool-tube")!;
 
 const openEntry = {
   environment: "OCEAN" as const,
@@ -37,7 +37,7 @@ describe("one wave per modality per ISO week", () => {
       expect(decision).toEqual({ ok: true, tollCents: 0 });
       existing.push({ themeSlug: theme.slug, isoYear: openEntry.isoYear, isoWeek: openEntry.isoWeek });
     }
-    expect(existing).toHaveLength(7);
+    expect(existing).toHaveLength(17);
   });
 
   it("rejects a second wave in the same modality and week, including Pool Ride", () => {
@@ -80,14 +80,14 @@ describe("the same file cannot enter two modalities", () => {
       contentSha256,
       publicSha256,
       frameHashes: [] as string[],
-      videoUrl: "https://cdn.example.com/best-tube.mp4",
+      videoUrl: "https://cdn.example.com/tube.mp4",
     },
   ];
 
   it("rejects the original bytes in a second modality", () => {
     const decision = decideSubmission({
       attested: true,
-      themeSlug: "best-aerial",
+      themeSlug: "aerial",
       videoUrl: null,
       contentSha256,
       publicSha256: null,
@@ -152,7 +152,7 @@ describe("weekly contests stay inside one modality", () => {
       label: `wave-${index}`,
     }));
     const contests = groupByModalityContest(waves);
-    expect(contests.size).toBe(7);
+    expect(contests.size).toBe(17);
     for (const group of contests.values()) {
       expect(group).toHaveLength(1);
       expect(group[0]!.place).toBe(1);
@@ -161,13 +161,13 @@ describe("weekly contests stay inside one modality", () => {
 
   it("does not merge two modalities into one weekly leaderboard", () => {
     const boards = groupWeeklyLeaderboard([
-      { id: "tube", modalityKey: "best-tube", isoYear: 2027, isoWeek: 10, place: 1 },
-      { id: "air", modalityKey: "best-aerial", isoYear: 2027, isoWeek: 10, place: 1 },
-      { id: "tube-next", modalityKey: "best-tube", isoYear: 2027, isoWeek: 11, place: 2 },
+      { id: "tube", modalityKey: "tube", isoYear: 2027, isoWeek: 10, place: 1 },
+      { id: "air", modalityKey: "aerial", isoYear: 2027, isoWeek: 10, place: 1 },
+      { id: "tube-next", modalityKey: "tube", isoYear: 2027, isoWeek: 11, place: 2 },
     ]);
     expect(boards.size).toBe(3);
-    expect(boards.get("best-tube:2027-W10")?.map((wave) => wave.id)).toEqual(["tube"]);
-    expect(boards.get("best-aerial:2027-W10")?.map((wave) => wave.id)).toEqual(["air"]);
+    expect(boards.get("tube:2027-W10")?.map((wave) => wave.id)).toEqual(["tube"]);
+    expect(boards.get("aerial:2027-W10")?.map((wave) => wave.id)).toEqual(["air"]);
   });
 });
 

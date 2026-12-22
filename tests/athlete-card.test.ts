@@ -14,12 +14,12 @@ describe("unified athlete page (Bruno 09/12 10:25)", () => {
 
   it("names the modality with the most season points as strongest", () => {
     const editions = new Map<string, Map<string, RankingRow>>([
-      ["wave-pool:OPEN:M", new Map([["a", row(40)]])],
+      ["pool-tube:OPEN:M", new Map([["a", row(40)]])],
       ["tube:OPEN:M", new Map([["a", row(25)]])],
       ["tube:MASTER:M", new Map([["a", row(20)]])],
     ]);
-    expect(strongestModality(editions, "a", ["wave-pool", "tube"])).toBe("tube");
-    expect(strongestModality(editions, "b", ["wave-pool", "tube"])).toBeNull();
+    expect(strongestModality(editions, "a", ["pool-tube", "tube"])).toBe("tube");
+    expect(strongestModality(editions, "b", ["pool-tube", "tube"])).toBeNull();
   });
 
   it("shows placed waves and only counts unjudged ones, with no modality", () => {

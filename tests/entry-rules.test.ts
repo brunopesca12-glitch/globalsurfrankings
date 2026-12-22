@@ -5,10 +5,10 @@ import { decideEntry, quotaMessage, themeIsOpen } from "@/lib/entry-rules";
 import { isoWeek } from "@/lib/iso-week";
 import { SEASON_ONE } from "@/lib/seasons";
 
-const tube = THEMES.find((theme) => theme.slug === "best-tube")!;
-const air = THEMES.find((theme) => theme.slug === "best-aerial")!;
-const small = THEMES.find((theme) => theme.slug === "best-small-wave")!;
-const pool = THEMES.find((theme) => theme.slug === "wave-pool")!;
+const tube = THEMES.find((theme) => theme.slug === "tube")!;
+const air = THEMES.find((theme) => theme.slug === "aerial")!;
+const small = THEMES.find((theme) => theme.slug === "small-beach-break")!;
+const pool = THEMES.find((theme) => theme.slug === "pool-tube")!;
 
 const base = {
   environment: "OCEAN" as const,
@@ -22,14 +22,14 @@ const base = {
 };
 
 describe("catalogue", () => {
-  it("gives Season One seven titles, each open to both divisions", () => {
-    expect(THEMES).toHaveLength(7);
-    expect(new Set(THEMES.map((theme) => theme.slug)).size).toBe(7);
-    expect(themesFor("OPEN")).toHaveLength(7);
-    expect(themesFor("MASTERS_40")).toHaveLength(7);
+  it("gives Season One seventeen modalities, each open to both divisions", () => {
+    expect(THEMES).toHaveLength(17);
+    expect(new Set(THEMES.map((theme) => theme.slug)).size).toBe(17);
+    expect(themesFor("OPEN")).toHaveLength(17);
+    expect(themesFor("MASTERS_40")).toHaveLength(17);
     expect(themesFor("JUNIOR")).toHaveLength(0);
-    // Item 9 (14/12 20:10): 50+ is a Season One division again.
-    expect(themesFor("MASTERS_50")).toHaveLength(7);
+    expect(themesFor("MASTERS_50")).toHaveLength(17);
+    expect(themesFor("U18").map((theme) => theme.slug)).not.toContain("big-wave-paddle-in");
   });
 
   it("dates Season One from 1 Jan 2027 to 31 Oct 2027", () => {
@@ -77,7 +77,7 @@ describe("entry gate", () => {
     expect(decideEntry({ ...base, existingWeeks: tubeWeek })).toEqual({
       ok: false,
       code: "QUOTA",
-      modalityName: "Best Tube",
+      modalityName: "Tube",
     });
     expect(decideEntry({ ...base, theme: air, existingWeeks: tubeWeek })).toEqual({ ok: true, tollCents: 0 });
     // Bruno 08/12: a pool wave never enters Best Tube, so the environment refusal comes first.
@@ -97,7 +97,7 @@ describe("entry gate", () => {
         existingWeeks: [{ themeSlug: pool.slug, isoYear: 2026, isoWeek: 39 }],
       }),
     ).toEqual({ ok: false, code: "QUOTA", modalityName: pool.name });
-    expect(quotaMessage("Best Tube")).toBe("You already entered a wave in Best Tube this week.");
+    expect(quotaMessage("Tube")).toBe("You already entered a wave in Tube this week.");
     expect(decideEntry({ ...base, theme: pool, environment: "POOL", poolTollCents: 2_000 })).toEqual({ ok: true, tollCents: 2_000 });
   });
 

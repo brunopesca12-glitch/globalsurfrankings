@@ -78,10 +78,10 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
 
       <section className="mt-12">
         <h2 className="font-serif text-3xl">
-          Seven modalities, six divisions, men&apos;s and women&apos;s
+          Seventeen modalities, six divisions, men&apos;s and women&apos;s
           </h2>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Season One has seven modalities. Each one is its own championship, every week:
+          Season One has seventeen modalities. Each one is its own championship, every week:
         </p>
         <ul className="mt-4 space-y-3 leading-relaxed text-ink/80">
           {THEMES.map((theme) => (
@@ -89,7 +89,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
               <Link href={`/board/${theme.slug}`} className="text-ocean hover:underline">
                 {theme.name}
               </Link>
-              {theme.slug === "biggest-paddle-in" ? (
+              {theme.slug === "big-wave-paddle-in" ? (
                 <span>
                   : the biggest paddled wave, paddle-in only, no tow-in, in all its
                   divisions, only for surfers 18 or older.
@@ -103,7 +103,7 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           sub-15. Open is for everyone. Masters 40+, 50+ and 60+ are by minimum age, with no upper limit, and the
           athlete may enter any of them whose minimum age they have reached, and chooses. Sub-15 is for athletes aged
           13 and 14, and sub-18 for athletes aged 13 to 17; Open remains open to them. Your age on the date of the
-          wave governs. Biggest Paddle-In Wave is open only to athletes 18 or older, so sub-18 and sub-15 do not
+          wave governs. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to athletes 18 or older, so sub-18 and sub-15 do not
           apply there.
         </p>
       </section>
@@ -116,8 +116,8 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
           The minimum age on the platform is 13. From 13 to 17, entry is only with a guardian&apos;s acceptance, and
-          the profile is protected and private by default. Under-13s cannot open an account in Season One. Biggest
-          Paddle-In Wave is open only to surfers 18 or older.
+          the profile is protected and private by default. Under-13s cannot open an account in Season One. Step-Off
+          Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to surfers 18 or older.
         </p>
       </section>
     </article>

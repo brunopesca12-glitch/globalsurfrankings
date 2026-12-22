@@ -42,14 +42,14 @@ describe("WebKit wave upload (iPhone 13 'upload stopped making progress', 07/12)
     const progress: number[] = [];
     const result = await uploadInBlobParts(
       { fetch: fetchMock as unknown as typeof fetch, createMultipartUploader },
-      { file, pathname: "waves/a.mp4", handleUploadUrl: "/api/video-upload", clientPayload: '{"theme":"best-tube"}', access: "private", contentType: "video/mp4", onProgress: (p) => progress.push(p) },
+      { file, pathname: "waves/a.mp4", handleUploadUrl: "/api/video-upload", clientPayload: '{"theme":"tube"}', access: "private", contentType: "video/mp4", onProgress: (p) => progress.push(p) },
     );
     expect(result.url).toContain("blob.vercel-storage.com");
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/video-upload");
     expect(JSON.parse(String(init.body))).toEqual({
       type: "blob.generate-client-token",
-      payload: { pathname: "waves/a.mp4", clientPayload: '{"theme":"best-tube"}', multipart: true },
+      payload: { pathname: "waves/a.mp4", clientPayload: '{"theme":"tube"}', multipart: true },
     });
     expect(createMultipartUploader).toHaveBeenCalledWith("waves/a.mp4", expect.objectContaining({ access: "private", token: "vercel_blob_client_x_y_z_t" }));
     expect(bodies).toHaveLength(3);

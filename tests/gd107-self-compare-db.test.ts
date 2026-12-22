@@ -35,11 +35,11 @@ describe.skipIf(!local)("judge stack never lists the wave being placed", () => {
     });
     seasonId = season.id;
     const theme = await prisma.theme.upsert({
-      where: { seasonId_slug: { seasonId, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId, slug: "tube" } },
       update: {},
       create: {
         seasonId,
-        slug: "best-tube",
+        slug: "tube",
         name: "Best Tube",
         namePt: "Best Tube",
         finaleOn: new Date("2027-10-31"),

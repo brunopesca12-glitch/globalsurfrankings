@@ -1,9 +1,12 @@
 import { ageBand } from "@/lib/age";
+import { ADULT_ONLY_SLUGS, isAdultOnlyModality } from "@/lib/catalogue";
 
-/** Season One title. One category: the biggest wave the surfer paddled in. */
-export const BIG_WAVE_SLUG = "biggest-paddle-in";
+/** Season One 18+ modalities: Step-Off Tube, Big Wave Paddle-In, Big Wave Tow-In. */
+export const BIG_WAVE_SLUG = "big-wave-paddle-in";
+export const BIG_WAVE_TOW_SLUG = "big-wave-tow-in";
+export const STEP_OFF_TUBE_SLUG = "step-off-tube";
 
-export const BIG_WAVE_NAME = "Biggest Paddle-In Wave";
+export const BIG_WAVE_NAME = "Big Wave Paddle-In";
 
 /** Shown on the title page, the rules, and the entry form. */
 export const BIG_WAVE_NOTE =
@@ -13,10 +16,10 @@ export const BIG_WAVE_NOTE =
 export const BIG_WAVE_NOTE_PT =
   "Só por remada. Sem reboque. Julgada pela maior onda remada. 18 anos ou mais.";
 
-export const BIG_WAVE_UNDERAGE_MESSAGE = "Biggest Paddle-In Wave is for surfers who are 18 or older.";
+export const BIG_WAVE_UNDERAGE_MESSAGE = "This modality is for surfers who are 18 or older.";
 
 export function isBigWaveModality(slug: string | null | undefined): boolean {
-  return (slug ?? "").trim().toLowerCase() === BIG_WAVE_SLUG;
+  return isAdultOnlyModality(slug);
 }
 
 /** Age is the age on `onIso` (signup day, or the day the wave is submitted). */
@@ -65,6 +68,9 @@ export function modalityFromUpload(pathname: string, clientPayload: string | nul
       return payload;
     }
   }
-  if (pathname.toLowerCase().includes(BIG_WAVE_SLUG)) return BIG_WAVE_SLUG;
+  const lower = pathname.toLowerCase();
+  for (const slug of ADULT_ONLY_SLUGS) {
+    if (lower.includes(slug)) return slug;
+  }
   return null;
 }

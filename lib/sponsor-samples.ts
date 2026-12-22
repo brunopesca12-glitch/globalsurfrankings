@@ -11,7 +11,7 @@ export type SponsorSample = { entryId: string; slug: string; original: string };
 export async function loadSponsorSamples(limit = 3): Promise<SponsorSample[]> {
   try {
     const rows = await prisma.entryMedia.findMany({
-      where: { envelopedPath: { startsWith: "enveloped/" }, entry: { status: "PLACED", theme: { slug: "wave-pool" }, category: "OPEN", sex: "M" } },
+      where: { envelopedPath: { startsWith: "enveloped/" }, entry: { status: "PLACED", theme: { slug: "pool-tube" }, category: "OPEN", sex: "M" } },
       select: {
         envelopedPath: true,
         entry: {

@@ -1,13 +1,13 @@
 import type { RankingRow } from "@/lib/data";
-import { crownTable, type CrownRow } from "@/lib/desktop-leaderboard";
+import { globalTable, type GlobalRow } from "@/lib/desktop-leaderboard";
 import { filterByHashtag, sortRanking, worldRanking } from "@/lib/ranking-columns";
 import type { ResolvedRankingSlug } from "@/lib/ranking-slug";
 import type { RankingBestWave } from "@/lib/published-waves";
 
-export const HOME_CROWN_SLICE = 10;
+export const HOME_GLOBAL_SLICE = 10;
 export const FULL_RANKING_PAGE_SIZE = 50;
 
-export type FullRankingCell = { slug: string; points: number; strongest: boolean };
+export type FullRankingCell = { slug: string; points: number; strongest: boolean; weight?: number; weighted?: number };
 
 export type FullRankingRow = {
   place: number;
@@ -65,12 +65,12 @@ function withPlaces<T extends { athleteId: string }>(rows: readonly T[]): (T & {
   return rows.map((row, index) => ({ ...row, place: index + 1 }));
 }
 
-export function crownRankingRows(
+export function globalRankingRows(
   editions: Map<string, Map<string, RankingRow>>,
   category: string,
   sex: string,
 ): FullRankingRow[] {
-  return withPlaces(crownTable(editions, category, sex)).map((row: CrownRow & { place: number }) => ({
+  return withPlaces(globalTable(editions, category, sex)).map((row: GlobalRow & { place: number }) => ({
     place: row.place,
     athleteId: row.athleteId,
     name: row.name,
@@ -123,7 +123,7 @@ export function rowsForResolvedSlug(
   category: string,
   sex: string,
 ): FullRankingRow[] {
-  if (resolved.kind === "crown") return crownRankingRows(editions, category, sex);
+  if (resolved.kind === "global") return globalRankingRows(editions, category, sex);
   if (resolved.kind === "title") return titleRankingRows(editions, resolved.modality, category, sex);
   return subRankingRows(editions, resolved.tag, category, sex);
 }

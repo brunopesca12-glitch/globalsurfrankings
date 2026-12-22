@@ -10,6 +10,9 @@ import { readSeedDemoPassword } from "./demo-password";
 import { seedQaMinors } from "./qa-fixtures";
 import { assertSeedAllowed } from "./seed-guard";
 import { fixtureFingerprint } from "../lib/wave-fingerprint";
+import { isoWeek, isoWeekStart } from "../lib/iso-week";
+import { FAMOUS_SPOTS } from "../lib/subranking-kinds";
+import { isCountrySubrankingTag } from "../lib/subranking-kinds";
 
 assertSeedAllowed();
 
@@ -39,7 +42,7 @@ const athletes: SeedAthlete[] = [
     birthDate: "1995-01-20",
     country: "BR",
     city: "Saquarema",
-    hashtags: ["brazil", "saquarema"],
+    hashtags: ["saquarema", "pipeline"],
     verification: "VERIFIED_PRO",
     duty: true,
   },
@@ -63,7 +66,7 @@ const athletes: SeedAthlete[] = [
     birthDate: "2000-11-02",
     country: "BR",
     city: "Florianopolis",
-    hashtags: ["brazil", "florianopolis"],
+    hashtags: ["florianopolis", "pipeline"],
     verification: "VERIFIED",
     duty: true,
   },
@@ -75,7 +78,7 @@ const athletes: SeedAthlete[] = [
     birthDate: "1998-04-12",
     country: "BR",
     city: "Rio de Janeiro",
-    hashtags: ["ipanema", "brazil"],
+    hashtags: ["ipanema", "pipeline", "carioca"],
     verification: "VERIFIED",
     duty: true,
     bio: "This week's wave, filmed at the break.",
@@ -112,7 +115,7 @@ const athletes: SeedAthlete[] = [
     birthDate: "1997-12-01",
     country: "BR",
     city: "Recife",
-    hashtags: ["brazil", "recife"],
+    hashtags: ["recife", "carioca"],
     verification: "VERIFIED",
     duty: false,
     bio: "The weekly judging queue gates the next wave.",
@@ -216,6 +219,7 @@ async function main() {
   await prisma.collegeSeat.deleteMany();
   await prisma.placement.deleteMany();
   await prisma.entry.deleteMany();
+  await prisma.subRanking.deleteMany();
   await prisma.board.deleteMany();
   await prisma.theme.deleteMany();
   await prisma.season.deleteMany();
@@ -356,7 +360,7 @@ async function main() {
 
   const activeSeason = staged.season === "preseason" ? preseason : season;
   const activeThemes = staged.season === "preseason" ? preseasonThemes : themes;
-  const barrelId = activeThemes.get("best-tube")!;
+  const barrelId = activeThemes.get("tube")!;
   const category: CategoryCode = "OPEN";
   const board = await prisma.board.create({
     data: { themeId: barrelId, category, sex: "M" },
@@ -373,8 +377,9 @@ async function main() {
         themeId: barrelId,
         seasonId: activeSeason.id,
         environment: "OCEAN",
-        videoUrl: `https://video.gsr.surf/demo/best-tube/${String(index + 1).padStart(2, "0")}`,
-        spot: "demo break",
+        videoUrl: `https://video.gsr.surf/demo/tube/${String(index + 1).padStart(2, "0")}`,
+        spot: "Pipeline",
+        spotTag: "pipeline",
         isoYear: week.isoYear,
         isoWeek: week.isoWeek,
         tollCents: 0,
@@ -426,17 +431,17 @@ async function main() {
     tollCents: number;
     spot: string;
   }[] = [
-    { slug: "marina-alves", theme: "best-aerial", environment: "OCEAN", category: "OPEN", tollCents: 0, spot: "Arpoador" },
-    { slug: "ana-luz", theme: "best-small-wave", environment: "OCEAN", category: "OPEN", tollCents: 0, spot: "Ipanema" },
+    { slug: "marina-alves", theme: "aerial", environment: "OCEAN", category: "OPEN", tollCents: 0, spot: "Arpoador" },
+    { slug: "ana-luz", theme: "small-beach-break", environment: "OCEAN", category: "OPEN", tollCents: 0, spot: "Ipanema" },
     {
       slug: "helena-prado",
-      theme: "frontside",
+      theme: "pool-frontside-lines",
       environment: "POOL",
       category: "MASTERS_40",
       tollCents: 2000,
-      spot: "demo pool",
+      spot: "Beyond The Club",
     },
-    { slug: "sergio-bahia", theme: "biggest-paddle-in", environment: "OCEAN", category: "MASTERS_40", tollCents: 0, spot: "Nazare" },
+    { slug: "sergio-bahia", theme: "big-wave-paddle-in", environment: "OCEAN", category: "MASTERS_40", tollCents: 0, spot: "Nazare" },
   ];
 
   for (const extra of extras) {
@@ -453,6 +458,7 @@ async function main() {
         environment: extra.environment,
         videoUrl: `https://video.gsr.surf/demo/${extra.theme}/${extra.slug}`,
         spot: extra.spot,
+        spotTag: extra.spot.toLowerCase().replace(/[^a-z0-9]+/g, ""),
         isoYear: week.isoYear,
         isoWeek: week.isoWeek,
         tollCents: extra.tollCents,
@@ -462,6 +468,120 @@ async function main() {
         ...fixtureFingerprint(`seed-extra-${extra.slug}-${extra.theme}`),
       },
     });
+  }
+
+  for (const spot of FAMOUS_SPOTS) {
+    await prisma.subRanking.upsert({
+      where: { tag: spot.tag },
+      create: { tag: spot.tag, kind: "SPOT", placeName: spot.placeName, famous: true },
+      update: { kind: "SPOT", placeName: spot.placeName, famous: true },
+    });
+  }
+  const crewTags = new Set<string>();
+  for (const athlete of roster.kept) {
+    for (const tag of athlete.hashtags) {
+      if (isCountrySubrankingTag(tag) || FAMOUS_SPOTS.some((spot) => spot.tag === tag)) continue;
+      if (["saquarema", "hossegor", "florianopolis", "ipanema", "chiba", "mardelplata", "recife", "rio", "saopaulo", "bahia"].includes(tag)) {
+        await prisma.subRanking.upsert({
+          where: { tag },
+          create: { tag, kind: "SPOT", placeName: tag, famous: false },
+          update: {},
+        });
+      } else {
+        crewTags.add(tag);
+      }
+    }
+  }
+  await prisma.subRanking.upsert({
+    where: { tag: "beyondtheclub" },
+    create: { tag: "beyondtheclub", kind: "SPOT", placeName: "Beyond The Club", famous: false },
+    update: {},
+  });
+  for (const tag of crewTags) {
+    await prisma.subRanking.upsert({
+      where: { tag },
+      create: { tag, kind: "CREW", placeName: "", famous: false },
+      update: {},
+    });
+  }
+
+  const closedStart = new Date(isoWeekStart(week.isoYear, week.isoWeek).getTime() - 7 * 24 * 60 * 60 * 1000);
+  const closed = isoWeek(closedStart);
+  const featuredAthletes = ["caio-mendes", "theo-lambert", "rafael-nunes", "joao-vasques", "kenji-aoki", "mateo-cruz"] as const;
+  for (const [index, slug] of featuredAthletes.entries()) {
+    const athlete = bySlug.get(slug);
+    if (!athlete) continue;
+    await prisma.entry.create({
+      data: {
+        athleteId: athlete.id,
+        themeId: barrelId,
+        seasonId: activeSeason.id,
+        environment: "OCEAN",
+        videoUrl: `https://video.gsr.surf/demo/tube/featured-${slug}`,
+        spot: "Pipeline",
+        spotTag: "pipeline",
+        isoYear: closed.isoYear,
+        isoWeek: closed.isoWeek,
+        tollCents: 0,
+        status: "PLACED",
+        category: "OPEN",
+        sex: "M",
+        weeklyPlace: index + 1,
+        ...fixtureFingerprint(`seed-featured-${slug}`),
+        placement: { create: { boardId: board.id, athleteId: athlete.id, place: 9 + index } },
+      },
+    });
+  }
+
+  const extraFeatured: { slug: string; spot: string; tag: string }[] = [
+    { slug: "noah-keller", spot: "J-Bay", tag: "jbay" },
+    { slug: "marina-alves", spot: "Arpoador", tag: "arpoador" },
+    { slug: "ana-luz", spot: "Mavericks", tag: "mavericks" },
+    { slug: "helena-prado", spot: "Arpoador", tag: "arpoador" },
+    { slug: "sergio-bahia", spot: "Mavericks", tag: "mavericks" },
+  ];
+  const aerialId = activeThemes.get("aerial");
+  if (aerialId) {
+    const aerialBoard = await prisma.board.create({
+      data: { themeId: aerialId, category: "OPEN", sex: "M" },
+    });
+    const aerialBoardW = await prisma.board.create({
+      data: { themeId: aerialId, category: "OPEN", sex: "W" },
+    });
+    let menPlace = 0;
+    let womenPlace = 0;
+    for (const row of extraFeatured) {
+      const athlete = bySlug.get(row.slug);
+      if (!athlete) continue;
+      const sex = athlete.sex;
+      const place = sex === "W" ? ++womenPlace : ++menPlace;
+      await prisma.entry.create({
+        data: {
+          athleteId: athlete.id,
+          themeId: aerialId,
+          seasonId: activeSeason.id,
+          environment: "OCEAN",
+          videoUrl: `https://video.gsr.surf/demo/aerial/featured-${row.slug}`,
+          spot: row.spot,
+          spotTag: row.tag,
+          isoYear: closed.isoYear,
+          isoWeek: closed.isoWeek,
+          tollCents: 0,
+          status: "PLACED",
+          category: "OPEN",
+          sex,
+          weeklyPlace: place,
+          ...fixtureFingerprint(`seed-featured-spot-${row.slug}`),
+          placement: {
+            create: {
+              boardId: sex === "W" ? aerialBoardW.id : aerialBoard.id,
+              athleteId: athlete.id,
+              place,
+            },
+          },
+        },
+      });
+    }
   }
 
   await seedQaMinors(prisma, passwordHash);

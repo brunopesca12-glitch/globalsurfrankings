@@ -9,10 +9,10 @@ import {
 import { allocateHandle, slugify } from "@/lib/slug";
 import { isPublicHandle, isReservedHandle, RESERVED_HANDLES } from "@/lib/reserved-handles";
 
-function ranking(partial: Partial<RankingCandidate> & Pick<RankingCandidate, "place" | "world" | "crown">): RankingCandidate {
+function ranking(partial: Partial<RankingCandidate> & Pick<RankingCandidate, "place" | "world" | "global">): RankingCandidate {
   return {
     field: 20,
-    modality: partial.crown ? "crown" : "best-tube",
+    modality: partial.global ? "global" : "tube",
     scopeLabel: partial.world ? "World" : "Brazil",
     ...partial,
   };
@@ -88,16 +88,16 @@ describe("GD-108 card line rules", () => {
     expect(cardName(null, "kai-rookie")).toBe("kai-rookie");
   });
 
-  it("picks the best annual ranking with World before country and The Crown before modality", () => {
+  it("picks the best annual ranking with World before country and Global Surfer of the Year before modality", () => {
     const best = bestAnnualRanking([
-      ranking({ place: 2, world: false, crown: true, scopeLabel: "Brazil" }),
-      ranking({ place: 2, world: true, crown: false, modality: "best-tube" }),
-      ranking({ place: 2, world: true, crown: true }),
-      ranking({ place: 3, world: true, crown: true }),
+      ranking({ place: 2, world: false, global: true, scopeLabel: "Brazil" }),
+      ranking({ place: 2, world: true, global: false, modality: "tube" }),
+      ranking({ place: 2, world: true, global: true }),
+      ranking({ place: 3, world: true, global: true }),
     ]);
     expect(best?.place).toBe(2);
     expect(best?.world).toBe(true);
-    expect(best?.crown).toBe(true);
+    expect(best?.global).toBe(true);
   });
 
   it("emits at most 5 rows in priority order and never 0 or –", () => {
@@ -111,11 +111,11 @@ describe("GD-108 card line rules", () => {
         { title: "Tube Rider of the Year", scopeLabel: "World · Open men" },
       ],
       rankings: [
-        ranking({ place: 1, world: true, crown: true }),
-        ranking({ place: 4, world: true, crown: false, modality: "best-aerial" }),
+        ranking({ place: 1, world: true, global: true }),
+        ranking({ place: 4, world: true, global: false, modality: "aerial" }),
       ],
-      crownWorld: { place: 1, field: 40 },
-      weekly: { place: 2, modality: "best-tube", week: 3 },
+      globalWorld: { place: 1, field: 40 },
+      weekly: { place: 2, modality: "tube", week: 3 },
       streak: { weeks: 3, since: 1 },
       seasonPoints: 88,
     });
@@ -123,15 +123,15 @@ describe("GD-108 card line rules", () => {
     expect(rows.map((row) => row.title)).toEqual([
       "Global Surfer of the Year",
       "Tube Rider of the Year",
-      "The Crown · World",
-      "Tube",
+      "Global Surfer of the Year · World",
+      "Tube of the Week",
       "Weeks in a row",
     ]);
     expect(rows[2]?.lime).toBe(true);
     expect(rows.some((row) => row.number === "0" || row.number === "–" || row.subtitle.includes("–"))).toBe(false);
   });
 
-  it("shows The Crown World with Top % only when it is not already the best ranking", () => {
+  it("shows Global Surfer of the Year World with Top % only when it is not already the best ranking", () => {
     const rows = buildAthleteCardRows({
       locale: "en",
       week: 2,
@@ -139,17 +139,17 @@ describe("GD-108 card line rules", () => {
       judgingWave: false,
       titles: [],
       rankings: [
-        ranking({ place: 1, world: true, crown: false, modality: "best-tube" }),
-        ranking({ place: 5, world: true, crown: true }),
+        ranking({ place: 1, world: true, global: false, modality: "tube" }),
+        ranking({ place: 5, world: true, global: true }),
       ],
-      crownWorld: { place: 5, field: 50 },
+      globalWorld: { place: 5, field: 50 },
       weekly: null,
       streak: null,
       seasonPoints: 12,
     });
     expect(rows[0]?.title).toBe("Tube · World");
     expect(rows[0]?.lime).toBe(true);
-    expect(rows[1]?.title).toBe("The Crown · World");
+    expect(rows[1]?.title).toBe("Global Surfer of the Year · World");
     expect(rows[1]?.subtitle).toBe("Top 10%");
   });
 
@@ -160,13 +160,13 @@ describe("GD-108 card line rules", () => {
       rookie: false,
       judgingWave: false,
       titles: [],
-      rankings: [ranking({ place: 8, world: true, crown: true })],
-      crownWorld: { place: 8, field: 30 },
-      weekly: { place: 11, modality: "best-tube", week: 5 },
+      rankings: [ranking({ place: 8, world: true, global: true })],
+      globalWorld: { place: 8, field: 30 },
+      weekly: { place: 11, modality: "tube", week: 5 },
       streak: { weeks: 1, since: 6 },
       seasonPoints: 0,
     });
-    expect(outside.map((row) => row.title)).toEqual(["The Crown · World"]);
+    expect(outside.map((row) => row.title)).toEqual(["Global Surfer of the Year · World"]);
 
     const inside = buildAthleteCardRows({
       locale: "pt",
@@ -174,9 +174,9 @@ describe("GD-108 card line rules", () => {
       rookie: false,
       judgingWave: false,
       titles: [],
-      rankings: [ranking({ place: 8, world: true, crown: true, scopeLabel: "Mundo" })],
-      crownWorld: { place: 8, field: 30 },
-      weekly: { place: 3, modality: "best-tube", week: 5 },
+      rankings: [ranking({ place: 8, world: true, global: true, scopeLabel: "Mundo" })],
+      globalWorld: { place: 8, field: 30 },
+      weekly: { place: 3, modality: "tube", week: 5 },
       streak: { weeks: 2, since: 4 },
       seasonPoints: 10,
     });
@@ -193,7 +193,7 @@ describe("GD-108 card line rules", () => {
       judgingWave: true,
       titles: [],
       rankings: [],
-      crownWorld: null,
+      globalWorld: null,
       weekly: null,
       streak: null,
       seasonPoints: 0,
@@ -212,7 +212,7 @@ describe("GD-108 card line rules", () => {
       judgingWave: false,
       titles: [],
       rankings: [],
-      crownWorld: null,
+      globalWorld: null,
       weekly: null,
       streak: null,
       seasonPoints: 0,

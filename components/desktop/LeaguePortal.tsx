@@ -79,7 +79,7 @@ const COPY = {
     seatsLink: "Sponsors & seats →",
     wavesIntro:
       "How every ranked wave goes out, ready to post: a cover, the wave untouched, a back cover. No brand ever touches the surfer's footage.",
-    coverLine1: "Wave Pool Ride",
+    coverLine1: "Pool Frontside Line",
     coverLine2: "of the Week",
     coverLab: "Cover · before the wave",
     waveLab: "The wave · the GSR standard file",
@@ -214,7 +214,7 @@ const COPY = {
     brandSeats: [
       ["Apresentador fundador", "A contracapa da liga e o leaderboard."],
       ["Apresentador da modalidade", "A capa de uma modalidade, a temporada inteira."],
-      ["Patrocinador de sub-ranking", "Um pico, uma crew ou um quadro de empresa."],
+      ["Patrocinador de sub-ranking", "Um pico, uma crew ou um ranking de empresa."],
     ],
   },
 } as const;

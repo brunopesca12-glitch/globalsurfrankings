@@ -50,7 +50,7 @@ export default async function InvitePage({
         <p className="mt-4 text-sm text-stamp">{underageMessage(minAge)}</p>
       ) : null}
       {query.error === "bigwave" ? (
-        <p className="mt-4 text-sm text-stamp">Biggest Paddle-In Wave is for surfers who are 18 or older.</p>
+        <p className="mt-4 text-sm text-stamp">Big Wave Paddle-In is for surfers who are 18 or older.</p>
       ) : null}
       {minAge === 13 && query.error === "guardian" ? (
         <p className="mt-4 text-sm text-stamp">

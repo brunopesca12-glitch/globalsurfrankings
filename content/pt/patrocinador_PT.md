@@ -10,7 +10,7 @@ Founding Presenter — apresentar a Global Surf Rankings
 
 ## O que é a GSR
 
-A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir de 13 anos, o surfista entra de graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. Maior Onda Remada (*Biggest Paddle-In Wave*) é só para maiores de 18. Masters 40+ é a única divisão por idade. As ondas são julgadas por comparação, à cega. As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Os quadros saem toda segunda-feira às 12:00 (UTC).
+A GSR é o ranking mundial semanal do surfe por envio de vídeo. A partir de 13 anos, o surfista entra de graça, com o filme de uma onda. De 13 a 17, só com o aceite do responsável, e o perfil fica protegido e privado por padrão. Menores de 13 anos não abrem conta na Season One. Step-Off Tube, Big Wave Paddle-In e Big Wave Tow-In são só para maiores de 18. Masters 40+ é a única divisão por idade. As ondas são julgadas por comparação, à cega. As inscrições fecham na sexta às 23:59 (UTC). Uma onda enviada depois disso entra na semana seguinte. O julgamento fecha no domingo às 23:59 (UTC). Os rankings saem toda segunda-feira às 12:00 (UTC).
 
 A Season One corre de 1º de janeiro a 31 de outubro de 2027. É a primeira temporada da liga: mundial, gratuita, sem patrocinador no lançamento.
 
@@ -24,13 +24,13 @@ Nenhum assento foi vendido. Esta página descreve o que o assento é, em modo vi
 
 **O selo.** A assinatura da apresentação: *Global Surf Rankings presented by [Founding Presenter]*.
 
-**A visibilidade.** Essa assinatura acompanha a liga nos sete títulos, nas quatro divisões, na coroa de World's Best Surfer, no quadro de segunda-feira e na apresentação do site. Se houver gala de fim de temporada — só se ela puder ser financiada e confirmada — o apresentador também aparece nessa noite.
+**A visibilidade.** Essa assinatura acompanha a liga nos sete títulos, nas quatro divisões, na coroa de World's Best Surfer, no ranking de segunda-feira e na apresentação do site. Se houver gala de fim de temporada — só se ela puder ser financiada e confirmada — o apresentador também aparece nessa noite.
 
 O assento não inclui dados de cadastro nem de atletas. Esses dados não são benefício comercial de nenhum patrocinador. A filmagem da onda continua sendo do atleta e de quem filmou; a liga não cede a imagem do atleta para uso publicitário autônomo.
 
 ## O público
 
-O público da GSR é quem surfa, quem julga e quem acompanha o quadro de segunda. A Season One é a primeira temporada: ainda não há números de inscritos, visitas ou alcance para publicar, e esta página não apresenta cifra nenhuma.
+O público da GSR é quem surfa, quem julga e quem acompanha o ranking de segunda. A Season One é a primeira temporada: ainda não há números de inscritos, visitas ou alcance para publicar, e esta página não apresenta cifra nenhuma.
 
 Quem entra na Season One recebe o selo Founding Season. É a temporada de fundação do ranking.
 
@@ -45,7 +45,7 @@ Enquanto a caixa não estiver confirmada, não há botão, rótulo com e-mail ne
 ## Rodapé desta página
 
 GSR · Global Surf Rankings · Season One · gsr.surf
-Os quadros saem toda segunda-feira às 12:00 (UTC).
+Os rankings saem toda segunda-feira às 12:00 (UTC).
 A GSR não é afiliada, endossada nem patrocinada por nenhum outro circuito, liga ou marca de surfe.
 
 **Operador (placeholder):** {{OPERADOR}}

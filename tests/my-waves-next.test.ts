@@ -44,7 +44,7 @@ const OTHER_NOTE = {
   contentSha256: "abc",
 };
 
-const theme = { slug: "best-tube", name: "Best Tube", poolOnly: false, oceanOnly: false };
+const theme = { slug: "tube", name: "Best Tube", poolOnly: false, oceanOnly: false };
 
 function formHtml(locale: "en" | "pt"): string {
   return renderToStaticMarkup(

@@ -38,9 +38,9 @@ describe.skipIf(!local)("placement after more than 40 clip plays", () => {
       create: { vintage: 2041, name: "Season Fifteen", startsOn: new Date("2040-11-01"), endsOn: new Date("2041-10-31"), ageAsOf: new Date("2041-10-31") },
     });
     const theme = await prisma.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
       update: {},
-      create: { seasonId: season.id, slug: "best-tube", name: "Best Tube", namePt: "Best Tube", finaleOn: new Date("2041-10-31"), sortOrder: 1, open: true, junior: false, masters40: true, masters50: false, oceanOnly: false, poolOnly: false },
+      create: { seasonId: season.id, slug: "tube", name: "Best Tube", namePt: "Best Tube", finaleOn: new Date("2041-10-31"), sortOrder: 1, open: true, junior: false, masters40: true, masters50: false, oceanOnly: false, poolOnly: false },
     });
     async function surfer(name: string, sex: "M" | "W") {
       return prisma!.user.create({

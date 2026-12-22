@@ -72,8 +72,8 @@ describe.skipIf(!local)("judge queue and a minor's guardian consent, local datab
     });
     seasonId = season.id;
     for (const [slug, name, sortOrder] of [
-      ["best-tube", "Best Tube", 1],
-      ["best-aerial", "Best Aerial", 2],
+      ["tube", "Best Tube", 1],
+      ["aerial", "Best Aerial", 2],
     ] as const) {
       await prisma.theme.upsert({
         where: { seasonId_slug: { seasonId, slug } },
@@ -94,8 +94,8 @@ describe.skipIf(!local)("judge queue and a minor's guardian consent, local datab
         },
       });
     }
-    tubeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "best-tube" } }))!.id;
-    themeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "best-aerial" } }))!.id;
+    tubeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "tube" } }))!.id;
+    themeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "aerial" } }))!.id;
   });
 
   // Every test starts with no other wave in the database, so a judge draws only what it set up.

@@ -213,7 +213,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
           <span className="mx-2 text-ink/40">·</span>
         )}
         <Link href={worldBoardHref(video.theme.slug, video.category, video.sex)} className="text-ocean">
-          {locale === "pt" ? "Quadro mundial" : "World board"}
+          {locale === "pt" ? "Ranking mundial" : "World board"}
         </Link>
       </p>
       {waiting ? null : (

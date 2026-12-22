@@ -34,18 +34,18 @@ export default function RulesPage() {
       <section className="mt-12">
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
-          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seven modalities, each with six
+          {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seventeen modalities, each with six
           divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15.{" "}
           Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
-          modality. Biggest Paddle-In Wave is open from age 18. Your ten best
-          weekly points in that modality decide its season. Champions are crowned after {longDate(SEASON_ONE.endsOn)}.
+          modality. One wave enters one modality only, chosen by the surfer. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18. Your ten best
+          weekly points in that modality decide its season. Global Surfer of the Year is the weighted sum of every modality. Champions are named after {longDate(SEASON_ONE.endsOn)}.
         </p>
         <ol className="mt-4 list-decimal space-y-2 pl-5">
           {THEMES.map((theme) => (
             <li key={theme.slug}>
               {theme.name}
-              {theme.note ? <span className="text-ink/60"> — {theme.note}</span> : null}
+              {theme.oneLiner ? <span className="text-ink/60"> — {theme.oneLiner} Weight {theme.weight === 1.25 ? "×1.25" : theme.weight === 0.75 ? "×0.75" : "×1"}.</span> : null}
             </li>
           ))}
         </ol>
@@ -55,12 +55,12 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Original waves</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. The wave must be filmed from its beginning to its end. A clip that shows only part of the wave cannot be approved. One wave per week in each
-          modality, including Pool Ride. The same file cannot be entered in two modalities. A file that matches an
+          modality, including the Pool modalities. The same file cannot be entered in two modalities. A file that matches an
           earlier entry is refused, including a copy that was saved again, trimmed, or cropped. Re-editing a wave that has already been entered — cropping, trimming, or altering it in any way — and submitting it again to get past the duplicate check is not allowed. If it is found, by the automated check or by manual review, the wave and its points are voided and the account is banned for one year. Each modality has a
-          shape: a Pool Ride entry belongs in Pool Ride, an ocean wave does not, a frontside line
+          shape: a pool wave belongs in a Pool modality, an ocean wave does not, a frontside line
           belongs in Frontside Lines, a backside line belongs in Backside Lines, an aerial needs an aerial, a tube
-          needs a tube, Biggest Paddle-In Wave is paddle-in only with no tow-in and is judged on the biggest paddled
-          wave by surfers who are 18 or older, and a small-wave performance stays small. Anyone signed in can report a wave that is not from the current season. Uploads must be original,
+          needs a tube, Big Wave Paddle-In is paddle-in only with no tow-in and is judged on size and commitment
+          by surfers who are 18 or older, and Small Beach Break stays small. Anyone signed in can report a wave that is not from the current season. A judge can also report that a wave does not fit this modality. Uploads must be original,
           current-season footage. An old video of the same wave is evidence that the wave is not from the current season. A false declaration voids the wave and its points and leads to a one-year ban. If the file has no capture date, the wave still enters judging on that declaration. A file whose capture date falls outside the current season is refused automatically.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">{UPLOAD_RULES.waterOnly.en}</p>

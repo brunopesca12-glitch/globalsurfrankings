@@ -102,12 +102,12 @@ describe("season ranking tiebreaker", () => {
 
 describe("canonical ranking URLs and season calendar", () => {
   it("uses short canonical ranking slugs and redirects the old ones", () => {
-    expect(titleRankingSlug("best-tube")).toBe("tube");
-    expect(titleRankingSlug("wave-pool")).toBe("pool");
-    expect(canonicalRankingRedirect("best-tube")).toBe("tube");
-    expect(canonicalRankingRedirect("title-pool-ride")).toBe("pool");
-    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
-    expect(resolveRankingSlug("best-tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
+    expect(titleRankingSlug("tube")).toBe("tube");
+    expect(titleRankingSlug("pool-tube")).toBe("pool-tube");
+    expect(canonicalRankingRedirect("tube")).toBeNull();
+    expect(canonicalRankingRedirect("title-pool-ride")).toBe("pool-tube");
+    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "tube" });
+    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "tube" });
   });
 
   it("aligns Season One week 1 and week 43 with the published calendar", () => {

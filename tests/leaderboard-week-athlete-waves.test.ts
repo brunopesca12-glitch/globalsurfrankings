@@ -24,6 +24,7 @@ import { DEFAULT_VERDICT_QUORUM } from "@/lib/receipt";
 
 vi.mock("@/app/actions/subranking-picks", () => ({
   createSubRanking: async () => ({ ok: false, error: "signIn" }),
+  joinCrew: async () => ({ ok: false, error: "signIn" }),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { href, ...props }, children),
@@ -41,7 +42,7 @@ function wave(partial: Partial<PublishedWave> & Pick<PublishedWave, "entryId" | 
     slug: partial.slug ?? partial.athleteId,
     publicProfile: true,
     publicVideo: true,
-    modality: "best-tube",
+    modality: "tube",
     category: "OPEN",
     sex: "M",
     isoYear: 2027,
@@ -112,7 +113,7 @@ describe("published wave rules", () => {
 
   it("maps unplayable seed hosts to a local demo clip", async () => {
     const { playableMediaSrc } = await import("@/lib/published-waves");
-    expect(playableMediaSrc("https://video.gsr.surf/demo/best-tube/01")).toMatch(/^\/demo-waves\/.+\.mp4$/);
+    expect(playableMediaSrc("https://video.gsr.surf/demo/tube/01")).toMatch(/^\/demo-waves\/.+\.mp4$/);
     expect(playableMediaSrc("/media/entries/wave-1")).toBe("/media/entries/wave-1");
   });
 
@@ -186,7 +187,7 @@ describe("annual rankings Watch wave", () => {
             publicProfile: true,
             country: "BR",
             points: 1000,
-            bestWave: { entryId: "wave-1", week: 1, weeklyPlace: 1, fieldSize: 12, points: 1000, modality: "best-tube" },
+            bestWave: { entryId: "wave-1", week: 1, weeklyPlace: 1, fieldSize: 12, points: 1000, modality: "tube" },
           },
         ],
         division: "OPEN_M",
@@ -209,33 +210,43 @@ describe("annual rankings Watch wave", () => {
       wave({ entryId: "a1", athleteId: "ada", displayName: "Ada Lane", weeklyPlace: 1, points: 1000 }),
       wave({ entryId: "minor", athleteId: "kid", displayName: "Kid", weeklyPlace: 1, publicVideo: false, publicProfile: false }),
     ];
-    expect(bestWaveForAthlete(waves, "ada", { modality: "best-tube", category: "OPEN", sex: "M" })?.entryId).toBe("a1");
-    expect(bestWaveForAthlete(waves, "kid", { modality: "best-tube", category: "OPEN", sex: "M" })).toBeNull();
+    expect(bestWaveForAthlete(waves, "ada", { modality: "tube", category: "OPEN", sex: "M" })?.entryId).toBe("a1");
+    expect(bestWaveForAthlete(waves, "kid", { modality: "tube", category: "OPEN", sex: "M" })).toBeNull();
     expect(readFileSync("app/rankings/[slug]/page.tsx", "utf8")).toContain("bestWaveForAthlete");
   });
 });
 
 describe("This week Proposal D", () => {
   const rows = [
-    wave({ entryId: "t1", athleteId: "a", displayName: "Arthur Sena", weeklyPlace: 1, modality: "best-tube" }),
-    wave({ entryId: "t2", athleteId: "b", displayName: "Caetano Ribas", weeklyPlace: 2, modality: "best-tube", points: 571 }),
-    wave({ entryId: "t3", athleteId: "c", displayName: "Daniel Peixoto", weeklyPlace: 3, modality: "best-tube", points: 393 }),
-    wave({ entryId: "t4", athleteId: "d", displayName: "Kenji Aoki", weeklyPlace: 4, modality: "best-tube", points: 321 }),
-    wave({ entryId: "ae1", athleteId: "e", displayName: "Joao Vasques", weeklyPlace: 1, modality: "best-aerial" }),
+    wave({ entryId: "t1", athleteId: "a", displayName: "Arthur Sena", weeklyPlace: 1, modality: "tube" }),
+    wave({ entryId: "t2", athleteId: "b", displayName: "Caetano Ribas", weeklyPlace: 2, modality: "tube", points: 571 }),
+    wave({ entryId: "t3", athleteId: "c", displayName: "Daniel Peixoto", weeklyPlace: 3, modality: "tube", points: 393 }),
+    wave({ entryId: "t4", athleteId: "d", displayName: "Kenji Aoki", weeklyPlace: 4, modality: "tube", points: 321 }),
+    wave({ entryId: "ae1", athleteId: "e", displayName: "Joao Vasques", weeklyPlace: 1, modality: "aerial" }),
   ];
 
-  it("builds 7 modality columns and keeps every ranked surfer, not just the top 3", () => {
+  it("builds 17 modality columns and keeps every ranked surfer, not just the top 3", () => {
     expect(THIS_WEEK_MODALITIES.map((item) => item.label)).toEqual([
       "Tube",
+      "Tube of Consequence",
+      "Step-Off Tube",
+      "Frontside Lines",
+      "Big Frontside Lines",
+      "Backside Lines",
+      "Big Backside Lines",
+      "Beach Break",
+      "Overhead Beach Break",
+      "Small Beach Break",
       "Aerial",
-      "Paddle-In",
-      "Small Wave",
-      "Frontside",
-      "Backside",
-      "Pool Ride",
+      "Big Wave Paddle-In",
+      "Big Wave Tow-In",
+      "Pool Tube",
+      "Pool Frontside Lines",
+      "Pool Backside Lines",
+      "Pool Aerial",
     ]);
     const board = buildThisWeekBoard(rows, { divisionCategory: "OPEN", divisionSex: "M", week: 1 });
-    expect(board.columns).toHaveLength(7);
+    expect(board.columns).toHaveLength(17);
     expect(board.columns[0]?.rows.map((row) => row.displayName)).toEqual([
       "Arthur Sena",
       "Caetano Ribas",
@@ -245,7 +256,7 @@ describe("This week Proposal D", () => {
     expect(board.empty).toBe(false);
   });
 
-  it("renders selectors, 7 columns, still thumbnails, and the empty state", () => {
+  it("renders selectors, 17 columns, still thumbnails, and the empty state", () => {
     const filled = renderToStaticMarkup(
       createElement(ThisWeekSection, {
         locale: "en",
@@ -259,9 +270,9 @@ describe("This week Proposal D", () => {
     expect(filled).toContain('data-testid="this-week-week"');
     expect(filled).toContain('data-testid="this-week-division"');
     expect(filled).toContain("Full weekly results");
-    expect(filled).toContain('data-testid="this-week-col-best-tube"');
-    expect(filled).toContain('data-testid="this-week-col-wave-pool"');
-    expect(filled).toContain("Pool Ride");
+    expect(filled).toContain('data-testid="this-week-col-tube"');
+    expect(filled).toContain('data-testid="this-week-col-pool-tube"');
+    expect(filled).toContain("Pool Tube");
     expect(filled).toContain("Kenji Aoki");
     expect(filled).toContain('data-testid="this-week-thumb"');
     expect(filled).toContain("overflow-y-auto");
@@ -306,10 +317,10 @@ describe("This week Proposal D", () => {
     const subs = html.indexOf('data-testid="leaderboard-subrankings"');
     const week = html.indexOf('data-testid="this-week"');
     expect(every).toBeGreaterThan(-1);
-    expect(subs).toBeGreaterThan(every);
-    expect(week).toBeGreaterThan(subs);
+    expect(every).toBeGreaterThan(subs);
+    expect(week).toBeGreaterThan(every);
     expect(html).toContain("Every title");
-    expect(html).toContain("Create a sub-ranking");
+    expect(html).toContain("SUB-RANKINGS");
     expect(html).toContain('data-testid="every-title-prev"');
     expect(html).toContain('data-testid="every-title-next"');
     expect(html).toContain("←");
@@ -327,7 +338,7 @@ describe("Every title scroll arrows", () => {
     expect(html).toContain('data-testid="every-title-scroller"');
     expect(html).toContain("scroll-smooth");
     expect(html).toContain('data-testid="every-title-continue"');
-    expect(html).toContain("Use the arrows or swipe to see all 7 titles.");
+    expect(html).toContain("Use the arrows or swipe to see all 17 titles.");
   });
 });
 

@@ -31,7 +31,7 @@ export function PtTerms() {
         <h2 className="font-serif text-3xl text-ink">Contas</h2>
         <p>
           Uma pessoa, uma conta. Você informa um apelido, e-mail, senha e data de nascimento. O apelido é o nome nos
-          quadros. Um pseudônimo é permitido para todos. Não pedimos nome civil. Não pedimos documento de identidade
+          rankings. Um pseudônimo é permitido para todos. Não pedimos nome civil. Não pedimos documento de identidade
           para criar a conta ou para inscrever uma onda. Você é responsável por manter a senha em sigilo. A partir dos
           18 anos você também pode guardar país, cidade, clube, uma nota curta e hashtags.
         </p>
@@ -50,14 +50,14 @@ export function PtTerms() {
               Se você tem de 13 a 17, informa o e-mail de um pai, mãe ou responsável. Tem de ser diferente
               do seu. Enviamos a esse responsável um link para aceitar estes termos por você, e um link para apagar a
               conta. O link de aceite expira em 7 dias e funciona uma vez. Até o aceite, você pode entrar e ver uma
-              página de espera. Não pode inscrever uma onda, não tem perfil público e não está em um quadro. Não
+              página de espera. Não pode inscrever uma onda, não tem perfil público e não está em um ranking. Não
               guardamos divisão, país nem cidade até o aceite. A caixa que você marca no cadastro é um reconhecimento
               de que o responsável vai aceitar estes termos. Não é o seu aceite. Guardamos a hora desse reconhecimento.
               Não guardamos um aceite dos termos nem uma versão dos termos na sua conta no cadastro.
             </p>
             <p>
               Depois do aceite, e enquanto você tiver menos de 18 anos, suas ondas podem ser julgadas e seu apelido
-              pode aparecer em um quadro. Não há vídeo público nem perfil público. Essas páginas pedem aos mecanismos
+              pode aparecer em um ranking. Não há vídeo público nem perfil público. Essas páginas pedem aos mecanismos
               de busca que não as indexem. Você não pode seguir nem ser seguido, e seu nome de julgamento permanece
               oculto. No seu 18º aniversário os limites de idade só podem terminar depois que você mesmo optar. Nada
               dos anos de menor é publicado por si. O link de exclusão do responsável usa a mesma exclusão de qualquer
@@ -79,7 +79,7 @@ export function PtTerms() {
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Envios</h2>
         <p>
-          A inscrição é gratuita. Uma onda por semana em cada modalidade. Pool Ride é uma modalidade e usa o mesmo
+          A inscrição é gratuita. Uma onda por semana em cada modalidade. As modalidades de piscina usam o mesmo
           limite. Não se acumulam semanas não usadas.
         </p>
         <p>
@@ -108,7 +108,7 @@ export function PtTerms() {
         <h2 className="font-serif text-3xl text-ink">Julgamento</h2>
         <p>
           Julgar faz parte de participar. Cada 3 julgamentos valem 1 envio, acumulados ao longo da temporada: cada onda enviada usa 1 crédito e fica retida, fora do veredito semanal, enquanto você não tiver nenhum. Se não houver outras ondas para julgar agora, sua onda é liberada. Para entrar no veredito de segunda, termine essas colocações até domingo às 23:59 (UTC).
-          Você coloca cada onda nova na sua lista. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de família ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não
+          Você coloca cada onda nova na sua lista. O sistema nunca mostra a você uma onda sua, nem uma onda da combinação exata de modalidade e divisão em que você se inscreveu nesta temporada — você pode julgar todas as outras combinações. Ele não confere vínculos de parentesco ou de patrocínio. Declare a privacy@gsr.surf, com o assunto &apos;Ties&apos;, o vínculo com filho ou tutelado, cônjuge ou parente próximo, ou com quem tem com você patrocínio, emprego ou representação. Você julga o que lhe é apresentado e não se recusa. A tela não
           mostra o surfista. Uma onda é classificada quando os juízes daquela modalidade a colocam na própria lista. Sem isso, a onda
           não é classificada e espera até a segunda seguinte. As cédulas ficam seladas durante a semana; quando o julgamento se encerra, a cédula final de cada juiz é aberta no log público. Uma colocação pode ser alterada até domingo às 23:59 (UTC). Depois disso, ela fica definitiva. Cada onda julgada tem um recibo público: o nome dos juízes depois do fechamento, o lugar da onda na lista de cada juiz e os hashes que qualquer pessoa
           pode recalcular.
@@ -231,7 +231,7 @@ export function PtPrivacy() {
             usuário de 18 anos ou mais cujo perfil público esteja aberto. Um cadastro de 13 a 17 não guarda cidade,
             clube, nota nem hashtags.
           </li>
-          <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de quadros amostrados.</li>
+          <li>Arquivos de vídeo ou links que você envia, um hash criptográfico do arquivo e hashes perceptuais de rankings amostrados.</li>
           <li>
             A declaração de envio que você marca: que você é o surfista, que tem os direitos sobre as imagens e que a onda foi surfada na temporada corrente. Se você tem 18 anos ou mais, a versão dos termos e a
             hora do seu aceite, na conta e no envio, no cadastro e em cada envio, e a hora e a versão da licença que as
@@ -265,17 +265,17 @@ export function PtPrivacy() {
           A data de nascimento é usada para a verificação de idade e para a divisão. Ela não aparece em página pública.{" "}
           {adultsOnly
             ? "O perfil público mostra a divisão, o apelido e os campos que você escolhe exibir."
-            : "A partir dos 18 anos o perfil público mostra a divisão, o apelido e os campos que você escolhe exibir. Abaixo de 18, depois que um responsável aceita, os quadros mostram só o apelido."}
+            : "A partir dos 18 anos o perfil público mostra a divisão, o apelido e os campos que você escolhe exibir. Abaixo de 18, depois que um responsável aceita, os rankings mostram só o apelido."}
         </p>
       </section>
 
       <section className="mt-10 space-y-3 leading-relaxed text-ink/85">
         <h2 className="font-serif text-3xl text-ink">Verificação dos vídeos</h2>
         <p>
-          Toda onda enviada passa por uma checagem técnica automática dos quadros do arquivo, inclusive ondas de
+          Toda onda enviada passa por uma checagem técnica automática dos rankings do arquivo, inclusive ondas de
           surfistas com menos de 18 anos. As mesmas checagens técnicas valem para todos os atletas. Uma onda que
-          precisa de uma pessoa fica fora do julgamento até essa revisão terminar. Não usamos os quadros para treinar um
-          modelo público nosso. O provedor do modelo de visão processa os quadros para responder à checagem.
+          precisa de uma pessoa fica fora do julgamento até essa revisão terminar. Não usamos os rankings para treinar um
+          modelo público nosso. O provedor do modelo de visão processa os rankings para responder à checagem.
         </p>
       </section>
 
@@ -290,7 +290,7 @@ export function PtPrivacy() {
             {adultsOnly ? "" : " e e-mail ao responsável"} a partir de no-reply@gsr.surf. Se não for enviado,
             guardamos a mensagem para enviar depois.
           </li>
-          <li>Um provedor de modelo de visão, só para a checagem automática dos quadros descrita acima, quando essa checagem estiver ligada.</li>
+          <li>Um provedor de modelo de visão, só para a checagem automática dos rankings descrita acima, quando essa checagem estiver ligada.</li>
         </ul>
         <p>
           Não vendemos dados pessoais. Nós os compartilhamos se a lei exigir, ou para investigar um banimento por onda
@@ -329,7 +329,7 @@ export function PtPrivacy() {
             <p>
               Você precisa ter 13 anos ou mais. Não abrimos conta para quem tem menos de 13. Idades de 13 a 17
               precisam do aceite de um responsável antes que a conta possa inscrever uma onda. Até esse aceite, a
-              conta pode entrar e não pode julgar, inscrever uma onda nem aparecer em um quadro. Uma conta pendente
+              conta pode entrar e não pode julgar, inscrever uma onda nem aparecer em um ranking. Uma conta pendente
               cujo link de aceite expirou é apagada por uma tarefa diária. O surfista pode pedir que enviemos um novo
               link enquanto a conta ainda estiver pendente.
             </p>

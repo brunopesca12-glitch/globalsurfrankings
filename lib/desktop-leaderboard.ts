@@ -1,11 +1,12 @@
 import type { RankingRow } from "@/lib/data";
+import { modalityWeight } from "@/lib/catalogue";
 import { judgingWeek } from "@/lib/iso-week";
 import { NOMENCLATURE, OVERALL_YEAR_TITLE, seasonWeekNumber } from "@/lib/nomenclature";
 import { sortRanking, worldRanking } from "@/lib/ranking-columns";
 import { sharedSeasonPlaces } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 
-export const CROWN_THEME = "crown";
+export const GLOBAL_THEME = "global";
 
 export type WeekPoint = {
   athleteId: string;
@@ -14,15 +15,15 @@ export type WeekPoint = {
   points: number;
 };
 
-export type CrownCell = { slug: string; points: number; strongest: boolean };
+export type GlobalCell = { slug: string; points: number; weighted: number; weight: number; strongest: boolean };
 
-export type CrownRow = {
+export type GlobalRow = {
   athleteId: string;
   name: string;
   slug: string;
   publicProfile: boolean;
   country: string | null;
-  cells: CrownCell[];
+  cells: GlobalCell[];
   total: number;
   strongest: string | null;
   place: number;
@@ -48,20 +49,21 @@ export function seasonMondayCount(startsOn = SEASON_ONE.startsOn, endsOn = SEASO
   return mondayCount(startsOn, endsOn);
 }
 
-export function crownTable(
+export function globalTable(
   editions: Map<string, Map<string, RankingRow>>,
   category: string,
   sex: string,
-): CrownRow[] {
+): GlobalRow[] {
   const world = worldRanking(editions, category, sex);
   const places = sharedSeasonPlaces(world);
   return world.map((athlete, index) => {
     const cells = NOMENCLATURE.map((modality) => {
       const points = editions.get(`${modality.slug}:${category}:${sex}`)?.get(athlete.athleteId)?.points ?? 0;
-      return { slug: modality.slug, points, strongest: false };
+      const weight = modalityWeight(modality.slug);
+      return { slug: modality.slug, points, weighted: Math.round(points * weight * 100) / 100, weight, strongest: false };
     });
-    const best = cells.reduce((top, cell) => (cell.points > top ? cell.points : top), 0);
-    const strongest = best > 0 ? (cells.find((cell) => cell.points === best)?.slug ?? null) : null;
+    const best = cells.reduce((top, cell) => (cell.weighted > top ? cell.weighted : top), 0);
+    const strongest = best > 0 ? (cells.find((cell) => cell.weighted === best)?.slug ?? null) : null;
     return {
       athleteId: athlete.athleteId,
       name: athlete.displayName,
@@ -69,7 +71,7 @@ export function crownTable(
       publicProfile: athlete.publicProfile,
       country: athlete.country ?? null,
       cells: cells.map((cell) => ({ ...cell, strongest: cell.slug === strongest })),
-      total: Math.round(cells.reduce((sum, cell) => sum + cell.points, 0) * 100) / 100,
+      total: athlete.points,
       strongest,
       place: places[index] ?? index + 1,
     };
@@ -131,12 +133,12 @@ export function topFive(
   return sortRanking(editions.get(`${modality}:${category}:${sex}`)?.values()).slice(0, 5);
 }
 
-export function isCrownTheme(theme: string | undefined): boolean {
-  return !theme || theme === CROWN_THEME || theme === "world";
+export function isGlobalTheme(theme: string | undefined): boolean {
+  return !theme || theme === GLOBAL_THEME || theme === "world";
 }
 
 export function readModalityTheme(theme: string | undefined): string | null {
-  if (isCrownTheme(theme)) return null;
+  if (isGlobalTheme(theme)) return null;
   return NOMENCLATURE.some((row) => row.slug === theme) ? theme! : null;
 }
 

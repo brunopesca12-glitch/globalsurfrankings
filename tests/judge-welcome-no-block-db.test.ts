@@ -75,11 +75,11 @@ describe.skipIf(!local)("a non-onboarded judge on /judge gets a ballot with a cl
       },
     });
     const theme = await db.theme.upsert({
-      where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } },
+      where: { seasonId_slug: { seasonId: season.id, slug: "tube" } },
       update: {},
       create: {
         seasonId: season.id,
-        slug: "best-tube",
+        slug: "tube",
         name: "Best Tube",
         namePt: "Melhor Tubo",
         finaleOn: new Date("2027-10-31"),

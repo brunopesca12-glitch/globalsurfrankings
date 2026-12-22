@@ -64,23 +64,24 @@ describe("items 9, 9b, 9c: Season 1 divisions", () => {
   });
 
   it("keeps sub-18 and sub-15 out of the big wave modality (18+ only, Art. 7 §3)", () => {
-    expect(themesFor("U18")).not.toContainEqual(expect.objectContaining({ slug: "biggest-paddle-in" }));
-    expect(themesFor("U15")).toHaveLength(6);
-    expect(themesFor("MASTERS_60")).toHaveLength(7);
-    expect(eligibleDivisions(16, "biggest-paddle-in")).toEqual(["OPEN"]);
-    expect(inducedDivision(16, "biggest-paddle-in")).toBe("OPEN");
-    expect(chosenDivision("U18", 16, "biggest-paddle-in")).toBeNull();
+    expect(themesFor("U18")).not.toContainEqual(expect.objectContaining({ slug: "big-wave-paddle-in" }));
+    expect(themesFor("U15")).toHaveLength(14);
+    expect(themesFor("MASTERS_60")).toHaveLength(17);
+    expect(eligibleDivisions(16, "big-wave-paddle-in")).toEqual(["OPEN"]);
+    expect(themesFor("U18")).toHaveLength(14);
+    expect(inducedDivision(16, "big-wave-paddle-in")).toBe("OPEN");
+    expect(chosenDivision("U18", 16, "big-wave-paddle-in")).toBeNull();
   });
 
   it("accepts a chosen eligible division, induces when none is chosen, refuses the rest", () => {
-    expect(chosenDivision(null, 56, "wave-pool")).toBe("MASTERS_50");
-    expect(chosenDivision("", 56, "wave-pool")).toBe("MASTERS_50");
-    expect(chosenDivision("MASTERS_40", 56, "wave-pool")).toBe("MASTERS_40");
-    expect(chosenDivision("OPEN", 56, "wave-pool")).toBe("OPEN");
-    expect(chosenDivision("MASTERS_60", 56, "wave-pool")).toBeNull();
-    expect(chosenDivision("OPEN", 14, "wave-pool")).toBe("OPEN");
-    expect(chosenDivision("U15", 16, "wave-pool")).toBeNull();
-    expect(chosenDivision("JUNIOR", 16, "wave-pool")).toBeNull();
+    expect(chosenDivision(null, 56, "pool-tube")).toBe("MASTERS_50");
+    expect(chosenDivision("", 56, "pool-tube")).toBe("MASTERS_50");
+    expect(chosenDivision("MASTERS_40", 56, "pool-tube")).toBe("MASTERS_40");
+    expect(chosenDivision("OPEN", 56, "pool-tube")).toBe("OPEN");
+    expect(chosenDivision("MASTERS_60", 56, "pool-tube")).toBeNull();
+    expect(chosenDivision("OPEN", 14, "pool-tube")).toBe("OPEN");
+    expect(chosenDivision("U15", 16, "pool-tube")).toBeNull();
+    expect(chosenDivision("JUNIOR", 16, "pool-tube")).toBeNull();
   });
 
   it("reads the new divisions from board links", () => {
@@ -115,12 +116,22 @@ describe("item 8: Home Rankings section", () => {
   it("uses the raw modality names on the modality columns", () => {
     expect(rankingModalities().map((item) => item.name)).toEqual([
       "Tube",
+      "Tube of Consequence",
+      "Step-Off Tube",
+      "Frontside Lines",
+      "Big Frontside Lines",
+      "Backside Lines",
+      "Big Backside Lines",
+      "Beach Break",
+      "Overhead Beach Break",
+      "Small Beach Break",
       "Aerial",
-      "Paddle-In",
-      "Small-Wave",
-      "Frontside",
-      "Backside",
-      "Pool",
+      "Big Wave Paddle-In",
+      "Big Wave Tow-In",
+      "Pool Tube",
+      "Pool Frontside Lines",
+      "Pool Backside Lines",
+      "Pool Aerial",
     ]);
   });
 
@@ -130,10 +141,10 @@ describe("item 8: Home Rankings section", () => {
     );
     expect(html).toContain('id="rankings"');
     expect(html).toContain('data-division="OPEN_M"');
-    for (const slug of ["best-tube", "best-aerial", "biggest-paddle-in", "best-small-wave", "frontside", "backside", "wave-pool"]) {
+    for (const slug of ["tube", "aerial", "big-wave-paddle-in", "small-beach-break", "frontside-lines", "backside-lines", "pool-tube"]) {
       expect(html).toContain('data-testid="rankings-modality-' + slug + '"');
     }
-    expect(html.match(/No points yet\./g)).toHaveLength(7);
+    expect(html.match(/No points yet\./g)).toHaveLength(17);
     expect(html).toMatch(/division=MASTERS_60_W(&amp;|&)?#rankings/);
   });
 

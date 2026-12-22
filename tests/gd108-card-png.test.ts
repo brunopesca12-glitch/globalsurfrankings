@@ -13,7 +13,7 @@ vi.mock("@/lib/athlete-card", async (importOriginal) => {
         week: 3,
         weekLabel: "SEASON ONE · W3",
         rows: [
-          { number: "#2", title: "The Crown · World", subtitle: "annual ranking", lime: true },
+          { number: "#2", title: "Global Surfer of the Year · World", subtitle: "annual ranking", lime: true },
           { number: "1st", title: "Tube", subtitle: "W2", lime: false },
         ],
         subrankings: [],

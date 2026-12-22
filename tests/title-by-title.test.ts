@@ -23,7 +23,7 @@ function seen(partial: Partial<WaveObservation>): WaveObservation {
 
 describe("modality, title by title", () => {
   it("covers the seven Season One titles and no title asks for a direction", () => {
-    expect(THEMES).toHaveLength(7);
+    expect(THEMES).toHaveLength(17);
     for (const theme of THEMES) expect(theme.criteria.direction).toBeUndefined();
   });
 
@@ -36,20 +36,20 @@ describe("modality, title by title", () => {
     if (theme.criteria.stance) {
       const other = theme.criteria.stance === "frontside" ? "backside" : "frontside";
       it(`${theme.slug}: a ${other} ride is refused`, () => {
-        expect(judgeTheme(theme, seen({ stance: other })).outcome).toBe("refused");
+        expect(judgeTheme(theme, seen({ setting: theme.criteria.setting, stance: other })).outcome).toBe("refused");
       });
       it(`${theme.slug}: a ${theme.criteria.stance} ride is not refused for stance`, () => {
-        expect(judgeTheme(theme, seen({ stance: theme.criteria.stance })).outcome).not.toBe("refused");
+        expect(judgeTheme(theme, seen({ setting: theme.criteria.setting, stance: theme.criteria.stance })).outcome).not.toBe("refused");
       });
     }
     if (theme.criteria.minSize) {
       it(`${theme.slug}: a small wave is refused`, () => {
-        expect(judgeTheme(theme, seen({ size: "small" })).outcome).toBe("refused");
+        expect(judgeTheme(theme, seen({ setting: theme.criteria.setting, size: "small" })).outcome).toBe("refused");
       });
     }
     if (theme.criteria.maxSize) {
       it(`${theme.slug}: a big wave is refused`, () => {
-        expect(judgeTheme(theme, seen({ size: "large" })).outcome).toBe("refused");
+        expect(judgeTheme(theme, seen({ setting: theme.criteria.setting, size: "large" })).outcome).toBe("refused");
       });
     }
     it(`${theme.slug}: below the refusal confidence nothing is refused on setting (the desk looks)`, () => {

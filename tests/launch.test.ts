@@ -98,9 +98,9 @@ describe("demo cleanup", () => {
   const tube = {
     id: "tube-wave",
     userId: "user-tube",
-    videoUrl: "https://video.gsr.surf/demo/best-tube/01",
+    videoUrl: "https://video.gsr.surf/demo/tube/01",
     spot: "demo break",
-    themeSlug: "best-tube",
+    themeSlug: "tube",
     themeName: "Best Tube",
     athleteName: "Caio Mendes",
     athleteEmail: "caio.mendes@gsr.surf",
@@ -111,8 +111,8 @@ describe("demo cleanup", () => {
     ...tube,
     id: "air-wave",
     userId: "user-air",
-    videoUrl: "https://video.gsr.surf/demo/best-aerial/marina-alves",
-    themeSlug: "best-aerial",
+    videoUrl: "https://video.gsr.surf/demo/aerial/marina-alves",
+    themeSlug: "aerial",
     themeName: "Best Aerial",
     athleteName: "Marina Alves",
     athleteEmail: "marina.alves@gsr.surf",
@@ -122,8 +122,8 @@ describe("demo cleanup", () => {
     ...tube,
     id: "big-wave",
     userId: "user-big",
-    videoUrl: "https://video.gsr.surf/demo/biggest-paddle-in/sergio-bahia",
-    themeSlug: "biggest-paddle-in",
+    videoUrl: "https://video.gsr.surf/demo/big-wave-paddle-in/sergio-bahia",
+    themeSlug: "big-wave-paddle-in",
     themeName: "Biggest Paddle-In Wave",
     athleteName: "Sergio Bahia",
     athleteEmail: "sergio.bahia@gsr.surf",
@@ -142,9 +142,9 @@ describe("demo cleanup", () => {
   };
 
   it("keeps Tube and Big Surf demo waves and deletes the rest", () => {
-    expect(titleIsKept({ slug: "best-tube", name: "Best Tube" })).toBe(true);
-    expect(titleIsKept({ slug: "biggest-paddle-in", name: "Biggest Paddle-In Wave" })).toBe(true);
-    expect(titleIsKept({ slug: "best-aerial", name: "Best Aerial" })).toBe(false);
+    expect(titleIsKept({ slug: "tube", name: "Best Tube" })).toBe(true);
+    expect(titleIsKept({ slug: "big-wave-paddle-in", name: "Biggest Paddle-In Wave" })).toBe(true);
+    expect(titleIsKept({ slug: "aerial", name: "Best Aerial" })).toBe(false);
     const plan = planDemoCleanup(
       [tube, aerial, bigSurf, demoList],
       [

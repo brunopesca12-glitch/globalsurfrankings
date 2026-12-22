@@ -1,5 +1,6 @@
 import { COUNTRY_CODES, countryOptions } from "@/lib/countries";
 import { normalizeHashtag } from "@/lib/leaderboard";
+import { FAMOUS_SPOT_TAGS } from "@/lib/subranking-kinds";
 
 const DIVISIONS = [
   "men",
@@ -36,6 +37,16 @@ const MODALITIES = [
   "bigwave",
   "smallwave",
   "bestsmallwave",
+  "tubeofconsequence",
+  "stepofftube",
+  "frontsidelines",
+  "backsidelines",
+  "beachbreak",
+  "bigwavepaddlein",
+  "bigwavetowin",
+  "pooltube",
+  "poolaerial",
+  "global",
   "thecrown",
   "crown",
 ];
@@ -96,13 +107,14 @@ function reservedSet(): Set<string> {
   tags.add("japan");
   tags.add("uk");
   tags.add("unitedkingdom");
+  for (const tag of FAMOUS_SPOT_TAGS) tags.add(fold(tag));
   return tags;
 }
 
 const RESERVED = reservedSet();
 
 export const RESERVED_SUBRANKING_MESSAGE =
-  "That name is reserved. Country names, divisions, modalities, and major surf or commercial brands cannot be used as sub-ranking tags.";
+  "That name is reserved. Country names, the six league Spots, divisions, modalities, and major surf or commercial brands cannot be used as sub-ranking tags.";
 
 export function isReservedSubrankingTag(raw: string): boolean {
   const key = fold(raw.replace(/#/g, ""));
@@ -110,10 +122,12 @@ export function isReservedSubrankingTag(raw: string): boolean {
   return RESERVED.has(key);
 }
 
-/** Public lists and boards show a tag only when it is a real, non-reserved sub-ranking name. */
+/** Famous league Spots stay public even though nobody else may create them. */
 export function isPublicSubrankingTag(raw: string): boolean {
   const key = fold(raw.replace(/#/g, ""));
-  return Boolean(key) && !RESERVED.has(key);
+  if (!key) return false;
+  if ((FAMOUS_SPOT_TAGS as readonly string[]).includes(key)) return true;
+  return !RESERVED.has(key);
 }
 
 export function withoutReservedSubrankingTags(tags: readonly string[]): string[] {

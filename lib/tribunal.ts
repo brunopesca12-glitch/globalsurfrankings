@@ -57,7 +57,7 @@ export function resolveCollege(input: {
   hasAthlete?: boolean;
   /**
    * Under 18. A minor who sits in Professionals or Legends is seated like any other member.
-   * Only Biggest Paddle-In Wave is closed to minors.
+   * Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are closed to minors.
    */
   minor?: boolean;
 }): College | null {

@@ -36,6 +36,19 @@ export async function skipConflict(formData: FormData) {
   const locale = await getLocale();
   if (!session?.user) return redirectToSignIn(locale);
   const ballotId = String(formData.get("ballotId") ?? "");
+  const reason = String(formData.get("reason") ?? "");
+  if (reason === "does-not-fit") {
+    const ballot = await prisma.ballot.findUnique({ where: { id: ballotId }, select: { entryId: true, userId: true } });
+    if (ballot && ballot.userId === session.user.id) {
+      await prisma.entry.update({
+        where: { id: ballot.entryId },
+        data: {
+          reviewStatus: "PENDING_REVIEW",
+          modalityNote: "Doesn't fit this modality",
+        },
+      });
+    }
+  }
   await passConflictWave(session.user.id, ballotId).catch(() => "missing" as const);
   redirect(locale === "pt" ? "/pt/judge" : "/judge");
 }

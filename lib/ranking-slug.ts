@@ -5,56 +5,66 @@ import { COUNTRY_CODES } from "@/lib/countries";
 import { DEFAULT_RANKING_DIVISION } from "@/lib/ranking-divisions";
 import { isReservedSubrankingTag } from "@/lib/reserved-subranking-tags";
 
-/** Canonical slug of The Crown on `/rankings/[slug]`. */
-export const CROWN_RANKING_SLUG = "the-crown";
+/** Canonical slug of Global Surfer of the Year on `/rankings/[slug]`. */
+export const GLOBAL_RANKING_SLUG = "global";
 
-const CROWN_ALIASES = new Set(["the-crown", "crown", "world"]);
+const GLOBAL_ALIASES = new Set(["global", "world"]);
 
 /** Canonical public ranking slug for each modality. */
 export const TITLE_CANONICAL: Record<string, string> = {
-  "best-tube": "tube",
-  "best-aerial": "aerial",
-  "biggest-paddle-in": "paddle-in",
-  "best-small-wave": "small-wave",
-  frontside: "frontside",
-  backside: "backside",
-  "wave-pool": "pool",
+  tube: "tube",
+  "tube-of-consequence": "tube-of-consequence",
+  "step-off-tube": "step-off-tube",
+  "frontside-lines": "frontside-lines",
+  "big-frontside-lines": "big-frontside-lines",
+  "backside-lines": "backside-lines",
+  "big-backside-lines": "big-backside-lines",
+  "beach-break": "beach-break",
+  "overhead-beach-break": "overhead-beach-break",
+  "small-beach-break": "small-beach-break",
+  aerial: "aerial",
+  "big-wave-paddle-in": "big-wave-paddle-in",
+  "big-wave-tow-in": "big-wave-tow-in",
+  "pool-tube": "pool-tube",
+  "pool-frontside-lines": "pool-frontside-lines",
+  "pool-backside-lines": "pool-backside-lines",
+  "pool-aerial": "pool-aerial",
 };
 
 /** Old ranking slugs and short names that resolve to a modality. */
 const TITLE_ALIASES: Record<string, string> = {
-  tube: "best-tube",
-  aerial: "best-aerial",
-  "paddle-in": "biggest-paddle-in",
-  "small-wave": "best-small-wave",
-  pool: "wave-pool",
-  "best-tube": "best-tube",
-  "best-aerial": "best-aerial",
-  "biggest-paddle-in": "biggest-paddle-in",
-  "best-small-wave": "best-small-wave",
-  "wave-pool": "wave-pool",
-  frontside: "frontside",
-  backside: "backside",
-  "title-best-tube": "best-tube",
-  "title-best-aerial": "best-aerial",
-  "title-biggest-paddle-in": "biggest-paddle-in",
-  "title-best-small-wave": "best-small-wave",
-  "title-frontside": "frontside",
-  "title-backside": "backside",
-  "title-wave-pool": "wave-pool",
-  "title-pool-ride": "wave-pool",
-  "title-pool": "wave-pool",
-  "title-tube": "best-tube",
-  "title-aerial": "best-aerial",
+  tube: "tube",
+  aerial: "aerial",
+  "best-tube": "tube",
+  "best-aerial": "aerial",
+  "biggest-paddle-in": "big-wave-paddle-in",
+  "paddle-in": "big-wave-paddle-in",
+  "best-small-wave": "small-beach-break",
+  "small-wave": "small-beach-break",
+  "wave-pool": "pool-tube",
+  pool: "pool-tube",
+  frontside: "frontside-lines",
+  backside: "backside-lines",
+  "title-best-tube": "tube",
+  "title-best-aerial": "aerial",
+  "title-biggest-paddle-in": "big-wave-paddle-in",
+  "title-best-small-wave": "small-beach-break",
+  "title-frontside": "frontside-lines",
+  "title-backside": "backside-lines",
+  "title-wave-pool": "pool-tube",
+  "title-pool-ride": "pool-tube",
+  "title-pool": "pool-tube",
+  "title-tube": "tube",
+  "title-aerial": "aerial",
 };
 
 const TITLE_SLUGS = new Set(NOMENCLATURE.map((row) => row.slug));
 const CANONICAL_TITLE_SLUGS = new Set(Object.values(TITLE_CANONICAL));
 
-export type RankingFamily = "crown" | "title" | "sub";
+export type RankingFamily = "global" | "title" | "sub";
 
 export type ResolvedRankingSlug =
-  | { kind: "crown"; slug: typeof CROWN_RANKING_SLUG }
+  | { kind: "global"; slug: typeof GLOBAL_RANKING_SLUG }
   | { kind: "title"; slug: string; modality: string }
   | { kind: "sub"; slug: string; tag: string };
 
@@ -104,7 +114,7 @@ export function titleRankingSlug(modality: string): string {
 export function canonicalRankingRedirect(raw: string): string | null {
   const slug = decodeURIComponent(raw).trim().toLowerCase();
   if (!slug) return null;
-  if (slug === "crown" || slug === "world") return CROWN_RANKING_SLUG;
+  if (slug === "the-crown" || slug === "crown" || slug === "world") return GLOBAL_RANKING_SLUG;
   const modality = TITLE_ALIASES[slug];
   if (!modality) return null;
   const canonical = titleRankingSlug(modality);
@@ -116,18 +126,20 @@ export function subrankingSlug(tag: string): string {
 }
 
 function reservedRankingSlug(slug: string): boolean {
-  return CROWN_ALIASES.has(slug) || TITLE_SLUGS.has(slug) || CANONICAL_TITLE_SLUGS.has(slug) || slug in TITLE_ALIASES;
+  return GLOBAL_ALIASES.has(slug) || TITLE_SLUGS.has(slug) || CANONICAL_TITLE_SLUGS.has(slug) || slug in TITLE_ALIASES;
 }
 
 /**
- * Resolve `/rankings/[slug]` to The Crown, an Every Title modality, or an active sub-ranking.
+ * Resolve `/rankings/[slug]` to Global Surfer of the Year, a modality, or an active sub-ranking.
  * `sub-[tag]` always means a sub-ranking. A bare tag is a sub-ranking only when it does not
- * collide with The Crown or an Every Title slug. Unknown slugs return null (404).
+ * collide with Global Surfer of the Year or a modality slug. Unknown slugs return null (404).
  */
 export function resolveRankingSlug(raw: string, activeTags: readonly string[] = []): ResolvedRankingSlug | null {
   const slug = decodeURIComponent(raw).trim().toLowerCase();
   if (!slug) return null;
-  if (CROWN_ALIASES.has(slug)) return { kind: "crown", slug: CROWN_RANKING_SLUG };
+  if (GLOBAL_ALIASES.has(slug) || slug === "the-crown" || slug === "crown") {
+    return { kind: "global", slug: GLOBAL_RANKING_SLUG };
+  }
   const aliased = TITLE_ALIASES[slug];
   if (aliased) return { kind: "title", slug: titleRankingSlug(aliased), modality: aliased };
   if (TITLE_SLUGS.has(slug)) return { kind: "title", slug: titleRankingSlug(slug), modality: slug };

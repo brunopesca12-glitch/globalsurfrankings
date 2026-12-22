@@ -287,7 +287,7 @@ export const TIES_NOTICE_EN =
   "The platform hides your own waves and the modality and division you enter this season. It does not know family, sponsorship, or employment ties. Declare any tie before you judge. On a judging screen, Report this wave includes “I know this surfer / conflict of interest”, which skips that wave for you with no penalty.";
 
 export const TIES_NOTICE_PT =
-  "A plataforma esconde as suas ondas e a modalidade e divisão em que você se inscreve nesta temporada. Ela não conhece vínculos de família, patrocínio ou emprego. Declare qualquer vínculo antes de julgar. Na tela de julgamento, Denunciar esta onda inclui “Conheço esse surfista / conflito de interesse”, que pula essa onda para você, sem punição.";
+  "A plataforma esconde as suas ondas e a modalidade e divisão em que você se inscreve nesta temporada. Ela não conhece vínculos de parentesco, patrocínio ou emprego. Declare qualquer vínculo antes de julgar. Na tela de julgamento, Denunciar esta onda inclui “Conheço esse surfista / conflito de interesse”, que pula essa onda para você, sem punição.";
 
 export const PUBLIC_LOG_CARD_EN = "Every judgment sealed, stamped, and open to inspection.";
 export const PUBLIC_LOG_CARD_PT = "Cada julgamento selado, datado e aberto à consulta.";

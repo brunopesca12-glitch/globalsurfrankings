@@ -73,7 +73,7 @@ export function SurfersGuide() {
           women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15. Open is for everyone. Masters 40+, 50+ and
           60+ are by minimum age, with no upper limit: you may enter any of them whose minimum age you have reached,
           and you choose. Sub-15 is for athletes aged 13 and 14, and sub-18 for athletes aged 13 to 17; Open remains
-          open to them. Biggest Paddle-In Wave is open only to athletes 18 or older.
+          open to them. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to athletes 18 or older.
         </p>
         <p>You cannot change the date of birth. A mistake can be corrected. The date is not published.</p>
       </GuideSection>
@@ -94,8 +94,8 @@ export function SurfersGuide() {
         </p>
         <p>
           Judging is part of taking part. A 13–17 account that sends a wave must also judge: every 3 judgments you seal earn 1 entry, banked across the season, and a wave sent without a credit is held back from the weekly verdict. Judgments are drawn from other surfers&apos;
-          waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Biggest
-          Paddle-In Wave. The guardian accepts this when accepting the Terms.
+          waves with no filter by age, so a 13–17 judge may see waves by adults and by other teens, including Big
+          Wave Paddle-In. The guardian accepts this when accepting the Terms.
         </p>
         <p>
           Every uploaded wave goes through an automated technical check of frames from the file, including waves

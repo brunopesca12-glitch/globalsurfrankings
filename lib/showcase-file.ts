@@ -4,7 +4,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { forwardableRange } from "@/lib/private-blob";
 
-/** The homepage Pool Ride. The athlete name is inside this file, not painted over it by the page. */
+/** The homepage Pool Tube. The athlete name is inside this file, not painted over it by the page. */
 export const HOME_SHOWCASE_ID = "gd93proofwave1";
 
 export const HOME_SHOWCASE_FILE = path.join(process.cwd(), "assets/showcase/home-pool-envelope.mp4");

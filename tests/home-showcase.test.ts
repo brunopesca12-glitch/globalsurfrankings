@@ -69,7 +69,7 @@ describe("home showcase (Bruno 08/12 22:53, 09/12 10:04, 10:05)", () => {
     const pt = renderToStaticMarkup(createElement(HomeShowcase, { locale: "pt" }));
     expect(pt).toContain("Como funciona o julgamento");
     expect(pt).toContain("um juiz coloca a onda no ranking dele");
-    expect(pt).toContain("Julgar · Pool Ride · Open masculino");
+    expect(pt).toContain("Julgar · Pool Tube · Open masculino");
     expect(pt).not.toContain("stockpile");
     expect(pt).not.toContain("Men's Open");
   });

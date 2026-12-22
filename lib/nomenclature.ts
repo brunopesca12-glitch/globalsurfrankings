@@ -1,13 +1,10 @@
 import { isoWeekStart } from "@/lib/iso-week";
 
 /**
- * The three-column nomenclature approved by Bruno (15/12 13:59, confirmed 14:08; PACOTE_DEV_PENDENTE.md lines 465-473).
- *   column 1 — the raw modality, used by the platform buttons (where you click to choose a ranking);
- *   column 2 — the wave of the week, used on the envelope cover / social content, prefixed by the Modality Sponsor
- *              when that seat is sold;
- *   column 3 — the title of the year (the person), used by the opened annual ranking, with the suffix
- *              "presented by [Leaderboard Sponsor]" when that seat is sold.
- * No sponsor exists in data at launch: every sponsor slot is an optional input, empty by default.
+ * The three-column nomenclature for the seventeen Season One modalities (package 22/12/2026).
+ *   column 1 — the raw modality, used by the platform buttons;
+ *   column 2 — the wave of the week, used on the envelope cover;
+ *   column 3 — the title of the year.
  */
 export type NomenclatureRow = {
   slug: string;
@@ -20,15 +17,23 @@ export type NomenclatureRow = {
 };
 
 export const NOMENCLATURE: readonly NomenclatureRow[] = [
-  { slug: "best-tube", modality: "Tube", week: "Tube of the Week", year: "Tube Rider of the Year" },
-  { slug: "best-aerial", modality: "Aerial", week: "Aerial of the Week", year: "Aerialist of the Year" },
-  { slug: "biggest-paddle-in", modality: "Paddle-In", week: "Big Wave of the Week", year: "Paddle-In Champion of the Year" },
-  { slug: "best-small-wave", modality: "Small-Wave", week: "Small-Wave Ride of the Week", year: "Small-Wave Surfer of the Year" },
-  // Kai 15/12 (GD-86 review): the combined line of the package (line 472) was only the joint table row;
-  // the titles are split.
-  { slug: "frontside", modality: "Frontside", week: "Frontside Line of the Week", year: "Frontside Surfer of the Year" },
-  { slug: "backside", modality: "Backside", week: "Backside Line of the Week", year: "Backside Surfer of the Year" },
-  { slug: "wave-pool", modality: "Pool", week: "Wave Pool Ride of the Week", year: "Pool Rider of the Year" },
+  { slug: "tube", modality: "Tube", week: "Tube of the Week", year: "Tube Rider of the Year" },
+  { slug: "tube-of-consequence", modality: "Tube of Consequence", week: "Consequence Tube of the Week", year: "Consequence Tube Rider of the Year" },
+  { slug: "step-off-tube", modality: "Step-Off Tube", week: "Step-Off Tube of the Week", year: "Step-Off Tube Rider of the Year" },
+  { slug: "frontside-lines", modality: "Frontside Lines", week: "Frontside Line of the Week", year: "Frontside Surfer of the Year" },
+  { slug: "big-frontside-lines", modality: "Big Frontside Lines", week: "Big Frontside Line of the Week", year: "Big Frontside Surfer of the Year" },
+  { slug: "backside-lines", modality: "Backside Lines", week: "Backside Line of the Week", year: "Backside Surfer of the Year" },
+  { slug: "big-backside-lines", modality: "Big Backside Lines", week: "Big Backside Line of the Week", year: "Big Backside Surfer of the Year" },
+  { slug: "beach-break", modality: "Beach Break", week: "Beach Break Wave of the Week", year: "Beach Break Surfer of the Year" },
+  { slug: "overhead-beach-break", modality: "Overhead Beach Break", week: "Overhead Wave of the Week", year: "Overhead Beach Break Surfer of the Year" },
+  { slug: "small-beach-break", modality: "Small Beach Break", week: "Small-Wave Ride of the Week", year: "Small-Wave Surfer of the Year" },
+  { slug: "aerial", modality: "Aerial", week: "Aerial of the Week", year: "Aerialist of the Year" },
+  { slug: "big-wave-paddle-in", modality: "Big Wave Paddle-In", week: "Big Paddle-In Wave of the Week", year: "Paddle-In Champion of the Year" },
+  { slug: "big-wave-tow-in", modality: "Big Wave Tow-In", week: "Big Tow-In Wave of the Week", year: "Tow-In Champion of the Year" },
+  { slug: "pool-tube", modality: "Pool Tube", week: "Pool Tube of the Week", year: "Pool Tube Rider of the Year" },
+  { slug: "pool-frontside-lines", modality: "Pool Frontside Lines", week: "Pool Frontside Line of the Week", year: "Pool Frontside Surfer of the Year" },
+  { slug: "pool-backside-lines", modality: "Pool Backside Lines", week: "Pool Backside Line of the Week", year: "Pool Backside Surfer of the Year" },
+  { slug: "pool-aerial", modality: "Pool Aerial", week: "Pool Aerial of the Week", year: "Pool Aerialist of the Year" },
 ];
 
 /** Overall annual ranking, all modalities together. */
@@ -47,7 +52,7 @@ export function modalityButtonLabel(slug: string, fallback = slug): string {
   return nomenclatureFor(slug)?.modality ?? fallback;
 }
 
-/** Column 2 with the Modality Sponsor in front when there is one: "[Modality Sponsor] Wave Pool Ride of the Week". */
+/** Column 2 with the Modality Sponsor in front when there is one. */
 export function weekTitle(slug: string, modalitySponsor?: string | null): string {
   const row = nomenclatureFor(slug);
   if (!row) return "";
@@ -73,18 +78,12 @@ export function withLeaderboardSuffix(title: string, leaderboardSponsor?: string
 
 const WEEK_SUFFIX = " of the Week";
 /**
- * The shortest column-2 name that Bruno set on two lines is "Wave Pool Ride of the Week" (15/12 14:33, 14:37);
- * Shorter names stay on one line.
+ * Long week names wrap onto two lines. "Overhead Wave of the Week" is 26 characters.
  */
-export const TWO_LINE_MIN_LENGTH = "Wave Pool Ride of the Week".length;
+export const TWO_LINE_MIN_LENGTH = "Overhead Wave of the Week".length;
 
 export type CoverLines = { line1: string; line2: string | null };
 
-/**
- * Cover lines for a column-2 title. A long name is set on two lines: line 1 "[Modality Sponsor] Wave Pool Ride",
- * line 2 "of the Week" (slightly smaller). "Long" = at least as long as "Wave Pool Ride of the Week" (26 characters),
- * the name Bruno called long; a sponsor in front only makes it longer.
- */
 export function coverLines(title: string): CoverLines {
   const text = clean(title);
   if (text.endsWith(WEEK_SUFFIX) && text.length >= TWO_LINE_MIN_LENGTH) {

@@ -32,8 +32,8 @@ async function main() {
     create: { vintage: 2027, name: "Founding Season", startsOn: new Date("2026-11-01"), endsOn: new Date("2027-10-31"), ageAsOf: new Date("2027-10-31") },
   });
   const theme = await prisma.theme.upsert({
-    where: { seasonId_slug: { seasonId: season.id, slug: "best-tube" } }, update: {},
-    create: { seasonId: season.id, slug: "best-tube", name: "Best Tube", namePt: "Best Tube", finaleOn: new Date("2027-10-31"), sortOrder: 1, open: true, junior: false, masters40: true, masters50: false, oceanOnly: false, poolOnly: false },
+    where: { seasonId_slug: { seasonId: season.id, slug: "tube" } }, update: {},
+    create: { seasonId: season.id, slug: "tube", name: "Best Tube", namePt: "Best Tube", finaleOn: new Date("2027-10-31"), sortOrder: 1, open: true, junior: false, masters40: true, masters50: false, oceanOnly: false, poolOnly: false },
   });
   const pw = hashSync(process.env.GD64_JUDGE_PASSWORD ?? "gd64-local-judge", 8);
   const judge = await prisma.user.create({

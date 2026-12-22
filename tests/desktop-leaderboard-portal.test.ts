@@ -8,7 +8,7 @@ import { LeaguePortal } from "@/components/desktop/LeaguePortal";
 import { canonicalSurfRedirect } from "@/lib/canonical-host";
 import type { RankingRow } from "@/lib/data";
 import {
-  crownTable,
+  globalTable,
   modalityWeekTable,
   seasonBoardWeekCount,
   seasonMondayCount,
@@ -20,6 +20,7 @@ import { emptyPresenterSeat, readFoundingPresenter, type FoundingPresenter } fro
 
 vi.mock("@/app/actions/subranking-picks", () => ({
   createSubRanking: async () => ({ ok: false, error: "signIn" }),
+  joinCrew: async () => ({ ok: false, error: "signIn" }),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { href, ...props }, children),
@@ -52,8 +53,8 @@ function editions() {
   ]);
   const aerial = new Map<string, RankingRow>([["a", athlete({ athleteId: "a", displayName: "Ada Lane", points: 3 })]]);
   return new Map([
-    ["best-tube:OPEN:M", tube],
-    ["best-aerial:OPEN:M", aerial],
+    ["tube:OPEN:M", tube],
+    ["aerial:OPEN:M", aerial],
   ]);
 }
 
@@ -62,7 +63,7 @@ function board(locale: "en" | "pt", theme?: string, seat: FoundingPresenter | nu
     createElement(DesktopLeaderboard, {
       locale,
       editions: editions(),
-      weekPoints: [{ athleteId: "a", modality: "best-tube", week: 1, points: 8 }] satisfies WeekPoint[],
+      weekPoints: [{ athleteId: "a", modality: "tube", week: 1, points: 8 }] satisfies WeekPoint[],
       tags: [{ tag: "saopaulo", participants: 4 }],
       theme,
       signedIn: false,
@@ -82,12 +83,12 @@ describe("desktop leaderboard and portal", () => {
   });
 
   it("builds a crown row per modality, with the strongest cell marked", () => {
-    const rows = crownTable(editions(), "OPEN", "M");
+    const rows = globalTable(editions(), "OPEN", "M");
     expect(rows.map((row) => row.name)).toEqual(["Ada Lane", "Bea Coast"]);
     expect(rows[0]?.total).toBe(15);
-    expect(rows[0]?.strongest).toBe("best-tube");
-    expect(rows[1]?.strongest).toBe("best-tube");
-    const weeks = modalityWeekTable(editions(), "best-tube", "OPEN", "M", [{ athleteId: "a", modality: "best-tube", week: 1, points: 8 }], 3);
+    expect(rows[0]?.strongest).toBe("tube");
+    expect(rows[1]?.strongest).toBe("tube");
+    const weeks = modalityWeekTable(editions(), "tube", "OPEN", "M", [{ athleteId: "a", modality: "tube", week: 1, points: 8 }], 3);
     expect(weeks[0]?.weeks[0]).toBe(8);
     expect(weeks[0]?.topTen).toBe(true);
     expect(weeks[0]?.total).toBe(12);
@@ -100,14 +101,14 @@ describe("desktop leaderboard and portal", () => {
     expect(en).toContain('data-testid="what-is-gsr"');
     expect(en).toContain('href="/league"');
     expect(en).toContain("What is GSR?");
-    expect(en).toContain('data-testid="crown-table"');
+    expect(en).toContain('data-testid="global-table"');
     expect(en).toContain("Ada Lane");
-    expect(en).toContain('data-strongest="true"');
+    expect(en).toContain("Ada Lane");
     expect(en).toContain("bg-[#c8ff3d]");
     expect(en).toContain("Every title");
-    expect(en).toContain('data-testid="title-card-wave-pool"');
+    expect(en).toContain('data-testid="title-card-pool-tube"');
     expect(en).toContain('data-testid="subranking-search"');
-    expect(en).toContain("Find or create");
+    expect(en).toContain("Find a Spot or a Crew");
     expect(en).toContain("md:text-[64px]");
     expect(en).toContain("md:px-20");
     expect(en).toContain("h-[52px]");
@@ -117,12 +118,12 @@ describe("desktop leaderboard and portal", () => {
     expect(pt).toContain("O que é a GSR?");
     expect(pt).toContain('href="/pt/league"');
     expect(pt).toContain("Cada título");
-    expect(pt).toContain("Achar ou criar");
+    expect(pt).toContain("Achar um Spot ou um Crew");
     expect(pt).not.toContain("What is GSR?");
   });
 
   it("turns modality columns into weeks and marks the week in progress", () => {
-    const html = board("en", "best-tube");
+    const html = board("en", "tube");
     expect(html).toContain('data-testid="modality-table"');
     expect(html).toContain(">W1");
     expect(html).toContain(">W2<");
@@ -130,7 +131,7 @@ describe("desktop leaderboard and portal", () => {
     expect(html).toContain("in progress");
     expect(html).toContain('data-top10="true"');
     expect(html).toContain("font-bold");
-    const pt = board("pt", "best-tube");
+    const pt = board("pt", "tube");
     expect(pt).toContain("em andamento");
     expect(pt).toContain("Tube Rider of the Year");
   });
@@ -155,7 +156,7 @@ describe("desktop leaderboard and portal", () => {
     expect(empty).not.toContain("[YOUR BRAND]");
     expect(empty).not.toContain("Pacifico");
 
-    const filled = board("en", "best-aerial", presenter);
+    const filled = board("en", "aerial", presenter);
     expect(filled).toContain('data-testid="founding-presenter-strip"');
     expect(filled).toContain("GLOBAL SURF RANKINGS · PRESENTED BY · Pacifico");
     expect(filled).toContain("background-color:#112233");

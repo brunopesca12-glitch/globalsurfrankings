@@ -1,5 +1,5 @@
 import { ordinal } from "@/lib/format";
-import { modalityButtonLabel, nomenclatureFor, OVERALL_YEAR_TITLE } from "@/lib/nomenclature";
+import { modalityButtonLabel, nomenclatureFor, OVERALL_YEAR_TITLE, weekTitle } from "@/lib/nomenclature";
 
 export type CardLocale = "en" | "pt";
 
@@ -14,7 +14,7 @@ export type RankingCandidate = {
   place: number;
   field: number;
   world: boolean;
-  crown: boolean;
+  global: boolean;
   modality: string | null;
   scopeLabel: string;
 };
@@ -37,7 +37,7 @@ export type CardLineInput = {
   judgingWave: boolean;
   titles: TitleWin[];
   rankings: RankingCandidate[];
-  crownWorld: { place: number; field: number } | null;
+  globalWorld: { place: number; field: number } | null;
   weekly: WeeklyFinish | null;
   streak: { weeks: number; since: number } | null;
   seasonPoints: number;
@@ -82,19 +82,29 @@ export function modalityName(slug: string, locale: CardLocale): string {
 
 function ptModality(slug: string, fallback: string): string {
   const names: Record<string, string> = {
-    "best-tube": "Tubo",
-    "best-aerial": "Aéreo",
-    "biggest-paddle-in": "Paddle-In",
-    "best-small-wave": "Onda pequena",
-    frontside: "Frontside",
-    backside: "Backside",
-    "wave-pool": "Piscina",
+    tube: "Tubo",
+    "tube-of-consequence": "Tubo de Consequência",
+    "step-off-tube": "Tubo de Step-Off",
+    "frontside-lines": "Linhas de Frontside",
+    "big-frontside-lines": "Linhas Grandes de Frontside",
+    "backside-lines": "Linhas de Backside",
+    "big-backside-lines": "Linhas Grandes de Backside",
+    "beach-break": "Beach Break",
+    "overhead-beach-break": "Beach Break Overhead",
+    "small-beach-break": "Beach Break Pequeno",
+    aerial: "Aéreo",
+    "big-wave-paddle-in": "Onda Grande Remada",
+    "big-wave-tow-in": "Onda Grande de Reboque",
+    "pool-tube": "Tubo de Piscina",
+    "pool-frontside-lines": "Linhas de Frontside na Piscina",
+    "pool-backside-lines": "Linhas de Backside na Piscina",
+    "pool-aerial": "Aéreo de Piscina",
   };
   return names[slug] ?? fallback;
 }
 
-export function crownLabel(locale: CardLocale): string {
-  return locale === "pt" ? "A Coroa" : "The Crown";
+export function globalLabel(locale: CardLocale): string {
+  return locale === "pt" ? "Surfista Global do Ano" : OVERALL_YEAR_TITLE;
 }
 
 export function worldLabel(locale: CardLocale): string {
@@ -109,22 +119,22 @@ export function annualTitleName(modality: string | null, locale: CardLocale): st
   if (!row) return modality;
   if (locale !== "pt") return row.year;
   const titles: Record<string, string> = {
-    "best-tube": "Tubo do Ano",
-    "best-aerial": "Aéreo do Ano",
-    "biggest-paddle-in": "Paddle-In do Ano",
-    "best-small-wave": "Onda Pequena do Ano",
-    frontside: "Frontside do Ano",
-    backside: "Backside do Ano",
-    "wave-pool": "Piscina do Ano",
+    tube: "Tubo do Ano",
+    aerial: "Aéreo do Ano",
+    "big-wave-paddle-in": "Campeão de Remada do Ano",
+    "small-beach-break": "Onda Pequena do Ano",
+    "frontside-lines": "Frontside do Ano",
+    "backside-lines": "Backside do Ano",
+    "pool-tube": "Tubo de Piscina do Ano",
   };
   return titles[modality] ?? row.year;
 }
 
-/** Best place: lower number wins. Ties: World before country, The Crown before a modality. */
+/** Best place: lower number wins. Ties: World before country, Global Surfer of the Year before a modality. */
 export function compareRankingCandidates(a: RankingCandidate, b: RankingCandidate): number {
   if (a.place !== b.place) return a.place - b.place;
   if (a.world !== b.world) return a.world ? -1 : 1;
-  if (a.crown !== b.crown) return a.crown ? -1 : 1;
+  if (a.global !== b.global) return a.global ? -1 : 1;
   return 0;
 }
 
@@ -135,7 +145,7 @@ export function bestAnnualRanking(rankings: readonly RankingCandidate[]): Rankin
 }
 
 function rankingTitle(row: RankingCandidate, locale: CardLocale): string {
-  const board = row.crown ? crownLabel(locale) : modalityName(row.modality ?? "", locale);
+  const board = row.global ? globalLabel(locale) : modalityName(row.modality ?? "", locale);
   return `${board} · ${row.scopeLabel}`;
 }
 
@@ -202,13 +212,13 @@ export function buildAthleteCardRows(input: CardLineInput): AthleteCardRow[] {
     });
   }
 
-  const crownIsBest = Boolean(best?.crown && best.world);
-  if (input.crownWorld && input.crownWorld.place > 0 && input.crownWorld.field > 0 && !crownIsBest) {
-    const pct = topPercent(input.crownWorld.place, input.crownWorld.field);
+  const globalIsBest = Boolean(best?.global && best.world);
+  if (input.globalWorld && input.globalWorld.place > 0 && input.globalWorld.field > 0 && !globalIsBest) {
+    const pct = topPercent(input.globalWorld.place, input.globalWorld.field);
     if (pct > 0) {
       pushRow(rows, {
-        number: `#${input.crownWorld.place}`,
-        title: `${crownLabel(input.locale)} · ${worldLabel(input.locale)}`,
+        number: `#${input.globalWorld.place}`,
+        title: `${globalLabel(input.locale)} · ${worldLabel(input.locale)}`,
         subtitle: input.locale === "pt" ? `Top ${pct}%` : `Top ${pct}%`,
         lime: false,
       });
@@ -218,7 +228,7 @@ export function buildAthleteCardRows(input: CardLineInput): AthleteCardRow[] {
   if (input.weekly && input.weekly.place >= 1 && input.weekly.place <= 10) {
     pushRow(rows, {
       number: placeLabel(input.weekly.place, input.locale),
-      title: modalityName(input.weekly.modality, input.locale),
+      title: input.locale === "pt" ? modalityName(input.weekly.modality, input.locale) : weekTitle(input.weekly.modality) || modalityName(input.weekly.modality, input.locale),
       subtitle: `W${input.weekly.week}`,
       lime: false,
     });

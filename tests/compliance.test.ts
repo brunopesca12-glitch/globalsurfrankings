@@ -345,21 +345,21 @@ describe("date of birth", () => {
 
 describe("Biggest Paddle-In Wave is 18+", () => {
   const themes = [
-    { slug: "best-tube" },
+    { slug: "tube" },
     { slug: BIG_WAVE_SLUG },
   ];
 
   it("uses the Season One title and hides it until the 18th birthday", () => {
-    expect(BIG_WAVE_SLUG).toBe("biggest-paddle-in");
+    expect(BIG_WAVE_SLUG).toBe("big-wave-paddle-in");
     expect(isBigWaveModality("big-wave")).toBe(false);
     expect(BIG_WAVE_NOTE).toContain("Paddle-in only");
     expect(BIG_WAVE_NOTE).toContain("No tow-in");
     expect(BIG_WAVE_NOTE).toContain("biggest paddled wave");
     expect(BIG_WAVE_NOTE).toContain("18");
-    expect(visibleModalities(themes, "2008-11-29", "2026-11-28").map((theme) => theme.slug)).toEqual(["best-tube"]);
-    expect(visibleModalities(themes, "2008-11-28", "2026-11-27").map((theme) => theme.slug)).toEqual(["best-tube"]);
+    expect(visibleModalities(themes, "2008-11-29", "2026-11-28").map((theme) => theme.slug)).toEqual(["tube"]);
+    expect(visibleModalities(themes, "2008-11-28", "2026-11-27").map((theme) => theme.slug)).toEqual(["tube"]);
     expect(visibleModalities(themes, "2008-11-28", "2026-11-28").map((theme) => theme.slug)).toEqual([
-      "best-tube",
+      "tube",
       BIG_WAVE_SLUG,
     ]);
     expect(bigWaveEnrollment({ birthIso: "2010-11-28", onIso: "2026-11-28", requested: true })).toEqual({
@@ -392,17 +392,17 @@ describe("Biggest Paddle-In Wave is 18+", () => {
     expect(bigWaveDecision({ birthIso: "2008-11-28", onIso: "2026-11-28", modality: BIG_WAVE_SLUG })).toEqual({
       ok: true,
     });
-    expect(bigWaveDecision({ birthIso: "2010-11-28", onIso: "2026-11-28", modality: "best-tube" })).toEqual({
+    expect(bigWaveDecision({ birthIso: "2010-11-28", onIso: "2026-11-28", modality: "tube" })).toEqual({
       ok: true,
     });
     expect(modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: BIG_WAVE_SLUG }))).toBe(BIG_WAVE_SLUG);
-    expect(modalityFromUpload("waves/biggest-paddle-in.mp4", null)).toBe(BIG_WAVE_SLUG);
+    expect(modalityFromUpload("waves/big-wave-paddle-in.mp4", null)).toBe(BIG_WAVE_SLUG);
     expect(modalityFromUpload("waves/big-wave.mp4", null)).toBeNull();
     expect(
       bigWaveDecision({
         birthIso: "2008-11-29",
         onIso: "2026-11-28",
-        modality: modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: "biggest-paddle-in" })),
+        modality: modalityFromUpload("waves/clip.mp4", JSON.stringify({ theme: "big-wave-paddle-in" })),
       }),
     ).toEqual({ ok: false, error: BIG_WAVE_UNDERAGE_MESSAGE });
   });

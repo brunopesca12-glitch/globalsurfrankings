@@ -93,7 +93,7 @@ describe("resolveHomeDemoClips", () => {
   it("treats a stand-in URL with no media as unplayable", () => {
     const ids = playableHomeDemoEntryIds([
       { id: A, videoUrl: "/media/entries/" + A, media: null },
-      { id: B, videoUrl: "https://video.gsr.surf/demo/best-small-wave/ana-luz", media: null },
+      { id: B, videoUrl: "https://video.gsr.surf/demo/small-beach-break/ana-luz", media: null },
       { id: C, videoUrl: "/demo-waves/ocean.mp4", media: { entryId: C } },
     ]);
     expect(ids.has(A)).toBe(true);

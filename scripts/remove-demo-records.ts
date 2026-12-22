@@ -1,8 +1,8 @@
 /**
  * Removes demo rows. Refuses to run unless you pass --dry-run or --apply.
  *
- * Kept: demo waves on Tube/barrel (best-tube, best-barrel) and Big Surf
- * (biggest-paddle-in, big-surf, big-wave, and titles named that way).
+ * Kept: demo waves on Tube/barrel (tube, best-barrel) and Big Surf
+ * (big-wave-paddle-in, big-surf, big-wave, and titles named that way).
  * Deleted: other demo waves, Demo list / Demo Athlete / Demo Judge accounts
  * that have nothing kept, and accounts whose wallet starts with 0x1111.
  *

@@ -112,7 +112,7 @@ vi.mock("@/lib/db", () => ({
         id: "season1",
         vintage: 2026,
         ageAsOf: new Date("2026-12-31T00:00:00.000Z"),
-        themes: [{ id: "theme1", slug: "best-tube", name: "Best Tube" }],
+        themes: [{ id: "theme1", slug: "tube", name: "Best Tube" }],
       })),
     },
     entry: { findMany: vi.fn(async () => []) },
@@ -129,7 +129,7 @@ const saved = {
 
 function form(): FormData {
   const data = new FormData();
-  data.set("theme", "best-tube");
+  data.set("theme", "tube");
   data.set("environment", "OCEAN");
   data.set("declaration", "on");
   data.set("blobUrl", BLOB_URL);

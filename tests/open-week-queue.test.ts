@@ -72,8 +72,8 @@ describe.skipIf(!local)("open judging week on a local database", () => {
     });
     seasonId = season.id;
     for (const [slug, name] of [
-      ["best-tube", "Best Tube"],
-      ["best-aerial", "Best Aerial"],
+      ["tube", "Best Tube"],
+      ["aerial", "Best Aerial"],
     ] as const) {
       await prisma.theme.upsert({
         where: { seasonId_slug: { seasonId, slug } },
@@ -84,7 +84,7 @@ describe.skipIf(!local)("open judging week on a local database", () => {
           name,
           namePt: name,
           finaleOn: new Date("2026-12-31"),
-          sortOrder: slug === "best-tube" ? 1 : 2,
+          sortOrder: slug === "tube" ? 1 : 2,
           open: true,
           junior: false,
           masters40: true,
@@ -94,8 +94,8 @@ describe.skipIf(!local)("open judging week on a local database", () => {
         },
       });
     }
-    tubeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "best-tube" } }))!.id;
-    aerialId = (await prisma.theme.findFirst({ where: { seasonId, slug: "best-aerial" } }))!.id;
+    tubeId = (await prisma.theme.findFirst({ where: { seasonId, slug: "tube" } }))!.id;
+    aerialId = (await prisma.theme.findFirst({ where: { seasonId, slug: "aerial" } }))!.id;
   });
 
   afterAll(async () => {

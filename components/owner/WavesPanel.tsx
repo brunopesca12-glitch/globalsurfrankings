@@ -23,6 +23,7 @@ import { ensureWeeklyQueue } from "@/lib/judge-queue";
 import { keepPtPath, receiptHref, type Locale } from "@/lib/locale-path";
 import { shownSubmissionNote, submissionStatus } from "@/lib/submission-check";
 import { ethicsNotice } from "@/lib/ethics-alert";
+import { WaveSpotEditor } from "@/components/owner/WaveSpotEditor";
 
 export type OwnerAthlete = NonNullable<Awaited<ReturnType<typeof getAthleteByUser>>>;
 export type OwnerSession = { user: { id: string; role?: string } };
@@ -136,7 +137,9 @@ export async function WavesPanel({
               {CATEGORY_LABEL[entry.category]} · {environmentLabel(entry.environment, locale)} ·{" "}
               {entryWeekLabel(entry.isoYear, entry.isoWeek, new Date(), undefined, locale)}
               {entry.spot ? ` · ${entry.spot}` : ""}
+              {entry.spotTag ? ` · #${entry.spotTag}` : ""}
             </p>
+            <WaveSpotEditor entryId={entry.id} spotTag={entry.spotTag ?? null} locale={locale} />
             <WaveCheckLine label={status.label} note={note} />
             {entry.ethicsAlert ? (
               <p className="mt-2 border border-gold px-3 py-2 text-sm" data-testid="ethics-alert">

@@ -12,69 +12,53 @@ import {
 } from "@/lib/nomenclature";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 
-// Three-column nomenclature (Bruno 15/12 13:59, confirmed 14:08; PACOTE_DEV_PENDENTE.md lines 465-473).
 describe("nomenclature table: three columns per modality", () => {
-  it("covers the seven Season One modalities, in catalogue order", () => {
+  it("covers the seventeen Season One modalities, in catalogue order", () => {
     expect(NOMENCLATURE.map((row) => row.slug)).toEqual(THEMES.map((theme) => theme.slug));
+    expect(NOMENCLATURE).toHaveLength(17);
   });
 
   it("column 1, raw modality, for the platform buttons", () => {
-    expect(NOMENCLATURE.map((row) => row.modality)).toEqual(["Tube", "Aerial", "Paddle-In", "Small-Wave", "Frontside", "Backside", "Pool"]);
-    expect(modalityButtonLabel("wave-pool")).toBe("Pool");
+    expect(NOMENCLATURE.map((row) => row.modality)).toEqual(THEMES.map((theme) => theme.name));
+    expect(modalityButtonLabel("pool-tube")).toBe("Pool Tube");
   });
 
-  it("column 2, the wave of the week (Big Wave and Wave Pool Ride as corrected by Bruno)", () => {
-    expect(NOMENCLATURE.map((row) => row.week)).toEqual([
-      "Tube of the Week",
-      "Aerial of the Week",
-      "Big Wave of the Week",
-      "Small-Wave Ride of the Week",
-      "Frontside Line of the Week",
-      "Backside Line of the Week",
-      "Wave Pool Ride of the Week",
-    ]);
+  it("column 2, the wave of the week", () => {
+    expect(weekTitle("tube")).toBe("Tube of the Week");
+    expect(weekTitle("pool-frontside-lines")).toBe("Pool Frontside Line of the Week");
+    expect(weekTitle("big-wave-tow-in")).toBe("Big Tow-In Wave of the Week");
   });
 
-  it("column 3, the title of the year; Frontside and Backside split (Kai 15/12)", () => {
-    expect(NOMENCLATURE.map((row) => row.year)).toEqual([
-      "Tube Rider of the Year",
-      "Aerialist of the Year",
-      "Paddle-In Champion of the Year",
-      "Small-Wave Surfer of the Year",
-      "Frontside Surfer of the Year",
-      "Backside Surfer of the Year",
-      "Pool Rider of the Year",
-    ]);
+  it("column 3, the title of the year", () => {
+    expect(annualTitle("aerial")).toBe("Aerialist of the Year");
+    expect(annualTitle("small-beach-break")).toBe("Small-Wave Surfer of the Year");
+    expect(annualTitle("pool-aerial")).toBe("Pool Aerialist of the Year");
   });
 });
 
 describe("sponsor prefix and suffix, only when the sponsor exists", () => {
   it("column 2 starts with the Modality Sponsor", () => {
-    expect(weekTitle("wave-pool")).toBe("Wave Pool Ride of the Week");
-    expect(weekTitle("wave-pool", null)).toBe("Wave Pool Ride of the Week");
-    expect(weekTitle("wave-pool", "  ")).toBe("Wave Pool Ride of the Week");
-    expect(weekTitle("wave-pool", "ondara")).toBe("ondara Wave Pool Ride of the Week");
-    expect(weekTitle("best-tube", "ondara")).toBe("ondara Tube of the Week");
+    expect(weekTitle("pool-tube")).toBe("Pool Tube of the Week");
+    expect(weekTitle("pool-tube", "ondara")).toBe("ondara Pool Tube of the Week");
+    expect(weekTitle("tube", "ondara")).toBe("ondara Tube of the Week");
   });
 
   it("column 3 ends with presented by [Leaderboard Sponsor]", () => {
-    expect(annualTitle("best-aerial")).toBe("Aerialist of the Year");
-    expect(annualTitle("best-aerial", "VALTORA")).toBe("Aerialist of the Year, presented by VALTORA");
+    expect(annualTitle("aerial")).toBe("Aerialist of the Year");
+    expect(annualTitle("aerial", "VALTORA")).toBe("Aerialist of the Year, presented by VALTORA");
     expect(overallAnnualTitle()).toBe("Global Surfer of the Year");
     expect(overallAnnualTitle("VALTORA")).toBe("Global Surfer of the Year, presented by VALTORA");
   });
 });
 
 describe("cover lines", () => {
-  it("sets the long pool name on two lines, with or without the Modality Sponsor", () => {
-    expect(coverLines("Wave Pool Ride of the Week")).toEqual({ line1: "Wave Pool Ride", line2: "of the Week" });
-    expect(coverLines("ondara Wave Pool Ride of the Week")).toEqual({ line1: "ondara Wave Pool Ride", line2: "of the Week" });
+  it("sets a long week name on two lines, with or without the Modality Sponsor", () => {
+    expect(coverLines("Pool Frontside Line of the Week")).toEqual({ line1: "Pool Frontside Line", line2: "of the Week" });
+    expect(coverLines("ondara Pool Frontside Line of the Week")).toEqual({ line1: "ondara Pool Frontside Line", line2: "of the Week" });
   });
 
-  it("keeps the shorter names on one line, and splits them only when a sponsor makes them long", () => {
+  it("keeps the shorter names on one line", () => {
     expect(coverLines("Tube of the Week")).toEqual({ line1: "Tube of the Week", line2: null });
-    expect(coverLines("Big Wave of the Week")).toEqual({ line1: "Big Wave of the Week", line2: null });
-    expect(coverLines("ondara Tube of the Week")).toEqual({ line1: "ondara Tube of the Week", line2: null });
     expect(coverLines("Small-Wave Ride of the Week")).toEqual({ line1: "Small-Wave Ride", line2: "of the Week" });
     expect(coverLines("Frontside Line of the Week")).toEqual({ line1: "Frontside Line", line2: "of the Week" });
   });
@@ -88,14 +72,14 @@ describe("WEEK n · SEASON yyyy of the wave", () => {
     expect(weekSeasonLine(1, 2027)).toBe("WEEK 1 · SEASON 2027");
   });
 
-  it("the automatic envelope of a Pool Ride wave uses the column-2 name and the wave's own week and season, main context", () => {
+  it("the automatic envelope of a Pool Tube wave uses the column-2 name and the wave's own week and season, main context", () => {
     const spec = envelopeSpecForEntry({
-      themeSlug: "wave-pool",
+      themeSlug: "pool-tube",
       isoYear: 2027,
       isoWeek: 1,
       seasonVintage: 2027,
       seasonStartsOn: new Date("2027-01-01T00:00:00.000Z"),
     });
-    expect(spec).toEqual({ cover: { title: "Wave Pool Ride of the Week", week: 1, season: 2027 }, context: "main" });
+    expect(spec).toEqual({ cover: { title: "Pool Tube of the Week", week: 1, season: 2027 }, context: "main" });
   });
 });

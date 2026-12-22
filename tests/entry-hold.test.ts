@@ -23,7 +23,7 @@ import { dutyStatusLine } from "@/lib/tribunal";
 
 describe("a competition week is held until three placements", () => {
   it("accepts an entry while the weekly queue is still pending", () => {
-    const tube = themeBySlug("best-tube")!;
+    const tube = themeBySlug("tube")!;
     expect(WEEKLY_JUDGING_BALLOTS).toBe(8);
     expect(
       decideEntry({

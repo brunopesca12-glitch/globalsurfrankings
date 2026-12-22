@@ -6,11 +6,11 @@ import { DesktopLeaderboard } from "@/components/desktop/DesktopLeaderboard";
 import { FullRankingBoard } from "@/components/desktop/FullRankingBoard";
 import type { RankingRow } from "@/lib/data";
 import {
-  crownRankingRows,
+  globalRankingRows,
   filterEditionsByCountry,
   filterRankingSearch,
   FULL_RANKING_PAGE_SIZE,
-  HOME_CROWN_SLICE,
+  HOME_GLOBAL_SLICE,
   shownCountForPlace,
   titleRankingRows,
   visibleRankingCount,
@@ -18,7 +18,7 @@ import {
 import { keepPtPath } from "@/lib/locale-path";
 import { annualTitle } from "@/lib/nomenclature";
 import {
-  CROWN_RANKING_SLUG,
+  GLOBAL_RANKING_SLUG,
   rankingPagePath,
   resolveRankingSlug,
 } from "@/lib/ranking-slug";
@@ -26,6 +26,7 @@ import { isPublicHandle, isReservedHandle, RESERVED_HANDLES } from "@/lib/reserv
 
 vi.mock("@/app/actions/subranking-picks", () => ({
   createSubRanking: async () => ({ ok: false, error: "signIn" }),
+  joinCrew: async () => ({ ok: false, error: "signIn" }),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement("a", { href, ...props }, children),
@@ -66,7 +67,7 @@ function manyCrown(count: number, countryFor?: (index: number) => string) {
       }),
     );
   }
-  return new Map([["best-tube:OPEN:M", tube]]);
+  return new Map([["tube:OPEN:M", tube]]);
 }
 
 function home(locale: "en" | "pt", editions = manyCrown(12), country?: string, division?: string) {
@@ -85,12 +86,12 @@ function home(locale: "en" | "pt", editions = manyCrown(12), country?: string, d
   );
 }
 
-function board(locale: "en" | "pt", rows: ReturnType<typeof crownRankingRows>, viewer: string | null = null, family: "crown" | "title" | "sub" = "crown") {
+function board(locale: "en" | "pt", rows: ReturnType<typeof globalRankingRows>, viewer: string | null = null, family: "global" | "title" | "sub" = "global") {
   return renderToStaticMarkup(
     createElement(FullRankingBoard, {
       locale,
-      slug: family === "crown" ? CROWN_RANKING_SLUG : family === "title" ? "frontside" : "sub-saopaulo",
-      title: family === "crown" ? "Global Surfer of the Year" : family === "title" ? annualTitle("frontside") : "#saopaulo",
+      slug: family === "global" ? GLOBAL_RANKING_SLUG : family === "title" ? "frontside-lines" : "sub-saopaulo",
+      title: family === "global" ? "Global Surfer of the Year" : family === "title" ? annualTitle("frontside-lines") : "#saopaulo",
       family,
       rows,
       division: "OPEN_M",
@@ -106,47 +107,47 @@ describe("GD-110 slim home", () => {
     const editions = manyCrown(12);
     const en = home("en", editions);
     const pt = home("pt", editions);
-    expect(HOME_CROWN_SLICE).toBe(10);
+    expect(HOME_GLOBAL_SLICE).toBe(10);
     expect(en).toContain("Surfer 1");
     expect(en).toContain("Surfer 10");
     expect(en).not.toContain("Surfer 11");
     expect(en).not.toContain("Surfer 12");
     expect(en).toContain("View full ranking (12)");
-    expect(en).toContain('data-testid="crown-full-ranking"');
-    expect(en).toContain('href="/rankings/the-crown"');
+    expect(en).toContain('data-testid="global-full-ranking"');
+    expect(en).toContain('href="/rankings/global"');
     expect(pt).toContain("Ver ranking completo (12)");
-    expect(pt).toContain('href="/pt/rankings/the-crown"');
+    expect(pt).toContain('href="/pt/rankings/global"');
   });
 
   it("keeps the filtered Crown count and Country/Division on the full-ranking link", () => {
     const editions = manyCrown(12, (index) => (index < 4 ? "PT" : "BR"));
     const html = home("en", editions, "PT", "OPEN_M");
     expect(html).toContain("View full ranking (4)");
-    expect(html).toContain('href="/rankings/the-crown?country=PT"');
+    expect(html).toContain('href="/rankings/global?country=PT"');
     const divided = home("en", editions, "PT", "OPEN_W");
-    expect(divided).toContain('href="/rankings/the-crown?division=OPEN_W&amp;country=PT"');
+    expect(divided).toContain('href="/rankings/global?division=OPEN_W&amp;country=PT"');
   });
 
   it("makes each Every Title header and footer a ranking link, and keeps surfer names on the athlete page", () => {
     const editions = new Map([
       [
-        "frontside:OPEN:M",
+        "frontside-lines:OPEN:M",
         new Map([["ada", athlete({ athleteId: "ada", displayName: "Ada Lane", slug: "ada-lane", points: 9 })]]),
       ],
       [
-        "best-tube:OPEN:M",
+        "tube:OPEN:M",
         new Map([["ada", athlete({ athleteId: "ada", displayName: "Ada Lane", slug: "ada-lane", points: 12 })]]),
       ],
     ]);
     const en = home("en", editions);
     const pt = home("pt", editions);
     expect(en).toContain("Frontside Surfer of the Year");
-    expect(en).toContain('data-testid="title-card-link-frontside"');
-    expect(en).toContain('href="/rankings/frontside"');
-    expect(en).toContain('data-testid="title-card-full-best-tube"');
+    expect(en).toContain('data-testid="title-card-link-frontside-lines"');
+    expect(en).toContain('href="/rankings/frontside-lines"');
+    expect(en).toContain('data-testid="title-card-full-tube"');
     expect(en).toContain("View full ranking");
     expect(en).toContain('href="/athlete/ada-lane"');
-    expect(pt).toContain('href="/pt/rankings/frontside"');
+    expect(pt).toContain('href="/pt/rankings/frontside-lines"');
     expect(pt).toContain("Ver ranking completo");
     expect(pt).toContain('href="/pt/athlete/ada-lane"');
   });
@@ -154,15 +155,14 @@ describe("GD-110 slim home", () => {
 
 describe("GD-110 ranking slugs", () => {
   it("resolves The Crown, Every Title, sub-rankings, and unknown slugs", () => {
-    expect(resolveRankingSlug("the-crown")).toEqual({ kind: "crown", slug: "the-crown" });
-    expect(resolveRankingSlug("crown")).toEqual({ kind: "crown", slug: "the-crown" });
-    expect(resolveRankingSlug("frontside")).toEqual({ kind: "title", slug: "frontside", modality: "frontside" });
-    expect(resolveRankingSlug("best-tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
-    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "best-tube" });
+    expect(resolveRankingSlug("the-crown")).toEqual({ kind: "global", slug: "global" });
+    expect(resolveRankingSlug("global")).toEqual({ kind: "global", slug: "global" });
+    expect(resolveRankingSlug("frontside")).toEqual({ kind: "title", slug: "frontside-lines", modality: "frontside-lines" });
+    expect(resolveRankingSlug("tube")).toEqual({ kind: "title", slug: "tube", modality: "tube" });
     expect(resolveRankingSlug("saopaulo", ["saopaulo"])).toEqual({ kind: "sub", slug: "saopaulo", tag: "saopaulo" });
     expect(resolveRankingSlug("sub-saopaulo", ["saopaulo"])).toEqual({ kind: "sub", slug: "sub-saopaulo", tag: "saopaulo" });
-    expect(resolveRankingSlug("sub-frontside", ["frontside"])).toBeNull();
-    expect(resolveRankingSlug("frontside", ["frontside"])).toEqual({ kind: "title", slug: "frontside", modality: "frontside" });
+    expect(resolveRankingSlug("sub-frontside-lines", ["frontside-lines"])).toBeNull();
+    expect(resolveRankingSlug("frontside-lines", ["frontside-lines"])).toEqual({ kind: "title", slug: "frontside-lines", modality: "frontside-lines" });
     expect(resolveRankingSlug("missing-board", ["saopaulo"])).toBeNull();
     expect(resolveRankingSlug("sub-unknown", ["saopaulo"])).toBeNull();
   });
@@ -174,9 +174,9 @@ describe("GD-110 ranking slugs", () => {
     expect(readFileSync("app/[handle]/route.ts", "utf8")).toContain("isPublicHandle");
     expect(readFileSync("app/rankings/[slug]/page.tsx", "utf8")).toContain("notFound()");
     expect(readFileSync("app/pt/rankings/[slug]/page.tsx", "utf8")).toContain("app/rankings/[slug]/page");
-    expect(keepPtPath("/rankings/the-crown", "pt")).toBe("/pt/rankings/the-crown");
-    expect(rankingPagePath("the-crown", "en", { division: "OPEN_W", country: "BR" })).toBe(
-      "/rankings/the-crown?division=OPEN_W&country=BR",
+    expect(keepPtPath("/rankings/global", "pt")).toBe("/pt/rankings/global");
+    expect(rankingPagePath("global", "en", { division: "OPEN_W", country: "BR" })).toBe(
+      "/rankings/global?division=OPEN_W&country=BR",
     );
   });
 });
@@ -185,12 +185,12 @@ describe("GD-110 full ranking board", () => {
   it("filters by country and searches by name or @handle", () => {
     const editions = manyCrown(6);
     const scoped = filterEditionsByCountry(editions, "PT");
-    const rows = crownRankingRows(scoped, "OPEN", "M");
+    const rows = globalRankingRows(scoped, "OPEN", "M");
     expect(rows.every((row) => row.country === "PT")).toBe(true);
     expect(rows.length).toBe(3);
-    const named = filterRankingSearch(crownRankingRows(editions, "OPEN", "M"), "Surfer 2");
+    const named = filterRankingSearch(globalRankingRows(editions, "OPEN", "M"), "Surfer 2");
     expect(named.map((row) => row.slug)).toEqual(["surfer-2"]);
-    const handle = filterRankingSearch(crownRankingRows(editions, "OPEN", "M"), "@SURFER-3");
+    const handle = filterRankingSearch(globalRankingRows(editions, "OPEN", "M"), "@SURFER-3");
     expect(handle.map((row) => row.slug)).toEqual(["surfer-3"]);
   });
 
@@ -204,7 +204,7 @@ describe("GD-110 full ranking board", () => {
   });
 
   it("renders filters, search, pagination, and My position in English and Portuguese", () => {
-    const rows = crownRankingRows(manyCrown(55), "OPEN", "M");
+    const rows = globalRankingRows(manyCrown(55), "OPEN", "M");
     const en = board("en", rows, "s51");
     const pt = board("pt", rows, "s51");
     expect(en).toContain('data-testid="full-ranking-search"');
@@ -230,7 +230,7 @@ describe("GD-110 full ranking board", () => {
       "OPEN",
       "M",
     );
-    const titleHtml = board("en", titleRows as ReturnType<typeof crownRankingRows>, null, "title");
+    const titleHtml = board("en", titleRows as ReturnType<typeof globalRankingRows>, null, "title");
     expect(titleHtml).toContain("Frontside Surfer of the Year");
     expect(titleHtml).toContain("Ada Lane");
     expect(titleHtml).not.toContain("Show 50 more");

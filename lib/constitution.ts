@@ -8,7 +8,7 @@
 
 export const OCEAN_ENTRY_TOLL_CENTS = 0;
 export const POOL_TOLL_CENTS = 2_000;
-/** One wave per athlete, per modality, per competition week. Pool Ride counts. The week key is `submissionWeek`. */
+/** One wave per athlete, per modality, per competition week. Pool modalities count. The week key is `submissionWeek`. */
 export const WAVES_PER_MODALITY_PER_ISO_WEEK = 1;
 
 /** 84% of a theme ticket, all of it to surfers: competitors plus surfer-judges. */
@@ -25,8 +25,8 @@ export const PROFESSIONALS_RAIL_BPS = 300;
 export const LEGENDS_RAIL_BPS = 300;
 export const PLATFORM_RAIL_BPS = 1_600;
 
-/** Seven titles, judged all season. */
-export const FOUNDING_THEME_COUNT = 7;
+/** Seventeen modalities, judged all season. */
+export const FOUNDING_THEME_COUNT = 17;
 /**
  * Printed week count, used only as a calendar index.
  * Season One's Mondays are counted from the calendar, not from this constant.

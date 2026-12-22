@@ -90,7 +90,7 @@ describe("item 6 and 7: header name and home ranking title", () => {
         locale: "en",
         boards: [
           { slug: "world", name: "World", rows: [] },
-          { slug: "best-tube", name: "Best Tube", rows: [] },
+          { slug: "tube", name: "Best Tube", rows: [] },
         ],
         division: "Men's Open",
         seeHref: "/ranking",
