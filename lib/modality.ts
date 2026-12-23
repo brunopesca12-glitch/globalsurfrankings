@@ -78,6 +78,7 @@ export const NO_TUBE = {
   en: "No tube shows in this clip. Tube takes waves with a tube.",
   pt: "Não aparece um tubo neste clipe. Tubo aceita ondas com tubo.",
 } as const;
+
 export const NO_AERIAL = {
   en: "No aerial shows in this clip. Aerial takes waves with an aerial.",
   pt: "Não aparece um aéreo neste clipe. Aéreo aceita ondas com aéreo.",
@@ -109,6 +110,38 @@ const STANCE_PT = { frontside: "frontside", backside: "backside" } as const;
 const SMALL_WAVE_SLUG = "small-beach-break";
 
 type Refusal = { en: string; pt: string; goTo?: string };
+
+const TUBE_MODALITY_SLUGS = ["tube", "tube-of-consequence", "step-off-tube", "pool-tube"] as const;
+
+function isTubeModality(themeSlug: string): boolean {
+  return (TUBE_MODALITY_SLUGS as readonly string[]).includes(themeSlug);
+}
+
+/** Lines title offered after a clear no-tube refusal, only when stance is frontside or backside. */
+export function noTubeSuggestedSlug(themeSlug: string, stance: WaveStance): string | undefined {
+  if (!isTubeModality(themeSlug)) return undefined;
+  if (stance !== "frontside" && stance !== "backside") return undefined;
+  const pool = themeBySlug(themeSlug)?.poolOnly === true;
+  if (pool) return stance === "frontside" ? "pool-frontside-lines" : "pool-backside-lines";
+  return stance === "frontside" ? "frontside-lines" : "backside-lines";
+}
+
+/** No-tube warning. Suggests the matching Lines modality only when stance is clear. */
+export function noTubeRefusal(themeSlug: string, stance: WaveStance): Refusal {
+  const theme = themeBySlug(themeSlug);
+  const title = theme?.name ?? "Tube";
+  const titlePt = theme?.namePt ?? "Tubo";
+  const suggestedSlug = noTubeSuggestedSlug(themeSlug, stance);
+  const suggested = suggestedSlug ? themeBySlug(suggestedSlug) : undefined;
+  const en = `No tube shows in this clip. ${title} takes waves with a tube.`;
+  const pt = `Não aparece um tubo neste clipe. ${titlePt} aceita ondas com tubo.`;
+  if (!suggested) return { en, pt, goTo: SAME_TITLE };
+  return {
+    en: `${en} This ride can go in ${suggested.name}.`,
+    pt: `${pt} Esta onda pode entrar em ${suggested.namePt}.`,
+    goTo: suggested.slug,
+  };
+}
 
 /** Reason a wave smaller than the title's minimum is refused. A small wave is offered Small Beach Break. */
 export function tooSmallRefusal(theme: ThemeDefinition): Refusal {
@@ -165,6 +198,11 @@ function allRefusals(): Refusal[] {
     { ...OCEAN_NOT_IN_POOL_RIDE },
     { ...CUT_OFF_WAVE, goTo: SAME_TITLE },
     { ...NO_TUBE, goTo: SAME_TITLE },
+    ...TUBE_MODALITY_SLUGS.flatMap((slug) => [
+      noTubeRefusal(slug, "unknown"),
+      noTubeRefusal(slug, "frontside"),
+      noTubeRefusal(slug, "backside"),
+    ]),
     { ...NO_AERIAL, goTo: SAME_TITLE },
     { ...NOT_PADDLE_IN, goTo: SAME_TITLE },
     { ...OFF_WATER, goTo: SAME_TITLE },
@@ -234,8 +272,7 @@ function held(detail: string): ModalityDecision {
 
 /**
  * Turns a frame reading into a title decision.
- * A clear miss on tube, size or stance stays in the title and waits for the desk.
- * A sure ocean/pool mismatch is a refusal.
+ * A sure clear miss is refused. Unknown, low-confidence, failed or missing readings wait for the desk.
  */
 export function judgeModality(
   themeSlug: string,
@@ -290,7 +327,7 @@ export function judgeTheme(
     if (refusal) return { outcome: "refused", note: refusal.en, notePt: refusal.pt, goTo: refusal.goTo };
     const specificRefuse = specificClearNo(themeSlug, observation);
     if (specificRefuse) {
-      return { outcome: "refused", note: specificRefuse.en, notePt: specificRefuse.pt, goTo: SAME_TITLE };
+      return { outcome: "refused", note: specificRefuse.en, notePt: specificRefuse.pt, goTo: specificRefuse.goTo ?? SAME_TITLE };
     }
   }
 
@@ -334,8 +371,8 @@ function criterionRefusal(theme: ThemeDefinition, observation: WaveObservation):
 }
 
 function specificClearNo(themeSlug: string, observation: WaveObservation): Refusal | null {
-  if ((themeSlug === "tube" || themeSlug === "tube-of-consequence" || themeSlug === "step-off-tube" || themeSlug === "pool-tube") && observation.tube === "no") {
-    return { ...NO_TUBE, goTo: SAME_TITLE };
+  if (isTubeModality(themeSlug) && observation.tube === "no") {
+    return noTubeRefusal(themeSlug, observation.stance);
   }
   if ((themeSlug === "aerial" || themeSlug === "pool-aerial") && observation.aerial === "no") return { ...NO_AERIAL, goTo: SAME_TITLE };
   if (themeSlug === "big-wave-paddle-in" && observation.paddleIn === "no") return { ...NOT_PADDLE_IN, goTo: SAME_TITLE };

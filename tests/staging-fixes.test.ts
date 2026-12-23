@@ -42,10 +42,9 @@ function poolObs(partial: Partial<WaveObservation>): WaveObservation {
 }
 
 describe("Pool Tube check does not approve a wave with no tube", () => {
-  it("refuses or holds a pool wave with no tube, and never marks it FIT", () => {
+  it("refuses a pool wave with no tube, and never marks it FIT", () => {
     const decision = judgeModality("pool-tube", poolObs({ tube: "no" }));
-    expect(decision.outcome).not.toBe("fit");
-    expect(decision.note).not.toMatch(/Pool Frontside Lines/);
+    expect(decision.outcome).toBe("refused");
     const submitted = decideSubmission({
       attested: true,
       themeSlug: "pool-tube",
@@ -57,16 +56,16 @@ describe("Pool Tube check does not approve a wave with no tube", () => {
       observation: poolObs({ tube: "no" }),
       visionConfigured: true,
     });
-    expect(submitted.ok === false || submitted.reviewStatus !== "CLEAR" || submitted.modalityCheck !== "FIT").toBe(true);
-    if (submitted.ok) {
-      expect(submitted.modalityCheck).not.toBe("FIT");
-      expect(submitted.reviewStatus).not.toBe("CLEAR");
+    expect(submitted.ok).toBe(false);
+    if (!submitted.ok) {
+      expect(submitted.error).toMatch(/No tube shows/);
+      expect(submitted.goTo).toBe("pool-frontside-lines");
     }
   });
 
-  it("does not move the wave into Pool Frontside Lines", () => {
+  it("offers Pool Frontside Lines after a refused no-tube frontside wave, without rewriting the stored title", () => {
     const decision = judgeModality("pool-tube", poolObs({ tube: "no", stance: "frontside" }));
-    expect(JSON.stringify(decision)).not.toContain("pool-frontside-lines");
+    expect(decision).toMatchObject({ outcome: "refused", goTo: "pool-frontside-lines" });
   });
 
   it("asks the vision reading to treat only a barrel as a tube", () => {
