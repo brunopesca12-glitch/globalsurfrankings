@@ -164,7 +164,7 @@ export function visionPrompt(base = PROMPT): string {
   const withFields = base.includes("startsMidRide")
     ? base
     : `${base}\nAlso include ${REQUIRED_PROMPT_FIELDS}. startsMidRide is yes when the first still already shows the surfer riding. When reference stills labeled "reference: previous waves of this profile" are present, flag only a glaring mismatch.`;
-  return withFields.includes("inside the barrel") ? withFields : `${withFields}\n${TUBE_READING}`;
+  return withFields.includes(TUBE_READING) ? withFields : `${withFields}\n${TUBE_READING}`;
 }
 
 function provider(

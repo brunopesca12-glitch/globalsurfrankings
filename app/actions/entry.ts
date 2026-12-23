@@ -173,7 +173,7 @@ async function discardBlob(url: string | null) {
 
 export async function submitEntry(prev: EntryState, formData: FormData): Promise<EntryState> {
   const state = await submitEntryOnce(prev, formData);
-  const goTo = refusalGoTo(state.error);
+  const goTo = state.goTo ?? refusalGoTo(state.error);
   return goTo ? { ...state, goTo } : state;
 }
 
@@ -397,7 +397,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     );
   }
   console.info(
-    `submitEntry vision reading theme=${theme.slug} setting=${observation?.setting ?? "none"} confidence=${observation?.confidence ?? "none"} stillRiding=${observation?.stillRiding ?? "none"} offWater=${observation?.offWater ?? "none"} sceneChange=${observation?.sceneChange ?? "none"}`,
+    `submitEntry vision reading theme=${theme.slug} setting=${observation?.setting ?? "none"} tube=${observation?.tube ?? "none"} stance=${observation?.stance ?? "none"} confidence=${observation?.confidence ?? "none"} stillRiding=${observation?.stillRiding ?? "none"} offWater=${observation?.offWater ?? "none"} sceneChange=${observation?.sceneChange ?? "none"}`,
   );
 
   t = mark();
@@ -439,7 +439,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
         return { error: early.error, cutOff: true, blobUrl: intake.blobUrl ?? undefined };
       }
       await discardBlob(intake.blobUrl);
-      return { error: early.error };
+      return { error: early.error, ...(early.goTo ? { goTo: early.goTo } : {}) };
     }
   }
 
