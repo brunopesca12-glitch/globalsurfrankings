@@ -437,7 +437,7 @@ export function HowItWorksGuide({ signedIn }: { signedIn: boolean }) {
               sub-18 and no sub-15 division.
             </p>
             <div className="mt-2.5">
-              {["Open", "Masters 40+", "50+", "60+"].map((label) => (
+              {["Open", "Masters 40+", "Grandmasters 50+", "Kahuna 60+"].map((label) => (
                 <span key={label} className="mb-1 mr-1 inline-block rounded-full border border-line bg-white px-3 py-0.5 text-[14px] font-bold">
                   {label}
                 </span>

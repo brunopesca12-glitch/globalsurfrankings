@@ -308,8 +308,8 @@ describe("reEnvelopeBatch worker", () => {
     expect(result.failed).toEqual([]);
     expect(result.remaining).toBe(0);
     expect(await countEnvelopesNeedingRefresh()).toBe(0);
-    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-read15-xyz\.mp4$/);
-    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-read15-xyz\.mp4$/);
+    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-read15-cv-pool-tube-xyz\.mp4$/);
+    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-read15-cv-pool-tube-xyz\.mp4$/);
     expect(store.get("pending-bare")?.media?.envelopedPath).toBeNull();
     expect(store.get("rejected-1")?.media?.envelopedPath).toBe("enveloped/rejected-1.mp4");
     expect(renderEnvelope).toHaveBeenCalledTimes(2);

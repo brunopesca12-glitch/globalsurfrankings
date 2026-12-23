@@ -50,10 +50,10 @@ describe("GD-92 trainee QA", () => {
     const window = captureWindow("2026-12-17");
     expect(captureWindowNotice(window, "en")).toBe("Accepted camera date: 1 December 2026 to 31 December 2026.");
     expect(captureWindowNotice(window, "pt")).toBe("Data da câmera aceita: de 1º de dezembro de 2026 a 31 de dezembro de 2026.");
-    expect(copy("en").recordLimit).toBe(`1080p, up to ${MAX_UPLOAD_MB} MB and ${MAX_CLIP_SECONDS} s`);
-    expect(copy("pt").recordLimit).toBe(`1080p, até ${MAX_UPLOAD_MB} MB e ${MAX_CLIP_SECONDS} s`);
-    expect(copy("en").recordLimit).toBe("1080p, up to 512 MB and 25 s");
-    expect(copy("pt").recordLimit).toBe("1080p, até 512 MB e 25 s");
+    expect(copy("en").recordLimit).toBe(`1080p, up to 2 GB and ${MAX_CLIP_SECONDS} s`);
+    expect(copy("pt").recordLimit).toBe(`1080p, até 2 GB e ${MAX_CLIP_SECONDS} s`);
+    expect(copy("en").recordLimit).toBe("1080p, up to 2 GB and 60 s");
+    expect(copy("pt").recordLimit).toBe("1080p, até 2 GB e 60 s");
     const enter = read("app/enter/page.tsx");
     expect(enter).toContain("captureWindowNotice(activeCaptureWindow(now), locale)");
     expect(enter).toContain("seasonBanReminder(locale)");

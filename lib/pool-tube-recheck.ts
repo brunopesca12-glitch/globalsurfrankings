@@ -25,18 +25,16 @@ export function coverDecisionIsClear(reading: StoredCoverReading | null): boolea
   return reading.tube === "no" && (reading.stance === "frontside" || reading.stance === "backside");
 }
 
-/** Only a clear tube=no reading may rename the cover. Unknown or failed readings keep the submitted modality. */
+/** The cover follows the stored modality. A reading does not rename it. */
 export function coverSlugFromReading(themeSlug: string, reading: StoredCoverReading | null): string {
-  if (themeSlug !== "pool-tube" || !reading) return themeSlug;
-  if (reading.tube !== "no") return themeSlug;
-  if (reading.stance === "backside") return "pool-backside-lines";
-  if (reading.stance === "frontside") return "pool-frontside-lines";
+  void reading;
   return themeSlug;
 }
 
 export function coverMarkFor(themeSlug: string, reading: StoredCoverReading | null): string {
-  if (themeSlug !== "pool-tube" || !coverDecisionIsClear(reading)) return "";
-  return `${COVER_MARK_PREFIX}${coverSlugFromReading(themeSlug, reading)}`;
+  void reading;
+  if (themeSlug !== "pool-tube") return "";
+  return `${COVER_MARK_PREFIX}${themeSlug}`;
 }
 
 export function storedCoverFromPath(path: string | null | undefined): string | null {

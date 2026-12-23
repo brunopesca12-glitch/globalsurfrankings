@@ -1,7 +1,13 @@
+import { createWriteStream } from "node:fs";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { get, head, issueSignedToken, presignUrl } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS, isPrivateBlobUrl, privateOriginalUrlExpiry } from "@/lib/blob-access";
 import { blobObjectMissing } from "@/lib/blob-object";
-import { MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
+import { fitsInFunctionTmp, MAX_UPLOAD_BYTES } from "@/lib/upload-limit";
 import { looksLikeVideoContainer, type FetchedVideo } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
 
@@ -37,15 +43,25 @@ export async function fetchPrivateOriginal(raw: string, maxBytes = MAX_UPLOAD_BY
     const result = await get(raw, { access: ORIGINAL_BLOB_ACCESS, token: blobReadWriteToken() });
     if (!result || result.statusCode !== 200 || !result.stream) return { kind: "failed" };
     if (result.blob.size > maxBytes) return { kind: "too-big" };
+    const mime = result.blob.contentType.split(";")[0]?.trim().toLowerCase() || "video/mp4";
+    const videoMime = mime.startsWith("video/") ? mime : "video/mp4";
+    if (!fitsInFunctionTmp(result.blob.size) && result.blob.size > 0) {
+      const dir = await mkdtemp(path.join(tmpdir(), "gsr-intake-"));
+      const filePath = path.join(dir, "wave.bin");
+      await pipeline(Readable.fromWeb(result.stream as never), createWriteStream(filePath));
+      const headBytes = new Uint8Array(await readFile(filePath)).subarray(0, 64);
+      if (!looksLikeVideoContainer(headBytes)) return { kind: "unreadable" };
+      return { kind: "file", bytes: new Uint8Array(), mime: videoMime, finalUrl: raw, filePath, size: result.blob.size };
+    }
     const body = await readStream(result.stream, maxBytes);
     if (body === "too-big") return { kind: "too-big" };
     if (body === "empty" || !looksLikeVideoContainer(body)) return { kind: "unreadable" };
-    const mime = result.blob.contentType.split(";")[0]?.trim().toLowerCase() || "video/mp4";
     return {
       kind: "file",
       bytes: body,
-      mime: mime.startsWith("video/") ? mime : "video/mp4",
+      mime: videoMime,
       finalUrl: raw,
+      size: body.byteLength,
     };
   } catch {
     return { kind: "failed" };

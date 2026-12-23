@@ -1,14 +1,13 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { envelopeCaption, envelopeCoverIsCurrent, envelopeDownloadName, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
+import { envelopeCaption, envelopeDownloadName, isEnvelopedPath } from "@/lib/envelope";
 import { envelopeSponsorsFor } from "@/lib/envelope-sponsors";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 import { PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { athleteAccess, waveFileAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { streamPrivateBlob } from "@/lib/private-blob";
-import { reEnvelopeBatch } from "@/lib/re-envelope";
-import { coverDecisionIsClear, coverReadingForEntry } from "@/lib/pool-tube-recheck";
+import { coverReadingForEntry } from "@/lib/pool-tube-recheck";
 import { themeBySlug } from "@/lib/catalogue";
 import { get } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
@@ -72,20 +71,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
   if (audience === "hidden") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
 
-  let path = entry.media?.envelopedPath;
-  if (isEnvelopedPath(path) && !envelopeIsCurrent(path)) {
-    await reEnvelopeBatch({ entryIds: [entry.id], limit: 1 }).catch(() => undefined);
-    const refreshed = await prisma.entryMedia.findUnique({ where: { entryId: entry.id }, select: { envelopedPath: true } });
-    path = refreshed?.envelopedPath ?? path;
-  }
-  if (entry.theme.slug === "pool-tube" && isEnvelopedPath(path) && envelopeIsCurrent(path) && !envelopeCoverIsCurrent(path, entry.theme.slug)) {
-    const reading = await coverReadingForEntry(entry.id, path).catch(() => null);
-    if (coverDecisionIsClear(reading)) {
-      await reEnvelopeBatch({ entryIds: [entry.id], limit: 1, force: true }).catch(() => undefined);
-      const refreshed = await prisma.entryMedia.findUnique({ where: { entryId: entry.id }, select: { envelopedPath: true } });
-      path = refreshed?.envelopedPath ?? path;
-    }
-  }
+  // Serve the stored envelope. Download does not re-render or replace a file that is already stored.
+  const path = entry.media?.envelopedPath;
   if (!isEnvelopedPath(path)) return new Response("Not found", { status: 404 });
 
   const subTag = new URL(request.url).searchParams.get("sub");

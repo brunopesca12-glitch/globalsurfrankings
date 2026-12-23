@@ -159,6 +159,25 @@ export async function storePrivateVideo(
     token,
     contentType: mime.startsWith("video/") ? mime : "video/mp4",
     addRandomSuffix: true,
+    multipart: bytes.byteLength > 100 * 1024 * 1024,
+  });
+  return { pathname: stored.pathname, url: stored.url };
+}
+
+/** Stores a cleaned video from disk, so a large remux is not held twice in memory. */
+export async function storePrivateVideoFile(
+  filePath: string,
+  mime: string,
+): Promise<{ pathname: string; url: string } | null> {
+  const token = blobReadWriteToken();
+  if (!token) return null;
+  const { createReadStream } = await import("node:fs");
+  const stored = await put(`${PRIVATE_VIDEO_PREFIX}wave.mp4`, createReadStream(filePath), {
+    access: ORIGINAL_BLOB_ACCESS,
+    token,
+    contentType: mime.startsWith("video/") ? mime : "video/mp4",
+    addRandomSuffix: true,
+    multipart: true,
   });
   return { pathname: stored.pathname, url: stored.url };
 }

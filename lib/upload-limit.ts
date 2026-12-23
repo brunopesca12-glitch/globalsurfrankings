@@ -1,10 +1,24 @@
 /**
- * Product cap, 512 MB (Bruno 09/12 10:28). Bruno's own clips of about 117 MB fit. The browser uploads
- * straight to private Blob storage with a token that uses this size, so the
- * file does not pass through the function body.
+ * Product cap, 2048 MB (Bruno 23/12/2026). A 60 s high-bitrate 4K clip is about 1.1–1.9 GB
+ * at 150–250 Mbps. The browser uploads straight to private Blob storage with a token that
+ * uses this size, so the file does not pass through the function body.
+ *
+ * Platform limits that stop a higher cap:
+ * - Vercel Blob accepts a file up to 5 TB with multipart upload. That is not the limit.
+ * - A Vercel Function has 2 GB of memory by default (4 GB on Pro Performance) and 500 MB of /tmp.
+ *   Files above TMP_SAFE_BYTES are hashed and sampled from a signed Blob URL, and the remux is
+ *   streamed back to Blob, so the original does not have to sit in memory or in /tmp.
+ * - 2048 MB is the product cap: above that, a 60 s clip is past typical high-bitrate 4K, and
+ *   the 300 s function budget for decode, hash, and envelope is the remaining constraint.
  */
-export const MAX_UPLOAD_MB = 512;
+export const MAX_UPLOAD_MB = 2048;
 export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+
+/**
+ * Stay under the 500 MB Vercel /tmp budget, with room for ffmpeg output and envelope layers.
+ * A larger original is read from a signed URL instead of being written to disk.
+ */
+export const TMP_SAFE_BYTES = 400 * 1024 * 1024;
 
 /**
  * Local fallback when Blob is not configured. The file is posted to the app,
@@ -34,4 +48,8 @@ export function uploadTooLargeMessage(bytes: number, locale: "en" | "pt" = "en")
   const label = uploadLimitLabel(bytes);
   if (locale === "pt") return `Esse vídeo é grande demais. Mantenha abaixo de ${label}.`;
   return `That video is too large. Keep it under ${label}.`;
+}
+
+export function fitsInFunctionTmp(bytes: number): boolean {
+  return Number.isFinite(bytes) && bytes > 0 && bytes <= TMP_SAFE_BYTES;
 }

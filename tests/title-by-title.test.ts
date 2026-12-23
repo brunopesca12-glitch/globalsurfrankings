@@ -86,8 +86,8 @@ describe("scene change (Plano v2 item 5, Plano v3 §2 step 1)", () => {
   it("reads sceneChange from the vision reply and samples 16 stills", async () => {
     const { parseObservation, VISION_FRAME_COUNT } = await import("@/lib/vision");
     const { VISION_SAMPLE_COUNT } = await import("@/lib/video-frames");
-    expect(VISION_FRAME_COUNT).toBe(16);
-    expect(VISION_SAMPLE_COUNT).toBe(16);
+    expect(VISION_FRAME_COUNT).toBe(40);
+    expect(VISION_SAMPLE_COUNT).toBe(40);
     expect(parseObservation('{"setting":"ocean","sceneChange":"yes","confidence":0.9}')?.sceneChange).toBe("yes");
     expect(parseObservation('{"setting":"ocean","confidence":0.9}')?.sceneChange).toBe("unknown");
   });

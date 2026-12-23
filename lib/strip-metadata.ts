@@ -34,11 +34,15 @@ export const LOCATION_STRIPPING = {
  * Location, device, and other tags do not survive. Returns null when ffmpeg cannot remux the file.
  */
 export async function stripContainerMetadata(bytes: Uint8Array): Promise<Uint8Array | null> {
+  return stripContainerMetadataFrom(bytes);
+}
+
+export async function stripContainerMetadataFrom(source: Uint8Array | string): Promise<Uint8Array | null> {
   const dir = await mkdtemp(path.join(tmpdir(), "gsr-strip-"));
-  const input = path.join(dir, "in.bin");
+  const input = typeof source === "string" ? source : path.join(dir, "in.bin");
   const output = path.join(dir, "out.mp4");
   try {
-    await writeFile(input, bytes);
+    if (typeof source !== "string") await writeFile(input, source);
     const code = await run(ffmpegPath(), [
       "-hide_banner",
       "-y",
@@ -82,7 +86,7 @@ function run(binary: string, args: string[]): Promise<number> {
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
       resolve(1);
-    }, 30_000);
+    }, 90_000);
     child.on("error", () => {
       clearTimeout(timer);
       resolve(1);

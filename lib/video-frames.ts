@@ -7,8 +7,12 @@ import { dHashFromGray } from "@/lib/perceptual-hash";
 import type { DenseHashes } from "@/lib/wave-match";
 
 const FRAME_COUNT = 12;
-/** Stills sampled for the vision check (Plano v3 §2 step 1, Bruno t625u): 16, so the reading sees the takeoff, the ride and the end. Hashes stay at FRAME_COUNT. */
-export const VISION_SAMPLE_COUNT = 16;
+/**
+ * Stills sampled for the vision check. 16 covered a 25 s clip (about one still every 1.7 s).
+ * A 60 s clip keeps that spacing, so a short tube is less likely to fall between samples.
+ * Hashes stay at FRAME_COUNT.
+ */
+export const VISION_SAMPLE_COUNT = 40;
 export const HASH_FRAME_COUNT = FRAME_COUNT;
 const GRAY_WIDTH = 9;
 const GRAY_HEIGHT = 8;
@@ -103,8 +107,8 @@ function run(binary: string, args: string[], timeoutMs: number): Promise<{ code:
   });
 }
 
-/** Frames hashed for the picture match. 60 fps for the 25 s cap is 1500. */
-export const DENSE_MAX_FRAMES = 1800;
+/** Frames hashed for the picture match. 60 fps for the 60 s cap is 3600; 20% spare matches the old 1800/1500 margin. */
+export const DENSE_MAX_FRAMES = 4320;
 
 /**
  * Windows of the frame the upload is also hashed in, for a crop that is not the stored 70% center.
@@ -158,11 +162,18 @@ export type SampledFrames = {
 };
 
 export async function sampleFrames(bytes: Uint8Array): Promise<SampledFrames> {
+  return sampleFramesFromInput({ kind: "bytes", bytes });
+}
+
+export type FrameInput = { kind: "bytes"; bytes: Uint8Array } | { kind: "path"; path: string } | { kind: "url"; url: string };
+
+/** Sample from bytes, a local file, or a signed URL. A URL keeps a large original off /tmp. */
+export async function sampleFramesFromInput(source: FrameInput): Promise<SampledFrames> {
   const dir = await mkdtemp(path.join(tmpdir(), "gsr-wave-"));
-  const input = path.join(dir, "wave.bin");
+  const input = source.kind === "bytes" ? path.join(dir, "wave.bin") : source.kind === "path" ? source.path : source.url;
   const binary = ffmpegPath();
   try {
-    await writeFile(input, bytes);
+    if (source.kind === "bytes") await writeFile(input, source.bytes);
     const probe = await run(binary, ["-hide_banner", "-i", input], 15_000);
     const duration = parseDuration(probe.stderr);
     if (!duration) throw new FrameSampleError("unreadable");
@@ -192,13 +203,13 @@ export async function sampleFrames(bytes: Uint8Array): Promise<SampledFrames> {
     const dense = await run(
       binary,
       ["-hide_banner", "-i", input, "-an", "-filter_complex", graph, "-map", "[out]", "-frames:v", String(DENSE_MAX_FRAMES), "-vsync", "passthrough", "-f", "rawvideo", "pipe:1"],
-      60_000,
+      90_000,
     );
     const layers = denseFromRaw(dense.stdout);
     const jpeg = await run(
       binary,
       ["-hide_banner", "-i", input, "-an", "-vf", `${select},scale=480:-2`, "-vsync", "vfr", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"],
-      25_000,
+      45_000,
     );
     if (layers.full.length === 0) throw new FrameSampleError("unreadable");
     const at = sampleTimes(duration).map((time) => Math.min(layers.full.length - 1, Math.max(0, Math.round(time * rate))));
