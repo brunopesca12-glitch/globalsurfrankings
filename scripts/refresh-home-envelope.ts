@@ -19,7 +19,7 @@ import { ENVELOPE_TIMING } from "../lib/envelope";
 async function renderFromSource(sourcePath: string) {
   const source = new Uint8Array(readFileSync(sourcePath));
   const caption = envelopeCaption({
-    themeName: "Pool Ride",
+    themeName: "Pool Tube",
     category: "OPEN",
     sex: "M",
     displayName: "Nereu Valcora",
@@ -28,7 +28,7 @@ async function renderFromSource(sourcePath: string) {
   const rendered = await renderEnvelope(
     source,
     caption,
-    { cover: { title: "Wave Pool Ride of the Week", week: 1, season: 2027 }, context: "main" },
+    { cover: { title: "Pool Tube of the Week", week: 1, season: 2027 }, context: "main" },
     { timeoutMs: 300_000 },
   );
   writeFileSync(HOME_SHOWCASE_FILE, rendered.bytes);

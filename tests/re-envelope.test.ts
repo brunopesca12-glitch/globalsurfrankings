@@ -45,7 +45,7 @@ const saved = { cron: process.env.CRON_SECRET };
 
 const summary = {
   processed: ["wave-a"],
-  envelopedPaths: { "wave-a": "enveloped/wave-a-bestwave-xyz.mp4" },
+  envelopedPaths: { "wave-a": "enveloped/wave-a-read15-xyz.mp4" },
   remaining: 31,
   remainingIds: ["wave-b"],
   failed: [] as { id: string; reason: string }[],
@@ -305,8 +305,8 @@ describe("reEnvelopeBatch worker", () => {
     expect(result.failed).toEqual([]);
     expect(result.remaining).toBe(0);
     expect(await countEnvelopesNeedingRefresh()).toBe(0);
-    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-bestwave-xyz\.mp4$/);
-    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-bestwave-xyz\.mp4$/);
+    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-read15-xyz\.mp4$/);
+    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-read15-xyz\.mp4$/);
     expect(store.get("pending-bare")?.media?.envelopedPath).toBeNull();
     expect(store.get("rejected-1")?.media?.envelopedPath).toBe("enveloped/rejected-1.mp4");
     expect(renderEnvelope).toHaveBeenCalledTimes(2);
@@ -336,7 +336,7 @@ describe("reEnvelopeBatch worker", () => {
       wave({
         id: "already-done",
         reviewStatus: "CLEAR",
-        media: { envelopedPath: "enveloped/already-done-bestwave-xyz.mp4", blobPath: "entries/already-done.mp4", bytes: null },
+        media: { envelopedPath: "enveloped/already-done-read15-xyz.mp4", blobPath: "entries/already-done.mp4", bytes: null },
       }),
     );
     store.set("no-envelope", wave({ id: "no-envelope", reviewStatus: "CLEAR", media: { envelopedPath: null, blobPath: "entries/no-envelope.mp4", bytes: null } }));

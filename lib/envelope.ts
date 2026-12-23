@@ -7,8 +7,21 @@ import { editionLine } from "@/lib/panel";
  */
 export const ENVELOPED_PREFIX = "enveloped/";
 
-/** Art. 32 timings used by the renderer, in seconds. */
-export const ENVELOPE_TIMING = { introS: 1.0, outroS: 1.5, crossfadeS: 0.3, lowerThirdInS: 0.6, lowerThirdOutS: 4.4 } as const;
+/**
+ * Art. 32 timings used by the renderer, in seconds.
+ * Cover and back cover stay fully readable for 1.5 s. The 0.3 s cross-fade is extra, so it does not eat that still time.
+ */
+export const ENVELOPE_READABLE_S = 1.5;
+export const ENVELOPE_TIMING = {
+  introS: ENVELOPE_READABLE_S + 0.3,
+  outroS: ENVELOPE_READABLE_S + 0.3,
+  crossfadeS: 0.3,
+  lowerThirdInS: 0.6,
+  lowerThirdOutS: 4.4,
+} as const;
+
+/** Filename mark of an envelope rendered with the current 1.5 s readable cards and Art. 32 design. */
+export const ENVELOPE_MARK = "-read15";
 
 /** Only a path under enveloped/ is served as an envelope. waves/ and entries/ stay the originals. */
 export function isEnvelopedPath(path: string | null | undefined): path is string {
@@ -16,6 +29,11 @@ export function isEnvelopedPath(path: string | null | undefined): path is string
   if (!path.startsWith(ENVELOPED_PREFIX)) return false;
   if (path.includes("..") || path.includes("//") || path.includes("\\")) return false;
   return /^enveloped\/[A-Za-z0-9._-]+\.mp4$/.test(path);
+}
+
+/** True when the stored file was rendered with the current cover, back cover, and 1.5 s readable cards. */
+export function envelopeIsCurrent(path: string | null | undefined): boolean {
+  return isEnvelopedPath(path) && path.includes(ENVELOPE_MARK);
 }
 
 export type EnvelopeCaptionInput = {
@@ -105,11 +123,11 @@ export function surfFrameSrc(original: string): string {
 
 export const SURF_FRAME_S = 0.5;
 
-/** Output time where the wave starts: INTRO_S 1.0 s (crossfade 0.3 s ends there). */
-export const WAVE_START_S = 1.0;
-/** Output time where the closing card starts: duration - OUTRO_S 1.5 s + crossfade 0.3 s. */
-export const OUTRO_S = 1.5;
-export const CROSSFADE_S = 0.3;
+/** Output time where the wave starts: intro (1.5 s readable + 0.3 s cross-fade). */
+export const WAVE_START_S = ENVELOPE_TIMING.introS;
+/** Output time where the closing card starts: duration - outro + crossfade. */
+export const OUTRO_S = ENVELOPE_TIMING.outroS;
+export const CROSSFADE_S = ENVELOPE_TIMING.crossfadeS;
 
 /** Next currentTime for a platform player of the enveloped copy, or null when no change is needed. */
 export function skipEnvelopeCards(currentTime: number, duration: number): number | null {

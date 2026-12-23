@@ -4,6 +4,7 @@ import {
   ENVELOPE_TIMING,
   envelopeCaption,
   envelopeDownloadName,
+  envelopeIsCurrent,
   envelopedMediaHref,
   isEnvelopedPath,
   readSpot,
@@ -25,15 +26,17 @@ describe("envelope caption comes only from the entry row", () => {
     ).toEqual({ title: "Pool Ride · Women's Open", tag: "POOL RIDE · WOMEN'S OPEN", name: "Otávio Rezende", spot: "" });
   });
 
-  it("uses the Art. 32 timings", () => {
-    expect(ENVELOPE_TIMING.introS).toBeLessThanOrEqual(1.0);
-    expect(ENVELOPE_TIMING.outroS).toBeLessThanOrEqual(1.5);
+  it("keeps the cover and the back cover fully readable for 1.5 s, with the cross-fade after that still time", () => {
+    expect(ENVELOPE_TIMING.introS - ENVELOPE_TIMING.crossfadeS).toBe(1.5);
+    expect(ENVELOPE_TIMING.outroS - ENVELOPE_TIMING.crossfadeS).toBe(1.5);
   });
 });
 
 describe("only enveloped/ paths are served as envelopes", () => {
   it("accepts an enveloped/ mp4", () => {
     expect(isEnvelopedPath("enveloped/cmx9a0ay8001qmk7hg4b913j5-AbC123.mp4")).toBe(true);
+    expect(envelopeIsCurrent("enveloped/cmx9a0ay8001qmk7hg4b913j5-AbC123.mp4")).toBe(false);
+    expect(envelopeIsCurrent("enveloped/cmx9a0ay8001qmk7hg4b913j5-read15-AbC123.mp4")).toBe(true);
   });
   it.each([
     null,
@@ -109,11 +112,11 @@ describe("every public entry player is wired to the envelope with a surf-frame t
 
 describe("platform playback of the envelope skips the opening and closing cards", () => {
   it("jumps to the wave from the opening card and from the closing card", () => {
-    expect(skipEnvelopeCards(0, 18)).toBe(1.0);
-    expect(skipEnvelopeCards(0.5, 18)).toBe(1.0);
+    expect(skipEnvelopeCards(0, 18)).toBe(1.8);
+    expect(skipEnvelopeCards(0.5, 18)).toBe(1.8);
     expect(skipEnvelopeCards(3, 18)).toBeNull();
-    expect(skipEnvelopeCards(16.9, 18)).toBe(1.0);
-    expect(skipEnvelopeCards(16.5, 18)).toBeNull();
+    expect(skipEnvelopeCards(16.9, 18)).toBe(1.8);
+    expect(skipEnvelopeCards(16.4, 18)).toBeNull();
   });
 });
 

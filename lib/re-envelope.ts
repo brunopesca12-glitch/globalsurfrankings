@@ -4,12 +4,12 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ENVELOPED_PREFIX, envelopeCaption, isEnvelopedPath } from "@/lib/envelope";
+import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 
-/** Marks an envelope rendered with the current back cover ("The best wave wins."). */
-export const REENVELOPE_MARK = "-bestwave";
+/** Marks an envelope rendered with the current 1.5 s readable cards and Art. 32 design. */
+export const REENVELOPE_MARK = ENVELOPE_MARK;
 
 export const REENVELOPE_DEFAULT_LIMIT = 5;
 export const REENVELOPE_MAX_LIMIT = 8;
@@ -77,7 +77,7 @@ export function parseReEnvelopeLimit(raw: unknown): number {
 }
 
 export function alreadyReEnveloped(path: string | null | undefined): boolean {
-  return typeof path === "string" && path.includes(REENVELOPE_MARK);
+  return envelopeIsCurrent(path);
 }
 
 async function readPrivateBlob(pathname: string): Promise<Uint8Array | null> {
@@ -186,6 +186,7 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
         isoWeek: entry.isoWeek,
         seasonVintage: entry.season.vintage,
         seasonStartsOn: entry.season.startsOn,
+        reviewStatus: entry.reviewStatus,
       });
       const rendered = await renderEnvelope(source, caption, spec);
       const stored = await storeEnvelope(entry.id, rendered.bytes);
