@@ -85,8 +85,9 @@ describe("crowded lineup / second surfer (burn) must pass", () => {
     const vision = waveVisionFromEnv({ VERCEL: "1" })!;
     await vision.classify([{ mimeType: "image/jpeg", bytes: new Uint8Array(200) }]);
     const prompt = generateTextMock.mock.calls[0]![0].messages[0].content[0].text as string;
-    expect(prompt).toBe(DESK_RULES.vision.prompt);
+    expect(prompt.startsWith(DESK_RULES.vision.prompt)).toBe(true);
     expect(prompt).toContain("offWater");
+    expect(prompt).toContain("inside the barrel");
   });
 
   it("measured full takes C0014, C0010, C0015 (another surfer paddling in frame) read offWater=no and pass", () => {

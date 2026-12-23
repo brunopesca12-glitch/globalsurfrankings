@@ -64,17 +64,17 @@ function probeOut(dir: string, video: Uint8Array) {
 }
 
 describe("envelope timeline (cover, the whole wave, back cover)", () => {
-  it("1.0 s cover, the whole wave, 1.5 s back cover, 0.3 s cross-fades", () => {
+  it("1.5 s readable cover, the whole wave, 1.5 s readable back cover, 0.3 s cross-fades after the still cards", () => {
     const args = envelopeArgs(files, { duration: 12.5, fps: 29.97, hasAudio: true }, "out.mp4");
     const graph = args[args.indexOf("-filter_complex") + 1]!;
-    expect(args.join(" ")).toContain("-loop 1 -t 1.000 -framerate 30000/1001 -i cover.png");
-    expect(args.join(" ")).toContain("-loop 1 -t 1.500 -framerate 30000/1001 -i back.png");
+    expect(args.join(" ")).toContain("-loop 1 -t 1.800 -framerate 30000/1001 -i cover.png");
+    expect(args.join(" ")).toContain("-loop 1 -t 1.800 -framerate 30000/1001 -i back.png");
     expect(args.join(" ")).toContain("-loop 1 -t 12.500 -framerate 30000/1001 -i bug.png");
-    expect(graph).toContain("xfade=transition=fade:duration=0.3:offset=0.700");
-    expect(graph).toContain("xfade=transition=fade:duration=0.3:offset=12.900");
+    expect(graph).toContain("xfade=transition=fade:duration=0.3:offset=1.500");
+    expect(graph).toContain("xfade=transition=fade:duration=0.3:offset=13.700");
     expect(graph).toContain("[m0][2:v]overlay=0:0");
-    expect(envelopeDuration(12.5)).toBeCloseTo(14.4, 5);
-    expect(args[args.indexOf("-t", args.indexOf("-map")) + 1]).toBe("14.400");
+    expect(envelopeDuration(12.5)).toBeCloseTo(15.5, 5);
+    expect(args[args.indexOf("-t", args.indexOf("-map")) + 1]).toBe("15.500");
   });
 
   it("never cuts the wave: no trim, crop, seek or speed change on the source; it is fitted and padded, not cropped", () => {
@@ -138,7 +138,8 @@ describe("one render per wave (claim in envelopedPath)", () => {
   it("needs a render with no path, never with an envelope, not while a fresh claim runs, again once the claim is stale", () => {
     const now = 1_765_000_000_000;
     expect(envelopeNeeded(null, now)).toBe(true);
-    expect(envelopeNeeded("enveloped/e-abc.mp4", now)).toBe(false);
+    expect(envelopeNeeded("enveloped/e-abc.mp4", now)).toBe(true);
+    expect(envelopeNeeded("enveloped/e-read15-abc.mp4", now)).toBe(false);
     expect(envelopeNeeded(envelopeClaim(now - 1000), now)).toBe(false);
     expect(envelopeNeeded(envelopeClaim(now - CLAIM_STALE_MS - 1), now)).toBe(true);
   });
@@ -164,7 +165,7 @@ describe("renderEnvelope on a synthetic clip (real ffmpeg-static)", () => {
       expect(b).toBeGreaterThan(r + 15); // ocean blue card, not the grey wave
       expect(g).toBeLessThan(80);
 
-      const mid = frameAt(dir, out.bytes, 1.0 + out.probe.duration / 2);
+      const mid = frameAt(dir, out.bytes, 1.8 + out.probe.duration / 2);
       const centre = meanRegion(mid, 54, 20, 74, 40);
       for (const channel of centre) expect(Math.abs(channel - 128)).toBeLessThan(8); // the wave picture itself is unchanged
       expect(maxRegion(mid, 104, 2, 126, 14)).toBeGreaterThan(150); // the GSR mark, top-right

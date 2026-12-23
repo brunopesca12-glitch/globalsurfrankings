@@ -254,7 +254,7 @@ describe("title fit", () => {
       "small-beach-break": { fit: { size: "small" }, miss: { size: "large" } },
       "frontside-lines": { fit: { stance: "frontside" }, miss: { stance: "backside" } },
       "backside-lines": { fit: { stance: "backside" }, miss: { stance: "frontside" } },
-      "pool-tube": { fit: { setting: "pool", tube: "yes" }, miss: { setting: "ocean", tube: "yes" } },
+      "pool-tube": { fit: { setting: "pool", tube: "yes" }, miss: { setting: "pool", tube: "no" } },
     };
     expect(Object.keys(cases).every((slug) => THEMES.some((theme) => theme.slug === slug))).toBe(true);
     for (const [slug, row] of Object.entries(cases)) {

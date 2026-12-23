@@ -32,7 +32,7 @@ import type { Locale } from "@/lib/locale-path";
 import { OCEAN_THEMES, POOL_THEMES, themeBySlug, weightLabel } from "@/lib/catalogue";
 import type { SubRankingsHomeData } from "@/lib/subranking-board";
 import { LeaderboardMenu } from "@/components/desktop/LeaderboardMenu";
-import { CATEGORY_CODES, categoryLabel } from "@/lib/category";
+import { CATEGORY_CODES, leaderboardDivisionLabel } from "@/lib/category";
 import { countryOptions } from "@/lib/countries";
 
 const tabOn = "border-[#0b0d0e] bg-[#c8ff3d] font-semibold text-[#0b0d0e]";
@@ -165,7 +165,7 @@ export function DesktopLeaderboard({
           country={chosenCountry}
           divisions={CATEGORY_CODES.filter((code) => divisions.some((item) => item.category === code)).map((code) => ({
             id: code,
-            label: categoryLabel(code, locale === "pt" ? "pt" : "en"),
+            label: leaderboardDivisionLabel(code, locale === "pt" ? "pt" : "en"),
           }))}
           countries={countryOptions(locale === "pt" ? "pt" : "en").map((item) => ({
             code: item.code,

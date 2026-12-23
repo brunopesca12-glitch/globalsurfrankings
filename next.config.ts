@@ -14,7 +14,8 @@ const nextConfig: NextConfig = {
     "/admin/review": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
     "/api/admin/backfill-hashes": ["./node_modules/ffmpeg-static/ffmpeg"],
     "/api/admin/re-envelope": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
-    "/media/showcase/pool": ["./assets/showcase/home-pool-envelope.mp4"],
+    "/media/entries/[id]/enveloped": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
+    "/media/showcase/pool": ["./assets/showcase/home-pool-envelope.mp4", "./node_modules/ffmpeg-static/ffmpeg", "./assets/envelope/**/*"],
     // /rules and /pt/rules read the official Constitution file at render time.
     "/rules": ["./content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md"],
     "/pt/rules": ["./content/legal/GSR_Constitution_S1_FINAL-CANDIDATA_2026-12-04.md"],

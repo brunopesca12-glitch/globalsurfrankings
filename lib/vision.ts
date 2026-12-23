@@ -155,10 +155,16 @@ export function parseObservation(raw: unknown): WaveObservation | null {
 const REQUIRED_PROMPT_FIELDS =
   '"startsMidRide":"yes"|"no"|"unknown","stanceFoot":"regular"|"goofy"|"unknown","referenceStance":"yes"|"no"|"unknown","referenceBuild":"yes"|"no"|"unknown","profileFit":"yes"|"no"|"unknown"';
 
+/** A tube is a barrel the surfer enters. Spray or a steep open face is not a tube. */
+export const TUBE_READING =
+  "tube is yes only when the wave pitches over the surfer and the surfer is inside the barrel. Spray, whitewater, or a steep open face is not a tube. If the surfer never enters a tube, tube is no.";
+
 /** Private prompts that predate Pacote 3 still receive the new reply fields, without publishing desk criteria. */
 export function visionPrompt(base = PROMPT): string {
-  if (base.includes("startsMidRide")) return base;
-  return `${base}\nAlso include ${REQUIRED_PROMPT_FIELDS}. startsMidRide is yes when the first still already shows the surfer riding. When reference stills labeled "reference: previous waves of this profile" are present, flag only a glaring mismatch.`;
+  const withFields = base.includes("startsMidRide")
+    ? base
+    : `${base}\nAlso include ${REQUIRED_PROMPT_FIELDS}. startsMidRide is yes when the first still already shows the surfer riding. When reference stills labeled "reference: previous waves of this profile" are present, flag only a glaring mismatch.`;
+  return withFields.includes("inside the barrel") ? withFields : `${withFields}\n${TUBE_READING}`;
 }
 
 function provider(

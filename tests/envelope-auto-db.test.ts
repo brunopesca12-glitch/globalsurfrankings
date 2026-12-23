@@ -101,9 +101,9 @@ describe.skipIf(!local)("automatic envelope on Postgres (Bruno 12/12 16:15)", ()
       ...defaultEnvelopeDeps,
       render: (bytes: Uint8Array, caption: Parameters<typeof renderEnvelope>[1], spec: Parameters<typeof renderEnvelope>[2]) =>
         renderEnvelope(bytes, caption, spec, { preset: "ultrafast" }),
-      store: async (entryId: string, bytes: Uint8Array) => {
+      store: async (entryId: string, bytes: Uint8Array, mark = "-read15") => {
         count += 1;
-        const pathname = `enveloped/${entryId}-t${count}.mp4`;
+        const pathname = `enveloped/${entryId}${mark}-t${count}.mp4`;
         blobs.set(pathname, bytes);
         return pathname;
       },
@@ -222,7 +222,7 @@ describe.skipIf(!local)("automatic envelope on Postgres (Bruno 12/12 16:15)", ()
     const before = await prisma!.entryMedia.findUnique({ where: { entryId: ids.cleared } });
     expect(await ensureEnvelope(ids.cleared, await deps())).toBe("rendered");
     const after = await prisma!.entryMedia.findUnique({ where: { entryId: ids.cleared } });
-    expect(after?.envelopedPath).toMatch(/^enveloped\/[A-Za-z0-9_-]+-t\d+\.mp4$/);
+    expect(after?.envelopedPath).toMatch(/^enveloped\/[A-Za-z0-9_-]+-read15(?:-cv-[a-z-]+)?-t\d+\.mp4$/);
     const stored = blobs.get(after!.envelopedPath!)!;
     expect(Buffer.from(stored.subarray(4, 8)).toString("latin1")).toBe("ftyp");
     expect(sha(after!.bytes!)).toBe(sha(before!.bytes!));

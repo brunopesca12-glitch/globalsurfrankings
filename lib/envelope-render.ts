@@ -23,11 +23,11 @@ import { ffmpegPath, parseDuration, parseFrameRate } from "@/lib/video-frames";
  *   watermark top-right and the athlete caption bottom-left, no sponsor mark → back cover (Global Surf Rankings,
  *   "presented by" subtitle only with a Leaderboard Sponsor, "The best wave wins.", gsr.surf).
  *   Only in the sub-ranking context, and only with a sub-ranking sponsor: the extra card "[Sub-ranking] by [brand]",
- *   ≤1.5 s, after the back cover (Art. 32).
- * Cover and back cover keep the 1.0 s / 1.5 s of the previous pattern, with 0.3 s cross-fades.
+ *   1.5 s, after the back cover (Art. 32).
+ * Cover and back cover stay fully readable for 1.5 s; the 0.3 s cross-fade sits after that still time.
  * Every frame of the wave is kept, at its own frame rate; it is scaled to fit 1280×720 and padded, never cropped.
- * Audio, as in the reference (Kai 12/12 16:49): the wave's own sound is mapped from 0 s, so it starts 0.7 s before the
- * wave picture (the 0.7 s where the cover is still fading). The sound is padded with silence to the full length.
+ * Audio, as in the reference (Kai 12/12 16:49): the wave's own sound is mapped from 0 s, so it starts during the
+ * cover fade. The sound is padded with silence to the full length.
  */
 export type EnvelopeProbe = { duration: number; fps: number; hasAudio: boolean };
 
@@ -47,7 +47,7 @@ export function fpsExpr(fps: number): string {
   return String(Math.round(fps * 1000) / 1000);
 }
 
-/** Extra card length, seconds: at most 1.5 s (Art. 32). */
+/** Extra card length, seconds: 1.5 s (Art. 32). */
 export const SUB_CARD_S = 1.5;
 
 /** Output length: cover + wave + back cover (+ extra card), minus the cross-fades. */

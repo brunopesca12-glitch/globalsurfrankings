@@ -40,6 +40,13 @@ export function categoryLabel(category: string, locale: "en" | "pt" = "en"): str
   return (locale === "pt" ? CATEGORY_LABEL_PT : CATEGORY_LABEL)[category] ?? category;
 }
 
+/** Leaderboard division menu only. Other screens keep the short 50+ / 60+ labels. */
+export function leaderboardDivisionLabel(category: string, locale: "en" | "pt" = "en"): string {
+  if (category === "MASTERS_50") return "Grandmasters 50+";
+  if (category === "MASTERS_60") return "Kahuna 60+";
+  return categoryLabel(category, locale);
+}
+
 /** "Open men", "Masters 40+ women", "sub-18 men" (wording of items 8 and 9). */
 export function divisionLabel(category: string, sex: string, locale: "en" | "pt" = "en"): string {
   const band = categoryLabel(category, locale);

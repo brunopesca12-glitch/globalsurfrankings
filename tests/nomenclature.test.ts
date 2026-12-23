@@ -80,6 +80,8 @@ describe("WEEK n · SEASON yyyy of the wave", () => {
       seasonVintage: 2027,
       seasonStartsOn: new Date("2027-01-01T00:00:00.000Z"),
     });
-    expect(spec).toEqual({ cover: { title: "Pool Tube of the Week", week: 1, season: 2027 }, context: "main" });
+    expect(spec.cover).toEqual({ title: "Pool Tube of the Week", week: 1, season: 2027 });
+    expect(spec.context).toBe("main");
+    expect(spec.sponsors?.subRanking ?? null).toBeNull();
   });
 });
