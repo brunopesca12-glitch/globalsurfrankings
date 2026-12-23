@@ -5,7 +5,9 @@ import { leaderboardDivisionLabel } from "@/lib/category";
 import { envelopeSpecForEntry, approvedModalitySlug } from "@/lib/envelope-spec";
 import { envelopeSponsorsFor, readSubRankingSponsor } from "@/lib/envelope-sponsors";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
-import { coverSlugFromReading, storedCoverFromPath } from "@/lib/pool-tube-recheck";
+import { coverDecisionIsClear, coverMarkFor, coverSlugFromReading, storedCoverFromPath } from "@/lib/pool-tube-recheck";
+import { envelopeCoverIsCurrent } from "@/lib/envelope";
+import { seasonWeekNumber, weekSeasonLine } from "@/lib/nomenclature";
 import { decideSubmission } from "@/lib/submission-check";
 import { visionPrompt, TUBE_READING } from "@/lib/vision";
 import { SUB_CARD_S, subRankingCardFor } from "@/lib/envelope-render";
@@ -77,6 +79,19 @@ describe("Pool Tube check does not approve a wave with no tube", () => {
     expect(coverSlugFromReading("pool-tube", { tube: "yes", stance: "frontside" })).toBe("pool-tube");
     expect(coverSlugFromReading("pool-tube", null)).toBe("pool-tube");
     expect(storedCoverFromPath("enveloped/wave-read15-cv-pool-frontside-lines-abc.mp4")).toBe("pool-frontside-lines");
+    expect(storedCoverFromPath("enveloped/wave-read15-cv-keep-abc.mp4")).toBeNull();
+    expect(coverDecisionIsClear(null)).toBe(false);
+    expect(coverDecisionIsClear({ tube: "unknown", stance: "frontside" })).toBe(false);
+    expect(coverDecisionIsClear({ tube: "no", stance: "unknown" })).toBe(false);
+    expect(coverMarkFor("pool-tube", null)).toBe("");
+    expect(coverMarkFor("pool-tube", { tube: "unknown", stance: "unknown" })).toBe("");
+    expect(envelopeCoverIsCurrent("enveloped/wave-read15-cv-keep-abc.mp4", "pool-tube")).toBe(false);
+    expect(envelopeCoverIsCurrent("enveloped/wave-read15-cv-pool-frontside-lines-abc.mp4", "pool-tube")).toBe(true);
+  });
+
+  it("shows season week 2 for a 2026-W50 wave in the season that starts 1 December 2026", () => {
+    expect(seasonWeekNumber(2026, 50, "2026-12-01")).toBe(2);
+    expect(weekSeasonLine(2, 2026)).toBe("WEEK 2 · SEASON 2026");
   });
 });
 

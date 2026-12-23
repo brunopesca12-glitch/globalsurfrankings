@@ -16,7 +16,14 @@ export type StoredCoverReading = {
   stance: WaveStance;
 };
 
-const COVER_SLUGS = ["pool-tube", "pool-frontside-lines", "pool-backside-lines", "keep"] as const;
+const COVER_SLUGS = ["pool-tube", "pool-frontside-lines", "pool-backside-lines"] as const;
+
+/** A finished cover decision is only a clear tube yes, or a clear tube no with frontside or backside. */
+export function coverDecisionIsClear(reading: StoredCoverReading | null): boolean {
+  if (!reading) return false;
+  if (reading.tube === "yes") return true;
+  return reading.tube === "no" && (reading.stance === "frontside" || reading.stance === "backside");
+}
 
 /** Only a clear tube=no reading may rename the cover. Unknown or failed readings keep the submitted modality. */
 export function coverSlugFromReading(themeSlug: string, reading: StoredCoverReading | null): string {
@@ -28,20 +35,18 @@ export function coverSlugFromReading(themeSlug: string, reading: StoredCoverRead
 }
 
 export function coverMarkFor(themeSlug: string, reading: StoredCoverReading | null): string {
-  if (themeSlug !== "pool-tube") return "";
-  if (!reading || (reading.tube !== "yes" && reading.tube !== "no")) return `${COVER_MARK_PREFIX}keep`;
+  if (themeSlug !== "pool-tube" || !coverDecisionIsClear(reading)) return "";
   return `${COVER_MARK_PREFIX}${coverSlugFromReading(themeSlug, reading)}`;
 }
 
 export function storedCoverFromPath(path: string | null | undefined): string | null {
   if (typeof path !== "string") return null;
-  const match = /-cv-(pool-tube|pool-frontside-lines|pool-backside-lines|keep)(?:-|\.|$)/.exec(path);
+  const match = /-cv-(pool-tube|pool-frontside-lines|pool-backside-lines)(?:-|\.|$)/.exec(path);
   return match?.[1] ?? null;
 }
 
 export function readingFromStoredCover(themeSlug: string, stored: string | null): StoredCoverReading | null {
   if (themeSlug !== "pool-tube" || !stored) return null;
-  if (stored === "keep") return { tube: "unknown", stance: "unknown" };
   if (stored === "pool-tube") return { tube: "yes", stance: "unknown" };
   if (stored === "pool-frontside-lines") return { tube: "no", stance: "frontside" };
   if (stored === "pool-backside-lines") return { tube: "no", stance: "backside" };
@@ -78,9 +83,10 @@ async function readStoredReading(entryId: string): Promise<StoredCoverReading | 
     const result = await get(readingPath(entryId), { access: ORIGINAL_BLOB_ACCESS, token });
     if (!result || result.statusCode !== 200 || !result.stream) return null;
     const parsed = JSON.parse(await new Response(result.stream).text()) as Partial<StoredCoverReading>;
-    if (parsed.tube !== "yes" && parsed.tube !== "no" && parsed.tube !== "unknown") return null;
+    if (parsed.tube !== "yes" && parsed.tube !== "no") return null;
     const stance = parsed.stance === "frontside" || parsed.stance === "backside" ? parsed.stance : "unknown";
-    return { tube: parsed.tube, stance };
+    const reading = { tube: parsed.tube, stance } as StoredCoverReading;
+    return coverDecisionIsClear(reading) ? reading : null;
   } catch {
     return null;
   }
@@ -120,10 +126,10 @@ export async function coverReadingForEntry(entryId: string, envelopedPath?: stri
   if (!entry || entry.theme.slug !== "pool-tube") return null;
 
   const fromPath = readingFromStoredCover(entry.theme.slug, storedCoverFromPath(envelopedPath ?? entry.media?.envelopedPath));
-  if (fromPath) return fromPath;
+  if (coverDecisionIsClear(fromPath)) return fromPath;
 
   const stored = await readStoredReading(entryId);
-  if (stored) return stored;
+  if (coverDecisionIsClear(stored)) return stored;
 
   const vision = waveVisionFromEnv(process.env);
   if (!vision) return null;
@@ -135,6 +141,7 @@ export async function coverReadingForEntry(entryId: string, envelopedPath?: stri
     const observation = await vision.classify(sampled.jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
     if (!observation) return null;
     const reading = readingFromObservation(observation);
+    if (!coverDecisionIsClear(reading)) return reading;
     await writeStoredReading(entryId, reading);
     return reading;
   } catch {

@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { envelopeCaption, envelopeCoverIsCurrent, envelopeDownloadName, isEnvelopedPath } from "@/lib/envelope";
+import { envelopeCaption, envelopeCoverIsCurrent, envelopeDownloadName, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
 import { envelopeSponsorsFor } from "@/lib/envelope-sponsors";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
@@ -8,7 +8,7 @@ import { PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { athleteAccess, waveFileAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { streamPrivateBlob } from "@/lib/private-blob";
 import { reEnvelopeBatch } from "@/lib/re-envelope";
-import { coverReadingForEntry } from "@/lib/pool-tube-recheck";
+import { coverDecisionIsClear, coverReadingForEntry } from "@/lib/pool-tube-recheck";
 import { themeBySlug } from "@/lib/catalogue";
 import { get } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
@@ -73,10 +73,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (audience === "hidden") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
 
   let path = entry.media?.envelopedPath;
-  if (isEnvelopedPath(path) && !envelopeCoverIsCurrent(path, entry.theme.slug)) {
+  if (isEnvelopedPath(path) && !envelopeIsCurrent(path)) {
     await reEnvelopeBatch({ entryIds: [entry.id], limit: 1 }).catch(() => undefined);
     const refreshed = await prisma.entryMedia.findUnique({ where: { entryId: entry.id }, select: { envelopedPath: true } });
     path = refreshed?.envelopedPath ?? path;
+  }
+  if (entry.theme.slug === "pool-tube" && isEnvelopedPath(path) && envelopeIsCurrent(path) && !envelopeCoverIsCurrent(path, entry.theme.slug)) {
+    const reading = await coverReadingForEntry(entry.id, path).catch(() => null);
+    if (coverDecisionIsClear(reading)) {
+      await reEnvelopeBatch({ entryIds: [entry.id], limit: 1, force: true }).catch(() => undefined);
+      const refreshed = await prisma.entryMedia.findUnique({ where: { entryId: entry.id }, select: { envelopedPath: true } });
+      path = refreshed?.envelopedPath ?? path;
+    }
   }
   if (!isEnvelopedPath(path)) return new Response("Not found", { status: 404 });
 

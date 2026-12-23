@@ -4,7 +4,7 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeCoverIsCurrent, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
+import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
@@ -117,7 +117,8 @@ async function removeBlob(pathname: string): Promise<void> {
 function needsRender(path: string | null | undefined, force: boolean, themeSlug = ""): boolean {
   if (!isEnvelopedPath(path)) return false;
   if (force) return true;
-  return !envelopeCoverIsCurrent(path, themeSlug);
+  void themeSlug;
+  return !envelopeIsCurrent(path);
 }
 
 const reEnvelopeSelect = {

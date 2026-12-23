@@ -36,11 +36,11 @@ export function envelopeIsCurrent(path: string | null | undefined): boolean {
   return isEnvelopedPath(path) && path.includes(ENVELOPE_MARK);
 }
 
-/** Pool Tube files also store the cover reading mark, so a later playback does not call vision again. */
+/** Pool Tube files store a finished cover decision only after a clear reading. */
 export function envelopeCoverIsCurrent(path: string | null | undefined, themeSlug: string): boolean {
   if (!envelopeIsCurrent(path)) return false;
   if (themeSlug !== "pool-tube") return true;
-  return typeof path === "string" && path.includes("-cv-");
+  return typeof path === "string" && /-cv-(pool-tube|pool-frontside-lines|pool-backside-lines)(?:-|\.|$)/.test(path);
 }
 
 export type EnvelopeCaptionInput = {

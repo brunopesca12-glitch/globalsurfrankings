@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeCoverIsCurrent, envelopeIsCurrent, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
 import { renderEnvelope, type EnvelopeRenderSpec } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
-import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
+import { coverDecisionIsClear, coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
 
 /**
  * Automatic envelope (Bruno 12/12 16:15): once the robot has cleared an upload (reviewStatus CLEAR), the platform
@@ -123,6 +123,10 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
   if (!entry?.media) return log("no-media", entryId);
   if (entry.reviewStatus !== "CLEAR") return log("not-cleared", entryId);
   if (envelopeCoverIsCurrent(entry.media.envelopedPath, entry.theme.slug)) return "already";
+  if (entry.theme.slug === "pool-tube" && envelopeIsCurrent(entry.media.envelopedPath)) {
+    const reading = await coverReadingForEntry(entryId, entry.media.envelopedPath);
+    if (!coverDecisionIsClear(reading)) return "already";
+  }
   const now = deps.now();
   if (!envelopeNeeded(entry.media.envelopedPath, now) && !envelopeIsCurrent(entry.media.envelopedPath)) return "busy";
 
@@ -139,7 +143,13 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
         {
           entry: { theme: { slug: "pool-tube" } },
           envelopedPath: { startsWith: ENVELOPED_PREFIX, contains: ENVELOPE_MARK },
-          NOT: { envelopedPath: { contains: "-cv-" } },
+          NOT: {
+            OR: [
+              { envelopedPath: { contains: "-cv-pool-tube" } },
+              { envelopedPath: { contains: "-cv-pool-frontside-lines" } },
+              { envelopedPath: { contains: "-cv-pool-backside-lines" } },
+            ],
+          },
         },
       ],
     },
