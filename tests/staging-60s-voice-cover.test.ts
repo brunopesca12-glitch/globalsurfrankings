@@ -17,7 +17,6 @@ import {
 } from "@/lib/publication-audio";
 import { ART5_EN } from "@/lib/constitution-text";
 import { envelopeNeeded } from "@/lib/envelope-job";
-import { readFileSync } from "node:fs";
 
 function pcmFrom(kind: "sea" | "voice" | "silence", seconds = 1.2): Int16Array {
   const rate = 16_000;
