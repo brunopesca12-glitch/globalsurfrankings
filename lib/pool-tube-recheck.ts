@@ -1,32 +1,61 @@
-import { get } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { prisma } from "@/lib/db";
-import { judgeModality, type WaveObservation } from "@/lib/modality";
+import type { WaveObservation, WaveStance } from "@/lib/modality";
 import { sampleFrames } from "@/lib/video-frames";
 import { waveVisionFromEnv } from "@/lib/vision";
 
-export const NO_TUBE_HOLD_NOTE =
-  "No tube shows in this clip, so it may not fit this modality. It is in, and the desk will review it.";
+/** Stored on the enveloped path so playback can reuse a reading without calling vision again. */
+export const COVER_MARK_PREFIX = "-cv-";
 
-export type PoolTubeRecheck = "held" | "kept" | "skipped" | "unavailable";
+export type CoverTube = "yes" | "no" | "unknown";
 
-/** A Pool Tube cover is allowed only while the wave is still an approved Pool Tube fit. */
-export function poolTubeCoverAllowed(entry: {
-  themeSlug: string;
-  reviewStatus?: string | null;
-  modalityCheck?: string | null;
-  modalityNote?: string | null;
-}): boolean {
-  if (entry.themeSlug !== "pool-tube") return true;
-  if (entry.modalityCheck && entry.modalityCheck !== "FIT") return false;
-  if (entry.modalityNote && /no tube/i.test(entry.modalityNote)) return false;
-  return true;
+export type StoredCoverReading = {
+  tube: CoverTube;
+  stance: WaveStance;
+};
+
+const COVER_SLUGS = ["pool-tube", "pool-frontside-lines", "pool-backside-lines", "keep"] as const;
+
+/** Only a clear tube=no reading may rename the cover. Unknown or failed readings keep the submitted modality. */
+export function coverSlugFromReading(themeSlug: string, reading: StoredCoverReading | null): string {
+  if (themeSlug !== "pool-tube" || !reading) return themeSlug;
+  if (reading.tube !== "no") return themeSlug;
+  if (reading.stance === "backside") return "pool-backside-lines";
+  if (reading.stance === "frontside") return "pool-frontside-lines";
+  return themeSlug;
 }
 
-export function readingShowsNoTube(themeSlug: string, observation: WaveObservation): boolean {
-  if (themeSlug !== "pool-tube") return false;
-  return observation.tube === "no" || judgeModality(themeSlug, observation).outcome !== "fit";
+export function coverMarkFor(themeSlug: string, reading: StoredCoverReading | null): string {
+  if (themeSlug !== "pool-tube") return "";
+  if (!reading || (reading.tube !== "yes" && reading.tube !== "no")) return `${COVER_MARK_PREFIX}keep`;
+  return `${COVER_MARK_PREFIX}${coverSlugFromReading(themeSlug, reading)}`;
+}
+
+export function storedCoverFromPath(path: string | null | undefined): string | null {
+  if (typeof path !== "string") return null;
+  const match = /-cv-(pool-tube|pool-frontside-lines|pool-backside-lines|keep)(?:-|\.|$)/.exec(path);
+  return match?.[1] ?? null;
+}
+
+export function readingFromStoredCover(themeSlug: string, stored: string | null): StoredCoverReading | null {
+  if (themeSlug !== "pool-tube" || !stored) return null;
+  if (stored === "keep") return { tube: "unknown", stance: "unknown" };
+  if (stored === "pool-tube") return { tube: "yes", stance: "unknown" };
+  if (stored === "pool-frontside-lines") return { tube: "no", stance: "frontside" };
+  if (stored === "pool-backside-lines") return { tube: "no", stance: "backside" };
+  return null;
+}
+
+export function envelopeHasStoredCover(path: string | null | undefined, themeSlug: string): boolean {
+  if (themeSlug !== "pool-tube") return true;
+  return storedCoverFromPath(path) !== null;
+}
+
+function readingPath(entryId: string): string {
+  const safe = entryId.replace(/[^A-Za-z0-9_-]/g, "") || "wave";
+  return `envelope-cover/${safe}.json`;
 }
 
 async function readOriginal(media: { blobPath: string | null; bytes: Uint8Array | null } | null): Promise<Uint8Array | null> {
@@ -42,49 +71,79 @@ async function readOriginal(media: { blobPath: string | null; bytes: Uint8Array 
   return media.bytes && media.bytes.byteLength > 0 ? media.bytes : null;
 }
 
+async function readStoredReading(entryId: string): Promise<StoredCoverReading | null> {
+  const token = blobReadWriteToken();
+  if (!token) return null;
+  try {
+    const result = await get(readingPath(entryId), { access: ORIGINAL_BLOB_ACCESS, token });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const parsed = JSON.parse(await new Response(result.stream).text()) as Partial<StoredCoverReading>;
+    if (parsed.tube !== "yes" && parsed.tube !== "no" && parsed.tube !== "unknown") return null;
+    const stance = parsed.stance === "frontside" || parsed.stance === "backside" ? parsed.stance : "unknown";
+    return { tube: parsed.tube, stance };
+  } catch {
+    return null;
+  }
+}
+
+async function writeStoredReading(entryId: string, reading: StoredCoverReading): Promise<void> {
+  const token = blobReadWriteToken();
+  if (!token) return;
+  await put(readingPath(entryId), JSON.stringify(reading), {
+    access: ORIGINAL_BLOB_ACCESS,
+    token,
+    contentType: "application/json",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  }).catch(() => undefined);
+}
+
+function readingFromObservation(observation: WaveObservation): StoredCoverReading {
+  const tube = observation.tube === "yes" || observation.tube === "no" ? observation.tube : "unknown";
+  const stance = observation.stance === "frontside" || observation.stance === "backside" ? observation.stance : "unknown";
+  return { tube, stance };
+}
+
 /**
- * Fresh reading of a stored Pool Tube wave that is still marked FIT.
- * A no-tube reading holds the wave for human review. The ranking modality is not changed (Art. 9).
+ * Cover reading for a stored Pool Tube wave.
+ * A stored reading is reused. Vision runs only when no stored reading answers the cover.
+ * This never changes themeId, reviewStatus, or modalityCheck.
  */
-export async function recheckStoredPoolTube(entryId: string): Promise<PoolTubeRecheck> {
+export async function coverReadingForEntry(entryId: string, envelopedPath?: string | null): Promise<StoredCoverReading | null> {
   const entry = await prisma.entry.findUnique({
     where: { id: entryId },
     select: {
-      id: true,
-      reviewStatus: true,
-      modalityCheck: true,
-      modalityNote: true,
       theme: { select: { slug: true } },
-      media: { select: { blobPath: true, bytes: true } },
+      media: { select: { blobPath: true, bytes: true, envelopedPath: true } },
     },
   });
-  if (!entry || entry.theme.slug !== "pool-tube") return "skipped";
-  if (entry.modalityCheck !== "FIT" || entry.reviewStatus !== "CLEAR") return "skipped";
+  if (!entry || entry.theme.slug !== "pool-tube") return null;
+
+  const fromPath = readingFromStoredCover(entry.theme.slug, storedCoverFromPath(envelopedPath ?? entry.media?.envelopedPath));
+  if (fromPath) return fromPath;
+
+  const stored = await readStoredReading(entryId);
+  if (stored) return stored;
 
   const vision = waveVisionFromEnv(process.env);
-  if (!vision) return "unavailable";
+  if (!vision) return null;
   const source = await readOriginal(entry.media);
-  if (!source) return "unavailable";
+  if (!source) return null;
 
-  let observation: WaveObservation | null = null;
   try {
     const sampled = await sampleFrames(source);
-    observation = await vision.classify(sampled.jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
+    const observation = await vision.classify(sampled.jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
+    if (!observation) return null;
+    const reading = readingFromObservation(observation);
+    await writeStoredReading(entryId, reading);
+    return reading;
   } catch {
-    return "unavailable";
+    return null;
   }
-  if (!observation) return "unavailable";
-  if (!readingShowsNoTube(entry.theme.slug, observation)) return "kept";
-
-  const decision = judgeModality(entry.theme.slug, observation);
-  const note = decision.outcome === "fit" ? NO_TUBE_HOLD_NOTE : decision.note || NO_TUBE_HOLD_NOTE;
-  await prisma.entry.update({
-    where: { id: entry.id },
-    data: {
-      reviewStatus: "PENDING_REVIEW",
-      modalityCheck: "UNCERTAIN",
-      modalityNote: note,
-    },
-  });
-  return "held";
 }
+
+export function coverSlugForEntry(themeSlug: string, reading: StoredCoverReading | null): string {
+  return coverSlugFromReading(themeSlug, reading);
+}
+
+export { COVER_SLUGS };

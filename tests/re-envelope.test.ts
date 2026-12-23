@@ -308,8 +308,8 @@ describe("reEnvelopeBatch worker", () => {
     expect(result.failed).toEqual([]);
     expect(result.remaining).toBe(0);
     expect(await countEnvelopesNeedingRefresh()).toBe(0);
-    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-read15-xyz\.mp4$/);
-    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-read15-xyz\.mp4$/);
+    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-read15-cv-keep-xyz\.mp4$/);
+    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-read15-cv-keep-xyz\.mp4$/);
     expect(store.get("pending-bare")?.media?.envelopedPath).toBeNull();
     expect(store.get("rejected-1")?.media?.envelopedPath).toBe("enveloped/rejected-1.mp4");
     expect(renderEnvelope).toHaveBeenCalledTimes(2);
@@ -339,7 +339,7 @@ describe("reEnvelopeBatch worker", () => {
       wave({
         id: "already-done",
         reviewStatus: "CLEAR",
-        media: { envelopedPath: "enveloped/already-done-read15-xyz.mp4", blobPath: "entries/already-done.mp4", bytes: null },
+        media: { envelopedPath: "enveloped/already-done-read15-cv-pool-tube-xyz.mp4", blobPath: "entries/already-done.mp4", bytes: null },
       }),
     );
     store.set("no-envelope", wave({ id: "no-envelope", reviewStatus: "CLEAR", media: { envelopedPath: null, blobPath: "entries/no-envelope.mp4", bytes: null } }));

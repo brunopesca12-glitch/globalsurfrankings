@@ -4,10 +4,10 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
+import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeCoverIsCurrent, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
-import { poolTubeCoverAllowed, recheckStoredPoolTube } from "@/lib/pool-tube-recheck";
+import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
 
 /** Marks an envelope rendered with the current 1.5 s readable cards and Art. 32 design. */
 export const REENVELOPE_MARK = ENVELOPE_MARK;
@@ -17,8 +17,8 @@ export const REENVELOPE_MAX_LIMIT = 8;
 
 /**
  * Waves that already have a stored envelope keep it through desk review.
- * Re-rendering does not change the ranking modality. A fresh Pool Tube reading with no tube
- * holds the wave for human review and does not write a Pool Tube cover.
+ * Re-rendering does not change the ranking modality, review status, or modality check.
+ * A clear no-tube reading changes only the cover name.
  */
 export const REENVELOPE_ELIGIBLE_STATUSES: ReviewStatus[] = ["CLEAR", "PENDING_REVIEW"];
 
@@ -96,11 +96,11 @@ async function readOriginal(media: { blobPath: string | null; bytes: Uint8Array 
   return media.bytes && media.bytes.byteLength > 0 ? media.bytes : null;
 }
 
-async function storeEnvelope(entryId: string, bytes: Uint8Array): Promise<string | null> {
+async function storeEnvelope(entryId: string, bytes: Uint8Array, mark = REENVELOPE_MARK): Promise<string | null> {
   const token = blobReadWriteToken();
   if (!token) return null;
   const safe = entryId.replace(/[^A-Za-z0-9_-]/g, "") || "wave";
-  const stored = await put(`${ENVELOPED_PREFIX}${safe}${REENVELOPE_MARK}.mp4`, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), {
+  const stored = await put(`${ENVELOPED_PREFIX}${safe}${mark}.mp4`, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), {
     access: ORIGINAL_BLOB_ACCESS,
     token,
     contentType: "video/mp4",
@@ -114,10 +114,10 @@ async function removeBlob(pathname: string): Promise<void> {
   if (token) await del(pathname, { token }).catch(() => undefined);
 }
 
-function needsRender(path: string | null | undefined, force: boolean): boolean {
+function needsRender(path: string | null | undefined, force: boolean, themeSlug = ""): boolean {
   if (!isEnvelopedPath(path)) return false;
   if (force) return true;
-  return !alreadyReEnveloped(path);
+  return !envelopeCoverIsCurrent(path, themeSlug);
 }
 
 const reEnvelopeSelect = {
@@ -158,7 +158,7 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
 
   const rows = await loadReEnvelopeCandidates(wanted);
 
-  const pending = rows.filter((row) => row.media && needsRender(row.media.envelopedPath, force));
+  const pending = rows.filter((row) => row.media && needsRender(row.media.envelopedPath, force, row.theme.slug));
   const batch = pending.slice(0, limit);
   const processed: string[] = [];
   const envelopedPaths: Record<string, string> = {};
@@ -172,28 +172,6 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
     }
     const previous = media.envelopedPath;
     try {
-      if (entry.theme.slug === "pool-tube") {
-        await recheckStoredPoolTube(entry.id);
-        const fresh = await prisma.entry.findUnique({
-          where: { id: entry.id },
-          select: { reviewStatus: true, modalityCheck: true, modalityNote: true },
-        });
-        if (
-          !fresh ||
-          !poolTubeCoverAllowed({
-            themeSlug: entry.theme.slug,
-            reviewStatus: fresh.reviewStatus,
-            modalityCheck: fresh.modalityCheck,
-            modalityNote: fresh.modalityNote,
-          })
-        ) {
-          failed.push({ id: entry.id, reason: "no-tube" });
-          continue;
-        }
-        entry.reviewStatus = fresh.reviewStatus;
-        entry.modalityCheck = fresh.modalityCheck;
-        entry.modalityNote = fresh.modalityNote;
-      }
       const source = await readOriginal({ blobPath: media.blobPath, bytes: media.bytes });
       if (!source) {
         failed.push({ id: entry.id, reason: "missing-original" });
@@ -206,6 +184,7 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
         displayName: entry.athlete.displayName,
         spot: entry.spot,
       });
+      const coverReading = entry.theme.slug === "pool-tube" ? await coverReadingForEntry(entry.id, media.envelopedPath) : null;
       const spec = envelopeSpecForEntry({
         themeSlug: entry.theme.slug,
         isoYear: entry.isoYear,
@@ -215,9 +194,10 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
         reviewStatus: entry.reviewStatus,
         modalityCheck: entry.modalityCheck,
         modalityNote: entry.modalityNote,
+        coverReading,
       });
       const rendered = await renderEnvelope(source, caption, spec);
-      const stored = await storeEnvelope(entry.id, rendered.bytes);
+      const stored = await storeEnvelope(entry.id, rendered.bytes, `${REENVELOPE_MARK}${coverMarkFor(entry.theme.slug, coverReading)}`);
       if (!stored || !isEnvelopedPath(stored)) {
         if (stored) await removeBlob(stored);
         failed.push({ id: entry.id, reason: "store" });
@@ -238,7 +218,7 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
 
   const remainingRows = await loadReEnvelopeCandidates(wanted);
   const remainingIds = remainingRows
-    .filter((row) => needsRender(row.media?.envelopedPath, false))
+    .filter((row) => needsRender(row.media?.envelopedPath, false, row.theme.slug))
     .map((row) => row.id);
 
   return {
@@ -252,5 +232,5 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
 
 export async function countEnvelopesNeedingRefresh(): Promise<number> {
   const rows = await loadReEnvelopeCandidates();
-  return rows.filter((row) => needsRender(row.media?.envelopedPath, false)).length;
+  return rows.filter((row) => needsRender(row.media?.envelopedPath, false, row.theme.slug)).length;
 }

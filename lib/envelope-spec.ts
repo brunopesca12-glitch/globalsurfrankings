@@ -1,20 +1,17 @@
 import { envelopeSponsorsFor } from "@/lib/envelope-sponsors";
-import { poolTubeCoverAllowed } from "@/lib/pool-tube-recheck";
+import { coverSlugFromReading, type StoredCoverReading } from "@/lib/pool-tube-recheck";
 import { seasonWeekNumber, weekTitle } from "@/lib/nomenclature";
 import type { EnvelopeRenderSpec } from "@/lib/envelope-render";
 
 /**
- * Cover modality: the modality the wave is approved in. A Pool Tube wave whose check shows no tube
- * is not approved, so it has no Pool Tube cover. The robot never moves the ranking (Constitution Art. 9).
+ * Cover name: the submitted modality, unless a clear reading shows a Pool Tube wave with no tube.
+ * The ranking modality stays the one the surfer chose (Constitution Art. 9). The cover name is display only.
  */
 export function approvedModalitySlug(entry: {
   themeSlug: string;
-  reviewStatus?: string | null;
-  modalityCheck?: string | null;
-  modalityNote?: string | null;
-}): string | null {
-  if (!poolTubeCoverAllowed(entry)) return null;
-  return entry.themeSlug;
+  coverReading?: StoredCoverReading | null;
+}): string {
+  return coverSlugFromReading(entry.themeSlug, entry.coverReading ?? null);
 }
 
 /**
@@ -31,15 +28,13 @@ export function envelopeSpecForEntry(entry: {
   reviewStatus?: string | null;
   modalityCheck?: string | null;
   modalityNote?: string | null;
+  coverReading?: StoredCoverReading | null;
   subRankingTag?: string | null;
   context?: "main" | "sub-ranking";
 }): EnvelopeRenderSpec {
   const startsOn =
     typeof entry.seasonStartsOn === "string" ? entry.seasonStartsOn.slice(0, 10) : entry.seasonStartsOn.toISOString().slice(0, 10);
   const themeSlug = approvedModalitySlug(entry);
-  if (!themeSlug) {
-    throw new Error("no approved modality cover");
-  }
   const context = entry.context === "sub-ranking" ? "sub-ranking" : "main";
   const sponsors = envelopeSponsorsFor({ themeSlug, subRankingTag: entry.subRankingTag, context });
   return {

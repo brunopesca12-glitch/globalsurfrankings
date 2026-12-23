@@ -4,10 +4,10 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
+import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeCoverIsCurrent, envelopeIsCurrent, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
 import { renderEnvelope, type EnvelopeRenderSpec } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
-import { poolTubeCoverAllowed, recheckStoredPoolTube } from "@/lib/pool-tube-recheck";
+import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
 
 /**
  * Automatic envelope (Bruno 12/12 16:15): once the robot has cleared an upload (reviewStatus CLEAR), the platform
@@ -55,7 +55,7 @@ export type EnvelopeDeps = {
   now: () => number;
   readMedia: (media: { blobPath: string | null; bytes: Uint8Array | null }) => Promise<Uint8Array | null>;
   render: (bytes: Uint8Array, caption: EnvelopeCaption, spec: EnvelopeRenderSpec) => Promise<{ bytes: Uint8Array; ms: number }>;
-  store: (entryId: string, bytes: Uint8Array) => Promise<string | null>;
+  store: (entryId: string, bytes: Uint8Array, mark?: string) => Promise<string | null>;
   remove: (pathname: string) => Promise<void>;
 };
 
@@ -75,11 +75,11 @@ export const defaultEnvelopeDeps: EnvelopeDeps = {
     return media.bytes && media.bytes.byteLength > 0 ? media.bytes : null;
   },
   render: (bytes, caption, spec) => renderEnvelope(bytes, caption, spec),
-  store: async (entryId, bytes) => {
+  store: async (entryId, bytes, mark = ENVELOPE_MARK) => {
     const token = blobReadWriteToken();
     if (!token) return null;
     const safe = entryId.replace(/[^A-Za-z0-9_-]/g, "") || "wave";
-    const stored = await put(`${ENVELOPED_PREFIX}${safe}${ENVELOPE_MARK}.mp4`, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), {
+    const stored = await put(`${ENVELOPED_PREFIX}${safe}${mark}.mp4`, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), {
       access: ORIGINAL_BLOB_ACCESS,
       token,
       contentType: "video/mp4",
@@ -121,25 +121,10 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
     },
   });
   if (!entry?.media) return log("no-media", entryId);
-  if (entry.theme.slug === "pool-tube" && entry.modalityCheck === "FIT" && entry.reviewStatus === "CLEAR") {
-    await recheckStoredPoolTube(entryId);
-    const again = await prisma.entry.findUnique({
-      where: { id: entryId },
-      select: { reviewStatus: true, modalityCheck: true, modalityNote: true, theme: { select: { slug: true } } },
-    });
-    if (again) {
-      entry.reviewStatus = again.reviewStatus;
-      entry.modalityCheck = again.modalityCheck;
-      entry.modalityNote = again.modalityNote;
-    }
-  }
   if (entry.reviewStatus !== "CLEAR") return log("not-cleared", entryId);
-  if (!poolTubeCoverAllowed({ themeSlug: entry.theme.slug, reviewStatus: entry.reviewStatus, modalityCheck: entry.modalityCheck, modalityNote: entry.modalityNote })) {
-    return log("not-cleared", entryId);
-  }
-  if (envelopeIsCurrent(entry.media.envelopedPath)) return "already";
+  if (envelopeCoverIsCurrent(entry.media.envelopedPath, entry.theme.slug)) return "already";
   const now = deps.now();
-  if (!envelopeNeeded(entry.media.envelopedPath, now)) return "busy";
+  if (!envelopeNeeded(entry.media.envelopedPath, now) && !envelopeIsCurrent(entry.media.envelopedPath)) return "busy";
 
   const previous = entry.media.envelopedPath;
   const claim = envelopeClaim(now);
@@ -151,6 +136,11 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
         { envelopedPath: null },
         { envelopedPath: { startsWith: ENVELOPE_CLAIM_PREFIX, lt: stale } },
         { envelopedPath: { startsWith: ENVELOPED_PREFIX }, NOT: { envelopedPath: { contains: ENVELOPE_MARK } } },
+        {
+          entry: { theme: { slug: "pool-tube" } },
+          envelopedPath: { startsWith: ENVELOPED_PREFIX, contains: ENVELOPE_MARK },
+          NOT: { envelopedPath: { contains: "-cv-" } },
+        },
       ],
     },
     data: { envelopedPath: claim },
@@ -175,6 +165,7 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
     });
     // New standard (item 11): cover with the column-2 week name and the wave's own week and season. No sponsor
     // exists in data at launch, so every sponsor slot stays empty; the stored file is the main-ranking envelope.
+    const coverReading = entry.theme.slug === "pool-tube" ? await coverReadingForEntry(entryId, entry.media.envelopedPath) : null;
     const spec = envelopeSpecForEntry({
       themeSlug: entry.theme.slug,
       isoYear: entry.isoYear,
@@ -184,9 +175,10 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
       reviewStatus: entry.reviewStatus,
       modalityCheck: entry.modalityCheck,
       modalityNote: entry.modalityNote,
+      coverReading,
     });
     const rendered = await deps.render(source, caption, spec);
-    stored = await deps.store(entryId, rendered.bytes);
+    stored = await deps.store(entryId, rendered.bytes, `${ENVELOPE_MARK}${coverMarkFor(entry.theme.slug, coverReading)}`);
     if (!stored) {
       await release();
       return log("no-store", entryId, "step=store");
