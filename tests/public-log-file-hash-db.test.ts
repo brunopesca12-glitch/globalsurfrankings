@@ -52,6 +52,8 @@ describe.skipIf(!local)("anyone who downloads the displayed copy finds its hash 
 
     const events = await db.publicLogEvent.findMany({ where: { type: "submission" } });
     const event = events.map((row) => JSON.parse(row.content)).find((content) => content.entry === entry.id);
+    // The log download stays available while the envelope is pending, so the recorded hash can be checked.
+    // Public pages do not use this route for playback of a new wave that has no envelope yet.
     const response = await GET(new Request(`https://staging.example${event.displayed}`), { params: Promise.resolve({ id: entry.id }) });
     expect(response.status).toBe(200);
     const downloaded = new Uint8Array(await response.arrayBuffer());

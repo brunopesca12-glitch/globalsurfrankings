@@ -124,15 +124,16 @@ function form(locale: "en" | "pt" = "en"): FormData {
 }
 
 describe("clip length cap", () => {
-  it("is one constant, 25 s, and the upload size cap is 512 MB", () => {
-    expect(MAX_CLIP_SECONDS).toBe(25);
-    expect(MAX_UPLOAD_MB).toBe(512);
+  it("is one constant, 60 s, and the upload size cap is 2048 MB", () => {
+    expect(MAX_CLIP_SECONDS).toBe(60);
+    expect(MAX_UPLOAD_MB).toBe(2048);
   });
 
-  it("refuses only a duration that was read and is above 25 s", () => {
-    expect(clipTooLong(25)).toBe(false);
-    expect(clipTooLong(25.0)).toBe(false);
-    expect(clipTooLong(25.5)).toBe(true);
+  it("refuses only a duration that was read and is above 60 s", () => {
+    expect(clipTooLong(60)).toBe(false);
+    expect(clipTooLong(60.0)).toBe(false);
+    expect(clipTooLong(60.5)).toBe(true);
+    expect(clipTooLong(25.5)).toBe(false);
     expect(clipTooLong(null)).toBe(false);
     expect(clipTooLong(undefined)).toBe(false);
     expect(clipTooLong(Number.NaN)).toBe(false);
@@ -140,21 +141,21 @@ describe("clip length cap", () => {
   });
 
   it("states the limit in the EN and PT reason and in the upload hint", () => {
-    expect(clipTooLongMessage("en")).toBe("This clip is longer than 25 s. Cut it only at the start and end of the ride and resubmit.");
-    expect(clipTooLongMessage("pt")).toBe("Este clipe passa de 25 s. Corte só o início e o fim da onda e reenvie.");
-    expect(clipLengthHint("en")).toContain("25 s");
-    expect(clipLengthHint("pt")).toContain("25 s");
+    expect(clipTooLongMessage("en")).toBe("This clip is longer than 60 s. Cut it only at the start and end of the ride and resubmit.");
+    expect(clipTooLongMessage("pt")).toBe("Este clipe passa de 60 s. Corte só o início e o fim da onda e reenvie.");
+    expect(clipLengthHint("en")).toContain("60 s");
+    expect(clipLengthHint("pt")).toContain("60 s");
     const form = readFileSync("components/Forms.tsx", "utf8");
     expect(form).toContain("{clipLengthHint(locale)}");
   });
 });
 
-describe("submitEntry and the 25 s clip cap", () => {
+describe("submitEntry and the 60 s clip cap", () => {
   beforeAll(() => {
     dir = mkdtempSync(path.join(tmpdir(), "gsr-clip-length-"));
-    clips.exact = makeClip("exact-25", "25.0");
-    clips.over = makeClip("over-25-5", "25.5");
-  }, 120_000);
+    clips.exact = makeClip("exact-60", "60.0");
+    clips.over = makeClip("over-60-5", "60.5");
+  }, 180_000);
 
   afterAll(() => {
     rmSync(dir, { recursive: true, force: true });
@@ -176,7 +177,7 @@ describe("submitEntry and the 25 s clip cap", () => {
     vi.doUnmock("@/lib/video-frames");
   });
 
-  it("accepts a 25.0 s clip", async () => {
+  it("accepts a 60.0 s clip", async () => {
     current = clips.exact;
     await expect(submitEntry({ error: null }, form())).rejects.toThrow("REDIRECT /my-waves");
     expect(tx.entry.create).toHaveBeenCalledTimes(1);
@@ -193,19 +194,19 @@ describe("submitEntry and the 25 s clip cap", () => {
     expect(content.displayedSha256).toBe(createHash("sha256").update(displayedBytes!).digest("hex"));
     expect(content.displayed).toBe("/media/entries/entry1");
     expect(content.originalSha256).toMatch(/^[0-9a-f]{64}$/);
-  }, 120_000);
+  }, 180_000);
 
-  it("refuses a 25.5 s clip with the reason in EN and PT, and creates no entry", async () => {
+  it("refuses a 60.5 s clip with the reason in EN and PT, and creates no entry", async () => {
     current = clips.over;
     await expect(submitEntry({ error: null }, form("en"))).resolves.toEqual({
-      error: "This clip is longer than 25 s. Cut it only at the start and end of the ride and resubmit.",
+      error: "This clip is longer than 60 s. Cut it only at the start and end of the ride and resubmit.",
     });
     await expect(submitEntry({ error: null }, form("pt"))).resolves.toEqual({
-      error: "Este clipe passa de 25 s. Corte só o início e o fim da onda e reenvie.",
+      error: "Este clipe passa de 60 s. Corte só o início e o fim da onda e reenvie.",
     });
     expect(tx.entry.create).not.toHaveBeenCalled();
     expect(tx.entryMedia.create).not.toHaveBeenCalled();
-  }, 120_000);
+  }, 180_000);
 
   it("does not block on the length cap when the duration cannot be read (ffmpeg missing)", async () => {
     vi.resetModules();

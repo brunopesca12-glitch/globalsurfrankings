@@ -29,10 +29,10 @@ import { originalRetainUntil } from "@/lib/season-audit";
 import { accountAgeGate, bandNeedsGuardian, saoPauloToday } from "@/lib/age";
 import { isPrivateBlobUrl } from "@/lib/blob-access";
 import { athleteAccess } from "@/lib/minor-privacy";
-import { deleteBlobTargets, storePrivateVideo } from "@/lib/blob-object";
-import { fetchPrivateOriginal } from "@/lib/private-blob";
+import { deleteBlobTargets, storePrivateVideo, storePrivateVideoFile } from "@/lib/blob-object";
+import { fetchPrivateOriginal, openPrivateBlobStream } from "@/lib/private-blob";
 import { bigWaveDecision } from "@/lib/big-wave";
-import { stripContainerMetadata } from "@/lib/strip-metadata";
+import { stripContainerMetadata, stripContainerMetadataFrom, stripContainerMetadataFromUrl } from "@/lib/strip-metadata";
 import { decideSubmission } from "@/lib/submission-check";
 import { loadKnownWaves } from "@/lib/known-waves";
 import { loadReferenceFrames, rememberReferenceFrames } from "@/lib/reference-frames";
@@ -40,7 +40,7 @@ import { hashesComplete } from "@/lib/wave-fingerprint";
 import { MISSING_DATE_ETHICS_NOTE, ethicsEmail } from "@/lib/ethics-alert";
 import { sendPlainEmail } from "@/lib/mailer";
 import { completedYears } from "@/lib/age";
-import { FrameSampleError, sampleFrames } from "@/lib/video-frames";
+import { FrameSampleError, sampleFrames, sampleFramesFromInput } from "@/lib/video-frames";
 import type { DenseHashes } from "@/lib/wave-match";
 import { clipTooLong, clipTooLongMessage } from "@/lib/clip-length";
 import { OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
@@ -50,7 +50,9 @@ import {
   acceptedUpload,
   looksLikeVideoContainer,
   mimeForUpload,
+  sha256File,
   sha256Hex,
+  sha256Stream,
 } from "@/lib/video-bytes";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { scheduleEnvelope } from "@/lib/envelope-job";
@@ -77,8 +79,8 @@ const NEED_VIDEO = "Add the video file. Links are not accepted.";
 const PLACEHOLDER_URL = "https://upload.gsr.surf/wave.mp4";
 
 type Intake =
-  | { readable: true; bytes: Uint8Array; mime: string; sourceUrl: string | null; blobUrl: string | null }
-  | { readable: false; bytes: null; mime: null; sourceUrl: string; blobUrl: null };
+  | { readable: true; bytes: Uint8Array; mime: string; sourceUrl: string | null; blobUrl: string | null; filePath: string | null; signedUrl: string | null; size: number }
+  | { readable: false; bytes: null; mime: null; sourceUrl: string; blobUrl: null; filePath: null; signedUrl: null; size: 0 };
 
 async function readIntake(formData: FormData, locale: Locale): Promise<{ error: string } | Intake> {
   const file = formData.get("video");
@@ -92,7 +94,7 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
     if (!looksLikeVideoContainer(bytes)) {
       return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
     }
-    return { readable: true, bytes, mime: mimeForUpload(file.type, file.name), sourceUrl: null, blobUrl: null };
+    return { readable: true, bytes, mime: mimeForUpload(file.type, file.name), sourceUrl: null, blobUrl: null, filePath: null, signedUrl: null, size: bytes.byteLength };
   }
 
   if (blobUrl) {
@@ -104,7 +106,16 @@ async function readIntake(formData: FormData, locale: Locale): Promise<{ error: 
     if (fetched.kind !== "file") {
       return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
     }
-    return { readable: true, bytes: fetched.bytes, mime: fetched.mime, sourceUrl: fetched.finalUrl, blobUrl };
+    return {
+      readable: true,
+      bytes: fetched.bytes,
+      mime: fetched.mime,
+      sourceUrl: fetched.finalUrl,
+      blobUrl,
+      filePath: fetched.filePath ?? null,
+      signedUrl: fetched.signedUrl ?? null,
+      size: fetched.size ?? fetched.bytes.byteLength,
+    };
   }
 
   if (videoUrl) {
@@ -339,7 +350,11 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   if (intake.readable) {
     try {
       t = mark();
-      const sampled = await sampleFrames(intake.bytes);
+      const sampled = intake.signedUrl
+        ? await sampleFramesFromInput({ kind: "url", url: intake.signedUrl })
+        : intake.filePath
+          ? await sampleFramesFromInput({ kind: "path", path: intake.filePath })
+          : await sampleFrames(intake.bytes);
       phase.frames = Date.now() - t;
       frameHashes = sampled.hashes;
       dense = sampled.dense;
@@ -401,12 +416,23 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   );
 
   t = mark();
-  const stripped = intake.readable ? await stripContainerMetadata(intake.bytes) : null;
+  const streamedStrip = intake.readable && intake.signedUrl ? await stripContainerMetadataFromUrl(intake.signedUrl) : null;
+  const stripped = intake.readable && !intake.signedUrl
+    ? intake.filePath
+      ? await stripContainerMetadataFrom(intake.filePath)
+      : await stripContainerMetadata(intake.bytes)
+    : null;
   phase.strip = Date.now() - t;
   // Hash the upload for duplicate checks. The remux has no container GPS.
-  const cleaned = intake.readable ? (stripped ?? intake.bytes) : null;
-  const contentSha256 = intake.readable ? sha256Hex(intake.bytes) : null;
-  const publicSha256 = stripped ? sha256Hex(stripped) : null;
+  const cleaned = intake.readable ? (stripped ?? streamedStrip ?? (intake.bytes.byteLength > 0 ? intake.bytes : intake.signedUrl ? intake.signedUrl : null)) : null;
+  const contentSha256 = intake.readable
+    ? intake.signedUrl && intake.blobUrl
+      ? await openPrivateBlobStream(intake.blobUrl).then((stream) => (stream ? sha256Stream(stream) : null))
+      : intake.filePath
+        ? await sha256File(intake.filePath)
+        : sha256Hex(intake.bytes)
+    : null;
+  const publicSha256 = streamedStrip?.sha256 ?? (stripped ? sha256Hex(stripped) : null);
   // Pacote nº 4 instr. 3: the browser's SHA-256 of the original against the stored file read back above.
   const clientSha256 = String(formData.get("clientSha256") ?? "").trim().toLowerCase();
   const clientHash = intake.blobUrl ? clientHashDecision(clientSha256, contentSha256) : "missing";
@@ -445,13 +471,32 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
 
   let stored: { pathname: string } | null = null;
   if (intake.readable && blobReadWriteToken()) {
-    const body = stripped ?? intake.bytes;
     t = mark();
-    stored = await storePrivateVideo(body, stripped ? "video/mp4" : intake.mime).catch(() => null);
+    stored = streamedStrip
+      ? { pathname: streamedStrip.pathname }
+      : stripped
+        ? await storePrivateVideo(stripped, "video/mp4").catch(() => null)
+        : intake.filePath
+          ? await storePrivateVideoFile(intake.filePath, intake.mime).catch(() => null)
+          : intake.bytes.byteLength > 0
+            ? await storePrivateVideo(intake.bytes, intake.mime).catch(() => null)
+            : intake.blobUrl
+              ? (() => {
+                  const pathname = privateBlobPathname(intake.blobUrl);
+                  return pathname ? { pathname } : null;
+                })()
+              : null;
     phase.blob = Date.now() - t;
     if (!stored) {
-      await discardBlob(intake.blobUrl);
-      return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+      // A failed or inconclusive strip must not delete the surfer's upload. Keep the intake object.
+      if (!intake.blobUrl) {
+        return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+      }
+      const pathname = privateBlobPathname(intake.blobUrl);
+      if (!pathname) {
+        return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+      }
+      stored = { pathname };
     }
   }
   const dropStored = async () => {
@@ -558,18 +603,18 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
             data: {
               entryId: created.id,
               mimeType: intake.mime,
-              bytes: stored ? null : Buffer.from(cleaned),
-              blobPath: stored && !stripped ? stored.pathname : null,
+              bytes: stored || typeof cleaned === "string" || !(cleaned instanceof Uint8Array) ? null : Buffer.from(cleaned),
+              blobPath: stored && !stripped && !streamedStrip ? stored.pathname : null,
               retainUntil: keepUntil,
             },
           });
-          if (stripped) {
+          if (stripped || streamedStrip) {
             if (reviewStatus === "CLEAR") clearedEntryId = created.id;
             await tx.entryMedia.create({
               data: {
                 entryId: created.id,
                 mimeType: "video/mp4",
-                bytes: stored ? null : Buffer.from(stripped),
+                bytes: stored || !stripped ? null : Buffer.from(stripped),
                 blobPath: stored ? stored.pathname : null,
               },
             });
@@ -627,7 +672,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     phase.tx = Date.now() - t;
   } catch (error) {
     phase.tx = Date.now() - t;
-    report("error", intake.readable ? intake.bytes.byteLength : 0);
+    report("error", intake.readable ? intake.size : 0);
     await dropStored();
     await discardBlob(intake.blobUrl);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -642,7 +687,7 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     throw error;
   }
   if (rejection) {
-    report("rejected", intake.readable ? intake.bytes.byteLength : 0);
+    report("rejected", intake.readable ? intake.size : 0);
     if (rejection.startsWith("CUTOFF:")) {
       await dropStored();
       return { error: rejection.slice("CUTOFF:".length), cutOff: true, blobUrl: intake.blobUrl ?? postedBlob ?? undefined };
@@ -679,6 +724,6 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   revalidatePath("/ranking");
   revalidatePath("/waves");
   revalidatePath("/admin/review");
-  report("ok", intake.readable ? intake.bytes.byteLength : 0);
+  report("ok", intake.readable ? intake.size : 0);
   redirect(keepPtPath("/my-waves", locale));
 }

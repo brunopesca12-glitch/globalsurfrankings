@@ -72,8 +72,8 @@ describe("Pool Tube check does not approve a wave with no tube", () => {
     expect(visionPrompt("look at the stills")).toContain(TUBE_READING);
   });
 
-  it("renames the cover only for a clear no-tube frontside reading", () => {
-    expect(coverSlugFromReading("pool-tube", { tube: "no", stance: "frontside" })).toBe("pool-frontside-lines");
+  it("keeps the cover on the stored modality, even after a clear no-tube reading", () => {
+    expect(coverSlugFromReading("pool-tube", { tube: "no", stance: "frontside" })).toBe("pool-tube");
     expect(coverSlugFromReading("pool-tube", { tube: "unknown", stance: "frontside" })).toBe("pool-tube");
     expect(coverSlugFromReading("pool-tube", { tube: "yes", stance: "frontside" })).toBe("pool-tube");
     expect(coverSlugFromReading("pool-tube", null)).toBe("pool-tube");
@@ -82,10 +82,11 @@ describe("Pool Tube check does not approve a wave with no tube", () => {
     expect(coverDecisionIsClear(null)).toBe(false);
     expect(coverDecisionIsClear({ tube: "unknown", stance: "frontside" })).toBe(false);
     expect(coverDecisionIsClear({ tube: "no", stance: "unknown" })).toBe(false);
-    expect(coverMarkFor("pool-tube", null)).toBe("");
-    expect(coverMarkFor("pool-tube", { tube: "unknown", stance: "unknown" })).toBe("");
+    expect(coverMarkFor("pool-tube", null)).toBe("-cv-pool-tube");
+    expect(coverMarkFor("pool-tube", { tube: "unknown", stance: "unknown" })).toBe("-cv-pool-tube");
     expect(envelopeCoverIsCurrent("enveloped/wave-read15-cv-keep-abc.mp4", "pool-tube")).toBe(false);
     expect(envelopeCoverIsCurrent("enveloped/wave-read15-cv-pool-frontside-lines-abc.mp4", "pool-tube")).toBe(true);
+    expect(envelopeCoverIsCurrent("enveloped/wave-read15-cv-pool-tube-abc.mp4", "pool-tube")).toBe(true);
   });
 
   it("shows season week 2 for a 2026-W50 wave in the season that starts 1 December 2026", () => {
@@ -111,8 +112,8 @@ describe("cover uses the modality on the approved record", () => {
     expect(spec.context).toBe("main");
   });
 
-  it("puts Pool Frontside Line of the Week on the cover without changing the ranking slug", () => {
-    expect(approvedModalitySlug({ themeSlug: "pool-tube", coverReading: { tube: "no", stance: "frontside" } })).toBe("pool-frontside-lines");
+  it("keeps Pool Tube of the Week on the cover when the wave is stored as Pool Tube", () => {
+    expect(approvedModalitySlug({ themeSlug: "pool-tube", coverReading: { tube: "no", stance: "frontside" } })).toBe("pool-tube");
     const spec = envelopeSpecForEntry({
       themeSlug: "pool-tube",
       isoYear: 2026,
@@ -123,7 +124,7 @@ describe("cover uses the modality on the approved record", () => {
       modalityCheck: "FIT",
       coverReading: { tube: "no", stance: "frontside" },
     });
-    expect(spec.cover.title).toBe("Pool Frontside Line of the Week");
+    expect(spec.cover.title).toBe("Pool Tube of the Week");
   });
 });
 

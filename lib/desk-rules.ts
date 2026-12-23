@@ -68,7 +68,7 @@ When reference stills labeled "reference: previous waves of this profile" are pr
     cutOffConfidence: 0.95,
     completeWaveDeskOnly: true,
     offWaterDeskOnly: true,
-    sceneChangeDeskOnly: true,
+    sceneChangeDeskOnly: false,
   },
   duplicates: {
     nearDistance: 6,

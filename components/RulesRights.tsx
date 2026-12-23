@@ -46,6 +46,8 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
             de ondas repetidas é fraude de onda. Se a mesma onda for encontrada de novo, pela verificação automática
             ou por revisão manual, a onda e os seus pontos são anulados e o atleta é banido da plataforma por um ano,
             pelo rito do Art. 41.
+            Tentar contornar as verificações da plataforma está sujeito a penalidade, inclusive enviar duas ou mais
+            ondas no mesmo arquivo, e pode levar ao mesmo banimento da plataforma por um ano, pelo rito do Art. 41.
           </p>
           <p>
             <strong>Várias contas (Art. 40).</strong> Mais de uma conta por pessoa: todas são banidas.
@@ -80,6 +82,8 @@ export function SurferRights({ locale }: { locale: "en" | "pt" }) {
           duplicate check is wave fraud. If the same wave is found again, by the automated check or by manual review,
           the wave and its points are voided and the athlete is banned from the platform for one year, under the due
           process of Art. 41.
+          Trying to circumvent the platform&apos;s checks is subject to penalty, including submitting two or more waves
+          in the same file, and can lead to the same ban from the platform for one year, under the rite of Art. 41.
         </p>
         <p>
           <strong>Multiple accounts (Art. 40).</strong> More than one account per person: all of them banned.

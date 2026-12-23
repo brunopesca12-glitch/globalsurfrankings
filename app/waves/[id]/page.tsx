@@ -8,6 +8,7 @@ import { LineupActions } from "@/components/LineupActions";
 import { WavePlayer } from "@/components/WavePlayer";
 import { EnvelopeDownload } from "@/components/EnvelopeDownload";
 import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath, publicPlayback } from "@/lib/envelope";
+import { publicOriginalAllowed } from "@/lib/publication-audio";
 import { auth } from "@/lib/auth";
 import { themeBySlug } from "@/lib/catalogue";
 import { CATEGORY_LABEL } from "@/lib/category";
@@ -115,7 +116,14 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
   const title = `${video.athlete.displayName} · ${titleName}`;
   const division = shownEdition(editionLine(video.category, video.sex), locale);
   const shareHref = waiting ? "" : `/waves/${video.id}/share`;
-  const playback = publicPlayback(video.id, isEnvelopedPath(video.media?.envelopedPath), video.videoUrl);
+  const enveloped = isEnvelopedPath(video.media?.envelopedPath);
+  const owner = session?.user?.id === video.athlete.userId || session?.user?.role === "ADMIN";
+  const playback = publicPlayback(
+    video.id,
+    enveloped,
+    video.videoUrl,
+    publicOriginalAllowed({ entryId: video.id, createdAt: video.createdAt, enveloped, owner }),
+  );
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 md:px-10 md:pb-16">
@@ -125,7 +133,7 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
       </Link>
       <div className="md:relative">
         <div className={`relative overflow-hidden rounded-[14px]`}>
-        <WavePlayer url={playback.src ?? video.videoUrl} title={title} surfPoster={playback.posterFrame} />
+        <WavePlayer url={playback.src} title={title} surfPoster={playback.posterFrame} />
         </div>
         {playback.enveloped ? <EnvelopeDownload entryId={video.id} slug={video.athlete.slug} locale={locale} /> : null}
       </div>

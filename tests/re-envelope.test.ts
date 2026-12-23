@@ -295,24 +295,27 @@ describe("reEnvelopeBatch worker", () => {
     return vi.importActual<typeof import("@/lib/re-envelope")>("@/lib/re-envelope");
   }
 
-  it("selects and re-envelopes PENDING_REVIEW waves that already have an envelopedPath", async () => {
+  it("refuses to rewrite a stored envelope, including with force", async () => {
     store.set("clear-1", wave({ id: "clear-1", reviewStatus: "CLEAR" }));
     store.set("pending-1", wave({ id: "pending-1", reviewStatus: "PENDING_REVIEW" }));
+    store.set("cmx9a0buk001ymk7htmrs4tz5", wave({ id: "cmx9a0buk001ymk7htmrs4tz5", reviewStatus: "CLEAR" }));
     store.set("pending-bare", wave({ id: "pending-bare", reviewStatus: "PENDING_REVIEW", media: { envelopedPath: null, blobPath: "entries/pending-bare.mp4", bytes: null } }));
     store.set("rejected-1", wave({ id: "rejected-1", reviewStatus: "REJECTED" }));
 
     const { reEnvelopeBatch: run, countEnvelopesNeedingRefresh } = await actualWorker();
-    const result = await run({ limit: 5 });
+    const result = await run({ limit: 5, force: true, entryIds: ["cmx9a0buk001ymk7htmrs4tz5", "clear-1", "pending-1"] });
 
-    expect(result.processed.sort()).toEqual(["clear-1", "pending-1"]);
+    expect(result.processed).toEqual([]);
     expect(result.failed).toEqual([]);
     expect(result.remaining).toBe(0);
     expect(await countEnvelopesNeedingRefresh()).toBe(0);
-    expect(store.get("pending-1")?.media?.envelopedPath).toMatch(/^enveloped\/pending-1-read15-xyz\.mp4$/);
-    expect(store.get("clear-1")?.media?.envelopedPath).toMatch(/^enveloped\/clear-1-read15-xyz\.mp4$/);
+    expect(store.get("pending-1")?.media?.envelopedPath).toBe("enveloped/pending-1.mp4");
+    expect(store.get("clear-1")?.media?.envelopedPath).toBe("enveloped/clear-1.mp4");
+    expect(store.get("cmx9a0buk001ymk7htmrs4tz5")?.media?.envelopedPath).toBe("enveloped/cmx9a0buk001ymk7htmrs4tz5.mp4");
     expect(store.get("pending-bare")?.media?.envelopedPath).toBeNull();
     expect(store.get("rejected-1")?.media?.envelopedPath).toBe("enveloped/rejected-1.mp4");
-    expect(renderEnvelope).toHaveBeenCalledTimes(2);
+    expect(renderEnvelope).not.toHaveBeenCalled();
+    expect(prisma.entryMedia.update).not.toHaveBeenCalled();
   });
 
   it("never modifies reviewStatus for pending or clear waves", async () => {
@@ -320,15 +323,14 @@ describe("reEnvelopeBatch worker", () => {
     store.set("pending-1", wave({ id: "pending-1", reviewStatus: "PENDING_REVIEW" }));
 
     const { reEnvelopeBatch: run } = await actualWorker();
-    await run({ limit: 5 });
+    await run({ limit: 5, force: true });
 
     expect(prisma.entry.update).not.toHaveBeenCalled();
+    expect(prisma.entryMedia.update).not.toHaveBeenCalled();
     expect(store.get("clear-1")?.reviewStatus).toBe("CLEAR");
     expect(store.get("pending-1")?.reviewStatus).toBe("PENDING_REVIEW");
-    for (const call of prisma.entryMedia.update.mock.calls) {
-      expect(call[0].data).toEqual({ envelopedPath: expect.stringMatching(/^enveloped\//) });
-      expect(call[0].data).not.toHaveProperty("reviewStatus");
-    }
+    expect(store.get("clear-1")?.media?.envelopedPath).toBe("enveloped/clear-1.mp4");
+    expect(store.get("pending-1")?.media?.envelopedPath).toBe("enveloped/pending-1.mp4");
   });
 
   it("uses the same eligibility filter for the worker remaining count and the desk counter", async () => {
@@ -347,15 +349,17 @@ describe("reEnvelopeBatch worker", () => {
     store.set("removed-1", wave({ id: "removed-1", reviewStatus: "REMOVED" }));
 
     const { reEnvelopeBatch: run, countEnvelopesNeedingRefresh } = await actualWorker();
-    expect(await countEnvelopesNeedingRefresh()).toBe(2);
+    expect(await countEnvelopesNeedingRefresh()).toBe(0);
 
-    const first = await run({ limit: 1 });
-    expect(first.processed).toHaveLength(1);
-    expect(first.remaining).toBe(1);
+    const first = await run({ limit: 1, force: true });
+    expect(first.processed).toHaveLength(0);
+    expect(first.remaining).toBe(0);
     expect(await countEnvelopesNeedingRefresh()).toBe(first.remaining);
+    expect(store.get("clear-stale")?.media?.envelopedPath).toBe("enveloped/clear-stale.mp4");
+    expect(store.get("pending-stale")?.media?.envelopedPath).toBe("enveloped/pending-stale.mp4");
 
-    const second = await run({ limit: 5 });
-    expect(second.processed).toHaveLength(1);
+    const second = await run({ limit: 5, force: true });
+    expect(second.processed).toHaveLength(0);
     expect(second.remaining).toBe(0);
     expect(await countEnvelopesNeedingRefresh()).toBe(0);
 

@@ -1,17 +1,18 @@
 import { envelopeSponsorsFor } from "@/lib/envelope-sponsors";
-import { coverSlugFromReading, type StoredCoverReading } from "@/lib/pool-tube-recheck";
+import type { StoredCoverReading } from "@/lib/pool-tube-recheck";
 import { seasonWeekNumber, weekTitle } from "@/lib/nomenclature";
 import type { EnvelopeRenderSpec } from "@/lib/envelope-render";
 
 /**
- * Cover name: the submitted modality, unless a clear reading shows a Pool Tube wave with no tube.
- * The ranking modality stays the one the surfer chose (Constitution Art. 9). The cover name is display only.
+ * Cover name: the modality the wave is stored in. The ranking modality stays the one the surfer chose
+ * (Constitution Art. 9). A vision reading does not rename the cover.
  */
 export function approvedModalitySlug(entry: {
   themeSlug: string;
   coverReading?: StoredCoverReading | null;
 }): string {
-  return coverSlugFromReading(entry.themeSlug, entry.coverReading ?? null);
+  void entry.coverReading;
+  return entry.themeSlug;
 }
 
 /**

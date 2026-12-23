@@ -1,7 +1,7 @@
 /**
  * Pacote nº 4, instr. 3: SHA-256 of the original file, computed in the browser while it uploads.
  * Browser-safe (no Node imports). Files up to WEB_CRYPTO_MAX_BYTES go through Web Crypto
- * (crypto.subtle.digest) in one call; larger files (the cap is 512 MB, lib/upload-limit.ts:6) are hashed
+ * (crypto.subtle.digest) in one call; larger files (the cap is 2048 MB, lib/upload-limit.ts) are hashed
  * in 8 MB slices with an incremental SHA-256 (FIPS 180-4) so a phone never holds the whole file twice.
  * Both paths give the same digest (tests/public-log-file-hash.test.ts).
  */

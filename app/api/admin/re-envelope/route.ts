@@ -27,7 +27,7 @@ async function readBody(request: Request): Promise<{ limit?: unknown; entryIds?:
 }
 
 /**
- * Desk or cron trigger: re-render envelopes from each wave's original upload.
+ * Desk or cron trigger. A wave that already has a stored envelope is left unchanged, including when force is set.
  * POST JSON `{ limit, entryIds, force }`. Default limit 5 so one call stays
  * inside maxDuration. Auth: ADMIN session or `Authorization: Bearer $CRON_SECRET`.
  *

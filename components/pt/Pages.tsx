@@ -36,7 +36,7 @@ export function PtTerms() {
         </p>
         <p>
           {adultsOnly ? null : "Um menor, inclusive abaixo de 13, cria conta como um adulto. "}
-          Guardamos a data de nascimento, criptografada, para definir a divisão (Open, Masters 40+, 50+, 60+, sub-18 ou sub-15, masculina e feminina, pela sua idade na data da onda). Você não pode alterar essa data. Um erro pode ser
+          Guardamos a data de nascimento, criptografada, para definir a divisão (Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 ou sub-15, masculina e feminina, pela sua idade na data da onda). Você não pode alterar essa data. Um erro pode ser
           corrigido. Não publicamos a data.
         </p>
         <p>

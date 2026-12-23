@@ -1,11 +1,11 @@
 /**
- * Product cap on clip length, checked at upload (Kai 15:18, 08/12/2026). A clip longer than
+ * Product cap on clip length, checked at upload (Bruno 23/12/2026). A clip longer than
  * MAX_CLIP_SECONDS is refused with a reason that states the limit. When the duration cannot be
  * read, the upload follows the existing path and is not refused here.
  */
-export const MAX_CLIP_SECONDS = 25;
+export const MAX_CLIP_SECONDS = 60;
 
-/** True only when the duration was read and is above the cap. 25.0 s is accepted. */
+/** True only when the duration was read and is above the cap. 60.0 s is accepted. */
 export function clipTooLong(durationSeconds: number | null | undefined): boolean {
   if (durationSeconds == null || !Number.isFinite(durationSeconds) || durationSeconds <= 0) return false;
   return durationSeconds > MAX_CLIP_SECONDS;

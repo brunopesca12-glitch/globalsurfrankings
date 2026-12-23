@@ -1,11 +1,9 @@
 /**
- * Re-render envelopes from each wave's original upload.
+ * Stored envelopes are not rewritten. --force does not replace a file that is already stored.
  * Usage:
  *   npx tsx scripts/re-envelope.ts
  *   npx tsx scripts/re-envelope.ts --limit 5 --force
  *   npx tsx scripts/re-envelope.ts --entryIds id1,id2
- *
- * Repeat until remaining=0. Each call stays small so a serverless timeout is not needed.
  */
 import { prisma } from "../lib/db";
 import { parseReEnvelopeLimit, reEnvelopeBatch } from "../lib/re-envelope";

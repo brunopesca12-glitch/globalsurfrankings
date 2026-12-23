@@ -108,7 +108,12 @@ export function envelopeCopy(locale: string) {
  * Public pages (Bruno 08/12 20:45): the video that plays is the enveloped copy; the thumbnail is a surf frame
  * of the original, never the envelope opening card. `original` is what the page played before the envelope.
  */
-export function publicPlayback(entryId: string, enveloped: boolean, original: string | null): {
+export function publicPlayback(
+  entryId: string,
+  enveloped: boolean,
+  original: string | null,
+  allowOriginal = true,
+): {
   src: string | null;
   posterFrame: string | null;
   enveloped: boolean;
@@ -120,6 +125,7 @@ export function publicPlayback(entryId: string, enveloped: boolean, original: st
       enveloped: true,
     };
   }
+  if (!allowOriginal) return { src: null, posterFrame: null, enveloped: false };
   return { src: original, posterFrame: null, enveloped: false };
 }
 

@@ -126,7 +126,9 @@ describe("public audience pages", () => {
     expect(surfers).toContain("best 10");
     // Art. 5 (legal file line 47): the athlete's age on the date of the wave governs; six divisions, men's and women's.
     expect(surfers).toContain("Division age is your age on the date of the wave.");
-    expect(surfers).toContain("Open, Masters 40+, 50+, 60+, sub-18 and sub-15");
+    expect(surfers).toContain("Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 and sub-15");
+    expect(surfers).toContain("up to 2 GB");
+    expect(surfers).not.toContain("2048 MB");
     expect(surfers).not.toContain("Under 40 on that day is Open");
     expect(surfers).toContain("Ages 13 to 17");
     expect(surfers).toContain("including under 13");

@@ -10,24 +10,26 @@ import {
 
 const MB = 1024 * 1024;
 
-describe("upload limit 512 MB (Bruno 09/12 10:28)", () => {
-  it("is 512 MB for the page, the Blob upload token and the server read-back", () => {
-    expect(MAX_UPLOAD_MB).toBe(512);
-    expect(MAX_UPLOAD_BYTES).toBe(512 * MB);
-    expect(uploadCeiling(true)).toBe(512 * MB);
-    expect(uploadLimitLabel(uploadCeiling(true))).toBe("512 MB");
+describe("upload limit 2048 MB (Bruno 23/12/2026)", () => {
+  it("is 2048 MB for the page, the Blob upload token and the server read-back", () => {
+    expect(MAX_UPLOAD_MB).toBe(2048);
+    expect(MAX_UPLOAD_BYTES).toBe(2048 * MB);
+    expect(uploadCeiling(true)).toBe(2048 * MB);
+    expect(uploadLimitLabel(uploadCeiling(true))).toBe("2 GB");
   });
 
-  it("lets Bruno's ~117 MB clip through and still refuses above 512 MB", () => {
+  it("lets Bruno's ~117 MB clip and a 60 s high-bitrate 4K file through, and refuses above 2 GB", () => {
     const clip117 = 117 * MB;
+    const highBitrate4k60 = 1800 * MB;
     expect(clip117 <= uploadCeiling(true)).toBe(true);
-    expect(512 * MB <= uploadCeiling(true)).toBe(true);
-    expect(512 * MB + 1 <= uploadCeiling(true)).toBe(false);
+    expect(highBitrate4k60 <= uploadCeiling(true)).toBe(true);
+    expect(2048 * MB <= uploadCeiling(true)).toBe(true);
+    expect(2048 * MB + 1 <= uploadCeiling(true)).toBe(false);
   });
 
-  it("says 512 MB in the refusal, in English and Portuguese", () => {
-    expect(uploadTooLargeMessage(uploadCeiling(true))).toBe("That video is too large. Keep it under 512 MB.");
-    expect(uploadTooLargeMessage(uploadCeiling(true), "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 512 MB.");
+  it("says 2 GB in the refusal, in English and Portuguese", () => {
+    expect(uploadTooLargeMessage(uploadCeiling(true))).toBe("That video is too large. Keep it under 2 GB.");
+    expect(uploadTooLargeMessage(uploadCeiling(true), "pt")).toBe("Esse vídeo é grande demais. Mantenha abaixo de 2 GB.");
   });
 
   it("the Blob client-token route uses the shared constant", () => {

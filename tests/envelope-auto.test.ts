@@ -138,7 +138,7 @@ describe("one render per wave (claim in envelopedPath)", () => {
   it("needs a render with no path, never with an envelope, not while a fresh claim runs, again once the claim is stale", () => {
     const now = 1_765_000_000_000;
     expect(envelopeNeeded(null, now)).toBe(true);
-    expect(envelopeNeeded("enveloped/e-abc.mp4", now)).toBe(true);
+    expect(envelopeNeeded("enveloped/e-abc.mp4", now)).toBe(false);
     expect(envelopeNeeded("enveloped/e-read15-abc.mp4", now)).toBe(false);
     expect(envelopeNeeded(envelopeClaim(now - 1000), now)).toBe(false);
     expect(envelopeNeeded(envelopeClaim(now - CLAIM_STALE_MS - 1), now)).toBe(true);

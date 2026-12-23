@@ -3,7 +3,9 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { prisma } from "@/lib/db";
 import type { WaveObservation, WaveStance } from "@/lib/modality";
-import { sampleFrames } from "@/lib/video-frames";
+import { sampleFrames, sampleFramesFromInput } from "@/lib/video-frames";
+import { fitsInFunctionTmp } from "@/lib/upload-limit";
+import { privateBlobSize, signPrivateBlobPath } from "@/lib/private-blob";
 import { waveVisionFromEnv } from "@/lib/vision";
 
 /** Stored on the enveloped path so playback can reuse a reading without calling vision again. */
@@ -25,18 +27,16 @@ export function coverDecisionIsClear(reading: StoredCoverReading | null): boolea
   return reading.tube === "no" && (reading.stance === "frontside" || reading.stance === "backside");
 }
 
-/** Only a clear tube=no reading may rename the cover. Unknown or failed readings keep the submitted modality. */
+/** The cover follows the stored modality. A reading does not rename it. */
 export function coverSlugFromReading(themeSlug: string, reading: StoredCoverReading | null): string {
-  if (themeSlug !== "pool-tube" || !reading) return themeSlug;
-  if (reading.tube !== "no") return themeSlug;
-  if (reading.stance === "backside") return "pool-backside-lines";
-  if (reading.stance === "frontside") return "pool-frontside-lines";
+  void reading;
   return themeSlug;
 }
 
 export function coverMarkFor(themeSlug: string, reading: StoredCoverReading | null): string {
-  if (themeSlug !== "pool-tube" || !coverDecisionIsClear(reading)) return "";
-  return `${COVER_MARK_PREFIX}${coverSlugFromReading(themeSlug, reading)}`;
+  void reading;
+  if (themeSlug !== "pool-tube") return "";
+  return `${COVER_MARK_PREFIX}${themeSlug}`;
 }
 
 export function storedCoverFromPath(path: string | null | undefined): string | null {
@@ -133,11 +133,14 @@ export async function coverReadingForEntry(entryId: string, envelopedPath?: stri
 
   const vision = waveVisionFromEnv(process.env);
   if (!vision) return null;
-  const source = await readOriginal(entry.media);
-  if (!source) return null;
+  const blobPath = entry.media?.blobPath ?? null;
+  const size = blobPath ? await privateBlobSize(blobPath) : null;
+  const signed = blobPath && size != null && !fitsInFunctionTmp(size) ? await signPrivateBlobPath(blobPath) : null;
+  const source = signed ? null : await readOriginal(entry.media);
+  if (!signed && !source) return null;
 
   try {
-    const sampled = await sampleFrames(source);
+    const sampled = signed ? await sampleFramesFromInput({ kind: "url", url: signed }) : await sampleFrames(source!);
     const observation = await vision.classify(sampled.jpegs.map((bytes) => ({ mimeType: "image/jpeg" as const, bytes })));
     if (!observation) return null;
     const reading = readingFromObservation(observation);

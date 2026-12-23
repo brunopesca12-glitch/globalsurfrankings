@@ -7,11 +7,12 @@ export function WavePlayer({
   title,
   surfPoster,
 }: {
-  url: string;
+  url: string | null;
   title: string;
   /** Set when `url` is the enveloped copy: thumbnail = surf frame of the original. */
   surfPoster?: string | null;
 }) {
+  if (!url) return <div className="aspect-video overflow-hidden bg-black" />;
   const playback = playbackFor(url);
   const fileSrc = isUnplayableHost(url) ? `/demo-waves/${demoClipFor(url)}` : url;
   return (

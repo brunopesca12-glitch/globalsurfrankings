@@ -27,9 +27,12 @@ import { ffmpegPath, parseDuration, parseFrameRate } from "@/lib/video-frames";
  * Cover and back cover stay fully readable for 1.5 s; the 0.3 s cross-fade sits after that still time.
  * Every frame of the wave is kept, at its own frame rate; it is scaled to fit 1280×720 and padded, never cropped.
  * Audio, as in the reference (Kai 12/12 16:49): the wave's own sound is mapped from 0 s, so it starts during the
- * cover fade. The sound is padded with silence to the full length.
+ * cover fade. The sound is padded with silence to the full length. A new publication with human voice, or an
+ * uncertain voice reading, is rendered fully mute. Sea-only audio stays. The stored original is not changed.
  */
 export type EnvelopeProbe = { duration: number; fps: number; hasAudio: boolean };
+
+export type EnvelopeRenderOptions = { timeoutMs?: number; preset?: string; muteAudio?: boolean };
 
 export function probeFromFfmpegLog(stderr: string): EnvelopeProbe | null {
   const duration = parseDuration(stderr);
@@ -76,7 +79,7 @@ export function subRankingCardFor(spec: Pick<EnvelopeRenderSpec, "sponsors" | "c
 }
 
 /** The ffmpeg arguments, pure so the tests can read the pattern. */
-export function envelopeArgs(files: EnvelopeInputs, probe: EnvelopeProbe, output: string, preset = "veryfast"): string[] {
+export function envelopeArgs(files: EnvelopeInputs, probe: EnvelopeProbe, output: string, preset = "veryfast", muteAudio = false): string[] {
   const { introS, outroS, crossfadeS: xf, lowerThirdInS, lowerThirdOutS } = ENVELOPE_TIMING;
   const D = probe.duration;
   const fps = fpsExpr(probe.fps);
@@ -105,7 +108,7 @@ export function envelopeArgs(files: EnvelopeInputs, probe: EnvelopeProbe, output
     graph.push(`[v2][sub]xfade=transition=fade:duration=${xf}:offset=${off3.toFixed(3)},format=yuv420p[v]`);
   }
   graph.push(
-    probe.hasAudio
+    probe.hasAudio && !muteAudio
       ? `[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${total.toFixed(3)}[a]`
       : `anullsrc=r=48000:cl=stereo,atrim=0:${total.toFixed(3)}[a]`,
   );
@@ -162,23 +165,24 @@ export class EnvelopeRenderError extends Error {
 
 /** Renders the envelope of one wave. The source bytes are the stored public remux (never altered in place). */
 export async function renderEnvelope(
-  source: Uint8Array,
+  source: Uint8Array | { url: string },
   caption: EnvelopeCaption,
   spec: EnvelopeRenderSpec,
-  options: { timeoutMs?: number; preset?: string } = {},
+  options: EnvelopeRenderOptions = {},
 ): Promise<{ bytes: Uint8Array; probe: EnvelopeProbe; ms: number }> {
   const started = Date.now();
   const dir = await mkdtemp(path.join(tmpdir(), "gsr-envelope-"));
   try {
+    const fromUrl = !(source instanceof Uint8Array);
     const files: EnvelopeInputs = {
       cover: path.join(dir, "cover.png"),
       back: path.join(dir, "back.png"),
       bug: path.join(ENVELOPE_ASSET_DIR, "bug.png"),
       caption: path.join(dir, "caption.png"),
-      source: path.join(dir, "wave.bin"),
+      source: fromUrl ? source.url : path.join(dir, "wave.bin"),
       subCard: null,
     };
-    await writeFile(files.source, source);
+    if (!fromUrl) await writeFile(files.source, source);
     const probed = await run(ffmpegPath(), ["-hide_banner", "-i", files.source], 15_000);
     const probe = probeFromFfmpegLog(probed.stderr);
     if (!probe) throw new EnvelopeRenderError("probe");
@@ -199,7 +203,7 @@ export async function renderEnvelope(
       throw new EnvelopeRenderError("layers");
     }
     const output = path.join(dir, "enveloped.mp4");
-    const done = await run(ffmpegPath(), envelopeArgs(files, probe, output, options.preset), options.timeoutMs ?? 200_000);
+    const done = await run(ffmpegPath(), envelopeArgs(files, probe, output, options.preset, options.muteAudio === true), options.timeoutMs ?? 240_000);
     if (done.code !== 0) {
       console.error(`gsr-envelope-ffmpeg code=${done.code} ${done.stderr.replace(/\s+/g, " ").slice(-400)}`);
       throw new EnvelopeRenderError("ffmpeg");

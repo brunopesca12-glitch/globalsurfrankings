@@ -15,6 +15,7 @@ import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { mondayCount, SEASON_ONE } from "@/lib/seasons";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
+import { uploadLimitLabel } from "@/lib/upload-limit";
 import { rankingDivisions } from "@/lib/ranking-divisions";
 import { SUBRANKING_REMOVAL_FAQ_PT_A, SUBRANKING_REMOVAL_FAQ_PT_Q, SUBRANKING_REMOVAL_RULES_PT } from "@/lib/subranking-removal-copy";
 
@@ -132,8 +133,8 @@ export function PtHome({ signedIn = false }: { signedIn?: boolean }) {
           ))}
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Cada modalidade tem seis divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.
-          Open é para todos. Masters 40+, 50+ e 60+ são por idade mínima, sem limite máximo, e o atleta pode entrar
+          Cada modalidade tem seis divisões, masculinas e femininas: Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 e sub-15.
+          Open é para todos. Masters 40+, Grandmasters 50+ e Kahuna 60+ são por idade mínima, sem limite máximo, e o atleta pode entrar
           em qualquer uma delas cuja idade mínima já alcançou, e escolhe. Sub-15 é para atletas de 13 e 14 anos, e
           sub-18 para atletas de 13 a 17 anos; Open continua aberto a eles. Vale a idade do atleta na data da onda.
           Maior Onda Remada é aberta só a atletas de 18 anos ou mais, então sub-18 e sub-15 não se aplicam ali.
@@ -299,7 +300,7 @@ export function PtJudges() {
  * The former /pt/surfers page text, shown inside /pt/rules as the Surfistas section (GD-86 item 4, Bruno 13/12 11:00).
  */
 export function PtSurfers() {
-  const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
+  const maxLabel = uploadLimitLabel(MAX_VIDEO_BYTES);
   const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
   return (
     <>
@@ -328,7 +329,7 @@ export function PtSurfers() {
         <p className="mt-3 leading-relaxed text-ink/80">
           Uma onda crua. Envie sua melhor onda a cada semana, uma por modalidade. A semana corre {week}.
           O limite é {WAVES_PER_MODALITY_PER_ISO_WEEK} onda por modalidade nessa semana. {camera} MP4, WebM ou MOV, até{" "}
-          {maxMb} MB. O mesmo arquivo não pode ser inscrito duas vezes, nem numa segunda modalidade, inclusive uma cópia
+          {maxLabel}. O mesmo arquivo não pode ser inscrito duas vezes, nem numa segunda modalidade, inclusive uma cópia
           salva de novo, cortada ou recortada.
         </p>
         <p className="mt-3 leading-relaxed text-ink/80">
@@ -347,7 +348,7 @@ export function PtSurfers() {
         <h3 className="font-serif text-2xl">Divisões</h3>
         <p className="mt-3 leading-relaxed text-ink/80">
           A idade da divisão é a idade na data da onda. Cada modalidade tem seis divisões, masculinas e femininas:
-          Open, Masters 40+, 50+, 60+, sub-18 e sub-15. Open é para todos. Masters 40+, 50+ e 60+ são por idade
+          Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 e sub-15. Open é para todos. Masters 40+, Grandmasters 50+ e Kahuna 60+ são por idade
           mínima, sem limite máximo: você pode entrar em qualquer uma delas cuja idade mínima já alcançou, e você
           escolhe. Sub-15 é para atletas de 13 e 14 anos, e sub-18 para atletas de 13 a 17 anos; Open continua aberto
           a eles. Maior Onda Remada é aberta só a atletas de 18 anos ou mais. Você não pode mudar a data
@@ -416,7 +417,7 @@ export function PtRules() {
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           {longDatePt(SEASON_ONE.startsOn)} a {longDatePt(SEASON_ONE.endsOn)}. Dezessete modalidades, cada uma com seis
-          divisões, masculinas e femininas: Open, Masters 40+, 50+, 60+, sub-18 e sub-15.{" "}
+          divisões, masculinas e femininas: Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 e sub-15.{" "}
           {modality} Cada modalidade é a própria disputa semanal e
           corre {weeks} campeonatos semanais. Uma onda por semana em cada modalidade. Maior Onda Remada abre a partir
           dos 18 anos. Os dez melhores pontos semanais nessa modalidade decidem a temporada. Os campeões são

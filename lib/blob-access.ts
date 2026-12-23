@@ -7,8 +7,16 @@ export const PRIVATE_BLOB_URL_TTL_MS = 5 * 60 * 1000;
 /** Signed reads are never valid for longer than an hour. */
 export const SIGNED_BLOB_URL_MAX_MS = 60 * 60 * 1000;
 
+/** Processing a large original can outlast the five-minute playback signature. Still capped at one hour. */
+export const PROCESSING_BLOB_URL_TTL_MS = 30 * 60 * 1000;
+
 export function privateOriginalUrlExpiry(now: number): number {
   const ttl = Math.min(PRIVATE_BLOB_URL_TTL_MS, SIGNED_BLOB_URL_MAX_MS);
+  return now + ttl;
+}
+
+export function processingBlobUrlExpiry(now: number): number {
+  const ttl = Math.min(PROCESSING_BLOB_URL_TTL_MS, SIGNED_BLOB_URL_MAX_MS);
   return now + ttl;
 }
 

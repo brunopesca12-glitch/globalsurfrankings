@@ -1,6 +1,6 @@
 import { MAX_CLIP_SECONDS } from "@/lib/clip-length";
 import { UPLOAD_RULES } from "@/lib/constitution";
-import { MAX_UPLOAD_MB } from "@/lib/upload-limit";
+import { MAX_UPLOAD_BYTES, uploadLimitLabel } from "@/lib/upload-limit";
 import { DECLARATION_EN, DECLARATION_MINOR_EN, DECLARATION_MINOR_PT, DECLARATION_PT } from "@/lib/entry-confirmations";
 import {
   MINOR_ENTRY_ACK_EN,
@@ -35,7 +35,7 @@ const en = {
   judge: "Judge",
   judgeNow: "Judge now",
   oneWaveWeek: "One wave per week",
-  recordLimit: `1080p, up to ${MAX_UPLOAD_MB} MB and ${MAX_CLIP_SECONDS} s`,
+  recordLimit: `1080p, up to ${uploadLimitLabel(MAX_UPLOAD_BYTES)} and ${MAX_CLIP_SECONDS} s`,
   details: "Details",
   profile: "Profile",
   admin: "Admin",
@@ -408,7 +408,7 @@ const pt: typeof en = {
   judge: "Julgar",
   judgeNow: "Julgar agora",
   oneWaveWeek: "Uma onda por semana",
-  recordLimit: `1080p, até ${MAX_UPLOAD_MB} MB e ${MAX_CLIP_SECONDS} s`,
+  recordLimit: `1080p, até ${uploadLimitLabel(MAX_UPLOAD_BYTES)} e ${MAX_CLIP_SECONDS} s`,
   details: "Detalhes",
   profile: "Perfil",
   admin: "Admin",

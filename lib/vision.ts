@@ -77,8 +77,8 @@ export function visionGatewayOptions(): {
 }
 
 export const VISION_GATEWAY_MAX_RETRIES = 1;
-/** Stills sent per clip. pickEvenly always keeps the first and the last, so the start and the end of the clip are always seen. */
-export const VISION_FRAME_COUNT = 16;
+/** Stills sent per clip. pickEvenly always keeps the first and the last, so the start and the end of the clip are always seen. 40 keeps about one still every 1.5 s on a 60 s clip. */
+export const VISION_FRAME_COUNT = 40;
 /** Room for the JSON reply. 300 once came back cut off (Kai 08/12 15:09); raised again when direction was added. */
 export const VISION_MAX_OUTPUT_TOKENS = 1000;
 

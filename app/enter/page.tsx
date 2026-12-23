@@ -28,6 +28,7 @@ import { captureWindowNotice } from "@/lib/footage";
 import { seasonBanReminder } from "@/lib/entry-confirmations";
 import { activeCaptureWindow } from "@/lib/seasons";
 import { listSpotChoices } from "@/lib/subranking-board";
+import { SubmissionWarning } from "@/components/SubmissionWarning";
 
 export const metadata: Metadata = { title: "Enter a wave" };
 export const maxDuration = 300;
@@ -98,7 +99,7 @@ export default async function EnterPage(props: {
   ] as const;
 
   return (
-    <div className="mx-auto max-w-xl px-5 py-4">
+    <div className="mx-auto max-w-5xl px-5 py-4">
       {showNoWavesNotice ? (
         <p className="mb-4 border border-line bg-white px-3 py-3 text-base text-ink/80" role="status">
           {t.enterNoWavesNotice}
@@ -139,7 +140,8 @@ export default async function EnterPage(props: {
           <time dateTime={weekCode}>{weekCode}</time>.
         </p>
       </details>
-      <div className="mt-4">
+      <div className="mt-4 grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
+      <div>
         {needsTermsReaccept ? (
           <TermsReacceptForm locale={locale} />
         ) : (
@@ -166,6 +168,8 @@ export default async function EnterPage(props: {
           }
         />
         )}
+      </div>
+      <SubmissionWarning locale={locale} />
       </div>
     </div>
   );

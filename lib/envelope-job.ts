@@ -4,10 +4,13 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeCoverIsCurrent, envelopeIsCurrent, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
+import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
 import { renderEnvelope, type EnvelopeRenderSpec } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
-import { coverDecisionIsClear, coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
+import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
+import { publishedEnvelopeShouldMute } from "@/lib/publication-audio";
+import { fitsInFunctionTmp } from "@/lib/upload-limit";
+import { privateBlobSize, signPrivateBlobPath } from "@/lib/private-blob";
 
 /**
  * Automatic envelope (Bruno 12/12 16:15): once the robot has cleared an upload (reviewStatus CLEAR), the platform
@@ -30,13 +33,12 @@ export function envelopeClaim(nowMs: number): string {
   return `${ENVELOPE_CLAIM_PREFIX}${String(nowMs).padStart(13, "0")}`;
 }
 
-/** True when a render may start: no current envelope, and no live claim. */
+/** True when a first render may start. A stored enveloped/ file is left as it is. */
 export function envelopeNeeded(path: string | null | undefined, nowMs: number): boolean {
   const value: string = typeof path === "string" ? path : "";
   // String(...) so the type guard does not narrow value itself.
-  if (envelopeIsCurrent(String(value))) return false;
+  if (isEnvelopedPath(String(value))) return false;
   if (!value) return true;
-  if (isEnvelopedPath(String(value))) return true;
   if (!value.startsWith(ENVELOPE_CLAIM_PREFIX)) return true;
   return value < envelopeClaim(nowMs - CLAIM_STALE_MS);
 }
@@ -53,8 +55,13 @@ export type EnvelopeOutcome =
 
 export type EnvelopeDeps = {
   now: () => number;
-  readMedia: (media: { blobPath: string | null; bytes: Uint8Array | null }) => Promise<Uint8Array | null>;
-  render: (bytes: Uint8Array, caption: EnvelopeCaption, spec: EnvelopeRenderSpec) => Promise<{ bytes: Uint8Array; ms: number }>;
+  readMedia: (media: { blobPath: string | null; bytes: Uint8Array | null }) => Promise<Uint8Array | { url: string } | null>;
+  render: (
+    bytes: Uint8Array | { url: string },
+    caption: EnvelopeCaption,
+    spec: EnvelopeRenderSpec,
+    options?: { muteAudio?: boolean },
+  ) => Promise<{ bytes: Uint8Array; ms: number }>;
   store: (entryId: string, bytes: Uint8Array, mark?: string) => Promise<string | null>;
   remove: (pathname: string) => Promise<void>;
 };
@@ -71,10 +78,17 @@ async function readPrivateBlob(pathname: string): Promise<Uint8Array | null> {
 export const defaultEnvelopeDeps: EnvelopeDeps = {
   now: () => Date.now(),
   readMedia: async (media) => {
-    if (media.blobPath) return readPrivateBlob(media.blobPath);
+    if (media.blobPath) {
+      const size = await privateBlobSize(media.blobPath);
+      if (size != null && !fitsInFunctionTmp(size)) {
+        const url = await signPrivateBlobPath(media.blobPath);
+        return url ? { url } : null;
+      }
+      return readPrivateBlob(media.blobPath);
+    }
     return media.bytes && media.bytes.byteLength > 0 ? media.bytes : null;
   },
-  render: (bytes, caption, spec) => renderEnvelope(bytes, caption, spec),
+  render: (bytes, caption, spec, options) => renderEnvelope(bytes, caption, spec, options),
   store: async (entryId, bytes, mark = ENVELOPE_MARK) => {
     const token = blobReadWriteToken();
     if (!token) return null;
@@ -122,11 +136,8 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
   });
   if (!entry?.media) return log("no-media", entryId);
   if (entry.reviewStatus !== "CLEAR") return log("not-cleared", entryId);
-  if (envelopeCoverIsCurrent(entry.media.envelopedPath, entry.theme.slug)) return "already";
-  if (entry.theme.slug === "pool-tube" && envelopeIsCurrent(entry.media.envelopedPath)) {
-    const reading = await coverReadingForEntry(entryId, entry.media.envelopedPath);
-    if (!coverDecisionIsClear(reading)) return "already";
-  }
+  // A stored envelope stays. New cover and audio rules apply only when the first envelope is rendered.
+  if (isEnvelopedPath(entry.media.envelopedPath)) return "already";
   const now = deps.now();
   if (!envelopeNeeded(entry.media.envelopedPath, now) && !envelopeIsCurrent(entry.media.envelopedPath)) return "busy";
 
@@ -187,7 +198,8 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
       modalityNote: entry.modalityNote,
       coverReading,
     });
-    const rendered = await deps.render(source, caption, spec);
+    const muteAudio = await publishedEnvelopeShouldMute(entryId, source);
+    const rendered = await deps.render(source, caption, spec, { muteAudio });
     stored = await deps.store(entryId, rendered.bytes, `${ENVELOPE_MARK}${coverMarkFor(entry.theme.slug, coverReading)}`);
     if (!stored) {
       await release();

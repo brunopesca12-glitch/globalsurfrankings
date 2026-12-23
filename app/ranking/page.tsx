@@ -11,6 +11,7 @@ import { EDITIONS } from "@/lib/constitution";
 import { getSeasonRankings, type RankingRow } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import { envelopeCopy, envelopeDownloadName, envelopedMediaHref, isEnvelopedPath, publicPlayback } from "@/lib/envelope";
+import { publicOriginalAllowed } from "@/lib/publication-audio";
 import { shownEdition } from "@/lib/edition-label";
 import { copy } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -48,6 +49,16 @@ async function envelopedIds(ids: string[]): Promise<Set<string>> {
     return new Set(rows.filter((row) => isEnvelopedPath(row.envelopedPath)).map((row) => row.entryId));
   } catch {
     return new Set();
+  }
+}
+
+async function clipCreatedAt(ids: string[]): Promise<Map<string, Date>> {
+  if (ids.length === 0) return new Map();
+  try {
+    const rows = await prisma.entry.findMany({ where: { id: { in: ids } }, select: { id: true, createdAt: true } });
+    return new Map(rows.map((row) => [row.id, row.createdAt]));
+  } catch {
+    return new Map();
   }
 }
 
@@ -99,7 +110,9 @@ export default async function RankingPage({
     : ((locale === "pt" ? THEMES.find((item) => item.slug === theme)?.namePt : THEMES.find((item) => item.slug === theme)?.name) ?? theme);
   const rows = isWorld ? world : sortRanking(editions.get(`${theme}:${edition.category}:${edition.sex}`)?.values());
   const example = rows.length === 0;
-  const withEnvelope = await envelopedIds(rows.flatMap((row) => (row.clipEntryId ? [row.clipEntryId] : [])));
+  const clipIds = rows.flatMap((row) => (row.clipEntryId ? [row.clipEntryId] : []));
+  const withEnvelope = await envelopedIds(clipIds);
+  const created = await clipCreatedAt(clipIds);
   const base = keepPtPath("/ranking", locale);
 
   function href(nextTheme: string, nextDivision: string) {
@@ -165,10 +178,18 @@ export default async function RankingPage({
               </li>
             ))
           : rows.map((row, index) => {
+            const enveloped = Boolean(row.clipEntryId && withEnvelope.has(row.clipEntryId));
             const playback = publicPlayback(
               row.clipEntryId ?? "",
-              Boolean(row.clipEntryId && withEnvelope.has(row.clipEntryId)),
+              enveloped,
               row.clipEntryId ? `/media/entries/${row.clipEntryId}` : null,
+              row.clipEntryId
+                ? publicOriginalAllowed({
+                    entryId: row.clipEntryId,
+                    createdAt: created.get(row.clipEntryId) ?? null,
+                    enveloped,
+                  })
+                : true,
             );
             return (
               <li key={row.athleteId} className="flex items-center gap-3 rounded-[10px] border border-[#d9dde0] bg-[#f4f6f6] p-3 md:gap-6 md:p-4">
@@ -176,17 +197,19 @@ export default async function RankingPage({
                 {row.clipEntryId ? (
                   <span className="block shrink-0 md:relative">
                   <span className={`relative block aspect-video w-[124px] overflow-hidden rounded-md bg-ocean md:w-[220px]`}>
-                    <WaveClip
-                      className="h-full w-full object-cover"
-                      data-testid="ranking-clip"
-                      controls
-                      muted
-                      playsInline
-                      preload="metadata"
-                      hold
-                      src={playback.src ?? `/media/entries/${row.clipEntryId}`}
-                      surfPoster={playback.posterFrame}
-                    />
+                    {playback.src ? (
+                      <WaveClip
+                        className="h-full w-full object-cover"
+                        data-testid="ranking-clip"
+                        controls
+                        muted
+                        playsInline
+                        preload="metadata"
+                        hold
+                        src={playback.src}
+                        surfPoster={playback.posterFrame}
+                      />
+                    ) : null}
                   </span>
                     {playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId} slug={row.slug} locale={locale} /> : null}
                   </span>

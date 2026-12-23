@@ -27,6 +27,7 @@ export type PublishedWave = {
   points: number;
   videoUrl: string;
   enveloped: boolean;
+  createdAt: Date;
 };
 
 export type AthleteRankedWave = PublishedWave & {

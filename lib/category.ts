@@ -22,8 +22,8 @@ export const ACCOUNT_FLOOR_AGE = 0;
 export const CATEGORY_LABEL: Record<string, string> = {
   OPEN: "Open",
   MASTERS_40: "Masters 40+",
-  MASTERS_50: "50+",
-  MASTERS_60: "60+",
+  MASTERS_50: "Grandmasters 50+",
+  MASTERS_60: "Kahuna 60+",
   U18: "Sub-18",
   U15: "Sub-15",
   JUNIOR: "Junior (retired)",
@@ -40,10 +40,8 @@ export function categoryLabel(category: string, locale: "en" | "pt" = "en"): str
   return (locale === "pt" ? CATEGORY_LABEL_PT : CATEGORY_LABEL)[category] ?? category;
 }
 
-/** Leaderboard division menu only. Other screens keep the short 50+ / 60+ labels. */
+/** Public division name. Constitution Art. 5 still names the bands 50+ and 60+. */
 export function leaderboardDivisionLabel(category: string, locale: "en" | "pt" = "en"): string {
-  if (category === "MASTERS_50") return "Grandmasters 50+";
-  if (category === "MASTERS_60") return "Kahuna 60+";
   return categoryLabel(category, locale);
 }
 
