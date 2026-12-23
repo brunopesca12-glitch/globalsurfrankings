@@ -62,6 +62,12 @@ describe("truncated remux is rejected", () => {
         ],
         { stdio: "ignore" },
       );
+      const cleanCut = path.join(dir, "clean-cut.mp4");
+      execFileSync(
+        ffmpegPath(),
+        ["-hide_banner", "-loglevel", "error", "-y", "-i", source, "-t", "1.1", "-c", "copy", cleanCut],
+        { stdio: "ignore" },
+      );
       const bytes = readFileSync(remux);
       expect(bytes.byteLength).toBeGreaterThan(32);
       writeFileSync(truncated, bytes.subarray(0, Math.floor(bytes.byteLength / 2)));
@@ -73,6 +79,7 @@ describe("truncated remux is rejected", () => {
       expect(remuxIsComplete(sourceProbe!, truncatedProbe!, 0.23)).toBe(false);
       expect(await remuxOutputMatchesSource(source, remux)).toBe(true);
       expect(await remuxOutputMatchesSource(source, truncated)).toBe(false);
+      expect(await remuxOutputMatchesSource(source, cleanCut)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -88,5 +95,7 @@ describe("truncated remux is rejected", () => {
     const entry = readFileSync("app/actions/entry.ts", "utf8");
     expect(entry).toContain("streamedStrip");
     expect(entry).toContain(": intake.filePath");
+    expect(entry).toContain("A failed or inconclusive strip must not delete the surfer's upload");
+    expect(entry).not.toMatch(/if \(!stored\) \{\s*await discardBlob\(intake\.blobUrl\);/);
   });
 });

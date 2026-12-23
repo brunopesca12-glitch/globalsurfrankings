@@ -305,7 +305,7 @@ function playbackForWave(wave: PublishedWave, allowVideo: boolean) {
   return {
     playbackSrc: playback.src,
     posterFrame: playback.posterFrame,
-    thumbSrc: `${original.split("#")[0]}#t=0.5`,
+    thumbSrc: playback.src ? `${original.split("#")[0]}#t=0.5` : null,
   };
 }
 

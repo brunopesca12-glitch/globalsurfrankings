@@ -480,11 +480,23 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
           ? await storePrivateVideoFile(intake.filePath, intake.mime).catch(() => null)
           : intake.bytes.byteLength > 0
             ? await storePrivateVideo(intake.bytes, intake.mime).catch(() => null)
-            : null;
+            : intake.blobUrl
+              ? (() => {
+                  const pathname = privateBlobPathname(intake.blobUrl);
+                  return pathname ? { pathname } : null;
+                })()
+              : null;
     phase.blob = Date.now() - t;
     if (!stored) {
-      await discardBlob(intake.blobUrl);
-      return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+      // A failed or inconclusive strip must not delete the surfer's upload. Keep the intake object.
+      if (!intake.blobUrl) {
+        return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+      }
+      const pathname = privateBlobPathname(intake.blobUrl);
+      if (!pathname) {
+        return { error: say(locale, UNREADABLE, "Não conseguimos ler esse vídeo. Exporte como MP4 e tente de novo.") };
+      }
+      stored = { pathname };
     }
   }
   const dropStored = async () => {

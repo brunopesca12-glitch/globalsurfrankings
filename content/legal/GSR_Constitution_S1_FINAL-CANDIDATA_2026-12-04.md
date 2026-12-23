@@ -317,6 +317,8 @@ A false declaration under Art. 8 — a wave from a previous season, a wave edite
 
 Deliberately re-editing a wave that has already been entered — cropping, trimming, changing its speed, colors or grain, mirroring it, or altering it by any other means — and submitting it again to get past the duplicate check is wave fraud. If the same wave is found again, by the automated check or by manual review, the wave and its points are voided and the athlete is **banned from the platform for one year**, under the due process of Art. 41.
 
+Trying to circumvent the platform's checks is subject to penalty, including submitting two or more waves in the same file, and can lead to the same ban from the platform for one year, under the rite of Art. 41.
+
 ### Art. 39 Judging collusion.
 
 Coordinated ballot patterns detected statistically void the ballots involved and suspend the judges from judging [d]; repeat offense excludes them from judging permanently. No published resultant is altered retroactively, except for proven fraud in the wave itself [d].

@@ -45,7 +45,8 @@ describe("desk rules loading", () => {
 
   it("neutral defaults never let an anti-fraud check refuse on its own", () => {
     const { modality } = NEUTRAL_DESK_RULES;
-    expect(modality.offWaterDeskOnly && modality.sceneChangeDeskOnly && modality.completeWaveDeskOnly).toBe(true);
+    expect(modality.offWaterDeskOnly && modality.completeWaveDeskOnly).toBe(true);
+    expect(modality.sceneChangeDeskOnly).toBe(false);
     const theme = themeBySlug("pool-tube")!;
     const reading = {
       setting: "pool",
@@ -59,8 +60,9 @@ describe("desk rules loading", () => {
       offWater: "yes",
       stillRiding: "yes",
     } as const;
-    expect(judgeTheme(theme, reading, modality).outcome).toBe("uncertain");
-    expect(judgeTheme(theme, { ...reading, offWater: "no" }, modality).outcome).toBe("uncertain");
+    expect(judgeTheme(theme, { ...reading, offWater: "no" }, modality).outcome).toBe("refused");
+    expect(judgeTheme(theme, { ...reading, sceneChange: "no" }, modality).outcome).toBe("uncertain");
+    expect(judgeTheme(theme, { ...reading, tube: "yes", offWater: "no", sceneChange: "no", stillRiding: "no" }, modality).outcome).not.toBe("refused");
   });
 
   it("the same scene-change reading is refused or sent to the desk by the rules, not by the code", () => {
@@ -76,7 +78,8 @@ describe("desk rules loading", () => {
       sceneChange: "yes",
     } as const;
     expect(judgeTheme(theme, reading, { ...TEST_DESK_RULES.modality, sceneChangeDeskOnly: false }).outcome).toBe("refused");
-    expect(judgeTheme(theme, reading, { ...TEST_DESK_RULES.modality, sceneChangeDeskOnly: true }).outcome).toBe("uncertain");
+    expect(judgeTheme(theme, reading, { ...TEST_DESK_RULES.modality, sceneChangeDeskOnly: true }).outcome).toBe("refused");
+    expect(judgeTheme(theme, { ...reading, confidence: 0.5 }, { ...TEST_DESK_RULES.modality, sceneChangeDeskOnly: true }).outcome).toBe("uncertain");
   });
 });
 

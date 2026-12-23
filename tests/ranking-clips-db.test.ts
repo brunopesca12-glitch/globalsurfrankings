@@ -122,9 +122,10 @@ describe.skipIf(!local)("/ranking rows play the athlete's best-placed wave", () 
     const tree = await RankingPage({ searchParams: Promise.resolve({ theme: themeSlug, division: "OPEN_M" }) });
     const html = renderToStaticMarkup(tree);
     expect(html).toContain("Lucas Ferreira");
-    expect(html).toContain(`src="/media/entries/${bestId}"`);
     expect(html).toContain(`href="/waves/${bestId}"`);
-    expect(html).not.toContain(`/media/entries/${otherId}"`);
-    expect(html).toContain('data-testid="ranking-clip"');
+    // These waves were created after the publication rule and have no envelope yet, so the ranking row
+    // does not play the voiced original. The watch link stays.
+    expect(html).not.toContain(`src="/media/entries/${bestId}"`);
+    expect(html).not.toContain(`/media/entries/${otherId}`);
   });
 });

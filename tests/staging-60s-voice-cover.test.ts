@@ -166,7 +166,10 @@ describe("publication audio", () => {
       }),
     ).toBe(true);
     const route = readFileSync("app/media/entries/[id]/route.ts", "utf8");
-    expect(route).toContain("publicOriginalAllowed");
+    expect(route).toContain("displayedSha256");
+    expect(route).not.toContain("publicOriginalAllowed");
+    const ranking = readFileSync("app/ranking/page.tsx", "utf8");
+    expect(ranking).toContain("publicOriginalAllowed");
     const sub = readFileSync("app/media/entries/[id]/enveloped/route.ts", "utf8");
     expect(sub).toContain("publishedEnvelopeShouldMute");
     expect(sub).toContain("muteAudio");

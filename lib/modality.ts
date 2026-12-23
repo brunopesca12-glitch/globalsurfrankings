@@ -311,9 +311,10 @@ export function judgeTheme(
     }
     return { outcome: "uncertain", note: MAYBE_OFF_WATER_NOTE };
   }
-  // A sure scene change is refused unless the check is desk-only; below that it goes to the desk.
+  // A sure scene change (a second wave or a cut) is refused. An uncertain reading still goes to the desk,
+  // so a long single wave is not refused by mistake. The desk-only flag does not keep a sure second wave.
   if (observation.sceneChange === "yes") {
-    if (!rules.sceneChangeDeskOnly && sure) {
+    if (sure) {
       return { outcome: "refused", note: SCENE_CHANGE.en, notePt: SCENE_CHANGE.pt, goTo: SAME_TITLE };
     }
     return { outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE };

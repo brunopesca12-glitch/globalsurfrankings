@@ -173,19 +173,37 @@ export function remuxIsComplete(source: MediaProbe, output: MediaProbe, decodedS
   if (!source.video || !output.video) return false;
   if (source.audio !== output.audio) return false;
   if (source.duration == null || output.duration == null || decodedSeconds == null) return false;
-  const slack = Math.max(0.35, source.duration * 0.05);
+  // Well under one second. A 5% gap let a 19 s cut of a 20 s wave pass.
+  const slack = 0.25;
   if (Math.abs(source.duration - output.duration) > slack) return false;
   return Math.abs(source.duration - decodedSeconds) <= slack;
 }
 
+export type PacketCounts = { video: number; audio: number };
+
+export function packetCountsMatch(source: PacketCounts, output: PacketCounts): boolean {
+  return source.video > 0 && source.video === output.video && source.audio === output.audio;
+}
+
 export async function remuxOutputMatchesSource(sourceInput: string, outputInput: string): Promise<boolean> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const [source, output, decodedSeconds] = await Promise.all([
+    const [source, output, decodedSeconds, sourcePackets, outputPackets] = await Promise.all([
       probeMedia(sourceInput),
       probeMedia(outputInput),
       decodeSeconds(outputInput),
+      countPackets(sourceInput),
+      countPackets(outputInput),
     ]);
-    if (source && output && remuxIsComplete(source, output, decodedSeconds)) return true;
+    if (
+      source &&
+      output &&
+      sourcePackets &&
+      outputPackets &&
+      packetCountsMatch(sourcePackets, outputPackets) &&
+      remuxIsComplete(source, output, decodedSeconds)
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -240,6 +258,42 @@ function decodeSeconds(input: string): Promise<number | null> {
       }
       const seconds = Number(last[1]) / 1_000_000;
       resolve(Number.isFinite(seconds) && seconds > 0 ? seconds : null);
+    });
+  });
+}
+
+function countPackets(input: string): Promise<PacketCounts | null> {
+  return new Promise((resolve) => {
+    const child = spawn(
+      ffmpegPath(),
+      ["-hide_banner", "-loglevel", "error", "-i", input, "-map", "0:v:0", "-map", "0:a?", "-c", "copy", "-f", "framemd5", "pipe:1"],
+      { stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let stdout = "";
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      resolve(null);
+    }, 120_000);
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString();
+    });
+    child.on("error", () => {
+      clearTimeout(timer);
+      resolve(null);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (code !== 0) {
+        resolve(null);
+        return;
+      }
+      let video = 0;
+      let audio = 0;
+      for (const line of stdout.split("\n")) {
+        if (line.startsWith("0,")) video += 1;
+        else if (line.startsWith("1,")) audio += 1;
+      }
+      resolve(video > 0 ? { video, audio } : null);
     });
   });
 }

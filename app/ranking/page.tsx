@@ -197,17 +197,19 @@ export default async function RankingPage({
                 {row.clipEntryId ? (
                   <span className="block shrink-0 md:relative">
                   <span className={`relative block aspect-video w-[124px] overflow-hidden rounded-md bg-ocean md:w-[220px]`}>
-                    <WaveClip
-                      className="h-full w-full object-cover"
-                      data-testid="ranking-clip"
-                      controls
-                      muted
-                      playsInline
-                      preload="metadata"
-                      hold
-                      src={playback.src ?? ""}
-                      surfPoster={playback.posterFrame}
-                    />
+                    {playback.src ? (
+                      <WaveClip
+                        className="h-full w-full object-cover"
+                        data-testid="ranking-clip"
+                        controls
+                        muted
+                        playsInline
+                        preload="metadata"
+                        hold
+                        src={playback.src}
+                        surfPoster={playback.posterFrame}
+                      />
+                    ) : null}
                   </span>
                     {playback.enveloped ? <EnvelopeDownload entryId={row.clipEntryId} slug={row.slug} locale={locale} /> : null}
                   </span>
