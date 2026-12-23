@@ -99,7 +99,7 @@ describe.skipIf(!local)("automatic envelope on Postgres (Bruno 12/12 16:15)", ()
     const { renderEnvelope } = await import("@/lib/envelope-render");
     return {
       ...defaultEnvelopeDeps,
-      render: (bytes: Uint8Array, caption: Parameters<typeof renderEnvelope>[1], spec: Parameters<typeof renderEnvelope>[2]) =>
+      render: (bytes: Uint8Array | { url: string }, caption: Parameters<typeof renderEnvelope>[1], spec: Parameters<typeof renderEnvelope>[2]) =>
         renderEnvelope(bytes, caption, spec, { preset: "ultrafast" }),
       store: async (entryId: string, bytes: Uint8Array, mark = "-read15") => {
         count += 1;

@@ -164,6 +164,23 @@ export async function storePrivateVideo(
   return { pathname: stored.pathname, url: stored.url };
 }
 
+/** Stores a cleaned video from a stream, so a large remux is not held in memory. */
+export async function storePrivateVideoStream(
+  body: ReadableStream<Uint8Array> | NodeJS.ReadableStream,
+  mime: string,
+): Promise<{ pathname: string; url: string } | null> {
+  const token = blobReadWriteToken();
+  if (!token) return null;
+  const stored = await put(`${PRIVATE_VIDEO_PREFIX}wave.mp4`, body as never, {
+    access: ORIGINAL_BLOB_ACCESS,
+    token,
+    contentType: mime.startsWith("video/") ? mime : "video/mp4",
+    addRandomSuffix: true,
+    multipart: true,
+  });
+  return { pathname: stored.pathname, url: stored.url };
+}
+
 /** Stores a cleaned video from disk, so a large remux is not held twice in memory. */
 export async function storePrivateVideoFile(
   filePath: string,

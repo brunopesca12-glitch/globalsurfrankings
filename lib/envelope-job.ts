@@ -9,6 +9,8 @@ import { renderEnvelope, type EnvelopeRenderSpec } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
 import { publishedEnvelopeShouldMute } from "@/lib/publication-audio";
+import { fitsInFunctionTmp } from "@/lib/upload-limit";
+import { privateBlobSize, signPrivateBlobPath } from "@/lib/private-blob";
 
 /**
  * Automatic envelope (Bruno 12/12 16:15): once the robot has cleared an upload (reviewStatus CLEAR), the platform
@@ -53,9 +55,9 @@ export type EnvelopeOutcome =
 
 export type EnvelopeDeps = {
   now: () => number;
-  readMedia: (media: { blobPath: string | null; bytes: Uint8Array | null }) => Promise<Uint8Array | null>;
+  readMedia: (media: { blobPath: string | null; bytes: Uint8Array | null }) => Promise<Uint8Array | { url: string } | null>;
   render: (
-    bytes: Uint8Array,
+    bytes: Uint8Array | { url: string },
     caption: EnvelopeCaption,
     spec: EnvelopeRenderSpec,
     options?: { muteAudio?: boolean },
@@ -76,7 +78,14 @@ async function readPrivateBlob(pathname: string): Promise<Uint8Array | null> {
 export const defaultEnvelopeDeps: EnvelopeDeps = {
   now: () => Date.now(),
   readMedia: async (media) => {
-    if (media.blobPath) return readPrivateBlob(media.blobPath);
+    if (media.blobPath) {
+      const size = await privateBlobSize(media.blobPath);
+      if (size != null && !fitsInFunctionTmp(size)) {
+        const url = await signPrivateBlobPath(media.blobPath);
+        return url ? { url } : null;
+      }
+      return readPrivateBlob(media.blobPath);
+    }
     return media.bytes && media.bytes.byteLength > 0 ? media.bytes : null;
   },
   render: (bytes, caption, spec, options) => renderEnvelope(bytes, caption, spec, options),

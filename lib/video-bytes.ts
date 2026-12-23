@@ -7,6 +7,21 @@ export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+export async function sha256Stream(stream: ReadableStream<Uint8Array> | AsyncIterable<Uint8Array>): Promise<string> {
+  const hash = createHash("sha256");
+  if (Symbol.asyncIterator in Object(stream)) {
+    for await (const chunk of stream as AsyncIterable<Uint8Array>) hash.update(chunk);
+  } else {
+    const reader = (stream as ReadableStream<Uint8Array>).getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) hash.update(value);
+    }
+  }
+  return hash.digest("hex");
+}
+
 export async function sha256File(filePath: string): Promise<string> {
   const { createReadStream } = await import("node:fs");
   const hash = createHash("sha256");
@@ -154,7 +169,7 @@ async function readCapped(response: Response, max: number): Promise<Uint8Array |
 }
 
 export type FetchedVideo =
-  | { kind: "file"; bytes: Uint8Array; mime: string; finalUrl: string; filePath?: string | null; size?: number }
+  | { kind: "file"; bytes: Uint8Array; mime: string; finalUrl: string; filePath?: string | null; signedUrl?: string | null; size?: number }
   | { kind: "page"; finalUrl: string }
   | { kind: "too-big" }
   | { kind: "blocked" }

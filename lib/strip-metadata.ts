@@ -1,8 +1,11 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { ffmpegPath } from "@/lib/video-frames";
+import { storePrivateVideoStream } from "@/lib/blob-object";
 
 /**
  * What is stripped from an upload, for every account.
@@ -77,6 +80,68 @@ export async function stripContainerMetadataFrom(source: Uint8Array | string): P
     return null;
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Remux a large original from a URL straight into Blob. The original is not written to /tmp
+ * and the remux is not held in memory. Fragmented MP4 lets ffmpeg write the stream without a seekable output file.
+ */
+export async function stripContainerMetadataFromUrl(url: string): Promise<{ pathname: string; sha256: string } | null> {
+  const child = spawn(
+    ffmpegPath(),
+    [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-i",
+      url,
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a?",
+      "-c",
+      "copy",
+      "-map_metadata",
+      "-1",
+      "-map_metadata:s:v",
+      "-1",
+      "-map_metadata:s:a",
+      "-1",
+      "-map_chapters",
+      "-1",
+      "-fflags",
+      "+bitexact",
+      "-movflags",
+      "frag_keyframe+empty_moov",
+      "-f",
+      "mp4",
+      "pipe:1",
+    ],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  const hash = createHash("sha256");
+  let size = 0;
+  const hashed = new PassThrough();
+  child.stdout.on("data", (chunk: Buffer) => {
+    hash.update(chunk);
+    size += chunk.byteLength;
+  });
+  child.stdout.pipe(hashed);
+  const timer = setTimeout(() => child.kill("SIGKILL"), 180_000);
+  try {
+    const stored = await storePrivateVideoStream(hashed, "video/mp4");
+    const code = await new Promise<number>((resolve) => {
+      child.on("close", (value) => resolve(value ?? 1));
+      child.on("error", () => resolve(1));
+    });
+    if (code !== 0 || !stored || size < 32) return null;
+    return { pathname: stored.pathname, sha256: hash.digest("hex") };
+  } catch {
+    child.kill("SIGKILL");
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

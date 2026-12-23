@@ -165,7 +165,7 @@ export class EnvelopeRenderError extends Error {
 
 /** Renders the envelope of one wave. The source bytes are the stored public remux (never altered in place). */
 export async function renderEnvelope(
-  source: Uint8Array,
+  source: Uint8Array | { url: string },
   caption: EnvelopeCaption,
   spec: EnvelopeRenderSpec,
   options: EnvelopeRenderOptions = {},
@@ -173,15 +173,16 @@ export async function renderEnvelope(
   const started = Date.now();
   const dir = await mkdtemp(path.join(tmpdir(), "gsr-envelope-"));
   try {
+    const fromUrl = !(source instanceof Uint8Array);
     const files: EnvelopeInputs = {
       cover: path.join(dir, "cover.png"),
       back: path.join(dir, "back.png"),
       bug: path.join(ENVELOPE_ASSET_DIR, "bug.png"),
       caption: path.join(dir, "caption.png"),
-      source: path.join(dir, "wave.bin"),
+      source: fromUrl ? source.url : path.join(dir, "wave.bin"),
       subCard: null,
     };
-    await writeFile(files.source, source);
+    if (!fromUrl) await writeFile(files.source, source);
     const probed = await run(ffmpegPath(), ["-hide_banner", "-i", files.source], 15_000);
     const probe = probeFromFfmpegLog(probed.stderr);
     if (!probe) throw new EnvelopeRenderError("probe");

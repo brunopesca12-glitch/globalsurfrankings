@@ -6,8 +6,8 @@
  * Platform limits that stop a higher cap:
  * - Vercel Blob accepts a file up to 5 TB with multipart upload. That is not the limit.
  * - A Vercel Function has 2 GB of memory by default (4 GB on Pro Performance) and 500 MB of /tmp.
- *   Files above TMP_SAFE_BYTES are hashed and sampled from a signed Blob URL, and the remux is
- *   streamed back to Blob, so the original does not have to sit in memory or in /tmp.
+ *   Files above TMP_SAFE_BYTES are checked from the first bytes, then hashed, sampled, stripped,
+ *   and enveloped from a signed Blob URL. The original is not written to /tmp and is not held whole in memory.
  * - 2048 MB is the product cap: above that, a 60 s clip is past typical high-bitrate 4K, and
  *   the 300 s function budget for decode, hash, and envelope is the remaining constraint.
  */
