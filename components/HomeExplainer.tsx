@@ -99,8 +99,8 @@ export function HomeExplainer({ signedIn }: { signedIn: boolean }) {
           ))}
         </ul>
         <p className="mt-4 leading-relaxed text-ink/80">
-          Each modality has six divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and
-          sub-15. Open is for everyone. Masters 40+, 50+ and 60+ are by minimum age, with no upper limit, and the
+          Each modality has six divisions, men&apos;s and women&apos;s: Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 and
+          sub-15. Open is for everyone. Masters 40+, Grandmasters 50+ and Kahuna 60+ are by minimum age, with no upper limit, and the
           athlete may enter any of them whose minimum age they have reached, and chooses. Sub-15 is for athletes aged
           13 and 14, and sub-18 for athletes aged 13 to 17; Open remains open to them. Your age on the date of the
           wave governs. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to athletes 18 or older, so sub-18 and sub-15 do not

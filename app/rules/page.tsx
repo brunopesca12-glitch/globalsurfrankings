@@ -35,7 +35,7 @@ export default function RulesPage() {
         <h2 className="font-serif text-3xl">Season One</h2>
         <p className="mt-3 leading-relaxed text-ink/80">
           {formatDate(SEASON_ONE.startsOn)} to {formatDate(SEASON_ONE.endsOn)}. Seventeen modalities, each with six
-          divisions, men&apos;s and women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15.{" "}
+          divisions, men&apos;s and women&apos;s: Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 and sub-15.{" "}
           Each modality is its own weekly contest and
           runs {mondayCount(SEASON_ONE.startsOn, SEASON_ONE.endsOn)} weekly championships. One wave per week in each
           modality. One wave enters one modality only, chosen by the surfer. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open from age 18. Your ten best

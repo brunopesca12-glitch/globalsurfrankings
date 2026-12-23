@@ -31,7 +31,7 @@ export default function TermsPage() {
           identity document to create an account or to enter a wave. You may also save a country, city, club, short note, and hashtags.
         </p>
         <p>
-          A minor, including under 13, creates an account as an adult does. We store the date of birth, encrypted, to set your division (Open, Masters 40+, 50+, 60+, sub-18 or sub-15, men&apos;s and women&apos;s, by your age on the date of the wave). You cannot change that date. A mistake can
+          A minor, including under 13, creates an account as an adult does. We store the date of birth, encrypted, to set your division (Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 or sub-15, men&apos;s and women&apos;s, by your age on the date of the wave). You cannot change that date. A mistake can
           be corrected. We do not publish the date. Only the division is public.
         </p>
         <p>

@@ -22,6 +22,29 @@ import { ffmpegPath } from "@/lib/video-frames";
 
 export const PUBLISHED_AUDIO_KEEP_IDS = ["cmxgv630l0001mj028giwrgi3"] as const;
 
+/** Waves created before this instant keep the playback they already had. */
+export const NEW_PUBLICATION_AUDIO_FROM = new Date("2026-12-23T16:00:00.000Z");
+
+export function isNewPublication(entryId: string, createdAt: Date | string | null | undefined): boolean {
+  if (publishedAudioMustStay(entryId)) return false;
+  if (!createdAt) return false;
+  const at = typeof createdAt === "string" ? new Date(createdAt) : createdAt;
+  return Number.isFinite(at.getTime()) && at.getTime() >= NEW_PUBLICATION_AUDIO_FROM.getTime();
+}
+
+/** Public pages must not play the voiced original of a new wave whose envelope is still pending. */
+export function publicOriginalAllowed(input: {
+  entryId: string;
+  createdAt: Date | string | null | undefined;
+  enveloped: boolean;
+  owner?: boolean;
+}): boolean {
+  if (input.enveloped) return true;
+  if (input.owner) return true;
+  if (publishedAudioMustStay(input.entryId)) return true;
+  return !isNewPublication(input.entryId, input.createdAt);
+}
+
 export type AudioVerdict = "sea" | "voice" | "uncertain" | "silent" | "none";
 
 export function publishedAudioMustStay(entryId: string): boolean {

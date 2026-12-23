@@ -5,13 +5,14 @@ import { GUARDIAN_ACCEPT_TTL_MS } from "@/lib/guardian";
 import { WAVES_PER_MODALITY_PER_ISO_WEEK } from "@/lib/constitution";
 import { SEASON_COUNTING_WEEKS } from "@/lib/season-rank";
 import { MAX_VIDEO_BYTES } from "@/lib/video-bytes";
+import { uploadLimitLabel } from "@/lib/upload-limit";
 
 /**
  * The former /surfers page text, moved into Rules as the Surfers section (GD-86 item 4, Bruno 13/12 11:00).
  * Nothing was cut: the lede and every section are the ones /surfers showed.
  */
 export function SurfersGuide() {
-  const maxMb = MAX_VIDEO_BYTES / (1024 * 1024);
+  const maxLabel = uploadLimitLabel(MAX_VIDEO_BYTES);
   const acceptDays = GUARDIAN_ACCEPT_TTL_MS / (24 * 60 * 60 * 1000);
   return (
     <>
@@ -42,7 +43,7 @@ export function SurfersGuide() {
           {WAVES_PER_MODALITY_PER_ISO_WEEK} wave per modality in that week.
         </p>
         <p>
-          The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. MP4, WebM, or MOV, up to {maxMb} MB. The same file cannot be
+          The camera&apos;s original file is required, cut only at the start and end of the ride, with no edits inside the wave. MP4, WebM, or MOV, up to {maxLabel}. The same file cannot be
           entered twice, and it cannot be entered in a second modality, including a copy that was saved again, trimmed,
           or cropped.
         </p>
@@ -69,8 +70,8 @@ export function SurfersGuide() {
       <GuideSection heading="h3" title="Divisions">
         <p>
           Division age is your age on the date of the wave. Each modality has six divisions, men&apos;s and
-          women&apos;s: Open, Masters 40+, 50+, 60+, sub-18 and sub-15. Open is for everyone. Masters 40+, 50+ and
-          60+ are by minimum age, with no upper limit: you may enter any of them whose minimum age you have reached,
+          women&apos;s: Open, Masters 40+, Grandmasters 50+, Kahuna 60+, sub-18 and sub-15. Open is for everyone. Masters 40+, Grandmasters 50+ and
+          Kahuna 60+ are by minimum age, with no upper limit: you may enter any of them whose minimum age you have reached,
           and you choose. Sub-15 is for athletes aged 13 and 14, and sub-18 for athletes aged 13 to 17; Open remains
           open to them. Step-Off Tube, Big Wave Paddle-In and Big Wave Tow-In are open only to athletes 18 or older.
         </p>

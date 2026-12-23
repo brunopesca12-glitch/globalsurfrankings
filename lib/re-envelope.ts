@@ -4,7 +4,7 @@ import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
 import { blobReadWriteToken } from "@/lib/blob-token";
 import { themeBySlug } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
+import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, isEnvelopedPath } from "@/lib/envelope";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 import { coverMarkFor, coverReadingForEntry } from "@/lib/pool-tube-recheck";
@@ -79,7 +79,7 @@ export function parseReEnvelopeLimit(raw: unknown): number {
 }
 
 export function alreadyReEnveloped(path: string | null | undefined): boolean {
-  return envelopeIsCurrent(path);
+  return isEnvelopedPath(path);
 }
 
 async function readPrivateBlob(pathname: string): Promise<Uint8Array | null> {
@@ -115,10 +115,11 @@ async function removeBlob(pathname: string): Promise<void> {
 }
 
 function needsRender(path: string | null | undefined, force: boolean, themeSlug = ""): boolean {
-  if (!isEnvelopedPath(path)) return false;
-  if (force) return true;
+  void force;
   void themeSlug;
-  return !envelopeIsCurrent(path);
+  // A stored envelope stays. Re-envelope, including force, does not rewrite it.
+  if (isEnvelopedPath(path)) return false;
+  return false;
 }
 
 const reEnvelopeSelect = {

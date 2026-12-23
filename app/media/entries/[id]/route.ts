@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { athleteAccess, entryMediaAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { serveStoredVideo } from "@/lib/serve-video";
+import { isEnvelopedPath } from "@/lib/envelope";
+import { publicOriginalAllowed } from "@/lib/publication-audio";
 
 export const runtime = "nodejs";
 
@@ -12,6 +14,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     where: { id },
     select: {
       id: true,
+      createdAt: true,
+      media: { select: { envelopedPath: true } },
       athlete: {
         select: {
           userId: true,
@@ -28,7 +32,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     signedUpMinor: entry.athlete.user.signedUpMinor,
     publicOptIn: entry.athlete.user.publicOptIn,
   });
-  const session = access.publicVideo ? null : await auth();
+  const session = await auth();
   const audience = entryMediaAudience({
     publicVideo: access.publicVideo,
     viewerId: session?.user?.id,
@@ -36,6 +40,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     viewerRole: session?.user?.role,
   });
   if (audience === "hidden") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  const enveloped = isEnvelopedPath(entry.media?.envelopedPath);
+  const owner = session?.user?.id === entry.athlete.userId || session?.user?.role === "ADMIN";
+  if (
+    audience === "public" &&
+    !publicOriginalAllowed({ entryId: entry.id, createdAt: entry.createdAt, enveloped, owner })
+  ) {
+    return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
+  }
   const served = await serveStoredVideo(`/media/entries/${id}`, request.headers.get("range"));
   if (!served) return new Response("Not found", { status: 404 });
   if (access.publicVideo) return served;

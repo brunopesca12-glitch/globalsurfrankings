@@ -11,12 +11,14 @@ import { envelopeArgs, renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
 import {
   classifyPcm,
+  publicOriginalAllowed,
   publishedAudioMustStay,
   readAudioVerdict,
   shouldMutePublishedAudio,
 } from "@/lib/publication-audio";
 import { ART5_EN } from "@/lib/constitution-text";
 import { envelopeNeeded } from "@/lib/envelope-job";
+import { publicPlayback } from "@/lib/envelope";
 
 function pcmFrom(kind: "sea" | "voice" | "silence", seconds = 1.2): Int16Array {
   const rate = 16_000;
@@ -56,6 +58,25 @@ describe("public division labels", () => {
     expect(divisionLabel("MASTERS_60", "W", "pt")).toBe("Kahuna 60+ feminino");
     expect(rankingDivisions("en").map((item) => item.label)).toContain("Grandmasters 50+ men");
     expect(rankingDivisions("pt").map((item) => item.label)).toContain("Kahuna 60+ feminino");
+  });
+
+  it("uses the display names on the public rules, terms, and guide copy", () => {
+    const files = [
+      "app/rules/page.tsx",
+      "components/SurfersGuide.tsx",
+      "components/pt/audience.tsx",
+      "app/terms/page.tsx",
+      "components/pt/Pages.tsx",
+      "components/HomeExplainer.tsx",
+    ];
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      expect(text).toContain("Grandmasters 50+");
+      expect(text).toContain("Kahuna 60+");
+      expect(text).not.toMatch(/Masters 40\+, 50\+, 60\+/);
+    }
+    expect(readFileSync("components/SurfersGuide.tsx", "utf8")).toContain("up to {maxLabel}");
+    expect(readFileSync("components/pt/audience.tsx", "utf8")).toContain("{maxLabel}");
   });
 
   it("leaves Constitution Art. 5 named 50+ and 60+", () => {
@@ -122,6 +143,33 @@ describe("publication audio", () => {
   it("does not mute Bruno's already published wave", () => {
     expect(publishedAudioMustStay("cmxgv630l0001mj028giwrgi3")).toBe(true);
     expect(publishedAudioMustStay("some-new-wave")).toBe(false);
+  });
+
+  it("does not serve a new wave's voiced original while its envelope is pending", () => {
+    const created = new Date("2026-12-23T17:00:00.000Z");
+    expect(
+      publicOriginalAllowed({ entryId: "new-wave", createdAt: created, enveloped: false }),
+    ).toBe(false);
+    expect(publicPlayback("new-wave", false, "/media/entries/new-wave", false).src).toBeNull();
+    expect(
+      publicOriginalAllowed({
+        entryId: "old-wave",
+        createdAt: new Date("2026-12-01T00:00:00.000Z"),
+        enveloped: false,
+      }),
+    ).toBe(true);
+    expect(
+      publicOriginalAllowed({
+        entryId: "cmxgv630l0001mj028giwrgi3",
+        createdAt: created,
+        enveloped: false,
+      }),
+    ).toBe(true);
+    const route = readFileSync("app/media/entries/[id]/route.ts", "utf8");
+    expect(route).toContain("publicOriginalAllowed");
+    const sub = readFileSync("app/media/entries/[id]/enveloped/route.ts", "utf8");
+    expect(sub).toContain("publishedEnvelopeShouldMute");
+    expect(sub).toContain("muteAudio");
   });
 
   it("renders a new publication mute when the soundtrack is voice, and leaves the source bytes alone", async () => {

@@ -52,6 +52,7 @@ function wave(partial: Partial<PublishedWave> & Pick<PublishedWave, "entryId" | 
     points: 1000,
     videoUrl: `/media/entries/${partial.entryId}`,
     enveloped: false,
+    createdAt: new Date("2026-12-01T00:00:00.000Z"),
     ...partial,
   };
 }

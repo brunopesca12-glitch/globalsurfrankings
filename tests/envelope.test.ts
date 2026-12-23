@@ -95,8 +95,8 @@ describe("every public entry player is wired to the envelope with a surf-frame t
   const read = (path: string) => readFileSync(path, "utf8");
   it("the watch page /waves/[id] plays the enveloped copy", () => {
     const page = read("app/waves/[id]/page.tsx");
-    expect(page).toContain("publicPlayback(video.id, isEnvelopedPath(video.media?.envelopedPath), video.videoUrl)");
-    expect(page).toContain("<WavePlayer url={playback.src ?? video.videoUrl}");
+    expect(page).toContain("publicPlayback(");
+    expect(page).toContain("<WavePlayer url={playback.src}");
     expect(page).toContain("surfPoster={playback.posterFrame}");
   });
   it("Waves and Rankings pass the surf-frame thumbnail", () => {

@@ -3,6 +3,7 @@ import { demoClipFor, isUnplayableHost } from "@/lib/demo-clips";
 import { prisma } from "@/lib/db";
 import { loadHeldSubmissionIds } from "@/lib/entry-hold";
 import { isEnvelopedPath, publicPlayback } from "@/lib/envelope";
+import { publicOriginalAllowed } from "@/lib/publication-audio";
 import { judgingHasClosed } from "@/lib/iso-week";
 import { athleteAccess } from "@/lib/minor-privacy";
 import { seasonWeekNumber } from "@/lib/nomenclature";
@@ -211,6 +212,7 @@ function toPublishedWaves(entries: LoadedEntry[], now: Date, startsOn: string): 
       }),
       videoUrl: entry.videoUrl,
       enveloped: isEnvelopedPath(entry.media?.envelopedPath),
+      createdAt: entry.createdAt,
     };
   });
 }
@@ -273,7 +275,12 @@ export async function loadAthleteRankedWaves(
       .map((wave) => {
         const showVideo = athleteMayWatchWave({ publicVideo: wave.publicVideo, owner: input.owner });
         const original = playableMediaSrc(wave.videoUrl || `/media/entries/${wave.entryId}`);
-        const playback = publicPlayback(wave.entryId, wave.enveloped, original);
+        const playback = publicPlayback(
+          wave.entryId,
+          wave.enveloped,
+          original,
+          publicOriginalAllowed({ entryId: wave.entryId, createdAt: wave.createdAt, enveloped: wave.enveloped, owner: input.owner }),
+        );
         return {
           ...wave,
           showVideo,
@@ -289,7 +296,12 @@ export async function loadAthleteRankedWaves(
 function playbackForWave(wave: PublishedWave, allowVideo: boolean) {
   if (!allowVideo) return { playbackSrc: null, posterFrame: null, thumbSrc: null };
   const original = playableMediaSrc(wave.videoUrl || `/media/entries/${wave.entryId}`);
-  const playback = publicPlayback(wave.entryId, wave.enveloped, original);
+  const playback = publicPlayback(
+    wave.entryId,
+    wave.enveloped,
+    original,
+    publicOriginalAllowed({ entryId: wave.entryId, createdAt: wave.createdAt, enveloped: wave.enveloped }),
+  );
   return {
     playbackSrc: playback.src,
     posterFrame: playback.posterFrame,

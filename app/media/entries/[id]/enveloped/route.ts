@@ -8,6 +8,9 @@ import { PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { athleteAccess, waveFileAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { streamPrivateBlob } from "@/lib/private-blob";
 import { coverReadingForEntry } from "@/lib/pool-tube-recheck";
+import { isNewPublication, publishedEnvelopeShouldMute } from "@/lib/publication-audio";
+import { fitsInFunctionTmp } from "@/lib/upload-limit";
+import { privateBlobSize, signPrivateBlobPath } from "@/lib/private-blob";
 import { themeBySlug } from "@/lib/catalogue";
 import { get } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
@@ -19,7 +22,7 @@ export const maxDuration = 300;
 /**
  * The enveloped copy of an entry's wave, for the public pages and the download button.
  * Same audience rule as /media/entries/[id]. Only an enveloped/ path is served here; the original is untouched.
- * A stored envelope with the old design or the short card timing is re-rendered before it is served.
+ * A stored envelope is served as stored. Download does not rewrite it.
  * ?sub=<tag> adds the 1.5 s sub-ranking card only when that sub-ranking has a sponsor and this wave is shown in it.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     where: { id },
     select: {
       id: true,
+      createdAt: true,
       status: true,
       reviewStatus: true,
       modalityCheck: true,
@@ -84,7 +88,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     entry.spotTag!.replace(/^#/, "").toLowerCase() === subTag!.replace(/^#/, "").toLowerCase();
 
   if (inSponsoredSub) {
-    const source = await readOriginal(entry.media);
+    const source = await readEnvelopeSource(entry.media);
     if (source) {
       const caption = envelopeCaption({
         themeName: themeBySlug(entry.theme.slug)?.name ?? entry.theme.name,
@@ -107,7 +111,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         subRankingTag: subTag,
         context: "sub-ranking",
       });
-      const rendered = await renderEnvelope(source, caption, spec).catch(() => null);
+      const muteAudio = isNewPublication(entry.id, entry.createdAt)
+        ? await publishedEnvelopeShouldMute(entry.id, source)
+        : false;
+      const rendered = await renderEnvelope(source, caption, spec, { muteAudio }).catch(() => null);
       if (rendered) {
         const headers = new Headers({
           "Content-Type": "video/mp4",
@@ -132,9 +139,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return new Response(served.body, { status: served.status, headers });
 }
 
-async function readOriginal(media: { blobPath: string | null; bytes: Uint8Array | null } | null): Promise<Uint8Array | null> {
+async function readEnvelopeSource(
+  media: { blobPath: string | null; bytes: Uint8Array | null } | null,
+): Promise<Uint8Array | { url: string } | null> {
   if (!media) return null;
   if (media.blobPath) {
+    const size = await privateBlobSize(media.blobPath);
+    if (size != null && !fitsInFunctionTmp(size)) {
+      const url = await signPrivateBlobPath(media.blobPath);
+      return url ? { url } : null;
+    }
     const token = blobReadWriteToken();
     if (!token) return null;
     const result = await get(media.blobPath, { access: ORIGINAL_BLOB_ACCESS, token });
