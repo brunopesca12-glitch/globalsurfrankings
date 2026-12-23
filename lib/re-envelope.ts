@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath } from "@/lib/envelope";
 import { renderEnvelope } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
+import { poolTubeCoverAllowed, recheckStoredPoolTube } from "@/lib/pool-tube-recheck";
 
 /** Marks an envelope rendered with the current 1.5 s readable cards and Art. 32 design. */
 export const REENVELOPE_MARK = ENVELOPE_MARK;
@@ -16,7 +17,8 @@ export const REENVELOPE_MAX_LIMIT = 8;
 
 /**
  * Waves that already have a stored envelope keep it through desk review.
- * Re-rendering replaces the back cover only; reviewStatus stays as it is.
+ * Re-rendering does not change the ranking modality. A fresh Pool Tube reading with no tube
+ * holds the wave for human review and does not write a Pool Tube cover.
  */
 export const REENVELOPE_ELIGIBLE_STATUSES: ReviewStatus[] = ["CLEAR", "PENDING_REVIEW"];
 
@@ -121,6 +123,8 @@ function needsRender(path: string | null | undefined, force: boolean): boolean {
 const reEnvelopeSelect = {
   id: true,
   reviewStatus: true,
+  modalityCheck: true,
+  modalityNote: true,
   category: true,
   sex: true,
   spot: true,
@@ -168,6 +172,28 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
     }
     const previous = media.envelopedPath;
     try {
+      if (entry.theme.slug === "pool-tube") {
+        await recheckStoredPoolTube(entry.id);
+        const fresh = await prisma.entry.findUnique({
+          where: { id: entry.id },
+          select: { reviewStatus: true, modalityCheck: true, modalityNote: true },
+        });
+        if (
+          !fresh ||
+          !poolTubeCoverAllowed({
+            themeSlug: entry.theme.slug,
+            reviewStatus: fresh.reviewStatus,
+            modalityCheck: fresh.modalityCheck,
+            modalityNote: fresh.modalityNote,
+          })
+        ) {
+          failed.push({ id: entry.id, reason: "no-tube" });
+          continue;
+        }
+        entry.reviewStatus = fresh.reviewStatus;
+        entry.modalityCheck = fresh.modalityCheck;
+        entry.modalityNote = fresh.modalityNote;
+      }
       const source = await readOriginal({ blobPath: media.blobPath, bytes: media.bytes });
       if (!source) {
         failed.push({ id: entry.id, reason: "missing-original" });
@@ -187,6 +213,8 @@ export async function reEnvelopeBatch(input: ReEnvelopeInput = {}): Promise<ReEn
         seasonVintage: entry.season.vintage,
         seasonStartsOn: entry.season.startsOn,
         reviewStatus: entry.reviewStatus,
+        modalityCheck: entry.modalityCheck,
+        modalityNote: entry.modalityNote,
       });
       const rendered = await renderEnvelope(source, caption, spec);
       const stored = await storeEnvelope(entry.id, rendered.bytes);

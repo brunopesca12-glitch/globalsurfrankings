@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { ENVELOPE_MARK, ENVELOPED_PREFIX, envelopeCaption, envelopeIsCurrent, isEnvelopedPath, type EnvelopeCaption } from "@/lib/envelope";
 import { renderEnvelope, type EnvelopeRenderSpec } from "@/lib/envelope-render";
 import { envelopeSpecForEntry } from "@/lib/envelope-spec";
+import { poolTubeCoverAllowed, recheckStoredPoolTube } from "@/lib/pool-tube-recheck";
 
 /**
  * Automatic envelope (Bruno 12/12 16:15): once the robot has cleared an upload (reviewStatus CLEAR), the platform
@@ -106,6 +107,8 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
     select: {
       id: true,
       reviewStatus: true,
+      modalityCheck: true,
+      modalityNote: true,
       category: true,
       sex: true,
       spot: true,
@@ -118,7 +121,22 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
     },
   });
   if (!entry?.media) return log("no-media", entryId);
+  if (entry.theme.slug === "pool-tube" && entry.modalityCheck === "FIT" && entry.reviewStatus === "CLEAR") {
+    await recheckStoredPoolTube(entryId);
+    const again = await prisma.entry.findUnique({
+      where: { id: entryId },
+      select: { reviewStatus: true, modalityCheck: true, modalityNote: true, theme: { select: { slug: true } } },
+    });
+    if (again) {
+      entry.reviewStatus = again.reviewStatus;
+      entry.modalityCheck = again.modalityCheck;
+      entry.modalityNote = again.modalityNote;
+    }
+  }
   if (entry.reviewStatus !== "CLEAR") return log("not-cleared", entryId);
+  if (!poolTubeCoverAllowed({ themeSlug: entry.theme.slug, reviewStatus: entry.reviewStatus, modalityCheck: entry.modalityCheck, modalityNote: entry.modalityNote })) {
+    return log("not-cleared", entryId);
+  }
   if (envelopeIsCurrent(entry.media.envelopedPath)) return "already";
   const now = deps.now();
   if (!envelopeNeeded(entry.media.envelopedPath, now)) return "busy";
@@ -164,6 +182,8 @@ export async function ensureEnvelope(entryId: string, deps: EnvelopeDeps = defau
       seasonVintage: entry.season.vintage,
       seasonStartsOn: entry.season.startsOn,
       reviewStatus: entry.reviewStatus,
+      modalityCheck: entry.modalityCheck,
+      modalityNote: entry.modalityNote,
     });
     const rendered = await deps.render(source, caption, spec);
     stored = await deps.store(entryId, rendered.bytes);

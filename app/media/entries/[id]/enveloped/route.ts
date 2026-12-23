@@ -8,6 +8,7 @@ import { PRIVATE_NO_STORE } from "@/lib/judge-video";
 import { athleteAccess, waveFileAudience, X_ROBOTS_NOINDEX } from "@/lib/minor-privacy";
 import { streamPrivateBlob } from "@/lib/private-blob";
 import { reEnvelopeBatch } from "@/lib/re-envelope";
+import { poolTubeCoverAllowed, recheckStoredPoolTube } from "@/lib/pool-tube-recheck";
 import { themeBySlug } from "@/lib/catalogue";
 import { get } from "@vercel/blob";
 import { ORIGINAL_BLOB_ACCESS } from "@/lib/blob-access";
@@ -30,6 +31,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       id: true,
       status: true,
       reviewStatus: true,
+      modalityCheck: true,
+      modalityNote: true,
       category: true,
       sex: true,
       spot: true,
@@ -69,6 +72,25 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
   if (audience === "hidden") return new Response("Not found", { status: 404, headers: PRIVATE_NO_STORE });
 
+  if (entry.theme.slug === "pool-tube") {
+    await recheckStoredPoolTube(entry.id).catch(() => "unavailable" as const);
+    const fresh = await prisma.entry.findUnique({
+      where: { id: entry.id },
+      select: { reviewStatus: true, modalityCheck: true, modalityNote: true },
+    });
+    if (
+      !fresh ||
+      !poolTubeCoverAllowed({
+        themeSlug: entry.theme.slug,
+        reviewStatus: fresh.reviewStatus,
+        modalityCheck: fresh.modalityCheck,
+        modalityNote: fresh.modalityNote,
+      })
+    ) {
+      return new Response("Not found", { status: 404 });
+    }
+  }
+
   let path = entry.media?.envelopedPath;
   if (isEnvelopedPath(path) && !envelopeIsCurrent(path)) {
     await reEnvelopeBatch({ entryIds: [entry.id], limit: 1 }).catch(() => undefined);
@@ -102,6 +124,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         seasonVintage: entry.season.vintage,
         seasonStartsOn: entry.season.startsOn,
         reviewStatus: entry.reviewStatus,
+        modalityCheck: entry.modalityCheck,
+        modalityNote: entry.modalityNote,
         subRankingTag: subTag,
         context: "sub-ranking",
       });

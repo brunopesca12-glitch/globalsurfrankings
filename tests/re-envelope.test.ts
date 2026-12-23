@@ -6,6 +6,7 @@ const reEnvelopeBatch = vi.hoisted(() => vi.fn());
 const prisma = vi.hoisted(() => ({
   entry: {
     findMany: vi.fn(),
+    findUnique: vi.fn(),
     update: vi.fn(),
   },
   entryMedia: {
@@ -255,7 +256,9 @@ describe("reEnvelopeBatch worker", () => {
   beforeEach(async () => {
     store.clear();
     prisma.entry.findMany.mockReset();
+    prisma.entry.findUnique.mockReset();
     prisma.entry.update.mockReset();
+    prisma.entry.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) => store.get(where.id) ?? null);
     prisma.entryMedia.update.mockReset();
     prisma.entryMedia.findMany.mockReset();
     blobGet.mockReset();

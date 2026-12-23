@@ -5,6 +5,7 @@ import { leaderboardDivisionLabel } from "@/lib/category";
 import { envelopeSpecForEntry, approvedModalitySlug } from "@/lib/envelope-spec";
 import { envelopeSponsorsFor, readSubRankingSponsor } from "@/lib/envelope-sponsors";
 import { judgeModality, type WaveObservation } from "@/lib/modality";
+import { poolTubeCoverAllowed, readingShowsNoTube } from "@/lib/pool-tube-recheck";
 import { decideSubmission } from "@/lib/submission-check";
 import { visionPrompt, TUBE_READING } from "@/lib/vision";
 import { SUB_CARD_S, subRankingCardFor } from "@/lib/envelope-render";
@@ -69,11 +70,24 @@ describe("Pool Tube check does not approve a wave with no tube", () => {
   it("asks the vision reading to treat only a barrel as a tube", () => {
     expect(visionPrompt("look at the stills")).toContain(TUBE_READING);
   });
+
+  it("treats a no-tube reading as not an approved Pool Tube fit", () => {
+    expect(readingShowsNoTube("pool-tube", poolObs({ tube: "no" }))).toBe(true);
+    expect(poolTubeCoverAllowed({ themeSlug: "pool-tube", reviewStatus: "CLEAR", modalityCheck: "FIT", modalityNote: "This wave fits Pool Ride." })).toBe(true);
+    expect(
+      poolTubeCoverAllowed({
+        themeSlug: "pool-tube",
+        reviewStatus: "PENDING_REVIEW",
+        modalityCheck: "UNCERTAIN",
+        modalityNote: "No tube shows in this clip, so it may not fit this modality.",
+      }),
+    ).toBe(false);
+  });
 });
 
 describe("cover uses the modality on the approved record", () => {
-  it("builds Pool Tube of the Week from the entry theme, not from an old Pool Ride note", () => {
-    expect(approvedModalitySlug({ themeSlug: "pool-tube", reviewStatus: "CLEAR" })).toBe("pool-tube");
+  it("builds Pool Tube of the Week only while the check is still an approved fit", () => {
+    expect(approvedModalitySlug({ themeSlug: "pool-tube", reviewStatus: "CLEAR", modalityCheck: "FIT" })).toBe("pool-tube");
     const spec = envelopeSpecForEntry({
       themeSlug: "pool-tube",
       isoYear: 2026,
@@ -81,9 +95,34 @@ describe("cover uses the modality on the approved record", () => {
       seasonVintage: 2027,
       seasonStartsOn: "2027-01-01",
       reviewStatus: "CLEAR",
+      modalityCheck: "FIT",
+      modalityNote: "This wave fits Pool Tube.",
     });
     expect(spec.cover.title).toBe("Pool Tube of the Week");
     expect(spec.context).toBe("main");
+  });
+
+  it("does not build a Pool Tube cover when the check shows no tube, and does not rename the ranking", () => {
+    expect(
+      approvedModalitySlug({
+        themeSlug: "pool-tube",
+        reviewStatus: "PENDING_REVIEW",
+        modalityCheck: "UNCERTAIN",
+        modalityNote: "No tube shows in this clip, so it may not fit this modality.",
+      }),
+    ).toBeNull();
+    expect(() =>
+      envelopeSpecForEntry({
+        themeSlug: "pool-tube",
+        isoYear: 2026,
+        isoWeek: 50,
+        seasonVintage: 2026,
+        seasonStartsOn: "2026-12-01",
+        reviewStatus: "PENDING_REVIEW",
+        modalityCheck: "UNCERTAIN",
+        modalityNote: "No tube shows in this clip, so it may not fit this modality.",
+      }),
+    ).toThrow(/no approved modality cover/);
   });
 });
 
