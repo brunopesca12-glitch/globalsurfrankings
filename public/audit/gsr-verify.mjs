@@ -388,8 +388,8 @@ function commitmentOf(ballotText, saltHex) {
 var CATEGORY_LABEL = {
   OPEN: "Open",
   MASTERS_40: "Masters 40+",
-  MASTERS_50: "50+",
-  MASTERS_60: "60+",
+  MASTERS_50: "Grandmasters 50+",
+  MASTERS_60: "Kahuna 60+",
   U18: "Sub-18",
   U15: "Sub-15",
   JUNIOR: "Junior (retired)"
