@@ -38,7 +38,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
-    throw new Error(`REDIRECT ${url}`);
+    throw Object.assign(new Error(`REDIRECT ${url}`), { digest: `NEXT_REDIRECT;replace;${url};307;` });
   },
   notFound: () => {
     throw new Error("NOT_FOUND");

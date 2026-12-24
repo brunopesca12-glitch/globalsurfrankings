@@ -16,6 +16,7 @@ const ADMIN_MUTATIONS = [
   "app/api/admin/backfill-hashes/route.ts",
   "app/api/admin/re-envelope/route.ts",
   "app/admin/review/frame/[id]/route.ts",
+  "app/admin/review/media/[id]/route.ts",
 ];
 
 describe("admin mutations require a passkey session", () => {

@@ -85,105 +85,135 @@ export async function flagPublished(_prev: FlagState, formData: FormData): Promi
   return { error: null, sent: true };
 }
 
+function isRedirectError(error: unknown): boolean {
+  if (!error || typeof error !== "object" || !("digest" in error)) return false;
+  return String((error as { digest: unknown }).digest).startsWith("NEXT_REDIRECT");
+}
+
 export async function backfillMissingHashes() {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());
-  const result = await backfillMissingWaveHashes({ limit: 25 });
-  revalidatePath("/admin/review");
-  redirect(`/admin/review?saved=hashes&updated=${result.updated}&missing=${result.afterMissing}`);
+  try {
+    const result = await backfillMissingWaveHashes({ limit: 25 });
+    revalidatePath("/admin/review");
+    redirect(`/admin/review?saved=hashes&updated=${result.updated}&missing=${result.afterMissing}`);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    redirect("/admin/review?error=hashes");
+  }
 }
 
 export async function reEnvelopeNextBatch() {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());
-  const result = await reEnvelopeBatch({ limit: 5 });
-  revalidatePath("/admin/review");
-  redirect(`/admin/review?saved=envelopes&updated=${result.processed.length}&missing=${result.remaining}`);
+  try {
+    const result = await reEnvelopeBatch({ limit: 5 });
+    revalidatePath("/admin/review");
+    redirect(`/admin/review?saved=envelopes&updated=${result.processed.length}&missing=${result.remaining}`);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    redirect("/admin/review?error=envelopes");
+  }
 }
 
 export async function clearReview(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());
   const entryId = String(formData.get("entryId") ?? "");
-  const entry = await prisma.entry.findUnique({
-    where: { id: entryId },
-    select: {
-      modalityNote: true,
-      athleteId: true,
-      isoYear: true,
-      isoWeek: true,
-      contentSha256: true,
-      frameHashes: true,
-    },
-  });
-  if (!entry) redirect("/admin/review?error=missing");
-  if (!entry.contentSha256 || !hashesComplete(entry.frameHashes)) {
-    const recomputed = await recomputeEntryHashes(entryId);
-    if (!recomputed.ok) redirect("/admin/review?error=hashes");
+  try {
+    const entry = await prisma.entry.findUnique({
+      where: { id: entryId },
+      select: {
+        modalityNote: true,
+        athleteId: true,
+        isoYear: true,
+        isoWeek: true,
+        contentSha256: true,
+        frameHashes: true,
+      },
+    });
+    if (!entry) redirect("/admin/review?error=missing");
+    if (!entry.contentSha256 || !hashesComplete(entry.frameHashes)) {
+      const recomputed = await recomputeEntryHashes(entryId);
+      if (!recomputed.ok) redirect("/admin/review?error=hashes");
+    }
+    const note = entry.modalityNote.includes("Cleared.")
+      ? entry.modalityNote
+      : `${entry.modalityNote} Cleared.`.trim();
+    const closed = judgingHasClosed(entry.isoYear, entry.isoWeek, new Date());
+    await prisma.entry.update({
+      where: { id: entryId },
+      data: { reviewStatus: "CLEAR", modalityNote: note, ...(closed ? { holdReason: "REVIEW" } : {}) },
+    });
+    await rememberReferenceFrames(entry.athleteId, entryId).catch(() => undefined);
+    // The desk cleared a held wave: the platform envelopes it now (lib/envelope-job.ts), after the response.
+    scheduleEnvelope(entryId);
+    revalidatePath("/admin/review");
+    revalidatePath("/my-waves");
+    revalidatePath(`/waves/${entryId}`);
+    redirect("/admin/review?saved=cleared");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    redirect("/admin/review?error=failed");
   }
-  const note = entry.modalityNote.includes("Cleared.")
-    ? entry.modalityNote
-    : `${entry.modalityNote} Cleared.`.trim();
-  const closed = judgingHasClosed(entry.isoYear, entry.isoWeek, new Date());
-  await prisma.entry.update({
-    where: { id: entryId },
-    data: { reviewStatus: "CLEAR", modalityNote: note, ...(closed ? { holdReason: "REVIEW" } : {}) },
-  });
-  await rememberReferenceFrames(entry.athleteId, entryId).catch(() => undefined);
-  // The desk cleared a held wave: the platform envelopes it now (lib/envelope-job.ts), after the response.
-  scheduleEnvelope(entryId);
-  revalidatePath("/admin/review");
-  revalidatePath("/my-waves");
-  revalidatePath(`/waves/${entryId}`);
-  redirect("/admin/review?saved=cleared");
 }
 
 export async function dismissFlag(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());
   const flagId = String(formData.get("flagId") ?? "");
-  await prisma.publicationFlag.update({ where: { id: flagId }, data: { resolvedAt: new Date() } }).catch(() => undefined);
-  revalidatePath("/admin/review");
-  redirect("/admin/review?saved=flag");
+  try {
+    await prisma.publicationFlag.update({ where: { id: flagId }, data: { resolvedAt: new Date() } }).catch(() => undefined);
+    revalidatePath("/admin/review");
+    redirect("/admin/review?saved=flag");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    redirect("/admin/review?error=failed");
+  }
 }
 
 export async function removeEntry(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());
   const entryId = String(formData.get("entryId") ?? "");
-  const entry = await prisma.entry.findUnique({
-    where: { id: entryId },
-    select: {
-      status: true,
-      videoUrl: true,
-      contentSha256: true,
-      publicSha256: true,
-      frameHashes: true,
-      placement: { select: { id: true } },
-      media: { select: { blobPath: true, envelopedPath: true } },
-      privateFootage: { select: { blobPath: true } },
-    },
-  });
-  if (!entry) redirect("/admin/review?error=missing");
-  if (entry.status === "PLACED" || entry.placement) redirect("/admin/review?error=placed");
   try {
-    await deleteBlobTargets(footageBlobTargets([entry]));
-  } catch {
-    redirect("/admin/review?error=blob");
+    const entry = await prisma.entry.findUnique({
+      where: { id: entryId },
+      select: {
+        status: true,
+        videoUrl: true,
+        contentSha256: true,
+        publicSha256: true,
+        frameHashes: true,
+        placement: { select: { id: true } },
+        media: { select: { blobPath: true, envelopedPath: true } },
+        privateFootage: { select: { blobPath: true } },
+      },
+    });
+    if (!entry) redirect("/admin/review?error=missing");
+    if (entry.status === "PLACED" || entry.placement) redirect("/admin/review?error=placed");
+    try {
+      await deleteBlobTargets(footageBlobTargets([entry]));
+    } catch {
+      redirect("/admin/review?error=blob");
+    }
+    await prisma.removedWaveFingerprint.create({
+      data: {
+        contentSha256: entry.contentSha256,
+        publicSha256: entry.publicSha256,
+        frameHashes: entry.frameHashes,
+      },
+    });
+    await prisma.entry.delete({ where: { id: entryId } });
+    revalidatePath("/admin/review");
+    revalidatePath("/my-waves");
+    revalidatePath("/waves");
+    revalidatePath("/ranking");
+    redirect("/admin/review?saved=removed");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    redirect("/admin/review?error=failed");
   }
-  await prisma.removedWaveFingerprint.create({
-    data: {
-      contentSha256: entry.contentSha256,
-      publicSha256: entry.publicSha256,
-      frameHashes: entry.frameHashes,
-    },
-  });
-  await prisma.entry.delete({ where: { id: entryId } });
-  revalidatePath("/admin/review");
-  revalidatePath("/my-waves");
-  revalidatePath("/waves");
-  revalidatePath("/ranking");
-  redirect("/admin/review?saved=removed");
 }
 
 export async function suspendFromReport(formData: FormData) {
