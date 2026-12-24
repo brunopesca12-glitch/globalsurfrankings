@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
-import { backfillMissingHashes, clearReview, dismissFlag, reEnvelopeNextBatch, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { clearReview, dismissFlag, reEnvelopeNextBatch, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { RecomputeHashesButton } from "@/components/RecomputeHashesButton";
+import { ReviewActionForm } from "@/components/ReviewActionForm";
+import { ReviewWavePlayer } from "@/components/ReviewWavePlayer";
 import { SUSPENDED_NOTICE } from "@/lib/notices";
 import { auth } from "@/lib/auth";
 import { adminSignedInWithPasskey } from "@/lib/admin-passkey";
@@ -18,8 +21,6 @@ export const metadata: Metadata = { title: "Review waves" };
 
 /** Route segment config: clearing a held wave renders its envelope after the response (lib/envelope-job.ts). */
 export const maxDuration = 300;
-
-const button = "border border-line px-3 py-2 text-sm";
 
 export default async function ReviewPage({
   searchParams,
@@ -109,6 +110,15 @@ export default async function ReviewPage({
       {query.error === "hashes" ? (
         <p className="mt-4 text-sm text-stamp">Hashes could not be recomputed from the stored file. The wave stays in review.</p>
       ) : null}
+      {query.error === "blob" ? (
+        <p className="mt-4 text-sm text-stamp">The stored file could not be deleted, so the wave was left in place.</p>
+      ) : null}
+      {query.error === "envelopes" ? (
+        <p className="mt-4 text-sm text-stamp">The next envelopes could not be re-rendered. The waves stay as they are.</p>
+      ) : null}
+      {query.error === "failed" ? (
+        <p className="mt-4 text-sm text-stamp">That review action did not finish. The queue was left unchanged.</p>
+      ) : null}
 
       {staleEnvelopes > 0 ? (
         <section className="mt-10" data-testid="stale-envelopes">
@@ -119,11 +129,9 @@ export default async function ReviewPage({
               : `${staleEnvelopes} envelopes still use the previous back cover.`}{" "}
             Re-render the next five from each wave&apos;s original upload. The picture is never mirrored, and the wave stays whole.
           </p>
-          <form action={reEnvelopeNextBatch} className="mt-4">
-            <button className={button} type="submit">
-              Re-render next envelopes
-            </button>
-          </form>
+          <div className="mt-4">
+            <ReviewActionForm action={reEnvelopeNextBatch} idle="Re-render next envelopes" pendingLabel="Working…" />
+          </div>
           <p className="mt-2 text-xs text-ink/55">
             POST /api/admin/re-envelope with an admin session or Authorization Bearer CRON_SECRET, body limit 5.
           </p>
@@ -139,11 +147,7 @@ export default async function ReviewPage({
               : `${missingHashes} waves have no stored file fingerprint.`}{" "}
             Recompute from the stored file. A wave whose file was already deleted stays on this count.
           </p>
-          <form action={backfillMissingHashes} className="mt-4">
-            <button className={button} type="submit">
-              Recompute missing fingerprints
-            </button>
-          </form>
+          <RecomputeHashesButton missing={missingHashes} />
         </section>
       ) : null}
 
@@ -163,7 +167,7 @@ export default async function ReviewPage({
                 </p>
                 <p className="mt-1 text-sm text-ink/70">{status.note}</p>
                 {isDateMissingNote(entry.metadataNote) ? (
-                  <p className="mt-1 inline-block border border-gold px-2 py-1 text-sm text-ink" data-testid="date-missing-flag">
+                  <p className="mt-1 text-sm text-ink" data-testid="date-missing-flag">
                     {dateMissingFlag(locale)}
                   </p>
                 ) : entry.metadataNote ? (
@@ -172,6 +176,11 @@ export default async function ReviewPage({
                 {entry.capturedAt ? (
                   <p className="mt-1 text-xs text-ink/55">Capture date {entry.capturedAt.toISOString().slice(0, 10)}. Location is not kept on the public file.</p>
                 ) : null}
+                <ReviewWavePlayer
+                  entryId={entry.id}
+                  videoUrl={entry.videoUrl}
+                  title={`${entry.athlete.displayName} · ${entry.theme.name}`}
+                />
                 {entry.keyframes.length > 0 ? (
                   <div className="mt-3 flex gap-2 overflow-x-auto">
                     {entry.keyframes.map((frame) => (
@@ -185,18 +194,8 @@ export default async function ReviewPage({
                   </div>
                 ) : null}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <form action={clearReview}>
-                    <input type="hidden" name="entryId" value={entry.id} />
-                    <button className={button} type="submit">
-                      Mark checked
-                    </button>
-                  </form>
-                  <form action={removeEntry}>
-                    <input type="hidden" name="entryId" value={entry.id} />
-                    <button className={button} type="submit">
-                      Remove this wave
-                    </button>
-                  </form>
+                  <ReviewActionForm action={clearReview} idle="Mark checked" hidden={{ entryId: entry.id }} />
+                  <ReviewActionForm action={removeEntry} idle="Remove this wave" hidden={{ entryId: entry.id }} />
                 </div>
               </li>
             );
@@ -220,11 +219,16 @@ export default async function ReviewPage({
                 <span className="text-ink/50"> · {entry.athlete.displayName}</span>
               </p>
               {isDateMissingNote(entry.metadataNote) ? (
-                <p className="mt-1 inline-block border border-gold px-2 py-1 text-sm text-ink" data-testid="date-missing-flag">
+                <p className="mt-1 text-sm text-ink" data-testid="date-missing-flag">
                   {dateMissingFlag(locale)}
                 </p>
               ) : null}
               {entry.ethicsNote ? <p className="mt-1 text-sm text-ink/70">{entry.ethicsNote}</p> : null}
+              <ReviewWavePlayer
+                entryId={entry.id}
+                videoUrl={entry.videoUrl}
+                title={`${entry.athlete.displayName} · ${entry.theme.name}`}
+              />
             </li>
           ))}
         </ul>
@@ -249,25 +253,15 @@ export default async function ReviewPage({
                 {flag.user.name}
                 {flag.note ? ` — ${flag.note}` : ""}
               </p>
+              <ReviewWavePlayer
+                entryId={flag.entryId}
+                videoUrl={flag.entry.videoUrl}
+                title={`${flag.entry.athlete.displayName} · ${flag.entry.theme.name}`}
+              />
               <div className="mt-3 flex flex-wrap gap-2">
-                <form action={dismissFlag}>
-                  <input type="hidden" name="flagId" value={flag.id} />
-                  <button className={button} type="submit">
-                    Close report
-                  </button>
-                </form>
-                <form action={removeEntry}>
-                  <input type="hidden" name="entryId" value={flag.entryId} />
-                  <button className={button} type="submit">
-                    Remove this wave
-                  </button>
-                </form>
-                <form action={suspendFromReport}>
-                  <input type="hidden" name="flagId" value={flag.id} />
-                  <button className={button} type="submit">
-                    Suspend pending review
-                  </button>
-                </form>
+                <ReviewActionForm action={dismissFlag} idle="Close report" hidden={{ flagId: flag.id }} />
+                <ReviewActionForm action={removeEntry} idle="Remove this wave" hidden={{ entryId: flag.entryId }} />
+                <ReviewActionForm action={suspendFromReport} idle="Suspend pending review" hidden={{ flagId: flag.id }} />
               </div>
             </li>
           ))}

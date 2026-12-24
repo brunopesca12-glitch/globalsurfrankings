@@ -66,9 +66,16 @@ describe("wave clips", () => {
       readFileSync(file, "utf8").includes("<video"),
     );
     expect(videos.map((file) => file.split(path.sep).join("/")).sort()).toEqual([
+      "components/ReviewWavePlayer.tsx",
       "components/WaveClip.tsx",
       "components/desktop/EnvelopedVideo.tsx",
     ]);
+    const reviewPlayer = readFileSync("components/ReviewWavePlayer.tsx", "utf8");
+    expect(reviewPlayer).toContain("controls");
+    expect(reviewPlayer).toContain("playsInline");
+    expect(reviewPlayer).not.toMatch(/\bautoPlay\b|\bloop\b|\bmuted\b/);
+    expect(reviewPlayer).not.toMatch(/scaleX|hflip|vflip|\brotate\b/);
+    expect(reviewPlayer).toContain("/admin/review/media/");
     const envelope = readFileSync("components/desktop/EnvelopedVideo.tsx", "utf8");
     expect(envelope).toContain("muted");
     expect(envelope).toContain("loop");

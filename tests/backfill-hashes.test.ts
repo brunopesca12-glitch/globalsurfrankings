@@ -149,7 +149,9 @@ describe("desk review backfill control", () => {
     expect(page).toContain("countMissingWaveHashes");
     expect(page).toContain('data-testid="missing-hashes"');
     expect(page).toContain("missingHashes > 0");
-    expect(page).toContain("backfillMissingHashes");
+    expect(page).toContain("RecomputeHashesButton");
+    expect(readFileSync("components/RecomputeHashesButton.tsx", "utf8")).toContain("backfillMissingHashes");
+    expect(readFileSync("components/RecomputeHashesButton.tsx", "utf8")).toContain("/api/admin/backfill-hashes?limit=1");
     expect(action).toContain("export async function backfillMissingHashes");
     expect(action).toContain("requireAdmin()");
     expect(page).not.toMatch(/verificável|auditável|verifiable|auditable|can be checked/i);
