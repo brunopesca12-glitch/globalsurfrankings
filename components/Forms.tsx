@@ -715,7 +715,9 @@ export function EntryForm({
     <form action={action} className="space-y-4" onSubmit={handleSubmit}>
       {cutOffAlert ? (
         <div className="border border-stamp/40 bg-white px-3 py-3 text-sm" role="alert" data-testid="cut-off-alert">
-          <p>{shownError}</p>
+          {splitRefusalReasons(shownError).map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"

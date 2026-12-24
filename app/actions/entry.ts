@@ -464,11 +464,14 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     });
     if (!early.ok) {
       if (early.cutOff && fileRefusals.length === 0) {
-        return { error: early.error, cutOff: true, blobUrl: intake.blobUrl ?? undefined };
+        return {
+          error: early.error,
+          cutOff: true,
+          blobUrl: intake.blobUrl ?? undefined,
+          ...(early.goTo ? { goTo: early.goTo } : {}),
+        };
       }
-      if (!early.cutOff) {
-        fileRefusals.push({ error: early.error, ...(early.goTo ? { goTo: early.goTo } : {}) });
-      }
+      fileRefusals.push({ error: early.error, ...(early.goTo ? { goTo: early.goTo } : {}) });
     }
   }
 

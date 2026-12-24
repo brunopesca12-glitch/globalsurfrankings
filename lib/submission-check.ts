@@ -19,6 +19,7 @@ import {
   SAME_SURFER_NOTE,
   type WaveObservation,
 } from "@/lib/modality";
+import { joinRefusalReasons } from "@/lib/refusal-reasons";
 import { hashesComplete } from "@/lib/wave-fingerprint";
 
 /** The exact statement stored on the entry. The Portuguese line is UNPUBLISHED_ATTESTATION_PT. */
@@ -184,11 +185,26 @@ export function decideSubmission(input: {
     };
   }
   if (modality.outcome === "cutoff") {
+    const cutOffText = input.locale === "pt" ? CUT_OFF_ALERT.pt : CUT_OFF_ALERT.en;
+    const refusalText = modality.refusal
+      ? input.locale === "pt"
+        ? modality.refusal.notePt
+        : modality.refusal.note
+      : null;
     if (!input.submitDespiteCutoff) {
       return {
         ok: false,
         cutOff: true,
-        error: input.locale === "pt" ? CUT_OFF_ALERT.pt : CUT_OFF_ALERT.en,
+        error: refusalText ? joinRefusalReasons([cutOffText, refusalText]) : cutOffText,
+        ...(modality.refusal?.goTo ? { goTo: modality.refusal.goTo } : {}),
+      };
+    }
+    // Submit anyway covers the cut-off alert only. A clear wrong-modality reading is still refused.
+    if (modality.refusal) {
+      return {
+        ok: false,
+        error: refusalText ?? modality.refusal.note,
+        ...(modality.refusal.goTo ? { goTo: modality.refusal.goTo } : {}),
       };
     }
     return {

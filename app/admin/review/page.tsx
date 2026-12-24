@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
 import { getLocale } from "@/lib/locale";
-import { clearReview, dismissFlag, reEnvelopeNextBatch, removeEntry, suspendFromReport } from "@/app/actions/review";
+import { clearReview, dismissEthicsAlert, dismissFlag, reEnvelopeNextBatch, removeEntry, suspendFromReport } from "@/app/actions/review";
 import { RecomputeHashesButton } from "@/components/RecomputeHashesButton";
 import { ReviewActionForm } from "@/components/ReviewActionForm";
 import { ReviewWavePlayer } from "@/components/ReviewWavePlayer";
@@ -99,6 +99,7 @@ export default async function ReviewPage({
         </p>
       ) : null}
       {query.saved === "flag" ? <p className="mt-4 text-sm text-ocean">Report closed.</p> : null}
+      {query.saved === "ethics" ? <p className="mt-4 text-sm text-ocean">Ethics alert closed.</p> : null}
       {query.saved === "removed" ? <p className="mt-4 text-sm text-ocean">Wave removed.</p> : null}
       {query.saved === "suspended" ? (
         <p className="mt-4 text-sm text-ocean">{SUSPENDED_NOTICE}</p>
@@ -229,6 +230,10 @@ export default async function ReviewPage({
                 videoUrl={entry.videoUrl}
                 title={`${entry.athlete.displayName} · ${entry.theme.name}`}
               />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ReviewActionForm action={dismissEthicsAlert} idle="Close ethics alert" hidden={{ entryId: entry.id }} />
+                <ReviewActionForm action={removeEntry} idle="Remove this wave" hidden={{ entryId: entry.id }} />
+              </div>
             </li>
           ))}
         </ul>
