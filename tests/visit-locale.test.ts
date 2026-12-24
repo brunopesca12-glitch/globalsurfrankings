@@ -76,6 +76,7 @@ const WITHOUT_PT = [
   "/documentos",
   "/escrow",
   "/eye",
+  "/first-admin-passkey",
   "/forgot-password",
   "/hashboards",
   "/hashboards/[tag]",
@@ -177,6 +178,7 @@ describe("one language per visit", () => {
     expect(without).toEqual(WITHOUT_PT);
     const localizedWithoutTwin = new Set([
       "/documentos",
+      "/first-admin-passkey",
       "/forgot-password",
       "/judge",
       "/judge/ballot",

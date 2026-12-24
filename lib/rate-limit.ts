@@ -6,6 +6,7 @@ export const IP_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const LIMITS: Record<string, { windowMs: number; max: number }> = {
   "sign-in": { windowMs: 15 * 60 * 1000, max: 30 },
   "passkey": { windowMs: 15 * 60 * 1000, max: 30 },
+  "admin-first-passkey": { windowMs: 15 * 60 * 1000, max: 20 },
   "first-access": { windowMs: 15 * 60 * 1000, max: 20 },
   upload: { windowMs: 60 * 60 * 1000, max: 20 },
 };
