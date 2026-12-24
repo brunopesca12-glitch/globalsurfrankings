@@ -141,6 +141,7 @@ model User {
   identities       AuthIdentity[]
   passkeys         PasskeyCredential[]
   passkeyTickets   PasskeyLoginTicket[]
+  adminFirstPasskeyEnrollments AdminFirstPasskeyEnrollment[]
 }
 
 model Athlete {
@@ -1119,6 +1120,22 @@ model IpHit {
 
   @@index([createdAt])
   @@index([ip, action, createdAt])
+}
+
+/// One-time staging bootstrap so an admin with zero passkeys can enroll the first one.
+/// Stores only a hash of the token. After a passkey exists, later attempts fail.
+model AdminFirstPasskeyEnrollment {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 /// Single-use ticket issued only after a passkey assertion is verified. A raw user id cannot open a session.
