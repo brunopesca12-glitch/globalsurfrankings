@@ -218,7 +218,15 @@ function allRefusals(): Refusal[] {
 /** The theme to offer for a resubmit after a refusal, when there is one. SAME_TITLE means: stay, choose another video. */
 export function refusalGoTo(error: string | null | undefined): string | undefined {
   if (!error) return undefined;
-  return allRefusals().find((item) => item.en === error || item.pt === error)?.goTo;
+  const refusals = allRefusals();
+  const match = (text: string) => refusals.find((item) => item.en === text || item.pt === text)?.goTo;
+  const whole = match(error);
+  if (whole) return whole;
+  for (const line of error.split("\n")) {
+    const found = match(line.trim());
+    if (found) return found;
+  }
+  return undefined;
 }
 
 /** Below this, a hard miss is not trusted and the wave waits for a person. */

@@ -24,6 +24,7 @@ import {
   type UploadStallWatch,
 } from "@/lib/upload-stall";
 import { SAME_TITLE } from "@/lib/modality";
+import { splitRefusalReasons } from "@/lib/refusal-reasons";
 import { BIG_WAVE_NOTE, BIG_WAVE_NOTE_PT, BIG_WAVE_SLUG } from "@/lib/big-wave";
 import { declarationPieces } from "@/lib/agreement-label";
 import { seasonBanReminder } from "@/lib/entry-confirmations";
@@ -755,35 +756,48 @@ export function EntryForm({
           </div>
         </div>
       ) : (
-        <ErrorNote message={localError ?? shownError} />
+        splitRefusalReasons(localError ?? shownError).map((reason) => <ErrorNote key={reason} message={reason} />)
       )}
       <input type="hidden" name="locale" value={locale} />
       {submitAnyway ? <input type="hidden" name="submitDespiteCutoff" value="on" /> : null}
       {keptBlobUrl ? <input type="hidden" name="blobUrl" value={keptBlobUrl} /> : null}
-      {!localError && goTo && !cutOffAlert ? (
-        <button
-          type="button"
-          className="border border-ink px-3 py-2 text-sm"
-          data-testid={stayInTitle ? "resubmit-another-video" : goTo.poolOnly ? "resubmit-pool-ride" : "resubmit-other-title"}
-          onClick={() => {
-            if (stayInTitle) {
-              // Same title, another video: the refused file is cleared.
-              if (fileRef.current) fileRef.current.value = "";
-            } else {
-              setTheme(goTo.slug);
-              setEnvironment(goTo.poolOnly ? "POOL" : "OCEAN");
-            }
-            setMovedFrom(state);
-          }}
-        >
-          {stayInTitle
-            ? locale === "pt"
-              ? "Reenviar com outro vídeo"
-              : "Resubmit with another video"
-            : locale === "pt"
-              ? `Reenviar em ${goTo.name}`
-              : `Resubmit in ${goTo.name}`}
-        </button>
+      {!cutOffAlert && (localError || shownError) ? (
+        <div className="flex flex-wrap gap-2">
+          {!localError && goTo && !stayInTitle ? (
+            <button
+              type="button"
+              className="border border-ink px-3 py-2 text-sm"
+              data-testid={goTo.poolOnly ? "resubmit-pool-ride" : "resubmit-other-title"}
+              onClick={() => {
+                setTheme(goTo.slug);
+                setEnvironment(goTo.poolOnly ? "POOL" : "OCEAN");
+                setMovedFrom(state);
+              }}
+            >
+              {locale === "pt" ? `Reenviar em ${goTo.name}` : `Resubmit in ${goTo.name}`}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="border border-ink px-3 py-2 text-sm"
+            data-testid="resubmit-another-video"
+            onClick={() => {
+              if (fileRef.current) {
+                fileRef.current.value = "";
+                fileRef.current.scrollIntoView?.({ block: "center" });
+                fileRef.current.click();
+              }
+              pickedFile.current = null;
+              pickedDuration.current = null;
+              setKeptBlobUrl(null);
+              setFileBlocked(false);
+              setLocalError(null);
+              setMovedFrom(state);
+            }}
+          >
+            {locale === "pt" ? "Reenviar com outro vídeo" : "Resubmit with another video"}
+          </button>
+        </div>
       ) : null}
       {localError || shownError ? null : modalityUsed && selected ? (
         <p className="border border-line bg-white px-3 py-2 text-sm">

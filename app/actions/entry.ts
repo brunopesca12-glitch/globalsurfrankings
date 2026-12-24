@@ -44,6 +44,7 @@ import { FrameSampleError, sampleFrames, sampleFramesFromInput } from "@/lib/vid
 import type { DenseHashes } from "@/lib/wave-match";
 import { clipTooLong, clipTooLongMessage } from "@/lib/clip-length";
 import { OCEAN_NOT_IN_POOL_RIDE, POOL_GOES_IN_POOL_RIDE, refusalGoTo, type WaveObservation } from "@/lib/modality";
+import { joinRefusalReasons } from "@/lib/refusal-reasons";
 import { waveVisionFromEnv } from "@/lib/vision";
 import { MAX_UPLOAD_BYTES, SERVER_INTAKE_MAX_BYTES, uploadTooLargeMessage } from "@/lib/upload-limit";
 import {
@@ -372,22 +373,22 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
     }
   }
 
+  // Collect every file refusal that applies. A later check still runs so the surfer sees each reason.
+  const fileRefusals: { error: string; goTo?: string }[] = [];
+
   // Clip length cap (lib/clip-length.ts). Only a duration that was read can refuse; unknown follows the existing path.
   if (clipTooLong(clipDuration)) {
-    return stop(clipTooLongMessage(locale));
+    fileRefusals.push({ error: clipTooLongMessage(locale) });
   }
 
   const footage = parseFootageProbe(probeText);
   const gate = intake.readable && probeText ? decideFootage(footage, captureWindow(seasonDay)) : { outcome: "missing" as const };
   if (gate.outcome === "outside") {
-    await discardBlob(intake.blobUrl);
-    return {
-      error: outsideSeasonMessage(captureWindow(seasonDay), locale),
-    };
+    fileRefusals.push({ error: outsideSeasonMessage(captureWindow(seasonDay), locale) });
   }
   // Missing capture date does not hold the wave. WhatsApp, Instagram, and editors often strip EXIF.
   // The athlete's current-season attestation stands, backed by the one-year ban. A present date
-  // outside the window was already refused above.
+  // outside the window is collected above and still refuses the wave after the other file checks.
   const metadataNote = gate.outcome === "missing" && intake.readable ? MISSING_METADATA_NOTE : "";
   const ethicsAlert = Boolean(metadataNote);
   const ethicsNote = ethicsAlert ? MISSING_DATE_ETHICS_NOTE : "";
@@ -437,8 +438,9 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
   const clientSha256 = String(formData.get("clientSha256") ?? "").trim().toLowerCase();
   const clientHash = intake.blobUrl ? clientHashDecision(clientSha256, contentSha256) : "missing";
   if (clientHash === "mismatch") {
-    await discardBlob(intake.blobUrl);
-    return { error: say(locale, "That upload link is not valid. Try the file again.", "Esse link de envio não é válido. Tente o arquivo de novo.") };
+    fileRefusals.push({
+      error: say(locale, "That upload link is not valid. Try the file again.", "Esse link de envio não é válido. Tente o arquivo de novo."),
+    });
   }
   const keepUntil = originalRetainUntil(new Date());
 
@@ -461,12 +463,20 @@ async function submitEntryOnce(_prev: EntryState, formData: FormData): Promise<E
       hasReferences: references.length > 0,
     });
     if (!early.ok) {
-      if (early.cutOff) {
+      if (early.cutOff && fileRefusals.length === 0) {
         return { error: early.error, cutOff: true, blobUrl: intake.blobUrl ?? undefined };
       }
-      await discardBlob(intake.blobUrl);
-      return { error: early.error, ...(early.goTo ? { goTo: early.goTo } : {}) };
+      if (!early.cutOff) {
+        fileRefusals.push({ error: early.error, ...(early.goTo ? { goTo: early.goTo } : {}) });
+      }
     }
+  }
+
+  if (fileRefusals.length > 0) {
+    await discardBlob(intake.blobUrl);
+    const error = joinRefusalReasons(fileRefusals.map((item) => item.error));
+    const goTo = fileRefusals.map((item) => item.goTo).find((item) => item);
+    return goTo ? { error, goTo } : { error };
   }
 
   let stored: { pathname: string } | null = null;

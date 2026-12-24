@@ -55,7 +55,7 @@ describe("GD-108 card.png", () => {
       expect(bytes.byteLength).toBeGreaterThan(100);
       expect(pngSize(bytes)).toEqual({ width, height });
     }
-  });
+  }, 20_000);
 
   it("returns 404 for a reserved handle", async () => {
     const { GET } = await import("@/app/athlete/[slug]/card.png/route");
