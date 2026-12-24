@@ -158,6 +158,30 @@ export async function clearReview(formData: FormData) {
   }
 }
 
+export async function dismissEthicsAlert(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) return redirectToSignIn(await getLocale());
+  const entryId = String(formData.get("entryId") ?? "");
+  try {
+    const entry = await prisma.entry.findUnique({
+      where: { id: entryId },
+      select: { id: true },
+    });
+    if (!entry) redirect("/admin/review?error=missing");
+    await prisma.entry.update({
+      where: { id: entryId },
+      data: { ethicsAlert: false, ethicsNote: "" },
+    });
+    revalidatePath("/admin/review");
+    revalidatePath("/my-waves");
+    revalidatePath(`/waves/${entryId}`);
+    redirect("/admin/review?saved=ethics");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    redirect("/admin/review?error=failed");
+  }
+}
+
 export async function dismissFlag(formData: FormData) {
   const admin = await requireAdmin();
   if (!admin) return redirectToSignIn(await getLocale());

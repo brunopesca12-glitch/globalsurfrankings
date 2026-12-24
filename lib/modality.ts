@@ -41,7 +41,13 @@ export type WaveObservation = {
 export type ModalityDecision =
   | { outcome: "fit" | "uncertain" | "unfit"; note: string }
   | { outcome: "refused"; note: string; notePt: string; goTo?: string }
-  | { outcome: "cutoff"; note: string; notePt: string };
+  | {
+      outcome: "cutoff";
+      note: string;
+      notePt: string;
+      /** Clear title miss that still applies when the clip also looks cut off. */
+      refusal?: { note: string; notePt: string; goTo?: string };
+    };
 
 /** A pool wave is never accepted outside a Pool modality. */
 export const POOL_RIDE_SLUG = "pool-tube";
@@ -327,39 +333,59 @@ export function judgeTheme(
     }
     return { outcome: "uncertain", note: MAYBE_SCENE_CHANGE_NOTE };
   }
-  if (criteria.completeRide && (observation.stillRiding === "yes" || observation.startsMidRide === "yes")) {
+  const cutOff =
+    Boolean(criteria.completeRide) && (observation.stillRiding === "yes" || observation.startsMidRide === "yes");
+  const finish = (decision: ModalityDecision): ModalityDecision => {
+    if (!cutOff) return decision;
+    if (decision.outcome === "refused") {
+      return {
+        outcome: "cutoff",
+        note: CUT_OFF_ALERT.en,
+        notePt: CUT_OFF_ALERT.pt,
+        refusal: {
+          note: decision.note,
+          notePt: decision.notePt,
+          ...(decision.goTo ? { goTo: decision.goTo } : {}),
+        },
+      };
+    }
     return { outcome: "cutoff", note: CUT_OFF_ALERT.en, notePt: CUT_OFF_ALERT.pt };
-  }
+  };
   // Size, direction and stance are checked only when the title declares them, and refuse only when sure.
   if (sure) {
     const refusal = criterionRefusal(theme, observation);
-    if (refusal) return { outcome: "refused", note: refusal.en, notePt: refusal.pt, goTo: refusal.goTo };
+    if (refusal) return finish({ outcome: "refused", note: refusal.en, notePt: refusal.pt, goTo: refusal.goTo });
     const specificRefuse = specificClearNo(themeSlug, observation);
     if (specificRefuse) {
-      return { outcome: "refused", note: specificRefuse.en, notePt: specificRefuse.pt, goTo: specificRefuse.goTo ?? SAME_TITLE };
+      return finish({
+        outcome: "refused",
+        note: specificRefuse.en,
+        notePt: specificRefuse.pt,
+        goTo: specificRefuse.goTo ?? SAME_TITLE,
+      });
     }
   }
 
   if (!(observation.confidence >= rules.sureConfidence)) {
-    return { outcome: "uncertain", note: UNCERTAIN_NOTE };
+    return finish({ outcome: "uncertain", note: UNCERTAIN_NOTE });
   }
 
   // A pool reading in an ocean theme below the refusal confidence waits for the desk; it is never cleared.
   if (observation.setting === "pool" && criteria.setting === "ocean") {
-    return held("This looks like a pool wave. Pool waves belong in a Pool modality.");
+    return finish(held("This looks like a pool wave. Pool waves belong in a Pool modality."));
   }
 
   if (observation.setting === "ocean" && criteria.setting === "pool") {
-    return { outcome: "refused", note: OCEAN_NOT_IN_POOL_RIDE.en, notePt: OCEAN_NOT_IN_POOL_RIDE.pt };
+    return finish({ outcome: "refused", note: OCEAN_NOT_IN_POOL_RIDE.en, notePt: OCEAN_NOT_IN_POOL_RIDE.pt });
   }
 
   const specific = specificRule(themeSlug, observation);
-  if (specific) return specific;
+  if (specific) return finish(specific);
 
   if (observation.setting === "unknown") {
-    return unsure(themeSlug, "We could not tell an ocean wave from a pool wave.");
+    return finish(unsure(themeSlug, "We could not tell an ocean wave from a pool wave."));
   }
-  return { outcome: "fit", note: `This wave fits ${titleName(themeSlug)}.` };
+  return finish({ outcome: "fit", note: `This wave fits ${titleName(themeSlug)}.` });
 }
 
 /** The first declared size, direction or stance criterion the reading clearly breaks. */
